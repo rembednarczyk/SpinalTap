@@ -37,7 +37,7 @@ import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import type { Pt } from "./geometry.ts";
 import type { Tags } from "./osm.ts";
 import { addStreetDecals } from "./props-decals-street.ts";
-import { seenFrom } from "./graffiti-seen.ts";
+import { type House, seenFrom } from "./graffiti-seen.ts";
 import { hiddenBy } from "./graffiti-clear.ts";
 import { type DecalSpot, paintCity } from "./graffiti-plan.ts";
 import { LISTED_BUILDINGS } from "./listed-buildings.ts";
@@ -105,6 +105,8 @@ export interface DecalWall {
 export interface DecalContext {
   /** Where the people of the gang of the snake stand (`TERRITORY_GROUPS`): its marks are near them only. */
   readonly hebi?: readonly Pt[];
+  /** The houses the game builds higher than the map: they stand before what is painted behind them. */
+  readonly raised?: readonly House[];
   /** The ground the game puts the furniture on (the shaped terrain): a piece's `y`. */
   readonly groundY: (p: Pt) => number;
   /** The paving drawn at a point; the ground without it. */
@@ -211,6 +213,15 @@ export const DECAL_ROOM = 0.1;
 const FIXTURE_ROOM = 0.05;
 /** A pipe down the wall: high and thin. */
 const isPipe = (r: Rect): boolean => r.top - r.bottom > 2.5 && r.u1 - r.u0 < 0.5;
+/** The most of a mural the air conditioners and ducts bolted over it hide. */
+const BOLTED_MOST = 0.06;
+/** The share of `r` under what is bolted there, the thin pipes left out. */
+const boltedOver = (fixtures: readonly Rect[], r: Rect): number => {
+  const near = fixtures.filter((b) => !isPipe(b) && b.u0 < r.u1 && b.u1 > r.u0 && b.bottom < r.top && b.top > r.bottom);
+  const n = 60;
+  const over = Array.from({ length: n * n }, (_, i) => ({ u: r.u0 + (((i % n) + 0.5) / n) * (r.u1 - r.u0), y: r.bottom + ((Math.floor(i / n) + 0.5) / n) * (r.top - r.bottom) })).filter((q) => near.some((b) => q.u > b.u0 && q.u < b.u1 && q.y > b.bottom && q.y < b.top));
+  return over.length / (n * n);
+};
 /** Round a door's leaf: its frame and the lamp or panel over it (m). */
 export const DOOR_FRAME = 0.15;
 
@@ -257,7 +268,8 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
     }
   }
   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
-  if (s.kind === "graffiti" && s.behind !== "all" && w.fixtures?.some((b) => !(s.behind === "pipes" && isPipe(b)) && b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
+  if (s.kind === "graffiti" && s.behind === undefined && w.fixtures?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
+  if (s.behind === "pipes" && boltedOver(w.fixtures ?? [], { u0, u1, bottom, top }) > BOLTED_MOST) return "fixture";
   if (taken.some((b) => !(s.over && b.paint) && b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
   if (w.passages || site.nearPassage(at, PASSAGE_ROOM)) return "passage";
   if (ctx.passages?.some((p) => segmentDistance(at.x, at.z, p.from.x, p.from.z, p.to.x, p.to.z) < p.width / 2 + PASSAGE_ROOM)) return "passage";
@@ -427,7 +439,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
   const byBuilding = new Map<string, DecalWall[]>();
   for (const w of walls) byBuilding.set(w.building, [...(byBuilding.get(w.building) ?? []), w]);
   const spots: DecalSpot[] = [];
-  const seen = seenFrom(site.chunks);
+  const seen = seenFrom(site.chunks, ctx.raised);
   const hidden = hiddenBy([...byChunk.values()].flat(), site.chunks);
   for (const [building, list] of byBuilding) {
     const tags = ctx.buildingTags?.get(list[0]!.osm);

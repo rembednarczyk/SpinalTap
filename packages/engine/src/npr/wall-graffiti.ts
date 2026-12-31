@@ -26,7 +26,7 @@ export const SPRAY = {
   /** From which cover on the paint is whole: under it its grains thin out into the wall. */
   whole: 0.74,
   /** The light a wall's shade leaves on it by day and by night, and a mural's floodlight: how much, of what hue, gone where the light on it is so many times more. */
-  shade: { day: 0.3, night: 0.3, mural: 0.62, hue: [1, 0.95, 1.06], gone: 1.6 },
+  shade: { day: 0.34, night: 0.42, mural: 0.62, hue: [1, 0.95, 1.06], gone: 1.6 },
   /** How much of its own colour it keeps in light of another. */
   keep: 0.6,
 } as const;

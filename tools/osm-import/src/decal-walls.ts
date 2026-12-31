@@ -157,5 +157,9 @@ export { lublinDoorWalls } from "./door-walls.ts";
 /** The decal walls of Lublin as the game draws it. */
 export const lublinDecalWalls = (): DecalWall[] => cityDecalWalls(WORLD_SCENERY);
 
+/** The houses the game builds higher than the map (`rise`, the superstructures of 2077): outline and top with what stands on the roof (world y). */
+export const raisedHouses = (): { ring: { x: number; z: number }[]; top: number }[] =>
+  cityFrames(WORLD_SCENERY).flatMap(({ frame: f }) => ((f.b.rise ?? 0) > 0 ? [{ ring: f.walls.map((w) => ({ x: w.a.x, z: w.a.z })), top: f.top + (f.b.rise ?? 0) }] : []));
+
 /** Where the people of Hebi stand (`TERRITORY_GROUPS`), for the gang's marks. */
 export const hebiPlaces = (): { x: number; z: number }[] => TERRITORY_GROUPS.filter((g) => TERRITORIES[g.territory].faction === "hebi").map((g) => ({ x: g.core.x, z: g.core.z }));

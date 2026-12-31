@@ -48,7 +48,7 @@ export interface DecalSpot {
   readonly seen: (u: number, y: number, eyes?: Eyes) => number;
   /** The share of a piece there that poles, trees and fences hide from `away` metres, `turn` degrees off its front. */
   readonly hidden: (r: PieceRect, away: number, turn: number) => number;
-  /** Paints it, unless something is in the way; a roller's word runs on behind all that is bolted there, a mural behind the thin pipes. */
+  /** Paints it, unless something is in the way; a roller's word runs on behind all that is bolted there, a mural behind the thin pipes and an air conditioner or two. */
   readonly put: (p: PieceRect & { readonly maxLift: number; readonly over: boolean; readonly behind: "all" | "pipes" | undefined; readonly variant: (lift: number) => number }) => boolean;
 }
 

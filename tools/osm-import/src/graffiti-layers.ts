@@ -15,6 +15,7 @@ const OVER = 3;
 const BASE: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "throwup", "buff"]);
 /** Nobody writes over the names of the user. */
 const NAMES: ReadonlySet<string> = new Set(["remur", "nana", "akira"]);
+const isName = (p: Painted): boolean => NAMES.has(GRAFFITI_TABLE[p.design]!.name);
 
 const area = (p: { readonly width: number; readonly bottom: number; readonly top: number }): number => p.width * (p.top - p.bottom);
 const shared = (p: Omit<Painted, "design" | "age" | "layer">, q: Omit<Painted, "design" | "age" | "layer">): number =>
@@ -45,8 +46,8 @@ const bottomRow = (hand: Hand, s: DecalSpot): Painted[] => {
   return out;
 };
 
-/** A younger one over the edge or the face of `under`, off the other young ones. */
-const paintOver = (hand: Hand, s: DecalSpot, under: Painted, young: readonly Painted[], k: string): Painted | null => {
+/** A younger one over the edge or the face of `under`, off the other young ones and the names; of no old one is more hidden than `COVERS`. */
+const paintOver = (hand: Hand, s: DecalSpot, under: Painted, old: readonly Painted[], young: readonly Painted[], k: string): Painted | null => {
   for (const design of whims(hand, s, k, (kind) => kind === "tag" || kind === "throwup" || kind === "poster").slice(0, 12)) {
     const { from, to } = GRAFFITI_TABLE[design]!;
     const byHand = HAND_KINDS.has(kindOf(design));
@@ -59,6 +60,7 @@ const paintOver = (hand: Hand, s: DecalSpot, under: Painted, young: readonly Pai
       const p = { u, width, bottom, top: bottom + height };
       const covers = shared(p, under) / area(under);
       if (covers < COVERS[0] || covers > COVERS[1] || young.some((q) => shared(p, q) > 0)) continue;
+      if (old.some((q) => shared(p, q) > 0 && (isName(q) || [p, ...young].reduce((sum, y) => sum + shared(y, q), 0) > COVERS[1] * area(q)))) continue;
       const got = hand.paint(s, design, u, width, bottom, { on: under, age: Math.max(0, under.age - 1) });
       if (got) return got;
     }
@@ -100,8 +102,8 @@ export const paintLayers = (hand: Hand, spots: readonly DecalSpot[], take: (s: D
     const young: Painted[] = [];
     for (let i = 0; i < OVER * 4 && young.length < OVER; i++) {
       const under = old[i % old.length]!;
-      if (NAMES.has(GRAFFITI_TABLE[under.design]!.name)) continue;
-      const got = paintOver(hand, s, under, young, `${s.key}:o${i}`);
+      if (isName(under)) continue;
+      const got = paintOver(hand, s, under, old, young, `${s.key}:o${i}`);
       if (got) young.push(got);
     }
     const small: Painted[] = [];

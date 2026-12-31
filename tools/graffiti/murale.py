@@ -48,21 +48,21 @@ def pletwa(pl, m, punkty, nasada, barwy, promieni=9):
 
 
 def karp():
-    """Karp koi płynie w górę ściany, w łuskach ma obwody. コイ: karp, ale i miłość."""
-    pl = Plotno(640, 1024, 81, (-100, -160, 100, 160))
-    m = pole_farby(pl, -92, -156, 92, 152, 81)
+    """Karp koi płynie w górę ściany, w łuskach ma obwody. コイ: karp, ale i miłość. Kwadrat: wolne szczyty nad dachami są niskie."""
+    pl = Plotno(768, 768, 81, (-160, -160, 160, 160))
+    m = pole_farby(pl, -154, -156, 154, 152, 81)
     X, Y = pl.siatka()
     tlo = przejscie(pl, ["#0c1f5c", "#1546a0", "#1f86c4", "#5fd0d6"], -130, 150, 0.12)
     pl.poloz(m, tlo)
     pl.poloz(m * raster_y(pl, -40, 90, 6), "#0f3a8c")
     # Księżyc za głową.
-    kol = pl.maska(Point(-12, 78).buffer(56)) * m
+    kol = pl.maska(Point(-10, 64).buffer(78)) * m
     pl.poloz(kol, "#ffe9b0")
-    pl.poloz(kol * raster(pl, 40, 34, 70, 5.5), "#ff9d5c")
+    pl.poloz(kol * raster(pl, 50, 10, 95, 5.5), "#ff9d5c")
     # Prąd wody: długie wąskie wstęgi.
     los = np.random.default_rng(5)
-    for _ in range(26):
-        x, y, l = -100 + 200 * los.random(), -120 + 230 * los.random(), 18 + 34 * los.random()
+    for _ in range(42):
+        x, y, l = -160 + 320 * los.random(), -120 + 230 * los.random(), 18 + 34 * los.random()
         kreska(pl, m * (1 - kol), [(x, y, 0.4), (x + 5, y + l / 2, 2.2), (x - 2, y + l, 0.4)], 0, "#a8f0ee" if los.random() < 0.6 else "#0c1f5c")
     # Ciało: kręgosłup od ogona do pyska.
     G = lambda q: (q[0] * 0.92 - 4, 100 + (q[1] - 100) * 0.84)
@@ -125,15 +125,15 @@ def karp():
     pl.poloz(pl.maska(O(pas([(20, -4, 2.2), (24, 0, 2.6), (20, 4, 2.2)]), 0, 0)) * m, TUSZ)
     # Fale przy ziemi, przed ogonem.
     for rz_, (y, r) in enumerate([(-138, 19), (-149, 19), (-160, 19)]):
-        for k in range(-3, 4):
+        for k in range(-5, 6):
             x = k * 36 + (18 if rz_ % 2 else 0)
             fala(pl, m, x, y, r, 5, ["#eafcff", "#1546a0", "#5fd0d6", "#1546a0", "#eafcff"])
-    pl.kropki([(64, -116), (-60, -112), (-20, -116), (84, -112)], "#eafcff", 1.5, 10, 16)
+    pl.kropki([(64, -116), (-60, -112), (-20, -116), (84, -112), (-120, -114), (128, -110)], "#eafcff", 1.5, 10, 16)
     # コイ przy krawędzi, pionowo, jak podpis.
     ko = unary_union([lin([(0, 76), (66, 76)], 15, "ostre"), lin([(62, 83), (62, 6)], 15, "ostre"), lin([(-6, 12), (70, 12)], 15, "ostre")])
     ii = unary_union([pas([(62, 98, 14), (38, 66, 14), (0, 42, 7)]), lin([(38, 66), (38, -6)], 14, "ostre")])
-    pod = unary_union([prz(ska(ko, 0.3, 0.3, origin=(0, 0)), 62, 114), prz(ska(ii, 0.3, 0.3, origin=(0, 0)), 62, 80)])
-    pl.poloz(pl.maska(wielokat([(55, 73), (88, 74), (87, 144), (56, 143)])) * m, "#e2304c")
+    pod = unary_union([prz(ska(ko, 0.42, 0.42, origin=(0, 0)), 113, 100), prz(ska(ii, 0.42, 0.42, origin=(0, 0)), 113, 52)])
+    pl.poloz(pl.maska(wielokat([(103, 43), (149, 44), (148, 142), (104, 141)])) * m, "#e2304c")
     pl.poloz(pl.maska(pod) * m, "#fff6e6")
     pl.zacieki(m, "#0c1f5c", 9, 14, 1.3, (Y < -138).astype(np.float32))
     return pl

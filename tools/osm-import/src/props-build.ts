@@ -166,6 +166,7 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
     blockOf: decalWalls.furnitureBlock,
     passages: decalWalls.PASSAGES,
     hebi: decalWalls.hebiPlaces(),
+    raised: decalWalls.raisedHouses(),
   });
   // The still crowd (ADR-0058 stage 8) last: it keeps clear of every piece, and of the simulation's moving
   // crowd, which seats itself on this run's furniture (the crowd does not read the figures).
