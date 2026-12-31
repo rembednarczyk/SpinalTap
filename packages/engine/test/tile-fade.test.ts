@@ -86,4 +86,12 @@ describe("a tile's change of level in play", () => {
     mesh.dispose(false, false);
     expect(scene.meshes).toHaveLength(0);
   });
+
+  it("leaves the block its vertices when only the second mesh goes", () => {
+    const { mesh, fade, at } = setup();
+    at(DETAIL_REACH - 5);
+    at(DETAIL_REACH + 11, STEP);
+    fade()!.dispose();
+    for (const kind of mesh.getVerticesDataKinds()) expect(mesh.getVertexBuffer(kind)!.getBuffer(), kind).not.toBeNull();
+  });
 });
