@@ -3,6 +3,7 @@ import { lanePath } from "../src/world/police-lanes";
 import { goRound } from "../src/world/police-round";
 import type { overIsClear } from "../src/world/police-solids";
 import { carOn } from "./police-corner-scene";
+import { way } from "./police-way-scene";
 
 /*
  * A unit on a call goes round somebody on its way only where the map has nothing standing (G-2234): it read the ones on its way, not the lamp by
@@ -43,5 +44,17 @@ describe("round somebody on its way by what the map has there (G-2234)", () => {
     // Past them 8.3 m on.
     const post = (at: number) => (over: number, from: number, to: number): boolean => over < 2.05 || to <= at || from > at;
     expect([8.2, 8.4].map((at) => target(-0.2, post(at)) > 0)).toEqual([false, true]);
+  });
+
+  it("back into its lane past them it drives off only with the map clear a metre further out for 30 m, at 2 m/s till then; on the hunt as ever", () => {
+    const grafa = way(190);
+    const most = (aside: number, at: number, clear: typeof overIsClear | null): number => goRound({ aside, blocked: 0 }, carOn(grafa, at, 5, aside), grafa, at, [], 1 / 60, clear);
+    // A straight of it with the carriageway wide enough to its left.
+    const at = Array.from({ length: Math.floor(grafa.length) - 60 }, (_, s) => s).find((s) => most(-1.5, s, null) === Infinity)!;
+    const post = (over: number, s: number): typeof overIsClear => (_path, along, ahead, c) => c > over || along + ahead < s;
+    expect([-2.55, -2.45].map((over) => most(-1.5, at, post(over, at + 20)))).toEqual([Infinity, 2]);
+    expect([29.5, 30.5].map((ahead) => most(-1.5, at, post(-2, at + ahead)))).toEqual([2, Infinity]);
+    // In its lane nothing holds it.
+    expect(most(0, at, () => false)).toBe(Infinity);
   });
 });

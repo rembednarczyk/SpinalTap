@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { besideSpeed, takenBeside } from "../src/world/police-beside";
-import { type Obstacle, lookAhead, lookOn, poseOn, pursue } from "../src/world/police-driver";
+import { type Obstacle, TURNS_IN, lookAhead, lookOn, poseOn, pursue } from "../src/world/police-driver";
 import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
 import { crewSeats } from "../src/world/police-seats";
 import { PARKED_INPUT, type PoliceUnit } from "../src/world/police-unit";
-import type { LanePath } from "../src/world/police-lanes";
+import { type LanePath, lanePath } from "../src/world/police-lanes";
+import { v3 } from "../src/world/vehicle/frame";
 import { carOn, corner } from "./police-corner-scene";
 import { ctxOf } from "./police-crew-scene";
 import { driveWay, morningOnGrafa, vehicleOn, way } from "./police-way-scene";
@@ -77,6 +78,25 @@ describe("what stands beside its way, its car off its line (G-1803)", () => {
     const on = (yaw: number): number => besideSpeed(carOn(path, 10, 8, 0.7, yaw), path, 10, 0, [beside(1.96, 3.8)]);
     expect(on(0)).toBe(Infinity);
     expect(on(0.1)).toBeLessThan(Infinity);
+  });
+
+  it("on a call it reads how far it drives on outward yet, and its middle with its nose turned back; coming back, and on the hunt, as ever", () => {
+    const straight = lanePath(Array.from({ length: 41 }, (_, k): [number, number] => [0, k]), Array(41).fill(10));
+    /** Beside its nose something from `edge` m right of its line on, its car 0.4 m off it turned `yaw`, sliding `vx` m/s to its right. */
+    const by = (edge: number, vx: number, yaw = 0, call = true): number => {
+      const car = carOn(straight, 10, 0, 0.4, yaw);
+      car.vel = v3(vx, 0, 5);
+      return besideSpeed(car, straight, 10, 0, [{ x: edge + 0.9, z: 14.7, vx: 0, vz: 0, w: 0.9, l: 2.2, yaw: 0 }], call ? () => true : undefined);
+    };
+    // Its half width, 0.15 m beside it and 0.4 m; what it drives on in `TURNS_IN` at 1 m/s.
+    const reads = (vx: number, yaw = 0, call = true): number => Array.from({ length: 100 }, (_, k) => 1.4 + k * 0.01).findLast((edge) => by(edge, vx, yaw, call) < Infinity)!;
+    expect(reads(0)).toBeCloseTo(1.67, 1);
+    expect(reads(1) - reads(0)).toBeCloseTo(TURNS_IN, 1);
+    expect(reads(-1)).toBe(reads(0));
+    expect(reads(1, 0, false)).toBe(reads(0));
+    // Turned back by 0.1 rad its nose is 0.23 m nearer to its line, its middle where it was.
+    expect(reads(0) - reads(0, -0.1)).toBeCloseTo(0, 6);
+    expect(reads(0) - reads(0, -0.1, false)).toBeGreaterThan(0.15);
   });
 
   it("one within 0.15 m beside its body, its nose past it, it drives by at 2 m/s too: at full throttle back to its line it scraped along it", () => {
