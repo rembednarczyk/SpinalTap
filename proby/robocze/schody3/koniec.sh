@@ -1,0 +1,5 @@
+cd /home/user/SpinalTap/.claude/worktrees/schody3
+/home/user/bin/seki-heavy timeout 850 pnpm exec vitest run packages/engine/test/steps-norm.test.ts packages/engine/test/steps-run.test.ts packages/engine/test/terrain-fine.test.ts packages/sim/test/castle-stairs.test.ts packages/sim/test/flight-ramps.test.ts packages/sim/test/step-bands.test.ts packages/sim/test/step-landings.test.ts tools/osm-import/test/labels.test.ts tools/osm-import/test/props-steps.test.ts packages/sim/test/baked-terrain.test.ts packages/sim/test/determinism.test.ts packages/engine/test/map-city.test.ts > /tmp/claude-0/s/999399459739/scratchpad/schody3/koniec-testy.log 2>&1
+/home/user/bin/seki-heavy timeout 850 pnpm exec vitest run tools/glitch-scan/test/glitch-scan.test.ts -t "steps-|walk-blocked|deck|lamp" > /tmp/claude-0/s/999399459739/scratchpad/schody3/koniec-skan.log 2>&1
+/home/user/bin/seki-heavy timeout 850 pnpm exec vitest run packages/sim/test/traffic-golden.test.ts packages/sim/test/police-unit-golden.test.ts > /tmp/claude-0/s/999399459739/scratchpad/schody3/koniec-zlote.log 2>&1
+touch /tmp/claude-0/s/999399459739/scratchpad/schody3/koniec.done

@@ -1,0 +1,3 @@
+#!/bin/bash
+cd /home/user/SpinalTap/.claude/worktrees/radiowoz
+VITEST_MAX_WORKERS=2 timeout 880 pnpm exec vitest run packages/sim/test/police-unit-golden packages/sim/test/traffic-golden packages/sim/test/determinism packages/sim/test/police-round packages/sim/test/police-wait-by packages/sim/test/police-solids packages/sim/test/police-map-on-call packages/sim/test/police-turn packages/sim/test/police-keep-line packages/sim/test/police-corner packages/sim/test/police-parked > /tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/r2/zlote.log 2>&1; echo rc $? >> /tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/r2/zlote.log

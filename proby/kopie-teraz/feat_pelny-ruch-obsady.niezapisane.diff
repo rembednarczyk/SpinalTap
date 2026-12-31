@@ -1,5 +1,35 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 619698238..0beab7d87 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -393,11 +393,13 @@ const readFigure = (rig: CharacterRig, room: BodyRoom, reach: NonNullable<Charac
+ const FALLS = 0.03;
+ /** An arm it let go of comes back by so much a second (radians): past the edge of a skirt all at once, a hand went 19 cm in a frame. */
+ const LETS_BACK = 6;
++/** ... and so fast from a walk with every bone of its clip, which has the hips lower and the knee further ahead: it is held longer. */
++const LETS_BACK_FULL = 10;
+ /** The turns out of the body the arms of the falling have: about the shoulders, left and right, and the elbows. */
+ const falling = new WeakMap<CharacterRig, readonly Quaternion[]>();
+-const letBack = (shown: Quaternion, to: Quaternion, dt: number): Quaternion => {
++const letBack = (shown: Quaternion, to: Quaternion, dt: number, fast: number): Quaternion => {
+   const apart = to.w < shown.w ? 0 : 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(shown, to))));
+-  return Quaternion.SlerpToRef(shown, to, Math.min(1, (dt * LETS_BACK) / Math.max(1e-6, apart)), shown);
++  return Quaternion.SlerpToRef(shown, to, Math.min(1, (dt * fast) / Math.max(1e-6, apart)), shown);
+ };
+ const NO_DRAG: DragOf = { out: 0, opens: 0, closes: 0 };
+ /**
+@@ -414,7 +416,8 @@ export const clearFallingArms = (rig: CharacterRig, w: number, dt: number): void
+   for (const side of [0, 1] as const) {
+     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
+     readTurns(s, w, 0);
+-    layTurns(s, letBack(shown[side]!, whole, dt), letBack(shown[side + 2]!, folded, dt));
++    const fast = rig.fullClears ? LETS_BACK_FULL : LETS_BACK;
++    layTurns(s, letBack(shown[side]!, whole, dt, fast), letBack(shown[side + 2]!, folded, dt, fast));
+   }
+ };
+ 
 diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
-index 34cd13d8c..2f735f867 100644
+index 34cd13d8c..70889af73 100644
 --- a/packages/engine/src/renderer/clips/death-clips.ts
 +++ b/packages/engine/src/renderer/clips/death-clips.ts
 @@ -9,6 +9,8 @@ import { BODY_CLIPS } from "./body-clips.generated";
@@ -11,30 +41,45 @@ index 34cd13d8c..2f735f867 100644
  import { hipsAt } from "./ground";
  import { diedDown } from "./knockdown-clips";
  import { hipsOver, legOf, smooth } from "./lay-frame";
-@@ -66,7 +68,7 @@ const FROM_HERE = 0.2;
+@@ -65,8 +67,8 @@ export const deathClipOf = (rig: CharacterRig): BodyClip => {
+ const FROM_HERE = 0.2;
  /** None of it is left this long after, however far he had to go. */
  const GONE = 0.4;
- /** The pose each figure died in and how high its hips were in it (m): the fall goes on from there. */
+-/** The pose each figure died in and how high its hips were in it (m): the fall goes on from there. */
 -const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number }>();
-+const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number; readonly back: readonly number[] }>();
++/** The pose each figure died in, how high its hips were in it but for what its walk had them lower (`sunk`, m), and how much of its clip's back showed: the fall goes on from there. */
++const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number; readonly sunk: number; readonly back: readonly number[] }>();
  /**
   * The figure dies as it is posed now: ask before its death starts. The clips fall from an upright
   * stand; killed as he reeled, he was stood up straight in a frame and fell from there (G-2071).
-@@ -74,7 +76,8 @@ const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: numbe
+@@ -74,8 +76,15 @@ const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: numbe
  export const dieFromHere = (rig: CharacterRig): void => {
    if (rig.dying !== null || rig.knockout > 0 || rig.carried > 0) return;
    chosen.delete(rig);
 -  from.set(rig, { cut: cutHere(rig, FROM_HERE, GONE), hips: hipsAt(rig) });
-+  // What a walk with every bone has the hips lower by he has not given way: taken for it, the fall began further on, and a hand went 12 cm in a frame.
-+  from.set(rig, { cut: cutHere(rig, FROM_HERE, GONE), hips: hipsAt(rig) + (rig.fullClears ? sunkBy(rig) : 0), back: rig.fullClears ? backOf(rig) : [] });
++  const sunk = rig.fullClears ? sunkBy(rig) : 0;
++  const hips = hipsAt(rig) + sunk;
++  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: rig.fullClears ? backOf(rig) : [] });
  };
++/**
++ * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
++ * of a second in, 3 m/s to the side, and a hand went 12 cm in a frame. They come up again over so long, and the knees with them.
++ */
++const COMES_UP = 0.6;
  /** He gives further than he was already down by this share of it, in the same fade: from as low as he was the knees took 6 frames to go. */
  const GIVES = 0.5;
-@@ -167,6 +170,7 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
-   const cut = from.get(rig)?.cut;
+ /** Seconds into the clip its hips have come down to `hips` (m over the ground, `stand` upright). */
+@@ -164,9 +173,12 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   rig.root.rotation.x = 0;
+   rig.root.position.y -= deathLift(rig.dying);
+   layDeathClip(rig, clip, rig.dying + skip);
+-  const cut = from.get(rig)?.cut;
++  const died = from.get(rig);
++  const cut = died?.cut;
++  if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
    if (cut && cut.w > 0) stepCut(rig, cut, dt);
    legsOnGround(rig);
-+  if (cut) keepBack(rig, from.get(rig)!.back, 1 - smooth(rig.dying / FROM_HERE));
++  if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
    // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
    // goes, then lets them go; at once, a hand went 17 cm in a frame.
    if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);
@@ -108,7 +153,7 @@ index a14e1e1dd..1b105f4b0 100644
  export const dropFull = (rig: CharacterRig, w = 1): void => {
    layBack(rig, null, w);
 diff --git a/packages/engine/src/renderer/skirt-legs.ts b/packages/engine/src/renderer/skirt-legs.ts
-index 182fe159a..8141374c0 100644
+index 182fe159a..0b0ca0f81 100644
 --- a/packages/engine/src/renderer/skirt-legs.ts
 +++ b/packages/engine/src/renderer/skirt-legs.ts
 @@ -1,4 +1,4 @@
@@ -142,11 +187,20 @@ index 182fe159a..8141374c0 100644
      hung: Float32Array.from(hung), places: Float32Array.from(hung), facing: new Float32Array(hung.length),
      rows: [...rows].sort(([a], [b]) => b - a).map(([y, places]) => ({ y: y / 1e4, wide: most(places, 0), deep: most(places, 2), places })),
    });
+@@ -162,7 +162,7 @@ const outOver = (s: Skirt, leg: readonly [Vector3, Vector3, Vector3], long: numb
+   return [knee, Math.max(end, knee - SLANT * (1 - AT_KNEE) * (top - hem))];
+ };
+ /** How much of the way of a leg the cloth goes that is at `x` in a row. */
+-const besides = ([at, , r]: readonly [number, number, number], x: number, wide: number): number => 1 - smooth((Math.abs(x - at) - r) / (ASIDE * wide));
++const besides = (leg: readonly [x: number, z: number, r: number], x: number, wide: number): number => 1 - smooth((Math.abs(x - leg[0]) - leg[2]) / (ASIDE * wide));
+ /** Out at once, but for a jump, and back in its time. */
+ const goTo = (from: number, to: number, dt: number, [fastest, falls]: readonly [number, number]): number =>
+   to > from ? from + Math.min(fastest * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / falls);
 @@ -233,15 +233,23 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
      const [left, right] = [legAt(legs[0], long, y), legAt(legs[1], long, y)];
      const aside = out.map((o) => (covers * outAt(o[2], down)) / wide) as [number, number];
      const at = lies.map(({ still: rest, legs: over }) => [outAt(rest, down), outAt(over[0], down), outAt(over[1], down)] as const);
-+    const [[restA, leftA, rightA], [restB, leftB, rightB]] = at as readonly [readonly [number, number, number], readonly [number, number, number]];
++    const [[restA, leftA, rightA], [restB, leftB, rightB]] = [at[0]!, at[1]!];
 +    const lifts = smooth((down - AT_KNEE) / (1 - AT_KNEE));
      for (const p of places) {
 -      const [x, z] = [s.hung[p * 3]!, s.hung[p * 3 + 2]!];
@@ -172,18 +226,26 @@ index 182fe159a..8141374c0 100644
        s.places[p * 3] = x * (1 + aside[x < 0 ? 0 : 1]);
        s.places[p * 3 + 1] = top + under * cos + to * sin;
        s.places[p * 3 + 2] = to * cos - under * sin;
-@@ -249,14 +257,49 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
+@@ -249,15 +257,62 @@ export const skirtOverLegs = (rig: CharacterRig, dt: number): void => {
    }
    draw(s);
  };
-+/** How the cloth faces at each place: the mean of its triangles there. As `VertexData.ComputeNormals` has it, to the last bit, in a third of the time: this goes every frame. */
++/** How the cloth faces at each place: the mean of its triangles there. As `VertexData.ComputeNormals` has it, to the last bit, in a third of the time: this goes every frame, and so it takes no arrays apart either. */
 +const face = (at: Float32Array, triangles: Uint32Array, out: Float32Array): void => {
 +  out.fill(0);
 +  for (let i = 0; i < triangles.length; i += 3) {
-+    const [a, b, c] = [triangles[i]! * 3, triangles[i + 1]! * 3, triangles[i + 2]! * 3];
-+    const [bx, by, bz] = [at[b]!, at[b + 1]!, at[b + 2]!];
-+    const [px, py, pz] = [at[a]! - bx, at[a + 1]! - by, at[a + 2]! - bz];
-+    const [qx, qy, qz] = [at[c]! - bx, at[c + 1]! - by, at[c + 2]! - bz];
++    const a = triangles[i]! * 3;
++    const b = triangles[i + 1]! * 3;
++    const c = triangles[i + 2]! * 3;
++    const bx = at[b]!;
++    const by = at[b + 1]!;
++    const bz = at[b + 2]!;
++    const px = at[a]! - bx;
++    const py = at[a + 1]! - by;
++    const pz = at[a + 2]! - bz;
++    const qx = at[c]! - bx;
++    const qy = at[c + 1]! - by;
++    const qz = at[c + 2]! - bz;
 +    let x = py * qz - pz * qy;
 +    let y = pz * qx - px * qz;
 +    let z = px * qy - py * qx;
@@ -202,7 +264,9 @@ index 182fe159a..8141374c0 100644
 +    out[c + 2]! += z;
 +  }
 +  for (let i = 0; i < out.length; i += 3) {
-+    const [x, y, z] = [out[i]!, out[i + 1]!, out[i + 2]!];
++    const x = out[i]!;
++    const y = out[i + 1]!;
++    const z = out[i + 2]!;
 +    const long = Math.sqrt(x * x + y * y + z * z) || 1;
 +    out[i] = x / long;
 +    out[i + 1] = y / long;
@@ -214,19 +278,24 @@ index 182fe159a..8141374c0 100644
 -  VertexData.ComputeNormals(s.places, s.triangles as number[], s.facing);
 -  for (let i = 0; i < s.placeOf.length; i++) {
 -    const [p, sign] = [s.placeOf[i]! * 3, s.facesIn[i] ? -1 : 1];
+-    for (let k = 0; k < 3; k++) {
+-      s.at[i * 3 + k] = s.places[p + k]!;
+-      s.normals[i * 3 + k] = sign * s.facing[p + k]!;
+-    }
 +  const { placeOf, places, facing, facesIn, at, normals } = s;
 +  face(places, s.triangles, facing);
 +  for (let i = 0; i < placeOf.length; i++) {
 +    const p = placeOf[i]! * 3;
 +    const sign = facesIn[i] ? -1 : 1;
-     for (let k = 0; k < 3; k++) {
--      s.at[i * 3 + k] = s.places[p + k]!;
--      s.normals[i * 3 + k] = sign * s.facing[p + k]!;
-+      at[i * 3 + k] = places[p + k]!;
-+      normals[i * 3 + k] = sign * facing[p + k]!;
-     }
++    at[i * 3] = places[p]!;
++    at[i * 3 + 1] = places[p + 1]!;
++    at[i * 3 + 2] = places[p + 2]!;
++    normals[i * 3] = sign * facing[p]!;
++    normals[i * 3 + 1] = sign * facing[p + 1]!;
++    normals[i * 3 + 2] = sign * facing[p + 2]!;
    }
    s.mesh.updateVerticesData(VertexBuffer.PositionKind, s.at);
+   s.mesh.updateVerticesData(VertexBuffer.NormalKind, s.normals);
 diff --git a/packages/engine/test/lying-hands.test.ts b/packages/engine/test/lying-hands.test.ts
 index 3efae1204..6a0edec39 100644
 --- a/packages/engine/test/lying-hands.test.ts

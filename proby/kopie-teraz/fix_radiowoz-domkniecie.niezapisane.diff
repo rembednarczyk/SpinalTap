@@ -1,0 +1,32 @@
+diff --git a/packages/sim/src/world/police-turn.ts b/packages/sim/src/world/police-turn.ts
+index 24b38e2ae..7195bb31e 100644
+--- a/packages/sim/src/world/police-turn.ts
++++ b/packages/sim/src/world/police-turn.ts
+@@ -112,14 +112,14 @@ const touches = (at: { x: number; z: number }, yaw: number, half: { x: number; z
+  * Would the car, backing up `far` m, straight or to `to` with the heading there (`backUp` steers its tail back onto its lane's line), touch one of the
+  * `obstacles` behind it, or something the map has there (`clear`, G-2272)?
+  */
+-const blockedBehind = (car: CarState, far: number, half: { x: number; z: number }, obstacles: readonly Obstacle[], clear: typeof clearOfMap, to?: { x: number; z: number; tx: number; tz: number }): boolean => {
++const blockedBehind = (car: CarState, far: number, half: { x: number; z: number }, obstacles: readonly Obstacle[], clear: typeof clearOfMap, to?: { x: number; z: number; tx: number; tz: number }, read = far): boolean => {
+   const { yaw } = attitude(car.q);
+   const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
+   const end = to ?? { x: car.pos.x - tx * far, z: car.pos.z - tz * far, tx, tz };
+   const behind = obstacles.filter((o) => (o.x - car.pos.x) * tx + (o.z - car.pos.z) * tz < 0);
+   const rear = half.z - half.x;
+   const [now, then] = [{ x: car.pos.x - tx * rear, z: car.pos.z - tz * rear }, { x: end.x - end.tx * rear, z: end.z - end.tz * rear }];
+-  for (let d = 0; d <= far; d += STEP) {
++  for (let d = 0; d <= Math.min(read, far); d += STEP) {
+     const t = far > 0 ? d / far : 0;
+     const tail = { x: now.x + (then.x - now.x) * t, z: now.z + (then.z - now.z) * t };
+     if (behind.some((o) => meets(o, tail, 0, half.x + SWING_CLEAR)) || !clear(tail.x, tail.z, half.x + SWING_CLEAR)) return true;
+@@ -186,7 +186,9 @@ export const backUp = (car: CarState, path: LanePath, along: number, obstacles:
+   const { yaw } = attitude(car.q);
+   if (over < BACK_UP.from || Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz < BACK_UP.facing) return null;
+   const v = forwardSpeed(car);
+-  if (blockedBehind(car, STEP, bodySpec(car.model).half, obstacles, clear)) return speedTo(v, 0, 0);
++  const blocked = (who: readonly Obstacle[], map: typeof clearOfMap): boolean => blockedBehind(car, over, bodySpec(car.model).half, who, map, p, STEP);
++  if (process.env.V_A === "1" ? blocked(obstacles, () => true) : blocked(obstacles, clear)) return speedTo(v, 0, 0);
++  if (blocked([], clear)) return null;
+   // Its nose out to the side it is off that line to: so its tail runs back onto it, where a sloping street carries it off sideways.
+   const off = 2 * ((car.pos.x - p.x) * p.tz - (car.pos.z - p.z) * p.tx);
+   const { steer } = steerAt(car, { x: car.pos.x + p.tx * LOOK_ON + p.tz * off, z: car.pos.z + p.tz * LOOK_ON - p.tx * off });
