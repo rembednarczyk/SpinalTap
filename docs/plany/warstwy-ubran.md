@@ -1,6 +1,6 @@
 # Ubrania warstwami, miejsca w ekwipunku i bielizna Seki (31.12)
 
-Plan do ADR-0132, etapy E14a–E14h. **Polecenie użytkownika (31.12):** „Dorzuć do planu generatora postaci: ubrania na postaci są warstwami/zajmują sloty. Bez ubrań Seki jest w bieliźnie. W załączniku referencje bielizny. Prawdopodobnie potrzebne będzie zwiększenie ilości slotów na ubrania w inventory. Oddzielnym etapem może być dorysowanie brakujących części ubrania ze stroju Seki itd. Rozejrzyj się jak ten problem jest rozwiązywany w gamedevie i dopasuj do tego plan”.
+Plan do ADR-0132, etapy E14a–E14i. **Polecenie użytkownika (31.12):** „Dorzuć do planu generatora postaci: ubrania na postaci są warstwami/zajmują sloty. Bez ubrań Seki jest w bieliźnie. W załączniku referencje bielizny. Prawdopodobnie potrzebne będzie zwiększenie ilości slotów na ubrania w inventory. Oddzielnym etapem może być dorysowanie brakujących części ubrania ze stroju Seki itd. Rozejrzyj się jak ten problem jest rozwiązywany w gamedevie i dopasuj do tego plan”.
 
 Zmienia decyzję z 23.12 „zostaw na razie trzy miejsca w ekwipunku”. Arkusze wzoru leżą poza repozytorium, tak jak wzór z 29.12.
 
@@ -52,6 +52,15 @@ Zmienia decyzję z 23.12 „zostaw na razie trzy miejsca w ekwipunku”. Arkusze
 3. Warstwa częściowo zakryta bierze kształt „wciśnięty” w strefach pod wyższą.
 4. Wynik jest scalany w jedną siatkę na stary atlas. Liczone raz przy zmianie, poza klatką rozgrywki.
 
+### Kabury i paski
+**Użytkownik (31.12):** „Broń na ciele niech dostaje kabury i paski - może przy okazji wykorzystamy je na już ubranych modelach”.
+- **Dziś** broń wisi w powietrzu: `loadout.ts` ma tylko niewidoczne punkty zaczepienia na prawym biodrze, lewym biodrze i skośnie na plecach. Kabury, pasa ani paska nie rysuje.
+- **Zestaw części:** pas biodrowy z kaburą pistoletu, pętla na pałkę, pasek przez pierś z pochwą na ostrze, pas nośny broni długiej, opaska udowa jako wariant bez spodni.
+- **Osobna warstwa** (70, nad ubraniem), wspólna dla wszystkich: dopasowuje się do warstwy pod spodem, więc ten sam pas leży na spodniach i na gołym biodrze.
+- **Kiedy widać:** gdy postać ma daną broń, także gdy trzyma ją w ręce (pusta kabura). Nie jest przedmiotem, nie zajmuje miejsca w ekwipunku i nie chroni.
+- **Kto nosi:** Seki, policja, Tessen, Hebi i inni uzbrojeni, w krojach frakcji: służbowy, uliczny, taktyczny. Kolory z materiałów postaci.
+- Paski są scalane z siatką stroju, więc nie dokładają wywołań rysowania. Pas skrosowany „Ostatniego kursu” zostaje i może trzymać pochwę ostrza.
+
 ### Brakujące części stroju
 Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, boki i rękawy bluzki pod kurtką i kamizelką, podszewka i przód rozpiętej kurtki, pas spodni pod bluzką, cholewki butów pod nogawką, tył kamizelki, całe stopy.
 
@@ -59,6 +68,7 @@ Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, bo
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Przyjęte, gdy |
 |---|---|---|---|---|
 | E14a | ciało Seki bez dziur, ze stopami i bielizną jako warstwą podstawową; arkusz dla użytkownika | M | E8s w grze | arkusz przyjęty przez użytkownika; test: żadna postać poza dorosłą Seki nie ma tej warstwy |
+| E14i | kabury i paski na broń na dzisiejszych, ubranych modelach: Seki, policja, gangi; zdjęcia przed i po. Drugi, mały krok po E14c: te same paski na ciele bez ubrania | M | E8s w grze | na zdjęciach żadna schowana broń nie wisi w powietrzu; przebicie najwyżej 2 mm w chodzie, biegu, kucaniu i siadzie; liczba wywołań rysowania bez zmian; dobycie i schowanie broni trafia w kaburę |
 | E14b | spis i dorysowanie brakujących części stroju „Ostatni kurs” | L | E14a | każda część osobno na ciele nie ma dziury z żadnej strony; w pełnym stroju obraz bez różnic wobec dzisiejszego |
 | E14c | strefy, zakrywanie, kształt „wciśnięty” i scalanie w grze | L | E14b | wszystkie zestawienia części w chodzie, biegu, kucaniu i siadzie: przebicie najwyżej 2 mm, zero dziur; tyle samo wywołań rysowania i trójkątów co dziś w pełnym stroju |
 | E14d | siedem miejsc w `core`, podział pancerza, zapis w wersji 71 z migracją | M | nic, scalany razem z E14e | stary zapis: ten sam strój, ten sam pancerz w każdej strefie; bluzka i buty dołożone, żeby nikt nie został bez nich |
@@ -73,7 +83,7 @@ E10 i E11 budują ubrania od razu w strefach i warstwach z tego planu. E12 (wszc
 - **Pamięć:** pełne ciało i pełne ubrania to więcej trójkątów w pliku niż na ekranie. Limit 300 MiB modeli jest prawie pełny (281,6), więc E14a mierzy przyrost przed budową reszty.
 - **Przebrania (ADR-0033)** czytają ubranie na torsie: po podziale liczy się warstwa wierzchnia, którą widać.
 - **Fabuła:** Seki może wejść w scenę w bieliźnie. Sceny i rozmowy zostają bez zmian i nie wspominają o stroju; E14e sprawdza, czy któraś nie opisuje ubrania, którego nie ma na sobie.
-- **Przedmioty na ubraniu:** kabura, pas i plecak wiszą dziś na stroju; bez spodni i kurtki potrzebują własnych pasków albo muszą zniknąć. Rozstrzyga E14c na zdjęciach.
+- **Kabury i ruch:** pas z kaburą nie może przebijać spodni ani wisieć nad gołym biodrem. Te same warstwy i luzy co ubrania, pomiar w chodzie, biegu, kucaniu i siadzie.
 
 ## Decyzje użytkownika (31.12)
 „Tak, siedem miejsc, a bielizna taka jak na referencjach bez dodatkowych zabudowań - w mieście można paradować w samej bieliźnie, przechodnie nie reagują poza rzucaniem komentarzy”.

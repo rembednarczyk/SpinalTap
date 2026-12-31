@@ -189,6 +189,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 201 | luźne | 0132 E8b | po jednej: Ume, Ren, Oyaji, Kurosawa, Genzō, Nao | S albo M na postać | E8a; od szóstego pliku E13 | engine/ui/tools |
 | 202 | luźne | 0132 E9 | poziom zamożności w kartach postaci, stali bywalcy z poziomem z ręki | M | E8a, K15 | engine/ui/tools |
 | 258 | luźne | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` | M | E8s w grze | engine/ui/tools |
+| 263 | luźne | 0132 E14i | kabury i paski na broń na ubranych modelach (dziś broń wisi w powietrzu) | M | E8s w grze | engine/ui/tools |
 | 259 | luźne | 0132 E14b | brakujące części stroju „Ostatni kurs” | L | E14a | engine/ui/tools |
 | 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
 | 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |
