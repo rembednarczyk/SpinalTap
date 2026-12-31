@@ -1,0 +1,165 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e767275ea4547a3fd0b5e931bacc256a9d914a77",
+ "baseline": {
+  "files": 3,
+  "tests": 440,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stopa niskich stopni 0,15 m niżej",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "unfinished": 424,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) climbs the low steps on the square in risers of the norm, alike in all its strips: AssertionError: expected [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ] to deeply equal [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "246e5574549781f7"
+  },
+  {
+   "name": "bieg 3 z rampą na oba podesty",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "unfinished": 418,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) ends w1305889408 on its landing: no slope left past the last step or before the first, over its whole width: AssertionError: expected 0.11175353988025627 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "48126d4057eca28f"
+  },
+  {
+   "name": "podesty kładzione na biegi",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "e5f64c0984f406d1"
+  },
+  {
+   "name": "drobna komórka: punkt na przekątnej części z niższej",
+   "file": "packages/core/src/world/city-geo.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/core/test/terrain-fine.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/core/test/terrain-fine.test.ts > a terrain grid with finer heights in one cell (G-849) takes the cell's own heights at its parts' corners and between them: AssertionError: expected 3 to be close to 4, received difference is 1, but expected 5e-13"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/core/test/terrain-fine.test.ts"
+   ],
+   "key": "4b0fceec195b6a2e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 2 podestów",
+  "mutacje": [
+   {
+    "nazwa": "stopa niskich stopni 0,15 m niżej",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const SQUARE_FOOT = -19.16;",
+    "zamiana": "const SQUARE_FOOT = -19.31;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bieg 3 z rampą na oba podesty",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "level: [0, 0]",
+    "zamiana": "level: [-0.6, -0.6]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podesty kładzione na biegi",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "    return ramp(past(a, b, -UNDER), next ? past(b, a, -UNDER) : b, f.to, f.to);\n  }),\n  ...FLIGHTS.map(slope),",
+    "zamiana": "    return ramp(past(a, b, -UNDER), next ? past(b, a, -UNDER) : b, f.to, f.to);\n  }).reverse(),\n  ...FLIGHTS.map(slope).reverse(),",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drobna komórka: punkt na przekątnej części z niższej",
+    "plik": "packages/core/src/world/city-geo.ts",
+    "tekst": "const [fx, fz] = [tx * parts - c, tz * parts - r];",
+    "zamiana": "const [fx, fz] = [tx * parts - c, tx * parts - c];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/terrain-fine.test.ts"
+    ]
+   }
+  ]
+ }
+}

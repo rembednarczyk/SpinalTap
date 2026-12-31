@@ -1,0 +1,167 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e767275ea4547a3fd0b5e931bacc256a9d914a77",
+ "baseline": {
+  "files": 2,
+  "tests": 437,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stopa niskich stopni 0,2 m wyżej: próg przed pierwszym",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "unfinished": 424,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) climbs the low steps on the square in risers of the norm, alike in all its strips: AssertionError: expected [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ] to deeply equal [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "4418d490654e5776"
+  },
+  {
+   "name": "plac 0,12 m wyżej",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "unfinished": 424,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) climbs the low steps on the square in risers of the norm, alike in all its strips: AssertionError: expected [ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 ] to deeply equal [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "a8aa47e9a034a5aa"
+  },
+  {
+   "name": "bieg 3 za krótki",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "a485e9e2bc368b04"
+  },
+  {
+   "name": "dojście do NMT kładzione na podest",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 437,
+    "unfinished": 432,
+    "failedFiles": [
+     "packages/sim/test/castle-stairs.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/castle-stairs.test.ts > the castle's stairs (T-113, G-849) leads the top landing on from its level stretch into the NMT's slope, no kerb between them or at its end: AssertionError: -4.5: expected 0.04481218372860951 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-norm.test.ts"
+   ],
+   "key": "448ed685c2f09c4e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 2 podestów",
+  "mutacje": [
+   {
+    "nazwa": "stopa niskich stopni 0,2 m wyżej: próg przed pierwszym",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "const SQUARE_FOOT = -19.16;",
+    "zamiana": "const SQUARE_FOOT = -18.98;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plac 0,12 m wyżej",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "square: -18.66",
+    "zamiana": "square: -18.54",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bieg 3 za krótki",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "level: [0, 0]",
+    "zamiana": "level: [1.2, 1.2]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dojście do NMT kładzione na podest",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "ramp(past(top, foot, -TOP_LEVEL), past(top, foot, -TOP_END.past), to, TOP_END.y)",
+    "zamiana": "ramp(past(top, foot, 0), past(top, foot, -TOP_END.past), to, TOP_END.y)",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-norm.test.ts"
+    ]
+   }
+  ]
+ }
+}

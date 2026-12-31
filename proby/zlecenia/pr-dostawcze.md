@@ -10,7 +10,7 @@
 - Dwa płoty przy linii dostaw mają zmienione wycięcia.
 
 **Dowód**
-- `van-lines.test.ts`: obrys auta na 20 trasach, 41 trafień przed, 0 po (`dostawcze-dowod`).
+- `van-lines.test.ts`: obrys auta na 20 trasach, 41 trafień przed, 0 po (`dostawcze-dowod3`).
 - Z listy `LEFT` zeszło 27 brył; zostaje Alchemia P-1.
 - Zdjęcia: `dostawcze-arkusz-{krakowskie,archidiakonska}.png`.
 

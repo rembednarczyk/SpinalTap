@@ -20,3 +20,6 @@ PR #2219 (portal) zmienia facade2077 i toon-shader, PR limitu miasta zmienia map
 
 ## Stan 30.12, 23:20
 Kod, testy i pliki są w commicie 7175519d3 (`packages/engine/src/npr/wall-files.ts`, test `packages/engine/test/wall-files.test.ts`); napisał je orkiestrator. **Zostaje do sprawdzenia:** (a) w zbudowanym dist nie ma kodu liczącego wzory (np. `octaves`, `strokesOf`) w paczce gry, (b) zdjęcia przed i po z „Dowodu wyglądu”, (c) pomiar startu z punktu 7, (d) `podglad` i `zdjecia` czekają na pliki (gra trzyma `scene.addPendingData`), (e) mutacje zmienionych linii, (f) `pnpm gates`.
+
+## Stan 31.12, 00:40
+(b), (c) i (e) zrobione przez orkiestratora, do sprawdzenia przez kontrolę: zdjęcia S/wzory-zdj1 i porównanie S/wzory-por.png; pomiar S/wzory-start1/skrypty/start-{high,low}/*.json. Suma długich zadań: high 37,5 → 36,6 s, low 31,5 → 33,1 s (średnie z trzech biegów; na low wynik po zmianie jest gorszy, rozrzut biegów 31,5-34,4 s). Oceń, czy to szum, czy koszt wczytania plików (kopiowanie, mipmapy, ponowne wysłanie tekstury). Zostają (a) i (d).
