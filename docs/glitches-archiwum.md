@@ -2,6 +2,52 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2252 Wstający opierają się na czubkach prostych palców zamiast na płaskiej dłoni
+- Ważność: S3 · Zasięg: wstawanie po ogłuszeniu (klip gettingUp) i po powaleniu (standUp), wszystkie postacie
+- Opis: Pytanie użytkownika 29.12. Palce działają: klip gettingUp ma w fazie podparcia palce na 0 % (proste, jak przy dłoni płasko na ziemi), ale nadgarstek zgięty tylko 1-49 stopni zamiast ok. 90, więc dłoń zwisa w dół. Import zgięcie nadgarstka przenosi (hardLanding do 89, dodgeRoll do 93 stopni), czyli brak jest najpewniej w samym klipie; pliku źródłowego nie sprawdzono, bo nie ma go w kontenerze. standUp: najwyżej 56 stopni. Kierunek: gdy dłoń niesie ciężar na ziemi, kładzie się płasko, nadgarstek się zgina, palce lekko ugięte. Ten sam ruch powinien zdjąć 4,5 cm prawej dłoni w ziemi przy zwykłym wstawaniu (G-2193). Zmienia ruch rąk: zgoda użytkownika i film przed scaleniem.
+- Status: naprawione (31.12, 2232 scalony); wcześniej: w naprawie (29.12: zgoda użytkownika na wdrożenie; Seki z trzema poprawkami, potem reszta postaci); wcześniej: zgłoszone, zgoda użytkownika 29.12 na próbę na Seki; wcześniej: zablokowane
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: dłoń niosąca ciężar leży płasko do 15 stopni od gruntu, nadgarstek do 90 stopni, bez skoku, 39 postaci
+- Źródło sprawdzone 29.12 (Getting Up.fbx z Dysku): w samej animacji lewa dłoń przy podparciu stoi 75-78 stopni od płaskiej, prawa 38-48, więc wierny przekaz jej nie poprawi i płaską dłoń trzeba dodać w grze. W Stand Up leżące dłonie są w źródle 41-65 stopni od płaskiej, a po naszym zapisie 84-90: klip trzyma tylko kierunki ramienia, przedramienia i dłoni, bez obrotu dłoni wokół własnej osi. Obliczenie na 31 klipach Mixamo według wzorów gry: błąd obrotu dłoni mediana 21, co dziesiąta próbka ponad 74, najwyżej 134 stopnie; obojczyki (gra ich nie rusza) mediana 14, najwyżej 46; palce stóp najwyżej 63. Modele mają wszystkie te kości (54, sprawdzone 7 plików vrm). Propozycja pełnego przekazu kości czeka na decyzję użytkownika.
+- 29.12: próba na Seki przyjęta przez niezależnego recenzenta (7, 7, 8, 7, 7), film u użytkownika, decyzja czeka. Średnie odchylenie dłoni od animacji: chód 34 → 5 stopni, bieg 20 → 11, ciosy ok. 50 → 4, przewrót 73 → 4, wstawanie 32 → 3 i 58 → 5 (pomiar sprzed ostatnich poprawek). Do poprawy: prosty łokieć i niskie biodra przy wstawaniu po ogłuszeniu, poślizg dłoni 19 cm po powaleniu, za szybkie wyjście z przewrotu.
+
+### G-2272 Cofanie radiowozu nie ma łącznej granicy i nie czyta mapy za wozem
+- Ważność: S4 · Zasięg: world/police-turn.ts backUp, blockedBehind; police-stages.ts warunki hunt
+- Opis: Kontrola #2209: gdy ktoś co pół sekundy staje na nowo 1 m przed maską, wóz cofa odcinkami do 29,5 m i dotyka ścian i aut (do 2 kJ). Wyszło tylko przy przestawianiu postaci. Warunki hunt przy backUp i sweepClear nie mają testu.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2235 Radiowóz pcha Seki, która staje przy punkcie zawracania, gdy wóz już tam jest
+- Ważność: S3 · Zasięg: Seki 1,5-2 m od punktu; dojazd na Karłowicza (-304;-226), Plac Zamkowy (678;160)
+- Opis: Kontrola 2 #2181: pchnięcie ponad 0,3 m w 55 z 104 ustawień (przed zmianą 49), potem uderzenie do 29,9 kJ (przed 41,6). Na Karłowicza pcha stojącą do 2,3 m w 5 z 12 (przed 7 z 12). Bez obrażeń Seki.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: częściowo (#2209: pchnięcia ponad 0,3 m 55 → 21 ze 104 ustawień; w 22 sonda stawia Seki w bryle wozu); wcześniej: w PR #2209; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2234 Radiowóz objeżdża Seki u zbiegu Słowikowskiego i Szkolnej i wjeżdża w bryłę
+- Ważność: S3 · Zasięg: (996;591), Seki przy zawracającym wozie
+- Opis: Kontrola #2181: 2 z 32 ustawień, 47,8 i 50,6 kJ (przed zmianą 9 z 32, 51-59 kJ); nie dojeżdża 5 z 32 (przed 13).
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2233 Kapucyńska S 20: zawracający radiowóz zahacza słupek, gdy Seki stoi przy punkcie
+- Ważność: S4 · Zasięg: słupek (161;-194), Seki 1,6-2,4 m od punktu, kąty 200-232 stopni
+- Opis: Kontrola #2181: 10 z 27 ustawień, 1,9-2,1 kJ. Przed #2181 wóz pchał tam Seki albo nie dojeżdżał.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2232 Radiowóz mijający stojące auto nie liczy odsunięcia przy autach z naprzeciwka
+- Ważność: S4 · Zasięg: police-beside.ts goBy, sąsiedni pas bliżej niż 2,7 m od osi
+- Opis: Kontrola #2181: goBy odsuwa wóz do 0,3 m w bok, a gapRound czyta auta z naprzeciwka bez tego odsunięcia. Sonda na Grafa: pas z naprzeciwka 2,45 m od osi daje uderzenie 19,8 kJ, 2,7 m luz 0,16 m. Pasy leżą zwykle od 2,6 m. Bez testu: warunek o === over w goBy i besideSpeed bez mijanego auta.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2203 Radiowóz nie dojeżdża na wezwanie na Słowikowskiego (trasa 82, S 20)
+- Ważność: S3 · Zasięg: 3 z 3 ziaren w 55 s, wóz stoi 14-17 s
+- Opis: Tak samo na main przed #2175. Znalezione w kontroli #2175.
+- Status: naprawione (31.12, 2230 scalony); wcześniej: częściowo (29.12, #2181): osobówkę na końcu pasa wóz mija; szersze auto (połowa szerokości od 0,975 m) nadal go blokuje, także przy powrocie (896;625); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+- 29.12: z 8 wezwań na Słowikowskiego dojeżdża 6 (przedtem 2), w 2 wóz ociera czekające auto 0,5-0,9 kJ: pochyła jezdnia znosi go ok. 0,25 m, a goBy czyta linię, nie wóz. Próba pełzania 1 m/s przy 0,12 m dała 2 zderzenia w 117 ustawieniach i została wycofana. Przy okazji w docs/mutacje/radiowoz-reszta.json opis „równoważna” przy besideSpeed poprawić na „prawie równoważna”.
+
 ### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
 - Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
 - Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.

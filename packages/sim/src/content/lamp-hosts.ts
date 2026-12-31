@@ -1,4 +1,4 @@
-import { BARRIER_THICKNESS, type BarrierKind, type GroundPoint, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, SpatialHash, type StreetPropItem, lampPierHalf } from "@seki/core";
+import { BARRIER_THICKNESS, type BarrierKind, type GroundPoint, LAMP_HOSTS, LOW_WALL, STANDING_LAMPS, SpatialHash, type StreetPropItem } from "@seki/core";
 import { FARA_RUIN_IDS } from "./lublin/fara-pad";
 import { distanceToPiece } from "./lublin/furniture";
 import { MAP_REACH } from "./lublin/map-chunks";
@@ -21,8 +21,6 @@ interface HostSegment {
   readonly a: GroundPoint;
   readonly b: GroundPoint;
   readonly half: number;
-  /** How far from `a` and from `b` a lamp's foot stays (m): its pier's half where the wall ends there, none where it runs on. */
-  readonly ends: readonly [number, number];
 }
 
 /**
@@ -55,28 +53,19 @@ const hostsOf = (c: LublinChunkData): SpatialHash<HostSegment> => {
   for (const w of c.barriers ?? []) {
     if (!lampHostWall(w)) continue;
     const half = BARRIER_THICKNESS[w.kind] / 2;
-    // Past a wall's end its pier stood half in the air (G-2279). At the chunk's edge the wall may run on in the next one, at another wall's point in that one.
-    const inset = (i: number): number => {
-      const [x, z] = [w.line[i] as number, w.line[i + 1] as number];
-      const cut = Math.min(Math.abs(x - c.bounds.minX), Math.abs(x - c.bounds.maxX), Math.abs(z - c.bounds.minZ), Math.abs(z - c.bounds.maxZ)) <= BARRIER_SLACK;
-      const meets = (c.barriers ?? []).some((o) => LAMP_HOSTS.has(o.kind) && o.line.some((v, k) => k % 2 === 0 && (o !== w || k !== i) && Math.hypot(v - x, (o.line[k + 1] as number) - z) < half));
-      return cut || meets ? 0 : lampPierHalf(w.kind);
-    };
     for (let i = 2; i + 1 < w.line.length; i += 2) {
       const a = { x: w.line[i - 2] as number, z: w.line[i - 1] as number };
       const b = { x: w.line[i] as number, z: w.line[i + 1] as number };
-      grid.insert({ a, b, half, ends: [i === 2 ? inset(0) : 0, i + 2 >= w.line.length ? inset(i) : 0] }, Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z));
+      grid.insert({ a, b, half }, Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z));
     }
   }
   return grid;
 };
 
-/** The point of segment a-b nearest (x, z), `from` and `to` metres off its ends at the least (its middle, where it is too short). */
-const nearestOn = (s: HostSegment, x: number, z: number, [from, to]: readonly [number, number] = [0, 0]): GroundPoint => {
+/** The point of segment a-b nearest (x, z). */
+const nearestOn = (s: HostSegment, x: number, z: number): GroundPoint => {
   const [dx, dz] = [s.b.x - s.a.x, s.b.z - s.a.z];
-  const len = Math.hypot(dx, dz) || 1;
-  const [lo, hi] = from + to < len ? [from / len, 1 - to / len] : [0.5, 0.5];
-  const t = Math.max(lo, Math.min(hi, ((x - s.a.x) * dx + (z - s.a.z) * dz) / (len * len)));
+  const t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / (dx * dx + dz * dz || 1)));
   return { x: s.a.x + dx * t, z: s.a.z + dz * t };
 };
 
@@ -98,7 +87,7 @@ export const lampHostIn = (reach: ChunkReach): ((item: StreetPropItem) => Ground
       grids(c).some(box.minX, box.minZ, box.maxX, box.maxZ, (s) => {
         const p = nearestOn(s, item.x, item.z);
         const d = Math.hypot(p.x - item.x, p.z - item.z);
-        if (distanceToPiece(item, p.x, p.z) < FURNITURE_ROOM + s.half && (best === null || d < best.d)) best = { p: nearestOn(s, item.x, item.z, s.ends), d };
+        if (distanceToPiece(item, p.x, p.z) < FURNITURE_ROOM + s.half && (best === null || d < best.d)) best = { p, d };
         return false;
       });
     }

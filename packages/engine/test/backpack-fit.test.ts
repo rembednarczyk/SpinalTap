@@ -111,10 +111,10 @@ describe("the pack on every body that wears one (G-2149)", () => {
     await stage.ready();
   }, 20_000);
 
-  it.each(WEARERS.map(([who], i) => [who, i + 1] as const))("%s: on the back in a stand, a walk, a run and a crouch", (who, n) => {
+  it.each(WEARERS.map(([who], i) => [who, i + 1] as const))("%s: on the back in a stand, a walk, a run, a sprint and a crouch", (who, n) => {
     const id = n as EntityId;
     const seen: Record<string, Fit> = {};
-    for (const [doing, speed, amount] of [["stands", 0, 0], ["walks", 1.4, 0], ["runs", 4.2, 0], ["crouches", 0, 1]] as const)
+    for (const [doing, speed, amount] of [["stands", 0, 0], ["walks", 1.4, 0], ["runs", 4.2, 0], ["sprints", 6, 0], ["crouches", 0, 1]] as const)
       for (let i = 1; i <= 40; i++) {
         stage.views.move(id, { ...STAND, speed, crouch: amount } as never);
         stage.views.update(1 / 30);

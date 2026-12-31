@@ -12,7 +12,7 @@ import { testSite } from "./superstructure-load";
 import { nullRenderer } from "./fixtures/null-renderer";
 import { SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
 
-/** The clinic's door and sign as the renderer hangs them (ADR-0143 P3a-3 c): of 2077 where the fronts are, as they were in the player's game. */
+/** The clinic's door and sign as the renderer hangs them (ADR-0143 P3a-3 c): of 2077 where the fronts are, the door with the rooms too, as they were in the player's game. */
 
 const FULL: NonNullable<RendererOptions["look"]> = { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: true, neons: true, wet: true, figures: true };
 const LOOKS = [undefined, { ...FULL, facades: false }] as const;
@@ -29,10 +29,9 @@ const hung = (look: RendererOptions["look"], view: ViewDescriptor, at: { readonl
 };
 
 describe("the clinic's door and sign in the game", () => {
-  it("has the door of the portal where the fronts of 2077 are, and its plate of glass elsewhere", () => {
-    const full = hung(FULL, DOOR, SHUT).mesh!;
-    expect(full.getTotalVertices()).toBeGreaterThan(500);
-    for (const look of LOOKS) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeLessThan(100);
+  it("has the door of the portal where the fronts of 2077 or the rooms behind the glass are, and its plate of glass elsewhere", () => {
+    for (const look of [FULL, { ...FULL, facades: false }, { ...FULL, rooms: false }]) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeGreaterThan(500);
+    for (const look of [undefined, { ...FULL, facades: false, rooms: false }]) expect(hung(look, DOOR, SHUT).mesh!.getTotalVertices(), JSON.stringify(look)).toBeLessThan(100);
   });
 
   it("slides the new door with the game's", () => {

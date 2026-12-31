@@ -14,7 +14,7 @@ import { AD_BANNERS, AD_LANDSCAPE, planCanyonSigns } from "../src/renderer/mapci
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import type { FacadeFrame } from "../src/renderer/mapcity/facade-frame";
 import type { PropSlot } from "../src/renderer/mapcity/facade-props";
-import { ROD_SEED, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
+import { ROD_SEED, ROD_SHEET_SEED, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { planNearSuper, planSuperSigns, superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { superDesignOf } from "../src/renderer/mapcity/superstructure/assigned";
@@ -156,24 +156,26 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
     // Their lines, corner for corner, in the near mesh.
     builder.near(cell, null, () => []);
     const lines = new MeshSink();
-    planNeonLines(lines, cell.curtains, false);
+    planNeonLines(lines, cell.curtains);
     expect(lines.vertexCount).toBeGreaterThan(48);
     const near = cell.near!.getVerticesData("position")!;
     const at = (q: ArrayLike<number>, v: number) => [0, 1, 2].map((k) => Math.fround(q[v * 3 + k]!)).join();
     const has = new Set(Array.from({ length: near.length / 3 }, (_, v) => at(near, v)));
     expect(Array.from({ length: lines.vertexCount }, (_, v) => at(lines.positions, v)).filter((x) => !has.has(x))).toEqual([]);
-    // Without the parameter the cell knows no curtains, and a phone hangs none.
+    // Without the parameter the cell knows no curtains; a phone has a sheet of each in place of its rods (F3).
     const off = build(false).cell;
     expect(off.curtains).toEqual([]);
     const lite = build(true, true);
     const seeds = lite.cell.signs?.getVerticesData("uv2") ?? [];
     expect(Array.from({ length: seeds.length / 2 }, (_, v) => v).filter((v) => Math.round(seeds[v * 2]!) === ROD_SEED && Math.round(seeds[v * 2 + 1]!) === MAP_SIGN_KIND.tube)).toEqual([]);
-    // Nor the dark lines alone, with nothing on them.
+    const sheets = Array.from({ length: seeds.length / 2 }, (_, v) => v).filter((v) => Math.floor(seeds[v * 2]!) >= ROD_SHEET_SEED && Math.floor(seeds[v * 2]!) < ROD_SHEET_SEED + 3 && Math.round(seeds[v * 2 + 1]!) === MAP_SIGN_KIND.tube);
+    expect(sheets).toHaveLength(4 * lite.cell.curtains.filter((s) => spanNeon(s, false)).length);
+    // On the same dark lines.
     lite.builder.near(lite.cell, null, () => []);
     const plain = lite.cell.near!.getVerticesData("position")!;
     const drawn2 = new Set(Array.from({ length: plain.length / 3 }, (_, v) => at(plain, v)));
     expect(plain.length).toBeGreaterThan(300);
-    expect(Array.from({ length: lines.vertexCount }, (_, v) => at(lines.positions, v)).filter((x) => drawn2.has(x))).toEqual([]);
+    expect(Array.from({ length: lines.vertexCount }, (_, v) => at(lines.positions, v)).filter((x) => !drawn2.has(x))).toEqual([]);
   });
 
   it("put the dishes and aerials on the new roofs, turned to the street, where a roof has room for them", () => {
@@ -210,7 +212,7 @@ describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
     const own = fronts.sink.vertexCount;
     // The lines the full look's curtains hang from are in the near mesh too: some fifty corners each.
     const lines = new MeshSink();
-    planNeonLines(lines, cell.curtains, false);
+    planNeonLines(lines, cell.curtains);
     expect(lines.vertexCount).toBeGreaterThan(3 * 48 - 1);
     expect(lines.vertexCount).toBeLessThan(cell.spans.length * 48);
     expect(own).toBeGreaterThan(10_000);

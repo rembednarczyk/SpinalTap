@@ -8,6 +8,7 @@ import { deathClipEnd, deathPosed, dieFromHere, poseDeathFromClip } from "./clip
 import { deathReach } from "./clips/death-reach";
 import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
 import { wrap } from "./clips/lay-frame";
+import { skirtOverLegs } from "./skirt-legs";
 
 /**
  * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
@@ -235,6 +236,7 @@ export class CharacterDeaths {
 
   /** One frame of the death: on the ragdoll (true) or the clip of the way the last hit came (ADR-0090); `sink` past the linger. */
   private play(rig: CharacterRig, dt: number, sink: boolean): boolean {
+    skirtOverLegs(rig, dt);
     if (this.lying.has(rig) && this.hold(rig, dt)) {
       rig.dying = (rig.dying ?? 0) + dt;
       if (sink) rig.root.position.y -= deathSink(rig.dying);
