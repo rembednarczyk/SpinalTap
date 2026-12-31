@@ -1,0 +1,411 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-schody3/v-mut.json",
+ "ref": "HEAD",
+ "sha": "fe6fd1d5159d8bdd49c8aeb7632a94545c6c71ed",
+ "baseline": {
+  "files": 8,
+  "tests": 508,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ścianka końca bez składowej z (biegi wzdłuż z)",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 508,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "f803ad9c05ab44ac"
+  },
+  {
+   "name": "środek pasa po złej stronie osi na biegu wzdłuż z",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 437,
+    "unfinished": 424,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) climbs the low steps on the square in risers of the norm, alike in all its strips: AssertionError: expected [ 3, 3, 2, 2, 2, 2, 2, 2, 2, 2 ] to deeply equal [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "ec58594244085409"
+  },
+  {
+   "name": "stopnie bez przycięcia do końców pasa",
+   "file": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 451,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/steps-run.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-run.test.ts > the strips of a wide flight drawn along its run (G-2277) are laid from the run's end where they end within 0.3 m of it, from their own farther off: AssertionError: expected +0 to be close to 0.2, received difference is 0.2, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "aeae9481284130e1"
+  },
+  {
+   "name": "otwarty koniec biegu ginie między tabelą a gruntem",
+   "file": "packages/sim/src/content/lublin/terrain-items.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 488,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/step-bands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/step-bands.test.ts > the ground under the map's flights (G-2278) stops nobody on the path along the foot of the flight w1306444444, or on the one over the castle's upper landing: AssertionError: expected 1.6324531987326565 to be less than 0.7002075382097097"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "9db5ef242f0a3235"
+  },
+  {
+   "name": "główny bieg zamku bez poziomych końców",
+   "file": "packages/sim/src/content/lublin/castle-stairs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 451,
+    "unfinished": 422,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) climbs w1305889408 in risers of the norm, alike in all its strips: AssertionError: expected 0.009114210474570505 to be less than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "b7a1991547fc00cc"
+  },
+  {
+   "name": "drobne komórki zamku giną, gdy nic ich nie rusza",
+   "file": "packages/sim/src/content/lublin/step-bands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 451,
+    "unfinished": 424,
+    "failedFiles": [
+     "packages/engine/test/steps-norm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/steps-norm.test.ts > the castle's stairs on the game's ground (G-849) climbs the low steps on the square in risers of the norm, alike in all its strips: AssertionError: expected [ Array(10) ] to deeply equal [ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "a7a2978e7f7029b0"
+  },
+  {
+   "name": "latarnia odrzucana tylko na stopniach, nie w pasie",
+   "file": "tools/osm-import/src/props-steps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 472,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/osm-import/test/props-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/props-steps.test.ts > a lamp by a flight of steps (G-2279) steps out of the lane onto the paving or the green beside it, and goes rather than stand in one: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 106,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "26ad83d9b09f8be0"
+  },
+  {
+   "name": "bieg z mapy zaokrąglony do 0,1 m",
+   "file": "tools/osm-import/src/labels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 472,
+    "unfinished": 3,
+    "failedFiles": [
+     "tools/osm-import/test/labels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/labels.test.ts > chunk runs of steps (G-840, G-2278) share the way's steps among its runs by length, adding up to the count: AssertionError: expected [ 60.1, 50, 90, 50 ] to deeply equal [ 60.123, 50, 90, 50.046 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 106,
+   "tests": [
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/castle-stairs.test.ts",
+    "packages/engine/test/steps-run.test.ts",
+    "packages/engine/test/steps-norm.test.ts",
+    "packages/engine/test/terrain-fine.test.ts",
+    "tools/osm-import/test/props-steps.test.ts",
+    "tools/osm-import/test/labels.test.ts"
+   ],
+   "key": "47cf40997ca39b14"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2278/2277/2279",
+  "mutacje": [
+   {
+    "nazwa": "ścianka końca bez składowej z (biegi wzdłuż z)",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "const out = { x: off * box.ux, y: 0, z: off * box.uz };",
+    "zamiana": "const out = { x: off * box.ux, y: 0, z: 0 };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "środek pasa po złej stronie osi na biegu wzdłuż z",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "cx: a.x + ux * t - uz * v,",
+    "zamiana": "cx: a.x + ux * t + uz * v,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stopnie bez przycięcia do końców pasa",
+    "plik": "packages/engine/src/renderer/mapcity/steps-plan.ts",
+    "tekst": "Math.max(0, Math.min(length, t - foot))",
+    "zamiana": "t - foot",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "otwarty koniec biegu ginie między tabelą a gruntem",
+    "plik": "packages/sim/src/content/lublin/terrain-items.ts",
+    "tekst": "rings: rings.map(pairs), open }))",
+    "zamiana": "rings: rings.map(pairs) }))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "główny bieg zamku bez poziomych końców",
+    "plik": "packages/sim/src/content/lublin/castle-stairs.ts",
+    "tekst": "level: [0.2, 0.1] },\n  // w1305940837",
+    "zamiana": "level: [0, 0] },\n  // w1305940837",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drobne komórki zamku giną, gdy nic ich nie rusza",
+    "plik": "packages/sim/src/content/lublin/step-bands.ts",
+    "tekst": "let moved = g.fine?.cells.has(key) ?? false;",
+    "zamiana": "let moved = false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "latarnia odrzucana tylko na stopniach, nie w pasie",
+    "plik": "tools/osm-import/src/props-steps.ts",
+    "tekst": "bad: (q: Pt) => inStepsLane(site, q)",
+    "zamiana": "bad: (q: Pt) => site.onSteps(q)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bieg z mapy zaokrąglony do 0,1 m",
+    "plik": "tools/osm-import/src/labels.ts",
+    "tekst": "Math.round(v * 1000) / 1000 + 0",
+    "zamiana": "Math.round(v * 10) / 10 + 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/castle-stairs.test.ts",
+     "packages/engine/test/steps-run.test.ts",
+     "packages/engine/test/steps-norm.test.ts",
+     "packages/engine/test/terrain-fine.test.ts",
+     "tools/osm-import/test/props-steps.test.ts",
+     "tools/osm-import/test/labels.test.ts"
+    ]
+   }
+  ]
+ }
+}

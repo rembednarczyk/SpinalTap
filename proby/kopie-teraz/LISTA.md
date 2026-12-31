@@ -1,5 +1,5 @@
 - feat/adr0143-fragment-okna: 1fe3fd18df20d1ce67998abc4329b5732bb94631, worktree fokna, odtworzenie: git fetch <plik> feat/adr0143-fragment-okna:feat/adr0143-fragment-okna
-- feat/pelny-ruch-obsady: e9a34cd911b145d55bc0aeb9e200553bf43affe9, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
+- feat/pelny-ruch-obsady: cf9e8790226c6002643081d7c671f7f7f5e567a7, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
 - fix/radiowoz-domkniecie: c038e266ed82eb37f973e78d1fb114f6081e3065, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
 - fix/schody-zbocza: fe6fd1d5159d8bdd49c8aeb7632a94545c6c71ed, worktree schody3, odtworzenie: git fetch <plik> fix/schody-zbocza:fix/schody-zbocza
 - feat/adr0132-e8s-seki: 0d4ab4ca8aa81916987d95c5c63b6c03c907fed3, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki

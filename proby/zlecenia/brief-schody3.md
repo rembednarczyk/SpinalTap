@@ -48,3 +48,13 @@ DALEJ: część 4 zamknięta przy granicy kontekstu (ok. 290 tys.). Kod gotowy, 
 3. Baza skanu urosła o cztery klucze (tread-sunk, over-ground, under-ground). Dla każdego podaj miejsce i powód; jeżeli da się usunąć ruszeniem jednej liczby bez utraty drożności, usuń. Stopień 0,67 m nad ziemią przy (-232; -19): sprawdź, czy skarpa albo policzek schodów go zakrywa, i pokaż na zdjęciu.
 4. Zdjęcia na GitHubie przed i po: zamek, (-232; -19), zygzak (757; -149), dzień i noc, `look=full` i `look=full,elewacje`. Obejrzyj je sam.
 5. Przechodzień i policjant na schodach, budżet trójkątów, powtórzony pomiar po3.ts, opis PR do 1500 znaków, changelog.d. Raport do 1500 znaków zaczyna się od GOTOWE.
+
+
+## CI na PR #2231, 31.12 06:47 (dla rundy 2, wiążące tak samo jak uwagi blokujące)
+Poza 11 złotymi śladami pada jeszcze pięć rzeczy, których raport nie podał (testy samej zmiany ich nie wybrały). Każdą odtwórz u siebie, napraw i pokaż zieloną; żadnego progu nie podnoś:
+1. `packages/sim/test/trasa-podziemna.test.ts` „digs the terrain out under the Trybunał”: zapadlisko 0,448 m przy ścianie, próg 0,4. Zmiana gruntu przy schodach sięga pod Trybunał na Rynku.
+2. `packages/sim/test/lamps-on-walls.test.ts`: lampa (801,4; 247,7), brak muru -0,2 m wzdłuż linii.
+3. `packages/engine/test/map-ground-golden.test.ts`: 4493 wierzchołki zamiast 4485. Ustal, skąd osiem nowych; jeżeli to sam nowy grunt pod biegiem, podaj wartości do wpisania ręcznie, bez wpisywania.
+4. `tools/code-health/test/god-objects.test.ts`: `Site` w tools/osm-import/src/props-site.ts ma 21 metod, limit 20: wydziel, nie dopisuj do bazy.
+5. `e2e/npr-perf.spec.ts:375` telefon na deptaku: liczba trójkątów ponad budżet (`activeTriangles`). Znajdź, które bieg, podest albo ścianka dokłada trójkąty na `low`, i odchudź je.
+Pełny wynik: `gh api repos/rembednarczyk/spinaltap/commits/fe6fd1d5159d8bdd49c8aeb7632a94545c6c71ed/check-runs?per_page=100`.
