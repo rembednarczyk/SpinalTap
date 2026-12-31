@@ -1,0 +1,480 @@
+{
+ "spec": "docs/mutacje/v-osr.json",
+ "ref": "HEAD",
+ "sha": "d5cfd31d299eb2cc2968e34459a6e90c898ebbe3",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "ręce omijane także z bronią w dłoni",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "69b23c750280a417"
+  },
+  {
+   "name": "ręce odsuwane też głową w dół",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "0d2c326cb6164b01"
+  },
+  {
+   "name": "cios w trakcie przejścia czeka na spokojne przejście",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "c1cf0a17f2e15f2f"
+  },
+  {
+   "name": "stopy w przejściu pod ziemią",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/roll-arms.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-arms.test.ts > her hands and forearms stay out of the body, and do not swing for it: AssertionError: expected 0.02359730523659474 to be less than 0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "62eabe70319b0e3b"
+  },
+  {
+   "name": "drugie cięcie w przejściu bez kości pełnego ruchu",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "648771998d5690fe"
+  },
+  {
+   "name": "wyjście z osłony na stojącym szkielecie",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "e1e8254daca93faa"
+  },
+  {
+   "name": "zawrót wstaje tak szybko, jak każe kucnięcie",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 69,
+    "unfinished": 18,
+    "failedFiles": [
+     "packages/engine/test/cover-turned.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-turned.test.ts > every bone shown true a policeman turned back out of a low cover or into it rises and goes down evenly (G-1387): AssertionError: in to 0.4 and out, 30 frames a second: expected 0.10270881204072888 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "2f121b3b1d301ab0"
+  },
+  {
+   "name": "zawrót liczy od kucnięcia po, nie przed",
+   "file": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/cover-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-clips.test.ts > cover from the clips (ADR-0129) back down before he is up, the clip of the way in takes him in 0.12 s, not his crouch's 0.3 (G-2120): AssertionError: expected 0.5829903978052127 to be close to 0.5, received difference is 0.08299039780521267, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "979eae108669459a"
+  },
+  {
+   "name": "przejście od pozy sprzed ziemi i ubrania",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 69,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/roll-cut.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-cut.test.ts > every bone shown true a seki's roll cut short: neither the head nor the hips jump: AssertionError: off an edge 0.7 s in, 60 frames a second: expected 0.12411030475264236 to be less than 0.115"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "4914877e127dd043"
+  },
+  {
+   "name": "wysokość stóp z przerwanej pozy pominięta",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/cover-clips.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+   ],
+   "key": "a2ec0de5e5807a95"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kontrola oslona-ruch",
+  "mutacje": [
+   {
+    "nazwa": "ręce omijane także z bronią w dłoni",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "calmLeft(rig) * (1 - rig.drawn) *",
+    "zamiana": "calmLeft(rig) *",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ręce odsuwane też głową w dół",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "Math.max(0, Math.min(1, 2 * Vector3.Up().applyRotationQuaternion(readTurn(rig.body, turn)).y))",
+    "zamiana": "1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cios w trakcie przejścia czeka na spokojne przejście",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "begun || swung ? Infinity : Math.min(s.calm",
+    "zamiana": "false ? Infinity : Math.min(s.calm",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stopy w przejściu pod ziemią",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, under * (1 - w) + pose.under * w));",
+    "zamiana": "rig.body.position.y += 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drugie cięcie w przejściu bez kości pełnego ruchu",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "s.full = calmLeft(rig) > 0 ? keepFull(rig) : null;",
+    "zamiana": "s.full = null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wyjście z osłony na stojącym szkielecie",
+    "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+    "tekst": "return Math.max(0, crouch - rampOf(s) * s.led);",
+    "zamiana": "return 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zawrót wstaje tak szybko, jak każe kucnięcie",
+    "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+    "tekst": "Math.max(clamp01(crouch / s.led), s.left - dt / UP)",
+    "zamiana": "clamp01(crouch / s.led)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zawrót liczy od kucnięcia po, nie przed",
+    "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+    "tekst": "Math.max(s.crouch, crouch) : 0",
+    "zamiana": "crouch : 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście od pozy sprzed ziemi i ubrania",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "  keep(rig, s.nodes, s.last);\n  s.full = keepFull(rig);",
+    "zamiana": "  s.full = keepFull(rig);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wysokość stóp z przerwanej pozy pominięta",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "  for (const side of [0, 1] as const) s.low[side] += (kept.low[side] - s.low[side]) * w;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/cover-clips.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/cover-boots.test.ts"
+    ]
+   }
+  ]
+ }
+}
