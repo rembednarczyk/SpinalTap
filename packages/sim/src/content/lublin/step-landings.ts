@@ -23,6 +23,8 @@ export interface RunGround {
 export const STEEPEST = 0.55;
 /** The sharpest bend whose overlap is told (radians): past it two flights lie side by side and not end to end. */
 const SHARPEST = 2.2;
+/** The least bend with an outer corner to fill (radians): at less the notch is under a hand wide. */
+const STRAIGHT = 0.2;
 
 const lengthOf = (r: StepRun): number => Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z);
 
@@ -67,4 +69,25 @@ export const runHeight = ({ level: [p, q], ends }: RunGround, len: number, on: (
   const share = (t - p) / rest;
   const moved = on(0) !== ends[0] || on(len) !== ends[1];
   return moved ? ends[0] + (ends[1] - ends[0]) * share : on(share * len);
+};
+
+/** How far a landing's outer corner may stick out of its bend, over half the steps' width: at a right angle 1.41, past it the bank's. */
+const CORNER = 1.6;
+
+/**
+ * The outer corner of the landing where the run `q` goes off the end of `p` at a bend: from the bend to the ends of the two
+ * runs' outer sides and the point their sides meet at. The steps are cut square there, and in the notch between them the ground
+ * fell to the map's, 1 m deep: whoever took the bend wide stood in it. Null where the runs go on nearly straight.
+ */
+export const outerCorner = (p: StepRun, q: StepRun): GroundPoint[] | null => {
+  const turn = 2 * Math.atan(overlap(p, q) / Math.max(p.half, q.half, 1e-6));
+  if (turn < STRAIGHT) return null;
+  const [lp, lq] = [lengthOf(p), lengthOf(q)];
+  const [px, pz, qx, qz] = [(p.b.x - p.a.x) / lp, (p.b.z - p.a.z) / lp, (q.b.x - q.a.x) / lq, (q.b.z - q.a.z) / lq];
+  const side = px * qz - pz * qx > 0 ? -1 : 1;
+  const half = Math.min(p.half, q.half);
+  const at = (x: number, z: number, d: number): GroundPoint => ({ x: Math.round((p.b.x + x * d) * 1000) / 1000, z: Math.round((p.b.z + z * d) * 1000) / 1000 });
+  const [nx, nz] = [-(pz + qz) * side, (px + qx) * side];
+  const n = Math.hypot(nx, nz) || 1;
+  return [p.b, at(-pz * side, px * side, half), at(nx / n, nz / n, half * Math.min(CORNER, 1 / Math.cos(turn / 2))), at(-qz * side, qx * side, half)];
 };

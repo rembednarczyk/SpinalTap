@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { Pt } from "../src/geometry.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { Site } from "../src/props-site.ts";
-import { LANE_PAST, inStepsLane, stepsRule } from "../src/props-steps.ts";
+import { LANE_PAST, inStepsLane, stepRunsNear, stepsRule } from "../src/props-steps.ts";
 
 describe("the runs of steps near a point", () => {
   const chunk = { id: "c", bounds: { minX: -50, maxX: 50, minZ: -50, maxZ: 50 }, buildings: [], streets: [], ground: [], stepRuns: [{ id: "w1/0", run: [0, 0, 0, 10] }, { id: "w1/0", run: [0, 0, 0, 10] }] } as unknown as LublinChunkData;
-  const near = (x: number, z: number, r = 2) => new Site([chunk]).stepRunsNear({ x, z }, r).length;
+  const near = (x: number, z: number, r = 2) => stepRunsNear(new Site([chunk]), { x, z }, r).length;
 
   it("are those within reach of an end along them, and 8 m across: farther than the widest flight's side", () => {
     expect([near(0, 5), near(0, -1.9), near(0, -2.1), near(0, 11.9), near(0, 12.1)]).toEqual([1, 1, 0, 1, 0]);
     expect([near(7.9, 5), near(-7.9, 5), near(8.1, 5), near(-8.1, 5)]).toEqual([1, 1, 0, 0]);
-    expect(new Site([chunk]).stepRunsNear({ x: 0, z: 5 }, 2)[0]).toMatchObject({ ux: 0, uz: 1 });
+    expect(stepRunsNear(new Site([chunk]), { x: 0, z: 5 }, 2)[0]).toMatchObject({ ux: 0, uz: 1 });
   });
 });
 
@@ -19,7 +19,7 @@ describe("the runs of steps near a point", () => {
 const site = {
   onSteps: (p: Pt) => p.x >= 0 && p.x <= 4 && Math.abs(p.z) <= 5,
   surfaceAt: (p: Pt) => (p.x > 20 ? "road" : Math.abs(p.z) <= 6 ? "walk" : "green"),
-  stepRunsNear: (p: Pt, r: number) => (p.x > -r && p.x < 4 + r ? [{ ux: 1, uz: 0 }] : []),
+  chunks: [{ stepRuns: [{ id: "w1/0", run: [0, 0, 4, 0] }] }],
 } as unknown as Site;
 
 describe("a lamp by a flight of steps (G-2279)", () => {
@@ -29,12 +29,12 @@ describe("a lamp by a flight of steps (G-2279)", () => {
   });
 
   it("stands in the lane of a flight that climbs across the map's x and away from its origin", () => {
-    const north = { ...site, onSteps: (p: Pt) => Math.abs(p.x - 30) <= 5 && p.z >= 40 && p.z <= 44, stepRunsNear: () => [{ ux: 0, uz: 1 }] } as unknown as Site;
+    const north = { ...site, onSteps: (p: Pt) => Math.abs(p.x - 30) <= 5 && p.z >= 40 && p.z <= 44, chunks: [{ stepRuns: [{ id: "w1/0", run: [30, 40, 30, 44] }] }] } as unknown as Site;
     for (const [x, z, lane] of [[34, 46.4, true], [26, 37.6, true], [34, 46.6, false], [35.4, 46, false], [35.2, 46, true]] as const) expect(inStepsLane(north, { x, z }), `${x} ${z}`).toBe(lane);
   });
 
   it("keeps its foot off steps no run is known of", () => {
-    const bare = { ...site, stepRunsNear: () => [] } as unknown as Site;
+    const bare = { ...site, chunks: [] } as unknown as Site;
     expect([5.2, 5.4].map((z) => inStepsLane(bare, { x: 2, z }))).toEqual([true, false]);
   });
 

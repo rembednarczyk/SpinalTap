@@ -24,6 +24,38 @@ export const offStepsFits = (site: Site, q: Pt, reach: number): boolean => {
   return (s === "walk" || s === "green") && !stepsWithin(site, q, reach);
 };
 
+/** A straight run of a steps way: its start, its length and which way it goes (a unit vector). */
+interface StepRun {
+  readonly ax: number;
+  readonly az: number;
+  readonly len: number;
+  readonly ux: number;
+  readonly uz: number;
+}
+
+/** The runs of a site's chunks' steps ways, each once, read on the first ask. */
+const RUNS = new WeakMap<object, readonly StepRun[]>();
+const runsOf = (site: Pick<Site, "chunks">): readonly StepRun[] => {
+  const kept = RUNS.get(site);
+  if (kept) return kept;
+  const runs = [...new Map(site.chunks.flatMap((c) => c.stepRuns ?? []).map((s) => [s.id, s.run])).values()].map(([ax, az, bx, bz]) => {
+    const len = Math.hypot(bx! - ax!, bz! - az!);
+    return { ax: ax!, az: az!, len, ux: (bx! - ax!) / len, uz: (bz! - az!) / len };
+  });
+  RUNS.set(site, runs);
+  return runs;
+};
+
+/** More than half the width of the map's widest flight (m), the castle's stairs' of 10.4 m. */
+const STEPS_HALF = 8;
+
+/** The straight runs of steps within `r` of p along them, off their ends too. */
+export const stepRunsNear = (site: Pick<Site, "chunks">, p: Pt, r: number): readonly StepRun[] =>
+  runsOf(site).filter((s) => {
+    const t = (p.x - s.ax) * s.ux + (p.z - s.az) * s.uz;
+    return t > -r && t < s.len + r && Math.abs((p.z - s.az) * s.ux - (p.x - s.ax) * s.uz) < STEPS_HALF;
+  });
+
 /** How far past a flight's ends its lane goes on (m): over a landing between two flights, for whoever walks straight on. */
 export const LANE_PAST = 2.5;
 /** Half a lamp's foot (m): its side keeps off the lane too. */
@@ -38,7 +70,7 @@ const LANE_STEP = 0.25;
  */
 export const inStepsLane = (site: Site, q: Pt): boolean => {
   if (stepsWithin(site, q, LAMP_FOOT)) return true;
-  return site.stepRunsNear(q, LANE_PAST).some(({ ux, uz }) => {
+  return stepRunsNear(site, q, LANE_PAST).some(({ ux, uz }) => {
     for (let s = LANE_STEP; s <= LANE_PAST + 1e-9; s += LANE_STEP)
       for (const d of [s, -s]) for (const v of [-LAMP_FOOT, 0, LAMP_FOOT]) if (site.onSteps({ x: q.x + ux * d - uz * v, z: q.z + uz * d + ux * v })) return true;
     return false;
