@@ -106,6 +106,8 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
     const corners = own.flatMap(([, r], i) => (i === 0 ? [climbed(r[0]!, r[1]!), climbed(r[2]!, r[3]!)] : [climbed(r[2]!, r[3]!)]));
     // A way with a gap between its runs, or off the map, keeps the map's ground.
     if (corners.includes(null) || own.some(([, r], i) => i > 0 && Math.hypot(r[0]! - own[i - 1]![1][2]!, r[1]! - own[i - 1]![1][3]!) > ROUNDED)) continue;
+    // By the cellars no landing either: it would lie farther off the ground the Trybunał's walls stand on.
+    if (dug.has(way)) continue;
     const bent = own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) }));
     bendGround(bent, corners.map((y) => y!)).forEach((g, i) => grounds.set(own[i]![0], g));
     // A landing's outer corner is both its flights': one of them may lie on level ground and have none laid.
