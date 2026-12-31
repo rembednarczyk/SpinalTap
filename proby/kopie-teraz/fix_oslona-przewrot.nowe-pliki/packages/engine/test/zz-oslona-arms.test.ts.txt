@@ -1,0 +1,46 @@
+import { writeFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import { type Doing, armScene } from "./arm-scene";
+it("arms", async () => {
+  const out: string[] = [];
+  for (const full of [true, false]) {
+    const s = armScene(full);
+    await s.warm();
+    for (const who of ["seki", "ganger"]) {
+      const say = (name: string, r: ReturnType<typeof s.watch>): void => void out.push(`${full ? "full" : "dawny"} ${who} ${name}: hand ${Math.max(...r.hand).toFixed(3)} fore ${Math.max(...r.fore).toFixed(3)} jump ${Math.max(...r.jump).toFixed(2)} | ${r.into.join(" ; ")}`);
+      const dt = 1 / 30;
+      const roll = (t: number): Doing => ({ speed: 3.3, with: { crouch: 1, moves: { roll: t } } as never });
+      const nexts: Record<string, (i: number) => Doing> = { fall: (i) => ({ speed: 3.3, with: { crouch: Math.max(0, 1 - (i * dt) / 0.22), air: -20 * i * dt } as never }), walk: () => ({ speed: 2, with: { crouch: 1 } as never }), stand: () => ({}) };
+      {
+        const d = await s.dressed(who, 7); setWeaponDrawn(d.rig, false, true); s.go(d, { speed: 5 }, 25);
+        say("whole roll", s.watch(d, (i) => roll(i * dt), 27)); s.leave(d);
+      }
+      for (const [n, next] of Object.entries(nexts)) {
+        const e = await s.dressed(who, 7); setWeaponDrawn(e.rig, false, true); s.go(e, { speed: 3 }, 30);
+        say(`only ${n}`, s.watch(e, next, 15)); s.leave(e);
+        for (const end of [0.15, 0.3, 0.45, 0.6, 0.7]) {
+          const d = await s.dressed(who, 7); setWeaponDrawn(d.rig, false, true); s.go(d, { speed: 5 }, 25);
+          for (let t = 0; t < end; t += dt) s.go(d, roll(t), 1);
+          say(`roll ${end} ${n}`, s.watch(d, next, 15)); s.leave(d);
+        }
+      }
+      const cover = (a: number, c: number, low = true): Doing => ({ with: { ...(low ? { crouch: Math.min(1, Math.max(0, c)) } : {}), ...(a > 0 ? { cover: { amount: Math.min(1, a), lateral: 0, low } } : {}) } as never });
+      for (const low of [true, false]) {
+        const d = await s.dressed(who, 7); setWeaponDrawn(d.rig, low, true); s.go(d, {}, 25);
+        for (let i = 1; i < 50; i++) s.go(d, cover((i * dt) / 0.5, (i * dt) / 0.3, low), 1);
+        say(`cover ${low} in it`, s.watch(d, cover(1, 1, low), 2));
+        say(`cover ${low} gone`, s.watch(d, (i) => ({ with: { ...(low ? { crouch: Math.max(0, 1 - (i * dt) / 0.3) } : {}) } as never }), 15)); s.leave(d);
+        const e = await s.dressed(who, 7); setWeaponDrawn(e.rig, low, true); s.go(e, {}, 25);
+        for (let i = 1; i < 50; i++) s.go(e, cover((i * dt) / 0.5, (i * dt) / 0.3, low), 1);
+        say(`cover ${low} out`, s.watch(e, low ? (i) => ({ with: { grab: "hold" } as never }) : (i) => cover(1 - (i * dt) / 0.4, 0, low), 15)); s.leave(e);
+      }
+      const d = await s.dressed(who, 7); setWeaponDrawn(d.rig, true, true); s.go(d, {}, 25);
+      for (let i = 1; i < 11; i++) s.go(d, cover((i * dt) / 0.5, (i * dt) / 0.3), 1);
+      say("cover turned", s.watch(d, (i) => cover(0.67 - (i * dt) / 0.4, 1 - (i * dt) / 0.3), 15)); s.leave(d);
+    }
+    s.stage.scene.getEngine().dispose();
+  }
+  writeFileSync(process.env.OUT!, out.join("\n") + "\n");
+  expect(1).toBe(1);
+}, 600_000);

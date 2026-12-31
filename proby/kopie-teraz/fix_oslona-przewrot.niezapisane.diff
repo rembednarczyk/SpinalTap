@@ -1,3 +1,15 @@
+diff --git a/docs/mutacje/oslona-ruch.json b/docs/mutacje/oslona-ruch.json
+index 23a16e83b..ebf39e07a 100644
+--- a/docs/mutacje/oslona-ruch.json
++++ b/docs/mutacje/oslona-ruch.json
+@@ -1,6 +1,6 @@
+ {
+   "opis": "Przewrót przerwany przed czasem i osłona, z której postać zawraca albo która znika (G-2273, G-1387, G-1388): podłączenia i miejsca, których nie psuje samo narzędzie.",
+-  "testy": ["packages/engine/test/roll-cut.test.ts"],
++  "testy": ["packages/engine/test/roll-cut.test.ts", "packages/engine/test/cover-turned.test.ts", "packages/engine/test/cover-clips.test.ts", "packages/engine/test/stance-changes.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-cut.test.ts"],
+   "mutacje": [
+     { "nazwa": "przewrót przerwany bez przejścia", "plik": "packages/engine/src/renderer/clips/roll-clips.ts", "tekst": "< PUT) calmOver(rig, ROLL_UP);", "zamiana": "< PUT) void 0;", "oczekiwanie": "pada" },
+     { "nazwa": "skok z przewrotu po lądowaniu bez przejścia", "plik": "packages/engine/src/renderer/character-views.ts", "tekst": "      leaveLandingRoll(v.rig, t.air);\n", "zamiana": "", "oczekiwanie": "pada" },
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
 index beb61cef3..be2c88155 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
@@ -17,6 +29,19 @@ index beb61cef3..be2c88155 100644
    const half = Math.acos(Math.max(-1, Math.min(1, by.w)));
    const k = half < 1e-6 ? w : Math.sin(half * w) / Math.sin(half);
    const turned = own.multiply(new Quaternion(by.x * k, by.y * k, by.z * k, Math.cos(half * w)));
+diff --git a/packages/engine/src/renderer/clips/full-feet.ts b/packages/engine/src/renderer/clips/full-feet.ts
+index feea94649..39d6ef74c 100644
+--- a/packages/engine/src/renderer/clips/full-feet.ts
++++ b/packages/engine/src/renderer/clips/full-feet.ts
+@@ -208,7 +208,7 @@ export const fullFeet = (rig: CharacterRig, dt: number): void => {
+   const body = fullBodyOf(rig);
+   if (!shown || !body || rig.dying !== null) return void sunk.delete(rig);
+   const high = rig.body.position.y;
+-  const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!) * smooth(1 - calmLeft(rig), FOOTS);
++  const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!);
+   feetAsClip(rig, shown, body, w, dt);
+   riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);
+ };
 diff --git a/packages/engine/src/renderer/clips/full-pose.ts b/packages/engine/src/renderer/clips/full-pose.ts
 index 3aea94fb6..99c03edb1 100644
 --- a/packages/engine/src/renderer/clips/full-pose.ts
