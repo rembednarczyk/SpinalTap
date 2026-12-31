@@ -1,5 +1,6 @@
 import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
 import type { RenderQuality } from "../../npr/quality";
+import { MID_LEAVES, THICK_LEAVES } from "./tree-plan";
 import { MeshSink } from "../mesh-sink";
 import { decalModel } from "./decal-models";
 import { busShelter, busStop, cafeGarden, farMonument, fountainJets, kiosk, marketStall, monument, ticketMachine, vendingMachine } from "./prop-civic";
@@ -14,7 +15,7 @@ import { foodStall, marketGoods } from "./prop-market";
 import { glow, paint, v3 } from "./prop-kit";
 import { type PropLight, type PropModel, floodlight, lampCandelabra, lampModernPole, lampPark, lampPastoral, lampRoad, lampWallLantern } from "./prop-lamps";
 import { onWall } from "./prop-lamp-mount";
-import { MONUMENT_SHAPE, PROP_SHAPES, treeSpeciesOf } from "./prop-shapes";
+import { LEAFY_STYLE, MONUMENT_SHAPE, PROP_SHAPES, treeSpeciesOf, treeStyleOf } from "./prop-shapes";
 import { GOAT_PHONE, koziolek } from "./koziolek";
 import { aFrameSign, advertisingColumn, bench, bikeStation, bollard, bollardChain, bollardChainLow, bollardLow, cctv, flagpole, graniteBlock, manhole, streetCabinet, streetPlate, trafficSignal, trolleyPole, wasteBin } from "./prop-street";
 
@@ -138,6 +139,15 @@ const phoneTree = (shape: number): MeshSink => {
   return m;
 };
 
+const ownTrees = new Map<string, MeshSink>();
+/** The full look's own trees by the clinic (`LEAFY_STYLE`), in leaves on the phones too: a third as many triangles there, some 2 000 a tree. */
+const ownTree = (shape: number, quality: RenderQuality): MeshSink => {
+  const key = `${shape}:${quality === "low"}`;
+  let m = ownTrees.get(key);
+  if (!m) ownTrees.set(key, (m = tree(shape, quality === "low" ? MID_LEAVES : THICK_LEAVES)));
+  return m;
+};
+
 /**
  * The mesh a near block bakes for a piece: its detailed model, but for the phones' bollards
  * (quality `low`), which take the post of about a hundred vertices (`bollardLow`), and their
@@ -145,6 +155,7 @@ const phoneTree = (shape: number): MeshSink => {
  */
 export const nearModel = (kind: StreetPropKind, shape: number, quality: RenderQuality): MeshSink => {
   if (kind === "bollard" && quality === "low") return (lowBollard ??= bollardLow());
+  if (kind === "tree" && treeStyleOf(shape) === LEAFY_STYLE) return ownTree(shape, quality);
   if (kind === "tree" && quality === "low") return phoneTree(shape);
   // The Koziołek in its coarse sweep on phones (LOD by quality, as the trees).
   if ((kind === "monument" || kind === "artwork") && shape === MONUMENT_SHAPE.koziolek && quality === "low") return (phoneGoat ??= phoneKoziolek());

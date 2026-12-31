@@ -133,6 +133,10 @@ export interface LeafDensity {
   readonly leaf: number;
 }
 export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
+/** The full look's own trees by the clinic (`LEAFY_STYLE`): no more leaves, but a third longer, for against the lit fronts one saw through the crown. */
+export const THICK_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF * 1.35 };
+/** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
+export const MID_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER / 4), leaf: LEAF * 2 };
 
 /** The leaves: a cluster on every tip and on every fill point, each leaf kept inside the crown. */
 const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec[], density: LeafDensity): void => {
