@@ -1,0 +1,53 @@
+// @ts-nocheck
+import { readFileSync, writeFileSync } from "node:fs";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { it, vi } from "vitest";
+import { Quaternion, Scene, Vector3 } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { CharacterViews } from "../src/renderer/character-views";
+import { SpringBones } from "../src/renderer/spring-bones";
+import { readModelFile } from "./game-models";
+
+const P = "/root/wzor-seki/praca/r9/";
+it("dump", async () => {
+  const { model, out, runs } = JSON.parse(readFileSync(P + "przebieg.json", "utf8"));
+  vi.stubGlobal("fetch", (url) => {
+    const b = url.endsWith("seki.vrm") ? new Uint8Array(readFileSync(model)) : readModelFile(url.replace(/^\.\/garments\//, "../garments/"));
+    return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
+  });
+  const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json")));
+  let turn = null;
+  const update = SpringBones.prototype.update;
+  SpringBones.prototype.update = function (dt) {
+    const head = this.root.getDescendants(false).find((n) => /J_Bip_C_Head$/.test(n.name));
+    if (turn && head) head.rotationQuaternion = (head.rotationQuaternion ?? Quaternion.Identity()).multiply(Quaternion.RotationYawPitchRoll(turn[0], turn[1], 0));
+    return update.call(this, dt);
+  };
+  for (const run of runs) {
+    const scene = new Scene(new NullEngine());
+    const views = new CharacterViews({ scene, materials: new ToonMaterials(scene), shadow: { addCaster: () => undefined }, camera: { camera: { position: new Vector3(2, 1.6, 2) }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined }, cameraTarget: () => 1, lift: () => 0 });
+    views.setCharacterModels(GAME);
+    let t = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
+    views.spawn(1, { kind: "heroine" }, t);
+    if (run.wear) views.setAppearance(1, { weapons: { primary: null, secondary: "pistol", melee: null, active: "secondary" }, garments: run.wear, implants: [] });
+    for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
+    if (run.wear) for (let i = 0; i < 60; i++) { views.update(1 / 60); await new Promise((ok) => setTimeout(ok, 25)); }
+    const dt = 1 / run.fps, frames = [], extra = [];
+    let mesh = null;
+    const at = (track, s) => { let v = track[0][1]; for (let k = 0; k + 1 < track.length; k++) { const [a, x] = track[k], [b, y] = track[k + 1]; if (s >= a) v = s >= b ? y : x + ((y - x) * (s - a)) / (b - a); } return v; };
+    let x = 0, z = 0;
+    for (let i = 0; i < run.s * run.fps; i++) {
+      const s = i * dt, speed = at(run.speed, s), yaw = at(run.yaw ?? [[0, 0]], s);
+      x += Math.sin(yaw) * speed * dt; z += Math.cos(yaw) * speed * dt;
+      turn = run.head ? [at(run.head, s), at(run.nod ?? [[0, 0]], s)] : null;
+      t = { position: { x, y: 0, z }, yaw, pitch: 0, speed, ...(speed > 4 ? { sprint: 1 } : {}) };
+      views.move(1, t); views.update(dt);
+      mesh ??= scene.meshes.find((m) => m.skeleton && /Hair001/.test(m.name) && m.getTotalVertices() > 0);
+      mesh.skeleton.prepare(true);
+      if (run.wear && i % 6 === 0) { extra.push({ s, w: scene.meshes.filter((q) => q.isEnabled() && q.getTotalVertices() > 0 && !/-m-/.test(q.name) && q.getTotalVertices() > 300).map((q) => { q.skeleton?.prepare(true); const w = q.computeWorldMatrix(true), d = q.getPositionData(true, true); const o = []; for (let k = 0; k < d.length; k += 3) { const v = Vector3.TransformCoordinates(new Vector3(d[k], d[k + 1], d[k + 2]), w); o.push(+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)); } return { n: q.name, p: o, i: [...q.getIndices()] }; }) }); }
+      frames.push({ s, speed, x, z, yaw, world: [...mesh.computeWorldMatrix(true).asArray()].map((v) => +v.toFixed(6)), m: [...mesh.skeleton.getTransformMatrices(mesh)].map((v) => +v.toFixed(5)) });
+    }
+    writeFileSync(`${out}/${run.name}.json`, JSON.stringify({ bones: mesh.skeleton.bones.map((b) => b.name), frames, extra }));
+    scene.dispose();
+  }
+}, 110000);

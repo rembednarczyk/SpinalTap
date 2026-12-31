@@ -18,5 +18,7 @@ Najpierw C1 na dwóch postaciach (Seki, Mori) i arkusz, dopiero potem strojenie.
 Kadry: Seki, Mori, Kaito, Ume, przechodzień, ganger i policjant; klinika, ulica w dzień w słońcu i w cieniu, noc przy neonach w deszczu, z 1,5, 3 i 10 m, high i low, z `look=full,elewacje,postacie` i bez parametru look.
 Testy: każdy próg z obu stron, każdy plik obsady ma ton dla każdego materiału, bez wpadania w domyślny.
 
+Zacznij od testu `packages/engine/test/toon-shader-parts.test.ts`: dopisz do listy `order` FIGURE_NEON_CLOTH_GLSL, FIGURE_NEON_MAIN_GLSL i WET_STREAKS_GLSL. Kontrola C0 pokazała, że zamiana LIGHT_RIM_GLSL z FIGURE_NEON_CLOTH_GLSL albo LIGHT_FLASH_GLSL z WET_STREAKS_GLSL przechodzi niezauważona, a pierwsza zmieniłaby neon na ubraniu.
+
 ## Kolizje
 fokna (npr/{toon-city,toon-panes,toon-rooms,toon-shops,door-panes,shop-fronts}.ts), graffiti (mapcity/decal-*), seki-gra (tools/blender/characters/seki, renderer/loadout, kamizelka). `toon-shader.ts` trzymaj poniżej 450 linii.
