@@ -2,7 +2,7 @@ import type { Weather } from "@seki/core";
 import { Observable } from "@babylonjs/core/Misc/observable";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type GeometryBufferRenderer, type SubMesh, Scene, type Vector3 } from "../src/babylon";
+import { type GeometryBufferRenderer, GeometryBufferUniforms, type SubMesh, Scene, ShaderStore, type Vector3 } from "../src/babylon";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { LEAF_WIND } from "../src/npr/leaf-wind";
 import { LeafWind, leafWindInDepth } from "../src/npr/leaf-wind-clock";
@@ -12,7 +12,7 @@ import { StreetProps } from "../src/renderer/mapcity/street-props";
 import { nullRenderer } from "./fixtures/null-renderer";
 
 /** The wind and the tiles' fade in the game's own frame (ADR-0143 P3g-2): who tells them the time, the rain and the ink's buffer. */
-const RAIN: Weather = { id: "storm", rain: 1, wetness: 1, cloud: 1, fog: 0, smog: 0 };
+const RAIN: Weather = { id: "storm", rain: 1, wetness: 0.2, cloud: 1, fog: 0, smog: 0 };
 type Parts = { materials: ToonMaterials; loading: { stepped: boolean }; lineArt: { geometryBuffer: GeometryBufferRenderer } | null };
 const made = () => {
   const renderer = nullRenderer({ look: { ...TODAY_LOOK, ink: true, dusk: true, neons: true } });
@@ -44,7 +44,11 @@ describe("the wind in the renderer's frame", () => {
     let ready = false;
     const buffer = { isReady: () => ready } as unknown as GeometryBufferRenderer;
     const wind = new LeafWind(new Map());
+    delete ShaderStore.ShadersStore["geometryVertexShader"];
     leafWindInDepth(buffer, wind);
+    // The programs are built from the store and know no uniform that the list has not.
+    expect(GeometryBufferUniforms).toContain("wind");
+    expect(ShaderStore.ShadersStore["geometryVertexShader"]).toContain("leafWind(");
     const part = { effect } as unknown as SubMesh;
     expect(buffer.isReady(part, false)).toBe(false);
     expect(effect.onBindObservable.hasObservers()).toBe(false);

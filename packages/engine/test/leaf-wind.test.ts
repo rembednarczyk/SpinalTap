@@ -144,6 +144,13 @@ describe("the wind in the passes", () => {
     expect(materials.wind.value.equals(held)).toBe(true);
     for (let i = 0; i < 70; i++) materials.wind.update(1);
     expect(materials.wind.value.z).toBeLessThan(LEAF_WIND.round);
+    // It drops with the rain as it grew.
+    materials.wind.setRain(0);
+    materials.wind.update(0.5);
+    expect(swing()).toBeGreaterThan(LEAF_WIND.swing[0]);
+    expect(swing()).toBeLessThan(LEAF_WIND.swing[1]);
+    materials.wind.update(5);
+    expect(swing()).toBeCloseTo(LEAF_WIND.swing[0], 5);
     // A game stopped to be stepped by hand has the leaves as a still picture has them, whatever blew before.
     materials.wind.update(null);
     expect([materials.wind.value.asArray(), told(dressing)]).toEqual([[0, 0, 0], expect.objectContaining({ x: 0, y: 0, z: 0 })]);

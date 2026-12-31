@@ -181,6 +181,34 @@
    "tekst": "pace === \"play\" ? frame / 1000 : 0",
    "zamiana": "pace !== \"whole\" ? frame / 1000 : 0",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "program głębi nie zna nazwy wiatru",
+   "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "tekst": "  if (!GeometryBufferUniforms.includes(\"wind\")) GeometryBufferUniforms.push(\"wind\");\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "głębia rysowana dawnym shaderem",
+   "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "tekst": "  ShaderStore.ShadersStore[geometryVertexShader.name] = windyDepthVertex(geometryVertexShader.shader);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wiatr nie słabnie po deszczu",
+   "plik": "packages/engine/src/npr/leaf-wind-clock.ts",
+   "tekst": "-W.gain * dt",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wiatr od mokrej ulicy zamiast od deszczu",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.materials.wind.setRain(rainShare(weather.rain));",
+   "zamiana": "this.materials.wind.setRain(rainShare(weather.wetness));",
+   "oczekiwanie": "pada"
   }
  ]
 }
