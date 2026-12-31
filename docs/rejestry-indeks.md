@@ -23,8 +23,9 @@ Backlog „Następne”:
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-Decyzje z 7 dni do 23.12 (68):
+Decyzje z 7 dni do 23.12 (69):
 - 23.12 · Nowe cieniowanie postaci
+- 22.12 · Mundurek (ADR-0132)
 - 20.12 · Pytanie użytkownika 20.12
 - 20.12 · Kolejka ADR-ów od najbliższych końca (20.12, polecenie użytkownika „pokolejkuj od tych najbardziej skończonych”)
 - 19.12 · ADR-0131 krok 1a w jednym PR z etapem 2 (tryb nocny, 19.12)
@@ -1074,7 +1075,7 @@ Decyzje z 7 dni do 23.12 (68):
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-## Decyzje (256: data · początek wpisu)
+## Decyzje (259: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1332,6 +1333,9 @@ Decyzje z 7 dni do 23.12 (68):
 - ? · Mural na klinice
 - ? · Nowa Seki
 - 23.12 · Nowe cieniowanie postaci
+- 22.12 · Mundurek (ADR-0132)
+- ? · Wszczepy na Seki (ADR-0132)
+- ? · Patrole (ADR-0114 N3, G-1752)
 
 ## Topografia (448: ID · miejsce · status)
 

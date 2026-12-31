@@ -901,3 +901,8 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - Wszystkie pozostałe malunki w mieście dostają nowe wzory i nowe rozmieszczenie: etap P3i w ADR-0143, dla wszystkich, bez przełącznika.
 - Trzy napisy od użytkownika (31.12): „Do graffiti dorzuć jeszcze w tym stylu napisy: Remur; Nana; Akira (po japońsku)”. REMUR, NANA i アキラ powstają jako duże napisy i jako tagi, własnymi literami.
 - Z researchu: warstwy w kolejności malowania (at149st.com), litery z kości z bryłą i obwiednią (Berio i in., Expressive 2019), osobny styl gangu i puste miejsca dla oka (Night City, 80.lv), throw-upy, tagi i kana z Tokio (sabukaru.online), szablony, wałek i humor z Polski lat 80. (dzieje.pl).
+
+**Mundurek, wszczepy i rewiry (użytkownik, 31.12):** „Stary mundurek nie, wszczepy i rewiry zgodnie z rekomendacjami”.
+- **Mundurek (ADR-0132):** po wejściu nowej Seki stary mundurek nie zostaje do wyboru; zmienia to decyzję z 22.12. Może wrócić później jako zwykłe ubranie na nowym ciele.
+- **Wszczepy na Seki (ADR-0132):** po montażu wyraźnie zmieniają się oczy i ręce, a wszczepy szkieletu i nerwów zmieniają metal i światło części na karku.
+- **Patrole (ADR-0114 N3, G-1752):** gdy mapa znów zacznie rosnąć, rewiry będą krótsze, a powrót do nich nadal najwyżej 5 minut.
