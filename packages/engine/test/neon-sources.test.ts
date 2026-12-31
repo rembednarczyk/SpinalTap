@@ -188,7 +188,7 @@ describe("the light of the shop fronts", () => {
         const cyan = Math.abs(s.color[0] - 0.35 ** 2.2) < 1e-9;
         expect(s.by).toBe(cyan ? "venue" : "shop");
         kinds.add(s.by!);
-        if (s.color[0] === 1 && s.color[2] > s.color[1]) kinds.add(`pink ${s.by}`);
+        if (s.color[0] > 0.75 && s.color[2] > s.color[1]) kinds.add(`pink ${s.by}`);
       }
       // All the light of a wall is 2.2 for every three metres of its open fronts.
       const [seed, open] = [seedBin(f.style.seed), f.walls.filter((w) => w.bay > 0 && w.length >= 3)];

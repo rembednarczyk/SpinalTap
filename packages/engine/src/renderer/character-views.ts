@@ -35,8 +35,7 @@ import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
 import { takeMoves } from "./clips/move-clips";
-import { leaveLandingRoll } from "./clips/air-clips";
-import { stepRoll } from "./clips/roll-clips";
+import { rollCrouch } from "./clips/roll-clips";
 import { stepCover } from "./clips/cover-clips";
 import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
 
@@ -389,8 +388,7 @@ export class CharacterViews implements FxActors {
       // Hurt (ADR-0090 point 14): it eases into the limp over half a second, out of it as slowly.
       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
       // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
-      leaveLandingRoll(v.rig, t.air);
-      const under = stepRoll(v.rig, t.moves?.roll ?? null, t.crouch ?? 0);
+      v.rig.roll = t.moves?.roll ?? null;
       // The sidestep dodge, and a blow cut short by a grab, a ladder or a car (ADR-0125 4b2a).
       takeMoves(v.rig, t);
       // The way out over a ladder's top or the drop from it (ADR-0127): its clip over the ladder pose.
@@ -398,7 +396,7 @@ export class CharacterViews implements FxActors {
       // In cover (ADR-0129): its clips over the rig, crouched under them behind a low one.
       v.rig.cover = t.cover ?? null;
       const down = !!t.unconscious || t.grab !== undefined || t.struck !== undefined;
-      const crouch = stepCover(v.rig, under, clock, down);
+      const crouch = stepCover(v.rig, rollCrouch(t.crouch ?? 0, v.rig.roll, v.rig.full), clock, down);
       animateRig(v.rig, t.speed, dt, crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
       // The legs from the locomotion clips, by the way it moves against its facing (ADR-0090).
       poseLegsFromClips(v.rig, t.position, t.speed, dt, crouch);
