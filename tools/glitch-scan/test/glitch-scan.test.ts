@@ -150,7 +150,8 @@ import { stepsInclineAgainst } from "./steps-incline";
 import { roadDipsOverTunnels } from "./road-tunnel";
 import { flightUnderpass, riserOf, stepFaces } from "./steps-faces";
 import { flightOffNorm } from "./steps-norm";
-import { osmStepCount } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
+import { type GroundedBand, drawnGround, stepsStripLedge, stepsUnderGround } from "./steps-ground";
+import { osmStepCount, stepRunOf } from "../../../packages/engine/src/renderer/mapcity/steps-osm";
 import { type DrawnBand, stepsCountOsm, stepsLandingOsm, stepsOverGround, stepsTreadSunk } from "./steps-osm";
 import { deckSlots } from "./deck-slot";
 import { bridgeEndsInSlope } from "./bridge-end-slope";
@@ -520,16 +521,18 @@ const risersOf = (outline: readonly number[]) => {
   return stepFaces(ring, groundY).flatMap((f) => (f.up ? [] : [riserOf(f)]));
 };
 let drawnFlights: { id: string; band: DrawnBand }[] | null = null;
-/** Every band of map steps as the renderer draws it on the game's ground (`groundY`), its chunk's id with it. */
+/** Every band of map steps as the renderer draws it on the ground it draws it on, breaklines and finer cells with it (`drawnGround`), its chunk's id with it. */
 const DRAWN_FLIGHTS = () =>
-  (drawnFlights ??= MAP_CHUNKS.flatMap((c) =>
-    c.ground
-      .filter((g) => g.surface === "steps")
-      .map((g) => {
-        const ring = worldOutline({ x: 0, z: 0, outline: g.outline });
-        return { id: c.id, band: { ring, faces: stepFaces(ring, groundY) } };
-      }),
-  ));
+  (drawnFlights ??= ((h) =>
+    MAP_CHUNKS.flatMap((c) =>
+      c.ground
+        .filter((g) => g.surface === "steps")
+        .map((g) => {
+          const ring = worldOutline({ x: 0, z: 0, outline: g.outline });
+          return { id: c.id, band: { ring, faces: stepFaces(ring, h) } };
+        }),
+    ))(drawnGround()));
+const GROUNDED_FLIGHTS = (): GroundedBand[] => DRAWN_FLIGHTS().map((f) => f.band);
 const groundOfPt = (p: Pt) => groundY(p.x, p.z);
 const onChunkPt = (p: Pt) => MAP_CHUNKS.some(({ bounds: b }) => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ);
 /** The heights of the risers of a map steps surface, metres (`risersOf`). */
@@ -1427,9 +1430,9 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "steps-tread-sunk": () => stepsTreadSunk(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
   /**
    * A tread of map steps more than 0.45 m over the ground walked, on the band's axis: a walker goes
-   * up inside the flight (G-2276). In the base, two flights the map counts no steps of: niecala-0-2's
-   * ground climbs its first 2 m as steeply as the norm's steps and hardly any after them, and
-   * stare-miasto-1-1's 44 m bend halfway. The norm's runs of one size, a landing between, follow neither closer (0.59 and 0.48 m).
+   * up inside the flight (G-2276). In the base, stare-miasto-1-1's 44 m that bend halfway and
+   * podzamcze-2-0's flight steepest halfway, which the norm's runs of one size, a landing between, follow no closer (0.48 and 0.45 m),
+   * and w1306444444's lowest steps, where the path off their foot keeps the slope (`fill`, step-bands.ts).
    */
   "steps-over-ground": () => stepsOverGround(DRAWN_FLIGHTS(), groundOfPt, onChunkPt),
   /**
@@ -1587,6 +1590,23 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   },
   /** A band of map steps the renderer draws nothing on, too short or too narrow for a flight: a hole in the steps (G-213). */
   "steps-band-hidden": () => stepsHidden(MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "steps").map((g) => worldOutline({ x: 0, z: 0, outline: g.outline })))),
+  /**
+   * A band of map steps the ground lies over on more than 2% of its treads (G-2278). In the base, the inner side of
+   * w294098693's bend at (738; 143), 6% of a strip up to 0.24 m deep: the ground goes from one flight to the next there with
+   * no step. And the strip at (-199; 227), 3% up to 0.12 m.
+   */
+  "steps-under-ground": () => stepsUnderGround(GROUNDED_FLIGHTS(), groundY),
+  /** A wide flight whose strips stand over 1 cm apart along a joint of theirs (G-2277). */
+  "steps-strip-ledge": () => {
+    const runs = new Map<string, { id: string; a: Pt; b: Pt; bands: GroundedBand[] }>();
+    for (const band of GROUNDED_FLIGHTS()) {
+      const run = stepRunOf(band.ring);
+      if (!run) continue;
+      if (!runs.has(run.id)) runs.set(run.id, { id: run.id, a: run.a, b: run.b, bands: [] });
+      runs.get(run.id)!.bands.push(band);
+    }
+    return stepsStripLedge([...runs.values()]);
+  },
   /** A flight of map steps whose game terrain falls against its `incline` by 0.3 m or more, end to end (G-236). */
   "steps-incline-against": () => {
     const terrain = (p: Pt) => {

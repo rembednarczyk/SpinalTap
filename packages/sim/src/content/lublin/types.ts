@@ -210,12 +210,12 @@ export interface LublinFlightData {
   readonly steps?: number;
 }
 
-/** A straight run of a steps way with a `step_count` (G-840): `[x0, z0, x1, z1]` and its share of the way's steps. */
+/** A straight run of a steps way (G-840, G-2278): `[x0, z0, x1, z1]`, and its share of the way's steps where the map counts them (`step_count`). */
 export interface LublinStepRunData {
   /** `<way>/<run>`, to take a run in several chunks once. */
   readonly id: string;
   readonly run: FlatPoints;
-  readonly steps: number;
+  readonly steps?: number;
 }
 
 /**
@@ -300,7 +300,7 @@ export interface LublinChunkData {
   readonly footWays?: readonly LublinFootWayData[];
   /** Flights of steps with a mapped `incline` reaching into it, when it has any. */
   readonly flights?: readonly LublinFlightData[];
-  /** The runs of the steps ways with a `step_count` reaching into it (G-840): the renderer lays their flights by it. */
+  /** The runs of the steps ways reaching into it (G-840): their flights are drawn along them, by their counts, and the ground is level across them (G-2278). */
   readonly stepRuns?: readonly LublinStepRunData[];
   /** Stretches of the ways walked on foot too steep on the terrain reaching into it (G-755), when it has any. */
   readonly steepWays?: readonly LublinSteepWayData[];

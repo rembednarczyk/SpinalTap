@@ -24,7 +24,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a patrol on its bea
 {
   "cars": "67 at most, 77 came, 12 went",
   "events": "Disturbance 1",
-  "hashes": "36a663c1c3bf cd480d99e665",
+  "hashes": "d2e6943ef593 68ca3f496d00",
   "seen": "stood 171, held 0, stopped by a shot 180, fleeing 180, guests 177, aside 0.00 left 0.00 right",
   "steps": 330,
 }
@@ -34,7 +34,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a siren coming thro
 {
   "cars": "49 at most, 56 came, 7 went",
   "events": "PoliceSiren 2",
-  "hashes": "c6fcdfbba179 f89f41e400fb",
+  "hashes": "be9b1fb5e5c4 ce6490017a2b",
   "seen": "stood 2, held 0, stopped by a shot 0, fleeing 0, guests 330, aside 0.00 left 2.80 right",
   "steps": 360,
 }
@@ -64,7 +64,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > coming and going as
 {
   "cars": "81 at most, 149 came, 146 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1, TimeSkipped 2",
-  "hashes": "12c913d6e153 736ced16dd12",
+  "hashes": "12c913d6e153 979a3d029ed3",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 480,
 }
@@ -84,7 +84,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > lanes side by side 
 {
   "cars": "22 at most, 1212 came, 1210 went",
   "events": "",
-  "hashes": "11dad8d2d4ac 5d4eb053d033 cc73883540e2",
+  "hashes": "987df3c1e069 b85967fa76ca 2f92ebe2d8bd",
   "seen": "stood 413, held 0, stopped by a shot 0, fleeing 0, guests 1800, aside 0.00 left 0.00 right",
   "steps": 900,
 }
@@ -94,7 +94,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > passers-by before i
 {
   "cars": "87 at most, 93 came, 6 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1, Landed 1",
-  "hashes": "09cf63567a9b",
+  "hashes": "f992ed092b94",
   "seen": "stood 101, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 240,
 }
@@ -124,7 +124,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > she on Alchemia's r
 {
   "cars": "10 at most, 328 came, 328 went",
   "events": "VehicleHorned 1",
-  "hashes": "d7948a7ad49b c86cbbc03116",
+  "hashes": "7afb1b39717c eb0591b072ba",
   "seen": "stood 100, held 44, stopped by a shot 0, fleeing 0, guests 367, aside 0.00 left 0.00 right",
   "steps": 420,
 }
@@ -154,7 +154,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush in a queue
 {
   "cars": "85 at most, 90 came, 5 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "b5e275f3ccb4",
+  "hashes": "9f91dc88f5f6",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 180,
 }
@@ -184,7 +184,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where the 
 {
   "cars": "67 at most, 74 came, 9 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "2c73d6620c82 02842b096a6c",
+  "hashes": "5c8cbe1ccfaf c306ed1bc339",
   "seen": "stood 122, held 0, stopped by a shot 0, fleeing 0, guests 385, aside 0.00 left 0.00 right",
   "steps": 420,
 }
@@ -194,7 +194,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where two 
 {
   "cars": "38 at most, 41 came, 3 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "7558b61a9fa7",
+  "hashes": "1a9a0a494620",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 300,
 }
@@ -214,7 +214,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the world slowed an
 {
   "cars": "40 at most, 55 came, 19 went",
   "events": "AbilityActivated 1, AbilityEnded 1, InteractionFocusChanged 2, VehicleHorned 1",
-  "hashes": "5d9f659384f2 36e0ac515922 134b0588e9aa",
+  "hashes": "850222a98721 0d09d71e3979 3e60aa20dd21",
   "seen": "stood 174, held 265, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.93 right",
   "steps": 900,
 }
