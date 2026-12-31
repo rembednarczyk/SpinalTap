@@ -74,7 +74,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     expect(by([right, { ...waiting(-1.5, 34), yaw: 0, vz: 5 }]).over).toBeCloseTo(-0.25, 6);
     expect(by([waiting(-0.04), waiting(0.42, 30, true)]).over).toBeCloseTo(0.3, 6);
     // Somebody walking there is none driving: it is held by them as ever.
-    const walks = { x: 3998.5, z: 4032, vx: 0, vz: 1.4, w: 0.3, l: 0.3 };
+    const walks = { x: 3998.5, z: 4026, vx: 0, vz: 1.4, w: 0.3, l: 0.3 };
     expect(by([right, walks])).toMatchObject({ over: expect.closeTo(-0.25, 6), near: [walks] });
     // With no room between the two it waits short of the one waiting till the other is by; one far off yet, or past, does not count.
     const near = [right, coming(0.1)];
@@ -102,14 +102,17 @@ describe("one waiting beside a unit's way (G-2203)", () => {
   });
 
   it("by where it drives from 0.5 m/s on, up to 0.4 rad off its nose", () => {
-    const steer = (v: number, off: number): number => {
-      const car = carOn(NORTH, 20, 0);
-      Object.assign(car, { vel: { x: v * Math.tan(off), y: 0, z: v } });
+    const steer = (v: number, off: number, yaw = 0): number => {
+      const car = carOn(NORTH, 20, 0, 0, yaw);
+      const at = v / Math.cos(off);
+      Object.assign(car, { vel: { x: at * Math.sin(yaw + off), y: 0, z: at * Math.cos(yaw + off) } });
       return pursue(car, NORTH, 20, 2, Infinity, 0, undefined, true).steer;
     };
     expect([0.45, 0.55].map((v) => steer(v, 0.1) === steer(v, 0))).toEqual([true, false]);
-    expect(steer(1, 0.41)).toBe(steer(1, 0.6));
-    expect(steer(1, 0.39)).not.toBe(steer(1, 0.41));
+    // Turned 0.4 rad to its left, driving off to its right: by all of it, it holds the wheel straight.
+    expect(steer(1, 0.41, -0.4)).toBeCloseTo(steer(1, 0.6, -0.4), 9);
+    expect(steer(1, 0.6, -0.4)).toBeCloseTo(0, 9);
+    expect(steer(1, 0.35, -0.4)).toBeLessThan(-0.05);
   });
 
   it("so it does round a bend, where its car drives outward of its nose as it turns", () => {
