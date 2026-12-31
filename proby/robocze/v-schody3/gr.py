@@ -55,3 +55,6 @@ for m,d,x,z,_ in road:
             if q<best[0]: best=(q,{k:v for k,v in s.items() if not isinstance(v,(list,dict))})
     res.append((round(d,3),round(float(x),1),round(float(z),1),round(best[0],1),best[1]))
 for r in sorted(res,key=lambda r:-abs(r[0]))[:10]: print(r)
+print('DALEJ niż 1 m, największe:',[tuple(float(v) for v in t) for t in sorted(far,key=lambda t:-abs(t[1]))[:10]])
+kom=Q['szwy']['kom']; print({k:kom.get(k) for k in('krakowskie-2-0','podzamcze-1-0','stare-miasto-0-0','krakowskie-0-0')})
+sr=[s for c in chunks.values() for s in c.get('stepRuns') or []]; base=len(rings); print('pasów',base,'runs',len(sr),'liczonych',sum('steps' in s for s in sr),'stary próg',(base+28*len(sr))/4,'nowy',28*sum('steps' in s for s in sr)/2,'main: ',(base+28*sum('steps' in s for s in sr))/4)
