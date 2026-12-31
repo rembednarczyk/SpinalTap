@@ -1,3 +1,4 @@
-- fix/dostawcze-bryly: 72bcfa8bab6677789b780310ae039753ec012410, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
+- fix/dostawcze-bryly: cfc7b6cc102e832bdb0b51d4cf0d33a78c52d2fb, worktree dostawcze, odtworzenie: git fetch <plik> fix/dostawcze-bryly:fix/dostawcze-bryly
 - feat/pelny-ruch-obsady: db032e9ba0b0c80c7179827e40cd046d5a9d67bf, worktree obsada, odtworzenie: git fetch <plik> feat/pelny-ruch-obsady:feat/pelny-ruch-obsady
+- fix/radiowoz-domkniecie: c47e7c15e1e55cecad0686740de22fe59c9ca0bc, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-domkniecie:fix/radiowoz-domkniecie
 - feat/adr0132-e8s-seki: 6206965f8928aa8ddcdd5d70a3eba3990804798d, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki

@@ -10,7 +10,7 @@ index 8511f4853..681c7342b 100644
 +  skirtOverLegs(rig, dt);
  };
 diff --git a/packages/engine/src/renderer/skirt-legs.ts b/packages/engine/src/renderer/skirt-legs.ts
-index 5e5631903..bfd2f6687 100644
+index 5e5631903..42202157b 100644
 --- a/packages/engine/src/renderer/skirt-legs.ts
 +++ b/packages/engine/src/renderer/skirt-legs.ts
 @@ -1,4 +1,4 @@
@@ -79,7 +79,7 @@ index 5e5631903..bfd2f6687 100644
  };
  
  const smooth = (x: number): number => {
-@@ -75,38 +96,79 @@ const legAt = ([hip, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: n
+@@ -75,38 +96,81 @@ const legAt = ([hip, knee, ankle]: readonly [Vector3, Vector3, Vector3], long: n
    return [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k, long * (from + (to - from) * k) + CLOTH];
  };
  
@@ -102,11 +102,13 @@ index 5e5631903..bfd2f6687 100644
 +const goTo = (from: number, to: number, dt: number): number =>
 +  to > from ? from + Math.min(FASTEST * dt, (to - from) * (1 - Math.exp(-dt / GIVES))) : to + (from - to) * Math.exp(-dt / FALLS);
 +
-+/** How far the skirt hangs back from the body that leans ahead (radians). */
-+const hangsBack = (rig: CharacterRig): number => {
++/** How far the skirt hangs back from the body that leans ahead (radians), as far as a leg stands ahead of it: one that lies on its front has them behind. */
++const hangsBack = (rig: CharacterRig, legs: readonly (readonly [Vector3, Vector3, Vector3])[]): number => {
 +  const up = Vector3.Up().applyRotationQuaternion(rotationOf(rig.body));
 +  const lean = Math.atan2(up.z, up.y);
-+  return lean <= LEANS[0] ? 0 : lean - LEANS[0] - LEANS[1] * (1 - Math.exp((LEANS[0] - lean) / LEANS[1]));
++  if (lean <= LEANS[0]) return 0;
++  const ahead = Math.max(0, ...legs.map(([hip, , ankle]) => Math.atan2(ankle.z - hip.z, hip.y - ankle.y)));
++  return Math.min(ahead, lean - LEANS[0] - LEANS[1] * (1 - Math.exp((LEANS[0] - lean) / LEANS[1])));
 +};
 +
  /** The skirt of a figure that shows every bone of its clip lies over its legs, after all its poses. */
@@ -149,8 +151,8 @@ index 5e5631903..bfd2f6687 100644
 +    return;
 +  }
 +  const [top, hem] = [s.rows[0]!.y, s.rows.at(-1)!.y];
-+  const back = hangsBack(rig) * share;
 +  const legs = [legOf(rig, body!, 0), legOf(rig, body!, 1)] as const;
++  const back = hangsBack(rig, legs) * share;
 +  // As the skirt sees them, which hangs back from its waist.
 +  for (const p of legs.flat()) turnAbout(top, p, -back);
 +  const long = solesOf(rig).feet[0].thigh;
@@ -185,3 +187,26 @@ index 5e5631903..bfd2f6687 100644
 +  const [cos, sin, y] = [Math.cos(by), Math.sin(by), p.y - top];
 +  p.set(p.x, top + y * cos + p.z * sin, p.z * cos - y * sin);
  };
+diff --git a/tools/animations/src/porownaj/film/shots.ts b/tools/animations/src/porownaj/film/shots.ts
+index 0d2536201..5d55d31d8 100644
+--- a/tools/animations/src/porownaj/film/shots.ts
++++ b/tools/animations/src/porownaj/film/shots.ts
+@@ -46,6 +46,8 @@ const RUN = ["bieg", "bieg z boku", 0.75, 1, SIDE] as const;
+ const RUN_BACK = ["bieg", "bieg z tyłu", 0.75, 1, BACK] as const;
+ const ROLL = ["przewrot", "przewrót", 0.9, 1.5, whole([3.6, 1.1, 0], [0, 0.6, 0])] as const;
+ const GETS_UP = ["wstawanie-powalony", "wstawanie", 2.6, 1, whole([3.2, 1.2, -1.4], [0, 0.55, -0.4])] as const;
++const GETS_UP_BEHIND = ["wstawanie-powalony", "wstawanie od tyłu", 2.6, 1, whole([2.5, 1.2, -3.1], [0, 0.55, -0.4])] as const;
++const RUN_AHEAD = ["bieg", "bieg z przodu", 0.75, 1, whole([2.5, 1.1, 2.7])] as const;
+ const WAKES = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu", 2.6, 1, whole([3.2, 1.2, 1.4], [0, 0.6, 0])] as const;
+ const WAKING_HAND = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu, dłoń, 2 razy wolniej", 1.6, 2, whole([-1.95, 0.55, 1.45], [-0.25, 0.2, 0.5], 0.75), true] as const;
+ const STOPS = ["bieg-stop", "bieg i nagłe zatrzymanie, 2 razy wolniej", 1.2, 2, SIDE] as const;
+@@ -61,7 +63,8 @@ export const CAST_SHOTS: readonly Shot[] = [
+   ...of("goro", "Goro", [WAKING_HAND]),
+   ...of("mori", "Mori", [WAKES]),
+   ...of("ganger", "ganger", [STOPS]),
+-  ...of("ume", "Ume", [GETS_UP]),
++  ...of("ume", "Ume", [GETS_UP, GETS_UP_BEHIND, RUN_AHEAD]),
++  ...of("sachiko", "Sachiko", [GETS_UP, WALK]),
+ ];
+ 
+ /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
