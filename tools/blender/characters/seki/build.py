@@ -54,6 +54,7 @@ def main():
     jacket.darts(figure)
     cloth = jacket.copy_of(figure.part('Tops'))
     lighter.lighter(figure)
+    legs.calm(figure.part('Bottoms'))
     jacket.collared(figure, cloth)
     jacket.hidden(figure)
     merged.merged(figure)

@@ -170,6 +170,10 @@ def painted(figure):
             under = 1.3857 - y  # the lower lip, fuller than the old file's
             c.lay(front & (under > 0) & (under < .0074 * (1 - (x / .0140) ** 4).clip(0) ** .7), rgb(LIP_LOW))
             c.lay(front & (under <= 0) & (under > -.0021 * (1 - (x / .0135) ** 2).clip(0) ** .6), rgb(LIP))
+            # The upper lip's underside, seen with the mouth open only: with the lower lip's colour it was a pale wedge in each corner.
+            opened = face.targets[next(k for k, name in enumerate(figure.expressions) if name.endswith('MTH_A'))]
+            still = opened[face.t].mean(1)[c.triangle, 1] > -.0020
+            c.lay(front & (under > .0004) & (under < .0060) & (x < .0165) & still, np.array([112., 56., 52.]))
             c.lay(front & (np.abs(under - .0092) < .0008 * (1 - (x / .0068) ** 2)), rgb('#c78f7e'))
             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
             c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))

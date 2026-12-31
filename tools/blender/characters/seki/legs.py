@@ -60,6 +60,14 @@ def seat(p, n):
     return np.where(back & (x < .0010) & (y > .775) & (y < .925), np.minimum(tone, .55), tone)
 
 
+def calm(trousers):
+    """Under the seat the cloth is lit as if it hung straight: turned to the floor it lay in the game's rim light as a white patch."""
+    p, n = trousers.p, trousers.n
+    much = soft(p[:, 2], .02, .05) * soft(p[:, 1], .70, .74) * (1 - soft(p[:, 1], .86, .90))
+    n[:, 1] += (n[:, 1].clip(-.10) - n[:, 1]) * much
+    trousers.n = n / np.linalg.norm(n, axis=1, keepdims=True)
+
+
 def lent(part, p, near=6):
     """Weights for new points from what lay there before."""
     d, i = cKDTree(part.p).query(p, near)
