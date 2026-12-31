@@ -8,7 +8,7 @@
  */
 import { TERRITORIES } from "../../../packages/core/src/world/territories";
 import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups";
-import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, plinthBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
+import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, plinthBand, trimBands } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { groundGlass } from "../../../packages/engine/src/renderer/mapcity/door-slots";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { cellKey } from "../../../packages/engine/src/renderer/mapcity/map-index";
@@ -114,6 +114,7 @@ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
           holo: holoMayHang(f, w),
           light: { wall: lightOf(f.style.plaster), band: lightOf(f.style.plinth) },
           fixtures: boltedOn(bolted, w),
+          trims: b.landmark ? [] : trimBands(f).map((q) => ({ bottom: q.bottom, top: q.top })),
           band: plinthBand(f.b),
           passages: (f.b.passages?.length ?? 0) + (f.b.doorways?.length ?? 0) > 0,
           neighbourTop: (x, z) => f.neighbour(x, z, f.b.id),

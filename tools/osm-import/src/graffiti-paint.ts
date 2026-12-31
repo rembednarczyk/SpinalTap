@@ -12,6 +12,19 @@ import { unit } from "./props-place.ts";
 export const SAME_APART = 60;
 /** What is painted or pasted without a ladder. */
 export const HAND_KINDS: ReadonlySet<GraffitiKind> = new Set(["tag", "stencil", "poster", "hebi"]);
+/** The same word no nearer than this to itself, painted, written or showing from under a patch (m). */
+export const WORD_APART = 15;
+const UNDER_PATCH: Readonly<Record<string, string>> = { "zamal-nie": "bzik", zamal: "kleks", "zamal-bylo": "pyk", "zamal-neko": "neko", "hebi-szablon": "hebi", "plakat-oko": "oko" };
+/** The word a design says. */
+export const wordOf = (design: number): string => {
+  const { name } = GRAFFITI_TABLE[design]!;
+  return UNDER_PATCH[name] ?? name.replace(/^tag-/, "");
+};
+/** On how many walls one patch, and any two designs together, may be: else the walls look like one set. */
+export const PATCH_WALLS = 3;
+export const PAIR_WALLS = 2;
+/** Along a wall no two gaps are alike, nor two neighbours nearer than `near` as high (m): a hand does not hang pictures in a row. */
+export const RHYTHM = { gaps: 1.4, high: 0.3, near: 6 } as const;
 const BIG: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "mural", "roller"]);
 /** A gang's marks keep this near its people, and shining paint this far from other shining paint (m). */
 export const GANG_REACH = 90;
@@ -42,14 +55,18 @@ export interface DecalSpot {
   /** How light the wall is there (linear, 0 to 1). */
   readonly light: number;
   readonly at: (u: number) => Pt;
+  /** Where its front looks. */
+  readonly front: Pt;
   /** The ground's height in front of the wall at u (world y). */
   readonly ground: (u: number) => number;
+  /** How far from u the nearest lamp or lit board in front of the wall is (m). */
+  readonly lamp: (u: number) => number;
   /** From how many places on the ground (`VIEWS`, or of `eyes`) the wall is seen at u, `y` high, over the houses before it. */
   readonly seen: (u: number, y: number, eyes?: Eyes) => number;
   /** The share of a piece there that poles, trees and fences hide from `away` metres, `turn` degrees off its front. */
   readonly hidden: (r: PieceRect, away: number, turn: number) => number;
-  /** Paints it, unless something is in the way; a roller's word runs on behind all that is bolted there, a mural behind the thin pipes and an air conditioner or two. */
-  readonly put: (p: PieceRect & { readonly maxLift: number; readonly over: boolean; readonly behind: "all" | "pipes" | undefined; readonly variant: (lift: number) => number }) => boolean;
+  /** Paints it, unless something is in the way; a roller's word runs on behind what is bolted there. */
+  readonly put: (p: PieceRect & { readonly maxLift: number; readonly over: boolean; readonly behind: boolean; readonly variant: (lift: number) => number }) => boolean;
 }
 
 /** A piece along its wall: its middle, width, bottom and top (world y). */
@@ -101,6 +118,27 @@ export interface Hand {
 export const newHand = (hebi: readonly Pt[]): Hand => {
   const placed: Pt[][] = GRAFFITI_TABLE.map(() => []);
   const glows: Pt[] = [];
+  const words = new Map<string, Pt[]>();
+  const walls = new Map<string, Painted[]>();
+  const wallOf = (s: DecalSpot): string => s.key.split(":").slice(0, 2).join(":");
+  const wallsWith = (...designs: number[]): number => [...walls.values()].filter((on) => designs.every((d) => on.some((p) => p.design === d))).length;
+
+  /** Would this wall look like others in the city? */
+  const isRepeat = (design: number, s: DecalSpot): boolean => {
+    const on = walls.get(wallOf(s)) ?? [];
+    return (kindOf(design) === "buff" && wallsWith(design) >= PATCH_WALLS) || on.some((p) => p.design !== design && wallsWith(design, p.design) >= PAIR_WALLS);
+  };
+
+  /** Is the piece off the beat of those on its wall? */
+  const isLoose = (r: PieceRect, s: DecalSpot): boolean => {
+    const on = walls.get(wallOf(s)) ?? [];
+    const row = [...on, r].sort((a, b) => a.u - b.u);
+    const gaps = row.slice(1).map((q, i) => Math.max(0.1, q.u - q.width / 2 - (row[i]!.u + row[i]!.width / 2)));
+    if (gaps.some((g, i) => i > 0 && Math.max(g, gaps[i - 1]!) < RHYTHM.gaps * Math.min(g, gaps[i - 1]!))) return false;
+    const mid = (p: PieceRect): number => (p.bottom + p.top) / 2 - s.ground(p.u);
+    return on.every((q) => Math.abs(q.u - r.u) - (q.width + r.width) / 2 > RHYTHM.near || Math.abs(mid(q) - mid(r)) >= RHYTHM.high);
+  };
+
   const like = (design: number, p: Pt): number => nearest(placed[design]!, p);
   const apart = (design: number): number => SAME_APART * (BIG.has(kindOf(design)) ? 1.25 : 1);
 
@@ -126,7 +164,10 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
     if (HAND_KINDS.has(kind) && bottom > s.ground(u) + HAND_REACH) return null;
     if (kind === "hebi" && nearest(hebi, at) > GANG_REACH) return null;
     if (like(design, at) < apart(design) || s.seen(u, bottom + height / 2) < (kind === "roller" ? SEEN / 2 : SEEN)) return null;
+    const word = words.get(wordOf(design)) ?? [];
+    if (nearest(word, at) < WORD_APART || isRepeat(design, s)) return null;
     const fresh = how.fresh === true;
+    if (!fresh && !how.on && how.age === undefined && !isLoose({ u, width, bottom, top: bottom + height }, s)) return null;
     const glow = !fresh && !how.on && how.age === undefined && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
     const years = unit(`${k}:age`);
     const age = fresh || glow || kind === "buff" ? 0 : (how.age ?? (years < 0.45 ? 0 : years < 0.83 ? 1 : 2));
@@ -137,10 +178,13 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
     if (bottom - lean < s.bottom - 1e-6 || bottom + height + lean > s.cap - 0.1 + 1e-6) return null;
     const piece = { u, width, bottom, top: bottom + height + 0.1 };
     const band = s.zone === "plinth";
-    if (!s.put({ ...piece, maxLift: GRAFFITI_MAX_LIFT, over: how.on !== undefined, behind: kind === "roller" ? "all" : kind === "mural" ? "pipes" : undefined, variant: (lift) => graffitiVariant({ design, width, lift, age, hue, glow, band, layer }) })) return null;
+    if (!s.put({ ...piece, maxLift: GRAFFITI_MAX_LIFT, over: how.on !== undefined, behind: kind === "roller", variant: (lift) => graffitiVariant({ design, width, lift, age, hue, glow, band, layer }) })) return null;
     placed[design]!.push(at);
     if (glow) glows.push(at);
-    return { ...piece, top: bottom + height, design, age, layer };
+    words.set(wordOf(design), [...word, at]);
+    const done = { ...piece, top: bottom + height, design, age, layer };
+    walls.set(wallOf(s), [...(walls.get(wallOf(s)) ?? []), done]);
+    return done;
   };
   return { like, apart, paint };
 };

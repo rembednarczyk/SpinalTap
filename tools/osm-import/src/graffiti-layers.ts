@@ -5,21 +5,30 @@
 import { GRAFFITI_TABLE, type GraffitiKind, graffitiHeight } from "../../../packages/core/src/world/decals.ts";
 import type { Pt } from "./geometry.ts";
 import { type DecalSpot, HAND_KINDS, type Hand, type Painted, fitsOn, kindOf, nearest } from "./graffiti-paint.ts";
+import { seenOnWay } from "./graffiti-way.ts";
 import { unit } from "./props-place.ts";
 
-/** How many such walls, how far apart, how long and high at least (m), and how many pieces one takes. */
-const WALLS = { count: 16, apart: 36, long: 5.5, high: 1.9, most: 9 } as const;
-/** How much of the older piece the younger one takes, and how many go over others on a wall. */
-export const COVERS = [0.15, 0.4] as const;
+/** How many such walls, how far apart, how long and high at least (m; by the way of the main jobs also so high), and how many pieces one takes. */
+const WALLS = { count: 16, apart: 36, long: 5.5, high: 1.9, most: 9, way: 1.25 } as const;
+/** How many of them stand by the way of the main jobs, and how near a lamp or a lit board makes a wall one for the night (m). */
+const BY_WAY = 4;
+const LIT = 9;
+/** How much of an older piece's width the younger ones take at most, a letter or so, and one of them at least; and how many go over others on a wall. */
+export const COVERS = [0.1, 0.28] as const;
 const OVER = 3;
 const BASE: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "throwup", "buff"]);
-/** Nobody writes over the names of the user. */
-const NAMES: ReadonlySet<string> = new Set(["remur", "nana", "akira"]);
-const isName = (p: Painted): boolean => NAMES.has(GRAFFITI_TABLE[p.design]!.name);
+/** Nobody writes over the names of the user, nor over the two that took a whole night. */
+const WHOLE: ReadonlySet<string> = new Set(["remur", "nana", "akira", "zgrzyt", "kabel"]);
+const isWhole = (p: Painted): boolean => WHOLE.has(GRAFFITI_TABLE[p.design]!.name);
 
-const area = (p: { readonly width: number; readonly bottom: number; readonly top: number }): number => p.width * (p.top - p.bottom);
-const shared = (p: Omit<Painted, "design" | "age" | "layer">, q: Omit<Painted, "design" | "age" | "layer">): number =>
-  Math.max(0, Math.min(p.u + p.width / 2, q.u + q.width / 2) - Math.max(p.u - p.width / 2, q.u - q.width / 2)) * Math.max(0, Math.min(p.top, q.top) - Math.max(p.bottom, q.bottom));
+type Rect = Omit<Painted, "design" | "age" | "layer">;
+const isOver = (p: Rect, q: Rect): boolean => Math.min(p.u + p.width / 2, q.u + q.width / 2) > Math.max(p.u - p.width / 2, q.u - q.width / 2) && Math.min(p.top, q.top) > Math.max(p.bottom, q.bottom);
+/** The share of a piece's width that those over it take. */
+export const coveredBy = (q: Rect, young: readonly Rect[]): number => {
+  const over = young.filter((p) => isOver(p, q));
+  const n = 100;
+  return Array.from({ length: n }, (_, i) => q.u - q.width / 2 + ((i + 0.5) / n) * q.width).filter((u) => over.some((p) => Math.abs(u - p.u) < p.width / 2)).length / n;
+};
 
 /** The designs a hand would take here, by its whim; none of those too near one like it. */
 const whims = (hand: Hand, s: DecalSpot, k: string, kinds: (kind: GraffitiKind, name: string) => boolean): number[] =>
@@ -55,12 +64,13 @@ const paintOver = (hand: Hand, s: DecalSpot, under: Painted, old: readonly Paint
       const r = (what: string): number => unit(`${k}:${design}:${i}:${what}`);
       const width = Math.round((from + r("w") * (to - from)) * 10) / 10;
       const height = graffitiHeight(design, width);
-      const u = under.u + (r("u") - 0.5) * (under.width + width * 0.9);
+      const over = (COVERS[0] + r("over") * (COVERS[1] - COVERS[0])) * under.width;
+      const small = width <= COVERS[1] * under.width;
+      const u = small ? under.u + (r("u") - 0.5) * (under.width - width) : under.u + (r("u") < 0.5 ? -1 : 1) * ((under.width + width) / 2 - over);
       const bottom = byHand ? s.ground(u) + 1.1 + r("y") * 0.9 - height / 2 : s.bottom + r("y") * Math.max(0, s.cap - s.bottom - height - 0.12);
       const p = { u, width, bottom, top: bottom + height };
-      const covers = shared(p, under) / area(under);
-      if (covers < COVERS[0] || covers > COVERS[1] || young.some((q) => shared(p, q) > 0)) continue;
-      if (old.some((q) => shared(p, q) > 0 && (isName(q) || [p, ...young].reduce((sum, y) => sum + shared(y, q), 0) > COVERS[1] * area(q)))) continue;
+      if (!isOver(p, under) || young.some((q) => isOver(p, q))) continue;
+      if (old.some((q) => isOver(p, q) && (isWhole(q) || coveredBy(q, [p, ...young]) > COVERS[1]))) continue;
       const got = hand.paint(s, design, u, width, bottom, { on: under, age: Math.max(0, under.age - 1) });
       if (got) return got;
     }
@@ -78,7 +88,7 @@ const fillIn = (hand: Hand, s: DecalSpot, all: readonly Painted[], k: string): P
       const t = unit(`${k}:${design}:${i}:u`);
       const u = s.u0 + width / 2 + (i % 2 ? t * 0.15 : 1 - t * 0.15) * (s.u1 - s.u0 - width);
       const bottom = s.ground(u) + 1.1 + unit(`${k}:${design}:${i}:y`) * 0.9 - height / 2;
-      if (all.some((q) => shared({ u, width: width + 0.1, bottom: bottom - 0.05, top: bottom + height + 0.05 }, q) > 0)) continue;
+      if (all.some((q) => isOver({ u, width: width + 0.1, bottom: bottom - 0.05, top: bottom + height + 0.05 }, q))) continue;
       const got = hand.paint(s, design, u, width, bottom, { age: unit(`${k}:old`) < 0.6 ? 0 : 1 });
       if (got) return got;
     }
@@ -88,13 +98,18 @@ const fillIn = (hand: Hand, s: DecalSpot, all: readonly Painted[], k: string): P
 
 /** Paints the layered walls; where they are, and `take` for each stretch they took. */
 export const paintLayers = (hand: Hand, spots: readonly DecalSpot[], take: (s: DecalSpot) => void): Pt[] => {
+  const middle = (s: DecalSpot): number => (s.u0 + s.u1) / 2;
+  const worth = (s: DecalSpot): number => s.share * (s.u1 - s.u0) * (0.6 + unit(`${s.key}:wall`)) * (s.lamp(middle(s)) < LIT ? 2.5 : 1);
   const walls = spots
-    .filter((s) => s.share > 0 && s.zone === "street" && s.u1 - s.u0 >= WALLS.long && s.cap - s.bottom >= WALLS.high && s.seen((s.u0 + s.u1) / 2, s.bottom + 1) >= 10)
-    .sort((a, b) => b.share * (b.u1 - b.u0) * (0.6 + unit(`${b.key}:wall`)) - a.share * (a.u1 - a.u0) * (0.6 + unit(`${a.key}:wall`)) || (a.key < b.key ? -1 : 1));
+    .filter((s) => s.share > 0 && s.zone !== "pier" && s.zone !== "mural" && s.u1 - s.u0 >= WALLS.long && s.cap - s.bottom >= WALLS.way && s.seen(middle(s), s.bottom + 1) >= 10)
+    .map((s) => ({ s, way: seenOnWay(s, { u: middle(s), width: 5, bottom: s.bottom, top: s.bottom + 1.2 }), worth: worth(s) }))
+    .sort((a, b) => b.worth - a.worth || (a.s.key < b.s.key ? -1 : 1));
   const done: Pt[] = [];
-  for (const s of walls) {
-    const at = s.at((s.u0 + s.u1) / 2);
+  let byWay = 0;
+  for (const { s, first } of [...walls.filter((w) => w.way >= 2).sort((a, b) => b.way - a.way || b.worth - a.worth).map(({ s }) => ({ s, first: true })), ...walls.filter((w) => w.s.zone === "street" && w.s.cap - w.s.bottom >= WALLS.high).map(({ s }) => ({ s, first: false }))]) {
+    const at = s.at(middle(s));
     if (done.length >= WALLS.count) break;
+    if (first && byWay >= BY_WAY) continue;
     if (nearest(done, at) < WALLS.apart) continue;
     const old = bottomRow(hand, s);
     take(s);
@@ -102,7 +117,7 @@ export const paintLayers = (hand: Hand, spots: readonly DecalSpot[], take: (s: D
     const young: Painted[] = [];
     for (let i = 0; i < OVER * 4 && young.length < OVER; i++) {
       const under = old[i % old.length]!;
-      if (isName(under)) continue;
+      if (isWhole(under)) continue;
       const got = paintOver(hand, s, under, old, young, `${s.key}:o${i}`);
       if (got) young.push(got);
     }
@@ -112,6 +127,7 @@ export const paintLayers = (hand: Hand, spots: readonly DecalSpot[], take: (s: D
       if (got) small.push(got);
     }
     done.push(at);
+    if (first) byWay++;
   }
   return done;
 };
