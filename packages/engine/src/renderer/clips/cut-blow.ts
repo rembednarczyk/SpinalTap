@@ -9,6 +9,7 @@ import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
 import { fullClears } from "./full-share";
+import { type FullKept, keepFull, layKept } from "./full-pose";
 
 /*
  * One pose cut short for another. A stagger ends a swing at once, and with it went all of its clip in
@@ -33,6 +34,8 @@ const STANDS = 0.9;
 const STOP_FADE = 0.3;
 /** Come to a stand, the head of a body that is not the heroine's goes no faster than this (m/s): the men's idles lean further than hers, and in the middle of the going over it went 4 cm in a frame. The torso takes a little longer for it, the feet do not. */
 const HEAD_CALM = 1.2;
+/** A pose far from the next one (`calmOver`: a roll, a cover) gives way so soon at the earliest (s). */
+const CALM_FADE = 0.2;
 /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
 const BLOW = 0.2;
 const READY = 0.75;
@@ -79,10 +82,32 @@ const poseOf = (rig: CharacterRig): Pose => ({
 /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
 const ARMS_FROM = 6;
 
-/** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it. */
-const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w): void => {
-  stateOf(rig).nodes.nodes.forEach((n, i) => (i < ARMS_FROM ? w : arms) > 0 && turnTowards(n, pose.turns[i]!, i < ARMS_FROM ? w : arms));
-  rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
+/** Turns `node` `w` of the way to `q`, round the way `way` goes: a chest upside down is as near by either, and half way over it went round the other one. */
+export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way: Quaternion): void => {
+  const own = rotationOf(node);
+  const by = Quaternion.Inverse(own).multiplyInPlace(q);
+  if (Quaternion.Dot(by, way) < 0) by.scaleInPlace(-1);
+  const half = Math.acos(Math.max(-1, Math.min(1, by.w)));
+  const k = half < 1e-6 ? w : Math.sin(half * w) / Math.sin(half);
+  const turned = own.multiply(new Quaternion(by.x * k, by.y * k, by.z * k, Math.cos(half * w)));
+  if (node.rotationQuaternion) node.rotationQuaternion.copyFrom(turned);
+  else node.rotation.copyFrom(turned.toEulerAngles());
+};
+
+/** Where the hips are of a body at `at` turned by `turn`. */
+const hipsOn = (at: Vector3, turn: Quaternion, rig: CharacterRig): Vector3 => new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(turn).addInPlace(at);
+
+/** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it; `ways`: the way round for each (`turnOn`), the body about the hips and not its origin at the feet. */
+const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w, ways: readonly Quaternion[] | null = null): void => {
+  const hips = ways && hipsOn(rig.body.position, rotationOf(rig.body), rig).scaleInPlace(1 - w).addInPlace(hipsOn(pose.body, pose.turns[0]!, rig).scaleInPlace(w));
+  stateOf(rig).nodes.nodes.forEach((n, i) => {
+    const k = i < ARMS_FROM ? w : arms;
+    if (k <= 0) return;
+    if (ways) turnOn(n, pose.turns[i]!, k, ways[i]!);
+    else turnTowards(n, pose.turns[i]!, k);
+  });
+  if (hips) rig.body.position.addInPlace(hips.subtractInPlace(hipsOn(rig.body.position, rotationOf(rig.body), rig)));
+  else rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
   rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(arms));
   putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
   for (const side of [0, 1] as const) {
@@ -102,6 +127,8 @@ const JOINTS = 13;
 
 /** The last of the torso's and the head's, which come first. */
 const HEAD = 1;
+/** The head and the thighs' joints. */
+const HEAD_HIPS = [HEAD, 2, 3];
 
 /** Which of them are the arms' and what they hold; the ankles come last. */
 const isArm = (i: number): boolean => i >= ARMS_FROM && i <= ARMS_FROM + 6;
@@ -129,6 +156,10 @@ export interface Cut {
   readonly through: boolean;
   /** The steps to a stand, or through into a blow; null for none. */
   steps: Steps | null;
+  /** The most the head and the hips go (m/s), Infinity: as the rest. Such a one has what of every bone it showed go with it, and each joint its way round (`turnOn`). */
+  readonly calm: number;
+  readonly ways: readonly Quaternion[] | null;
+  readonly full: FullKept | null;
   /** She has gone faster since it began: its steps do not stop her any more, however slowly she goes on. */
   offAgain: boolean;
   t: number;
@@ -153,6 +184,10 @@ interface CutState {
   speed: number;
   /** Seconds a new pose asked to come in over (`easeOver`), from the next frame posed; null for none. */
   asked: number | null;
+  /** The same, calmly (`calmOver`): the most the head and the hips go (m/s). */
+  calm: number;
+  /** What of every bone it last showed. */
+  full: FullKept | null;
   /** The pose that was cut, and how much of it still shows. */
   cut: Cut | null;
 }
@@ -160,7 +195,7 @@ const states = new WeakMap<CharacterRig, CutState>();
 const stateOf = (rig: CharacterRig): CutState => {
   let s = states.get(rig);
   if (!s) {
-    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, total: 0, speed: 0, asked: null, cut: null };
+    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, total: 0, speed: 0, asked: null, calm: Infinity, full: null, cut: null };
     states.set(rig, s);
   }
   return s;
@@ -170,6 +205,21 @@ const stateOf = (rig: CharacterRig): CutState => {
 export const easeOver = (rig: CharacterRig, seconds: number): void => {
   stateOf(rig).asked = seconds;
 };
+/**
+ * The same from a pose far from the next one: as long as the head and the hips take at `most` (m/s). Ask before the frame
+ * is posed: the figure is as it was drawn then, with what goes over its poses after them (the ground, the clothes).
+ */
+export const calmOver = (rig: CharacterRig, most: number): void => {
+  const s = stateOf(rig);
+  Object.assign(s, { asked: CALM_FADE, calm: most });
+  keep(rig, s.nodes, s.last);
+  s.full = keepFull(rig);
+};
+/** How much of a pose that gives way calmly still shows (0..1). */
+export const calmLeft = (rig: CharacterRig): number => {
+  const cut = states.get(rig)?.cut;
+  return cut && cut.calm < Infinity ? cut.w : 0;
+};
 
 /** Lays `w` of the cut's pose over the figure's own (kept in its state, its lower foot `under` the ground), stands it as far off the ground as the two are and has it step. */
 const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cut, stride: number): void => {
@@ -177,7 +227,12 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
   layShown(rig, nodes, own);
   if (cut.arms) return layOver(rig, pose, 0, w);
   if (cut.steps) cut.steps.stand(rig, cut.t);
-  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)));
+  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways);
+  if (cut.ways) {
+    // Going over, its feet are where they are: they are only kept out of the ground.
+    rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, under * (1 - w) + pose.under * w));
+    return standOnToes(rig);
+  }
   rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.falls ? Math.min(under, pose.under + FALLS * cut.t) : cut.down ? under : pose.under) * w;
   if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
   const up = cut.struck === null ? 0 : hipsAt(rig) - cut.struck;
@@ -227,11 +282,20 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
     }
     return near;
   };
-  if (cut.steps && !cut.blow && fullClears(rig)) {
-    const nods = (w: number): boolean => (lay(w, far), apart(jointsOf(rig, s.at[0]), cut.shown, HEAD) > HEAD_CALM * dt);
+  if (cut.calm < Infinity || (cut.steps && !cut.blow && fullClears(rig))) {
+    const [parts, most] = cut.calm < Infinity ? [HEAD_HIPS, cut.calm * dt] : [[HEAD], HEAD_CALM * dt];
+    const nods = (w: number): boolean => {
+      lay(w, far);
+      const now = jointsOf(rig, s.at[0]);
+      return parts.some((i) => apart(now, cut.shown, i) > most);
+    };
     if (nods(wish)) wish = upTo(cut.w, wish, nods);
   }
-  if (tooFar(wish)) {
+  // Going over calmly its feet go as far round as the head and the hips let them.
+  if (cut.ways) {
+    lay(wish, far);
+    cut.w = wish;
+  } else if (tooFar(wish)) {
     // A knee goes further than its foot where the leg is nearly straight: the foot is what waits for it, a little.
     if (cut.steps) {
       const stride = upTo(far * WAITS, far, (at) => tooFar(wish, at));
@@ -256,7 +320,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
 };
 
 /** A cut of the pose the figure has now, that gives way in `fade` seconds, `until` at the latest (`stepCut`, by the caller): a death's (`death-clips.ts`). */
-export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, offAgain: false, t: 0, w: 1, shown: jointsOf(rig) });
+export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, calm: Infinity, ways: null, full: null, offAgain: false, t: 0, w: 1, shown: jointsOf(rig) });
 
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
@@ -315,7 +379,10 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const turn = !swung && !begun && s.asked === null ? switched(rig, s, speed, low) : null;
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
+  /** What is under way calmly stays so whatever is switched meanwhile, but a blow. */
+  const calm = begun || swung ? Infinity : Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity);
   s.asked = null;
+  s.calm = Infinity;
   const stopped = stopsNow(rig, speed, feet, low);
   if (s.cut && goesOff(s, speed)) s.cut.offAgain = true;
   const gait = Math.abs(speed - s.speed) > GAIT;
@@ -347,19 +414,22 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
       keep(rig, s.nodes, s.own);
       layShown(rig, s.nodes, s.last);
       const pose = poseOf(rig);
-      const stops = edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && (!sw || strikes);
-      const runs = edge && speed >= STANDS && s.speed >= STANDS && !sw;
+      const stops = calm === Infinity && edge && speed < STANDS && s.speed > speed && feet > 0.99 && !low && (!sw || strikes);
+      const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
       const down = begun && speed < STANDS && feet > 0.99;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => Quaternion.Inverse(own.turns[i]!).multiplyInPlace(q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
       layShown(rig, s.nodes, s.own);
     }
   }
   if (s.cut) {
     stepCut(rig, s.cut, dt);
+    if (s.cut.full) layKept(rig, s.cut.full, s.cut.w);
     if (s.cut.w <= 0 && (s.cut.steps?.there(s.cut.t) ?? true)) s.cut = null;
   }
   keep(rig, s.nodes, s.last);
+  // Asked for by `calmOver` from its own frame; one under way may be cut by the next.
+  s.full = calmLeft(rig) > 0 ? keepFull(rig) : null;
   s.seen = rig.dying === null;
   s.swing = sw;
   s.stagger = rig.stagger;
