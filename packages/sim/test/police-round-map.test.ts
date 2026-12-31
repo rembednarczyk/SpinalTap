@@ -24,6 +24,7 @@ describe("round somebody on its way by what the map has there (G-2234)", () => {
     // Its half width, theirs and 0.9 m.
     expect([target(-0.2, null), target(-0.2, () => true)]).toEqual([expect.closeTo(2.12, 6), expect.closeTo(2.12, 6)]);
     expect(target(-0.2, (over) => over < 2)).toBeCloseTo(-2.52, 6);
+    expect([target(0.2, () => true), target(0.2, (over) => over > -2)]).toEqual([expect.closeTo(-2.12, 6), expect.closeTo(2.52, 6)]);
     // Never farther than 2.8 m on the other side: 0.6 m left to them there.
     expect(target(-0.5, (over) => over < 1.5)).toBeCloseTo(-2.52, 6);
     expect(target(-0.47, (over) => over < 1.5)).toBeCloseTo(-2.79, 6);
