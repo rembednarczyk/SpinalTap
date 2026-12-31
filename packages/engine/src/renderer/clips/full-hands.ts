@@ -150,6 +150,20 @@ const elbowFor = (shoulder: Vector3, wrist: Vector3, now: Vector3, upper: number
   return { best, at };
 };
 
+/** The elbow of a hand on its way down stays so high (m), and how often the way round for it is halved: a broad man's forearm went 6 cm into the ground as he propped himself up. */
+const [GROUND, HALVES] = [0.05, 8];
+/** So far round that the elbow of a hand on its way down is not in the ground, from `round` on towards the best way. */
+const offGround = ({ best, at }: ReturnType<typeof elbowFor>, round: number): number => {
+  if (at(round).y >= GROUND) return round;
+  let [low, high] = [round, best];
+  for (let i = 0; i < HALVES; i++) {
+    const middle = (low + high) / 2;
+    if (at(middle).y < GROUND) low = middle;
+    else high = middle;
+  }
+  return high;
+};
+
 /** An arm as its clip has it, over the ground (`bodyOnGround`). */
 export interface Hand {
   readonly side: 0 | 1;
@@ -266,7 +280,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   on.lies ||= on.k >= 1;
   // It slides there as the arm draws it, and does not go back.
   if (on.lies && w >= 1 && on.step === null) on.at.copyFrom(to);
-  const bent = bends.at(on.round * w);
+  const bent = bends.at(rig.fullClears ? offGround(bends, on.round * w) : on.round * w);
   const upperTo = between(elbow.subtract(shoulder), bent.subtract(shoulder)).multiply(upperTurn);
   const carried = between(wrist.subtract(elbow), to.subtract(bent)).multiply(foreTurn);
   const winds = windOf(Quaternion.Inverse(carried).multiply(turn)) - windOf(rotationOf(hand));

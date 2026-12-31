@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { type Sole, solesOf } from "../soles";
 import { toesUp } from "../toes-up";
-import { type FullBody, fullBodyOf, headJoint, hipJoint } from "./full-body";
+import { type FullBody, fullBodyOf, headJoint, hipJoint, pointOnGround } from "./full-body";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
@@ -145,6 +145,14 @@ export const headOffGround = (rig: CharacterRig): void => {
 
 /** The hips come up again so slowly (s, the time constant) once a clip that had them lower goes: one who stops lets go of the walk's in four frames. */
 const UP_IN = 0.12;
+/** Getting up, the hips of another than the heroine go up no faster than this (m/s): the clip's way up on a tall man's legs is 1.9. */
+const RISE_MOST = 1.75;
+/** The knees of one on its hands and knees stay so high for the boots (their joints, m). */
+const KNEE_LIES = 0.075;
+/** The last of a getting up's clip shows less than this (0..1) as the boots go over to the stand's own height. */
+const LAST = 0.2;
+/** How high a getting up last had the hips (m). */
+const risen = new WeakMap<CharacterRig, number>();
 /** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */
 const sunk = new WeakMap<CharacterRig, { by: number; w: number; over: number }>();
 /** How far under their pose the feet last had the hips of a figure that shows every bone (m): a walk's clip has them 5 cm lower. */
@@ -156,6 +164,11 @@ const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: num
   if (rig.roll !== null || getsUp(rig)) s.over = 0;
   else if (w < s.w) s.over += Math.max(0, Math.min(by, 0) - s.by);
   s.over *= Math.exp(-dt / UP_IN);
+  if (rig.fullClears && (getsUp(rig) || rig.knockedAt !== undefined)) {
+    const high = body.hips.applyRotationQuaternion(rotationOf(rig.body)).y + rig.body.position.y;
+    s.over = Math.max(0, high - (risen.get(rig) ?? high) - RISE_MOST * dt);
+    risen.set(rig, high - s.over);
+  } else risen.delete(rig);
   [s.by, s.w] = [by, w];
   if (s.over < 1e-3) return;
   const was = SIDES.map((side) => legAt(rig, body, shown, side).foot);
@@ -206,11 +219,20 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
     const by = near[i]! * (want[i]! - low);
     return slumps ? Math.max(0, low + w * by) : low + w * (by + Math.max(0, -(low + by)));
   }) as [number, number];
-  const stands = smooth(Vector3.Up().applyRotationQuaternion(rotationOf(rig.body)).y, UPRIGHT) * w;
-  const both = near[0] ** 2 + near[1] ** 2;
-  const asked = both > 1e-6 ? stands * Math.max(near[0], near[1]) * ((near[0] ** 2 * (to[0] - legs[0].low) + near[1] ** 2 * (to[1] - legs[1].low)) / both) : 0;
+  const up = smooth(Vector3.Up().applyRotationQuaternion(rotationOf(rig.body)).y, UPRIGHT);
+  const stands = up * w;
   // A roll and a getting up have the hips their own way.
   const steps = rig.roll === null && !getsUp(rig) && rig.knockedAt === undefined;
+  // Bent legs that give way to straight ones had both boots over the ground, a taller figure's 2.5 cm.
+  if (rig.fullClears && getsUp(rig)) {
+    const hangs = Math.max(0, Math.min(to[0], to[1]) - Math.min(want[0], want[1])) * up * Math.min(1, w / LAST);
+    to[0] -= hangs;
+    to[1] -= hangs;
+  }
+  /** On its hands and knees a boot comes down only as far as the knee has room: a broad man's went 7 cm into the ground. */
+  const lies = rig.fullClears === true && getsUp(rig) && up < 1;
+  const both = near[0] ** 2 + near[1] ** 2;
+  const asked = both > 1e-6 ? stands * Math.max(near[0], near[1]) * ((near[0] ** 2 * (to[0] - legs[0].low) + near[1] ** 2 * (to[1] - legs[1].low)) / both) : 0;
   const flies = steps ? w * smooth(Math.min(want[0], want[1]), FLIES) : 0;
   if (!steps) strides.delete(rig);
   const { y } = rig.body.position;
@@ -219,7 +241,18 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
     let short = 0;
     for (const side of [0, 1] as const) {
       const now = legAt(rig, body, shown, side);
-      liftAnkle(rig, shown, side, to[side] - now.low);
+      const by = to[side] - now.low;
+      const knee = (): number => pointOnGround(rig, kneeOf(rig, body, side)).y;
+      const was = lies && by < 0 ? knee() : 0;
+      liftAnkle(rig, shown, side, by);
+      if (was > 0) {
+        const down = was - knee();
+        const over = Math.min(down, Math.min(was, KNEE_LIES) - was + down);
+        if (over > 1e-4) {
+          liftAnkle(rig, shown, side, (-by * over) / down);
+          to[side] = legAt(rig, body, shown, side).low;
+        }
+      }
       short = Math.max(short, (1 - flies) * near[side] * (legAt(rig, body, shown, side).low - to[side]));
     }
     if (short < 1e-3) return;
