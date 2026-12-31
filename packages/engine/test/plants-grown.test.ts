@@ -7,7 +7,7 @@ import type { MeshSink } from "../src/renderer/mesh-sink";
 import { MeshSink as Sink } from "../src/renderer/mesh-sink";
 import { bakeBarrier } from "../src/renderer/mapcity/barrier-models";
 import { TileLayout } from "../src/renderer/mapcity/detail-tiles";
-import { bakeLitter, dropsLeaves } from "../src/renderer/mapcity/plants-grown";
+import { bakeLitter, domeOf, dropsLeaves } from "../src/renderer/mapcity/plants-grown";
 import { toWorld } from "../src/renderer/mapcity/prop-batch";
 import { bakeNear, nearSink, newBlock } from "../src/renderer/mapcity/prop-block";
 import { nearModel } from "../src/renderer/mapcity/prop-models";
@@ -91,6 +91,18 @@ describe("the generator's shrubs", () => {
     expect(Array.from({ length: s.vertexCount }, (_, i) => s.colors[i * 4]! > s.colors[i * 4 + 1]!)).toContain(true);
   });
 
+  it.each([1, 2, 3])("shrub %i: no stem out of its leaves, yet up among them", (shape) => {
+    const s = nearModel("shrubs", shape, "high");
+    const { c, h } = domeOf(shape - 1);
+    const out = s.positions.flatMap((x, i) => {
+      const [y, z] = [s.positions[i + 1]!, s.positions[i + 2]!];
+      const wooden = i % 3 === 0 && s.colors[(i / 3) * 4]! > s.colors[(i / 3) * 4 + 1]!;
+      return wooden && y > c.y ? [Math.hypot((x - c.x) / h.x, (y - c.y) / h.y, (z - c.z) / h.z)] : [];
+    });
+    expect(Math.max(...out)).toBeLessThan(1);
+    expect(Math.max(...out)).toBeGreaterThan(0.8);
+  });
+
   it.each([1, 2, 3])("shrub %i: seen from above, leaves lie on its middle, not a bare lump", (shape) => {
     const s = nearModel("shrubs", shape, "high");
     const at = (i: number, k: number): number => s.positions[s.indices[i]! * 3 + k]!;
@@ -164,6 +176,24 @@ describe("the generator's hedges", () => {
       return false;
     };
     for (const side of [-1, 1]) for (const z of [-1.9, -0.7, 0.6, 1.9]) for (const y of [0.05, 0.6, 1.1]) expect(covered(z, y + z * 0.1, side), `${side} ${z} ${y}`).toBe(true);
+  });
+
+  it.each([[2, 0.9], [3, 1.2], [5, 1.6]])("%i m long and %f m high: leaves over both its free ends too, on a core that goes to the very end", (length, height) => {
+    const s = baked(true, "high", barrierVariant({ kind: "hedge", length, height, rise: 0, material: "plain" }));
+    for (const side of [1, -1]) {
+      // Turned so that the end looks where a side does.
+      const turned = Object.assign(new Sink(), { indices: s.indices, colors: s.colors, positions: s.positions.map((_, i) => (i % 3 === 1 ? s.positions[i]! : i % 3 === 0 ? side * s.positions[i + 2]! : s.positions[i - 2]!)) });
+      const half = BARRIER_THICKNESS.hedge / 2 - 0.08;
+      const seen = fromSide(turned as MeshSink, grid([-half, half], [0.08, height - 0.12], 24));
+      expect(seen.every(Boolean)).toBe(true);
+      const count = new Map<string, number>();
+      for (const c of seen) count.set(c, (count.get(c) ?? 0) + 1);
+      // The core is the one colour of the largest share: 0.98 and more when the leaves stood behind it.
+      expect(Math.max(...count.values()) / seen.length).toBeLessThan(0.7);
+    }
+    const top = s.positions.flatMap((_, i) => (i % 3 === 0 && Math.abs(Math.abs(s.positions[i]!) - (BARRIER_THICKNESS.hedge / 2 - 0.05)) < 1e-6 && s.positions[i + 1]! < 0 ? [Math.abs(s.positions[i + 2]!)] : []));
+    expect(top.length).toBeGreaterThan(0);
+    for (const z of top) expect(z).toBeCloseTo(length / 2, 2);
   });
 
   it("are the clipped blocks without the full look and on the phones, and a wall is a wall in both", () => {
