@@ -1,0 +1,10 @@
+{
+  "name": "@seki/drzewa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Our tree generator (ADR-0143 P3g): recipes of trees into skeletons and leaf clumps the game draws in its own paint.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
