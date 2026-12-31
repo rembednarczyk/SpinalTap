@@ -40,6 +40,8 @@ describe("the landings of a steps way at its bends (G-2278)", () => {
     const zigzag = way([0, 0], [10, 0], [10, 2.9], [20, 2.9]);
     expect(ends(zigzag, [0, 1.5, 2.8, 5.8])).toEqual([[0, 2.8], [2.8, 2.8], [2.8, 5.8]]);
     expect(ends(zigzag, [0, 3, 4.3, 5.8])).toEqual([[0, 3], [3, 3], [3, 5.8]]);
+    // Told by the runs next to it, not the way's first.
+    expect(ends([...way([-9, -9], [-9, 0], [0, 0]), ...zigzag], [-9, -8, 0, 1.5, 2.8, 5.8]).slice(2)).toEqual([[0, 2.8], [2.8, 2.8], [2.8, 5.8]]);
     // A longer one climbs.
     expect(ends(way([0, 0], [10, 0], [10, 3.1], [20, 3.1]), [0, 1.5, 2.8, 5.8])).toEqual([[0, 1.5], [1.5, 2.8], [2.8, 5.8]]);
   });

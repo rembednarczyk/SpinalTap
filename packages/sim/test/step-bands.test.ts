@@ -16,6 +16,7 @@ const at = (x: number, z: number) => bandHeight(x, z, slope(x, z), [band]);
 
 describe("the ground level across a flight of steps (G-2278)", () => {
   it("is as high as on the flight's axis from side to side, and climbs along it as the map's", () => {
+    expect(at(16.1, 20)).toBeCloseTo(slope(16.1, 20), 2);
     for (const x of [10, 11.7, 13, 15.9]) for (const z of [18.5, 19, 20, 21.5]) expect(at(x, z), `${x} ${z}`).toBeCloseTo(slope(x, 20), 2);
   });
 
@@ -113,6 +114,9 @@ describe("the ground under the map's flights (G-2278)", () => {
   it("falls across no flight it is laid under by more than a tread bears, but at bends", () => {
     const bands = MAP_CHUNKS.flatMap((c) => stepBandsOf(c.id));
     expect(bands.length).toBeGreaterThan(100);
+    expect(bands.filter((s) => s.rings.length === 0 || s.rings.some((r) => r.length < 3))).toEqual([]);
+    // The treads' 5 cm over the ground, less the 2 cm a level tread may lie into it.
+    expect(LEVEL).toBeCloseTo(0.05 - 0.02, 9);
     // The two worst on Podzamcze: a third of their steps lay under the ground, up to 0.67 m deep.
     for (const [x, z] of [[673.6, -197.7], [687, -184.3]] as const) {
       const s = bands.find((q) => Math.hypot((q.a.x + q.b.x) / 2 - x, (q.a.z + q.b.z) / 2 - z) < 1)!;

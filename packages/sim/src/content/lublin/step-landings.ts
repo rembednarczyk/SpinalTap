@@ -41,8 +41,8 @@ export const bendGround = (runs: readonly StepRun[], corners: readonly number[])
   runs.forEach((r, i) => {
     // A run as short as its bends' landings is one landing: the way's first or last at its free end's ground,
     // one between two bends at the end the runs by it climb to more gently.
-    if (runs.length < 2 || lengthOf(r) > levels[i]![0] + levels[i]![1]) return;
-    const steep = (y: number) => Math.max(i > 0 ? climb(i - 1, at[i - 1]!, y) : 0, i + 1 < runs.length ? climb(i + 1, y, at[i + 2]!) : 0);
+    if (lengthOf(r) > levels[i]![0] + levels[i]![1]) return;
+    const steep = (y: number) => Math.max(climb(i - 1, at[i - 1]!, y), climb(i + 1, y, at[i + 2]!));
     const [from, to] = [at[i]!, at[i + 1]!];
     const y = i === 0 ? from : i === runs.length - 1 || steep(to) < steep(from) ? to : from;
     [at[i], at[i + 1]] = [y, y];

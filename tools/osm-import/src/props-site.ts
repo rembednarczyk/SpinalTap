@@ -252,9 +252,9 @@ export class Site {
 
   /** The ways (unit vectors) the straight runs of steps within `r` of p climb or descend along, off their ends too. */
   stepRunsNear(p: Pt, r: number): readonly { readonly ux: number; readonly uz: number }[] {
-    this.stepRuns ??= [...new Map(this.chunks.flatMap((c) => c.stepRuns ?? []).map((s) => [s.id, s.run])).values()].flatMap(([ax, az, bx, bz]) => {
+    this.stepRuns ??= [...new Map(this.chunks.flatMap((c) => c.stepRuns ?? []).map((s) => [s.id, s.run])).values()].map(([ax, az, bx, bz]) => {
       const len = Math.hypot(bx! - ax!, bz! - az!);
-      return len > 0 ? [{ ax: ax!, az: az!, len, ux: (bx! - ax!) / len, uz: (bz! - az!) / len }] : [];
+      return { ax: ax!, az: az!, len, ux: (bx! - ax!) / len, uz: (bz! - az!) / len };
     });
     return this.stepRuns.filter((s) => {
       const t = (p.x - s.ax) * s.ux + (p.z - s.az) * s.uz;

@@ -88,6 +88,7 @@ describe("chunk runs of steps (G-840, G-2278)", () => {
     expect(chunkStepRuns([bent({})], rect)).toEqual(bare);
     expect(chunkStepRuns([bent({ step_count: "x" })], rect)).toEqual(bare);
     expect(chunkStepRuns([bent({ step_count: "0" })], rect)).toEqual(bare);
+    expect(chunkStepRuns([bent({ step_count: "7.5" })], rect)).toEqual(bare);
     expect(chunkStepRuns([bent({ step_count: "1" })], rect)).toEqual([{ ...bare[0], steps: 1 }, bare[1]]);
   });
 

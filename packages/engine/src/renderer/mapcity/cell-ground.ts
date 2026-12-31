@@ -52,11 +52,11 @@ const drawnAbove = (entries: MapEntries, id: EntityId, g: GroundEntry, within: D
   return out;
 };
 
-/** Where the other bands of steps by a band lie: a wide flight is cut into strips, each an entry (G-2277). */
-const stepsBeside = (entries: MapEntries, id: EntityId, g: GroundEntry): StepsAt => {
+/** Where the bands of steps by a band lie, asked off its own sides: a wide flight is cut into strips, each an entry (G-2277). */
+const stepsBeside = (entries: MapEntries, g: GroundEntry): StepsAt => {
   const { minX, maxX, minZ, maxZ } = g.bounds;
   const reach = { minX: minX - BESIDE, maxX: maxX + BESIDE, minZ: minZ - BESIDE, maxZ: maxZ + BESIDE };
-  const others = [...entries.surfacesWithin(reach)].flatMap((o) => (o !== id && entries.grounds.get(o)?.surface === "steps" ? [entries.grounds.get(o)!.ring] : []));
+  const others = [...entries.surfacesWithin(reach)].flatMap((o) => (entries.grounds.get(o)?.surface === "steps" ? [entries.grounds.get(o)!.ring] : []));
   return (x, z) => others.some((ring) => pointInRingEvenOdd(x, z, ring));
 };
 
@@ -77,7 +77,7 @@ export const planGround = (ground: MeshSink, water: MeshSink, entries: MapEntrie
   if (g.marking) planMarking(ground, g.marking, g.ring, h);
   else if (g.surface === "water") planWater(water, g.ring, terrain, undefined, within);
   else if (g.surface === "basin") planBasin(water, ground, g.ring, h);
-  else if (g.surface === "steps") planSteps(ground, g.ring, h, entries.mapEdgeAt, osmStepCount(g.ring), stepRunOf(g.ring), stepsBeside(entries, id, g));
+  else if (g.surface === "steps") planSteps(ground, g.ring, h, entries.mapEdgeAt, osmStepCount(g.ring), stepRunOf(g.ring), stepsBeside(entries, g));
   else if (g.surface === "crossing") {
     // The asphalt under the stripes: the ground is a partition (ADR-0078 step 3), the road's piece has a hole there. On a deck the road runs on under it.
     if (!g.deck) planSurface(ground, "road", g.ring, h, null, [], within);

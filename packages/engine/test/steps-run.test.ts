@@ -39,6 +39,14 @@ describe("the strips of a wide flight drawn along its run (G-2277)", () => {
       expect(q[i]!.y).toBeCloseTo(t.y, 6);
       expect(q[i]!.x).toBeCloseTo(t.x, 6);
     });
+    // Down the run as up it.
+    const fall = (x: number) => 2.1 - ground(x);
+    const [d, e] = [treads(strip(0, 1.5, 0.25), run, fall), treads(strip(1.5, 3, 0, 0.1), run, fall)];
+    expect(d.length).toBe(e.length);
+    d.forEach((t) => {
+      const twin = e.find((k) => Math.abs(k.y - t.y) < 1e-6)!;
+      if (t.x > 0.3) expect(twin.x).toBeCloseTo(t.x, 6);
+    });
     // By their own boxes, turned by the corners, they do not.
     const [o, n] = [treads(strip(0, 1.5, 0.05, 0, 0.1)), treads(strip(1.5, 3, 0, 0.1, -0.1))];
     expect(o.some((t, i) => Math.abs(t.x - (n[i]?.x ?? 99)) > 0.02)).toBe(true);
@@ -67,6 +75,9 @@ describe("the strips of a wide flight drawn along its run (G-2277)", () => {
     expect(foot(STEP_NORM.riserMin + 0.01)).toBeCloseTo(STEP_NORM.riserMin + 0.01, 6);
     // Below the axis's they stay with the flight, its side down to the ground.
     expect(foot(-0.5)).toBeCloseTo(0, 6);
+    // A bank a quarter of a metre long is seen, a post's width is not.
+    const bank = (x0: number, half: number) => treads(strip(1.5, 3), run, (x, z) => 0.35 * x + (z > 1.4 && Math.abs(x - x0) < half ? 0.4 : 0)).length === treads(strip(1.5, 3), run).length;
+    expect([bank(3.4, 0.13), bank(3.375, 0.1)]).toEqual([false, true]);
     // Told all along the band, not at its ends alone.
     expect(treads(strip(1.5, 3), run, (x, z) => 0.35 * x + (z > 1.4 && Math.abs(x - 3) < 0.2 ? 0.4 : 0)).length).not.toBe(treads(strip(1.5, 3), run).length);
   });
@@ -116,16 +127,18 @@ describe("the side of a strip where its flight's strips stand uneven (G-2277)", 
 describe("the ground baked level under the map's flights (G-2278)", () => {
   it("is of the run each of their strips is drawn along, at a bend too", () => {
     const flat = (ring: readonly P2[]) => ring.flatMap((p) => [p.x, p.z]).join(",");
-    let strips = 0;
+    let [strips, along] = [0, 0];
     const off = LUBLIN_CHUNKS.flatMap((c) => stepBandsOf(c.id)).flatMap(({ a, b, rings }) =>
       rings.flatMap((ring) => {
         strips++;
         const run = stepRunOf(ring);
+        if (run) along++;
         // None: a sliver at a chunk's edge, drawn by its own box.
         return !run || flat([run.a, run.b]) === flat([a, b]) ? [] : [`${run.id}: ${flat(ring)}`];
       }),
     );
     expect(strips).toBeGreaterThan(150);
+    expect(along).toBeGreaterThan(strips * 0.95);
     expect(off).toEqual([]);
   });
 });
