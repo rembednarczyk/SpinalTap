@@ -1,0 +1,865 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2e75fc16fce0eb20ba3bedd9777284e70fbeb795",
+ "baseline": {
+  "files": 8,
+  "tests": 86,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szyba: nierówność pól ×0,5",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > a window where nobody is home has glass of L 0.13 to 0.21, each field its own shade, and one glint across it: AssertionError: expected 0.09415947008167208 to be greater than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "946788dd614f4ede"
+  },
+  {
+   "name": "szyba: szerokość połysku ×3",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > a window where nobody is home has glass of L 0.13 to 0.21, each field its own shade, and one glint across it: AssertionError: expected 0.392911389922323 to be less than 0.36"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "e0a337912be0c51a"
+  },
+  {
+   "name": "stal przed światłem ×0,5",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > a window where nobody is home is of a cold steel by L 0.4, and before a lit room a third of it: AssertionError: expected 0.17000000000000007 to be greater than 0.28"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "a4952450006adcc6"
+  },
+  {
+   "name": "dolny szpros ×3",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > a window where nobody is home has six fields: a frame, a bar upright 7 cm wide, two across at 0.64 and 0.32 of its height, the lower one thinner: AssertionError: 4.808 5.642 5.688 5.880 5.952 at 1: expected 0.3245599999999067 to be less than 0.006"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "c60362bdcbd20c74"
+  },
+  {
+   "name": "filarki: najwięcej szkła ×0,5",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > wide shop windows by the clinic have a pier 40 cm wide for every 2.2 m of glass and no more, the openings all as wide: AssertionError: 2.4: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "18f132eab449fa11"
+  },
+  {
+   "name": "łuk ×3",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > wide shop windows by the clinic have a low arch over each opening, an eighth of its width high at its ends, and none where the front is whole: AssertionError: 3.170 at 0: expected 0.3190000000000355 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "d594b95e310c3ace"
+  },
+  {
+   "name": "bar: najwyższa jasność ×0,5",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > the bar's light on the ground floor of the Stary Buks has nothing in it lighter than L 0.56, and leaves every other light as it is: AssertionError: expected 0.6106048583950102 to be close to 0.2, received difference is 0.4106048583950102, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/model-street-windows.test.ts"
+   ],
+   "key": "1a16e4e5f1ce667f"
+  },
+  {
+   "name": "GREY ×3",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 86,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "3f8b5745f451eba7",
+   "auto": {
+    "constant": "GREY",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LEAFY_STYLE ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/prop-shapes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 77,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are three on the map, in the smooth crown by their place's hash, and in leaves in the full look alone: AssertionError: expected [] to deeply equal [ [ 288, -73.5 ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "0a27b6ce5d525da3",
+   "auto": {
+    "constant": "LEAFY_STYLE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PER_CLUSTER ×3",
+   "file": "packages/engine/src/renderer/mapcity/tree-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 40,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic have more and longer leaves than the town's on a computer, and half their triangles on a phone, which draws no other tree in leaves: AssertionError: expected [ 128, 17 ] to deeply equal [ 43, 17 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "0981ba0ea35cf70c",
+   "auto": {
+    "constant": "PER_CLUSTER",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "shop-fronts.ts:42 warunek",
+   "file": "packages/engine/src/npr/shop-fronts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 22,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/shop-fronts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > (file): \":\" expected, \";\" read near: - Infinity ? vec3 ( 0.22 , 0.228 , 0.243 ) ; float shutter = step",
+     "packages/engine/test/model-street-windows.test.ts > (file): \":\" expected, \";\" read near: - Infinity ? vec3 ( 0.22 , 0.228 , 0.243 ) ; float shutter = step",
+     "packages/engine/test/pink-room.test.ts > (file): \":\" expected, \";\" read near: - Infinity ? vec3 ( 0.22 , 0.228 , 0.243 ) ; } const float kept"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "282f61a43da5b929"
+  },
+  {
+   "name": "detail-tiles.ts:42 warunek",
+   "file": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 77,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic have more and longer leaves than the town's on a computer, and half their triangles on a phone, which draws no other tree in leaves: AssertionError: expected MeshSink{ …(7) } to be MeshSink{ …(7) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "711be62bfc138a62"
+  },
+  {
+   "name": "door-glass.ts:41 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/door-glass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 86,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/clinic-pieces.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-pieces.test.ts > the mesh of the fronts is as it was looked at, near: Error: Snapshot `the mesh of the fronts > is as it was looked at, near 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "2bf07fb3e149050f"
+  },
+  {
+   "name": "story-parts.ts:61 argument",
+   "file": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 86,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-street-windows.test.ts > the bar's light on the ground floor of the Stary Buks is given to its two whole windows as panes with the fronts of 2077, and to no other house: AssertionError: expected [ [ 29, +0 ] ] to deeply equal [ [ 29, 88 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "ae4c03e484035fb9"
+  },
+  {
+   "name": "neon-sources.ts:195 argument",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 57,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/clinic-portal-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-portal-look.test.ts > the light of the clinic's fronts goes with it into the air and the wet street, whether the fronts of 2077 stand or not: AssertionError: expected 1 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "b3e43fb74a6f0cb3"
+  },
+  {
+   "name": "prop-models.ts:147 warunek",
+   "file": "packages/engine/src/renderer/mapcity/prop-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 26,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic have more and longer leaves than the town's on a computer, and half their triangles on a phone, which draws no other tree in leaves: AssertionError: expected MeshSink{ …(7) } to be MeshSink{ …(7) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "64068ee21c42dba4"
+  },
+  {
+   "name": "street-props.ts:115 warunek",
+   "file": "packages/engine/src/renderer/mapcity/street-props.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 26,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/clinic-trees.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-trees.test.ts > the trees before the clinic are so on the street only with the dusk and the neons of the full look: AssertionError: expected 10172 to be 4536 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "ba16845e67dcb985"
+  },
+  {
+   "name": "prop-views.ts:198 warunek",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 86,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/clinic-door-wiring.test.ts > the clinic's door and sign in the game has the door of the portal where the fronts of 2077 or the rooms behind the glass are, and its plate of glass elsewhere: AssertionError: {\"ink\":true,\"rooms\":false,\"towers\":true,\"facades\":true,\"dusk\":true,\"paint\":true,\"neons\":true,\"wet\":true,\"figures\":true}: expected 24 to be greater than 500"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/shop-door-glass.test.ts",
+    "packages/engine/test/model-street-windows.test.ts",
+    "packages/engine/test/clinic-trees.test.ts",
+    "packages/engine/test/pink-room.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/clinic-pieces.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts"
+   ],
+   "key": "b09b9210827dc51b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143, okna, witryny i drzwi wzorcowej ulicy: liczby shadera i siatki z obu stron, podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "szyba: nierówność pól ×0,5",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "uneven: 0.12",
+    "zamiana": "uneven: 0.06",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyba: szerokość połysku ×3",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "glint: [0.4, 0.09]",
+    "zamiana": "glint: [0.4, 0.27]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stal przed światłem ×0,5",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "lit: 0.34, bars",
+    "zamiana": "lit: 0.17, bars",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dolny szpros ×3",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "bars: [0.64, 0.32]",
+    "zamiana": "bars: [0.64, 0.5]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "filarki: najwięcej szkła ×0,5",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "most: 2.2, pier",
+    "zamiana": "most: 1.1, pier",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "łuk ×3",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "rise: 0.14,",
+    "zamiana": "rise: 0.42,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bar: najwyższa jasność ×0,5",
+    "plik": "packages/engine/src/npr/toon-rooms.ts",
+    "tekst": "most: 0.56, hex",
+    "zamiana": "most: 0.28, hex",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-street-windows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "GREY ×3",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "const GREY = -1;",
+    "zamiana": "const GREY = -3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "auto": {
+     "constant": "GREY",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "LEAFY_STYLE ×0,5",
+    "plik": "packages/engine/src/renderer/mapcity/prop-shapes.ts",
+    "tekst": "const LEAFY_STYLE = 2;",
+    "zamiana": "const LEAFY_STYLE = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "auto": {
+     "constant": "LEAFY_STYLE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "PER_CLUSTER ×3",
+    "plik": "packages/engine/src/renderer/mapcity/tree-plan.ts",
+    "tekst": "const PER_CLUSTER = 34;",
+    "zamiana": "const PER_CLUSTER = 102;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "auto": {
+     "constant": "PER_CLUSTER",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "shop-fronts.ts:42 warunek",
+    "plik": "packages/engine/src/npr/shop-fronts.ts",
+    "tekst": "from > -1",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/shop-fronts.ts:42 from > -1 → true",
+     "symbol": "SHOP_LIGHT"
+    }
+   },
+   {
+    "nazwa": "detail-tiles.ts:42 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/detail-tiles.ts",
+    "tekst": "!m",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/detail-tiles.ts:42 !m → true",
+     "symbol": "midTree"
+    }
+   },
+   {
+    "nazwa": "door-glass.ts:41 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/door-glass.ts",
+    "tekst": "flat(-line / 2, line / 2, plinth[1], high, LINE);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/door-glass.ts:41 flat(-line / 2, line / 2, plinth[1], high, LINE); → (usunięte)",
+     "symbol": "fields"
+    }
+   },
+   {
+    "nazwa": "story-parts.ts:61 argument",
+    "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+    "tekst": "    const { meta, alpha } = paneMeta({ half, high: p.y1 - p.y0, shape: \"rect\", room: \"bar\", lit: true, seed: 3 + k, bars: 1, transom: true, left: half + 1.2, right: half + 1.2, under: p.y0 });",
+    "zamiana": "    const { meta, alpha } = paneMeta({ half, high: 0, shape: \"rect\", room: \"bar\", lit: true, seed: 3 + k, bars: 1, transom: true, left: half + 1.2, right: half + 1.2, under: p.y0 });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts:61 p.y1 - p.y0 → 0",
+     "symbol": "lampPanes"
+    }
+   },
+   {
+    "nazwa": "neon-sources.ts:195 argument",
+    "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+    "tekst": "        const light = shopLight(seed, c, clinic, warmFront(seed, c, w.a.x + (w.b.x - w.a.x) * t, w.a.z + (w.b.z - w.a.z) * t, w.nz));",
+    "zamiana": "        const light = shopLight(0, c, clinic, warmFront(seed, c, w.a.x + (w.b.x - w.a.x) * t, w.a.z + (w.b.z - w.a.z) * t, w.nz));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/neon-sources.ts:195 seed → 0",
+     "symbol": "litFronts"
+    }
+   },
+   {
+    "nazwa": "prop-models.ts:147 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/prop-models.ts",
+    "tekst": "  if (!m) ownTrees.set(key, (m = tree(shape, quality === \"low\" ? PHONE_LEAVES : THICK_LEAVES)));",
+    "zamiana": "  if (true) ownTrees.set(key, (m = tree(shape, quality === \"low\" ? PHONE_LEAVES : THICK_LEAVES)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-models.ts:147 !m → true",
+     "symbol": "ownTree"
+    }
+   },
+   {
+    "nazwa": "street-props.ts:115 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+    "tekst": "this.deps.materials.cityLook.dusk",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/street-props.ts:115 this.deps.materials.cityLook.dusk → true",
+     "symbol": "StreetProps"
+    }
+   },
+   {
+    "nazwa": "prop-views.ts:198 warunek",
+    "plik": "packages/engine/src/renderer/prop-views.ts",
+    "tekst": "        ? (materials.cityLook.facades || materials.cityLook.rooms) && isClinicDoor(view, at)",
+    "zamiana": "        ? (false || materials.cityLook.rooms) && isClinicDoor(view, at)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/shop-door-glass.test.ts",
+     "packages/engine/test/model-street-windows.test.ts",
+     "packages/engine/test/clinic-trees.test.ts",
+     "packages/engine/test/pink-room.test.ts",
+     "packages/engine/test/shop-fronts.test.ts",
+     "packages/engine/test/clinic-portal-look.test.ts",
+     "packages/engine/test/clinic-pieces.test.ts",
+     "packages/engine/test/clinic-door-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/prop-views.ts:198 materials.cityLook.facades → false",
+     "symbol": "PropViews"
+    }
+   }
+  ]
+ }
+}
