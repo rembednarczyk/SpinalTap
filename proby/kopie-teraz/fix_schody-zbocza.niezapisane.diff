@@ -1,35 +1,39 @@
-diff --git a/tools/glitch-scan/test/glitch-scan.test.ts b/tools/glitch-scan/test/glitch-scan.test.ts
-index 2dc002c22..c6240f655 100644
---- a/tools/glitch-scan/test/glitch-scan.test.ts
-+++ b/tools/glitch-scan/test/glitch-scan.test.ts
-@@ -521,19 +521,18 @@ const risersOf = (outline: readonly number[]) => {
-   return stepFaces(ring, groundY).flatMap((f) => (f.up ? [] : [riserOf(f)]));
- };
- let drawnFlights: { id: string; band: DrawnBand }[] | null = null;
--/** Every band of map steps as the renderer draws it on the game's ground (`groundY`), its chunk's id with it. */
-+/** Every band of map steps as the renderer draws it on the ground it draws it on, breaklines and finer cells with it (`drawnGround`), its chunk's id with it. */
- const DRAWN_FLIGHTS = () =>
--  (drawnFlights ??= MAP_CHUNKS.flatMap((c) =>
--    c.ground
--      .filter((g) => g.surface === "steps")
--      .map((g) => {
--        const ring = worldOutline({ x: 0, z: 0, outline: g.outline });
--        return { id: c.id, band: { ring, faces: stepFaces(ring, groundY) } };
--      }),
--  ));
--let groundedFlights: GroundedBand[] | null = null;
--/** Every band of map steps as the renderer draws it on the ground it draws it on, breaklines and finer cells with it (`drawnGround`). */
--const GROUNDED_FLIGHTS = () => (groundedFlights ??= ((h) => DRAWN_FLIGHTS().map(({ band: { ring } }) => ({ ring, faces: stepFaces(ring, h) })))(drawnGround()));
-+  (drawnFlights ??= ((h) =>
-+    MAP_CHUNKS.flatMap((c) =>
-+      c.ground
-+        .filter((g) => g.surface === "steps")
-+        .map((g) => {
-+          const ring = worldOutline({ x: 0, z: 0, outline: g.outline });
-+          return { id: c.id, band: { ring, faces: stepFaces(ring, h) } };
-+        }),
-+    ))(drawnGround()));
-+const GROUNDED_FLIGHTS = (): GroundedBand[] => DRAWN_FLIGHTS().map((f) => f.band);
- const groundOfPt = (p: Pt) => groundY(p.x, p.z);
- const onChunkPt = (p: Pt) => MAP_CHUNKS.some(({ bounds: b }) => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ);
- /** The heights of the risers of a map steps surface, metres (`risersOf`). */
+diff --git a/packages/engine/test/steps-run.test.ts b/packages/engine/test/steps-run.test.ts
+index f9cfa37cf..9ae73ef9d 100644
+--- a/packages/engine/test/steps-run.test.ts
++++ b/packages/engine/test/steps-run.test.ts
+@@ -98,7 +98,7 @@ describe("the side of a strip where its flight's strips stand uneven (G-2277)",
+   const riser = hexColor(STEP_LOOK.riser)[0];
+   const tread = hexColor(STEP_LOOK.tread)[0];
+   /** The red of each side drawn along the strip's edge at `z`, by the other bands beside it. */
+-  const sides = (own: readonly P2[], z: number, others: readonly (readonly P2[])[], surface: "steps" | "plaza" = "steps"): number[] => {
++  const sides = (own: readonly P2[], z: number, others: readonly (readonly P2[])[], surface: "steps" | "square" = "steps"): number[] => {
+     const e = new MapEntries();
+     e.terrains.set(1, { grid: { originX: -10, originZ: -10, cell: 10, cols: 4, rows: 4, heights: Array.from({ length: 16 }, (_, i) => ground((i % 4) * 10 - 10)) }, open: undefined, bounds: { minX: -10, maxX: 20, minZ: -10, maxZ: 20 }, mesh: null });
+     [own, ...others].forEach((ring, i) => e.addGround(100 + i, { surface: i === 0 ? "steps" : surface, ring: [...ring], y: 0, bounds: boundsOf(ring), cell: "" }));
+@@ -116,8 +116,8 @@ describe("the side of a strip where its flight's strips stand uneven (G-2277)",
+   });
+ 
+   it("has it by steps alone, no farther than a hand off and only along them", () => {
+-    const red = (others: P2[][], surface?: "plaza") => new Set(sides(own, 1.5, others, surface).map((c) => c.toFixed(4)));
+-    expect(red([strip(1.5, 3)], "plaza")).toEqual(new Set([riser.toFixed(4)]));
++    const red = (others: P2[][], surface?: "square") => new Set(sides(own, 1.5, others, surface).map((c) => c.toFixed(4)));
++    expect(red([strip(1.5, 3)], "square")).toEqual(new Set([riser.toFixed(4)]));
+     expect(red([strip(1.54, 3)])).toEqual(new Set([tread.toFixed(4)]));
+     expect(red([strip(1.56, 3)])).toEqual(new Set([riser.toFixed(4)]));
+     expect(red([strip(1.5, 3, 3)]).size).toBe(2);
+diff --git a/tools/osm-import/test/props-steps.test.ts b/tools/osm-import/test/props-steps.test.ts
+index 100dcd4cc..b280fcf05 100644
+--- a/tools/osm-import/test/props-steps.test.ts
++++ b/tools/osm-import/test/props-steps.test.ts
+@@ -33,8 +33,8 @@ describe("a lamp by a flight of steps (G-2279)", () => {
+     expect([5.2, 5.4].map((z) => inStepsLane(bare, { x: 2, z }))).toEqual([true, false]);
+   });
+ 
+-  it("is a lamp's rule: a bin in the lane stays on its own surface", () => {
+-    const rule = stepsRule(site, "bin", "walk", { x: 6, z: 4 });
++  it("is a lamp's rule: another piece in the lane stays on its own surface", () => {
++    const rule = stepsRule(site, "bench", "walk", { x: 6, z: 4 });
+     expect([rule.move({ x: 6, z: 4 }), rule.bad({ x: 6, z: 4 }), rule.ground({ x: 6, z: 4 }), rule.ground({ x: 6, z: 7 })]).toEqual([false, false, true, false]);
+   });
+ 
