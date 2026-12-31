@@ -8,6 +8,7 @@ import { fullClears } from "./full-share";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
 import { ROLL_TIME } from "./roll-clips";
+import { calmLeft } from "./cut-blow";
 import { getsUp, heldBack } from "./takedown-clips";
 
 /*
@@ -152,6 +153,10 @@ const RISE_MOST = 1.75;
 const KNEE_LIES = 0.075;
 /** The last of a getting up's clip shows less than this (0..1) as the boots go over to the stand's own height. */
 const LAST = 0.2;
+/** As what is left of a pose cut short goes from a quarter to nothing its feet come to their clip's heights: leaning still, she was pulled down to them by 40 cm. */
+const FOOTS = [0.75, 1] as const;
+/** In a roll or on its way out of one cut short, or of a cover gone: the hips go as that pose has them, not after the feet. */
+const ownWay = (rig: CharacterRig): boolean => rig.roll !== null || calmLeft(rig) > 0;
 /** How high a getting up last had the hips (m). */
 const risen = new WeakMap<CharacterRig, number>();
 /** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */
@@ -161,8 +166,8 @@ export const sunkBy = (rig: CharacterRig): number => Math.max(0, -(sunk.get(rig)
 const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: number, w: number, dt: number): void => {
   const s = sunk.get(rig) ?? { by: 0, w: 0, over: 0 };
   sunk.set(rig, s);
-  // A roll has the hips its own way (`rollOnGround`), and a getting up ends standing.
-  if (rig.roll !== null || getsUp(rig)) s.over = 0;
+  // A roll has the hips its own way (`rollOnGround`), one cut short too, and a getting up ends standing.
+  if (ownWay(rig) || getsUp(rig)) s.over = 0;
   else if (w < s.w) s.over += Math.max(0, Math.min(by, 0) - s.by);
   s.over *= Math.exp(-dt / UP_IN);
   if (fullClears(rig) && (getsUp(rig) || rig.knockedAt !== undefined)) {
@@ -203,7 +208,7 @@ export const fullFeet = (rig: CharacterRig, dt: number): void => {
   const body = fullBodyOf(rig);
   if (!shown || !body || rig.dying !== null) return void sunk.delete(rig);
   const high = rig.body.position.y;
-  const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!);
+  const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!) * smooth(1 - calmLeft(rig), FOOTS);
   feetAsClip(rig, shown, body, w, dt);
   riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);
 };
@@ -222,8 +227,8 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
   }) as [number, number];
   const up = smooth(Vector3.Up().applyRotationQuaternion(rotationOf(rig.body)).y, UPRIGHT);
   const stands = up * w;
-  // A roll and a getting up have the hips their own way.
-  const steps = rig.roll === null && !getsUp(rig) && rig.knockedAt === undefined;
+  // A roll, one cut short that gives way and a getting up have the hips their own way.
+  const steps = !ownWay(rig) && !getsUp(rig) && rig.knockedAt === undefined;
   // Bent legs that give way to straight ones had both boots over the ground, a taller figure's 2.5 cm.
   if (fullClears(rig) && getsUp(rig)) {
     const hangs = Math.max(0, Math.min(to[0], to[1]) - Math.min(want[0], want[1])) * up * Math.min(1, w / LAST);

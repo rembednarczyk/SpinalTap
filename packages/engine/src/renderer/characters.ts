@@ -5,7 +5,7 @@
 export { plantFull } from "./clips/full-lean";
 export { reachOthers } from "./full-reach";
 export type { CharacterRig, Swing } from "./character-rig";
-export { clearArms } from "./arm-clear";
+export { clearArms, clearCutArms } from "./arm-clear";
 export { keepOffBody } from "./upper-fit";
 export { hangBag } from "./carried-load";
 export { buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc } from "./character-builds";
