@@ -39,6 +39,13 @@ export const GATE: Readonly<Record<GateName, Gate>> = {
  */
 export const BESIDE: readonly GateName[] = ["build"];
 
+/**
+ * What an author runs before handing a change over (decision of the user 31.12): the types, the lint and the change's
+ * own tests. The rest runs in CI on the pull request, whose machines are not shared with the other agents: here a run of
+ * all of them took 27 min and its tests timed out under the load. `--bez-ci` brings them back when CI is down.
+ */
+export const AUTHORS: readonly GateName[] = ["typecheck", "lint", "test:related"];
+
 /** A gate's file name: `test:related` → `test-related`. */
 export const slug = (g: GateName): string => g.replace(":", "-");
 
@@ -59,7 +66,7 @@ export const buildOutOf = (out: string, keepDist: boolean): string | null => (ke
  */
 export const commandOf = (
   g: GateName,
-  ctx: { readonly out: string; readonly pkgs: readonly string[]; readonly heavy: readonly string[]; readonly keepDist?: boolean },
+  ctx: { readonly out: string; readonly pkgs: readonly string[]; readonly heavy: readonly string[]; readonly keepDist?: boolean; readonly noCi?: boolean },
 ): string[] => {
   const json = (f: string): string[] => ["--reporter=default", "--reporter=json", `--outputFile.json=${ctx.out}/${f}`];
   const lock = GATE[g].heavy ? ctx.heavy : [];
@@ -74,7 +81,7 @@ export const commandOf = (
     case "code-health":
       return ["pnpm", "exec", "vitest", "run", "tools/code-health", ...json("code-health.json")];
     case "test:related":
-      return ["node", "tools/test-related/src/related.ts", "--", ...json("test-related.json")];
+      return ["node", "tools/test-related/src/related.ts", ...(ctx.noCi ? [] : ["--own"]), "--", ...json("test-related.json")];
     case "test:rerun":
       return [...lock, "node", "tools/test-rerun/src/rerun.ts", ...ctx.pkgs, "--log-dir", `${ctx.out}/test-rerun`];
     case "hashes:check":
@@ -138,6 +145,8 @@ export interface Options {
   readonly keepDist: boolean;
   /** `--pelne`: the full suites of the packages (`test:rerun`) too; by default they run in CI only (ADR-0122 P20). */
   readonly full: boolean;
+  /** `--bez-ci`: every gate CI runs in place of the author's (`AUTHORS`), for when CI is down; `--pelne` runs them too. */
+  readonly noCi: boolean;
 }
 
 /** Below the subagent's 5-min prompt cache life, like `czekaj` (analysis 16.12). */
@@ -146,10 +155,11 @@ export const WAIT_DEFAULT_S = 240;
 export const WAIT_MAX_S = 240;
 
 export const USAGE = [
-  "użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]",
+  "użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--bez-ci | --pelne] [--out <katalog>] [--keep-dist] [--bg]",
   "        pnpm gates --wait <katalog> [--timeout <s>]",
   `bramki: ${GATES.join(", ")}`,
-  "test:rerun (pełne testy pakietów) idzie w CI; lokalnie tylko z --pelne albo --only test:rerun",
+  `domyślnie ${AUTHORS.join(", ")} (testy samej zmiany); resztę liczy CI na PR-ze`,
+  "--bez-ci: gdy CI nie działa, wszystko poza test:rerun; --pelne: także pełne testy pakietów",
 ].join("\n");
 
 const list = (v: string): string[] =>
@@ -176,6 +186,7 @@ export const parseArgs = (argv: readonly string[]): Options => {
   let bg = false;
   let keepDist = false;
   let full = false;
+  let noCi = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     const value = (): string => {
@@ -191,28 +202,31 @@ export const parseArgs = (argv: readonly string[]): Options => {
     else if (a === "--timeout") timeout = Number(value());
     else if (a === "--bg") bg = true;
     else if (a === "--keep-dist") keepDist = true;
-    else if (a === "--pelne") full = true;
+    else if (a === "--pelne") full = noCi = true;
+    else if (a === "--bez-ci") noCi = true;
     else throw new Error(`nieznana opcja: ${a}`);
   }
   if (!(timeout > 0)) throw new Error("--timeout: liczba sekund większa od 0");
   if (only && skip.length > 0) throw new Error("--only albo --skip, nie oba");
   if (wait && bg) throw new Error("--wait albo --bg, nie oba");
   timeout = Math.min(timeout, WAIT_MAX_S);
-  return { pkgs, only, skip, out, bg, wait, timeout, keepDist, full };
+  return { pkgs, only, skip, out, bg, wait, timeout, keepDist, full, noCi };
 };
 
-/** The note of `test:rerun` left to CI (`report.ts` shows it as it is). */
-export const IN_CI = "pominięte (CI), lokalnie --pelne";
+/** The notes of the gates left to CI (`report.ts` shows them as they are). */
+export const IN_CI = "liczy CI, lokalnie --bez-ci";
+export const FULL_IN_CI = "liczy CI, lokalnie --pelne";
 
 /**
- * Why a gate does not run (null: it runs). `test:rerun` runs with `--pelne` or when `--only` names
- * it; else the full suites of the packages are CI's (ADR-0122 P20: the full `sim` was 4 local runs
- * and 79 min of 237).
+ * Why a gate does not run (null: it runs). The author's gates run (`AUTHORS`), the rest with `--bez-ci` or when
+ * `--only` names it; `build` also with `--keep-dist`, for the author's e2e. `test:rerun` runs with `--pelne` or
+ * `--only` alone (ADR-0122 P20: the full `sim` was 4 local runs and 79 min of 237).
  */
-export const skipReason = (g: GateName, o: Pick<Options, "only" | "skip" | "full">, pkgs: readonly string[]): string | null => {
+export const skipReason = (g: GateName, o: Pick<Options, "only" | "skip" | "full" | "noCi" | "keepDist">, pkgs: readonly string[]): string | null => {
   if (o.only && !o.only.includes(g)) return "poza --only";
   if (o.skip.includes(g)) return "--skip";
-  if (g === "test:rerun" && !o.full && !o.only) return IN_CI;
+  if (g === "test:rerun" && !o.full && !o.only) return FULL_IN_CI;
+  if (!o.only && !o.noCi && !AUTHORS.includes(g) && !(g === "build" && o.keepDist)) return IN_CI;
   if (g === "test:rerun" && pkgs.length === 0) return "brak pakietów (--pkgs)";
   return null;
 };

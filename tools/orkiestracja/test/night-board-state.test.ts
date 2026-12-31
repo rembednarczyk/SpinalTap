@@ -58,7 +58,7 @@ describe("refresh-board.py", () => {
     writeFileSync(join(stub, "open.json"), JSON.stringify([{ number: 1905, title: "fix: G-1401 ruch", head: { sha, ref: "feat/a" } }]));
     writeFileSync(join(stub, "pr-1905.json"), JSON.stringify({ mergeable: true, mergeable_state: "clean", body: "Opis\n\n## Dowód\nG-1402" }));
     writeFileSync(join(stub, `checks-${sha}.json`), JSON.stringify({ check_runs: [{ name: "unit", status: "completed", conclusion: "success", id: 1 }] }));
-    const env = { PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", BOARD_STATE: join(d, "nie-ten") };
+    const env = { PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", BOARD_STATE: join(d, "nie-ten"), ORKIESTRACJA_WSTRZYMANE: join(d, "wstrzymane.txt") };
     const board = (...a: string[]): Run => run("python3", ["-I", BOARD, "--registry", reg, "--state", state, ...a], d, env);
     const plan = board("plan");
     expect(plan.status, plan.stderr).toBe(0);
@@ -74,7 +74,62 @@ describe("refresh-board.py", () => {
     expect(board("confirm").stdout).toBe("zapisano 4 dokumentów\n");
     expect(board("plan").stdout).toBe("tablica aktualna, nic do zapisu\n");
     expect(board("--bogus").status).toBe(2);
+    expect(board("praca", "x", "sam tytuł").status).toBe(2);
     expect(run("python3", ["-I", BOARD, "--help"], d).stdout).toMatch(/Składnia: pnpm board /);
+  });
+});
+
+describe("refresh-board.py, the columns (31.12)", () => {
+  it("keeps running works in doing, held PRs and views in review, partly fixed glitches in todo, ADRs from the docs", () => {
+    const d = tempDir("orkiestracja-kolumny-");
+    const [reg, stub, state] = [join(d, "reg"), join(d, "stub"), join(d, "tablica")];
+    git(d, "init", "-q", reg);
+    const glitch = (n: number, status: string): string => `### G-${n} Coś\n- Status: ${status}\n- Ważność: S3\n`;
+    write(join(reg, "docs/glitches.md"), `# R\n\n${glitch(1, "częściowo (1.12)")}\n${glitch(2, "w naprawie")}\n${glitch(3, "w naprawie")}\n${glitch(4, "w PR #1905")}`);
+    write(join(reg, "docs/glitches-archiwum.md"), "# Archiwum\n");
+    write(join(reg, "docs/adr/README.md"), ["| # | Decyzja | Status |", "|---|---|---|", "| [0001](0001-a.md) | Warstwy | Reguła |",
+      "| [0002](0002-b.md) | Coś **ważnego** | Przyjęty; zostają E2 i E3 |", "| [0003](0003-c.md) | Trzecie | Przyjęty; jeszcze nic w kodzie |"].join("\n"));
+    write(join(reg, "docs/adr/0001-a.md"), "# ADR-0001: Warstwy\n");
+    const table = "| Etap | Zakres | Zależy od |\n|---|---|---|\n| E1 (zrobione 1.12) | a \\| b | nic |\n| E2 | c | E1, zrobione |\n| E3 | d | E2 |\n";
+    write(join(reg, "docs/adr/0002-b.md"), `# ADR-0002: Druga\n\n### Etapy, które zostały\n\n${table}\n| Inna | tabela |\n|---|---|\n| x | y |\n\n## Dalej\n`);
+    write(join(reg, "docs/adr/0003-c.md"), "# ADR-0003: Trzecia\n");
+    write(join(reg, "docs/adr/archiwum/README.md"), "| ADR | Tytuł | Data | Wdrożony |\n|---|---|---|---|\n| [0004](0004-d.md) | Stara | 1.11 | #7 |\n");
+    atrapa(stub);
+    const sha = "b".repeat(40);
+    writeFileSync(join(stub, "open.json"), JSON.stringify([{ number: 1905, title: "fix: G-4", head: { sha, ref: "feat/a" } }]));
+    writeFileSync(join(stub, "pr-1905.json"), JSON.stringify({ mergeable: true, mergeable_state: "clean", body: "Opis" }));
+    writeFileSync(join(stub, `checks-${sha}.json`), JSON.stringify({ check_runs: [{ name: "unit", status: "completed", conclusion: "success", id: 1 }] }));
+    const holds = join(d, "wstrzymane.txt");
+    writeFileSync(holds, "1905|kontrola trwa|31.12 00:00 UTC\n");
+    const env = { PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", ORKIESTRACJA_WSTRZYMANE: holds };
+    const board = (...a: string[]): Run => run("python3", ["-I", BOARD, "--registry", reg, "--state", state, ...a], d, env);
+    type Card = { id: string; status: string; tags: string[]; left?: number; url?: string; summary: string; stages?: Array<{ id: string; status: string }> };
+    const pack = (name: string): Card[] => (JSON.parse(readFileSync(join(state, "out", `${name}.json`), "utf8")) as { items: Card[] }).items;
+    expect(board("praca", "seki", "Nowa Seki", "piąta runda", "ADR-0002:E3", "G-3").stdout).toBe("prace: seki wpisane, razem 1\n");
+    expect(board("obejrzyj", "film", "Film", "ruch rąk", "https://example.com/", "od stycznia").status).toBe(0);
+    expect(board("plan").status).toBe(0);
+    expect(pack("w0").map((c) => [c.id, c.status, c.tags])).toEqual([["seki", "doing", ["ADR-0002", "G-3"]]]);
+    expect(pack("v0").map((c) => [c.id, c.status, c.tags, c.url])).toEqual([["film", "review", ["do obejrzenia", "od stycznia"], "https://example.com/"]]);
+    expect(pack("pr").map((c) => [c.id, c.status, c.summary])).toEqual([["PR-1905", "review", "Otwarty pull request #1905. Czeka: kontrola trwa"]]);
+    expect(pack("g00").map((c) => [c.id, c.status, c.tags])).toEqual([
+      ["G-1", "todo", ["S3", "częściowo"]],
+      ["G-2", "todo", ["S3", "zaczęte"]],
+      ["G-3", "doing", ["S3"]],
+      ["G-4", "review", ["PR #1905", "S3"]],
+    ]);
+    expect(pack("a0").map((c) => [c.id, c.status, c.left, c.tags])).toEqual([
+      ["ADR-0001", "done", undefined, ["reguła"]],
+      ["ADR-0002", "doing", 2, ["częściowo"]],
+      ["ADR-0003", "todo", undefined, ["nie zaczęte"]],
+    ]);
+    expect(pack("a0")[1]?.stages?.map((s) => [s.id, s.status])).toEqual([["E1", "done"], ["E2", "todo"], ["E3", "doing"]]);
+    expect(pack("a1").map((c) => [c.id, c.status])).toEqual([["ADR-0004", "done"]]);
+    // The control is over and the work is done: the PR goes to its own column, the ADR back to the queue.
+    writeFileSync(holds, "");
+    expect(board("praca", "seki").stdout).toBe("prace: seki zdjęte, razem 0\n");
+    expect(board("plan").status).toBe(0);
+    expect(pack("pr")[0]?.status).toBe("pr");
+    expect(pack("a0")[1]?.status).toBe("todo");
   });
 });
 
