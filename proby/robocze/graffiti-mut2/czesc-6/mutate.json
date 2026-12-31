@@ -1,0 +1,775 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b04f3e86c6e61f892dbcd1615c8d1a04e89b88de",
+ "baseline": {
+  "files": 8,
+  "tests": 100,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zasłonięcie słowa nieliczone z innymi",
+   "file": "tools/osm-import/src/graffiti-layers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-plan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-plan.test.ts > a wall painted year after year leaves a word under a poster or another word readable: under 15 % of its width taken, no first letter whole: AssertionError: m12 neko: expected 0.27 to be less than or equal to 0.16"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 58,
+   "tests": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "key": "44167cedb5daa0f6"
+  },
+  {
+   "name": "sąsiedni dom się nie liczy",
+   "file": "tools/osm-import/src/graffiti-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 9,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-hand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-hand.test.ts > the rhythm along a wall stands close, within 1 m, or over 6 m away, on another height while it is near: AssertionError: expected [ true, true, true, true ] to deeply equal [ true, false, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "tools/osm-import/test/graffiti-hand.test.ts"
+   ],
+   "key": "145c7e84492d3b64"
+  },
+  {
+   "name": "przed plikiem coś narysowane",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-graffiti.test.ts > the atlas' file reaches the street furniture's material, in the full look and without it, and no other; till then nothing is painted: TypeError: Cannot read properties of undefined (reading 'getSize')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "key": "211f2a310119579f"
+  },
+  {
+   "name": "światło farby mural w górę",
+   "file": "packages/engine/src/npr/wall-graffiti.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-graffiti.test.ts > the paint by day and by night is never a black hole in the shade: a wall's share of its colour by day and by night, a mural's more by night alone: AssertionError: expected [ 0.295, 0.5, 2.22, 0.295 ] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "key": "ac59b6f4aae559ca"
+  },
+  {
+   "name": "światło farby własny kolor w górę",
+   "file": "packages/engine/src/npr/wall-graffiti.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-graffiti.test.ts > the paint by day and by night keeps 0.6 of its own colour under a lamp of another: AssertionError: expected 0.81 to be 0.6 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "key": "018857987c47b3c9"
+  },
+  {
+   "name": "puszka z obróconym kolorem",
+   "file": "packages/engine/src/npr/wall-graffiti.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-graffiti.test.ts > the colour of the paint turns round the wheel by eighths with its light kept, a tag's is its can's: AssertionError: expected 0.5500000017653651 to be close to 0.9529411764705882, received difference is 0.40294117470522306, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "key": "34c21ceec12e9cba"
+  },
+  {
+   "name": "PAINT_OUT ×3",
+   "file": "packages/engine/src/renderer/mapcity/decal-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 100,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "44bec21267f14818",
+   "auto": {
+    "constant": "PAINT_OUT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "EYE ×3",
+   "file": "tools/osm-import/src/graffiti-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 96,
+    "unfinished": 7,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-view.test.ts > hidden by poles, trees and fences takes a thing's height: a cabinet's foot, a tree's crown over it: AssertionError: expected 1 to be less than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 68,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "5f918eab8cf26de8",
+   "auto": {
+    "constant": "EYE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "WORD_COVER ×3",
+   "file": "tools/osm-import/src/graffiti-layers.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 62,
+    "unfinished": 20,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-plan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-plan.test.ts > the plan of the city's graffiti is the same for the same map, piece by piece: AssertionError: expected [ 148, 160278603 ] to deeply equal [ 149, -1577908469 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 63,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "3c9496f45dfd8086",
+   "auto": {
+    "constant": "WORD_COVER",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "PAIR_WALLS ×3",
+   "file": "tools/osm-import/src/graffiti-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 62,
+    "unfinished": 20,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-plan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-plan.test.ts > the plan of the city's graffiti is the same for the same map, piece by piece: AssertionError: expected [ 156, -503752966 ] to deeply equal [ 149, -1577908469 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 62,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "a64192a0e48e546a",
+   "auto": {
+    "constant": "PAIR_WALLS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SEEN ×3",
+   "file": "tools/osm-import/src/graffiti-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 92,
+    "unfinished": 13,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-hand.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-hand.test.ts > where the hand reaches and what is seen paints what is seen from 6 places, a word of the roller from 3: AssertionError: expected 18 to be 6 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 64,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "1dfebf605546d2d0",
+   "auto": {
+    "constant": "SEEN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "toon-material-factory.ts:127 warunek",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 100,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 68,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "78710208b894f2e1"
+  },
+  {
+   "name": "wall-graffiti.ts:101 argument",
+   "file": "packages/engine/src/npr/wall-graffiti.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 100,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-graffiti.test.ts > the atlas' file is the phone's or the desk's, with its mipmaps, still at its edges: AssertionError: expected [ true, false, 3, +0, +0, 8 ] to deeply equal [ false, false, 3, +0, +0, 8 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "6df45ae727497cef"
+  },
+  {
+   "name": "decal-paint.ts:33 argument",
+   "file": "packages/engine/src/renderer/mapcity/decal-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 83,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/decal-models.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/decal-models.test.ts > graffiti (ADR-0058 stage 6) is one quad off the wall in its design's own proportions, its uv the design's place in the atlas: AssertionError: expected [ +0, 1 ] to include 0.774944"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "0ee598b01f2148ab"
+  },
+  {
+   "name": "graffiti-paint.ts:105 argument",
+   "file": "tools/osm-import/src/graffiti-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 65,
+    "unfinished": 35,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-plan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-plan.test.ts > the plan of the city's graffiti is the same for the same map, piece by piece: AssertionError: expected [ 144, -771792580 ] to deeply equal [ 149, -1577908469 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 63,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "59e7e558a274bc8d"
+  },
+  {
+   "name": "graffiti-way.ts:24 argument",
+   "file": "tools/osm-import/src/graffiti-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 53,
+    "unfinished": 20,
+    "failedFiles": [
+     "tools/osm-import/test/graffiti-plan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/osm-import/test/graffiti-plan.test.ts > the plan of the city's graffiti is the same for the same map, piece by piece: AssertionError: expected [ 153, -361831419 ] to deeply equal [ 149, -1577908469 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 63,
+   "tests": [
+    "packages/core/test/decals.test.ts",
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "tools/osm-import/test/graffiti-hand.test.ts",
+    "tools/osm-import/test/graffiti-plan.test.ts",
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts",
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "key": "62d7e195576289a9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "graffiti Lublina 2077 od nowa (ADR-0143 P3i)",
+  "mutacje": [
+   {
+    "nazwa": "zasłonięcie słowa nieliczone z innymi",
+    "plik": "tools/osm-import/src/graffiti-layers.ts",
+    "tekst": " || (kindOf(q.design) === \"throwup\" && coveredBy(q, young.filter((p) => OPAQUE.has(kindOf(p.design)))) > WORD_COVER)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/graffiti-plan.test.ts"
+    ]
+   },
+   {
+    "nazwa": "sąsiedni dom się nie liczy",
+    "plik": "tools/osm-import/src/graffiti-paint.ts",
+    "tekst": "    row.push({ at, front: s.front, width, mid: midOf(done, s) });\n",
+    "zamiana": "    if (row.length > 99) row.push({ at, front: s.front, width, mid: midOf(done, s) });\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/osm-import/test/graffiti-hand.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przed plikiem coś narysowane",
+    "plik": "packages/engine/src/npr/toon-material.ts",
+    "tekst": "if (p.graffiti) m.setTexture(GRAFFITI_SAMPLER, noMural(this.scene));",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło farby mural w górę",
+    "plik": "packages/engine/src/npr/wall-graffiti.ts",
+    "tekst": "mural: 0.74",
+    "zamiana": "mural: 2.22",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło farby własny kolor w górę",
+    "plik": "packages/engine/src/npr/wall-graffiti.ts",
+    "tekst": "keep: 0.6",
+    "zamiana": "keep: 0.81",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ]
+   },
+   {
+    "nazwa": "puszka z obróconym kolorem",
+    "plik": "packages/engine/src/npr/wall-graffiti.ts",
+    "tekst": "if (can > 7.5) paint",
+    "zamiana": "if (false) paint",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-graffiti.test.ts"
+    ]
+   },
+   {
+    "nazwa": "PAINT_OUT ×3",
+    "plik": "packages/engine/src/renderer/mapcity/decal-paint.ts",
+    "tekst": "const PAINT_OUT = 0.018;",
+    "zamiana": "const PAINT_OUT = 0.054;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "auto": {
+     "constant": "PAINT_OUT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "EYE ×3",
+    "plik": "tools/osm-import/src/graffiti-clear.ts",
+    "tekst": "const EYE = 1.65;",
+    "zamiana": "const EYE = 4.95;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "auto": {
+     "constant": "EYE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "WORD_COVER ×3",
+    "plik": "tools/osm-import/src/graffiti-layers.ts",
+    "tekst": "const WORD_COVER = 0.15;",
+    "zamiana": "const WORD_COVER = 0.45;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "auto": {
+     "constant": "WORD_COVER",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "PAIR_WALLS ×3",
+    "plik": "tools/osm-import/src/graffiti-paint.ts",
+    "tekst": "const PAIR_WALLS = 2;",
+    "zamiana": "const PAIR_WALLS = 6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "auto": {
+     "constant": "PAIR_WALLS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SEEN ×3",
+    "plik": "tools/osm-import/src/graffiti-paint.ts",
+    "tekst": "const SEEN = 6;",
+    "zamiana": "const SEEN = 18;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "auto": {
+     "constant": "SEEN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "toon-material-factory.ts:127 warunek",
+    "plik": "packages/engine/src/npr/toon-material-factory.ts",
+    "tekst": "      attributes: texture ? [\"position\", \"normal\", \"uv\"] : p.city ? [\"position\", \"normal\", \"uv\", \"uv2\", ...(p.water ? [\"uv3\"] : [])] : [\"position\", \"normal\", ...(p.graffiti ? [\"uv\"] : [])],",
+    "zamiana": "      attributes: true ? [\"position\", \"normal\", \"uv\"] : p.city ? [\"position\", \"normal\", \"uv\", \"uv2\", ...(p.water ? [\"uv3\"] : [])] : [\"position\", \"normal\", ...(p.graffiti ? [\"uv\"] : [])],",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/toon-material-factory.ts:127 texture → true",
+     "symbol": "createToonMaterial"
+    }
+   },
+   {
+    "nazwa": "wall-graffiti.ts:101 argument",
+    "plik": "packages/engine/src/npr/wall-graffiti.ts",
+    "tekst": "    const tex = new Texture(url, scene, { noMipmap: false, invertY: false, samplingMode: Texture.TRILINEAR_SAMPLINGMODE, onLoad: () => { swap(tex); done(); }, onError: (m) => { tex.dispose(); fail(new Error(m)); } });",
+    "zamiana": "    const tex = new Texture(url, scene, { noMipmap: true, invertY: false, samplingMode: Texture.TRILINEAR_SAMPLINGMODE, onLoad: () => { swap(tex); done(); }, onError: (m) => { tex.dispose(); fail(new Error(m)); } });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wall-graffiti.ts:101 false → true",
+     "symbol": "graffitiTexture"
+    }
+   },
+   {
+    "nazwa": "decal-paint.ts:33 argument",
+    "plik": "packages/engine/src/renderer/mapcity/decal-paint.ts",
+    "tekst": "  const [a, b] = [g.width / 2, graffitiHeight(g.design, g.width) / 2];",
+    "zamiana": "  const [a, b] = [g.width / 2, graffitiHeight(0, g.width) / 2];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/decal-paint.ts:33 g.design → 0",
+     "symbol": "graffitiModel"
+    }
+   },
+   {
+    "nazwa": "graffiti-paint.ts:105 argument",
+    "plik": "tools/osm-import/src/graffiti-paint.ts",
+    "tekst": "1 + 2 * i",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "linia": {
+     "text": "tools/osm-import/src/graffiti-paint.ts:105 1 + 2 * i → 0",
+     "symbol": "lightOf"
+    }
+   },
+   {
+    "nazwa": "graffiti-way.ts:24 argument",
+    "plik": "tools/osm-import/src/graffiti-way.ts",
+    "tekst": "  return Array.from({ length: n }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n }));",
+    "zamiana": "  return Array.from({ length: 0 }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n }));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/core/test/decals.test.ts",
+     "packages/engine/test/wall-graffiti.test.ts",
+     "packages/engine/test/decal-models.test.ts",
+     "tools/osm-import/test/graffiti-hand.test.ts",
+     "tools/osm-import/test/graffiti-plan.test.ts",
+     "tools/osm-import/test/graffiti-view.test.ts",
+     "tools/osm-import/test/props-decals-rules.test.ts",
+     "tools/osm-import/test/decal-walls.test.ts"
+    ],
+    "linia": {
+     "text": "tools/osm-import/src/graffiti-way.ts:24 n → 0",
+     "symbol": "EYES"
+    }
+   }
+  ]
+ }
+}

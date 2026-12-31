@@ -11,7 +11,7 @@ Na zdjęciach testowych, w których gra jest krokowana ręcznie, wiatru nie ma, 
 Jeden wektor `wind` na materiał i kilka funkcji sinus na wierzchołek liścia. Przejście kosztuje jedno wywołanie rysowania na blok, tylko w czasie zmiany. Czas klatki na karcie graficznej niezmierzony.
 
 ## Sprawdzone
-Testy wiatru, przejść, kafli, kliniki, krzewów, mebli i code-health, typy i lint. Mutacje `docs/mutacje/wiatr-w-lisciach.json`: 14 z 15 złapanych na GitHubie, do piętnastej dopisany test, który ją łapie. Nagranie z gry w deszczu: ruszają się liście i ich kreska, pnie i ściany stoją.
+Testy wiatru, przejść, kafli, kliniki, krzewów, mebli i code-health, typy i lint. Mutacje `docs/mutacje/wiatr-w-lisciach.json`: 25 z 25 złapanych na GitHubie. Nagranie z gry w deszczu po poprawce kreski (dwa miejsca, po 3 s): ruszają się liście i ich kreska, pnie i ściany stoją.
 
 ## Niesprawdzone
 Telefon i karta graficzna, przejście między poziomami oglądane w grze w ruchu. Cień księżyca nie zna drzew, więc nie rusza się z nimi.

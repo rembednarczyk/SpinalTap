@@ -1,0 +1,96 @@
+diff --git a/packages/engine/test/decal-models.test.ts b/packages/engine/test/decal-models.test.ts
+index c3272058f..4ff1f8b21 100644
+--- a/packages/engine/test/decal-models.test.ts
++++ b/packages/engine/test/decal-models.test.ts
+@@ -64,6 +64,16 @@ describe("graffiti (ADR-0058 stage 6)", () => {
+     }
+   });
+ 
++  it("lies 18 mm off the wall, each younger coat 6 mm over the one under it", () => {
++    const off = (layer: number): number => graffitiModel({ design: 0, width: 2, lift: 0.3, layer }).positions[2]!;
++    expect([off(0), off(1), off(2)].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([0.018, 0.024, 0.03]);
++  });
++
++  it("is 1.6 m wide in the gallery of the furniture", () => {
++    const xs = points(buildPropModel("graffiti", 0).sink).map((p) => p.x);
++    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(1.6, 6);
++  });
++
+   it("draws every design differently", () => {
+     const looks = Array.from({ length: GRAFFITI_DESIGNS }, (_, design) => JSON.stringify(graffitiModel({ design, width: 2, lift: 0.3 }).uvs));
+     expect(new Set(looks).size).toBe(GRAFFITI_DESIGNS);
+diff --git a/packages/engine/test/wall-graffiti.test.ts b/packages/engine/test/wall-graffiti.test.ts
+index ad21a02fd..bb8e1d199 100644
+--- a/packages/engine/test/wall-graffiti.test.ts
++++ b/packages/engine/test/wall-graffiti.test.ts
+@@ -7,7 +7,7 @@ import { type BaseTexture, Constants, Scene, type ShaderMaterial, Texture } from
+ import { fileRetriesOf } from "../src/file-retry";
+ import { TODAY_LOOK } from "../src/npr/city-look";
+ import { ToonMaterials } from "../src/npr/toon-material";
+-import { GRAFFITI, GRAFFITI_FILE, GRAFFITI_LOW_FILE, GRAFFITI_SAMPLER, SPRAY, graffitiTexture } from "../src/npr/wall-graffiti";
++import { GRAFFITI, GRAFFITI_PAINT_GLSL, GRAFFITI_FILE, GRAFFITI_LOW_FILE, GRAFFITI_SAMPLER, SPRAY, graffitiTexture } from "../src/npr/wall-graffiti";
+ import { GRAFFITI_ATLAS, GRAFFITI_RECTS } from "../src/renderer/mapcity/graffiti-atlas.generated";
+ import { type ToonPixel, toonPixel } from "./toon-pixel";
+ 
+@@ -199,8 +199,17 @@ describe("the atlas' file", () => {
+       expect(street.options.samplers).toContain(GRAFFITI_SAMPLER);
+       expect(street.options.defines.filter((d) => d.endsWith(GRAFFITI) || d.endsWith("UV1"))).toHaveLength(2);
+       expect(street.options.attributes).toContain("uv");
++      // No other material has its code, its uv nor its picture, also once that has come.
++      expect(sampler(materials.get("facade"))).toBeUndefined();
++      expect(materials.get("facade").options.attributes).toContain("uv2");
++      expect([street.options.attributes, materials.get("pole").options.attributes]).toEqual([["position", "normal", "uv"], ["position", "normal"]]);
++      expect(materials.get("pole").options.defines.join()).not.toContain(GRAFFITI);
+     }
+   });
++
++  it("is as big in the shader as it is, in numbers with a point", () => {
++    expect(GRAFFITI_PAINT_GLSL).toContain(`vUV / vec2(${GRAFFITI_ATLAS.width}.0, ${GRAFFITI_ATLAS.height}.0)`);
++  });
+ });
+ 
+ describe("the atlas and its tables", () => {
+diff --git a/tools/osm-import/test/graffiti-view.test.ts b/tools/osm-import/test/graffiti-view.test.ts
+index 9d977b394..4dfd56a91 100644
+--- a/tools/osm-import/test/graffiti-view.test.ts
++++ b/tools/osm-import/test/graffiti-view.test.ts
+@@ -49,6 +49,11 @@ describe("hidden by poles, trees and fences", () => {
+     expect([hidden([item("lamp-road", 3, 1)]), hidden([item("lamp-road", 0, 11)]), hidden([item("waste-bin", 0, 5)])]).toEqual([0, 0, 0]);
+   });
+ 
++  it("finds what stands west and south of the map's middle", () => {
++    const far = { ...piece, at: { x: -100, z: -200 } };
++    expect(hiddenBy([item("lamp-road", -100, -199)], NONE)(far, 0, 10, 0)).toBeCloseTo(2 / 12, 6);
++  });
++
+   it("looks from aside too", () => {
+     const pole = [item("lamp-road", 3.3, 5.6)];
+     expect(hidden(pole, 10, 0)).toBe(0);
+diff --git a/tools/osm-import/test/props-decals-rules.test.ts b/tools/osm-import/test/props-decals-rules.test.ts
+index f513f8e96..a1514e9fc 100644
+--- a/tools/osm-import/test/props-decals-rules.test.ts
++++ b/tools/osm-import/test/props-decals-rules.test.ts
+@@ -163,7 +163,8 @@ describe("graffiti (ADR-0058 stage 6)", () => {
+     // Under a cornice: every piece ends 0.2 m below it at least.
+     for (const [trim, end] of [[{ bottom: 2.3, top: 2.6 }, 3], [{ bottom: 1.7, top: 1.9 }, 4.5]] as const) {
+       const low = decals(row({ trims: [trim], top: end })).of("graffiti");
+-      expect(low.length).toBeGreaterThan(0);
++      // On a wall cut in half by one the hand takes the larger half, it does not give the wall up.
++      expect(low.length, `${trim.bottom}`).toBeGreaterThan(0);
+       for (const i of low) {
+         const g = graffitiLayout(i.variant!);
+         const [bottom, top] = [i.y + g.lift, i.y + g.lift + g.height];
+@@ -172,6 +173,13 @@ describe("graffiti (ADR-0058 stage 6)", () => {
+     }
+   });
+ 
++  it("writes beside a pipe, not beside a small thing on the wall", () => {
++    // Over the wall's top it takes no room, so only the hand's place by it changes.
++    const by = (tall: number) => decals(row({ fixtures: [{ u0: 4, u1: 4.3, bottom: 20, top: 20 + tall }] })).of("graffiti");
++    expect(by(2.4)).toEqual(decals(row()).of("graffiti"));
++    expect(by(2.6)).not.toEqual(by(2.4));
++  });
++
+   it("spares landmarks, buildings of historic, sacred or civic use and those the map tags historic or heritage", () => {
+     for (const patch of [{ landmark: true }, { use: "historic" }, { use: "church" }, { use: "civic" }]) expect(decals(row(patch)).of("graffiti"), JSON.stringify(patch)).toHaveLength(0);
+     for (const t of [{ historic: "building" }, { heritage: "2" }] as Tags[]) {
