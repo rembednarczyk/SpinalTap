@@ -11,7 +11,8 @@ Z=[('''  paintCity(spots, ctx.hebi ?? []);
 '''),('''              else put(got);
               return typeof''','''              else if ((globalThis as any).__put) (globalThis as any).__put({ ...got, L: w.length, W: `${building}:${k}`, zone, light: zone === "plinth" ? w.light?.band : w.light?.wall }); // PROBA
               else put(got);
-              return typeof'''),('''            ...s, building,''','''            osm: w.osm, district: w.district, // PROBA
+              return typeof'''),('''              if (typeof got === "string") rejected''','''              if ((globalThis as any).__why && (globalThis as any).__why(p.width)) console.log("WHY", building, k, zone, got, p.u.toFixed(2), p.width, p.bottom.toFixed(2), p.top.toFixed(2), JSON.stringify([taken[k], w.fixtures, w.trims, w.boards])); // PROBA
+              if (typeof got === "string") rejected'''),('''            ...s, building,''','''            osm: w.osm, district: w.district, // PROBA
             ...s, building,''')]
 if sys.argv[1]=='wstaw': 
   assert 'PROBA' not in t
