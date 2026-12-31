@@ -121,6 +121,13 @@ describe("a strip's height over its run's ground (G-2277)", () => {
       const at = (x: number, z: number) => Math.min(...Array.from({ length: sink.vertexCount }, (_, i) => i).flatMap((i) => (Math.abs(sink.positions[i * 3]! - x) + Math.abs(sink.positions[i * 3 + 2]! - z) < 1e-6 && Math.abs(sink.normals[i * 3]!) > 0.99 ? [sink.positions[i * 3 + 1]!] : [])));
       return [at(0, 0), at(0, 1.5), at(6, 0), at(6, 1.5)].map((y) => +y.toFixed(4));
     };
+    // Both ends face off the flight, up the run or down it: seen from outside.
+    for (const [on, low] of [[ground, 0], [(x: number) => 2.1 - ground(x), 6]] as const) {
+      const sink = new MeshSink();
+      planSteps(sink, strip(0, 1.5), (x, z) => on(x) - (z > 1 ? 0.6 : 0), never, undefined, run);
+      const faces = Array.from({ length: sink.vertexCount }, (_, i) => i).flatMap((i) => (sink.uvs2[i * 2] !== STEP_LOOK.code.riser && Math.abs(sink.normals[i * 3]!) > 0.99 ? [`${sink.positions[i * 3]!.toFixed(0)} ${Math.sign(sink.normals[i * 3]!)}`] : []));
+      expect([...new Set(faces)].sort(), `${low}`).toEqual(["0 -1", "6 1"]);
+    }
     expect(foot(0)).toEqual([0, 0, 2.1, 2.1]);
     expect(foot(0.6)).toEqual([0, -0.64, 2.1, 1.46]);
     // Over the axis's it stays with the flight, and where the ground is as good as level across, or falls off a bridge's deck.
