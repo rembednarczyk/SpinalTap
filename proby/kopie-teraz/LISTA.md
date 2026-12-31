@@ -3,4 +3,4 @@
 - perf/tansze-okna: 1b2941a1bbb7d8a042f1fe0ee0759aab43fb94a2, worktree okna, odtworzenie: git fetch <plik> perf/tansze-okna:perf/tansze-okna
 - fix/radiowoz-zawracanie: c939c23a5f69b74298b697a26063835e275b914c, worktree radiowoz, odtworzenie: git fetch <plik> fix/radiowoz-zawracanie:fix/radiowoz-zawracanie
 - feat/adr0132-e8s-seki: c5e76e80add52a07dff68f0513d4f4e4ac08f21a, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- feat/adr0143-wiatr: 40d4c8091cac5a3e6ef430a9a1adb8c08d1adf1e, worktree wiatr, odtworzenie: git fetch <plik> feat/adr0143-wiatr:feat/adr0143-wiatr
+- feat/adr0143-wiatr: 8f28993dd230cdbb748ca8948e0bc10f51f71de2, worktree wiatr, odtworzenie: git fetch <plik> feat/adr0143-wiatr:feat/adr0143-wiatr
