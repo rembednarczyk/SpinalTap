@@ -1,0 +1,813 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "83158ec92d12ba50eb9b242366274c1d64317382",
+ "baseline": {
+  "files": 6,
+  "tests": 55,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szyld off x0.5",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > where the upright signs hang is clear of the bays, balconies, cables and signs there, and of the game's things on the walls: AssertionError: w67499274 305.4: expected 0.12605042016806722 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "91f7842bd9a6002e"
+  },
+  {
+   "name": "szyld letter x0.5",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > what the shader paints on them takes each letter out of its banner by itself: 0.48 m high, a capital 1.3 times that, at most 0.78 m apart in 2.1 m: AssertionError: expected [ 35, 35.00000000000006 ] to deeply equal [ NumberCloseTo 17.5 (3 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "a5940c030c814de3"
+  },
+  {
+   "name": "szyld white x0.5",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > what the shader paints on them is a frame 8 cm wide, its middle 5.5 cm inside the edge, white in its middle and never under two pixels: AssertionError: expected [ 0.25, +0, +0 ] to deeply equal [ NumberCloseTo 0.5 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "65357430159c7ae4"
+  },
+  {
+   "name": "szyld pitch x0.5",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > what the shader paints on them takes each letter out of its banner by itself: 0.48 m high, a capital 1.3 times that, at most 0.78 m apart in 2.1 m: AssertionError: 2 0: expected [ +0, -112.79166666666674 ] to deeply equal [ NumberCloseTo 0 (3 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "78ede64b18466c5a"
+  },
+  {
+   "name": "poświata out x0.5",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > an upright sign has two faces in the ads' kind, a tube down its front and its pool on the wall, for eight triangles: AssertionError: expected 0.08000000000000151 to be close to 0.16, received difference is 0.07999999999999849, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "2680a2ecaa74a9cc"
+  },
+  {
+   "name": "poświata: płyta 3 m nad podłogą w dół",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > the pink behind Neon Koi's letters (F3) is for a plate of six metres and more, three over the bar's floor: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "ab5e8586b125fe38"
+  },
+  {
+   "name": "kana jak kanji",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > what the shader paints on them draws a stroke 2.4 pixels wider on every side, the dense kanji's 1.8, and these 15 % less white: AssertionError: 5: expected 0.6499999999999999 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "9ad0194ab425b88d"
+  },
+  {
+   "name": "pręt płachty: gałąź",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/rod-sheets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/rod-sheets.test.ts > a phone's curtain has a rod of its own ten centimetres every 45, and at least two and a half pixels of 1.6 mm a metre from afar, a little fainter there: AssertionError: expected 0.552 to be close to 1.058, received difference is 0.506, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/rod-sheets.test.ts"
+   ],
+   "key": "06606f3fe73ca105"
+  },
+  {
+   "name": "płyta przed szyldem x3",
+   "file": "packages/engine/src/renderer/mapcity/plate-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/plate-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plate-room.test.ts > a neon over a board does so up to a metre off the wall, on it, and not from behind it: AssertionError: expected [ true, true ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plate-room.test.ts"
+   ],
+   "key": "532c3f33c5096fdf"
+  },
+  {
+   "name": "szyld lokalu: neon nieważny",
+   "file": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/plate-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plate-room.test.ts > a venue's board is not drawn under a neon that covers it, and is beside one: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/plate-room.test.ts"
+   ],
+   "key": "3f1685986b800cf5"
+  },
+  {
+   "name": "poświata Koi x3",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/koi-sign.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-sign.test.ts > the sign in the game lights the street in the plate's colour as strongly as a plate, from where the old one hung, and the wall right by it with 0.35 of a plate's: AssertionError: expected { x: 317.625, y: 5.14, …(6) } to deeply equal { x: 317.625, y: 5.14, …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/koi-sign.test.ts"
+   ],
+   "key": "b3a88fc9d3a1ef92"
+  },
+  {
+   "name": "ulica bez szyldów w siatce",
+   "file": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > the signs in the game's own cells hang in the full look alone, with its dusk and its neons' light, on a phone too: cases near and far, faces and pools: AssertionError: expected [ +0, 1, [ 1, 1 ] ] to deeply equal [ 20, 11, [ 1, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "d0fd7fc3bfe8400c"
+  },
+  {
+   "name": "skrzynki tylko z bliska",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > the signs in the game's own cells hang in the full look alone, with its dusk and its neons' light, on a phone too: cases near and far, faces and pools: AssertionError: expected [ 20, 11, [ 1, +0 ] ] to deeply equal [ 20, 11, [ 1, 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/street-blades.test.ts"
+   ],
+   "key": "96fca198dfbe03e1"
+  },
+  {
+   "name": "HALO ×3",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 55,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/plate-room.test.ts",
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/street-blades.test.ts",
+    "packages/engine/test/street-trifles.test.ts"
+   ],
+   "key": "521ef4803706ed43",
+   "auto": {
+    "constant": "HALO",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "STREET_BLADE_SEED ×3",
+   "file": "packages/engine/src/renderer/mapcity/street-blades.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "unfinished": 33,
+    "failedFiles": [
+     "packages/engine/test/street-blades.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-blades.test.ts > an upright sign has two faces in the ads' kind, a tube down its front and its pool on the wall, for eight triangles: AssertionError: expected 331 to be 131 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/plate-room.test.ts",
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/street-blades.test.ts",
+    "packages/engine/test/street-trifles.test.ts"
+   ],
+   "key": "85f9fb949b194d91",
+   "auto": {
+    "constant": "STREET_BLADE_SEED",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "koi-sign.ts:38 warunek",
+   "file": "packages/engine/src/renderer/koi-sign.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 55,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/plate-room.test.ts",
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/street-blades.test.ts",
+    "packages/engine/test/street-trifles.test.ts"
+   ],
+   "key": "270485c7484925b1"
+  },
+  {
+   "name": "canyon-signs.ts:240 warunek",
+   "file": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 55,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/plate-room.test.ts",
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/street-blades.test.ts",
+    "packages/engine/test/street-trifles.test.ts"
+   ],
+   "key": "496bf0a2f649c8e2"
+  },
+  {
+   "name": "neon-curtain.ts:214 argument",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 55,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/plate-room.test.ts",
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/street-blades.test.ts",
+    "packages/engine/test/street-trifles.test.ts"
+   ],
+   "key": "66871dc686671a7a"
+  },
+  {
+   "name": "prop-civic.ts:94 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/prop-civic.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 55,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/street-trifles.test.ts > a café garden's fence has a cloth from under the paving up, before the deck's lit edge, so its foot is one straight line: AssertionError: expected +0 to be 24 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/plate-room.test.ts",
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/street-blades.test.ts",
+    "packages/engine/test/street-trifles.test.ts"
+   ],
+   "key": "f87e6ff3cd50f048"
+  },
+  {
+   "name": "venue-plan.ts:148 argument",
+   "file": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 55,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/plate-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/plate-room.test.ts > a venue's board is not drawn under a neon that covers it, and is beside one: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/plate-room.test.ts",
+    "packages/engine/test/rod-sheets.test.ts",
+    "packages/engine/test/street-blades.test.ts",
+    "packages/engine/test/street-trifles.test.ts"
+   ],
+   "key": "63af85b280f788da"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143 F3: pionowe szyldy, NEON KOI z daleka, kurtyny, płotek, butla i tablica pod neonem; liczby w obie strony i miejsca podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "szyld off x0.5",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "  off: 0.34,\n",
+    "zamiana": "  off: 0.17,\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyld letter x0.5",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "  letter: 0.48,\n",
+    "zamiana": "  letter: 0.24,\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyld white x0.5",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "  white: 0.5,\n",
+    "zamiana": "  white: 0.25,\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyld pitch x0.5",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "  pitch: 0.78,\n",
+    "zamiana": "  pitch: 0.39,\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata out x0.5",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": " out: 0.16,",
+    "zamiana": " out: 0.08,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata: płyta 3 m nad podłogą w dół",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "f.b.base + 3 ",
+    "zamiana": "f.b.base + 1 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kana jak kanji",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "step(1.5, cell) * step(cell, 3.5)",
+    "zamiana": "1.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pręt płachty: gałąź",
+    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+    "tekst": "kind < 3.5 && seed > ${f1(ROD_SHEET_SEED - 0.5)}",
+    "zamiana": "kind < 3.5 && seed > 900.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/rod-sheets.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płyta przed szyldem x3",
+    "plik": "packages/engine/src/renderer/mapcity/plate-room.ts",
+    "tekst": "REACH = 1;",
+    "zamiana": "REACH = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plate-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyld lokalu: neon nieważny",
+    "plik": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+    "tekst": "!b.hushed && !platesOver(",
+    "zamiana": "!b.hushed || !platesOver(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/plate-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata Koi x3",
+    "plik": "packages/engine/src/renderer/koi-sign.ts",
+    "tekst": "CLOSE = 0.35;",
+    "zamiana": "CLOSE = 1.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-sign.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ulica bez szyldów w siatce",
+    "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+    "tekst": "  planStreetBladeLights(sink, frames, street);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skrzynki tylko z bliska",
+    "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+    "tekst": "planStreetBladeCases(far,",
+    "zamiana": "planStreetBladeCases(new MeshSink(),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/street-blades.test.ts"
+    ]
+   },
+   {
+    "nazwa": "HALO ×3",
+    "plik": "packages/engine/src/renderer/koi-sign.ts",
+    "tekst": "const HALO = 0.16;",
+    "zamiana": "const HALO = 0.48;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-far-tube.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/plate-room.test.ts",
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/street-blades.test.ts",
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "auto": {
+     "constant": "HALO",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "STREET_BLADE_SEED ×3",
+    "plik": "packages/engine/src/renderer/mapcity/street-blades.ts",
+    "tekst": "const STREET_BLADE_SEED = 100;",
+    "zamiana": "const STREET_BLADE_SEED = 300;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-far-tube.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/plate-room.test.ts",
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/street-blades.test.ts",
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "auto": {
+     "constant": "STREET_BLADE_SEED",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "koi-sign.ts:38 warunek",
+    "plik": "packages/engine/src/renderer/koi-sign.ts",
+    "tekst": "pink === \"magenta\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-far-tube.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/plate-room.test.ts",
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/street-blades.test.ts",
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/koi-sign.ts:38 pink === \"magenta\" → true",
+     "symbol": "tubeTexture"
+    }
+   },
+   {
+    "nazwa": "canyon-signs.ts:240 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+    "tekst": "    if (hangs && !close) curtain(sink, s, rand);",
+    "zamiana": "    if (true && !close) curtain(sink, s, rand);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-far-tube.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/plate-room.test.ts",
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/street-blades.test.ts",
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/canyon-signs.ts:240 hangs → true",
+     "symbol": "planCanyonSigns"
+    }
+   },
+   {
+    "nazwa": "neon-curtain.ts:214 argument",
+    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+    "tekst": "  for (const s of spans) {\n    const c = spanNeon(s, false);\n    if (c) drawCurtainLine(sink, s, c);",
+    "zamiana": "  for (const s of spans) {\n    const c = spanNeon(s, true);\n    if (c) drawCurtainLine(sink, s, c);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-far-tube.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/plate-room.test.ts",
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/street-blades.test.ts",
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/neon-curtain.ts:214 false → true",
+     "symbol": "planNeonLines"
+    }
+   },
+   {
+    "nazwa": "prop-civic.ts:94 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/prop-civic.ts",
+    "tekst": "sink.box(v3(0, 0.25, 1.52), 3.9, 0.55, 0.02, paint(FENCE_CLOTHS[shape] ?? FENCE_CLOTHS[0]!));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-far-tube.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/plate-room.test.ts",
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/street-blades.test.ts",
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/prop-civic.ts:94 sink.box(v3(0, 0.25, 1.52), 3.9, 0.55, 0.02, paint(FENCE_CLOTHS[shape]… → (usunięte)",
+     "symbol": "cafeGarden"
+    }
+   },
+   {
+    "nazwa": "venue-plan.ts:148 argument",
+    "plik": "packages/engine/src/renderer/mapcity/venue-plan.ts",
+    "tekst": "  const boards = venueBoards(f).filter((b) => !b.hushed && !platesOver(f, b.wall, b.u - b.width / 2, b.u + b.width / 2, b.y - b.height / 2, b.y + b.height / 2));",
+    "zamiana": "  const boards = venueBoards(f).filter((b) => !b.hushed && !platesOver(f, b.wall, 0, b.u + b.width / 2, b.y - b.height / 2, b.y + b.height / 2));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/koi-far-tube.test.ts",
+     "packages/engine/test/koi-sign.test.ts",
+     "packages/engine/test/plate-room.test.ts",
+     "packages/engine/test/rod-sheets.test.ts",
+     "packages/engine/test/street-blades.test.ts",
+     "packages/engine/test/street-trifles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/venue-plan.ts:148 b.u - b.width / 2 → 0",
+     "symbol": "planVenueSigns"
+    }
+   }
+  ]
+ }
+}
