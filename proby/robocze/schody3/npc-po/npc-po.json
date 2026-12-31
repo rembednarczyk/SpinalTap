@@ -1,0 +1,388 @@
+{
+ "o": [
+  [
+   "w1305889408/0",
+   "z a do b",
+   "policjant",
+   "doszedl",
+   40.4,
+   0
+  ],
+  [
+   "w1305889408/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   12.7,
+   0
+  ],
+  [
+   "w1305889408/0",
+   "z b do a",
+   "policjant",
+   "NIE 15.3 m",
+   43.4,
+   0
+  ],
+  [
+   "w1305889408/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   12.7,
+   0
+  ],
+  [
+   "w1305940837/0",
+   "z a do b",
+   "policjant",
+   "NIE 5.7 m",
+   19.8,
+   0
+  ],
+  [
+   "w1305940837/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   3.3,
+   0
+  ],
+  [
+   "w1305940837/0",
+   "z b do a",
+   "policjant",
+   "NIE 5.7 m",
+   19.8,
+   0
+  ],
+  [
+   "w1305940837/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   3.3,
+   0
+  ],
+  [
+   "w1305940836/0",
+   "z a do b",
+   "policjant",
+   "NIE 6.5 m",
+   21.3,
+   0
+  ],
+  [
+   "w1305940836/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   3.9,
+   0
+  ],
+  [
+   "w1305940836/0",
+   "z b do a",
+   "policjant",
+   "NIE 6.5 m",
+   21.3,
+   0
+  ],
+  [
+   "w1305940836/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   3.9,
+   0
+  ],
+  [
+   "w1306444444/0",
+   "z a do b",
+   "policjant",
+   "NIE 10.6 m",
+   29.5,
+   0
+  ],
+  [
+   "w1306444444/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   7.2,
+   0
+  ],
+  [
+   "w1306444444/0",
+   "z b do a",
+   "policjant",
+   "NIE 10.6 m",
+   29.5,
+   0
+  ],
+  [
+   "w1306444444/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   7.2,
+   0
+  ],
+  [
+   "w888479969/1",
+   "z a do b",
+   "policjant",
+   "doszedl",
+   25.4,
+   0
+  ],
+  [
+   "w888479969/1",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   7.9,
+   0
+  ],
+  [
+   "w888479969/1",
+   "z b do a",
+   "policjant",
+   "NIE 1.8 m",
+   31.4,
+   0
+  ],
+  [
+   "w888479969/1",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   7.9,
+   0
+  ],
+  [
+   "w888479969/2",
+   "z a do b",
+   "policjant",
+   "NIE 3.3 m",
+   14.9,
+   0
+  ],
+  [
+   "w888479969/2",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   1.3,
+   0
+  ],
+  [
+   "w888479969/2",
+   "z b do a",
+   "policjant",
+   "NIE 3.3 m",
+   14.9,
+   0
+  ],
+  [
+   "w888479969/2",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   1.3,
+   0
+  ],
+  [
+   "w66258168/1",
+   "z a do b",
+   "policjant",
+   "doszedl",
+   19.4,
+   0
+  ],
+  [
+   "w66258168/1",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   5.9,
+   0
+  ],
+  [
+   "w66258168/1",
+   "z b do a",
+   "policjant",
+   "NIE 6.6 m",
+   26.3,
+   0
+  ],
+  [
+   "w66258168/1",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   5.9,
+   0
+  ],
+  [
+   "w179264862/0",
+   "z a do b",
+   "policjant",
+   "doszedl",
+   33.5,
+   0
+  ],
+  [
+   "w179264862/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   35.3,
+   0
+  ],
+  [
+   "w179264862/0",
+   "z b do a",
+   "policjant",
+   "doszedl",
+   39.1,
+   0
+  ],
+  [
+   "w179264862/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   35.3,
+   0
+  ],
+  [
+   "w174897217/0",
+   "z a do b",
+   "policjant",
+   "doszedl",
+   34.1,
+   0
+  ],
+  [
+   "w174897217/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   13.1,
+   0
+  ],
+  [
+   "w174897217/0",
+   "z b do a",
+   "policjant",
+   "doszedl",
+   25.5,
+   0
+  ],
+  [
+   "w174897217/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   13.1,
+   0
+  ],
+  [
+   "w174897217/1",
+   "z a do b",
+   "policjant",
+   "doszedl",
+   39.1,
+   0
+  ],
+  [
+   "w174897217/1",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   17.6,
+   0
+  ],
+  [
+   "w174897217/1",
+   "z b do a",
+   "policjant",
+   "doszedl",
+   27.3,
+   0
+  ],
+  [
+   "w174897217/1",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   17.6,
+   0
+  ],
+  [
+   "w491878665/0",
+   "z a do b",
+   "policjant",
+   "NIE 5.9 m",
+   20.1,
+   0
+  ],
+  [
+   "w491878665/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   3.4,
+   0
+  ],
+  [
+   "w491878665/0",
+   "z b do a",
+   "policjant",
+   "NIE 5.9 m",
+   20.1,
+   0
+  ],
+  [
+   "w491878665/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   3.4,
+   0
+  ],
+  [
+   "w436266760/0",
+   "z a do b",
+   "policjant",
+   "NIE 5.0 m",
+   18.4,
+   0
+  ],
+  [
+   "w436266760/0",
+   "z a do b",
+   "przechodzien",
+   "doszedl",
+   2.7,
+   0
+  ],
+  [
+   "w436266760/0",
+   "z b do a",
+   "policjant",
+   "doszedl",
+   16.2,
+   0
+  ],
+  [
+   "w436266760/0",
+   "z b do a",
+   "przechodzien",
+   "doszedl",
+   2.7,
+   0
+  ]
+ ]
+}

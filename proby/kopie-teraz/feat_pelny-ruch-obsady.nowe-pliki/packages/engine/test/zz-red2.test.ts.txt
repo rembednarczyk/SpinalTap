@@ -1,0 +1,18 @@
+// @ts-nocheck
+import { it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { fullShown } from "../src/renderer/clips/full-pose";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { armScene, worldOf } from "./arm-scene";
+import { appendFileSync } from "node:fs";
+const log = (s) => appendFileSync(process.env.OUT, s + "\n");
+for (const full of [false, true]) it(`red ${full}`, { timeout: 600_000 }, async () => {
+  const s = armScene(full); await s.warm(); const f3 = (a) => a.map((v) => v.toFixed(3)).join(" ");
+  log(`#### full=${full}`); const dt = 1 / 120;
+  const d = await s.dressed("hana", 1); s.go(d, { speed: 1.4 }, 30); s.go(d, { speed: 1.4, dt: 1 / 60 }, 7); s.go(d, { speed: 1.4, dt }, 2);
+  const { x, z } = d.rig.root.position; noteHit(d.rig, { x, y: 1.6, z: z + 0.2 }, true);
+  { const st = fullShown(d.rig); log(`przed L ${f3(worldOf(d.bones[0].wrist).asArray())} R ${f3(worldOf(d.bones[1].wrist).asArray())} sh ${f3(worldOf(d.bones[0].shoulder).asArray())} shR ${f3(worldOf(d.bones[1].shoulder).asArray())} elR ${f3(worldOf(d.bones[1].elbow).asArray())} hip ${f3(worldOf(d.legs[1][0]).asArray())} w ${st ? f3(st.w) : ''}`); }
+  let was = d.bones.map((b) => worldOf(b.wrist).clone());
+  for (let k = 0; k < 4; k++) { s.go(d, { dt, with: { unconscious: true, dead: true } }, 1); const now = d.bones.map((b) => worldOf(b.wrist).clone()); const st = fullShown(d.rig); log(`hana ${k} v ${f3(now.map((p, i) => Vector3.Distance(p, was[i]) * 120))} L ${f3(now[0].asArray())} R ${f3(now[1].asArray())} sh ${f3(worldOf(d.bones[0].shoulder).asArray())} shR ${f3(worldOf(d.bones[1].shoulder).asArray())} elR ${f3(worldOf(d.bones[1].elbow).asArray())} hip ${f3(worldOf(d.legs[1][0]).asArray())} depth ${f3(d.arms.read().hand.map((h) => h.depth))} w ${st ? f3(st.w) : ""}`); was = now; }
+  s.leave(d);
+});
