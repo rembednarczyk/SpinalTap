@@ -12,7 +12,7 @@ m=[
 ("witryna: wyjście także z szyby",C,"if (vit < 0.5)","if (vit < 1.5)",T[:2]),
 ("daleko: średnia od połowy",C,"if (detail <= 0.0)","if (detail <= 0.5)",K),
 ("daleko: średnia nigdy",C,"if (detail <= 0.0)","if (detail <= -1.0)",K),
-("daleko: blask bramy ×0,5",C,"glow = share * 0.3;","glow = share * 0.15;",K),
+("daleko: blask ×0,5",C,"glow = share * 0.3;","glow = share * 0.15;",K),
 ("daleko: blask ×3",C,"glow = share * 0.3;","glow = share * 0.9;",K),
 ("okno: światło nigdy",C,"if (lit > 0.0)","if (lit > 2.0)",T),
 ("okno: światło zawsze",C,"if (lit > 0.0)","if (lit > -1.0)",K),
