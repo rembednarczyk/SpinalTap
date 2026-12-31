@@ -9,7 +9,7 @@
   { "name": "chestnut-b", "species": "chestnut", "query": "species=chestnut_sweet&seed=640&crownSpread=1.1" },
   { "name": "chestnut-c", "species": "chestnut", "query": "species=chestnut_sweet&seed=3027&branchDensity=1.1" },
   { "name": "oak-a", "species": "oak", "query": "species=oak_ancient&seed=19" },
-  { "name": "oak-b", "species": "oak", "query": "species=oak_bur&seed=77" },
+  { "name": "oak-b", "species": "oak", "query": "species=oak_red_northern&seed=77" },
   { "name": "oak-c", "species": "oak", "query": "species=oak_ancient&seed=1503&gnarl=0.3" },
   { "name": "poplar-a", "species": "poplar", "query": "species=poplar_lombardy&seed=5&crownSpread=1.4" },
   { "name": "poplar-b", "species": "poplar", "query": "species=poplar_lombardy&seed=260&crownSpread=1.4&gnarl=0.3" },

@@ -19,6 +19,8 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 export const TABLE = join(ROOT, "packages/engine/src/renderer/mapcity/tree-shapes.generated.ts");
 /** The trunks' radii of the game's trees (`TRUNK`, `prop-green.ts`). */
 const TRUNK = [0.26, 0.26, 0.26, 0.42, 0.45] as const;
+/** And how high their crowns begin: people and the camera pass under. */
+const CROWN = [3.6, 3.3, 3.1, 2.9, 3.4] as const;
 /** The town's leafy tree is 6 to 7 thousand triangles: some nine hundred of wood, the rest in leaves. */
 const BUDGET = { branches: 46, clumps: 84 };
 
@@ -40,7 +42,7 @@ const main = async (args: readonly string[]): Promise<number> => {
   const missing = recipes.filter((r) => !existsSync(fileOf(r)));
   if (missing.length) return (console.error(`brak modeli: ${missing.map((r) => r.name).join(", ")} (dodaj --pobierz)`), 1);
   const shapes = Object.values(TREE_KIND).map((k) => recipes.filter((r) => TREE_KIND[r.species] === k).map((r): TreeShape => {
-    const size: Size = { top: TREE_TOP[k]!, reach: TREE_CROWN[k]! - 0.4, trunk: TRUNK[k]! };
+    const size: Size = { top: TREE_TOP[k]! - 0.4, crown: CROWN[k]!, reach: TREE_CROWN[k]! - 0.4, trunk: TRUNK[k]! };
     const shape = shapeOf(readParts(readFileSync(fileOf(r))), size, BUDGET);
     console.log(`${r.name}: gałęzi ${shape.branches.length}, węzłów ${shape.branches.flat().length}, kęp ${shape.clumps.length}`);
     return shape;

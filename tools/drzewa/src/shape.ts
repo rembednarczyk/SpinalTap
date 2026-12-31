@@ -20,9 +20,10 @@ export interface TreeShape {
   readonly clumps: readonly P3[];
 }
 
-/** The size the game gives a species: its top, reach and trunk radius (m). */
+/** The size the game gives a species: its top, where its crown begins, its reach and trunk radius (m). */
 export interface Size {
   readonly top: number;
+  readonly crown: number;
   readonly reach: number;
   readonly trunk: number;
 }
@@ -88,24 +89,25 @@ const tapered = (line: readonly Node[]): Node[] => {
   });
 };
 
-/** The point of a line nearest to `p`. */
-const nearest = (line: readonly Node[], p: Node): P3 =>
-  line.slice(1).map((b, i): P3 => {
+/** The point of a line nearest to `p`, with the line's thickness there. */
+const nearest = (line: readonly Node[], p: Node): Node =>
+  line.slice(1).map((b, i): Node => {
     const a = line[i]!;
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const;
     const t = Math.min(1, Math.max(0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1)));
-    return [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t];
+    return [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t, a[3] + (b[3] - a[3]) * t];
   }).reduce((a, b) => (far(b, p) < far(a, p) ? b : a));
 
-/** The branches, thicker first, each turned with its foot to the one it grows from and joined to it over a gap of at most `gap`. */
+/** The branches, thicker first, each turned with its foot to the one it grows from and joined to it over a gap of at most `gap`, there no thicker than two thirds of it. */
 const joined = (trunk: readonly Node[], rest: readonly (readonly Node[])[], gap: number): Node[][] => {
-  const out: Node[][] = [tapered(trunk)];
+  const out: Node[][] = [[...trunk]];
   for (const line of rest) {
-    const [a, b] = [line[0]!, line[line.length - 1]!].map((end) => ({ end, foot: out.map((l) => nearest(l, end)).reduce((x, y) => (far(y, end) < far(x, end) ? y : x)) })) as [{ end: Node; foot: P3 }, { end: Node; foot: P3 }];
+    const [a, b] = [line[0]!, line[line.length - 1]!].map((end) => ({ end, foot: out.map((l) => nearest(l, end)).reduce((x, y) => (far(y, end) < far(x, end) ? y : x)) })) as [{ end: Node; foot: Node }, { end: Node; foot: Node }];
     const [near, turned] = far(a.end, a.foot) <= far(b.end, b.foot) ? [a, [...line]] : [b, [...line].reverse()];
     if (far(near.end, near.foot) > gap) continue;
-    turned[0] = [...near.foot, near.end[3]];
-    out.push(tapered(turned));
+    const thick = near.foot[3] * 0.66;
+    turned[0] = [near.foot[0], near.foot[1], near.foot[2], near.end[3]];
+    out.push(tapered(turned.map((n): Node => [n[0], n[1], n[2], Math.min(n[3], thick)])));
   }
   return out;
 };
@@ -178,17 +180,22 @@ export const shapeOf = (parts: ReadonlyMap<string, Part>, size: Size, budget: Bu
   const lines = tubes.map((piece) => middle(wood.points, near, piece, 0.07 * top, piece.length > 300 ? 8 : 5)).filter((l) => l.length > 1);
   const stem = lines.reduce((a, b) => (shows(b) > shows(a) ? b : a));
   const trunk = stem[0]![1] < stem[stem.length - 1]![1] ? stem : [...stem].reverse();
-  const foot = trunk[0]!;
+  // The bole above the flare of its roots gives the foot and the thickness.
+  const bole = trunk.find((n) => n[1] > 0.06 * top) ?? trunk[1]!;
+  const foot = bole;
   const spread = Math.max(...leaves.map((p) => Math.hypot(p[0] - foot[0], p[2] - foot[2])));
-  const [up, out] = [size.top / top, size.reach / spread];
-  // The bole above the flare of its roots gives the thickness.
-  const bole = trunk.find((n) => n[1] > 0.12 * top) ?? trunk[1]!;
+  const out = size.reach / spread;
+  // The crown begins where the species' does: the source's own bole is stretched or shortened to it.
+  const raw = clumpsOf(leaves, budget.clumps);
+  const low = Math.min(...raw.map((c) => c[1]));
+  const high = Math.max(...raw.map((c) => c[1]));
+  const up = (y: number): number => (y < low ? (y / low) * size.crown : size.crown + ((y - low) / (high - low)) * (size.top - size.crown));
   const thick = size.trunk / bole[3];
-  const place = (p: P3 | Node): [number, number, number] => [(p[0] - foot[0]) * out, p[1] * up, (p[2] - foot[2]) * out];
+  const place = (p: P3 | Node): [number, number, number] => [(p[0] - foot[0]) * out, up(p[1]), (p[2] - foot[2]) * out];
   const rest = lines.filter((l) => l !== stem).sort((a, b) => shows(b) - shows(a));
-  const drawn = joined(trunk, rest, 0.12 * top).slice(0, budget.branches).map((l) => l.map((n): Node => [...place(n), Math.min(size.trunk * 1.25, Math.max(0.02, n[3] * thick))]));
+  const drawn = joined(tapered(trunk), rest, 0.12 * top).slice(0, budget.branches).map((l) => l.map((n): Node => [...place(n), Math.min(size.trunk * 1.25, Math.max(0.02, n[3] * thick))]));
   // Straight down into the ground, without the flare of the roots.
   const bare = drawn[0]!.filter((n) => n[1] > 0.4);
-  const standing: Node[] = [[0, -0.3, 0, Math.min(size.trunk * 1.05, bare[0]![3] * 1.05)], ...bare.map((n): Node => [n[0], n[1], n[2], Math.min(n[3], size.trunk)])];
-  return { branches: [standing, ...drawn.slice(1)], clumps: clumpsOf(leaves.map(place), budget.clumps) };
+  const standing: Node[] = [[0, -0.3, 0, Math.min(size.trunk * 1.05, bare[0]![3] * 1.05)], ...bare.map((n): Node => [n[0], n[1], n[2], Math.min(n[3], size.trunk * (1.05 - 0.8 * (n[1] / size.top)))])];
+  return { branches: [standing, ...drawn.slice(1)], clumps: raw.map(place) };
 };

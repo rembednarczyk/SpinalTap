@@ -66,7 +66,7 @@ const model = (): Buffer =>
     ]),
     canopy_spray: leaves(LEAVES),
   });
-const SIZE = { top: 10, reach: 3, trunk: 0.25 };
+const SIZE = { top: 10, crown: 4, reach: 3, trunk: 0.25 };
 
 describe("a model into a tree's shape", () => {
   const shape = shapeOf(readParts(model()), SIZE, { branches: 9, clumps: 5 });
@@ -75,7 +75,7 @@ describe("a model into a tree's shape", () => {
   it("reads a branch as its middle line, the bole first, its foot at the origin under the ground", () => {
     expect(trunk[0]!.slice(0, 3)).toEqual([0, -0.3, 0]);
     for (const [x, , z] of trunk) expect(Math.hypot(x, z)).toBeLessThan(0.05);
-    expect(trunk[trunk.length - 1]![1]).toBeCloseTo((16 / 20.03) * 10, 0);
+    expect(trunk[trunk.length - 1]![1]).toBeCloseTo(4 + ((16 - 12.03) / 8) * 6, 0);
   });
 
   it("gives the bole the species' thickness, thinning upwards", () => {
@@ -99,7 +99,8 @@ describe("a model into a tree's shape", () => {
     expect(shape.branches).toHaveLength(3);
   });
 
-  it("puts the leaves' clumps within the species' top and reach", () => {
+  it("puts the leaves' clumps between the species' crown foot and top, within its reach", () => {
+    expect(Math.min(...shape.clumps.map((c) => c[1]))).toBeCloseTo(4, 5);
     expect(Math.max(...shape.clumps.map((c) => c[1]))).toBeCloseTo(10, 1);
     expect(Math.max(...shape.clumps.map((c) => Math.hypot(c[0], c[2])))).toBeCloseTo(3, 1);
   });
