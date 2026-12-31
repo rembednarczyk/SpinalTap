@@ -1,0 +1,10 @@
+{"opis":"kontrola 2 podestów","testy":["packages/sim/test/castle-stairs.test.ts","packages/engine/test/steps-norm.test.ts"],"mutacje":[
+{"nazwa":"stopa niskich stopni 0,2 m wyżej: próg przed pierwszym","plik":"packages/sim/src/content/lublin/castle-stairs.ts","tekst":"const SQUARE_FOOT = -19.16;","zamiana":"const SQUARE_FOOT = -18.98;","oczekiwanie":"pada"},
+{"nazwa":"stopa niskich stopni 0,15 m niżej","plik":"packages/sim/src/content/lublin/castle-stairs.ts","tekst":"const SQUARE_FOOT = -19.16;","zamiana":"const SQUARE_FOOT = -19.31;","oczekiwanie":"pada"},
+{"nazwa":"plac 0,12 m wyżej","plik":"packages/sim/src/content/lublin/castle-stairs.ts","tekst":"square: -18.66","zamiana":"square: -18.54","oczekiwanie":"pada"},
+{"nazwa":"bieg 3 z rampą na oba podesty","plik":"packages/sim/src/content/lublin/castle-stairs.ts","tekst":"level: [0, 0]","zamiana":"level: [-0.6, -0.6]","oczekiwanie":"pada"},
+{"nazwa":"bieg 3 za krótki","plik":"packages/sim/src/content/lublin/castle-stairs.ts","tekst":"level: [0, 0]","zamiana":"level: [1.2, 1.2]","oczekiwanie":"pada"},
+{"nazwa":"podesty kładzione na biegi","plik":"packages/sim/src/content/lublin/castle-stairs.ts","tekst":"    return ramp(past(a, b, -UNDER), next ? past(b, a, -UNDER) : b, f.to, f.to);\n  }),\n  ...FLIGHTS.map(slope),","zamiana":"    return ramp(past(a, b, -UNDER), next ? past(b, a, -UNDER) : b, f.to, f.to);\n  }).reverse(),\n  ...FLIGHTS.map(slope).reverse(),","oczekiwanie":"przechodzi"},
+{"nazwa":"dojście do NMT kładzione na podest","plik":"packages/sim/src/content/lublin/castle-stairs.ts","tekst":"ramp(past(top, foot, -TOP_LEVEL), past(top, foot, -TOP_END.past), to, TOP_END.y)","zamiana":"ramp(past(top, foot, 0), past(top, foot, -TOP_END.past), to, TOP_END.y)","oczekiwanie":"przechodzi"},
+{"nazwa":"drobna komórka: punkt na przekątnej części z niższej","plik":"packages/core/src/world/city-geo.ts","tekst":"const [fx, fz] = [tx * parts - c, tz * parts - r];","zamiana":"const [fx, fz] = [tx * parts - c, tx * parts - c];","oczekiwanie":"pada","testy":["packages/core/test/terrain-fine.test.ts"]}
+]}
