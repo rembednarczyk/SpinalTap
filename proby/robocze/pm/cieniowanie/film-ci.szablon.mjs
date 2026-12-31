@@ -52,7 +52,7 @@ await page.evaluate(async ({ f, V }) => {
   // Port renderera z RenderSync, do broni i błysku wystrzału.
   window.__port = s.session.flow.deps.session.render; if (typeof window.__port?.playEffect !== "function") throw new Error("brak portu renderera");
   const kto = [s.session.sim.player(), ...[...w].filter((e) => e.view?.kind === "enemy" && e.id > 4400000)]; window.__kto = kto;
-  if (f.strzaly) { const bron = { id: "unity9", grade: 1 }; for (const e of kto) { delete e.velocity; } window.__uzbroj = () => { for (const e of kto) { __port.setAppearance(e.id, { weapons: { primary: __BRON__, secondary: null, melee: null, active: "primary" }, garments: {}, implants: [] }); __port.playEffect({ kind: "weapon", entityId: e.id, drawn: true, slot: "primary", instant: true }); } }; }
+  if (f.strzaly) { const bron = { id: "unity9", grade: 1 }; for (const e of kto.slice(1)) delete e.velocity; window.__uzbroj = () => { for (const e of kto) { __port.setAppearance(e.id, { weapons: { primary: __BRON__, secondary: null, melee: null, active: "primary" }, garments: {}, implants: [] }); __port.playEffect({ kind: "weapon", entityId: e.id, drawn: true, slot: "primary", instant: true }); } }; }
   s.view(...(({ oko, cel }) => [oko, cel])(f.k0)); globalThis.__dt = 0;
   const end = performance.now() + 240000, od = s.frames(); while (!(s.frames() > od + 4 && s.citySettled() && s.modelsLoading() === 0)) { if (performance.now() > end) break; await kl(); }
   window.__uzbroj?.(); globalThis.__dt = 1000 / 12;
@@ -70,4 +70,5 @@ for (let i = 0; i < f.n; i += +co) {
   writeFileSync(`${process.env.OUT}/${nazwa}-${jak}-${String(i).padStart(3, "0")}.jpg`, Buffer.from(jpg, "base64"));
   if (i % 12 === 0) console.log(i, JSON.stringify(p), ((Date.now() - t0) / 1000).toFixed(0), "s");
 }
+console.log("bledy shadera", JSON.stringify(await page.evaluate(() => { const e = window.__kamera.getScene().getEngine(); return Object.values(e._compiledEffects).filter((x) => x.getCompilationError?.() || !x.isReady()).map((x) => [String(x.name?.fragment ?? x.name).slice(0, 40), x.isReady(), String(x.getCompilationError()).slice(0, 500), String(x.defines).slice(0, 400)]).slice(0, 6); })));
 await g.stop();

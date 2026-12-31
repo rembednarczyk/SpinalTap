@@ -31,6 +31,8 @@ const kadr = (page, k) => page.evaluate(async (k) => {
 
 const [par, lista] = process.argv.slice(2), DT = "getDeltaTime(){return this._deltaTime}";
 const { readFileSync: czyt, readdirSync: lista_, writeFileSync: pisz } = await import("node:fs"); const { join } = await import("node:path");
+const { cpSync, mkdtempSync } = await import("node:fs"), KAT = mkdtempSync("/tmp/zero-"); // Własne kopie: inne skrypty tej maszyny biorą grę bez zatrzymanego zegara.
+for (const v of ["DIST_PO", "DIST_PRZED"]) { cpSync(process.env[v], join(KAT, v), { recursive: true }); process.env[v] = join(KAT, v); }
 for (const D of [process.env.DIST_PO, process.env.DIST_PRZED]) {
   let n = 0; for (const f of lista_(join(D, "assets"))) if (f.endsWith(".js")) { const p = join(D, "assets", f), t = czyt(p, "utf8"); if (t.includes(DT)) { pisz(p, t.replace(DT, "getDeltaTime(){return globalThis.__dt??this._deltaTime}")); n++; } }
   const i = join(D, "index.html"), t = czyt(i, "utf8"); pisz(i, t.replace(/<head>/, '<head><script>globalThis.__dt=0;{let r=1;Math.random=()=>(r=(r*16807)%2147483647)/2147483647}</script>')); console.log("zegar", n, t.includes("<head>"));
