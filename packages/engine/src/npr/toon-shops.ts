@@ -11,9 +11,6 @@ export const SHOP_LOOK = {
   somebody: 0.33,
   /** `shopKind`: the seed's bin through a line and two remainders, chosen so the story's fronts by the clinic come out right. */
   roll: [3, 64, 101],
-  /** A room in pink light: what is left of its light on the back wall, and of the white in its palest things; the plum of a clinic's sheets, white crosses on them. */
-  rose: { back: 0.8, pale: 0.35 },
-  sheet: [0.24, 0.13, 0.32],
 } as const;
 
 /** The kinds in `shopKind`'s order. */
@@ -27,11 +24,6 @@ export const SHOPS_GLSL = /* glsl */ `
 /** Which of the ${SHOP_KINDS.length} kinds of place a building's fronts are, from its seed's bin 0..255: whole numbers, the same on every card. */
 float shopKind(float bin) {
   return mod(mod(bin * ${f(L.roll[0])} + ${f(L.roll[1])}, ${f(L.roll[2])}), ${f(SHOP_KINDS.length)});
-}
-
-/** 1 in a pink light, 0 in every other. */
-float rosy(vec3 light) {
-  return step(1.9 * light.g, light.r);
 }
 
 /** What is printed on a poster or a screen, 1 on the motif; p from its middle, some 0.74 m across and 0.84 m high. */
@@ -70,7 +62,7 @@ vec4 stacked(vec2 q, vec2 px, float wide, float row, float id, vec3 light) {
 
 /** A wall of the room, the back one or a side: q = metres along it and up, px = a pixel's width along it and up. */
 vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool side) {
-  vec3 pale = mix(light, vec3(1.0), 0.55 * mix(1.0, ${f(L.rose.pale)}, rosy(light))) * 1.04;
+  vec3 pale = mix(light, vec3(1.0), 0.55) * 1.04;
   float board = 0.0;
   vec4 goods = vec4(0.0);
   if (kind < 0.5) {
@@ -86,8 +78,7 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool 
     float cross2 = max(cut(-0.28, -abs(c.x), px.x) * cut(-0.1, -abs(c.y), px.y), cut(-0.1, -abs(c.x), px.x) * cut(-0.28, -abs(c.y), px.y));
     goods.a *= 1.0 - sheet;
     board *= 1.0 - sheet;
-    // White on plum, never red on white nor white on red.
-    col = mix(col, mix(vec3(${L.sheet.map(f).join(", ")}), vec3(1.0, 0.96, 1.0), cross2), sheet);
+    col = mix(col, mix(pale, dusk(light, 0.45), cross2), sheet);
   } else if (kind < 1.5) {
     // The bar: bottles on lit shelves behind it, pictures on the walls beside it.
     float shelves = side ? 0.0 : span(q.y, 1.15, 2.55, px.y);
@@ -185,7 +176,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   // Along a side wall and on the ceiling a pixel is as much deeper as the look is steeper.
   float across = fine * leaning(s);
   vec2 deep = vec2(across, fine) / max(abs(s), vec2(0.12));
-  vec3 pale = mix(light, vec3(1.0), 0.6 * mix(1.0, ${f(L.rose.pale)}, rosy(light))) * 1.08;
+  vec3 pale = mix(light, vec3(1.0), 0.6) * 1.08;
   vec3 col = light;
   if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.3 / deep.y));
   else if (hit.y > 1.5) {
@@ -198,7 +189,6 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     bool side = hit.y > 0.5;
     col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : across, fine), id, kind, side);
     if (side) col = col * mix(vec3(1.0), light, 0.15) * 0.96;
-    else col *= mix(1.0, ${f(L.rose.back)}, rosy(light));
   }
   float lz = 1.5;
   if (kind > 0.5 && kind < 1.5 && lz < hit.x) {

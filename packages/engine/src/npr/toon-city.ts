@@ -3,7 +3,7 @@ import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
 import { NEON_DRAWN_GLSL } from "./neon-air";
 import { SHOP_LIGHT, shopLine } from "./shop-fronts";
-import { FAR_PANES, HOME_LIGHT, ROOMS } from "./toon-rooms";
+import { HOME_LIGHT } from "./toon-rooms";
 import { TOWN_WALL } from "./town-mark";
 import { WALL_PAINT } from "./wall-paint";
 import { WORN_MARK, WORN_TOP } from "./worn-mark";
@@ -169,16 +169,10 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", 
   float c = floor(q.x / bay);
   float u = fract(q.x / bay);
   float rect = facadeWindow(style, u, fy);
-#ifdef ${ROOMS}
-  float passage = 0.0;
-#endif
   // Gate of a tenement: one bay of the ground floor is a dark passage into the courtyard.
   if (row < 0.5 && church < 0.5 && style < 1.5) {
     float gate = step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0)));
     rect = max(rect * (1.0 - gate), gate * step(0.16, u) * step(u, 0.84) * step(q.y, ground * 0.8) * step(0.0, q.y));
-#ifdef ${ROOMS}
-    passage = gate;
-#endif
   }
   float share = (0.34 + 0.28 * fract(seed * 7.7)) * night;
 #ifdef DUSK
@@ -197,14 +191,8 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", 
   float mx = abs(u - 0.5) * bay;
   float mullion = (1.0 - step(0.03, mx)) * step(style, 3.5);
   float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
-#ifdef ${ROOMS}
-  vec3 col = mix(church + passage > 0.5 ? dark : ${FAR_PANES.glass}, litCol, lit);
-  transom = ${FAR_PANES.bars};
-  if (passage < 0.5) col = mix(col, mix(vec3(0.03, 0.035, 0.045), ${FAR_PANES.steel}, night), max(mullion, transom) * detail);
-#else
   vec3 col = mix(dark, litCol, lit);
   col = mix(col, vec3(0.03, 0.035, 0.045), max(mullion, transom) * detail);
-#endif
   // Far away: the average glow of the grid instead of single windows.
   vec3 avg = mix(dark, vec3(1.0, 0.72, 0.42), share * 0.8);
   float mask = mix(0.3, rect, detail);
