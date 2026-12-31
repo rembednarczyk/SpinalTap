@@ -211,5 +211,5 @@ export const plantFull = (rig: CharacterRig, dt: number): void => {
   if (shown) shown.straight = goTo(shown.straight, rig.roll !== null || Math.max(...shown.holds) > 0.05 ? 1 : 0, STRAIGHTENS * dt);
   // Its getting up stands still, and so do the hands and the body on them: woken, they go on from there with it (G-2237).
   fullHands(rig, heldBack(rig) === "now" ? 0 : dt);
-  skirtOverLegs(rig);
+  skirtOverLegs(rig, dt);
 };

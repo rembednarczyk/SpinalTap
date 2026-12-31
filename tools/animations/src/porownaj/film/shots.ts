@@ -46,6 +46,8 @@ const RUN = ["bieg", "bieg z boku", 0.75, 1, SIDE] as const;
 const RUN_BACK = ["bieg", "bieg z tyłu", 0.75, 1, BACK] as const;
 const ROLL = ["przewrot", "przewrót", 0.9, 1.5, whole([3.6, 1.1, 0], [0, 0.6, 0])] as const;
 const GETS_UP = ["wstawanie-powalony", "wstawanie", 2.6, 1, whole([3.2, 1.2, -1.4], [0, 0.55, -0.4])] as const;
+const GETS_UP_BEHIND = ["wstawanie-powalony", "wstawanie od tyłu", 2.6, 1, whole([2.5, 1.2, -3.1], [0, 0.55, -0.4])] as const;
+const RUN_AHEAD = ["bieg", "bieg z przodu", 0.75, 1, whole([2.5, 1.1, 2.7])] as const;
 const WAKES = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu", 2.6, 1, whole([3.2, 1.2, 1.4], [0, 0.6, 0])] as const;
 const WAKING_HAND = ["wstawanie-ogluszony", "wstawanie po ogłuszeniu, dłoń, 2 razy wolniej", 1.6, 2, whole([-1.95, 0.55, 1.45], [-0.25, 0.2, 0.5], 0.75), true] as const;
 const STOPS = ["bieg-stop", "bieg i nagłe zatrzymanie, 2 razy wolniej", 1.2, 2, SIDE] as const;
@@ -61,7 +63,8 @@ export const CAST_SHOTS: readonly Shot[] = [
   ...of("goro", "Goro", [WAKING_HAND]),
   ...of("mori", "Mori", [WAKES]),
   ...of("ganger", "ganger", [STOPS]),
-  ...of("ume", "Ume", [GETS_UP]),
+  ...of("ume", "Ume", [GETS_UP, GETS_UP_BEHIND, RUN_AHEAD]),
+  ...of("sachiko", "Sachiko", [GETS_UP, WALK]),
 ];
 
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
