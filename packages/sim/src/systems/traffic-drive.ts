@@ -5,6 +5,7 @@ import { HURRY, type TrafficTime } from "./traffic-clock";
 import { pushOut, pushPlayerOut } from "./traffic-push";
 import { giveWayToSirens } from "./traffic-siren";
 import { hurryCap, turnBrakeWay } from "./traffic-headway";
+import { wayRoundClear } from "./traffic-solids";
 import { mayLand, radiusOf, remove, roadY, watched } from "./traffic-spawn";
 import { flat } from "./traffic-ways";
 import { CIVIL } from "../world/driver-profile";
@@ -119,10 +120,12 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   const by = ahead.player ?? ahead.beside;
   // Down Alchemia's ramp and on P-1 only as far aside as its walls leave room (null on the street).
   const room = ownWayRoom(lane, st.s, st.half.w);
+  // On a pedestrian street round her only past what stands there (G-2285).
+  const wayRound = lane.use === "deliveries" ? (to: number, end: number) => wayRoundClear(ctx, v, lane, to, end, plan.speed / BACK_RATE) : null;
   // Round a wreck as far as its way round has room, else waiting in its lane (ADR-0130 §3, `traffic-wrecks.ts`).
   if (st.blocked > PASS_AFTER && ahead.round !== null) target = ahead.round;
   // Round the player on the side away from them, as far as it takes, where it has room (G-1857, `roundPlayer`).
-  else if (st.blocked > PASS_AFTER && by !== null && player) target = roundPlayer(v, player, by, pose, live, PLAYER_RULES, room);
+  else if (st.blocked > PASS_AFTER && by !== null && player) target = roundPlayer(v, player, by, pose, live, PLAYER_RULES, room, wayRound);
   else if (pull) target = pull.aside;
   const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
   if (!wreck && (st.blocked > PASS_AFTER || by === null)) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
