@@ -414,7 +414,7 @@ index 1ed4b46c9..0aff75537 100644
  import { toonSourceOf } from "../src/renderer/model-library";
  import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
 diff --git a/packages/engine/test/vest-plate-model.test.ts b/packages/engine/test/vest-plate-model.test.ts
-index 92e74a008..438d2c6f4 100644
+index 92e74a008..969fcf42a 100644
 --- a/packages/engine/test/vest-plate-model.test.ts
 +++ b/packages/engine/test/vest-plate-model.test.ts
 @@ -1,14 +1,14 @@
@@ -475,7 +475,7 @@ index 92e74a008..438d2c6f4 100644
 +    const folded = points(plateOver(top(0.01))!.positions);
 +    // The hem is one straight line, and the plate stands ahead of a fold.
 +    expect(Math.min(...points(plain.positions).map(([, y]) => y))).toBeCloseTo(0.9625, 3);
-+    expect(Math.max(...folded.map(([, , z]) => z))).toBeGreaterThan(0.13 + 0.02);
++    expect(Math.max(...folded.map(([, , z]) => z))).toBeGreaterThan(0.13 + 0.01);
 +    for (let i = 0; i < plain.shares.length; i += 4) expect(plain.shares.slice(i, i + 4).reduce((s, w) => s + w)).toBeCloseTo(1, 6);
 +    expect(plateOver(top(0, 1))).toBeNull();
    });

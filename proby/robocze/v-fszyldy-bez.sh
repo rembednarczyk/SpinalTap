@@ -1,0 +1,4 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/pm
+while kill -0 $(cat /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-ruch.pid) 2>/dev/null; do sleep 3; done
+/home/user/bin/seki-heavy timeout 600 node zdj.mjs /tmp/claude-0/s/999399459739/scratchpad/pm/fszyldy/dist-po /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-r/bez-po "weather=clear&crowd=off&traffic=off&quality=high" 22 butla,ramen /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-kadry.json > /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-bez1.log 2>&1
+/home/user/bin/seki-heavy timeout 600 node zdj.mjs /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-main/packages/app/dist /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-r/bez-przed "weather=clear&crowd=off&traffic=off&quality=high" 22 butla,ramen /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-kadry.json > /tmp/claude-0/s/999399459739/scratchpad/v-fszyldy-bez2.log 2>&1

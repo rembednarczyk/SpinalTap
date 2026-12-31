@@ -1,0 +1,71 @@
+{
+ "opis": "ADR-0142 C0: części światła toon-shadera",
+ "testy": [
+  "packages/engine/test/toon-shader-parts.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez LIGHT_KEY_GLSL",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${LIGHT_KEY_GLSL}",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez LIGHT_LAMPS_GLSL",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${LIGHT_LAMPS_GLSL}",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez LIGHT_FLASH_GLSL",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${LIGHT_FLASH_GLSL}",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez LIGHT_PAINT_GLSL",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${LIGHT_PAINT_GLSL}",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez LIGHT_RIM_GLSL",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "${LIGHT_RIM_GLSL}",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MAX_POINT_LIGHTS x0,5",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "MAX_POINT_LIGHTS = 8;",
+   "zamiana": "MAX_POINT_LIGHTS = 4;",
+   "testy": [
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/drone-lenses.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MAX_POINT_LIGHTS x3",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "MAX_POINT_LIGHTS = 8;",
+   "zamiana": "MAX_POINT_LIGHTS = 24;",
+   "testy": [
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/drone-lenses.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
