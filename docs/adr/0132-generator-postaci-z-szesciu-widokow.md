@@ -216,7 +216,7 @@ Szarpnięcie to zmiana drogi punktu z klatki na klatkę przy 30 klatkach na seku
 - **Karta ubrania** `garments/<klucz>.json`: miejsce, warstwa, luz w milimetrach, długość rękawa i dołu, kołnierz, grubość, role koloru, znaki, zużycie. Granica z ADR-0086 zostaje dla ubrań o stałych wagach: dół najwyżej 15 cm pod kością bioder. Dłuższy dół, także płaszcz, tylko z łańcuszkami kości z E3f (użytkownik, 24.12).
 - **Jedno ubranie, wiele ciał:** powstaje na ciele wzorcowym, a na innych sylwetkach odkształca się polem z „Parametry postaci”. Dopasowanie w grze zostaje jako ostatnia korekta.
 - **Modyfikacja wymienia część ciała albo na niej leży.** Proteza chowa rękę, port leży na skórze. Karta mówi, które ubranie ją zakrywa, a które ma wycięcie, więc rękaw nie przebija protezy.
-- **Ekwipunek steruje wyglądem:** zamontowany wszczep ma być widoczny na Seki w miejscu gniazda, w poziomie wykonania z jego klasy. Porty i płytę kręgosłupa Seki ma na karku od początku gry (użytkownik, 29.12), więc montaż musi być widać inaczej. Co się wtedy zmienia, czeka na odpowiedź użytkownika (31.12); zalecenie: oczy i ręce wyraźnie, a wszczepy szkieletu i nerwów metalem i światłem części na karku. Mechanika przedmiotów się nie zmienia.
+- **Ekwipunek steruje wyglądem:** zamontowany wszczep ma być widoczny na Seki w miejscu gniazda, w poziomie wykonania z jego klasy. Porty i płytę kręgosłupa Seki ma na karku od początku gry (użytkownik, 29.12), więc montaż musi być widać inaczej. Po montażu wyraźnie zmieniają się oczy i ręce, a wszczepy szkieletu i nerwów zmieniają metal i światło części na karku (użytkownik, 31.12). Mechanika przedmiotów się nie zmienia.
 - **Podział z ADR-0086:** etapy U1, U2 i U6 (hełm, kamizelka z płytami, drugi krój kurtki) robi ten generator; U3–U5 (kolory i lamówki) zostają tam.
 
 ## Narzędzia dla agenta
@@ -306,9 +306,9 @@ Gotowe: podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm ocena:slepa`, g�
 
 Rozmiary partii K i etapów T to propozycja, bez pomiaru; K1 pokaże, ile trwa partia. Zakresy z `katalog.md`, sekcje 7 i 10.5.
 
-**Nowa Seki (E8s), czeka na odpowiedź użytkownika (31.12):**
+**Nowa Seki (E8s), rozstrzygnięte (użytkownik, 31.12):**
 - Wejście do gry: od razu po zgodzie na arkusz, bez czekania na cieniowanie z ADR-0142 (użytkownik, 31.12).
-- Czy stary mundurek zostaje do wyboru (tak zapisano 22.12); zalecenie: nie, może wrócić później jako zwykłe ubranie na nowym ciele (po E11).
+- Stary mundurek nie zostaje do wyboru (zmiana decyzji z 22.12). Może wrócić później jako zwykłe ubranie na nowym ciele (po E11).
 
 **Dlaczego twarz jest przed ciałem:** to ona decyduje, czy postać jest sobą, próba pokazała, że da się ją zrobić, a użytkownik zobaczy ją w grze przed etapem L. Po E8b bez terminu: fryzury, dłonie z chwytami, mimika i akcesoria z listy z 19.12 oraz styl `wampiry`. Ubranie warstwami i buty są zrobione, a wersje dla tła 512 px zastąpiły wersje odległości L0–L3. Dopisanie pliku generatora do pul tła zmienia `donorFiles`, bo pliki z pul zostają w pamięci na stałe.
 

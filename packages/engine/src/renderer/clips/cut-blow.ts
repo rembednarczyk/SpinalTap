@@ -8,6 +8,7 @@ import { rotationOf } from "./pose-lay";
 import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
+import { fullClears } from "./full-share";
 
 /*
  * One pose cut short for another. A stagger ends a swing at once, and with it went all of its clip in
@@ -30,6 +31,8 @@ const INTO = 8.9;
 const STANDS = 0.9;
 /** A stop's torso goes over as long as its feet take (s). */
 const STOP_FADE = 0.3;
+/** Come to a stand, the head of a body that is not the heroine's goes no faster than this (m/s): the men's idles lean further than hers, and in the middle of the going over it went 4 cm in a frame. The torso takes a little longer for it, the feet do not. */
+const HEAD_CALM = 1.2;
 /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
 const BLOW = 0.2;
 const READY = 0.75;
@@ -200,7 +203,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   cut.t += dt;
   const gone = Math.min(1, cut.t / cut.fade);
   const most = Math.max(0, 1 - (cut.t / cut.until) ** (cut.quick ? LATE : 1));
-  const wish = Math.min(cut.w, cut.struck !== null ? (1 - gone) ** 2 : 1 - smooth(gone), most);
+  let wish = Math.min(cut.w, cut.struck !== null ? (1 - gone) ** 2 : 1 - smooth(gone), most);
   const far = (cut.blow ? INTO : FASTEST) * dt;
   /** What is laid now. */
   let [laid, strode] = [NaN, NaN];
@@ -224,6 +227,10 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
     }
     return near;
   };
+  if (cut.steps && !cut.blow && fullClears(rig)) {
+    const nods = (w: number): boolean => (lay(w, far), apart(jointsOf(rig, s.at[0]), cut.shown, HEAD) > HEAD_CALM * dt);
+    if (nods(wish)) wish = upTo(cut.w, wish, nods);
+  }
   if (tooFar(wish)) {
     // A knee goes further than its foot where the leg is nearly straight: the foot is what waits for it, a little.
     if (cut.steps) {

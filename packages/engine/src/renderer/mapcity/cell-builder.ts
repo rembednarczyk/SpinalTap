@@ -20,7 +20,7 @@ import { planFestoons, planNeonEdges } from "./festoon-signs";
 import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
 import { giveCellNeon } from "./cell-neon";
-import { planFarSolids, planFrameSigns, planNearFrames } from "./cell-plan";
+import { planFarSolids, planFrameSigns, planNearFrames, planStreetCases } from "./cell-plan";
 import { facadeFrame } from "./facade-frame";
 import { planFronts2077 } from "./facade2077/plan-near";
 import { overheadOf } from "./facade2077/taken";
@@ -34,7 +34,7 @@ import type { Cell } from "./map-cells";
 import type { MapEntries, TerrainEntry } from "./map-entries";
 import type { MapSignMaterial } from "./map-signs";
 import type { MapWaterMaterial } from "./map-water";
-import { MAP_SIGN_KIND } from "./sign-plan";
+import { MAP_SIGN_KIND, type SignGround } from "./sign-plan";
 import { WaterField } from "./water-field";
 import { paveScrap } from "./wet-scraps";
 import { type Box2, boundsOf } from "./polygon";
@@ -96,11 +96,12 @@ export class CellBuilder {
     });
     const spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt));
     cell.spans = facades ? quietSpans(spans) : spans;
-    cell.curtains = facades ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
+    cell.curtains = facades || this.street() ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
     const far = new MeshSink();
     planFarSolids(far, cell.frames, facades, neons, rooms);
     planFarCanyon(far, cell.spans);
+    planStreetCases(far, cell.frames, this.street());
     const field = new WaterField(entries, cell.bounds);
     cell.far = far.empty ? null : this.mesh(`map-far-${cell.key}`, far, "facade");
     cell.signs = this.planSigns(cell, field);
@@ -116,6 +117,12 @@ export class CellBuilder {
     cell.signs?.dispose(false, false);
     cell.signs = this.planSigns(cell, new WaterField(this.deps.entries, cell.bounds));
     cell.signs?.setEnabled(false);
+  }
+
+  /** The ground under the model street's upright signs (ADR-0143 F3), which hang in the full look alone: with its dusk and its neons' light. */
+  private street(): SignGround | null {
+    const { dusk, neons } = this.deps.materials.cityLook;
+    return dusk && neons ? this.deps.entries.drawnGround : null;
   }
 
   /** The cell's sign mesh: its buildings' signs and plaques, and every other light planned over its box. */
@@ -135,7 +142,7 @@ export class CellBuilder {
     planFrameSigns(signs, cell.frames, nameSlot, entries.drawnGround, lite);
     cell.names = names;
     cell.asked = asked;
-    planCanyonSigns(signs, cell.frames, cell.spans, lite, this.deps.materials.cityLook.facades, cell.curtains);
+    planCanyonSigns(signs, cell.frames, cell.spans, lite, this.deps.materials.cityLook.facades, cell.curtains, this.street());
     if (this.deps.materials.cityLook.facades) planLanternGlass(signs, cell.spans, cell.bounds, lite, entries.drawnGround);
     // The metro's glass and names (ADR-0071 stage 3) join a cell's signs; the glass is a pavilion's walls, so in any cell.
     planPavilionSigns(signs, cell.bounds, lite);
@@ -217,7 +224,8 @@ export class CellBuilder {
     if (facadeProps) bakeSlots(sink, facadeProps, slots, lite);
     planNearCanyon(sink, cell.spans, lite, this.deps.entries.drawnGround, facades);
     if (facades) planLanternBodies(sink, cell.spans, cell.bounds, lite, this.deps.entries.drawnGround);
-    planNeonLines(sink, cell.curtains, lite);
+    planNeonLines(sink, cell.curtains);
+    planStreetCases(sink, cell.frames, this.street());
     if (sink.empty) return;
     const m = this.mesh(`map-near-${cell.key}`, sink, "facade");
     m.setEnabled(false);
