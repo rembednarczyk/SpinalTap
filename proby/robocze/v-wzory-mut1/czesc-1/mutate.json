@@ -1,0 +1,210 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3c973d1e1f47e9c5c9fdf52f9ab5db3e0a1d83ce",
+ "baseline": {
+  "files": 4,
+  "tests": 63,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez mipmap",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs compiles the wear of the fronts of 2077 (P3a-3) into the facades alone, the plain one on a phone, with its patterns: AssertionError: low: expected [ false, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "969da3ff16ea3849"
+  },
+  {
+   "name": "filtr najblizszy",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "6c9a0ef3d7f7f957"
+  },
+  {
+   "name": "brzeg w pionie",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 36,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the facades' and the ground's alone, one texture with the paint, and none of the player's game: AssertionError: expected [ 256, 1, +0 ] to deeply equal [ 256, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "1725420e0771e0d2"
+  },
+  {
+   "name": "zastepnik zuzycia z siatka",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > the files of the walls' patterns wearLow is what the code paints, byte for byte, and its stand-in has the pattern's mean: AssertionError: a: expected 66.28106689453125 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "35d70a850b0b8637"
+  },
+  {
+   "name": "plik wzoru poza lista autorow",
+   "file": "packages/ui/src/credits/credits.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/app/test/credits.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/credits.test.ts > credits (ADR-0063) credits every model, sound and image that ships, and names only files that do: AssertionError: textures/wall-paint.bin has no entry in credits.ts: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "bd42adc1b51f7a8a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2282: miejsca poza lista autora",
+  "mutacje": [
+   {
+    "nazwa": "bez mipmap",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "scene, true, false, Constants.TEXTURE_TRILINEAR",
+    "zamiana": "scene, false, false, Constants.TEXTURE_TRILINEAR",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "filtr najblizszy",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "Constants.TEXTURE_TRILINEAR_SAMPLINGMODE",
+    "zamiana": "Constants.TEXTURE_NEAREST_SAMPLINGMODE",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brzeg w pionie",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "t.wrapV = Constants.TEXTURE_WRAP_ADDRESSMODE;",
+    "zamiana": "t.wrapV = Constants.TEXTURE_CLAMP_ADDRESSMODE;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zastepnik zuzycia z siatka",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "wearLow: { file: \"wall-wear-low.bin\", size: 256, rest: [166, 139, 0, 0] }",
+    "zamiana": "wearLow: { file: \"wall-wear-low.bin\", size: 256, rest: [166, 139, 0, 200] }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "plik wzoru poza lista autorow",
+    "plik": "packages/ui/src/credits/credits.ts",
+    "tekst": "\"textures/wall-paint.bin\", ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts"
+    ]
+   }
+  ]
+ }
+}

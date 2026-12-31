@@ -1,0 +1,142 @@
+diff --git a/tools/blender/characters/chars/seki/seki-obraz.vrm b/tools/blender/characters/chars/seki/seki-obraz.vrm
+index 669344d85..a957f4b82 100644
+Binary files a/tools/blender/characters/chars/seki/seki-obraz.vrm and b/tools/blender/characters/chars/seki/seki-obraz.vrm differ
+diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
+index dace2e936..5a8a66d1d 100644
+--- a/tools/blender/characters/seki/build.py
++++ b/tools/blender/characters/seki/build.py
+@@ -51,6 +51,7 @@ def main():
+     colours.cloth(figure)
+     colours.sash(figure)
+     jacket.bands(figure)
++    jacket.darts(figure)
+     cloth = jacket.copy_of(figure.part('Tops'))
+     lighter.lighter(figure)
+     jacket.collared(figure, cloth)
+diff --git a/tools/blender/characters/seki/jacket.py b/tools/blender/characters/seki/jacket.py
+index b74eaebb9..1fb7cf84c 100644
+--- a/tools/blender/characters/seki/jacket.py
++++ b/tools/blender/characters/seki/jacket.py
+@@ -95,6 +95,20 @@ def bands(figure):
+     c.done()
+ 
+ 
++def darts(figure):
++    """The cut that follows her: a dart from the hem up to each side of the bust, one down each side of the back, and the bust's shade under it."""
++    c = over.Canvas(figure.part('Tops'))
++    x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.04
++    body = (y < 1.20) & (x < .15)
++    k = 1 - ((x - .069) / .047) ** 2
++    level = 1.0990 + 11. * (x - .069) ** 2
++    tone = np.where(front & body & (k > 0) & (y > level) & (y < level + .0170 * k.clip(0)), .77, 1.)
++    for where, points in ((front, ((.0800, .965), (.0745, 1.040), (.0725, 1.080), (.0700, 1.1060))), (~front & (c.p[:, 2] > .02), ((.0700, .960), (.0640, 1.040), (.0660, 1.120), (.0800, 1.175)))):
++        tone = np.where(where & body & sheets.line(x, y, points, .0017), .55, tone)
++    c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
++    c.done()
++
++
+ def room(part, w, h):
+     """The corner of a w x h place in a part's picture that no triangle uses, or None."""
+     free = ~over.Canvas(part).on
+diff --git a/tools/blender/characters/seki/legs.py b/tools/blender/characters/seki/legs.py
+index c59dc8366..8d0ce5b22 100644
+--- a/tools/blender/characters/seki/legs.py
++++ b/tools/blender/characters/seki/legs.py
+@@ -16,7 +16,7 @@ FOLDS = ((.262, 20, .006), (.285, 150, .005), (.300, 250, .005), (.345, 60, .003
+ OLD_HEM, OVER_IT = (.215, .262), (.265, .31)
+ # Drawn folds: height, middle (degrees from the front, outside positive), half their length, metres of rise per degree, half their width.
+ DRAWN = ((.838, -42, 34, .00050, .0036), (.812, -62, 30, .00085, .0040),  # two from the crotch; the thigh's front is smooth
+-         (.800, 205, 40, -.00050, .0044), (.772, 150, 34, .00060, .0040),
++         (.738, 150, 34, .00060, .0040),
+          (.588, 172, 52, .00042, .0070), (.556, 196, 50, -.00046, .0076), (.522, 176, 54, .00036, .0074), (.492, 198, 44, -.00034, .0060),  # four slack ones behind the knee
+          (.312, 26, 46, .00036, .0062), (.288, -34, 44, -.00036, .0066), (.306, 176, 48, -.00038, .0068), (.280, 208, 44, .00036, .0064), (.292, 96, 36, -.00040, .0056))  # the cloth over the cuff
+ 
+@@ -32,6 +32,8 @@ def creased(trousers, axis):
+     # The old file's own strokes there were short and rusty: they fade into the cloth.
+     calm = (y < .60) | ((y < .72) & (np.abs(angle) > 125))
+     c.lay(calm, np.median(c.colour[calm], axis=0), .80)
++    smudge = (c.p[:, 2] > .02) & (y > .72) & (y < .825) & (c.colour[:, 0] - c.colour[:, 2] > 1.25 * np.median(c.colour[:, 0] - c.colour[:, 2]))
++    c.lay(smudge, np.median(c.colour[(y > .74) & (y < .80)], axis=0))  # brown ones under the pockets
+     tone = np.ones(len(y))
+     seam = (np.abs(angle - 6) < .55) & (y > .56) & (y < .865)  # down the middle of the leg's front
+     tone = np.where(seam, .60, tone)
+@@ -43,10 +45,21 @@ def creased(trousers, axis):
+             on = (side == way) & (np.abs(d) < long)
+             tone = np.where(on & (np.abs(y - level) < room), np.minimum(tone, .79), tone)
+             tone = np.where(on & (np.abs(y - level + room * .84) < room * .16), .64, tone)
++    tone = np.minimum(tone, seat(c.p, c.n))
+     c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
+     c.done()
+ 
+ 
++def seat(p, n):
++    """Behind: the seam down the middle, and under each side of the seat a fold that turns up at its ends with the shade of the round over it."""
++    x, y, back = np.abs(p[:, 0]), p[:, 1], (p[:, 2] > .02) & (n[:, 2] > .05)
++    k = 1 - ((x - .078) / .058) ** 2
++    level = .7640 + 4.2 * (x - .070) ** 2
++    tone = np.where(back & (k > 0) & (y > level) & (y < level + .0130 * k.clip(0) ** 1.3), .80, 1.)
++    tone = np.where(back & (k > 0) & (np.abs(y - level) < .0024 * k.clip(0) ** .6), .50, tone)
++    return np.where(back & (x < .0010) & (y > .775) & (y < .925), np.minimum(tone, .55), tone)
++
++
+ def lent(part, p, near=6):
+     """Weights for new points from what lay there before."""
+     d, i = cKDTree(part.p).query(p, near)
+diff --git a/tools/blender/characters/seki/shape.py b/tools/blender/characters/seki/shape.py
+index d41675990..72c7c08d5 100644
+--- a/tools/blender/characters/seki/shape.py
++++ b/tools/blender/characters/seki/shape.py
+@@ -24,6 +24,17 @@ LEG_WIDE = {0: 1, .20: 1.02, .235: 1.18, .255: 1.24, .29: 1.19, .35: 1.22, .42:
+ LEG_DEEP = {0: 1, .20: 1.05, .235: 1.12, .26: 1.17, .30: 1.12, .35: 1.08, .42: 1.04, .48: 1.03, .55: 1.02, .61: 1.08, .69: 1.07, .77: 1.04, .82: 1, 2: 1}
+ 
+ 
++# Her figure (user, 31 December): what grows and gives way at one place, over the widths above. Joints stay where they are.
++WAIST = {0: 0, .97: 0, 1.03: -.0040, 1.085: -.0060, 1.14: -.0025, 1.17: 0, 2: 0}   # height: metres to each side at the waist
++HIPS = {0: 0, .60: 0, .70: .0035, .775: .0085, .835: .0100, .89: .0085, .94: .0060, .985: .0030, 1.03: 0, 2: 0}  # and at the hips
++RIBS = {0: 0, .93: 0, .98: .0060, 1.03: .0115, 1.070: .0135, 1.105: .0105, 1.140: .0040, 1.17: 0, 2: 0}  # how far the front goes in under the bust
++LOINS = {0: 0, .955: 0, 1.00: .0040, 1.05: .0060, 1.12: .0030, 1.17: 0, 2: 0}  # and the back over the belt
++UNDER = {0: 0, .680: 0, .725: .0050, .755: .0070, .777: .0020, .790: 0, 2: 0}  # and the thigh under the buttock
++# (metres, place to the side and its spread in and out, height and its spread up and down), front and back
++BUST = .0245, .0660, .0310, .0470, 1.1480, .0580, .0370
++SEAT = .0265, .0740, .0540, .0560, .8290, .0520, .0440
++
++
+ def curve(table):
+     x = np.array(list(table), float)
+     f = PchipInterpolator(x, list(table.values()))
+@@ -35,6 +46,26 @@ def soft(a, lo, hi):
+     return k * k * (3 - 2 * k)
+ 
+ 
++def round_(x, y, lobe):
++    """A round form at one place on each side of the middle: how far out at `x` (from the middle) and `y`."""
++    far, at, inner, outer, high, up, down = lobe
++    u, v = (x - at) / np.where(x < at, inner, outer), (y - high) / np.where(y > high, up, down)
++    return far * np.exp(-((u * u + v * v) / 2.6) ** 1.35)
++
++
++def figured(p):
++    """Points of the clothes and the skin with the bust, the waist, the hips and the seat of a grown woman."""
++    p = p.copy()
++    side, x, y, z = np.where(p[:, 0] < 0, -1., 1.), np.abs(p[:, 0]), p[:, 1], p[:, 2]
++    near = 1 - soft(x, .150, .185) * soft(y, 1.10, 1.16)  # not the arms
++    ahead, behind = soft(-z, .010, .070), soft(z, .005, .060)
++    t = lambda table: curve(table)(y)
++    flat_ = 1 - .45 * soft(x, .06, .15)
++    p[:, 2] += (-round_(x, y, BUST) + t(RIBS) * flat_) * ahead * near + (round_(x, y, SEAT) - (t(LOINS) + t(UNDER)) * flat_) * behind * near
++    p[:, 0] += side * (t(WAIST) + t(HIPS)) * soft(x, .02, .13) * near
++    return p
++
++
+ class Field:
+     def __init__(self, figure):
+         at = {k: figure.where(k).copy() for k in ('L_UpperArm', 'L_LowerArm', 'L_Hand', 'L_UpperLeg', 'L_LowerLeg', 'L_Foot', 'C_Neck', 'C_Head')}
+@@ -87,7 +118,7 @@ def shaped(figure):
+     for name, part in figure.parts.items():
+         if part.mesh != 'Body.baked':
+             continue
+-        part.p = field(part.p, legs='Bottoms' in name)
++        part.p = figured(field(part.p, legs='Bottoms' in name))
+     for i, name in enumerate(figure.names):
+         if name.startswith(('J_Bip', 'J_Adj', 'J_Sec')) and 'Head' not in name and 'Eye' not in name and 'Neck' not in name:
+             figure.at[i] = field(figure.at[i][None])[0]

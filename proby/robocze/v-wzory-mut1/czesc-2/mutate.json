@@ -1,0 +1,210 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3c973d1e1f47e9c5c9fdf52f9ab5db3e0a1d83ce",
+ "baseline": {
+  "files": 4,
+  "tests": 63,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "odwrocone wiersze",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "b5a52a52cd6be0df"
+  },
+  {
+   "name": "anizotropia 1",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs compiles the wear of the fronts of 2077 (P3a-3) into the facades alone, the plain one on a phone, with its patterns: AssertionError: low: expected [ 256, 1, 1, 1 ] to deeply equal [ 256, 1, 1, 4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "05aa17febeabe3aa"
+  },
+  {
+   "name": "ponawia ucieta tresc",
+   "file": "packages/engine/src/npr/wall-files.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture keeps the means when it is cut short, and does not ask again: AssertionError: expected [ 2, 7, +0 ] to deeply equal [ 1, 139, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "8f4298e9d9d8b7a3"
+  },
+  {
+   "name": "zuzycie bez katalogu",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/wall-files.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-files.test.ts > a pattern's texture is asked for once by the materials of a phone, and never in the player's game: AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/wall-files.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "62d23f07e73dbee6"
+  },
+  {
+   "name": "lista autorow nie zna .bin",
+   "file": "packages/app/test/asset-licenses.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/app/test/credits.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/credits.test.ts > credits (ADR-0063) credits every model, sound and image that ships, and names only files that do: AssertionError: crowd-trial/crowd-trial.bin of credits.ts is not in public: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/credits.test.ts"
+   ],
+   "key": "607c809410fdafc8"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2282: miejsca poza lista autora",
+  "mutacje": [
+   {
+    "nazwa": "odwrocone wiersze",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "scene, true, false, Constants.TEXTURE_TRILINEAR",
+    "zamiana": "scene, true, true, Constants.TEXTURE_TRILINEAR",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "anizotropia 1",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "t.anisotropicFilteringLevel = 4;",
+    "zamiana": "t.anisotropicFilteringLevel = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ponawia ucieta tresc",
+    "plik": "packages/engine/src/npr/wall-files.ts",
+    "tekst": "const bytes = readable(() => {",
+    "zamiana": "const bytes = ((f: () => Uint8Array) => f())(() => {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zuzycie bez katalogu",
+    "plik": "packages/engine/src/npr/toon-material.ts",
+    "tekst": "wallTexture(this.scene, this.folder, this.mirrorsItself",
+    "zamiana": "wallTexture(this.scene, null, this.mirrorsItself",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wall-files.test.ts",
+     "packages/engine/test/wall-paint.test.ts",
+     "packages/engine/test/city-look-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lista autorow nie zna .bin",
+    "plik": "packages/app/test/asset-licenses.ts",
+    "tekst": "ktx2|bin|ogg",
+    "zamiana": "ktx2|ogg",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/credits.test.ts"
+    ]
+   }
+  ]
+ }
+}
