@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/fokna
+VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy timeout 600 pnpm exec vitest run packages/engine/test/{clinic-portal-look,shop-fronts,facade2077,facade2077-room,facade2077-cell,city-rooms,clinic-pieces,facade-glass-pin,koi-pond,neon-sources,neon-scene,neon-look,superstructure-panes,tree-plan,tree-size,detail-tiles,clinic-door-wiring,dusk-look,street-props}.test.ts > /tmp/claude-0/s/999399459739/scratchpad/pm/fokna/t7.log 2>&1; echo $? > /tmp/claude-0/s/999399459739/scratchpad/pm/fokna/t7.stan

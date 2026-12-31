@@ -1,0 +1,60 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { STREET_BLADES, STREET_BLADE as B, streetBlades } from "../src/renderer/mapcity/street-blades";
+import { lookOfId, isFront } from "../src/renderer/mapcity/facade2077/assigned";
+import { Soup, deptakFrames, deptakThings } from "./deptak-fixture";
+import { clinicCell } from "./facade2077-fixture";
+it("scan", () => {
+  const { entries } = clinicCell();
+  const frames = deptakFrames();
+  const { things, slots } = deptakThings(frames);
+  const out: string[] = [];
+  const soup = new Soup(things, 2.5);
+  const g = entries.drawnGround;
+  const hits = (id: string, x: number, yy: number, size: number, clear = 0.12): string => {
+    for (const f of frames) if (f.b.look >>> 0 === lookOfId(id)) for (const w of f.walls) {
+      const u = ((x - w.a.x) * w.length) / (w.b.x - w.a.x);
+      if (!(u > 0 && u < w.length) || !isFront(f, w)) continue;
+      const [dx, dz] = [(w.b.x - w.a.x) / w.length, (w.b.z - w.a.z) / w.length];
+      const z = w.a.z + dz * u;
+      const y = (g(x + w.nx, z + w.nz) ?? f.b.foot) + yy;
+      const s = new Set<string>();
+      for (let a = -1; a <= 1; a++) for (let o = 0; o <= 1.001; o += 0.125) for (let v = -1; v <= 1.001; v += 0.1) {
+        const [al, ou, up] = [a * 0.1, B.off + o * B.wide * size, v * B.high * size / 2];
+        const p = { x: x + dx * al + w.nx * ou, y: y + up, z: z + dz * al + w.nz * ou };
+        const n = soup.near(p, clear);
+        if (n) s.add(`${n}@${v < -0.33 ? "d" : v > 0.33 ? "g" : "s"}`);
+        for (const sl of slots) { const at = (sl as any).at ?? (sl as any).origin ?? sl; if (Math.hypot(at.x - p.x, at.y - p.y, at.z - p.z) < 0.6) s.add(`slot`); }
+      }
+      return `u ${u.toFixed(1)}/${w.length.toFixed(1)} y ${y.toFixed(1)} wys ${f.eave.toFixed(1)}: ${[...s].join(" ")}`;
+    }
+    return "brak ściany";
+  };
+  out.push(JSON.stringify(slots[0]));
+  for (const b of STREET_BLADES) out.push(`${b.id} ${b.x} ${b.y} ${b.size ?? 1} -> ${hits(b.id, b.x, b.y, b.size ?? 1)}`);
+  const scan = (id: string, x0: number, x1: number, y0: number, y1: number, size: number) => {
+    out.push(`## ${id} size ${size}`);
+    for (let x = x0; x <= x1 + 1e-6; x += 0.3) { const l: string[] = []; for (let y = y0; y <= y1 + 1e-6; y += 0.4) { const h = hits(id, x, y, size); l.push(`${y.toFixed(1)}:${h.split(": ")[1]?.replaceAll("walls", "W").replaceAll("signs", "S").replaceAll("lines", "L").replaceAll("billboards", "B").replaceAll("trees","T") || "OK"}`); } out.push(`${x.toFixed(1)} ${l.join(" | ")}`); }
+  };
+  // Profil ściany: jak daleko (dm) wystaje siatka ścian i linek w kolumnie x i na wysokości y nad ulicą.
+  const prof = (id: string, wi: number): void => {
+    for (const f of frames) if (f.b.look >>> 0 === lookOfId(id)) {
+      const w = f.walls.filter((q) => isFront(f, q))[wi]!;
+      const [dx, dz] = [(w.b.x - w.a.x) / w.length, (w.b.z - w.a.z) / w.length];
+      out.push(`## ${id} ściana ${w.a.x.toFixed(1)},${w.a.z.toFixed(1)} -> ${w.b.x.toFixed(1)},${w.b.z.toFixed(1)} dł ${w.length.toFixed(1)} okap ${f.eave.toFixed(1)}`);
+      const cols = Math.floor(w.length / 0.2), rows = 32;
+      const g0 = g(w.a.x + dx * w.length / 2 + w.nx, w.a.z + dz * w.length / 2 + w.nz) ?? f.b.foot;
+      const m = Array.from({ length: rows }, () => new Array<number>(cols).fill(-9));
+      for (const { sink: s, what } of things) if (what !== "trees" && what !== "props") for (let t = 0; t < s.indices.length; t += 3) {
+        const c = [0, 1, 2].map((k) => { const v = s.indices[t + k]! * 3; const [x, y, z] = [s.positions[v]! - w.a.x, s.positions[v + 1]! - g0, s.positions[v + 2]! - w.a.z]; return [x * dx + z * dz, y, x * w.nx + z * w.nz] as const; });
+        const o = Math.max(...c.map((q) => q[2]));
+        if (Math.min(...c.map((q) => q[2])) > 1.8 || o < 0) continue;
+        const [u0, u1, y0, y1] = [Math.min(...c.map((q) => q[0])), Math.max(...c.map((q) => q[0])), Math.min(...c.map((q) => q[1])), Math.max(...c.map((q) => q[1]))];
+        for (let i = Math.max(0, Math.floor(u0 / 0.2)); i <= Math.min(cols - 1, Math.floor(u1 / 0.2)); i++) for (let j = Math.max(0, Math.floor((y0 - 3) / 0.2)); j <= Math.min(rows - 1, Math.floor((y1 - 3) / 0.2)); j++) m[j]![i] = Math.max(m[j]![i]!, Math.min(o, 1.8));
+      }
+      for (let j = rows - 1; j >= 0; j--) out.push(`${(3 + j * 0.2).toFixed(1)} ${m[j]!.map((v) => v < 0.02 ? "." : v >= 1 ? "#" : String(Math.min(9, Math.floor(v * 10)))).join("")}`);
+    }
+  };
+  prof("w67498732", 0); prof("w67498732", 1); prof("w67498732", 2); prof("w67499278", 0); prof("w67498760", 0);
+  writeFileSync(process.env.WY!, out.join("\n"));
+}, 200000);

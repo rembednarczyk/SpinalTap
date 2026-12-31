@@ -253,8 +253,44 @@ index 84b62069e..00ae56761 100644
  } as const;
  
  /** The kinds in `shopKind`'s order. */
+diff --git a/packages/engine/src/renderer/mapcity/detail-tiles.ts b/packages/engine/src/renderer/mapcity/detail-tiles.ts
+index be1035f93..a1f452353 100644
+--- a/packages/engine/src/renderer/mapcity/detail-tiles.ts
++++ b/packages/engine/src/renderer/mapcity/detail-tiles.ts
+@@ -5,7 +5,7 @@ import type { WorldProp } from "./prop-batch";
+ import { tree } from "./prop-green";
+ import { chainModel, farModel, nearModel } from "./prop-models";
+ import type { BakePart, Placement } from "./sliced-bake";
+-import { FULL_LEAVES, type LeafDensity } from "./tree-plan";
++import { MID_LEAVES } from "./tree-plan";
+ 
+ /**
+  * The near blocks' heaviest pieces in tiles with two levels of detail (discrete LOD by distance,
+@@ -31,9 +31,6 @@ export const DETAIL_REACH = 110;
+ /** Further than the reach by this before a tile drawn in full goes coarse again (m). */
+ const HYSTERESIS = 10;
+ 
+-/** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
+-export const MID_LEAVES: LeafDensity = { perCluster: Math.round(FULL_LEAVES.perCluster / 4), leaf: FULL_LEAVES.leaf * 2 };
+-
+ /** A near block's piece baked in a detail tile. */
+ export const inDetailTile = (p: WorldProp, quality: RenderQuality): boolean => p.prop === "tree" || (quality !== "low" && p.prop === "bollard");
+ 
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+index ac41eccbd..43aacb826 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/assigned.ts
+@@ -21,7 +21,7 @@ const DESIGNS: readonly FacadeDesign[] = [
+   { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", bare: true, metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }], fixtures: [{ front: 0, u0: 1.53, u1: 2.13, y0: -0.3, y1: 0.2 }, { front: 0, u0: 2.53, u1: 2.62, y0: 0.2, y1: 1.35 }] },
+   { id: "w67498732", family: "lace", layout: 7, accent: "#ffd9a0", metal: "#33262e", doors: [] },
+   // The south side, from the west.
+-  { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14 }] },
++  { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14, far: true }] },
+   { id: "w66330642", family: "lace", layout: 8, accent: "#c79bff", metal: "#2a2434", herbs: true, doors: [] },
+   // Neon Koi: the shelf of its bar on the street runs back to the wall.
+   { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [], fixtures: [{ front: 0, u0: 7.5, u1: 9.31, y0: -1, y1: 0.35 }] },
 diff --git a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
-index b017c5da9..bb4c44a14 100644
+index b017c5da9..6fc07dc60 100644
 --- a/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
 +++ b/packages/engine/src/renderer/mapcity/facade2077/door-glass.ts
 @@ -1,4 +1,4 @@
@@ -279,10 +315,12 @@ index b017c5da9..bb4c44a14 100644
  /** The lights in the leaf `dr-shop`, as shares of its half width and its height. */
  const LIGHTS = { half: 0.93, from: 0.622, to: 0.969 } as const;
  /**
-@@ -52,22 +55,25 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
+@@ -51,23 +54,26 @@ export const doorGlass = (fr: Front, doors: readonly FrontDoor[], lite: boolean)
+   const { seed, bay } = wallDecoded(fr.f, w);
    const zero = -(w.a.x * (w.b.x - w.a.x) + w.a.z * (w.b.z - w.a.z)) / w.length;
    for (const d of doors) {
-     if (d.width < SHOP_DOOR.least) continue;
+-    if (d.width < SHOP_DOOR.least) continue;
++    if (d.width < SHOP_DOOR.least || (lite && d.far)) continue;
 +    const inner = d.width / 2 - DOOR_FRAME.side;
 +    const leaf = Math.min(d.height - DOOR_FRAME.lintel, LEAF_TOP);
 +    const [from, to] = [d.foot + leaf + 0.06, d.foot + d.height - DOOR_FRAME.lintel];
@@ -316,6 +354,19 @@ index b017c5da9..bb4c44a14 100644
    }
  };
  
+diff --git a/packages/engine/src/renderer/mapcity/facade2077/family.ts b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+index 457c863bd..cd3280d77 100644
+--- a/packages/engine/src/renderer/mapcity/facade2077/family.ts
++++ b/packages/engine/src/renderer/mapcity/facade2077/family.ts
+@@ -15,6 +15,8 @@ export interface FrontDoor {
+   readonly width: number;
+   readonly height: number;
+   readonly foot: number;
++  /** A phone leaves a shop's door here as the street's own dark leaf: its triangles for the fronts are all spent on those by the clinic. */
++  readonly far?: true;
+ }
+ 
+ /** What a building of the table gets. */
 diff --git a/packages/engine/src/renderer/mapcity/prop-batch.ts b/packages/engine/src/renderer/mapcity/prop-batch.ts
 index 6addbe660..3ac849db9 100644
 --- a/packages/engine/src/renderer/mapcity/prop-batch.ts
@@ -350,13 +401,13 @@ index 6addbe660..3ac849db9 100644
      ...(spreadOf(i.prop, i.variant) < 1 ? { spread: spreadOf(i.prop, i.variant) } : {}),
      chains: bollardChains(i),
 diff --git a/packages/engine/src/renderer/mapcity/prop-models.ts b/packages/engine/src/renderer/mapcity/prop-models.ts
-index 7a60178e7..ec9a7db1f 100644
+index 7a60178e7..611ceb697 100644
 --- a/packages/engine/src/renderer/mapcity/prop-models.ts
 +++ b/packages/engine/src/renderer/mapcity/prop-models.ts
 @@ -1,5 +1,6 @@
  import { STANDING_LAMPS, type StreetPropKind, TREE_SPECIES, barrierVariant, siteCraneVariant, siteFenceVariant, siteScaffoldVariant, grateVariant, graffitiVariant, plateVariant, stickerVariant } from "@seki/core";
  import type { RenderQuality } from "../../npr/quality";
-+import { FULL_LEAVES, type LeafDensity } from "./tree-plan";
++import { MID_LEAVES } from "./tree-plan";
  import { MeshSink } from "../mesh-sink";
  import { decalModel } from "./decal-models";
  import { busShelter, busStop, cafeGarden, farMonument, fountainJets, kiosk, marketStall, monument, ticketMachine, vendingMachine } from "./prop-civic";
@@ -369,16 +420,7 @@ index 7a60178e7..ec9a7db1f 100644
  import { GOAT_PHONE, koziolek } from "./koziolek";
  import { aFrameSign, advertisingColumn, bench, bikeStation, bollard, bollardChain, bollardChainLow, bollardLow, cctv, flagpole, graniteBlock, manhole, streetCabinet, streetPlate, trafficSignal, trolleyPole, wasteBin } from "./prop-street";
  
-@@ -116,6 +117,8 @@ export const propModel = (kind: StreetPropKind, shape: number): PropModel => {
- };
- 
- let lowBollard: MeshSink | null = null;
-+/** The leaves of a phone's leafy tree: a quarter as many, twice the size, as the detail tiles' coarser one (`MID_LEAVES`). */
-+const PHONE_LEAVES: LeafDensity = { perCluster: Math.round(FULL_LEAVES.perCluster / 4), leaf: FULL_LEAVES.leaf * 2 };
- const phoneTrees = new Map<number, MeshSink>();
- let phoneGoat: MeshSink | null = null;
- 
-@@ -129,12 +132,14 @@ const phoneKoziolek = (): MeshSink => {
+@@ -129,12 +130,14 @@ const phoneKoziolek = (): MeshSink => {
   * The phones' near tree (quality `low`): the game's original tree of the species, a few hundred
   * triangles, whatever the tree's style (LOD by quality, `docs/zasady-lokacji.md` §9). The leafy
   * tree, even with fewer leaves, took the phone scenes over their triangle ceilings
@@ -393,7 +435,7 @@ index 7a60178e7..ec9a7db1f 100644
 +  const leafy = treeStyleOf(shape) === LEAFY_STYLE;
 +  const drawn = (shape % TREE_SPECIES) + TREE_SPECIES * (leafy ? LEAFY_STYLE : 1);
 +  let m = phoneTrees.get(drawn);
-+  if (!m) phoneTrees.set(drawn, (m = leafy ? tree(drawn, PHONE_LEAVES) : tree(drawn)));
++  if (!m) phoneTrees.set(drawn, (m = leafy ? tree(drawn, MID_LEAVES) : tree(drawn)));
    return m;
  };
  
@@ -430,3 +472,48 @@ index e49ad7458..29c9f3a37 100644
        const p = isPoleLamp(w) ? { ...w, pole: true } : w;
        // The map's barriers (ADR-0077) go with the furniture's blocks. The scenery comes in rings, in the
        // order the player travels (ADR-0115), so which blocks hold furniture is the city's, read per chunk:
+diff --git a/packages/engine/src/renderer/mapcity/tree-plan.ts b/packages/engine/src/renderer/mapcity/tree-plan.ts
+index 0ff9a11da..8aaa0455f 100644
+--- a/packages/engine/src/renderer/mapcity/tree-plan.ts
++++ b/packages/engine/src/renderer/mapcity/tree-plan.ts
+@@ -133,6 +133,8 @@ export interface LeafDensity {
+   readonly leaf: number;
+ }
+ export const FULL_LEAVES: LeafDensity = { perCluster: PER_CLUSTER, leaf: LEAF };
++/** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
++export const MID_LEAVES: LeafDensity = { perCluster: Math.round(PER_CLUSTER / 4), leaf: LEAF * 2 };
+ 
+ /** The leaves: a cluster on every tip and on every fill point, each leaf kept inside the crown. */
+ const foliage = (sink: MeshSink, crowns: readonly Crown[], centres: readonly Vec[], density: LeafDensity): void => {
+diff --git a/packages/engine/test/detail-tiles.test.ts b/packages/engine/test/detail-tiles.test.ts
+index 9307d8b73..652881530 100644
+--- a/packages/engine/test/detail-tiles.test.ts
++++ b/packages/engine/test/detail-tiles.test.ts
+@@ -4,13 +4,13 @@ import { chainVariant } from "@seki/sim";
+ import { describe, expect, it } from "vitest";
+ import { type Mesh, MeshClass, Scene } from "../src/babylon";
+ import { ToonMaterials } from "../src/npr/toon-material";
+-import { DETAIL_REACH, DETAIL_TILE, MID_LEAVES, TileLayout, TileLod } from "../src/renderer/mapcity/detail-tiles";
++import { DETAIL_REACH, DETAIL_TILE, TileLayout, TileLod } from "../src/renderer/mapcity/detail-tiles";
+ import { farTree, tree } from "../src/renderer/mapcity/prop-green";
+ import { farModel, nearModel } from "../src/renderer/mapcity/prop-models";
+ import { toWorld } from "../src/renderer/mapcity/prop-batch";
+ import { treeSpeciesOf } from "../src/renderer/mapcity/prop-shapes";
+ import { StreetProps } from "../src/renderer/mapcity/street-props";
+-import { FULL_LEAVES } from "../src/renderer/mapcity/tree-plan";
++import { FULL_LEAVES, MID_LEAVES } from "../src/renderer/mapcity/tree-plan";
+ 
+ const item = (prop: StreetPropKind, x: number, z: number, variant = 0): StreetPropItem => ({ prop, x, y: 0, z, yaw: 0, variant });
+ 
+diff --git a/packages/engine/test/facade-glass-pin.test.ts b/packages/engine/test/facade-glass-pin.test.ts
+index c7dda133a..53ac613e8 100644
+--- a/packages/engine/test/facade-glass-pin.test.ts
++++ b/packages/engine/test/facade-glass-pin.test.ts
+@@ -34,6 +34,6 @@ const fnv = (text: string): string => {
+ describe("the facade shader's glass mask the doors and the decals are checked against", () => {
+   it("is the one the TypeScript ports follow", () => {
+     const pinned = ["void facadeDecode(", "float facadeWindow(", "vec4 facadeGlass("].map((s) => fnv(preprocess(glslFunction(FACADE_GLSL, s))));
+-    expect(pinned, "the facade's glass mask changed: update groundGlass (door-slots.ts), shaderGlass (test/facade-glass-mask.ts) and glassFree (tools/osm-import/src/decal-walls.ts) to it, then these hashes").toEqual(["fdec1860", "f977ee7d", "87b6a32a"]);
++    expect(pinned, "the facade's glass mask changed: update groundGlass (door-slots.ts), shaderGlass (test/facade-glass-mask.ts) and glassFree (tools/osm-import/src/decal-walls.ts) to it, then these hashes").toEqual(["fdec1860", "f977ee7d", "fcd2eeab"]);
+   });
+ });
