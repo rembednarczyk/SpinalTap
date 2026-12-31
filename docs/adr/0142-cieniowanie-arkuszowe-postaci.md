@@ -1,6 +1,6 @@
 # ADR-0142: Cieniowanie arkuszowe postaci
 
-Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną chwilę nowy Mori w cieniowaniu arkuszowym to dobry kierunek” i „Tak, zbuduj nowe cieniowanie za przełącznikiem i pokaż film”. **Włączenie dla gracza wymaga osobnej zgody po filmie (etap C4).** Właściciel: Rendering / NPR (`packages/engine/src/{npr,renderer}`). Dotyczy ADR-0132 (generator postaci, styl obsady), ADR-0076 (obsada VRoid), ADR-0086 (barwione ubrania), ADR-0031 (rozmiar plików).
+Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną chwilę nowy Mori w cieniowaniu arkuszowym to dobry kierunek” i „Tak, zbuduj nowe cieniowanie za przełącznikiem i pokaż film”. **Włączenie dla gracza (C4):** bez czekania na osobną zgodę, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie (użytkownik, 23.12: „Włącz po dobrej ocenie”). Film powstaje i tak, a stary wygląd zostaje pod przełącznikiem. Właściciel: Rendering / NPR (`packages/engine/src/{npr,renderer}`). Dotyczy ADR-0132 (generator postaci, styl obsady), ADR-0076 (obsada VRoid), ADR-0086 (barwione ubrania), ADR-0031 (rozmiar plików).
 
 ## Kontekst
 - **Złe kolory:** tekstury postaci są dekodowane z sRGB (`useSRGBBuffers` w Babylonie), a `toon-shader.ts` mnoży je i nie koduje z powrotem. Stąd pomarańczowa skóra i czarne ubrania.
@@ -10,7 +10,7 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 
 ## Wzorzec
 - **Cieniowanie progowe z teksturą sterującą** (Guilty Gear Xrd, Motomura, GDC 2015): dwa twarde progi, kolor cienia dobrany do materiału, kanał tekstury przesuwa próg na twarzy. Różnica: światło kluczowe liczymy z kierunku słońca i kamery, bez świateł ustawianych ręcznie dla każdej postaci.
-- **Flaga funkcji** (Fowler): kod wchodzi do main wyłączony, a decyzja o włączeniu jest osobna. Flaga znika w C4 albo razem z kodem, jeśli użytkownik odmówi.
+- **Flaga funkcji** (Fowler): kod wchodzi do main wyłączony, a włączenie jest osobnym krokiem. Różnica: flaga zostaje po C4 (użytkownik, 23.12).
 
 ## Decyzja
 1. **Zakres:** wszystkie postacie razem z tłumem i wrogami, żeby dwa style nie stały obok siebie. Rekwizyty z wypełnieniem postaci (parasole, broń w dłoni) sprawdza się osobno, a miasto się nie zmienia.
@@ -32,29 +32,29 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 ## Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| C0 | podział `toon-shader.ts` (539 linii na main) na części, obraz bez zmian | S | ADR-0132 E0 scalone (linia `discard`) | `npr/toon-shader*.ts` |
+| C0 | miejsce w `toon-shader.ts` na kod z C1, obraz bez zmian: plik ma 500 linii, czyli cały limit; część gotowa: miasto, mrok, otoczenie, pokoje, lampy i mokry grunt są w osobnych plikach `npr/toon-*.ts` | S | nic, można robić już teraz | `npr/toon-shader*.ts` |
 | C1 | nowe cieniowanie z próby za `?shading=sheet`, ton powierzchni, mapa cienia z pliku | M | C0 | `toon-shader*.ts`, `toon-material-factory.ts`, `toon-material.ts`, `model-library.ts`, `boot-params.ts` |
-| C2 | strojenie z tabeli wyżej, tłum, barwione ubrania, rekwizyty | M | C1 | jak C1, `outline.ts` |
-| C3 | film i ujęcia dla użytkownika, pomiary | S | C2 | skrypt w `tools`, bez zmian w grze |
-| C4 | włączenie dla gracza, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | zgoda użytkownika po C3 | `toon-shader*.ts`, `presets.ts`, `e2e/__snapshots__` |
+| C2 | strojenie z tabeli wyżej, tłum, barwione ubrania, rekwizyty; neony na postaciach przez istniejące `npr/figure-neon.ts` (ADR-0143 P1d-2c, #2156, `?look=neony,postacie`), bez drugiego mechanizmu, mierzone razem z `?look=full` | M | C1 | jak C1, `outline.ts`, `figure-neon.ts` |
+| C3 | film i ujęcia dla użytkownika, pomiary, niezależna ocena | S | C2 | skrypt w `tools`, bez zmian w grze |
+| C4 | włączenie dla gracza, nowe migawki NPR; stary wygląd zostaje pod przełącznikiem | M | ocena z C3 co najmniej 7/10 w każdym punkcie | `toon-shader*.ts`, `presets.ts`, `e2e/__snapshots__` |
 
 **Film (C3):** ok. 40 s, dziś i nowe obok siebie, klatka po klatce ze stałym krokiem: chód i obrót kamery wokół Seki, przejście z pełnego słońca w cień budynku, rozmowa w klinice, noc przy neonach w deszczu, tłum z bliska, walka z błyskiem wystrzału. Nowe postacie z generatora wchodzą do filmu, jeśli będą gotowe.
+
+**Nowa Seki (ADR-0132 E8s):** czy wchodzi do gry od razu po zgodzie na arkusz, czy razem z tym cieniowaniem, czeka na odpowiedź użytkownika (31.12); zalecenie: od razu. C0 i C1 nie czekają na tę odpowiedź.
 
 ## Test przyjęcia
 - **C0 i C1 bez parametru:** 0 różnych pikseli na czterech migawkach NPR w tych samych warunkach przed i po.
 - **C1:** test na wartościach shadera albo materiału dla każdego progu z obu stron; każdy plik obsady ma ton dla każdego materiału, bez wpadania w domyślny.
 - **C2:** cele z tabeli zmierzone w pełnej grze; kolor barwionego ubrania różni się od katalogu najwyżej o 5 na kanał w pełnym świetle.
-- **C3:** użytkownik ogląda film. Czas klatki podany razem z rozrzutem i warunkami; pomiar na prawdziwym GPU to 15 minut z telefonem użytkownika.
-- **C4:** migawki obejrzane przed commitem, stara ścieżka usunięta, `reference-m0` w progu.
+- **C3:** film trafia do użytkownika, a ocenia osoba, która nie budowała zmiany. Czas klatki podany razem z rozrzutem i warunkami; pomiar na prawdziwym GPU to 15 minut z telefonem użytkownika.
+- **C4:** migawki obejrzane przed commitem, stary wygląd działa pod przełącznikiem, `reference-m0` w progu.
 
 ## Ryzyka i czego nie wiadomo
 - Koszt: w pełnej grze ok. +7% czasu procesora przy szumie ok. 6% (SwiftShader). Na GPU nie mierzono.
 - Mapy cieni łączą się na chwilę, gdy gracz idzie (`shadow-maps.ts`). Wymuszone połączenie zmieniło 0,15% i 1,2% pikseli w dwóch kadrach; w pełnym słońcu nie sprawdzono.
 - Nie sprawdzono: W-3, Alchemii i innych wnętrz, burzy, mgły, smogu, świtu i zmierzchu, niższych ustawień jakości.
-- Dwie ścieżki shadera naraz to więcej kompilacji; dlatego C4 usuwa starą.
+- Dwie ścieżki shadera to więcej kodu i kompilacji, a obie zostają po C4. Czas startu zmierzyć w C3.
 
 ## Konsekwencje
 - Dzisiejsze modele VRoid też wyglądają inaczej: jaśniejsze ubrania, ciemniejsza skóra Kaito i Seki. Nowe modele z ADR-0132 projektuje się od razu pod to cieniowanie.
 - Podgląd postaci (ADR-0132 E2b) pokazuje oba cieniowania z tego samego kodu silnika.
-
-**Włączenie (C4), decyzja użytkownika 23.12:** bez czekania na osobną zgodę, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie. Film powstaje i trafia do użytkownika, stary wygląd zostaje pod przełącznikiem.

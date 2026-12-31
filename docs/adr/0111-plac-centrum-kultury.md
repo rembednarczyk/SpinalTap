@@ -1,6 +1,6 @@
 # ADR-0111: Plac przed Centrum Kultury: program artystów według pory dnia i drobne gesty gracza
 
-Status: Przyjęty (29.11, decyzje użytkownika z 29.11 wieczorem). Etapy 1, 2 i 3a są w main (#1192, #1250, #1261, #1310, #1954), zostały 3b–3d i holo-wystawa. Rozszerza ADR-0040 (rutyny, aktywności, miejsca aktywności), korzysta z ADR-0013 (dźwięk ze źródła), ADR-0056 (teksty) i `docs/zasady-lokacji.md`.
+Status: Przyjęty (29.11, decyzje użytkownika z 29.11 wieczorem). Etapy 1, 2 i 3a są w main (#1192, #1250, #1261, #1310, #1954), zostały 3b–3d, holo-wystawa (3e) i datek w zapisie (3f). Rozszerza ADR-0040 (rutyny, aktywności, miejsca aktywności), korzysta z ADR-0013 (dźwięk ze źródła), ADR-0056 (teksty) i `docs/zasady-lokacji.md`.
 
 ## Kontekst
 
@@ -26,7 +26,7 @@ Decyzje użytkownika z pytań: zakres „Program dnia” (stała scena i program
    - wieczorem (ok. 19–24): kino plenerowe na ścianie budynku (projektor, widownia na leżakach) i holo-wystawa;
    - nocą: pusto, ślady (plakaty, kreda, puszki farby).
    Widzowie to przechodnie tła z ADR-0040 (limit na chunk), którzy na czas występu dostają miejsca `watch` przy scenie.
-4. **Drobne gesty gracza.** Przy artyście w trakcie występu klawisz interakcji daje „Wrzuć kredyty” (mała kwota, mała reputacja u mieszkańców, raz na występ). Przy projektorze wieczorem „Kup bilet”: gracz siada na widowni. Teksty w `i18n/{en,pl}`, w `core` i `sim` tylko klucze. Bez nowych zadań i bez zmian zapisu poza tym, co już zapisuje portfel i reputacja.
+4. **Drobne gesty gracza.** Przy artyście w trakcie występu klawisz interakcji daje „Wrzuć parę złotych” (mała kwota, mała reputacja u mieszkańców, raz na występ, zapamiętane w zapisie: użytkownik, 23.12). Przy projektorze wieczorem „Kup bilet”: gracz siada na widowni. Teksty w `i18n/{en,pl}`, w `core` i `sim` tylko klucze. Bez nowych zadań. Zapis trzyma portfel, reputację i klucz występu z datkiem (3f).
 5. **Detal i światło** według `zasady-lokacji.md`: scena, plakaty i holo-afisze, rusztowanie z muralem w toku, leżaki, projektor; ostre sztuczne światło sceny wieczorem; dźwięk ze źródła (grajek, projektor). Modele gry przed własnymi pudełkami, nowe skryptami Blendera z `tools/blender/`.
    **Stan 3.12 (etap 2b2, decyzje użytkownika 3.12):** kasą jest kinooperator, pierwszy przechodzień placu w programie kina, przy projektorze za ostatnim rzędem widowni; widzów kina jest przez to dwóch zamiast trzech, a czwarty leżak (`ck-cinema-4`) jest zarezerwowany dla gracza. „Kup bilet” idzie tą samą drogą co datek (interakcja `ticket` na przechodniu). Siedzenie to stan gracza w sesji (klucz seansu i miejsce, bez zapisu): gracz stoi w miejscu jak w aucie z czynnością `sit`, wstaje krokiem, skokiem albo klawiszem, koniec seansu go zwalnia, bilet jest ważny na cały seans. Wzorzec: smart object (The Sims) i stan gracza (State, „Game Programming Patterns”); różnica: stan to dane w sesji czytane przez systemy, jak fotel auta (ADR-0097), nie obiekt z metodami. Poza siedzenia bohaterki na leżaku, leżak, projektor i widok FPP to etap 3. Usiądnięcie zeruje postawę (sprint, kucanie, celowanie, gardę), bo sterowanie w siedzeniu jej nie odświeża (weryfikacja #1310). Drobiazgi z weryfikacji do etapu 3 albo rejestru: w rozmowie siedzenie nadal pozwala się rozglądać i wstać krokiem (`holdSeated` przed `playerHeld`); po śmierci na leżaku czynność `sit` zostaje do pierwszego ruchu; przycisk „Wstań” (jak „Wysiądź” z auta) znika po zamknięciu panelu z `prompt: null` i nie wraca, bo interakcja wysyła go tylko przy zmianie klucza (błąd sprzed tej zmiany, dotyczy też auta).
 6. **Kolejność.** Etap 1: karta lokacji z przeglądem kuratora (dokumentacja). Etap 2: czynności, punkty sceny i program w sim z testami bez renderera (program z zegara, widzowie przy scenie, datek i bilet). Etap 3: animacje, detal, światło i dźwięk w engine. Każdy etap osobnym PR-em.
@@ -35,17 +35,18 @@ Decyzje użytkownika z pytań: zakres „Program dnia” (stała scena i program
 
 ### Stan na main
 - **Program:** `stageShow` i `stageStop` z miejscami i godzinami w `packages/sim/src/content/ck-stage.ts`. Wczytana gra odtwarza go z zegara.
-- **Gesty:** datek 5 kredytów i 1 reputacji, bilet 10 kredytów, gracz siada na wolnym leżaku.
+- **Gesty:** datek 5 zł i 1 reputacji, bilet 10 zł (waluta to złote, użytkownik 22.12), gracz siada na wolnym leżaku.
 - **Obraz (3a, #1954):** leżaki, projektor, snop, film 6,4 × 3,6 m na fasadzie i światło sceny w `packages/engine/src/renderer/ck-stage/`. Poprawki #1965 i #1971: leżaki i projektor stoją tylko w czasie seansu.
 - **Brak:** dźwięku, podestu, rusztowania, liny i animacji. Film pada na jasne witryny i czyta się jak okno.
 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| 3b | Sześć klipów ze źródła, nowe miejsce i mieszanie filmu, plansze z czynów gracza, drobiazgi siedzenia | M | plansze po H1 (reset sesji) | `public/audio`, `audio-manifest.ts`, `ck-stage-{plan,view,lights}.ts`, `ck-stage-feed.ts`, nowy `packages/core/src/world/ck-reel.ts`, `i18n` |
+| 3b | Sześć klipów ze źródła, nowe miejsce i mieszanie filmu, plansze z czynów gracza, drobiazgi siedzenia | M | nic (potrzebna część H1, `SESSION_PARTS`, jest w main, #2021) | `public/audio`, `audio-manifest.ts`, `ck-stage-{plan,view,lights}.ts`, `ck-stage-feed.ts`, nowy `packages/core/src/world/ck-reel.ts`, `i18n` |
 | 3c | Najpierw kadr `ck-plac-tpp` w `npr-perf`; potem detal z Blendera: podest z ramą, rusztowanie z muralem, dwa słupy z liną, futerał, afisze, ślady nocą | M | ADR-0094 etap 4b-1 (figura i lina) | nowy `tools/blender/rooms/centrum_kultury.py`, `ck-stage/`, `e2e/npr-perf.spec.ts` |
 | 3d | Animacje pięciu czynności zamiast póz i widok z leżaka z pierwszej osoby | M | 3c | `activity-poses.ts`, klipy ruchu, kamera |
 | 3e | Holo-wystawa nad wirydarzem | S | G-079 (otwarty wirydarz w67884879, 615 m²) | `ck-stage/` |
+| 3f | Datek raz na występ, zapamiętany w zapisie (G-1067): klucz występu, wyższa wersja zapisu z migracją; można połączyć z 3b | S | nic | `stage-tips.ts`, `context.ts`, `packages/persistence/src/migrations.ts` |
 
 ### Wartości
 | Co | Wartość | Źródło |
@@ -68,6 +69,7 @@ Decyzje użytkownika z pytań: zakres „Program dnia” (stała scena i program
 - **3b plansze:** nowa gra daje 4 stałe plansze; po spotkaniu na ulicy pojawia się plansza o nim; ten sam stan i dzień dają tę samą kolejność; plansza nie zdradza zakończeń, których gracz nie widział.
 - **3b siedzenie:** rozmowa na leżaku nie obraca postaci, śmierć kończy siedzenie, „Wstań” wraca po rozmowie (trzy testy, dziś padają).
 - **3c:** pierwszy commit dodaje kadr i zapisuje budżet sprzed detalu, drugi mieści się w +2 wywołaniach.
+- **3f:** zapis i wczytanie w trakcie tego samego występu nie przywraca datku; stary zapis wczytuje się przez migrację. Dziś pada.
 - **3d:** każda z pięciu czynności ma klip, stopy nie ślizgają się ponad 3 cm; z leżaka widać cały obraz filmu.
 
 ### Przypadki brzegowe
@@ -78,12 +80,11 @@ Decyzje użytkownika z pytań: zakres „Program dnia” (stała scena i program
 - **Telefon:** najwyżej trzy źródła placu naraz, bez snopa kurzu; **pad i dotyk:** „Wstań” na tym samym przycisku co interakcja.
 
 ### Zapis i złoty hash
-Bez zmian w 3b–3e: plansze czytają stan, który już jest w zapisie. Złoty hash podłogi testowej nie widzi placu. Gdyby datek miał przestać odnawiać się po wczytaniu (G-1067), potrzebny jest zapis klucza występu.
+Bez zmian w 3b–3e: plansze czytają stan, który już jest w zapisie. Złoty hash podłogi testowej nie widzi placu. 3f podnosi `SAVE_SCHEMA_VERSION` i dodaje migrację.
 
 ### Czego nie wiadomo
 - Które klipy da się znaleźć na czystej licencji: zwiad na początku 3b, brakujące trafiają na listę do nagrania.
 - Gdzie jest główne wejście do budynku (OSM go nie ma): kurator, przed detalem 3c.
-- Czy odnowienie datku po wczytaniu (G-1067) zostaje: 5 kredytów i 1 reputacji za wczytanie gry, decyduje użytkownik; rekomendacja: zostawić.
 
 ## Skutki
 

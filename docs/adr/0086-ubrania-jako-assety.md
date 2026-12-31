@@ -1,6 +1,6 @@
 # ADR-0086: Ubrania jako osobne assety na postaciach VRoid
 
-Status: Zaakceptowany (15.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Wynika z G-870 (kamizelka kuloodporna wcina się w biust) i prośby użytkownika o research ubrań jako assetów. Dotyczy ADR-0076 (obsada VRoid, warianty, powłoki), ADR-0063 i ADR-0058 (licencje), ADR-0036 i ADR-0015 (przebrania, `GarmentMeshId`), ADR-0031 (podział renderera), ADR-0046 i ADR-0079 (budżety). Etapy 0–3 w main (kamizelka z powłoki, kurtka Hebi jako osobny plik), reszta w sekcji „Dane do budowy (22.12)”.
+Status: Zaakceptowany (15.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Wynika z G-870 (kamizelka kuloodporna wcina się w biust) i prośby użytkownika o research ubrań jako assetów. Dotyczy ADR-0076 (obsada VRoid, warianty, powłoki), ADR-0063 i ADR-0058 (licencje), ADR-0036 i ADR-0015 (przebrania, `GarmentMeshId`), ADR-0031 (podział renderera), ADR-0046 i ADR-0079 (budżety). Etapy 0–3 w main (kamizelka z powłoki, kurtka Hebi jako osobny plik), zostały U3–U5 („Dane do budowy (22.12)”); hełm, kamizelkę z płytami i drugi krój kurtki (dawne U1, U2, U6) robi ADR-0132 E10 i E11.
 
 ## Kontekst
 
@@ -84,54 +84,39 @@ Sprawdzone przez strony źródeł i API wyszukiwarki Sketchfaba (`license=by`, `
 - Z [ADR-0073](archiwum/0073-ikony-przedmiotow-i-wyglad-ubran.md) przeszły tu lamówka, wspólne kolory i kombinezon.
 
 ### Etapy, które zostały
-**22.12:** U1, U2 i U6 przejmuje generator z ADR-0132 (etapy E10 i E11), warunki przyjęcia zostają te same. Tu zostają U3–U5.
+**22.12:** U1, U2 i U6 przejął generator z ADR-0132 (etapy E10 i E11) razem z warunkami przyjęcia. Tu zostają U3–U5.
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| U1 | hełm z własnego skryptu Blendera, chowa włosy | M | nic | nowe `tools/blender/garments/`, `app/public/garments/helmet.glb`, `garment-addons.ts`, `garment-dress.ts` |
-| U2 | kamizelka z płytami jako plik na szkielecie `J_Bip_*` | M | U1 (wspólny skrypt i eksport) | `tools/blender/garments/`, `garment-assets.ts`, `core/src/items/types.ts` tylko przy nowym kluczu |
 | U3 | jedna tabela kolorów rzadkości w `core/src/items/rarity.ts` | S | nic | `rarity.ts`, `props.ts`, `rarity-ink.ts` |
 | U4 | lamówka rzadkości na kurtce Seki i w podglądzie menu | M | U3; zmiana kontraktu (Architekt) | `AppearanceDescriptor` w `core/src/ports/types.ts:594`, `core/src/items/appearance.ts`, `loadout.ts`, `preview-stage.ts` |
 | U5 | własny kolor kombinezonu Tessen | S | nic | `PaletteKey` w `core/src/items/types.ts`, `catalog.ts`, `loadout.ts` |
-| U6 | drugi krój kurtki z próbki CC0 z obsady | M | U2 | `tools/garments/garments.json`, `garment-assets.ts`, `catalog.ts` |
 
-Po U6 lista się kończy. Dalsze ubrania powstają tylko razem z nowymi przedmiotami.
+Do sprawdzenia przy budowie: U4 po wejściu nowej Seki (ADR-0132 E8s), bo lamówka na dzisiejszej kurtce mogłaby powstać dwa razy.
+
+Po U5 lista się kończy. Dalsze ubrania powstają tylko razem z nowymi przedmiotami, w ADR-0132.
 
 ### Wartości
 | Wartość | Liczba | Źródło |
 |---|---|---|
-| hełm / kamizelka | do 1500 / do 2500 trójkątów | przyjęte 22.12, bez pomiaru |
-| tekstura | 512 × 512 px, 1,3 MiB w GPU, 1 materiał na ubranie | przyjęte 22.12; pamięć policzona z wymiarów |
 | dolny brzeg ubrania | najniżej 15 cm pod kością bioder; dłuższy tylko z łańcuszkami kości z ADR-0132 E3f | decyzje użytkownika 20.11 i 24.12 |
-| odstęp kamizelki od ciała | 1 cm, płyty 2–3 cm | kod dopasowania i wariant B wyżej |
 | lamówka | od „niezwykłej” w górę, pasek 8 mm na krawędzi kurtki | próg: decyzja z 6.11; szerokość to propozycja bez pomiaru: ok. 1 piksel z kamery TPP, wyraźna w podglądzie |
 | kto nosi lamówkę | tylko Seki i podgląd menu | decyzja użytkownika 6.11 |
 | kolor kombinezonu | `#b5652b`, rdzawy pomarańcz | propozycja bez pomiaru: strój roboczy, odróżnia się od munduru `jacket-tessen` |
-| koszt rysowania | hełm 0 dodatkowych siatek, kamizelka 0 (zastępuje powłokę) | wynika z zamiany 1:1; budżet `models` 651 wywołań i 222 siatki |
 
 ### Test przyjęcia
-- **U1:** na każdym z 7 plików obsady żaden rysowany wierzchołek włosów ani głowy nie leży na zewnątrz hełmu w chodzie, siadzie i celowaniu; po zdjęciu włosy wracają. Dziś pada, bo włosy zostają widoczne.
-- **U2:** żaden wierzchołek ciała z wycinka nie leży przed kamizelką w tych samych trzech pozach (jak etap 0), trójkąty ≤ 2500.
 - **U3:** test: kolor paska torby i ramki ikony pochodzą z tej samej stałej dla 6 rzadkości; test kontrastu ikon dalej przechodzi.
 - **U4:** kurtka „rzadka” na Seki ma pasek w kolorze rzadkości, „zwykła” nie ma, ganger w tej samej kurtce nie ma. Nowa migawka NPR obejrzana przed commitem.
 - **U5:** `rigTintOf` i odcień modelu dla `tessen_overalls` dają kolor różny od spodni i od munduru. Dziś pada, bo daje brak odcienia.
-- **U6:** testy z `garment-assets.test.ts` na nowym pliku.
-- Skrypty Blendera: dwa przebiegi dają te same bajty (`tools/blender/test`, pomijane w CI, bo nie ma tam Blendera). Testy gry czytają gotowe pliki.
 
 ### Przypadki brzegowe
 - Plik ubrania się nie wczytał: zostaje dzisiejsza bryła albo sam odcień.
 - Zmiana stroju w ekwipunku podczas pauzy: podgląd i postać w świecie pokazują to samo.
 - Hełm i wizjer naraz nie wystąpią, bo dzielą slot `head`.
-- Celowanie z oczu (FPP): hełm Seki nie może zasłaniać kamery, tak jak dziś kopuła.
 - Postacie proceduralne (słaby telefon przed wczytaniem modelu) zostają przy odcieniach.
 
 ### Zapis i złoty hash
 Bez zmian: strój i rzadkość już są w zapisie, a reszta to wygląd. Zmiana `AppearanceDescriptor` w U4 dotyczy widoku.
-
-### Czego nie wiadomo
-- Czy własny hełm trzyma styl obsady. Rozstrzyga użytkownik na zrzucie Seki i siłacza Hebi w U1.
-- Która próbka da drugi krój (kandydat: bluza z kapturem z `kurosawa.vrm`). Rozstrzyga autor U6 po sprawdzeniu, czy krój trzyma się reguły 15 cm.
-- Czy zastąpić kurtkę Kimi, jedyny plik ubrania z licencją niekomercyjną. Potrzebne dopiero przy komercjalizacji, rozstrzyga użytkownik.
 
 ## Źródła NC i NC-SA (15.11)
 

@@ -1,6 +1,6 @@
 # ADR-0133: Ruch uliczny według polskiego prawa drogowego
 
-Status: Przyjęty (19.12; użytkownik przyjął rekomendacje wszystkich dziewięciu pytań: „Wszystkie punkty zgoda z rekomendacją”; polecenie użytkownika 19.12: „Reguły odstępów samochodów oraz ruch drogowy powinien polegać na polskim prawie drogowym - zdobądź materiały prawa ruchu w Polsce, rozpisz ADR i dopisujemy do zadań”). Dotyczy ADR-0050 (ruch uliczny bez fizyki, miasto bez sygnalizacji), ADR-0055 (łuki pasów na skrzyżowaniach), ADR-0116 (radiowóz Tessenu, syrena i ustępowanie, etapy 5c i 6), ADR-0130 (wrak na pasie), ADR-0002 (kolejność systemów), ADR-0031 (limity plików), ADR-0046 (limity czasu testów). Wyciąg przepisów i tabela zgodności: `docs/prawo-drogowe.md`. Stan na 22.12: P1, P2a, P2b1 i P2b2 są na main, P2b3 i P3–P7 niezaczęte („Dane do budowy (22.12)” na końcu). Numery linii w „Kontekście” są z 19.12 (`origin/main` fd796cba), w „Danych do budowy” z `origin/main` b7e719bf.
+Status: Przyjęty (19.12; użytkownik przyjął rekomendacje wszystkich dziewięciu pytań: „Wszystkie punkty zgoda z rekomendacją”; polecenie użytkownika 19.12: „Reguły odstępów samochodów oraz ruch drogowy powinien polegać na polskim prawie drogowym - zdobądź materiały prawa ruchu w Polsce, rozpisz ADR i dopisujemy do zadań”). Dotyczy ADR-0050 (ruch uliczny bez fizyki, miasto bez sygnalizacji), ADR-0055 (łuki pasów na skrzyżowaniach), ADR-0116 (radiowóz Tessenu, syrena i ustępowanie, etapy 5c i 6), ADR-0130 (wrak na pasie), ADR-0002 (kolejność systemów), ADR-0031 (limity plików), ADR-0046 (limity czasu testów). Wyciąg przepisów i tabela zgodności: `docs/prawo-drogowe.md`. Stan na 31.12: P1, P2a, P2b1, P2b2 i podział plików H5 są na main, P2b3 i P3–P7 niezaczęte („Dane do budowy (22.12)” na końcu). Pliki i numery linii we „Wzorcu” i „Kontekście” są z 19.12 (`origin/main` fd796cba). Od H5 (#2044) ten kod jest w `systems/traffic-{yield,drive,push,spawn}.ts`, a `traffic-system.ts` ma 57 linii.
 
 ## Wzorzec
 - **Model podążania Gippsa** (P. G. Gipps, „A behavioural car-following model for computer simulation”, Transportation Research B 15, 1981): prędkość bezpieczna z czasu reakcji τ i hamowania własnego i poprzednika. Kod już go przywołuje (`traffic-player-cars.ts:15–20`), ale bez τ i z poprzednikiem stającym w miejscu. Pokrewny **Intelligent Driver Model** (Treiber, Hennecke, Helbing 2000) z odstępem s* = s0 + v·T; bierzemy z niego tylko parametry s0 i T, bo regulator przyspieszenia ruchu zostaje (`drive`, `traffic-system.ts:639`).
@@ -42,7 +42,7 @@ Różnice od wzorców: ruch jest kinematyczny po liniach pasów (ADR-0050), bez 
 |---|---|---|
 | art. 5, § 95–99 rozp. (sygnalizacja świetlna) | Brak sygnalizacji; skrzyżowania ze światłami działają według pkt 4 | ADR-0050 („the city has no traffic lights”, `world/reckless.ts:7–12`); obowiązuje do etapu P3c: od 22.12 światła idą razem z pierwszeństwem (pytanie 6) |
 | art. 29 ust. 2 pkt 2 (klakson w obszarze zabudowanym) | Klakson na graczkę blokującą pas (`HORN_AFTER` 1 s) | Informacja zwrotna dla graczki (pytanie 7) |
-| art. 3, art. 19 ust. 1, art. 20 ust. 1 (panika) | Po strzale pojazd staje albo ucieka 1,7 × szybciej (`FLEE`, `traffic-system.ts:46`) | Reakcja miasta na przemoc |
+| art. 3, art. 19 ust. 1, art. 20 ust. 1 (panika) | Po strzale pojazd staje albo ucieka 1,7 × szybciej (`FLEE`, `traffic-drive.ts:36`) | Reakcja miasta na przemoc |
 | art. 23 ust. 1 pkt 2, art. 26 ust. 1 (objazd graczki) | Objazd graczki stojącej na pasie po 2,5 s; od P5 nie na przejściu i z odstępem 1 m | Graczka nie blokuje ulicy na zawsze |
 | art. 25, art. 19 (gangi) | Profil `gang` łamie pierwszeństwo, prędkość i odstęp | Decyzja G-1531: „gangi walą po wszystkim”, dynamika chaotyczna |
 | pkt 4.7 (remis) | Kolejność dojazdu, potem id | Prawo nie rozstrzyga remisu, gra musi być deterministyczna |
@@ -51,7 +51,7 @@ Różnice od wzorców: ruch jest kinematyczny po liniach pasów (ADR-0050), bez 
 ## Determinizm i złoty hash
 - Bez `Math.random`, `Date.now` i `performance.now` w `sim` (reguła twarda); losowanie profilu przez `deriveRandom` z ziarna gry (pkt 5), czas reakcji T to stały parametr wzoru z pkt 3 (bez opóźnienia odmierzanego zegarem).
 - Ruch nie jest zapisywany (ADR-0050), więc profile i odstępy nie zmieniają `SAVE_SCHEMA_VERSION`. Jednostki policji są w zapisie (G-1436): jeśli P4 doda pole do `PoliceUnit`, etap podnosi wersję z migracją i testem.
-- Przebieg złotego hasha (`sim/test/determinism.test.ts`) nie ma ruchu ani aut (ADR-0130 „Złoty hash”), więc etapy według odczytu go nie ruszą. Gdyby ruszyły: zmiana ręcznie (`vitest -u`) po PRZYJĘTE weryfikatora, z przyczyną i wartościami przed i po w commicie (zgoda użytkownika 18.12, „Hasze i tryb nocny” w `docs/decyzje.md`).
+- Przebieg złotego hasha (`sim/test/determinism.test.ts`) nie ma ruchu ani aut (ADR-0130 „Złoty hash”), więc etapy według odczytu go nie ruszą. Gdyby ruszyły: zmiana ręcznie (`vitest -u`) po PRZYJĘTE weryfikatora, z przyczyną i wartościami przed i po w commicie. Obejmuje to zgoda ogólna z 23.12 (`docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 1).
 
 ## Etapy
 Zakres, wartości i testy etapów P2b3–P7 są w „Danych do budowy (22.12)” na końcu. Każdy etap to osobny PR z testem bez przeglądarki, który pada bez zmiany.
@@ -64,7 +64,7 @@ Zakres, wartości i testy etapów P2b3–P7 są w „Danych do budowy (22.12)”
 - Każda reguła kierowcy w plikach z pkt 2 ma odsyłacz do przepisu albo dopisek „reguła gry” (kontrola ręczna weryfikatora).
 
 ## Ryzyka
-- **Złoty hash:** przebieg podłogi nie ma ruchu, więc ryzyko małe; gdyby P4 zmienił stan policji w zapisie, hash i wersja zapisu zmieniają się razem, ze zgodą z 18.12.
+- **Złoty hash:** przebieg podłogi nie ma ruchu, więc ryzyko małe; gdyby P4 zmienił stan policji w zapisie, hash i wersja zapisu zmieniają się razem, w ramach zgody z 23.12.
 - **Limity czasu testów ruchu:** testy wielu ziaren (G-1597, police-chase, police-siren) są blisko limitu (G-1597: 32 s przy 240 s w teście pliku); dłuższe odstępy i ostrożniejsze skrzyżowania wydłużają przejazd. Każdy etap mierzy czas testu lokalnie (nowy test poniżej ok. 5 s, `bramki.md`).
 - **Liczba postojów G-1597:** dłuższy odstęp (P2) wydłuża kolejki o ok. v·T na auto, a prawa ręka (P3) dodaje stania na wlotach równorzędnych. Kolejki dłuższe niż odcinek do poprzedniego skrzyżowania wrócą jako postoje. Środki: art. 25 ust. 4 pkt 1 w P3, T z pytania 3, pomiar przed i po w każdym PR.
 - **Zakleszczenie prawej ręki:** cztery wloty równorzędne naraz to w prawie impas; pkt 4.7 rozstrzyga go stałą kolejnością. Test w P3.
@@ -100,24 +100,23 @@ Odpowiedź użytkownika 19.12: wszystkie punkty według rekomendacji.
   - Objazd graczki tylko po jezdni i bez ruchu na drodze objazdu: z 1 m odstępu, a gdy się nie mieści, z 0,5 m (`PASS_LEAST`, reguła gry); inaczej auto czeka. Przy odstępie poniżej 1 m jedzie najwyżej 20 km/h (`creepBy`, reguła gry przez analogię do art. 20 ust. 2).
   - Auto pojawia się na rozkładzie tylko z całą drogą hamowania przed sobą. Spłoszony kierowca hamuje przed zawrotką z drogi hamowania, nie bliżej niż 12 m (`TURN_BRAKE`, reguła gry).
   - Pomiary przed i po są w opisie #2016, mutacje w `docs/mutacje/adr0133-p2b2.json`.
-- **Pierwszeństwa nie ma:** `yieldAtCrossing` w `systems/traffic-system.ts` nadal puszcza bliższego, przy remisie niższe id.
+- **Pierwszeństwa nie ma:** `yieldAtCrossing` w `systems/traffic-yield.ts:79` nadal puszcza bliższego, przy remisie niższe id.
 - **Danych o pierwszeństwie nie ma:** `wayNodeTags` (`tools/osm-import/src/osm.ts:154-163`) wycina `give_way` i `stop`. Trasa zna tylko prędkość, bez klasy drogi (`RouteRow`, `content/lublin/traffic-pieces.ts:17`; `TrafficRoute`, `content/traffic-lane.ts:29`).
 - `systems/traffic-signal.ts` to kierunkowskazy, nie światła. Światła dostają inną nazwę.
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików (`packages/sim/src`, chyba że podano) |
 |---|---|---|---|---|
-| P2b3 | 10% agresywnych cywilów: `BOLD_SHARE` 0 → 0,1 | S | dwie poprawki niżej | `world/driver-profile.ts`, `systems/traffic-wreck*`, `systems/traffic-system.ts` |
-| H5 (zrobione 23.12, #2044) | podział ruchu bez zmiany zachowania: `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts` | M | ADR-0136 etap 1 (`pushOut` do `traffic-push.ts`) | `systems/traffic-system.ts` (499 z 500 liczonych linii) |
+| P2b3 | 10% agresywnych cywilów: `BOLD_SHARE` 0 → 0,1 | S | dwie poprawki niżej | `world/driver-profile.ts`, `systems/traffic-wrecks.ts`, `systems/traffic-yield.ts` |
 | P3a | klasa drogi i znaki w tablicy tras, bez zmiany jazdy | M | nic | `tools/osm-import/src/osm.ts`, `content/lublin/traffic-pieces.ts`, `content/traffic-lane.ts`, wypiek `pnpm osm:props` |
-| P3b | pierwszeństwo z pkt 4, ronda, suwak, wjazd tylko z miejscem za skrzyżowaniem | L | H5, P3a | `systems/traffic-yield.ts`, `systems/traffic-bodies.ts` |
+| P3b | pierwszeństwo z pkt 4, ronda, suwak, wjazd tylko z miejscem za skrzyżowaniem | L | P3a | `systems/traffic-yield.ts`, `systems/traffic-bodies.ts` |
 | P3c | światła: zegar, lampy, czerwone dla ruchu | L | P3b | nowy `systems/traffic-lights.ts`, `packages/engine/src/renderer/mapcity/prop-street.ts:278`, `content/lublin/crossing-bands.ts` |
 | P3d | quickhack na światła i przejazd Seki na czerwonym jako niebezpieczna jazda; jeden PR, który zamyka też ADR-0139 E4 | M | P3c | `packages/core/src/hacking/quickhacks.ts`, `world/reckless.ts`, `packages/ui/src/i18n` |
 | P4 | korytarz życia, radiowóz przez skrzyżowanie, odstęp radiowozów z prędkości | M | P3b, ADR-0116 6i i 6o | `systems/traffic-siren.ts`, `world/police-pursuit.ts`, `world/police-driver.ts` |
-| P5 | piesi na przejściach | M | H5, ADR-0136 etapy 10 i 11 (wspólny odczyt „pieszy na drodze”) | nowy `systems/traffic-walkers.ts` |
+| P5 | piesi na przejściach | M | ADR-0136 etapy 10 i 11 (wspólny odczyt „pieszy na drodze”) | nowy `systems/traffic-walkers.ts`, klakson w `systems/traffic-drive.ts:42` |
 | P6 | zatrzymanie i postój, art. 49 | S | nic | `content/parked-street-rules.ts`, `world/police-row.ts` |
 | P7 | trolejbus odjeżdżający z przystanku | S | P3b | nowy `systems/traffic-trolley.ts` |
 
-Wspólny PR „pierwszeństwo” z pkt 4.4–4.6 podzielono na dane (P3a) i regułę (P3b), bo wypiek mapy zmienia inne pliki i ma osobną kontrolę kuratora. Światła idą zaraz po nich (decyzja 22.12).
+Wspólny PR „pierwszeństwo” z pkt 4.4–4.6 podzielono na dane (P3a) i regułę (P3b), bo wypiek mapy zmienia inne pliki i ma osobną kontrolę kuratora. Światła idą zaraz po nich (decyzja 22.12). P2b3, P3a i P6 mogą iść od razu.
 ### Wartości
 | Co | Wartość | Źródło |
 |---|---|---|
@@ -142,13 +141,12 @@ Wspólny PR „pierwszeństwo” z pkt 4.4–4.6 podzielono na dane (P3a) i regu
 ### Test przyjęcia
 Ziarna 3, 5 i 9, mediana, jeśli nie napisano inaczej.
 - **P2b3:** `traffic-wreck` w ziarnie 2 bez postoju 12 s (cel: do 5 s) i `traffic-junction-drive` w ziarnie 8 bez zderzenia na Cichej przy (−89; 324). Oba dziś padają przy `BOLD_SHARE` 0,1. Udział agresywnych na 1000 losowań: 8–12%.
-- **H5:** wszystkie `traffic-*` bez zmian, `pnpm bench:ab origin/main` w szumie.
 - **P3a:** każda trasa ma rangi na całej długości, dwa wypieki dają te same bajty.
 - **P3b, bez mapy:** równorzędne z prawej, lewoskręt z przeciwka, droga z pierwszeństwem, wlot na rondo, cztery wloty naraz, suwak. W każdym jedzie właściwy pojazd, a nikt nie czeka na wzajemne ustąpienie ponad 15 s. Dziś pada, bo jedzie bliższy.
 - **P3b, na mapie:** zero zderzeń brył w ziarnach 1–8 na pięciu punktach G-1597. Najpierw pomiar bez zmiany: G-1695 podaje jedno zderzenie na minutę szczytu w ziarnach 2, 3, 5, 8, 19, 20 i 21. Suma postojów nie większa niż po G-1597. `bench:ab`, mediana 10 par: najwyżej +3%.
 - **P3c:** 5 minut na 5 skrzyżowaniach: nikt poza syreną nie wjeżdża na czerwonym; średni czas przejazdu pięciu punktów G-1597 dłuższy najwyżej o 15%. O 23:30 działa pkt 4.
 - **P3d:** przejazd Seki na czerwonym z prędkością 4 m/s i większą daje ten sam wynik co jazda pod prąd, na żółtym nie.
-- **P4:** dwa radiowozy z syreną na skrzyżowaniu: oba ruszają w 5 s (G-1692, dziś czekają na siebie). Czas dojazdu do +10% względem stanu po ADR-0116 6i. `police-chase` z progiem 5 m bez zmiany.
+- **P4:** G-1692 (dwa radiowozy czekają na siebie na skrzyżowaniu) naprawia ADR-0116 6o, tu tylko sprawdzenie, że jego test dalej przechodzi. Czas dojazdu do +10% względem stanu po ADR-0116 6i. `police-chase` z progiem 5 m bez zmiany.
 - **P5:** pieszy wchodzący na zebrę zatrzymuje auto 2 m przed nią, stojący 3 m od niej nie zatrzymuje; graczka na zebrze nie jest objeżdżana; przy strumieniu pieszych auto rusza po 12–20 s.
 - **P6:** `parked-street-rules` z przypadkami za przejściem i 10 m od krawędzi skrzyżowania, liczba zaparkowanych przed i po w opisie PR.
 - **P7:** trolejbus po postoju (`TROLLEY_DWELL`, 12 s) rusza przed autem z tyłu; G-1640 nie wraca.
@@ -160,7 +158,7 @@ Ziarna 3, 5 i 9, mediana, jeśli nie napisano inaczej.
 - **Skrzyżowanie na granicy wczytanych kafli:** wlot bez wczytanej trasy nie liczy się do pierwszeństwa.
 - **Słaby telefon:** lampy świateł korzystają z istniejącego `trafficSignal`; koszt wywołań mierzy P3c w `npr-perf`.
 ### Zapis i złoty hash
-Schemat bez zmian. P4 podniesie go tylko, jeśli doda pole do jednostki policji, a tego plan nie przewiduje. `determinism` nie ma ruchu, więc się nie zmieni. `determinism-cars` ma wyłączony ruch i jeden radiowóz, więc też nie powinien. Zgody z 22.12 nie obejmują tego ADR-u: gdyby któryś hash się ruszył, pytanie wraca do użytkownika.
+Schemat bez zmian. P4 podniesie go tylko, jeśli doda pole do jednostki policji, a tego plan nie przewiduje. `determinism` nie ma ruchu, więc się nie zmieni. `determinism-cars` ma wyłączony ruch i jeden radiowóz, więc też nie powinien. Gdyby któryś hash się ruszył, obowiązuje zgoda ogólna z 23.12 („Determinizm i złoty hash”). Do użytkownika wraca tylko nowy pomysł na rozgrywkę.
 ### Czego nie wiadomo
 - Ile zderzeń jest dziś na main we wszystkich ziarnach 1–8. Rozstrzyga pomiar przed P3b, razem z paczką G-1694, G-1695, G-1777, G-1836 i G-1746.
 - Czy klasa drogi z OSM zgadza się ze znakami w Lublinie. Rozstrzyga kurator topografii po P3a.

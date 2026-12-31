@@ -97,9 +97,10 @@ Pomiar na `origin/main` 71f37600 (skan `contract-*`, `tools/glitch-scan/test/con
 
 ### Zapis i złoty hash
 - Zapis bez zmian we wszystkich etapach.
-- Hash: zgoda użytkownika jest tylko na 3c (cicha droga, 22.12). Pozostałe etapy nie dotykają podłogi testowej, więc zmiana oznacza stop i pytanie.
+- Hash: zgoda ogólna z 23.12 (`docs/decyzje.md`, „Zgody na zmiany zachowania gry”, pkt 1) obejmuje 3b2, 3b3, 3c i 3d, bo ich zachowanie przyjęto 22.12, a G-1038 i G-1851 są w rejestrze. 3b2, 3b3 i 3d nie dotykają podłogi testowej, więc przy zmianie autor najpierw szuka błędu.
 
 ### Czego nie wiadomo
+- Do sprawdzenia przy budowie (3b2 i 3c): czy liczby okien z 20–22.12 są aktualne. Od 24.12 wróg na tropie widzi w pełnym tempie (#2071); strażnik, który się nie zaniepokoił, widzi jak dotąd, wpływu na okna nie mierzono.
 - Czy 16 układów skrytki, które dziś przechodzą, spełnia próg 1,5 ×: ich okno startu to 0,6 s co 8 s. Etap 3c zaczyna od tego pomiaru. Jeśli nie spełniają, przerwę dostaje także zwykły strażnik przy blokadzie.
 - Czy 12 s ma obowiązywać też w biurze. Zostawiam 30 s, bo przerwę zapowiada hak; rozstrzyga użytkownik po grze, jeśli czekanie będzie nudne.
 - Czy hak `hook_hack_2` wskazuje martwy kąt strzelca („pod schodami wieży”): promień w 3b3. Teksty Genzō i haków są już zgodne z dachem hali, więc wpis w „Długu sceny” karty nabrzeża kasuje 3b3.
