@@ -119,6 +119,12 @@ describe("the near blocks' trees and bollards in tiles of two levels of detail",
     expect(at(FAR_REACH - 5)).toEqual([12, 13, 14]);
   });
 
+  it("keeps the coarse trees to 165 m and draws the far ones from 185 m on", () => {
+    const mesh = new MeshClass("block", new Scene(new NullEngine()));
+    const lod = new TileLod(mesh, Uint16Array.from({ length: 9 }, (_, i) => i), 0, [{ x: 0, z: 0, full: [0, 4], coarse: [4, 7], far: [7, 9] }]);
+    expect([165, 185].map((x) => (lod.show({ x, z: 0 }), mesh.getTotalIndices()))).toEqual([3, 2]);
+  });
+
   it("draws the generator's trees from afar in their own far model, the rest of the tile as it was", () => {
     const [grown, plain] = [true, false].map((full) => toWorld(pieces, { x: 0, y: 0, z: 0 }, full)) as [ReturnType<typeof toWorld>, ReturnType<typeof toWorld>];
     const size = (r: readonly [number, number]): number => r[1] - r[0];
@@ -129,6 +135,21 @@ describe("the near blocks' trees and bollards in tiles of two levels of detail",
     expect(bollard).toBeGreaterThan(0);
     expect(size(tile!.far)).toBe(bollard + sum((s) => farGrownOf(s)!));
     expect(sum((s) => farGrownOf(s)!) * 8).toBeLessThan(sum(midTree));
+    // What lies in the ranges, not their lengths alone: the bollard at both levels, the trees each at its own.
+    const layout = new TileLayout(grown, "high");
+    let end = 0;
+    const drawnIn = (r: readonly [number, number]): unknown[] => {
+      end = 0;
+      return layout.placements.filter(({ model }) => {
+        const from = end;
+        end += model().indices.length;
+        return from >= r[0] && end <= r[1];
+      }).map(({ model }) => model());
+    };
+    const others = drawnIn(tile!.coarse).filter((m) => !trees.some((p) => midTree(p.shape) === m));
+    expect(others).toHaveLength(2);
+    expect(drawnIn(tile!.coarse)).toEqual([...trees.map((p) => midTree(p.shape)), ...others]);
+    expect(drawnIn(tile!.far)).toEqual([...others, ...trees.map((p) => farGrownOf(p.shape))]);
     // Without the full look, and on the phones in it, there is no such level.
     for (const [list, quality] of [[plain, "high"], [plain, "low"], [grown, "low"]] as const) for (const t of new TileLayout(list, quality).tiles(0)) expect(t.far).toEqual(t.coarse);
   });
