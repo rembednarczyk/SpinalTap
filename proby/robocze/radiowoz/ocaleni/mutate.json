@@ -1,0 +1,431 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/radiowoz/ocaleni.json",
+ "ref": "HEAD",
+ "sha": "559927a806b2b6d229feecf02f367faa266be18a",
+ "baseline": {
+  "files": 5,
+  "tests": 70,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "solids67 *",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > a unit on a call over the links by a lamp (G-2188) kept aside it goes by what stands from where it is to `ahead` m on, both ends read, and not by what is behind it: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "1a78ab8967c8283c"
+  },
+  {
+   "name": "solids67 <",
+   "file": "packages/sim/src/world/police-solids.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/police-solids.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-solids.test.ts > a unit on a call over the links by a lamp (G-2188) kept aside it goes by what stands from where it is to `ahead` m on, both ends read, and not by what is behind it: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-solids.test.ts"
+   ],
+   "key": "81db86c76257c9bb"
+  },
+  {
+   "name": "turn118 tx",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "66d6e2eb82b0c9f2"
+  },
+  {
+   "name": "turn118 endtx",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) the same on a lane east as on one north: AssertionError: expected [ 36.5, 36.5 ] to deeply equal [ 36.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "6b2b495951811860"
+  },
+  {
+   "name": "turn118 tz",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) reading where its tail runs as it backs up, back onto its lane, not straight behind it: AssertionError: expected [ 36.5, 31.5 ] to deeply equal [ 36.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "fc618b1828b3f9b6"
+  },
+  {
+   "name": "turn118 endtz",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) not with something behind it: a car waiting, one parked, somebody: AssertionError: expected [ 36.5, 36.5 ] to deeply equal [ 36.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "54d8e2c6bd83d355"
+  },
+  {
+   "name": "turn121 x",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) not with something behind it: a car waiting, one parked, somebody: AssertionError: expected [ 36.5, 36.5 ] to deeply equal [ 36.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "a6c7acf5a91a382e"
+  },
+  {
+   "name": "turn121 z",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) not with something behind it: a car waiting, one parked, somebody: AssertionError: expected [ 36.5, 36.5 ] to deeply equal [ 36.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "54dfc44efe1d7d3d"
+  },
+  {
+   "name": "turn123",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-by-her.test.ts > somebody come up to where a unit turns back, its car there already (G-2235) driving yet, the place it turns back at within the metres it brakes in but before it: nothing to back up for: AssertionError: expected [ null, null ] to deeply equal [ 36.5, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts"
+   ],
+   "key": "e9635dbea911ad13"
+  },
+  {
+   "name": "beside34",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-keep-line.test.ts"
+   ],
+   "key": "49017783eb4389a7"
+  },
+  {
+   "name": "round165",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-round-map.test.ts"
+   ],
+   "key": "0ec0cb42a08f94fa"
+  },
+  {
+   "name": "driver350",
+   "file": "packages/sim/src/world/police-driver.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-wait-by.test.ts > one waiting beside a unit's way (G-2203) so it does round a bend, where its car drives outward of its nose as it turns: AssertionError: expected 0.19640092105737966 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "cfd9f8cec905f555"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ocaleni mut2",
+  "mutacje": [
+   {
+    "nazwa": "solids67 *",
+    "plik": "packages/sim/src/world/police-solids.ts",
+    "tekst": "Math.floor(along * 2) / 2",
+    "zamiana": "Math.floor(along / 2) / 2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "solids67 <",
+    "plik": "packages/sim/src/world/police-solids.ts",
+    "tekst": "let s = Math.floor(along * 2) / 2; s <= ",
+    "zamiana": "let s = Math.floor(along * 2) / 2; s < ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-solids.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turn118 tx",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "x: car.pos.x - tx * rear",
+    "zamiana": "x: car.pos.x - tx / rear",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turn118 endtx",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "x: end.x - end.tx * rear",
+    "zamiana": "x: end.x - end.tx / rear",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turn118 tz",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "z: car.pos.z - tz * rear",
+    "zamiana": "z: car.pos.z - tz / rear",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turn118 endtz",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "z: end.z - end.tz * rear",
+    "zamiana": "z: end.z - end.tz / rear",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turn121 x",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "(then.x - now.x)",
+    "zamiana": "(then.x + now.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turn121 z",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "(then.z - now.z)",
+    "zamiana": "(then.z + now.z)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ]
+   },
+   {
+    "nazwa": "turn123",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "far > 0 ? d / far : 0",
+    "zamiana": "d / far",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-turn-by-her.test.ts"
+    ]
+   },
+   {
+    "nazwa": "beside34",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "clear && Math.abs(middle) > Math.abs(nose) ?",
+    "zamiana": "clear ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-keep-line.test.ts"
+    ]
+   },
+   {
+    "nazwa": "round165",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "mapLeaves(mapClear, path, along, BACK_ROOM",
+    "zamiana": "mapLeaves(mapClear, path, 0, BACK_ROOM",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-round-map.test.ts"
+    ]
+   },
+   {
+    "nazwa": "driver350",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "(v * curveAt(path, along)) / TURN.slide",
+    "zamiana": "(v * curveAt(path, 0)) / TURN.slide",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-wait-by.test.ts"
+    ]
+   }
+  ]
+ }
+}
