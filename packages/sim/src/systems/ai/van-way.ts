@@ -2,7 +2,7 @@ import type { EntityId, Vec3 } from "@seki/core";
 import { TRAFFIC_ROWS } from "../../content/traffic";
 import type { VehicleState } from "../../world/components";
 import type { SimContext } from "../../world/context";
-import { BODY, SIDE_MARGIN } from "../traffic-yield";
+import { BODY, SIDE_MARGIN } from "../traffic-bodies";
 import { type Walker, holdLanePlace } from "./crowd-walk";
 
 /*

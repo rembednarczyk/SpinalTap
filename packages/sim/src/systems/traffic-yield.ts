@@ -5,7 +5,7 @@ import type { Entity, VehicleState } from "../world/components";
 import type { SimContext } from "../world/context";
 import { reactionOf } from "../world/driver-profile";
 import { lanePose } from "../world/traffic";
-import { bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
+import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
 import { CRAWL, creepBy, safeSpeed } from "./traffic-headway";
 import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
@@ -17,6 +17,7 @@ import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSi
  * alone puts the smallest of them together (`hold`).
  */
 
+export { BODY, SIDE_MARGIN };
 export type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
 export type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
 
@@ -39,9 +40,6 @@ export interface Ahead {
  * risk, no number).
  */
 export const BRAKE = 6;
-/** A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives round (art. 23 ust. 1 pkt 2 PoRD, no number). */
-export const BODY = 0.38;
-export const SIDE_MARGIN = 0.35;
 /** Further than a vehicle drives and steps aside in a step, round its footprint (m): who it may push out; reckoning. */
 const NEAR_MOVE = 1;
 /** Gap a vehicle leaves before someone in its way, and before the vehicle ahead, at rest (m): rule of the game, Gipps's s0
