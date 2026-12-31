@@ -1,206 +1,700 @@
 {
  "spec": "/home/runner/work/_temp/lista.json",
  "ref": "HEAD",
- "sha": "f34ac0d7ea8f77216bf3f9b3e4da1afd74ad87f2",
+ "sha": "c3428612817180bb41e66a82bb40ffd054f14ea5",
  "baseline": {
-  "files": 4,
-  "tests": 39,
-  "failedFiles": [],
+  "files": 47,
+  "tests": 516,
+  "unfinished": 0,
+  "failedFiles": [
+   "packages/sim/test/police-unit-golden.test.ts",
+   "packages/sim/test/traffic-golden.test.ts"
+  ],
   "note": "",
-  "result": "przechodzi",
+  "result": "pada",
   "loadOnly": false,
-  "failed": []
+  "failed": [
+   "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+   "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call far from her, in and out of her reach (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call far from her, in and out of her reach (seed 1) 1` mismatched",
+   "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call's unit stuck behind her back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call's unit stuck behind her back (seed 1) 1` mismatched"
+  ]
  },
  "rows": [
   {
-   "name": "PLACE_SHORT 1.5",
+   "name": "BACK_ON ×3",
+   "file": "packages/sim/src/world/police-beside.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 77,
+    "unfinished": 47,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
+   ],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/app/test/audio-cues.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/police-stop.test.ts"
+   ],
+   "key": "6542fb1c2a56bfe2",
+   "auto": {
+    "constant": "BACK_ON",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "BEND_STEP ×3",
    "file": "packages/sim/src/world/police-driver.ts",
    "expected": "pada",
    "outcome": {
-    "files": 4,
-    "tests": 34,
+    "files": 47,
+    "tests": 57,
+    "unfinished": 30,
     "failedFiles": [
-     "packages/sim/test/police-stop-short.test.ts"
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
     ],
     "note": "",
     "result": "pada",
     "loadOnly": false,
     "failed": [
-     "packages/sim/test/police-stop-short.test.ts > a unit comes to rest short of a car standing on its way (G-1805) behind one parked at its call it parks at its place, a metre and a half short of it at most, not past it: AssertionError: expected 147.00756147606685 to be greater than 147.5"
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
     ]
    },
-   "baselineFails": [],
-   "seconds": 18,
-   "tests": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
-    "packages/sim/test/police-round-parked.test.ts",
-    "packages/sim/test/police-round-wreck.test.ts"
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
    ],
-   "key": "d5730bfce0cf612e"
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-chase.test.ts",
+    "packages/sim/test/police-comes-on.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-kerb-solids.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursue-look.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-lane.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-row-calls.test.ts",
+    "packages/sim/test/police-shots-leave-beat.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-stop-short.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/police-zero-way.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-standing-swing.test.ts",
+    "packages/sim/test/police-armed.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-crew-seats.test.ts",
+    "packages/sim/test/police-pit-approach-rules.test.ts",
+    "packages/sim/test/police-pit-approach.test.ts",
+    "packages/sim/test/police-pit-oncoming.test.ts",
+    "packages/sim/test/police-round-map.test.ts"
+   ],
+   "key": "6a916ac4b4b6044d",
+   "auto": {
+    "constant": "BEND_STEP",
+    "side": "×3"
+   }
   },
   {
-   "name": "BODY_ROOM 7.5",
-   "file": "packages/sim/src/world/police-driver.ts",
-   "expected": "pada",
-   "outcome": {
-    "files": 4,
-    "tests": 39,
-    "failedFiles": [
-     "packages/sim/test/police-round-wreck.test.ts"
-    ],
-    "note": "",
-    "result": "pada",
-    "loadOnly": false,
-    "failed": [
-     "packages/sim/test/police-round-wreck.test.ts > a unit on a call goes round what stands on its way for good, in her sight (G-1802) a wreck at a slant (0.2 rad): on its left, on the carriageway, without touching it: AssertionError: expected 159.6571663968868 to be greater than 160"
-    ]
-   },
-   "baselineFails": [],
-   "seconds": 15,
-   "tests": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
-    "packages/sim/test/police-round-parked.test.ts",
-    "packages/sim/test/police-round-wreck.test.ts"
-   ],
-   "key": "27477888988624a6"
-  },
-  {
-   "name": "BACK_ROOM 15",
+   "name": "MAX_ASIDE ×3",
    "file": "packages/sim/src/world/police-round.ts",
    "expected": "pada",
    "outcome": {
-    "files": 4,
-    "tests": 39,
+    "files": 22,
+    "tests": 77,
+    "unfinished": 47,
     "failedFiles": [
-     "packages/sim/test/police-round-wreck.test.ts"
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
     ],
     "note": "",
     "result": "pada",
     "loadOnly": false,
     "failed": [
-     "packages/sim/test/police-round-wreck.test.ts > where a unit on a call waits behind it instead (G-1802) a wreck in a queue: with one waiting less than 30 m past it, it has no room to come back to its lane; with more it goes round: AssertionError: expected 20.6 to be -1 // Object.is equality"
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
     ]
    },
-   "baselineFails": [],
-   "seconds": 15,
-   "tests": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
-    "packages/sim/test/police-round-parked.test.ts",
-    "packages/sim/test/police-round-wreck.test.ts"
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
    ],
-   "key": "1a67f94239aac238"
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "3161b8b203be69fa",
+   "auto": {
+    "constant": "MAX_ASIDE",
+    "side": "×3"
+   }
   },
   {
-   "name": "ROUND_STEP 2",
+   "name": "BACK_ROOM ×3",
    "file": "packages/sim/src/world/police-round.ts",
    "expected": "pada",
    "outcome": {
-    "files": 4,
-    "tests": 39,
-    "failedFiles": [],
+    "files": 22,
+    "tests": 77,
+    "unfinished": 47,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
     "note": "",
-    "result": "przechodzi",
+    "result": "pada",
     "loadOnly": false,
-    "failed": []
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
+    ]
    },
-   "baselineFails": [],
-   "seconds": 18,
-   "tests": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
-    "packages/sim/test/police-round-parked.test.ts",
-    "packages/sim/test/police-round-wreck.test.ts"
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
    ],
-   "key": "86021ffb3d1fed80"
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "d773dff9c044dd73",
+   "auto": {
+    "constant": "BACK_ROOM",
+    "side": "×3"
+   }
   },
   {
-   "name": "porzucone auto także w pościgu",
+   "name": "STEP ×3",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 77,
+    "unfinished": 47,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
+   ],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/app/test/audio-cues.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/police-stop.test.ts"
+   ],
+   "key": "a96c05aec68212bd",
+   "auto": {
+    "constant": "STEP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "police-stages.ts:172 warunek",
    "file": "packages/sim/src/systems/police-stages.ts",
    "expected": "pada",
    "outcome": {
-    "files": 4,
-    "tests": 39,
+    "files": 21,
+    "tests": 77,
+    "unfinished": 47,
     "failedFiles": [
-     "packages/sim/test/police-round-wreck.test.ts"
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
     ],
     "note": "",
     "result": "pada",
     "loadOnly": false,
     "failed": [
-     "packages/sim/test/police-round-wreck.test.ts > what a unit reads as standing on its way for good (G-1802) hunting her, not the car she left: they stop before it as they did: AssertionError: expected true to be falsy"
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
     ]
    },
-   "baselineFails": [],
-   "seconds": 18,
-   "tests": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
-    "packages/sim/test/police-round-parked.test.ts",
-    "packages/sim/test/police-round-wreck.test.ts"
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
    ],
-   "key": "31d4fd2dd4384a5e"
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/app/test/audio-cues.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/police-stop.test.ts"
+   ],
+   "key": "adef2da70f8cc695"
   },
   {
-   "name": "BRAKE_GAIN ×3",
-   "file": "packages/sim/src/world/police-driver.ts",
+   "name": "police-beside.ts:44 argument",
+   "file": "packages/sim/src/world/police-beside.ts",
    "expected": "pada",
    "outcome": {
-    "files": 4,
-    "tests": 39,
-    "failedFiles": [],
+    "files": 21,
+    "tests": 77,
+    "unfinished": 47,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
     "note": "",
-    "result": "przechodzi",
+    "result": "pada",
     "loadOnly": false,
-    "failed": []
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
+    ]
    },
-   "baselineFails": [],
-   "seconds": 18,
-   "tests": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
-    "packages/sim/test/police-round-parked.test.ts",
-    "packages/sim/test/police-round-wreck.test.ts"
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
    ],
-   "key": "2b985ae76ee21c54",
-   "auto": {
-    "constant": "BRAKE_GAIN",
-    "side": "×3"
-   }
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/app/test/audio-cues.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/police-stop.test.ts"
+   ],
+   "key": "d46e575dc2257e38"
   },
   {
-   "name": "BACK_RATE ×3",
+   "name": "police-round.ts:165 argument",
    "file": "packages/sim/src/world/police-round.ts",
    "expected": "pada",
    "outcome": {
-    "files": 4,
-    "tests": 39,
+    "files": 22,
+    "tests": 77,
+    "unfinished": 47,
     "failedFiles": [
-     "packages/sim/test/police-round-parked.test.ts"
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
     ],
     "note": "",
     "result": "pada",
     "loadOnly": false,
     "failed": [
-     "packages/sim/test/police-round-parked.test.ts > when it goes round a parked car, and back to its lane after (G-1799) held up before by a body, a car within reach it does not go round unless held by it; short of it it is back in its lane: AssertionError: expected +0 to be close to 0.2, received difference is 0.2, but expected 0.0000049999999999999996"
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
     ]
    },
-   "baselineFails": [],
-   "seconds": 18,
-   "tests": [
-    "packages/sim/test/police-gap.test.ts",
-    "packages/sim/test/police-stop-short.test.ts",
-    "packages/sim/test/police-round-parked.test.ts",
-    "packages/sim/test/police-round-wreck.test.ts"
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
    ],
-   "key": "fb61c5a8b7535d54",
-   "auto": {
-    "constant": "BACK_RATE",
-    "side": "×3"
-   }
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "3a4b960d1c393694"
+  },
+  {
+   "name": "police-round.ts:302 argument",
+   "file": "packages/sim/src/world/police-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 22,
+    "tests": 77,
+    "unfinished": 47,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
+   ],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-corner-streets.test.ts",
+    "packages/sim/test/police-one-way.test.ts",
+    "packages/sim/test/police-round-map.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-corner.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-turn.test.ts",
+    "packages/sim/test/police-wait-by.test.ts"
+   ],
+   "key": "9f36288f855dd298"
+  },
+  {
+   "name": "police-turn.ts:159 warunek",
+   "file": "packages/sim/src/world/police-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 77,
+    "unfinished": 47,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts",
+     "packages/sim/test/traffic-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected.",
+     "packages/sim/test/traffic-golden.test.ts > the traces of the street's traffic (ADR-0133, H5) a siren coming through (seed 1): Error: Snapshot `the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/traffic-golden.test.ts"
+   ],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/app/test/audio-cues.test.ts",
+    "packages/sim/test/police-siren.test.ts",
+    "packages/sim/test/police-stop.test.ts"
+   ],
+   "key": "9a2ecc6067fa88f4"
   }
  ],
- "stopped": null
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "BACK_ON ×3",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "const BACK_ON = 10;",
+    "zamiana": "const BACK_ON = 30;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "BACK_ON",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "BEND_STEP ×3",
+    "plik": "packages/sim/src/world/police-driver.ts",
+    "tekst": "const BEND_STEP = 3;",
+    "zamiana": "const BEND_STEP = 9;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "BEND_STEP",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "MAX_ASIDE ×3",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "const MAX_ASIDE = 2.8;",
+    "zamiana": "const MAX_ASIDE = 8.4;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "MAX_ASIDE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "BACK_ROOM ×3",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "const BACK_ROOM = 30;",
+    "zamiana": "const BACK_ROOM = 90;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "BACK_ROOM",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "STEP ×3",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "const STEP = 0.5;",
+    "zamiana": "const STEP = 1.5;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "STEP",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "police-stages.ts:172 warunek",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, call && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), curves);",
+    "zamiana": "  const input = pursue(car, u.path, u.along, Math.min(most, by.most, beside, speedOn(u.path, u.along) * paceOf(u)), gap, aside, chord, true && (keepsLine(u.path, u.along) || takenBeside(u.path, u.along, KEEPS_ON, near)), curves);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/systems/police-stages.ts:172 call → true",
+     "symbol": "drive"
+    }
+   },
+   {
+    "nazwa": "police-beside.ts:44 argument",
+    "plik": "packages/sim/src/world/police-beside.ts",
+    "tekst": "    for (let d = half.z; d <= Math.min(reach, half.z + BACK_ON) && gap === Infinity; d += 0.5) {\n      const p = back(d);\n      if (!clear(p.x, p.z, half.x)) gap = d - half.z;",
+    "zamiana": "    for (let d = half.z; d <= Math.min(reach, half.z + BACK_ON) && gap === Infinity; d += 0.5) {\n      const p = back(0);\n      if (!clear(p.x, p.z, half.x)) gap = d - half.z;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-beside.ts:44 d → 0",
+     "symbol": "besideGap"
+    }
+   },
+   {
+    "nazwa": "police-round.ts:165 argument",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "  if (mapClear && !mapLeaves(mapClear, path, along, BACK_ROOM, aside + Math.sign(aside) * WIDE)) return false;",
+    "zamiana": "  if (mapClear && !mapLeaves(mapClear, path, 0, BACK_ROOM, aside + Math.sign(aside) * WIDE)) return false;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-round.ts:165 along → 0",
+     "symbol": "clearToDriveOff"
+    }
+   },
+   {
+    "nazwa": "police-round.ts:302 argument",
+    "plik": "packages/sim/src/world/police-round.ts",
+    "tekst": "-side",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-round.ts:302 -side → 0",
+     "symbol": "roundBody"
+    }
+   },
+   {
+    "nazwa": "police-turn.ts:159 warunek",
+    "plik": "packages/sim/src/world/police-turn.ts",
+    "tekst": "Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz >= BACK_UP.facing",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-turn.ts:159 Math.sin(yaw) * p.tx + Math.cos(yaw) * p.tz >= BACK_UP.facing → true",
+     "symbol": "turnShort"
+    }
+   }
+  ]
+ }
 }
