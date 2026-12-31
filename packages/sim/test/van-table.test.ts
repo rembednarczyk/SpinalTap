@@ -32,13 +32,14 @@ describe("the table of the vans' lines (G-2224)", () => {
 });
 
 describe("a street's piece as its van drives it (G-2285)", () => {
+  const line = (x: number, from: number, to: number): [number, number][] => [[x, from], [x, to]];
   const piece = (use: "deliveries" | "cars", id = "Wąska#1:d") => ({
-    route: { id, street: "Wąska", use, points: [[0, 0], [0, 200]] as const, length: 200, speed: 3.5, vehicles: 1, stops: [] },
+    route: { id, street: "Wąska", use, points: line(0, 0, 200), length: 200, speed: 3.5, vehicles: 1, stops: [] },
     cutStart: true,
     cutEnd: false,
   });
-  const way = (from: number, to: number) => ({ from, to, points: [[1, from], [1, to]] as const });
-  const row = (...ways: ReturnType<typeof way>[]) => ({ axis: [[0, 0], [0, 200]] as const, ways });
+  const way = (from: number, to: number) => ({ from, to, points: line(1, from, to) });
+  const row = (...ways: ReturnType<typeof way>[]) => ({ axis: line(0, 0, 200), ways });
 
   it("is every stretch the table holds for that street, each on its own line, not the first alone", () => {
     setVanTable({ "Szeroka#1:d": row(way(0, 200)), "Wąska#1:d": row(way(0, 80), way(84, 84 + MIN_ROUTE - 1), way(135, 200)) } satisfies VanTable);

@@ -11,6 +11,7 @@ import { groundY } from "../src/content/lublin/terrain";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { SIM_DT } from "../src/step-rate";
 import { makeWayForVan } from "../src/systems/ai/van-way";
+import type { Vehicle } from "../src/systems/traffic-bodies";
 import { clearsSeat, lookAhead } from "../src/systems/traffic-yield";
 import type { SimContext } from "../src/world/context";
 import { CIVIL } from "../src/world/driver-profile";
@@ -164,7 +165,7 @@ describe("what a delivery van reads before it", () => {
   const allowed = (ahead: number, off: number, o: Partial<Entity>): number => {
     const [p, q] = [lanePose(r, 200), lanePose(r, 200 + ahead)];
     const who = { id: 7, position: ground(q.x + q.tz * off, q.z - q.tx * off), body: { radius: 0.35, height: 1.7 }, velocity: { x: 0, y: 0, z: 0 }, ...o } as unknown as Entity;
-    const v = { id: 9, position: ground(p.x, p.z), yaw: p.yaw, vehicle: { route: i, s: 200, v: 0, aside: 0, blocked: 0, half: VAN, damage: 0 } } as unknown as V;
+    const v = { id: 9, position: ground(p.x, p.z), yaw: p.yaw, vehicle: { route: i, s: 200, v: 0, aside: 0, blocked: 0, half: VAN, damage: 0 } } as unknown as Vehicle;
     const world = new World<Entity>();
     world.add(who);
     return lookAhead({ world } as unknown as SimContext, v, new Map([[v.id, v]]), p).allowed;
