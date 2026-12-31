@@ -6419,19 +6419,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2305 Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
 - Ważność: S3 · Zasięg: Grodzka, poranne dostawy
 - Opis: Kontrola #2239: auto dostawcze staje na s 114 przed wrogiem hebi-grodzka-bridge-2 (651,2; 69,3) w ziarnach 1, 2, 11 i 12, tak samo na main. To wrogowie na stałym miejscu, więc zmiana dla przechodniów (G-2283) ich nie dotyczy.
-- Status: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2306 Przechodnie zastygają przy aucie, które stoi przed Seki
 - Ważność: S4 · Zasięg: ulice piesze, gdy Seki stoi przed autem kilka minut
 - Opis: Kontrola #2239: na Krakowskim s 430, gdy Seki stoi 3 minuty przed autem, przy aucie stoi nieruchomo do 5 przechodniów, do ok. 160 s, tak samo na main.
-- Status: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2307 Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dobre
 - Ważność: S4 · Zasięg: Krakowskie s 48 i 321, Grodzka d/1 s 86, rzadko
 - Opis: Kontrola #2239: krok w bok blokuje bryła, krok w tył auto (koniec makeWayForVan w van-way.ts). Po naprawie G-2283 zdarza się w 1 z 200 spotkań, na main było 15 z 215. Możliwa naprawa: przechodzień, który chwilę nie rusza z miejsca, idzie do przodu przed auto.
-- Status: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2311 Pasek kamizelki Seki odstaje od ciała na krawędzi
@@ -6488,6 +6488,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2244: 0,63–0,71 kJ w 6 z 8 przejazdów, tak samo na main.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
+
+### G-2320 Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
+- Ważność: S4 · Zasięg: wzór vlepki, 20 miejsc, jedno przy (395,18; −60,15) w okolicy kościoła św. Ducha
+- Opis: Kontrola #2246: zmienić na „MOKRO ALE CIEPŁO” przy najbliższym przeliczeniu atlasu (razem z G-2288, które i tak przelicza kafle).
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
