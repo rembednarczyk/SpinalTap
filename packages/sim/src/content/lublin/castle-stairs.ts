@@ -1,5 +1,6 @@
 import type { GroundPoint } from "@seki/core";
 import type { Ramp } from "./shape";
+import { BAND_CELL } from "./step-bands";
 
 /**
  * The stairs from Plac Zamkowy up to the castle (T-113, G-849). The import's terrain is a smooth
@@ -25,17 +26,23 @@ export const CASTLE_LANDINGS = {
 const SQUARE_FOOT = -19.16;
 
 /**
- * The cell of the stairs' ground (m), half of other steps' (`STEPS_CELL`): the flights stand askew to
- * the grid, and on 1.25 m a slope 3.9 m long ends up to a cell off the last step, so a ramp of 0.4 m
- * was left on the landing past it or the steps stood uneven under it.
+ * The cell of the stairs' ground (m), as under the other flights: the flights stand askew to the grid,
+ * and a slope 3.9 m long ends up to a cell off the last step. On 1.25 m a ramp of 0.4 m was left on the
+ * landing past it, on 0.625 m the 13 even steps of the last flight sank in its slope and stood uneven (G-2277).
  */
-export const CASTLE_CELL = 0.625;
+export const CASTLE_CELL = BAND_CELL;
 
 /**
  * How wide the stairs' ground is laid (m): their 10.4 m and past the cells under them to either side, so no
- * point of the slope beside them pulls the ground up through a tread. Past it the terrain is the import's within one cell of its grid.
+ * point of the slope beside them pulls the ground up through a tread. Past it are the banks (`BANK`), then the import's terrain.
  */
-const WIDTH = 12.8;
+const WIDTH = 11.5;
+
+/**
+ * How far past the stairs' ground to either side it eases into the import's (m). The path w65351910 goes over
+ * the upper landing, and off its edge, 0.8 m high in one cell of 0.3125 m: as steep over this as a walker climbs.
+ */
+const BANK = 1.6;
 
 /** A flight of the stairs, foot to top as its way runs, the levels it joins, and how much of each end is level with them (m; below 0, how far its slope goes on past it). */
 interface CastleFlight {
@@ -51,8 +58,8 @@ const FLIGHTS: readonly CastleFlight[] = [
   { foot: { x: 766.95, z: 244.75 }, top: { x: 768.35, z: 244.65 }, from: SQUARE_FOOT, to: CASTLE_LANDINGS.square, level: [-0.5, -0.3] },
   // w1305940836, 12 steps, shorter than its run: the grid rounds a slope's ends, so they are level with the landings.
   { foot: { x: 776.8, z: 244 }, top: { x: 781.4, z: 243.6 }, from: CASTLE_LANDINGS.square, to: CASTLE_LANDINGS.lower, level: [0.3, 0.3] },
-  // w1305889408, 40 steps.
-  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0, 0] },
+  // w1305889408, 40 steps: its slope starts and ends inside its run, as the last flight's, so no step lands on the ends of its strips, cut askew by 1 cm.
+  { foot: { x: 784.7, z: 243.4 }, top: { x: 800.3, z: 242.5 }, from: CASTLE_LANDINGS.lower, to: CASTLE_LANDINGS.upper, level: [0.2, 0.1] },
   // w1305940837, 13 steps in 3.9 m, the shortest treads: its slope ends with the top step and the landing starts level.
   { foot: { x: 802.7, z: 242.4 }, top: { x: 806.6, z: 242.1 }, from: CASTLE_LANDINGS.upper, to: CASTLE_LANDINGS.top, level: [0.2, 0.1] },
 ];
@@ -80,8 +87,8 @@ const UNDER = 0.8;
 /** The last flight's landing's grade up to the NMT: in one piece with it, no kerb at the end of its level stretch. */
 const topGrade = ({ foot, top, to }: CastleFlight): Ramp => ramp(past(top, foot, -TOP_LEVEL), past(top, foot, -TOP_END.past), to, TOP_END.y);
 
-/** The stairs' ground: a level stretch a landing, then an even grade a flight over them, square across, laid in finer cells of their own (`fineUnder`, `terrain.ts`). */
-export const CASTLE_RAMPS: readonly Ramp[] = [
+/** The ground under the stairs: a level stretch a landing, then an even grade a flight over them, square across. */
+const STAIRS: readonly Ramp[] = [
   topGrade(FLIGHTS[FLIGHTS.length - 1]!),
   ...FLIGHTS.map((f, i) => {
     const next = FLIGHTS[i + 1];
@@ -90,3 +97,13 @@ export const CASTLE_RAMPS: readonly Ramp[] = [
   }),
   ...FLIGHTS.map(slope),
 ];
+
+/** A piece's bank to either side, drawn in from the stairs' own ends (`foot`, `top`): past them the ground is the import's. */
+const bank = (r: Ramp, foot: number, top: number): Ramp => {
+  const len = Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z);
+  const y = (t: number) => r.ya + ((r.yb - r.ya) * t) / len;
+  return { ...r, a: past(r.a, r.b, foot), b: past(r.b, r.a, top), ya: y(foot), yb: y(len - top), blend: BANK };
+};
+
+/** The stairs' ground, laid in finer cells of its own (`fineUnder`, `terrain.ts`): the banks beside it first, so past a flight's end none of its bank is left on the next piece. */
+export const CASTLE_RAMPS: readonly Ramp[] = [...STAIRS.map((r, i) => bank(r, i === STAIRS.length - FLIGHTS.length ? BANK : 0, i === 0 ? BANK : 0)), ...STAIRS];

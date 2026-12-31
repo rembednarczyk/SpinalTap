@@ -1,0 +1,10 @@
+{
+  "opis": "Przewrót przerwany przed czasem i osłona, z której postać zawraca albo która znika (G-2273, G-1387, G-1388): podłączenia i miejsca, których nie psuje samo narzędzie.",
+  "testy": ["packages/engine/test/roll-cut.test.ts", "packages/engine/test/cover-turned.test.ts", "packages/engine/test/cover-clips.test.ts", "packages/engine/test/stance-changes.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-cut.test.ts"],
+  "mutacje": [
+    { "nazwa": "przewrót przerwany bez przejścia", "plik": "packages/engine/src/renderer/clips/roll-clips.ts", "tekst": "< PUT) calmOver(rig, ROLL_UP);", "zamiana": "< PUT) void 0;", "oczekiwanie": "pada" },
+    { "nazwa": "skok z przewrotu po lądowaniu bez przejścia", "plik": "packages/engine/src/renderer/character-views.ts", "tekst": "      leaveLandingRoll(v.rig, t.air);\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "osłona zniknęła: ogłuszony i złapany od razu w swojej pozie", "plik": "packages/engine/src/renderer/clips/cover-clips.ts", "tekst": "if (s && down) calmOver(rig, DOWN);", "zamiana": "", "oczekiwanie": "pada", "testy": ["packages/engine/test/cover-turned.test.ts"] },
+    { "nazwa": "zawrót w wejściu z ostatniej klatki wejścia, nie z tej, w której był", "plik": "packages/engine/src/renderer/clips/cover-clips.ts", "tekst": "[lowFrame(rig, true, s.from, w)]", "zamiana": "[lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w)]", "oczekiwanie": "pada", "testy": ["packages/engine/test/cover-turned.test.ts"] }
+  ]
+}
