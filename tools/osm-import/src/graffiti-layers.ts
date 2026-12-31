@@ -16,6 +16,11 @@ const LIT = 9;
 /** How much of an older piece's width the younger ones take at most, a letter or so, and one of them at least; and how many go over others on a wall. */
 export const COVERS = [0.1, 0.28] as const;
 const OVER = 3;
+/** And of a throw-up a poster or another throw-up takes less than its first letter, or the word is lost. */
+export const WORD_COVER = 0.15;
+const OPAQUE: ReadonlySet<GraffitiKind> = new Set(["poster", "throwup"]);
+/** Down the row two stand close, then there is a gap (m, from and how much more); the middles of neighbours are so far apart where the wall is high enough. */
+export const ROW = { close: [0.4, 0.6], wide: [6, 2], high: 0.4 } as const;
 const BASE: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "throwup", "buff"]);
 /** Nobody writes over the names of the user, nor over the two that took a whole night. */
 const WHOLE: ReadonlySet<string> = new Set(["remur", "nana", "akira", "zgrzyt", "kabel"]);
@@ -29,6 +34,11 @@ export const coveredBy = (q: Rect, young: readonly Rect[]): number => {
   const n = 100;
   return Array.from({ length: n }, (_, i) => q.u - q.width / 2 + ((i + 0.5) / n) * q.width).filter((u) => over.some((p) => Math.abs(u - p.u) < p.width / 2)).length / n;
 };
+
+/** How much of `q` the design may take, and does it with those there take more? */
+const mostOver = (design: number, q: Painted): number => (OPAQUE.has(kindOf(design)) && kindOf(q.design) === "throwup" ? WORD_COVER : COVERS[1]);
+const isLost = (q: Painted, young: readonly (Rect & { readonly design: number })[]): boolean =>
+  coveredBy(q, young) > COVERS[1] || (kindOf(q.design) === "throwup" && coveredBy(q, young.filter((p) => OPAQUE.has(kindOf(p.design)))) > WORD_COVER);
 
 /** The designs a hand would take here, by its whim; none of those too near one like it. */
 const whims = (hand: Hand, s: DecalSpot, k: string, kinds: (kind: GraffitiKind, name: string) => boolean): number[] =>
@@ -45,12 +55,19 @@ const bottomRow = (hand: Hand, s: DecalSpot): Painted[] => {
       if (fit === null) return done;
       const { from } = GRAFFITI_TABLE[design]!;
       const width = Math.max(from, fit - unit(`${s.key}:${i}:w`) * 0.3 * (fit - from));
-      const bottom = s.bottom + unit(`${s.key}:${i}:y`) * Math.max(0, Math.min(1, s.cap - s.bottom - graffitiHeight(design, width) - 0.12));
+      const free = Math.max(0, Math.min(1, s.cap - s.bottom - graffitiHeight(design, width) - 0.12));
+      const last = out.at(-1);
+      // As high as the hand first goes, or where it is off the last one's height.
+      const off = (up: number): number => (last ? Math.abs(s.bottom + up * free + graffitiHeight(design, width) / 2 - (last.bottom + last.top) / 2) : Infinity);
+      const ups = [unit(`${s.key}:${i}:y`), 0, 1];
+      const bottom = s.bottom + free * (ups.find((up) => off(up) >= ROW.high) ?? ups.reduce((m, up) => (off(up) > off(m) ? up : m)));
       return hand.paint(s, design, u0 + width / 2 + 0.05, width, bottom, { age: unit(`${s.key}:${i}:old`) < 0.55 ? 1 : 2 });
     }, null);
     if (!got) break;
     out.push(got);
-    u0 = got.u + got.width / 2 + unit(`${s.key}:${i}:gap`) * 0.6;
+    const end = got.u + got.width / 2;
+    const [wide, close] = [ROW.wide, ROW.close].map(([from, more]) => end + from + unit(`${s.key}:${i}:gap`) * more) as [number, number];
+    u0 = i % 2 === 1 && s.u1 - wide > 1.8 ? wide : close;
   }
   return out;
 };
@@ -64,13 +81,14 @@ const paintOver = (hand: Hand, s: DecalSpot, under: Painted, old: readonly Paint
       const r = (what: string): number => unit(`${k}:${design}:${i}:${what}`);
       const width = Math.round((from + r("w") * (to - from)) * 10) / 10;
       const height = graffitiHeight(design, width);
-      const over = (COVERS[0] + r("over") * (COVERS[1] - COVERS[0])) * under.width;
-      const small = width <= COVERS[1] * under.width;
+      const most = mostOver(design, under);
+      const over = (COVERS[0] + r("over") * (most - COVERS[0])) * under.width;
+      const small = width <= most * under.width;
       const u = small ? under.u + (r("u") - 0.5) * (under.width - width) : under.u + (r("u") < 0.5 ? -1 : 1) * ((under.width + width) / 2 - over);
       const bottom = byHand ? s.ground(u) + 1.1 + r("y") * 0.9 - height / 2 : s.bottom + r("y") * Math.max(0, s.cap - s.bottom - height - 0.12);
-      const p = { u, width, bottom, top: bottom + height };
+      const p = { design, u, width, bottom, top: bottom + height };
       if (!isOver(p, under) || young.some((q) => isOver(p, q))) continue;
-      if (old.some((q) => isOver(p, q) && (isWhole(q) || coveredBy(q, [p, ...young]) > COVERS[1]))) continue;
+      if (old.some((q) => isOver(p, q) && (isWhole(q) || isLost(q, [p, ...young])))) continue;
       const got = hand.paint(s, design, u, width, bottom, { on: under, age: Math.max(0, under.age - 1) });
       if (got) return got;
     }

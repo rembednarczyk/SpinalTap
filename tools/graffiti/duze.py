@@ -6,6 +6,7 @@ from kosci import babel, klocek
 import litery as L
 
 TUSZ = "#140d1e"
+SWIEZA = (0.95, 0.76)  # świeża farba na gładkim tynku: w 4 % wypełnienia widać por do ściany
 
 
 def plotno(litery, szer, zapas, ziarno, wys=None):
@@ -30,6 +31,7 @@ def remur():
     lit = ulozone([L.R1(), L.E1(), L.M1(), L.U1(), L.R2()], [-15, -9, -13, -12], pochyl=6, wysokosci=[1.1, 0.96, 1, 0.97, 1.08], dol=[-3, 2, -1, 4, -2])
     lit = nierowne(lit, 0.7, 7)
     pl = plotno(lit, 1024, (12, 34, 24, 14), 11)
+    pl.pory = SWIEZA
     pole = unary_union(lit).bounds
     sciezki, klin = pl.maska(obwody(pole, 5, 8.5, 90, 1.7)), pl.maska(odlamki(pole, 8, 18, 26))
 
@@ -39,7 +41,7 @@ def remur():
         k = mieszaj(k, "#7a0f4e", raster_y(pl, -14, 46, 5.2))
         return mieszaj(k, "#d3420f", sciezki * krok(38, 50, pl.siatka()[1]))
 
-    napis(pl, lit, wyp, wektor=(15, -15), boki=("#2fd6d8", "#17599c"), tusz=TUSZ, drugi=("#f4f1e6", 2.6), trzeci=("#7a35e8", 3.4), zaciek=20)
+    napis(pl, lit, wyp, wektor=(15, -15), boki=("#2fd6d8", "#17599c"), tusz=TUSZ, drugi=("#f4f1e6", 2.6), trzeci=("#7a35e8", 3.4), zaciek=20, splyw=("#f4f1e6", 5, 12, 27))
     for x, y, r in [(29, 104, 9), (322, 96, 7), (471, 16, 8)]:
         blysk(pl, x, y, r, obrys=TUSZ)
     return pl
@@ -50,6 +52,7 @@ def nana():
     lit = ulozone([L.cukier_n(), L.cukier_a(), L.cukier_n(), L.cukier_a()], [-13, -15, -13], pochyl=-3, wysokosci=[1.08, 0.94, 1.02, 1.06], dol=[0, 5, -3, 2])
     lit = nierowne([affinity.rotate(g, k) for g, k in zip(lit, (4, -5, 3, -6))], 1.0, 3)
     pl = plotno(lit, 1024, (20, 32, 28, 20), 12)
+    pl.pory = SWIEZA
     pole = unary_union(lit).bounds
     lista = bable(pole, 4, 60, (1.6, 7.5))
     kratka = pasy_ukosne(pl, 13, 0.75, 0, 0.42)
@@ -68,7 +71,7 @@ def nana():
         pl.poloz(pl.miekko(w, 1.4), "#23cdbb")
         pl.poloz(w * raster_y(pl, 112, 10, 6), "#8ff5dc")
 
-    napis(pl, lit, wyp, wektor=(8, -15), boki=("#8a3cf0", "#4a1a9c"), tusz="#1b0f3a", kontur=3.3, drugi=("#fffdf4", 2.4), chmura=chmura, zaciek=14, po_literze=po)
+    napis(pl, lit, wyp, wektor=(8, -15), boki=("#8a3cf0", "#4a1a9c"), tusz="#1b0f3a", kontur=3.3, drugi=("#fffdf4", 2.4), chmura=chmura, zaciek=14, po_literze=po, splyw=("#fffdf4", 4, 10, 22))
     for x, y, r in [(28, 100, 8), (224, 104, 7), (300, 16, 6)]:
         blysk(pl, x, y, r, obrys="#1b0f3a")
     return pl
@@ -79,6 +82,7 @@ def akira():
     lit = ulozone([L.kana_a(), L.kana_ki(), L.kana_ra()], [-6, 4], pochyl=9, wysokosci=[1.0, 0.98, 1.0], dol=[4, 0, 2])
     lit = nierowne(lit, 0.6, 5)
     pl = plotno(lit, 896, (12, 28, 34, 14), 13)
+    pl.pory = SWIEZA
     pole = unary_union(lit).bounds
     kl = pl.maska(odlamki(pole, 21, 26, 40))
     osie = pl.maska(obwody(pole, 31, 9, 60, 1.6))
@@ -89,7 +93,7 @@ def akira():
         k = mieszaj(k, "#f8ffd0", kl * 0.5)
         return mieszaj(k, "#1f9e5c", osie * krok(46, 58, pl.siatka()[1]))
 
-    napis(pl, lit, wyp, wektor=(20, -11), boki=("#ff7a2e", "#b02a6b"), tusz=TUSZ, kontur=3.1, drugi=("#fff6e0", 2.6), trzeci=("#3a2fd0", 3.6), zaciek=16)
+    napis(pl, lit, wyp, wektor=(20, -11), boki=("#ff7a2e", "#b02a6b"), tusz=TUSZ, kontur=3.1, drugi=("#fff6e0", 2.6), trzeci=("#3a2fd0", 3.6), zaciek=16, splyw=("#fff6e0", 4, 9, 20))
     for x, y, r in [(16, 98, 9), (188, 108, 8), (330, 70, 7)]:
         blysk(pl, x, y, r, obrys=TUSZ)
     return pl

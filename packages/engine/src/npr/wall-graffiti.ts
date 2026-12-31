@@ -32,13 +32,16 @@ export const SPRAY = {
    */
   mist: { band: 0.3, wall: 0.55, own: 0.22, from: 0.45, to: 1 },
   /** The light a wall's shade leaves on it by day and by night, and a mural's floodlight: how much, of what hue, gone where the light on it is so many times more. */
-  shade: { day: 0.34, night: 0.42, mural: 0.62, hue: [1, 0.95, 1.06], gone: 1.6 },
+  shade: { day: 0.295, night: 0.5, mural: 0.74, hue: [1, 0.95, 1.06], gone: 1.6 },
   /** How much of its own colour it keeps in light of another. */
   keep: 0.6,
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const SIZE = `vec2(${f(GRAFFITI_ATLAS.width)}, ${f(GRAFFITI_ATLAS.height)})`;
+
+/** The can by its number, from 8 up. */
+const CANS = TAG_PAINTS.map((c, i) => `${i < TAG_PAINTS.length - 1 ? `can < ${f(i + 8.5)} ? ` : ""}vec3(${[1, 3, 5].map((k) => f(Number((parseInt(c.slice(k, k + 2), 16) / 255).toFixed(3)))).join(", ")})`).join(" : ");
 
 export const GRAFFITI_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
 uniform sampler2D ${GRAFFITI_SAMPLER};
@@ -61,12 +64,11 @@ export const GRAFFITI_PAINT_GLSL = /* glsl */ `#ifdef ${GRAFFITI}
     if (left / ${f(SPRAY.whole)} <= 0.03 + 0.97 * grain) discard;
     // The hue turns round the greys, its light kept; a tag is sprayed from a can of its own.
     float can = floor(vColor.g * 16.0 + 0.5);
-    vec3 cans[8] = vec3[8](${TAG_PAINTS.map((c) => `vec3(${[1, 3, 5].map((k) => f(Number((parseInt(c.slice(k, k + 2), 16) / 255).toFixed(3)))).join(", ")})`).join(", ")});
     float turn = can * 0.78539816;
     vec3 axis = vec3(0.57735);
     vec3 paint = spray.rgb * cos(turn) + cross(axis, spray.rgb) * sin(turn) + axis * dot(axis, spray.rgb) * (1.0 - cos(turn));
     paint += dot(spray.rgb - paint, vec3(0.3, 0.59, 0.11));
-    if (can > 7.5) paint = cans[int(min(can - 8.0, 7.0))];
+    if (can > 7.5) paint = ${CANS};
     paint = clamp(paint, 0.0, 1.0);
     paint = mix(paint, vec3(0.8 * dot(paint, vec3(0.3, 0.59, 0.11)) + 0.12), ${f(SPRAY.faded)} * age);
     float paintLight = max(dot(paint, vec3(0.3, 0.59, 0.11)), 0.02);

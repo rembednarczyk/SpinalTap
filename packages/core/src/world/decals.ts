@@ -33,8 +33,8 @@ export interface GraffitiDesign {
 /** The designs in the order of their number in a graffiti's variant. `tools/graffiti/graffiti.py` writes the rows; do not edit them. */
 export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
   { name: "remur", kind: "piece", aspect: 3.0588, from: 4.6, to: 6.2, light: 0.33 },
-  { name: "nana", kind: "piece", aspect: 2.3704, from: 3.8, to: 6.0, light: 0.43 },
-  { name: "akira", kind: "piece", aspect: 2.2391, from: 3.8, to: 5.8, light: 0.44 },
+  { name: "nana", kind: "piece", aspect: 2.2857, from: 3.6, to: 6.0, light: 0.43 },
+  { name: "akira", kind: "piece", aspect: 2.188, from: 3.8, to: 5.8, light: 0.44 },
   { name: "mzyk", kind: "piece", aspect: 1.7013, from: 3.6, to: 5.0, light: 0.32 },
   { name: "kabel", kind: "piece", aspect: 2.9202, from: 4.4, to: 6.0, light: 0.36 },
   { name: "zgrzyt", kind: "wild", aspect: 2.2857, from: 4.8, to: 6.6, light: 0.42 },
@@ -63,7 +63,7 @@ export const GRAFFITI_TABLE: readonly GraffitiDesign[] = [
   { name: "vlepki", kind: "poster", aspect: 1.3569, from: 0.8, to: 1.1, light: 0.46 },
   { name: "zamal-nie", kind: "buff", aspect: 1.6954, from: 2.4, to: 3.6, light: 0.33 },
   { name: "zamal", kind: "buff", aspect: 1.9768, from: 2.4, to: 3.6, light: 0.28 },
-  { name: "karp", kind: "mural", aspect: 2.5136, from: 6.0, to: 9.5, light: 0.3 },
+  { name: "karp", kind: "mural", aspect: 2.4836, from: 6.0, to: 9.5, light: 0.3 },
   { name: "zuraw", kind: "mural", aspect: 1.2344, from: 6.0, to: 12.5, light: 0.35 },
   { name: "zamal-bylo", kind: "buff", aspect: 1.262, from: 2.2, to: 3.2, light: 0.42 },
   { name: "zamal-walek", kind: "buff", aspect: 1.9349, from: 2.4, to: 3.8, light: 0.31 },

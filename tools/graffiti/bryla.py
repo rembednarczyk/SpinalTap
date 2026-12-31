@@ -59,8 +59,8 @@ def bryla(pl, g, wektor, jasna, ciemna, kreska, gruba=1.6, warstw=26):
     return o[..., :3], o[..., 3]
 
 
-def napis(pl, litery, wypelnienie, *, wektor=(9, -9), boki=("#7a2bd0", "#3a1070"), tusz="#120d1c", kontur=3.0, drugi=None, chmura=None, kolejnosc=None, blask="#ffffff", polysk=0.9, zaciek=0.0, po_literze=None, trzeci=None):
-    """Rysuje cały napis. `wypelnienie(pl, i, maska)` oddaje obraz barw litery i. `drugi`, `trzeci`: (barwa, grubość)."""
+def napis(pl, litery, wypelnienie, *, wektor=(9, -9), boki=("#7a2bd0", "#3a1070"), tusz="#120d1c", kontur=3.0, drugi=None, chmura=None, kolejnosc=None, blask="#ffffff", polysk=0.9, zaciek=0.0, po_literze=None, trzeci=None, splyw=None):
+    """Rysuje cały napis. `wypelnienie(pl, i, maska)` oddaje obraz barw litery i. `drugi`, `trzeci`: (barwa, grubość). `splyw`: (barwa, ile, od, do) długich zacieków."""
     suma = unary_union(litery)
     M = pl.maska(suma)
     boki_rgb, boki_a = bryla(pl, suma, wektor, *boki, tusz, gruba=kontur * 0.5)
@@ -78,6 +78,8 @@ def napis(pl, litery, wypelnienie, *, wektor=(9, -9), boki=("#7a2bd0", "#3a1070"
         pl.poloz(dr if trzeci or chmura else pl.miekko(dr, 0.7), drugi[0])
         if zaciek:
             pl.zacieki(dr, drugi[0], 5, zaciek, 1.4)
+        if splyw:
+            pl.splyw(dr, *splyw)
     pl.poloz(obrys, tusz)
     pl.poloz(boki_a, boki_rgb)
     swiatlo = np.array([-0.55, 0.83])

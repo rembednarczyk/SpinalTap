@@ -21,7 +21,7 @@ export const BY_THE_WAY = 25;
 export const HIDDEN = 0.05;
 const NAMES = ["akira", "remur", "nana"] as const;
 /** The murals: over how much of the wall, how much of one may be hidden from the pavement, how high its foot is at most (m), and how far off the way one is still for those on it. */
-const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65 } as const;
+const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65, near: [[10, -8], [10, 0], [10, 8], [20, 0]] } as const;
 /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
 const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4, mural: 25, eyes: 3, hidden: 0.1 } as const;
 
@@ -108,12 +108,18 @@ export const write = (hand: Hand, s: DecalSpot, design: number, clear = false): 
 const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpot>, done: (s: DecalSpot, r: PieceRect) => void): { readonly at: Pt; readonly width: number }[] => {
   const eyes = [10, 15, 20, 25].flatMap((d) => [-35, -15, 0, 15, 35].map((t) => [d, t] as const));
   const walls = spots.filter((s) => s.share > 0 && s.zone !== "pier" && s.u1 - s.u0 >= 6 && s.cap - s.bottom >= 2);
+  // A long wall comes in stretches end to end: over two of them the one by the way finds a place clear of the lamps.
+  const pairs = walls.flatMap((a) => {
+    const b = walls.find((q) => q !== a && q.key.replace(/\d+$/, "") === a.key.replace(/\d+$/, "") && q.u0 > a.u1 && q.u0 - a.u1 < 1);
+    return b ? [{ ...a, u1: b.u1, bottom: Math.max(a.bottom, b.bottom), cap: Math.min(a.cap, b.cap), parts: [a, b] }] : [];
+  });
+  const partsOf = (s: DecalSpot): readonly DecalSpot[] => pairs.find((p) => p === s)?.parts ?? [s];
   const placed: { at: Pt; width: number }[] = [];
   const paint = (name: "zuraw" | "karp", byWay: boolean): void => {
     const design = designOf(name);
     const { aspect, from: least } = GRAFFITI_TABLE[design]!;
-    const fits = walls.flatMap((s) => {
-      if (used.has(s) || (byWay && wayAway(middle(s)) > MURAL.way)) return [];
+    const fits = (byWay ? [...walls, ...pairs] : walls).flatMap((s) => {
+      if (partsOf(s).some((q) => used.has(q)) || (byWay && wayAway(middle(s)) > MURAL.way)) return [];
       // In whole decimetres, as it is painted: a piece at the wall's end must not come over it.
       const most = Math.floor(Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most) * 10 + 1e-6) / 10;
       // By the way a little smaller too, past a pipe in the middle of the wall.
@@ -126,6 +132,8 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
           const from = { far: [d], turn: [t] };
           return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
         }).length;
+        // The one by the way has no post before it for one who comes to look either.
+        if (byWay && MURAL.near.some(([d, t]) => s.hidden(r, d, t) > 0)) return [];
         const way = byWay ? seenOnWay(s, r, MURAL.hidden, MURAL.way) : 0;
         return good < MURAL.eyes || (byWay && way === 0) ? [] : [{ s, r, score: good + way + width - Math.abs(u - s.length / 2) * 0.5 - (bottom - s.bottom) * 0.3 }];
       }));
@@ -133,7 +141,7 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
     }).sort((p, q) => q.score - p.score || (p.s.key < q.s.key ? -1 : 1));
     const got = fits.find(({ s, r }) => hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true }));
     if (!got) return;
-    used.add(got.s);
+    for (const q of partsOf(got.s)) used.add(q);
     done(got.s, got.r);
     placed.push({ at: got.s.at(got.r.u), width: got.r.width });
   };

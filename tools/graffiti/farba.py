@@ -112,6 +112,7 @@ class Plotno:
         self.rgb = np.zeros((self.H, self.W, 3), np.float32)
         self.a = np.zeros((self.H, self.W), np.float32)
         self._n = 0
+        self.pory = (0.55, 0.76)  # ile farby ubywa w porze tynku i od jakiej wysokości szumu jest pora
 
     @property
     def ksztalt(self):
@@ -206,14 +207,31 @@ class Plotno:
             g.append(pas([(x, y + w * 0.8, w * 1.7), (x, y - l * 0.18, w), (x + chw, y - l * 0.7, w * 0.8), (x + chw, y - l, w * 1.15)]))
         self.poloz(self.maska(unary_union(g)), kolor)
 
+    def splyw(self, maska, kolor, ile, od, do, grubosc=1.6):
+        """Długie zacieki spod dolnej krawędzi całości, po jednym na równy kawałek szerokości, `od`..`do` jednostek."""
+        los = np.random.default_rng([self.ziarno, 77])
+        pelna = maska > 0.5
+        kol = np.nonzero(pelna.any(0))[0]
+        dol = (self.oy - (self.H - 1 - np.argmax(pelna[::-1], axis=0))) / self.s
+        luz = dol - (self.oy - self.H) / self.s - do - grubosc  # tyle zostaje pod najdłuższym do końca płótna
+        g = []
+        for czesc in np.array_split(kol, ile):
+            wolne = czesc[luz[czesc] > 0]
+            i = wolne[int(len(wolne) * (0.15 + 0.7 * los.random()))] if len(wolne) else czesc[np.argmax(luz[czesc])]
+            x, y = (i - self.ox) / self.s, dol[i]
+            l, w = od + (do - od) * los.random(), grubosc * (0.75 + 0.5 * los.random())
+            g.append(pas([(x, y + w, w * 1.9), (x, y - l * 0.15, w), (x, y - l * 0.75, w * 0.75), (x, y - l, w * 1.25)]))
+        self.poloz(self.maska(unary_union(g)), kolor)
+
     # -- wynik ---------------------------------------------------------------
 
-    def oddaj(self, krycie=0.1, pory=0.55):
+    def oddaj(self, krycie=0.1):
         """Pory tynku i nierówne krycie, potem pomniejszenie; obraz RGBA bez przemnożenia."""
         duzy = szum(self.ksztalt, 70 * NAD, self.nowe(), 3)
         drobny = szum(self.ksztalt, 2.6 * NAD, self.nowe(), 2)
         skupiska = krok(0.5, 0.72, szum(self.ksztalt, 34 * NAD, self.nowe(), 3))
-        ubytek = pory * krok(0.76, 0.86, drobny + 0.14 * skupiska - 0.04)
+        ile, prog = self.pory
+        ubytek = ile * krok(prog, prog + 0.1, drobny + 0.14 * skupiska - 0.04)
         moc = np.clip(1 - krycie * krok(0.4, 0.8, duzy) - ubytek, 0, 1)
         w4 = np.dstack([self.rgb * moc[..., None], self.a * moc])
         w4 = w4.reshape(self.h, NAD, self.w, NAD, 4).mean((1, 3))

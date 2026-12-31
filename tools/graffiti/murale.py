@@ -4,7 +4,7 @@ from scipy.spatial import cKDTree
 
 from ksztalty import *
 from wzorki import *
-from duze import TUSZ, mieszaj
+from duze import SWIEZA, TUSZ, mieszaj
 
 
 def pole_farby(pl, x0, y0, x1, y1, ziarno):
@@ -127,7 +127,8 @@ def podpis(pl, m, dx, dy):
 
 def karp():
     """Karp koi płynie wzdłuż ulicy, w łuskach ma obwody, za nim księżyc. コイ: karp, ale i miłość. Niski i długi: przy trasie zadań są same niskie mury."""
-    pl = Plotno(1280, 512, 83, (-200, -80, 200, 80))
+    pl = Plotno(1280, 544, 83, (-200, -90, 200, 80))
+    pl.pory = SWIEZA
     m = pole_farby(pl, -195, -77, 195, 74, 84)
     X, Y = pl.siatka()
     pl.poloz(m, przejscie(pl, ["#0c1f5c", "#1546a0", "#1f86c4", "#5fd0d6"], -70, 76, 0.12))
@@ -146,6 +147,7 @@ def karp():
     pl.kropki([(-160, -44), (-110, -48), (-30, -50), (120, -46), (170, -44)], "#eafcff", 1.3, 9, 14)
     podpis(pl, m, 40, -78)
     pl.zacieki(m, "#0c1f5c", 9, 10, 1.2, (Y < -66).astype(np.float32))
+    pl.splyw(m, "#1f86c4", 5, 5.5, 12, 1.3)
     return pl
 
 

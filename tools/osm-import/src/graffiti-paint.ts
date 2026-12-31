@@ -23,8 +23,11 @@ export const wordOf = (design: number): string => {
 /** On how many walls one patch, and any two designs together, may be: else the walls look like one set. */
 export const PATCH_WALLS = 3;
 export const PAIR_WALLS = 2;
-/** Along a wall no two gaps are alike, nor two neighbours nearer than `near` as high (m): a hand does not hang pictures in a row. */
-export const RHYTHM = { gaps: 1.4, high: 0.3, near: 6 } as const;
+/**
+ * Along a wall, its neighbours' too, pieces stand close (`close`) or far apart (`near`), no two gaps alike (`gaps` times), and of
+ * those nearer than `near` none is as high (`high`, the middles; m): a hand does not hang pictures in a row.
+ */
+export const RHYTHM = { gaps: 1.4, high: 0.4, near: 6, close: 1 } as const;
 const BIG: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "mural", "roller"]);
 /** A gang's marks keep this near its people, and shining paint this far from other shining paint (m). */
 export const GANG_REACH = 90;
@@ -35,6 +38,9 @@ export const HAND_REACH = 2;
 export const SEEN = 6;
 /** The least contrast of a tag or a one-coloured stencil with what is under it. */
 export const CONTRAST = 2.5;
+/** Dark paint only on plaster lighter than this; over another piece, whose colours are many, white alone, where it is this much lighter. */
+export const DARK_FROM = 0.35;
+export const WHITE_OVER = 1.7;
 /** The can each hand writes with where it shows, by `TAG_PAINTS`. */
 const OWN_CAN: Readonly<Record<string, number>> = { "tag-remur": 1, "tag-nana": 2, "tag-akira": 3, "tag-mzyk": 4, "tag-kleks": 0, "tag-ameonna": 4, "tag-oko": 5 };
 const ONE_COLOUR: ReadonlySet<string> = new Set(["porty", "kod", "hebi", "hebi-szablon"]);
@@ -98,6 +104,11 @@ export const designOf = (name: string): number => GRAFFITI_TABLE.findIndex((d) =
 export const contrast = (a: number, b: number): number => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 const lightOf = (hex: string): number => [0.2126, 0.7152, 0.0722].reduce((s, k, i) => s + k * (parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255) ** 2.2, 0);
 const CANS = TAG_PAINTS.map(lightOf);
+/** The cans that show on plaster this light: the dark ones on light plaster, on the rest the light ones, white at the least. */
+export const cansFor = (light: number): readonly number[] => {
+  const cans = CANS.flatMap((l, i) => ((l < light) === light > DARK_FROM && contrast(l, light) >= CONTRAST ? [i] : []));
+  return cans.length > 0 ? cans : [0];
+};
 
 /** The biggest a design goes on a stretch, or null where it would be smaller than it is painted. */
 export const fitsOn = (s: Pick<DecalSpot, "u0" | "u1" | "bottom" | "cap">, design: number): number | null => {
@@ -121,6 +132,7 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
   const words = new Map<string, Pt[]>();
   const walls = new Map<string, Painted[]>();
   const wallOf = (s: DecalSpot): string => s.key.split(":").slice(0, 2).join(":");
+  const row: { readonly at: Pt; readonly front: Pt; readonly width: number; readonly mid: number }[] = [];
   const wallsWith = (...designs: number[]): number => [...walls.values()].filter((on) => designs.every((d) => on.some((p) => p.design === d))).length;
 
   /** Would this wall look like others in the city? */
@@ -129,26 +141,35 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
     return (kindOf(design) === "buff" && wallsWith(design) >= PATCH_WALLS) || on.some((p) => p.design !== design && wallsWith(design, p.design) >= PAIR_WALLS);
   };
 
-  /** Is the piece off the beat of those on its wall? */
+  const midOf = (r: PieceRect, s: DecalSpot): number => (r.bottom + r.top) / 2 - s.ground(r.u);
+  /** Is the piece off the beat of those by it on the same line of walls? */
   const isLoose = (r: PieceRect, s: DecalSpot): boolean => {
-    const on = walls.get(wallOf(s)) ?? [];
-    const row = [...on, r].sort((a, b) => a.u - b.u);
-    const gaps = row.slice(1).map((q, i) => Math.max(0.1, q.u - q.width / 2 - (row[i]!.u + row[i]!.width / 2)));
-    if (gaps.some((g, i) => i > 0 && Math.max(g, gaps[i - 1]!) < RHYTHM.gaps * Math.min(g, gaps[i - 1]!))) return false;
-    const mid = (p: PieceRect): number => (p.bottom + p.top) / 2 - s.ground(p.u);
-    return on.every((q) => Math.abs(q.u - r.u) - (q.width + r.width) / 2 > RHYTHM.near || Math.abs(mid(q) - mid(r)) >= RHYTHM.high);
+    const [o, n] = [s.at(r.u), s.front];
+    const by = row.flatMap((q) => {
+      const [dx, dz] = [q.at.x - o.x, q.at.z - o.z];
+      return q.front.x * n.x + q.front.z * n.z > 0.9 && Math.abs(dx * n.x + dz * n.z) < 2 ? [{ ...q, u: dx * n.z - dz * n.x }] : [];
+    });
+    const self = { u: 0, width: r.width, mid: midOf(r, s) };
+    const line = [...by, self].sort((a, b) => a.u - b.u);
+    const k = line.indexOf(self);
+    const gap = (i: number): number => (i < 0 || i + 1 >= line.length ? Infinity : Math.max(0.1, line[i + 1]!.u - line[i + 1]!.width / 2 - (line[i]!.u + line[i]!.width / 2)));
+    const gaps = [k - 2, k - 1, k, k + 1].map(gap);
+    if ([gaps[1]!, gaps[2]!].some((g) => g > RHYTHM.close && g < RHYTHM.near)) return false;
+    if (gaps.slice(1).some((g, i) => Math.max(g, gaps[i]!) < RHYTHM.gaps * Math.min(g, gaps[i]!))) return false;
+    return by.every((q) => Math.abs(q.u) - (q.width + r.width) / 2 >= RHYTHM.near || Math.abs(q.mid - self.mid) >= RHYTHM.high);
   };
 
   const like = (design: number, p: Pt): number => nearest(placed[design]!, p);
   const apart = (design: number): number => SAME_APART * (BIG.has(kindOf(design)) ? 1.25 : 1);
 
   /** The can or the hue's turn, or null where the design would not show on what is under it. */
-  const colour = (design: number, under: number, k: string, plain: boolean): number | null => {
+  const colour = (design: number, under: number, k: string, plain: boolean, over: boolean): number | null => {
     const { kind, name, light } = GRAFFITI_TABLE[design]!;
+    if (kind === "tag" && over) return contrast(CANS[0]!, under) >= WHITE_OVER ? 0 : null;
     if (kind === "tag") {
-      const cans = CANS.flatMap((l, i) => (contrast(l, under) >= CONTRAST ? [i] : []));
+      const cans = cansFor(under);
       const own = OWN_CAN[name] ?? 0;
-      return cans.includes(own) && (plain || unit(`${k}:can`) < 0.65) ? own : (cans[Math.floor(unit(`${k}:turn`) * cans.length)] ?? null);
+      return cans.includes(own) && (plain || unit(`${k}:can`) < 0.65) ? own : cans[Math.floor(unit(`${k}:turn`) * cans.length)]!;
     }
     if (ONE_COLOUR.has(name) && contrast(light, under) < CONTRAST) return null;
     return plain || kind !== "throwup" || unit(`${k}:hue`) < 0.4 ? 0 : 1 + Math.floor(unit(`${k}:turn`) * 7);
@@ -167,11 +188,11 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
     const word = words.get(wordOf(design)) ?? [];
     if (nearest(word, at) < WORD_APART || isRepeat(design, s)) return null;
     const fresh = how.fresh === true;
-    if (!fresh && !how.on && how.age === undefined && !isLoose({ u, width, bottom, top: bottom + height }, s)) return null;
+    if (!(fresh && BIG.has(kind)) && !how.on && how.age === undefined && !isLoose({ u, width, bottom, top: bottom + height }, s)) return null;
     const glow = !fresh && !how.on && how.age === undefined && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
     const years = unit(`${k}:age`);
     const age = fresh || glow || kind === "buff" ? 0 : (how.age ?? (years < 0.45 ? 0 : years < 0.83 ? 1 : 2));
-    const hue = colour(design, how.on ? GRAFFITI_TABLE[how.on.design]!.light : s.light, k, fresh);
+    const hue = colour(design, how.on ? GRAFFITI_TABLE[how.on.design]!.light : s.light, k, fresh, how.on !== undefined);
     if (hue === null) return null;
     const layer = how.on ? how.on.layer + 1 : 0;
     const lean = Math.abs(Math.sin(graffitiLean({ design, width, lift: 0, age, hue }))) * (width / 2);
@@ -184,6 +205,7 @@ export const newHand = (hebi: readonly Pt[]): Hand => {
     words.set(wordOf(design), [...word, at]);
     const done = { ...piece, top: bottom + height, design, age, layer };
     walls.set(wallOf(s), [...(walls.get(wallOf(s)) ?? []), done]);
+    row.push({ at, front: s.front, width, mid: midOf(done, s) });
     return done;
   };
   return { like, apart, paint };
