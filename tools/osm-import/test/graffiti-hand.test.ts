@@ -107,6 +107,8 @@ describe("the rhythm along a wall", () => {
 
   it("asks nothing of the layers of an old wall", () => {
     expect([beside(3, 0), beside(3, 0, AGED)]).toEqual([false, true]);
+    // What is asked fresh by hand keeps the beat; only a big name does not.
+    expect(beside(3, 0, { fresh: true })).toBe(false);
   });
 
   it("keeps two gaps in a row unlike, 1.4 times at least", () => {

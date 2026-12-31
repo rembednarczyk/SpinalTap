@@ -161,12 +161,14 @@ describe("graffiti (ADR-0058 stage 6)", () => {
     expect(decals(row({ fixtures: [span] })).of("graffiti").filter((i) => GRAFFITI_TABLE[graffitiLayout(i.variant!).design]!.kind !== "roller")).toHaveLength(0);
     expect(decals(row({ fronts: [span] })).of("graffiti")).toHaveLength(0);
     // Under a cornice: every piece ends 0.2 m below it at least.
-    const low = decals(row({ trims: [{ bottom: 2.3, top: 2.6 }] })).of("graffiti");
-    expect(low.length).toBeGreaterThan(0);
-    for (const i of low) {
-      const g = graffitiLayout(i.variant!);
-      const [bottom, top] = [i.y + g.lift, i.y + g.lift + g.height];
-      expect(top <= 2.3 - TRIM_ROOM + 0.11 || bottom >= 2.6 + TRIM_ROOM - 0.11, `${bottom}..${top}`).toBe(true);
+    for (const [trim, end] of [[{ bottom: 2.3, top: 2.6 }, 3], [{ bottom: 1.7, top: 1.9 }, 4.5]] as const) {
+      const low = decals(row({ trims: [trim], top: end })).of("graffiti");
+      expect(low.length).toBeGreaterThan(0);
+      for (const i of low) {
+        const g = graffitiLayout(i.variant!);
+        const [bottom, top] = [i.y + g.lift, i.y + g.lift + g.height];
+        expect(top <= trim.bottom - TRIM_ROOM + 0.11 || bottom >= trim.top + TRIM_ROOM - 0.11, `${bottom}..${top}`).toBe(true);
+      }
     }
   });
 

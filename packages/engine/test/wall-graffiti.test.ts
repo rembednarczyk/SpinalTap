@@ -45,7 +45,8 @@ describe("the paint on the wall", () => {
     const share = (a: number, n = 400): number => Array.from({ length: n }, (_, i) => isLeft({ picture: () => [0.8, 0.2, 0.1, a], with: { vUV: [300.25 + (i % 20) * 0.5, 200.25 + Math.floor(i / 20) * 0.5] } as never })).filter(Boolean).length / n;
     expect(share(0)).toBe(0);
     expect(share(1)).toBe(1);
-    expect(share(SPRAY.whole + 0.01)).toBe(1);
+    expect(share(0.75)).toBe(1);
+    expect(share(0.7)).toBeLessThan(1);
     expect(share(SPRAY.whole / 2)).toBeGreaterThan(0.4);
     expect(share(SPRAY.whole / 2)).toBeLessThan(0.58);
   });
@@ -66,7 +67,7 @@ describe("the colour of the paint", () => {
 
   it("is the picture's, and an old one's goes to chalk", () => {
     close(own({}), RED.slice(0, 3));
-    const [grey, k] = [0.8 * light(RED) + 0.12, SPRAY.faded];
+    const [grey, k] = [0.8 * light(RED) + 0.12, 0.42];
     for (let i = 0, found = 0; found < 3 && i < 200; i++) {
       const at = { vUV: [300.25 + i * 7, 200.25] };
       if (!isLeft(paint(1, 0, 0, at))) continue;
@@ -102,10 +103,15 @@ describe("the paint by day and by night", () => {
       const base = pixel({ with: { ...sky, vUV: [0, 0], vColor: [RED[0] * SPRAY.paint, RED[1] * SPRAY.paint, RED[2] * SPRAY.paint, 1] } as never });
       return light(c) - light(base);
     };
-    const [none, some, much] = [added(0), added(0.2), added(3)];
-    expect(some).toBeGreaterThan(0.001);
-    expect(some).toBeLessThan(none);
-    expect(much).toBeCloseTo(0, 6);
+    const paintOf = light(RED.map((v) => v * SPRAY.paint));
+    /** The wall's own light where the sky's is `s`. */
+    const lit = (s: number): number => light(pixel({ with: { ambientColor: [s, s, s], shadeColor: [1, 1, 1], vUV: [0, 0], vColor: [RED[0] * SPRAY.paint, RED[1] * SPRAY.paint, RED[2] * SPRAY.paint, 1] } as never })) / paintOf;
+    // A fifth of the paint's own light is under 0.472 (0.295 times 1.6), three times it over.
+    const s = 0.2;
+    expect(lit(s)).toBeGreaterThan(0.05);
+    expect(lit(s)).toBeLessThan(0.472);
+    expect(added(s) / added(0)).toBeCloseTo(1 - lit(s) / (0.295 * 1.6), 5);
+    expect(added(3)).toBeCloseTo(0, 6);
   });
 
   it("keeps 0.6 of its own colour under a lamp of another", () => {
@@ -191,6 +197,7 @@ describe("the atlas' file", () => {
       const file = BASE + (desk ? GRAFFITI_FILE : GRAFFITI_LOW_FILE);
       expect([s.asked, (sampler(street) as Texture).url]).toEqual([[file], file]);
       expect(street.options.samplers).toContain(GRAFFITI_SAMPLER);
+      expect(street.options.defines.filter((d) => d.endsWith(GRAFFITI) || d.endsWith("UV1"))).toHaveLength(2);
       expect(street.options.attributes).toContain("uv");
     }
   });

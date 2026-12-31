@@ -77,7 +77,31 @@ describe("the plan of the city's graffiti", () => {
   });
 });
 
+describe("the carp by the way", () => {
+  it("goes over two stretches of one wall end to end, not over two walls", () => {
+    const crosses = (second: string): boolean => {
+      const out: Put[] = [];
+      const half = (key: string, u0: number, u1: number): DecalSpot => stretch(out, "wall", 880, 270, 12.4, 5, { key, u0, u1 });
+      paintCity([half("wall:0:street:0", 0, 6.1), half(second, 6.3, 12.4)], []);
+      const carp = out.find((p) => nameOf(p) === "karp")!;
+      return carp.u - carp.width / 2 < 6.1 && carp.u + carp.width / 2 > 6.3;
+    };
+    expect([crosses("wall:0:street:1"), crosses("wall:1:street:1")]).toEqual([true, false]);
+  });
+});
+
 describe("a wall painted year after year", () => {
+  it("is rather one within 9 m of a lamp", () => {
+    /** Which of two walls near each other, far from the way, is painted when the lamp is so far from the second. */
+    const chosen = (lamp: number, keys: readonly [string, string]): string => {
+      const out: Put[] = [];
+      paintLayers(newHand([]), keys.map((key, i) => stretch(out, key, 3000 + i * 20, 3000, 12, 3.6, i ? { lamp: () => lamp } : {})), () => undefined);
+      return out[0]!.key;
+    };
+    const keys = (["l0", "l1", "l2", "l3"] as const).flatMap((a) => (["r0", "r1", "r2", "r3"] as const).map((b) => [a, b] as const)).find((k) => chosen(20, k) === k[0])!;
+    expect([chosen(8.9, keys), chosen(9.1, keys)]).toEqual([keys[1], keys[0]]);
+  });
+
   const paint = (length: number, high: number, names = 40): Put[][] =>
     Array.from({ length: names }, (_, k) => {
       const out: Put[] = [];

@@ -1,8 +1,14 @@
 {
  "opis": "graffiti Lublina 2077 od nowa (ADR-0143 P3i)",
  "testy": [
+  "packages/core/test/decals.test.ts",
+  "packages/engine/test/wall-graffiti.test.ts",
+  "packages/engine/test/decal-models.test.ts",
   "tools/osm-import/test/graffiti-hand.test.ts",
-  "tools/osm-import/test/graffiti-plan.test.ts"
+  "tools/osm-import/test/graffiti-plan.test.ts",
+  "tools/osm-import/test/graffiti-view.test.ts",
+  "tools/osm-import/test/props-decals-rules.test.ts",
+  "tools/osm-import/test/decal-walls.test.ts"
  ],
  "mutacje": [
   {
@@ -492,6 +498,26 @@
    "zamiana": "if (false) paint",
    "testy": [
     "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dom wyższy w grze bez nadbudowy",
+   "plik": "tools/osm-import/src/decal-walls.ts",
+   "tekst": "top: f.top + (f.b.rise ?? 0)",
+   "zamiana": "top: f.top",
+   "testy": [
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znaki Hebi bez jej ludzi",
+   "plik": "tools/osm-import/src/decal-walls.ts",
+   "tekst": "TERRITORIES[g.territory].faction === \"hebi\"",
+   "zamiana": "TERRITORIES[g.territory].faction !== \"hebi\"",
+   "testy": [
+    "tools/osm-import/test/decal-walls.test.ts"
    ],
    "oczekiwanie": "pada"
   }

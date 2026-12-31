@@ -67,6 +67,8 @@ describe("hidden by poles, trees and fences", () => {
     expect(hidden([], 10, 0, fence(5, [-10, 5, 10, 5]))).toBe(1);
     expect(hidden([], 10, 0, fence(1.5, [-10, 5, 10, 5]))).toBeGreaterThan(0.2);
     expect(hidden([], 10, 0, fence(1.5, [-10, 5, 10, 5]))).toBeLessThan(0.8);
+    // Half way from an eye 1.65 m high the sight lines to the piece's four rows are 1.2 to 1.95 m high.
+    expect(hidden([], 10, 0, fence(1.5, [-10, 5, 10, 5]))).toBe(0.5);
     expect(hidden([], 10, 0, fence(5, [4, 5, 10, 5]))).toBe(0);
   });
 });
