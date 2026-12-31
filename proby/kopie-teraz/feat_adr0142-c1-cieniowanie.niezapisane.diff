@@ -1,3 +1,16 @@
+diff --git a/packages/engine/src/babylon.ts b/packages/engine/src/babylon.ts
+index edca2e4e5..6e7da27bc 100644
+--- a/packages/engine/src/babylon.ts
++++ b/packages/engine/src/babylon.ts
+@@ -44,7 +44,7 @@ export { GeometryBufferRenderer, Uniforms as GeometryBufferUniforms } from "@bab
+ export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
+ export { Geometry as GeometryClass } from "@babylonjs/core/Meshes/geometry";
+ export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
+-export type { Material } from "@babylonjs/core/Materials/material";
++export { Material } from "@babylonjs/core/Materials/material";
+ export { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
+ export { SubMesh } from "@babylonjs/core/Meshes/subMesh";
+ export { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 diff --git a/packages/engine/src/npr/cloth-dent.ts b/packages/engine/src/npr/cloth-dent.ts
 index 484b9468c..c598b3b39 100644
 --- a/packages/engine/src/npr/cloth-dent.ts
@@ -11,10 +24,85 @@ index 484b9468c..c598b3b39 100644
    return source
      .replace("precision highp float;", `precision highp float;${VARYING}`)
      .replace(RIM, `* rimStrength * dentEdge() *`)
+diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
+index 9eb913082..8294a712b 100644
+--- a/packages/engine/src/npr/outline.ts
++++ b/packages/engine/src/npr/outline.ts
+@@ -1,4 +1,4 @@
+-import { Color3, type AbstractMesh } from "../babylon";
++import { Color3, Material, type AbstractMesh, type Mesh, type Scene } from "../babylon";
+ 
+ export const OUTLINE_COLOR = Color3.FromHexString("#07080c");
+ export const OUTLINE_WIDTH = 0.018;
+@@ -35,3 +35,19 @@ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boo
+     else if (enabled && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
+   }
+ };
++
++/**
++ * Babylon draws the hull with the culling of the mesh itself, so its second pass leaves the depth of the figure's front three millimetres out: hair painted a
++ * millimetre over the skin (`HairBack`) fell behind it. The lines of the sheet have the far side only, which stands out round the figure and never before it.
++ */
++export const drawSheetLinesBehind = (scene: Scene): void => {
++  const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
++  lines.render = (subMesh, batch, useOverlay, pass) => {
++    const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial();
++    if (useOverlay || !material || mesh.outlineWidth !== SHEET_OUTLINE_WIDTH) return whole(subMesh, batch, useOverlay, pass);
++    const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
++    engine.setState(true, 0, false, clockwise, false);
++    whole(subMesh, batch, useOverlay, pass);
++    engine.setState(material.backFaceCulling, 0, false, clockwise, material.cullBackFaces);
++  };
++};
+diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
+index 3b6700ab3..c33b3c11d 100644
+--- a/packages/engine/src/npr/sheet-tones.ts
++++ b/packages/engine/src/npr/sheet-tones.ts
+@@ -25,7 +25,7 @@ export interface SheetPaint {
+ 
+ /** The shades by what a material paints: a warm red under skin, a cool blue under cloth, a dim violet in the hair, hardly any on an eye. */
+ export const SHEET_TONES = {
+-  skin: { light: [1.04, 1, 0.95], shade: [0.82, 0.65, 0.63], deep: [0.62, 0.44, 0.46], edge: 1 },
++  skin: { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1 },
+   cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1 },
+   hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1 },
+   eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0 },
+diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
+index 19667027a..9d83654a4 100644
+--- a/packages/engine/src/npr/toon-material.ts
++++ b/packages/engine/src/npr/toon-material.ts
+@@ -5,6 +5,7 @@ import { mayCut } from "./cut-outs";
+ import { DetailTextures } from "./detail-textures";
+ import { PondClock } from "./koi-pond";
+ import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
++import { drawSheetLinesBehind } from "./outline";
+ import { PRESETS, type PresetName, type ToonPreset } from "./presets";
+ import { type SheetTone, presetTone } from "./sheet-tones";
+ import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
+@@ -100,6 +101,7 @@ export class ToonMaterials {
+     readonly sheet = false,
+   ) {
+     letClothGive();
++    if (sheet) drawSheetLinesBehind(scene);
+     this.mirrorsItself = !lineArt;
+     this.cityLook = shownLook(look, lineArt);
+     this.look = new ToonSceneUniforms(rig);
 diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
-index f58fd9768..d6fa0dedf 100644
+index f58fd9768..939e6aaec 100644
 --- a/packages/engine/src/npr/toon-shader-light.ts
 +++ b/packages/engine/src/npr/toon-shader-light.ts
+@@ -19,9 +19,9 @@ export const SHEET_LOOK = {
+   white: { sky: 0.4, lamp: 0.1 },
+   /** The share of the characters' fill, and of the sun left in a building's shadow. */
+   fill: 0.35,
+-  shaded: 0.3,
++  shaded: 0.36,
+   /** What a building's shadow takes of the light, in the sun's full day. */
+-  city: 0.24,
++  city: 0.2,
+   /** A lamp's light on the side turned from it, on the side to it, and where that begins; how far from its middle a point is still the figure's (m). */
+   lamp: { round: 0.3, to: 0.7, from: 0.2, body: 1.2 },
+   /** The light from behind, across from the key: how strong. */
 @@ -91,12 +91,13 @@ export const LIGHT_KEY_GLSL = /* glsl */ `  if (fill > 0.0) {
  `;
  
