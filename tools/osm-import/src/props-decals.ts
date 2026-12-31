@@ -158,8 +158,6 @@ const PLINTH_HEAD = 0.05;
 export const BAND_ROOM = 0.05;
 /** From a pane's edge and under the first floor (m): over the shader's mask's 5 cm samples and the place's 1 cm rounding. */
 export const PANE_ROOM = 0.1;
-/** The widest piece between the panes (m). */
-const PIER_WIDTH = 2.4;
 /** A piece per this much wall at most (m). */
 export const WALL_STEP = 9;
 /** A house plate's bottom over the pavement (m), and how far in front of its wall a street's axis may run. */
