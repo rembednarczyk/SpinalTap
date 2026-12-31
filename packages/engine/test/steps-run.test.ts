@@ -1,3 +1,4 @@
+import { STEP_NORM } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import type { P2 } from "../src/renderer/mapcity/polygon";
@@ -49,9 +50,29 @@ describe("the strips of a wide flight drawn along its run (G-2277)", () => {
     expect(treads(strip(0, 1.5, 0.2), run)[0]!.x).toBeCloseTo(0.2, 6);
   });
 
-  it("read the ground in the middle of a band over the run's axis, else at the strip's side nearest that axis", () => {
-    const heights = (z0: number, z1: number) => treads(strip(z0, z1), run, (x, z) => 0.35 * x + 0.1 * z)[0]!.y - treads(strip(z0, z1), run)[0]!.y;
-    expect(heights(-1, 2)).toBeCloseTo(0.05, 6);
-    expect(heights(1, 2.5)).toBeCloseTo(0.1, 6);
+  it("read the ground on the run's axis, wherever across it they lie: one flight over a slope across it", () => {
+    const heights = (z0: number, z1: number) => treads(strip(z0, z1), run, (x, z) => 0.35 * x - 0.06 * z)[0]!.y - treads(strip(z0, z1), run)[0]!.y;
+    expect([heights(-1, 2), heights(1, 2.5), heights(-2.5, -1)].map((y) => +y.toFixed(6))).toEqual([0, 0, 0]);
+  });
+
+  it("stand on their own ground where it lies over the axis's by a riser: a wall between them would bury the axis's treads", () => {
+    const foot = (bank: number) => treads(strip(1.5, 3), run, (x, z) => 0.35 * x + (z > 1.4 ? bank : 0))[0]!.y - treads(strip(1.5, 3), run)[0]!.y;
+    expect(foot(STEP_NORM.riserMin - 0.01)).toBeCloseTo(0, 6);
+    expect(foot(STEP_NORM.riserMin + 0.01)).toBeCloseTo(STEP_NORM.riserMin + 0.01, 6);
+    // Below the axis's they stay with the flight, its side down to the ground.
+    expect(foot(-0.5)).toBeCloseTo(0, 6);
+    // Told all along the band, not at its ends alone.
+    expect(treads(strip(1.5, 3), run, (x, z) => 0.35 * x + (z > 1.4 && Math.abs(x - 3) < 0.2 ? 0.4 : 0)).length).not.toBe(treads(strip(1.5, 3), run).length);
+  });
+
+  it("lie all level or all as paving on a run that hardly rises, wherever their own ends are cut", () => {
+    const flat = (top: number) => {
+      const sink = new MeshSink();
+      planSteps(sink, strip(0, 1.5, 0, top), (x) => 0.0018 * x, never, undefined, run);
+      return new Set(Array.from({ length: sink.vertexCount }, (_, i) => sink.positions[i * 3 + 1]!.toFixed(4))).size;
+    };
+    // 1.08 cm over the run, under 1 cm to the shorter strip's own end.
+    expect(flat(0)).toBeGreaterThan(2);
+    expect(flat(0.29)).toBeGreaterThan(2);
   });
 });

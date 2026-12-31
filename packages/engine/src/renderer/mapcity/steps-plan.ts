@@ -1,3 +1,4 @@
+import { STEP_NORM } from "@seki/core";
 import { STEP_LOOK } from "../../npr/toon-city";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
 import { type HeightAt, drape } from "./ground-plan";
@@ -113,13 +114,14 @@ export interface FlightRun {
   readonly b: P2;
 }
 
+/** The ground under a band is told from its run's axis's every this along it (m). */
+const GROUND_STEP = 0.25;
+/** Ground this much over the axis's is another ground, past a wall (m): a riser of the norm. Under a flight it is level across (`levelBands`), but in the cells a wall's breakline crosses. */
+const WALLED = STEP_NORM.riserMin;
 /** A band's end this near its run's is the run's (m): the tables round a corner to 0.1 m, and a chunk's edge or a neighbour's cuts it askew. */
 const RUN_END = 0.3;
 
-/**
- * A band's box with its long side along its run, where across it (`v`) its ground is read (its
- * middle where the run's axis runs in it, else its side nearest that axis: strips' ground read alike) and how far past its ends (`ends`, along `ux`, `uz`) the flight is laid out.
- */
+/** A band's box with its long side along its run, where across it (`v`) the run's axis lies and how far past its ends (`ends`, along `ux`, `uz`) the flight is laid out. */
 type RunBox = Obb & { readonly v: number; readonly ends: readonly [number, number] };
 
 /**
@@ -135,7 +137,7 @@ const alongRun = (ring: readonly P2[], { a, b }: FlightRun): RunBox => {
   const [t0, t1] = [Math.min(...ts), Math.max(...ts)];
   const [v0, v1] = [Math.min(...vs), Math.max(...vs)];
   const [t, v] = [(t0 + t1) / 2, (v0 + v1) / 2];
-  return { cx: a.x + ux * t - uz * v, cz: a.z + uz * t + ux * v, ux, uz, halfLong: (t1 - t0) / 2, halfShort: (v1 - v0) / 2, v: v0 < -RUN_END && v1 > RUN_END ? 0 : Math.max(v0, Math.min(v1, 0)) - v, ends: [t0 < RUN_END ? t0 : 0, t1 > len - RUN_END ? len - t1 : 0] };
+  return { cx: a.x + ux * t - uz * v, cz: a.z + uz * t + ux * v, ux, uz, halfLong: (t1 - t0) / 2, halfShort: (v1 - v0) / 2, v: -v, ends: [t0 < RUN_END ? t0 : 0, t1 > len - RUN_END ? len - t1 : 0] };
 };
 
 /** The box a band's flight is drawn in: along its run, or its own off every run. */
@@ -159,11 +161,15 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
   if (length < MIN_FLIGHT || box.halfShort < 0.2) return;
   const at = (u: number, v: number): P2 => ({ x: box.cx + box.ux * u - box.uz * v, z: box.cz + box.uz * u + box.ux * v });
   const w = box.halfShort;
-  // The ground along the flight's axis: a band across a slope stands on it in the middle, as a level tread must.
-  const ground = (u: number) => {
-    const p = at(u, box.v);
+  // The ground along the run's axis, for every strip of a wide flight alike (G-2277); a strip a wall parts from it
+  // stands on its own middle, for the ground there would bury the axis's treads.
+  const groundAt = (u: number, v: number) => {
+    const p = at(u, v);
     return h(p.x, p.z);
   };
+  const reads = Math.ceil(length / GROUND_STEP);
+  const buried = Array.from({ length: reads + 1 }, (_, i) => ((2 * i) / reads - 1) * box.halfLong).some((u) => groundAt(u, 0) - groundAt(u, box.v) > WALLED);
+  const ground = (u: number) => groundAt(u, buried ? 0 : box.v);
   // Along the run from its low end: `t` from 0 at the foot to `length` at the top.
   const up = ground(box.halfLong) >= ground(-box.halfLong) ? 1 : -1;
   const uOf = (t: number) => up * (t - box.halfLong);
@@ -175,7 +181,7 @@ export const planSteps = (sink: MeshSink, ring: readonly P2[], terrain: HeightAt
   const hump = humped(laid, from);
   const flight = hump ? null : layFlight(laid, from, osm);
   const base = from(0) + LIFT;
-  if (!flight && (hump || ground(uOf(length)) + LIFT - base >= 0.01)) {
+  if (!flight && (hump || from(laid) + LIFT - base >= 0.01)) {
     drape(sink, ring, h, LIFT, TREAD, (p) => [p.x, p.z], [0, 0]);
     return;
   }
