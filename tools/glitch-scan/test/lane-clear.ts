@@ -61,12 +61,12 @@ export const solidGrid = (solids: Iterable<Solid>): ((x: number, z: number, reac
   };
 };
 
-/** Every solid of the city's chunks, named: a piece of furniture by its kind, a wall, fence or hedge as a barrier, a parked car by its model, else by its view. */
-export const citySolids = (): Solid[] => {
+/** Every solid of the city's chunks (of `chunks` alone, when given), named: a piece of furniture by its kind, a wall, fence or hedge as a barrier, a parked car by its model, else by its view. */
+export const citySolids = (chunks: readonly (typeof WORLD_CHUNKS)[number][] = WORLD_CHUNKS): Solid[] => {
   // A sticker stands where its post does and has no solid of its own.
-  const pieces = [...Object.values(WORLD_STREET_PROPS), ...Object.values(WORLD_BARRIERS)].flat();
+  const pieces = chunks.flatMap((c) => [...(WORLD_STREET_PROPS[c.id] ?? []), ...(WORLD_BARRIERS[c.id] ?? [])]);
   const named = new Map(pieces.filter((i) => i.prop !== "sticker").map((i) => [`${i.x},${i.y},${i.z}`, i.prop] as const));
-  return WORLD_CHUNKS.flatMap((c) =>
+  return chunks.flatMap((c) =>
     [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].flatMap((p) => {
       if (!p.solid) return [];
       const what = p.view.kind === "vehicle" ? `parked ${p.view.model}` : (named.get(`${p.center.x},${p.center.y},${p.center.z}`) ?? p.view.kind);
