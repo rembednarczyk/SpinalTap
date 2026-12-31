@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (977: ID · ważność · status · pakiet · tytuł)
+## Glitche (975: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1046,9 +1046,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
-- G-2283 · S3 · potwierdzone · packages/sim · Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
 - G-2284 · S4 · później · packages/engine · Auto dostawcze wygląda jak sportowe coupe
-- G-2285 · S4 · zgłoszone · packages/sim · Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - G-2286 · S4 · zgłoszone · tools · Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
 - G-2287 · S4 · zgłoszone · packages/sim, packages/engine (renderer) · Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez par…
 - G-2288 · S3 · potwierdzone · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
