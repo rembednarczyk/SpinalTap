@@ -6136,6 +6136,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 
+### G-2224 Auta dostawcze na ulicach pieszych przejeżdżają przez 27 brył
+- Ważność: S3 · Zasięg: lista LEFT w tools/glitch-scan/test/lane-clear.test.ts
+- Opis: Pasy, którymi nie jeździ radiowóz, zostały poza porządkami #2165; bryły stoją w obrysie pasa. Do rozstrzygnięcia: przesunąć pas albo bryłę, z kuratorem.
+- Status: w naprawie (fix/dostawcze-bryly); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - Ważność: S4 · Zasięg: wejście w klip potrącenia z biegu
 - Opis: Zauważone przy kontroli tułowia z klipów (#2162); bez osobnego pomiaru na innych postaciach.
@@ -6315,7 +6321,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2268 Superstruktura na Koi i Akwedukcie: cienka czarna obwódka tarczy i ukośna rysa z 5 m
 - Ważność: S4 · Zasięg: ?look=full,elewacje, nadbudowy p3a3-b
 - Opis: Ocena obrazu p3a3-b 29.12: ośmiokątna czarna kreska wokół tarczy Koi, ukośna rysa na Akwedukcie z 5 m, kanciaste obręcze zbiorników. Do porządków przy zdobieniach (p3a3-c).
-- Status: częściowo (31.12: portal i zdobienia w main z #2219; obwódka tarczy, rysa na Akwedukcie i obręcze zbiorników do porcji F4); wcześniej: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
+- Status: w naprawie (29.12, p3a3-c); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine (npr)
 
 ### G-2269 Prawa dłoń do 2,4 cm w ubraniu na początku wstawania po powaleniu
@@ -6378,6 +6384,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: packages/sim (interiors.ts), packages/engine (facade2077)
 
+### G-2282 Wygląd elewacje i farba malują wzory ścian w czasie startu gry
+- Ważność: S4 · Zasięg: packages/engine/src/npr/wall-paint.ts, wall-wear-pattern.ts, wall-coat.ts; ?look=elewacje, farba
+- Opis: Tekstury farby i zużycia powstają z szumu w JS przy tworzeniu pierwszego materiału: ok. 2 s procesora na obciążonej maszynie (profil Czechówki 30.12: octaves 1,8 s, wzory zużycia ok. 0,9 s, całość 6,2 na 11,8 s z profilerem). Na telefonie nie zmierzono. Naprawić, zanim elewacje staną się domyślne: gotowy obraz w plikach (jak mural) albo malowanie w plasterkach.
+- Status: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: Start gry z ?look=full,elewacje bez jednej pracy dłuższej niż 50 ms z tych plików
+
 ### G-2283 Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
 - Ważność: S3 · Zasięg: Krakowskie Przedmieście, Grodzka (581; -17) i (607; 12), Przechodnia (331; -154), ławka przy (125; -55), pora dostaw 6-11
 - Opis: Kontrola #2226, tak samo na main: auto i idący przechodzień stoją naprzeciw siebie ponad 40 s (przechodzień 1,4 m z boku auta), a mieszkaniec na stałym miejscu zatrzymuje auto na dobre. W 18 przejazdach (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6) takich korków jest 6, przed #2226 było 18. Kierunek: przechodzień ustępuje autu po kilku sekundach, a stałe miejsca ludzi omijają linię dostaw.
@@ -6395,18 +6408,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-2286 Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
-- Ważność: S4 · Zasięg: pnpm podglad, zdjęcia robione lokalnie, wygląd elewacje i farba
-- Opis: Kontrola #2222: wzory są w plikach, więc zmiana kodu wzoru nie jest widoczna, dopóki ktoś nie zapisze plików przez WALL_FILES=write. Pilnuje tego dopiero test bajtów. Kierunek: podgląd porównuje skrót kodu wzorów z plikiem i pisze ostrzeżenie.
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
-### G-2287 Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez parasoli
-- Ważność: S4 · Zasięg: deptak przy klinice, dzień 13:00 z weather=clear i noc z weather=rain
-- Opis: Ocena wzorcowej ulicy 31.12 (S/fragment/zdj1): na dzien-prog i dzien-ulica jedna osoba niesie otwarty parasol przy weather=clear, a w nocnych kadrach w deszczu parasoli nie widać. Do ustalenia, czy parasol od słońca jest zamierzony i czy ludzie reagują na deszcz.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim, packages/engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
