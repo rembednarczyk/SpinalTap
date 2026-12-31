@@ -5,7 +5,8 @@ import type { WorldProp } from "./prop-batch";
 import { tree } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
 import type { BakePart, Placement } from "./sliced-bake";
-import { FULL_LEAVES, type LeafDensity } from "./tree-plan";
+import { grownOf } from "./prop-shapes";
+import { MID_LEAVES } from "./tree-plan";
 
 /**
  * The near blocks' heaviest pieces in tiles with two levels of detail (discrete LOD by distance,
@@ -31,9 +32,6 @@ export const DETAIL_REACH = 110;
 /** Further than the reach by this before a tile drawn in full goes coarse again (m). */
 const HYSTERESIS = 10;
 
-/** A quarter of the leaves, twice the size: some 30% of a leafy tree's triangles. */
-export const MID_LEAVES: LeafDensity = { perCluster: Math.round(FULL_LEAVES.perCluster / 4), leaf: FULL_LEAVES.leaf * 2 };
-
 /** A near block's piece baked in a detail tile. */
 export const inDetailTile = (p: WorldProp, quality: RenderQuality): boolean => p.prop === "tree" || (quality !== "low" && p.prop === "bollard");
 
@@ -41,7 +39,7 @@ const mids = new Map<number, MeshSink>();
 /** The tree of `shape` at the tiles' coarser detail (the game's original trees are cheap as they are). */
 export const midTree = (shape: number): MeshSink => {
   let m = mids.get(shape);
-  if (!m) mids.set(shape, (m = tree(shape, MID_LEAVES)));
+  if (!m) mids.set(shape, (m = tree(shape, grownOf(shape) !== null ? { ...MID_LEAVES, lit: true } : MID_LEAVES)));
   return m;
 };
 
