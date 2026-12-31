@@ -6440,6 +6440,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-2308 Seki zatrzymuje się tuż za schodami w dwóch miejscach
+- Ważność: S3 · Zasięg: (603,1; −184,6) i (−288,7; −6,5)
+- Opis: Pomiar przy #2231: po zejściu ze stopni postać staje na granicy schodów i terenu i trzeba obejść to miejsce. Niesprawdzone, czy to próg terenu, czy bryła.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2309 Dwa tory pieszych kończą się na przeszkodzie
+- Ważność: S4 · Zasięg: w436266760 przy (559,9; 103,5) i w56965515 przy (733,1; 160,9)
+- Opis: Pomiar przy #2231: przechodzień idący torem staje na dobre; na pierwszym torze jest odcinek 1,1 m poniżej otoczenia. Sprawdzić razem z NMT i kuratorem.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2310 Tłum omija ścianę kliniki szerzej niż inne ściany
+- Ważność: S4 · Zasięg: Krakowskie Przedmieście 7, w67499277
+- Opis: Pomiar: przechodnie trzymają się 32 cm dalej od tej ściany niż od sąsiednich. Podejrzana bryła portalu szersza od rysunku.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2311 Pasek kamizelki Seki odstaje od ciała na krawędzi
+- Ważność: S4 · Zasięg: model Seki, kamizelka
+- Opis: Pomiar z rundy postaci: prześwit do 21 mm na krawędzi paska. Do sprawdzenia przy wejściu nowej Seki do gry, bo strój się zmienia.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2312 Narzędzie filmowe czeka stały czas zamiast na klatkę
+- Ważność: S4 · Zasięg: tools/character-preview, nap(50)
+- Opis: Film z podglądu postaci zależy od obciążenia maszyny, bo między klatkami jest stałe 50 ms. Powinien czekać na narysowaną klatkę.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
