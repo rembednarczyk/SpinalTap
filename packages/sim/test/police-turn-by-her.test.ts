@@ -41,9 +41,9 @@ describe("somebody come up to where a unit turns back, its car there already (G-
   it("it turns back behind it, at the first place its car swings clear of them, and no farther back than it may", () => {
     // She stands 1.6 m to the left of its lane, clear of its side: 3.36 m off her middle.
     expect([41.5, 40, 37.1, 37].map((z) => turned([one(-1.6, z)]))).toEqual([38.5, 37, 34, null]);
-    // 6 m behind where it is, at 33 m, a wall by its lane from there on.
+    // 8 m behind where it is, at 31 m, a wall by its lane from there on.
     const wall = (from: number) => (_x: number, z: number, r: number): boolean => r < 2 || z < 4000 + from;
-    expect([33.1, 32.9].map((from) => turned([one(0, 40)], { clear: wall(from) }))).toEqual([33, null]);
+    expect([31.1, 30.9].map((from) => turned([one(0, 40)], { clear: wall(from) }))).toEqual([31, null]);
   });
 
   it("only while its car faces the way it came", () => {
@@ -61,16 +61,21 @@ describe("somebody come up to where a unit turns back, its car there already (G-
   });
 
   /** A post on its lane, its near side `at` m up it: in the way of what is as small as its car's end, not read by the turn there. */
-  const post = (at: number) => (x: number, z: number, r: number): boolean => r > 2 || Math.hypot(x - 4000, z - 4000 - at) >= r;
+  const post = (at: number, side = 0) => (x: number, z: number, r: number): boolean => r > 2 || Math.hypot(x - 4000 - side, z - 4000 - at) >= r;
 
-  it("not into what the map has behind it, and no farther than 6 m in all on its drive (G-2272)", () => {
+  it("not into what the map has behind it, and no farther than 8 m in all on its drive (G-2272)", () => {
     expect([34.05, 34.15].map((at) => turned([one(0, 40)], { clear: post(at) }))).toEqual([36.5, null]);
-    // 2.5 m back to that place, 3.5 m backed up already.
-    expect([3.45, 3.55].map((backed) => turned([one(0, 40)], { backed }))).toEqual([36.5, null]);
+    // 2.5 m back to that place, 5.5 m backed up already.
+    expect([5.45, 5.55].map((backed) => turned([one(0, 40)], { backed }))).toEqual([36.5, null]);
     // Backed up all of it, it turns back sooner on its way there as ever.
     expect(turned([one(0, 40)], { s: 30, backed: 9 })).toBe(36.5);
     const back = turnShort(carOn(PATH, 39, 0), PATH, 39, [one(0, 40)], () => [], () => true);
     expect([36.05, 36.15].map((at) => backUp(carOn(PATH, 39, 0), back, 36.5, [], post(at))!.handbrake)).toEqual([false, true]);
+  });
+
+  it("reading where its tail runs as it backs up, back onto its lane, not straight behind it", () => {
+    // Turned 0.4 rad to its right, straight behind it its tail came to 1.4 m left of its lane; it backs up onto the lane.
+    expect([-2, 0.9].map((side) => turned([one(0, 40)], { yaw: 0.4, clear: post(35.4, side) }))).toEqual([36.5, null]);
   });
 
   it("back to that place at 1.5 m/s, its nose out to the side it is off its lane to, and it stands for one behind it", () => {
@@ -153,7 +158,7 @@ describe("somebody come up to where a unit turns back, its car there already (G-
     // Marked to go once she looks away it stays so.
     expect(left(-1.2, { left: -1, stage: "return" })).toBe(-1);
     const her = (sim: Simulation): void => void stand(sim, ground(4000, 4040, 0.05));
-    expect([3.45, 3.55].map((metres) => onCall(PATH, 39, her, 39, 0, { left: metres }).path !== PATH)).toEqual([true, false]);
+    expect([5.45, 5.55].map((metres) => onCall(PATH, 39, her, 39, 0, { left: metres }).path !== PATH)).toEqual([true, false]);
     expect(onCall(PATH, 39, her, 39, 0, { left: -1, stage: "return" }).path).not.toBe(PATH);
   });
 
