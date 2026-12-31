@@ -15,17 +15,15 @@ import { type LeafDensity, hash, leaf, shade } from "./tree-plan";
  * the models grown elsewhere, the leaves and the colours are the game's. In the full look, not on the phones.
  */
 
-/** Sizes of the shrub it stands for (`shrubs`, `prop-green.ts`): a leaf card's half length, a clump's radius (m). */
-const SHRUB_LEAVES: LeafDensity = { perCluster: 7, leaf: 0.125, form: SMALL_LEAF };
-const SHRUB_CLUMP = 0.24;
+/** A clump of a shrub's leaves: a leaf's half length and the clump's radius (m). */
+const SHRUB_LEAVES: LeafDensity = { perCluster: 5, leaf: 0.115, form: SMALL_LEAF };
+const SHRUB_CLUMP = 0.17;
 /** A shrub is low, seen from above: its leaves lie more to the sky than a crown's, or its near side is all in the dark. */
 const SHRUB_LIFT = 0.55;
-/** The dark inside of a shrub, so nobody sees through it (as the hedge's): its share of the leaves' reach and its shade. */
-const SHRUB_CORE = { reach: 0.62, shade: 0.55 };
-/** The core sits this much of its height under the middle, so its flat bottom stays by the ground. */
-const CORE_DROP = 0.45;
-/** Leaves on the core, and their half length (m): broad, they lie on it like shingles. */
-const CORE_LEAVES = 72;
+/** The dark inside of a shrub, a dome from the ground: its share of the leaves' reach, where its middle is of its height, its shade. */
+const SHRUB_CORE = { reach: 0.84, foot: 0.4, shade: 0.6 };
+/** Leaves on the core from its top to the ground, and their half length (m): they lie on it like shingles. */
+const CORE_LEAVES = 190;
 const CORE_LEAF = 0.15;
 const SHRUB_GREENS = [
   ["#437a3d", "#508848", "#61924b"],
@@ -34,24 +32,38 @@ const SHRUB_GREENS = [
 ] as const;
 
 type Span = readonly [number, number];
-/** A shrub: its stems from the ground, the dark between them and its leaves. */
+/** A shrub's dome (its middle and its half sizes) with the clumps brought to it: the model's few far ones hung in the air, each leaf in its own ink, and those deep inside were not seen at all. */
+const domeOf = (which: number): { readonly c: Vec; readonly h: Vec; readonly places: Vec[] } => {
+  const raw = placesOf(SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.clumps);
+  const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...raw.map((p) => p[k])), Math.max(...raw.map((p) => p[k]))] as const) as [Span, Span, Span];
+  const c = v3((x[0] + x[1]) / 2, y[1] * SHRUB_CORE.foot, (z[0] + z[1]) / 2);
+  const h = v3(((x[1] - x[0]) / 2) * 0.9, y[1] - c.y, ((z[1] - z[0]) / 2) * 0.9);
+  const places = raw.map((p, i) => {
+    const out = v3((p.x - c.x) / h.x, (p.y - c.y) / h.y, (p.z - c.z) / h.z);
+    const to = (0.86 + 0.16 * hash(which, i, 1, 38)) / Math.max(Math.hypot(out.x, out.y, out.z), 1e-6);
+    return v3(c.x + out.x * to * h.x, Math.max(0.1, c.y + out.y * to * h.y), c.z + out.z * to * h.z);
+  });
+  return { c, h, places };
+};
+const greensOf = (which: number): Rgba[] => SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g));
+
+/** A shrub: its stems from the ground, the dark between them and its leaves, over the whole of it down to the ground. */
 export const grownShrub = (which: number): MeshSink => {
   const sink = new Sink();
-  const { branches, clumps } = SHRUB_SHAPES[which % SHRUB_SHAPES.length]!;
-  wood(sink, branches);
-  const places = placesOf(clumps);
-  const greens = SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g));
-  const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...places.map((p) => p[k])), Math.max(...places.map((p) => p[k]))] as const) as [Span, Span, Span];
-  const [mid, half] = [(s: Span): number => (s[0] + s[1]) / 2, (s: Span): number => ((s[1] - s[0]) / 2) * SHRUB_CORE.reach];
-  blob(sink, v3(mid(x), mid(y) - half(y) * CORE_DROP, mid(z)), half(x), half(y), half(z), shade(greens[0]!, SHRUB_CORE.shade));
+  wood(sink, SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.branches);
+  const [{ c, h, places }, greens] = [domeOf(which), greensOf(which)];
+  const core = v3(h.x * SHRUB_CORE.reach, h.y * SHRUB_CORE.reach, h.z * SHRUB_CORE.reach);
+  blob(sink, c, core.x, core.y, core.z, shade(greens[0]!, SHRUB_CORE.shade));
   leaves(sink, places, greens, SHRUB_LEAVES, SHRUB_CLUMP, SHRUB_LIFT);
-  // The core's own leaves, for from above and against the light it lay bare between the clumps: by the golden angle from its top to its waist.
+  // By the golden angle from the top to the ground, closer at the top, which one looks down on.
+  const low = -Math.min(1, (c.y - 0.08) / core.y);
   for (let k = 0; k < CORE_LEAVES; k++) {
-    const [up, turn] = [1 - ((k + 0.5) / CORE_LEAVES) * 1.1, k * 2.39996];
-    const flatly = Math.sqrt(1 - up * up);
-    const out = norm(v3((flatly * Math.cos(turn)) / half(x), up / half(y), (flatly * Math.sin(turn)) / half(z)));
-    const p = v3(mid(x) + half(x) * flatly * Math.cos(turn) + out.x * 0.02, mid(y) - half(y) * CORE_DROP + half(y) * up + out.y * 0.02, mid(z) + half(z) * flatly * Math.sin(turn) + out.z * 0.02);
-    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.7 + 0.3 * Math.max(0, up)), SMALL_LEAF);
+    const [up, turn] = [1 - ((k + 0.5) / CORE_LEAVES) ** 1.35 * (1 - low), k * 2.39996];
+    const flatly = Math.sqrt(Math.max(0, 1 - up * up));
+    const on = v3(flatly * Math.cos(turn), up, flatly * Math.sin(turn));
+    const out = norm(v3(on.x / core.x, on.y / core.y + 0.4, on.z / core.z));
+    const p = v3(c.x + core.x * on.x + out.x * 0.1, c.y + core.y * on.y + out.y * 0.1, c.z + core.z * on.z + out.z * 0.1);
+    leaf(sink, p, out, CORE_LEAF * (0.8 + 0.4 * hash(which, k, 1, 37)), shade(greens[k % greens.length]!, 0.78 + 0.25 * up), SMALL_LEAF);
   }
   return sink;
 };
@@ -59,12 +71,9 @@ export const grownShrub = (which: number): MeshSink => {
 /** The shrub `which` at the tiles' coarser detail (`detail-tiles.ts`): its core as wide as the leaves were, and one big leaf to a clump. */
 export const coarseShrub = (which: number): MeshSink => {
   const sink = new Sink();
-  const places = placesOf(SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.clumps);
-  const greens = SHRUB_GREENS[which % SHRUB_GREENS.length]!.map((g) => paint(g));
-  const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...places.map((p) => p[k])), Math.max(...places.map((p) => p[k]))] as const) as [Span, Span, Span];
-  const [mid, half] = [(s: Span): number => (s[0] + s[1]) / 2, (s: Span): number => ((s[1] - s[0]) / 2) * 0.85];
-  blob(sink, v3(mid(x), mid(y) - half(y) * 0.2, mid(z)), half(x), half(y), half(z), shade(greens[0]!, 0.75));
-  leaves(sink, places, greens, { perCluster: 1, leaf: 0.3, form: SMALL_LEAF }, SHRUB_CLUMP, SHRUB_LIFT);
+  const [{ c, h, places }, greens] = [domeOf(which), greensOf(which)];
+  blob(sink, c, h.x * 0.95, h.y * 0.95, h.z * 0.95, shade(greens[0]!, 0.75));
+  leaves(sink, places, greens, { perCluster: 1, leaf: 0.22, form: SMALL_LEAF }, SHRUB_CLUMP, SHRUB_LIFT);
   return sink;
 };
 
