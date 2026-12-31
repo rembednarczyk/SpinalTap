@@ -153,7 +153,7 @@
   {
    "nazwa": "G-2290: obrót liczony jako postój",
    "plik": "packages/sim/src/systems/police-stages.ts",
-   "tekst": "(hunt || !turnsBack(car, u.path, u.along))",
+   "tekst": "(hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along))",
    "zamiana": "true",
    "testy": [
     "packages/sim/test/police-turn-held.test.ts"
@@ -162,8 +162,17 @@
   {
    "nazwa": "G-2290: obrót nie jest postojem także w pościgu",
    "plik": "packages/sim/src/systems/police-stages.ts",
-   "tekst": "(hunt || !turnsBack(car, u.path, u.along))",
-   "zamiana": "!turnsBack(car, u.path, u.along)",
+   "tekst": "(hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along))",
+   "zamiana": "(u.unseen > 0 || !turnsBack(car, u.path, u.along))",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: obrót nie jest postojem także poza oczami gracza",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "(hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along))",
+   "zamiana": "(hunt || !turnsBack(car, u.path, u.along))",
    "testy": [
     "packages/sim/test/police-turn-held.test.ts"
    ]

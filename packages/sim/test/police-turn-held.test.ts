@@ -54,9 +54,9 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     expect([39.4, 39.6, 41.9, 42.1].map((s) => turns(1, s))).toEqual([false, true, true, false]);
   });
 
-  interface Step { stage?: PoliceUnit["stage"]; stuck?: number; hunt?: boolean; far?: number; turning?: number; from?: readonly [number, number]; to?: Vec3 }
+  interface Step { stage?: PoliceUnit["stage"]; stuck?: number; hunt?: boolean; far?: number; turning?: number; unseen?: number; from?: readonly [number, number]; to?: Vec3 }
   /** A step of a unit `stuck` s at the point, its call `far` m to the east, or standing at `from` on the map called to `to`: it after it, null with its car off the board (back on its beat, nobody looking). */
-  const step = ({ stage = "respond", stuck = 15.99, hunt = false, far = 40, turning = 0, from, to }: Step): PoliceUnit | null => {
+  const step = ({ stage = "respond", stuck = 15.99, hunt = false, far = 40, turning = 0, unseen = 0, from, to }: Step): PoliceUnit | null => {
     const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
     teleportPlayer(sim, from ? ground(from[0] + 30, from[1], 0.05) : ground(4060, 4000, 0.05), 0);
     // The walls of the map there.
@@ -66,8 +66,8 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     const ctx = ctxOf(sim);
     const { pos, q, vel } = carOn(path, 40, 0);
     const u = sent(0, { at: to ?? ground(pos.x + far, pos.z), kind: "secure", seconds: 60 }, stage, 40, path);
-    u.stuck = stuck;
     const body = embody(ctx, u, 0);
+    [u.stuck, u.unseen] = [stuck, unseen];
     Object.assign(body.car, { pos: { ...pos, y: ground(pos.x, pos.z, 0).y }, q, vel });
     body.car.ang.y = turning;
     // Off the map the car's own level is not the ground's.
@@ -138,8 +138,10 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     crewOf(sim).forEach((g, i) => expect(Math.hypot(g.ai!.home.x - ways[i]![1].x, g.ai!.home.z - ways[i]![1].z)).toBeLessThan(0.1));
   });
 
-  it("turning it does not stand", () => {
-    expect([step({ stuck: 5, turning: 0.05 })?.stuck, step({ stuck: 5, turning: 0.5 })?.stuck, step({ stuck: 5, turning: 0.5, hunt: true })?.stuck]).toEqual([5 + 1 / 60, 0, 5 + 1 / 60]);
+  it("turning in her sight it does not stand; out of it that counts, as on Tessen's hunt, and its body is given up as soon as ever", () => {
+    const stuck = (o: Step): number | undefined => step({ stuck: 5, turning: 0.5, ...o })?.stuck;
+    expect([stuck({ turning: 0.05 }), stuck({}), stuck({ hunt: true }), stuck({ unseen: 0.01 })]).toEqual([5 + 1 / 60, 0, 5 + 1 / 60, 5 + 1 / 60]);
+    expect(after({ stuck: 6, turning: 0.5, unseen: 1.5 }), "off the board").toBe("gone");
   });
 
   /**
