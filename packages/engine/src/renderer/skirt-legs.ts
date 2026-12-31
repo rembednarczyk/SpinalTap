@@ -19,6 +19,8 @@ const ASIDE = 1.1;
 const HANGS = 0.93;
 /** The belt holds the cloth at the waist: it gives way wholly only so far down the skirt (of its height). */
 const BELT = 0.25;
+/** It goes with legs that hang from the hips (how far down their thighs point): over those of one who sits it was drawn out to a bag. */
+const DOWN = [0.35, 0.7] as const;
 
 interface Row {
   readonly y: number;
@@ -85,6 +87,7 @@ export const skirtOverLegs = (rig: CharacterRig): void => {
   if (s.moved) {
     const legs = [legOf(rig, body!, 0), legOf(rig, body!, 1)] as const;
     const long = solesOf(rig).feet[0].thigh;
+    const hang = smooth((Math.min(...legs.map(([hip, knee]) => (hip.y - knee.y) / long)) - DOWN[0]) / (DOWN[1] - DOWN[0]));
     /** How far the front and the back go out at each leg. */
     const pushed = [[0, 0], [0, 0]];
     const [top, hem] = [s.rows[0]!.y, s.rows.at(-1)!.y];
@@ -101,7 +104,7 @@ export const skirtOverLegs = (rig: CharacterRig): void => {
         // The seam at the side stays where it is.
         const faces = smooth((2 * Math.abs(z)) / deep);
         const out = Math.max(...spots.map(([at, , r], i) => pushed[i]![way]! * (1 - smooth((Math.abs(x - at) - r) / (ASIDE * wide)))));
-        s.at[p * 3 + 2] = z + (way ? -1 : 1) * share * loose * faces * out;
+        s.at[p * 3 + 2] = z + (way ? -1 : 1) * share * hang * loose * faces * out;
       }
     }
   }
