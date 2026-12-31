@@ -1088,7 +1088,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-## Decyzje (248: data · początek wpisu)
+## Decyzje (253: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1338,6 +1338,11 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Tempo pościgu (G-1839)
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
+- ? · Seki, siódma runda
+- 20.11 · Trzy drzewa wzorcowej ulicy
+- ? · Ruch obsady
+- ? · Okna wzorcowej ulicy
+- ? · Więcej zapalonych okien
 
 ## Topografia (448: ID · miejsce · status)
 
