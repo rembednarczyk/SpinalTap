@@ -1,0 +1,199 @@
+import { type GroundSurface, type TerrainGrid, type ViewDescriptor, terrainHeightAt } from "@seki/core";
+import { SHAPED_TERRAIN } from "@seki/sim";
+import { LUBLIN_CHUNKS, groundView } from "@seki/sim/lublin";
+import { describe, expect, it } from "vitest";
+import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
+import { planGround } from "../src/renderer/mapcity/cell-ground";
+import { DRAPE_GRID, SURFACE_LIFT, drapeHeightAt, finerGround, planTerrain } from "../src/renderer/mapcity/ground-plan";
+import { MapEntries } from "../src/renderer/mapcity/map-entries";
+import { type P2, boundsOf, cleanRing, triangulate } from "../src/renderer/mapcity/polygon";
+import { drapeFine } from "../src/renderer/mapcity/terrain-fine";
+import { MeshSink } from "../src/renderer/mesh-sink";
+
+/** Terrain drawn with finer heights in some cells (G-849): `cell` m cells, 4 x 4 of them, two side by side in 2 x 2 parts. */
+const gridOf = (cell: number): TerrainGrid => {
+  const heights = Array.from({ length: 25 }, (_, i) => Math.sin(i * 1.3));
+  const plain: TerrainGrid = { originX: 0, originZ: 0, cell, cols: 5, rows: 5, heights };
+  const own = (c: number, r: number) => Array.from({ length: 9 }, (_, k) => terrainHeightAt(plain, (c + (k % 3) / 2) * cell, (r + Math.floor(k / 3) / 2) * cell) + (k === 4 ? 1 : 0));
+  return { ...plain, fine: { parts: 2, cells: new Map([[1 * 4 + 1, own(1, 1)], [1 * 4 + 2, own(2, 1)]]) } };
+};
+
+const upTriangles = (sink: MeshSink) => {
+  const p = (i: number) => ({ x: sink.positions[i * 3]!, y: sink.positions[i * 3 + 1]!, z: sink.positions[i * 3 + 2]! });
+  const out: { a: ReturnType<typeof p>; b: ReturnType<typeof p>; c: ReturnType<typeof p>; area: number }[] = [];
+  for (let i = 0; i + 2 < sink.indices.length; i += 3) {
+    const [a, b, c] = [p(sink.indices[i]!), p(sink.indices[i + 1]!), p(sink.indices[i + 2]!)];
+    const area = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) / 2;
+    if (area > 1e-9) out.push({ a, b, c, area });
+  }
+  return out;
+};
+
+describe("the terrain's cells with finer heights, drawn (G-849)", () => {
+  // At 10 m the plain cells are themselves drawn in two parts a side.
+  it.each([2.5, 10])("covers a grid of %f m cells once, on the ground's own heights, the raised points too", (cell) => {
+    const g = gridOf(cell);
+    const sink = new MeshSink();
+    planTerrain(sink, g);
+    const tris = upTriangles(sink);
+    expect(tris.reduce((s, t) => s + t.area, 0)).toBeCloseTo((4 * cell) ** 2, 6);
+    for (const t of tris) for (const v of [t.a, t.b, t.c]) expect(v.y).toBeCloseTo(terrainHeightAt(g, v.x, v.z), 9);
+    const corners = tris.flatMap((t) => [t.a, t.b, t.c]);
+    for (const c of [1.5, 2.5]) expect(corners.some((v) => v.x === c * cell && v.z === 1.5 * cell)).toBe(true);
+    // Eight triangles a cell of two parts a side.
+    const inFine = tris.filter((t) => [t.a, t.b, t.c].every((v) => v.x >= cell && v.x <= 3 * cell && v.z >= cell && v.z <= 2 * cell));
+    expect(inFine).toHaveLength(16);
+  });
+});
+
+/** The height of the triangles drawn in `sink` over (x, z), the highest, null off them; each triangle lies in one 5 m cell. */
+const drawnAt = (sink: MeshSink): ((x: number, z: number) => number | null) => {
+  const cells = new Map<string, ReturnType<typeof upTriangles>>();
+  const key = (x: number, z: number) => `${Math.floor(x / 5)},${Math.floor(z / 5)}`;
+  for (const t of upTriangles(sink)) {
+    const k = key((t.a.x + t.b.x + t.c.x) / 3, (t.a.z + t.b.z + t.c.z) / 3);
+    cells.set(k, [...(cells.get(k) ?? []), t]);
+  }
+  return (x, z) => {
+    let top: number | null = null;
+    for (const { a, b, c } of cells.get(key(x, z)) ?? []) {
+      const d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+      const wa = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d;
+      const wb = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d;
+      if (wa < -1e-6 || wb < -1e-6 || wa + wb > 1 + 1e-6) continue;
+      const y = wa * a.y + wb * b.y + (1 - wa - wb) * c.y;
+      top = top === null ? y : Math.max(top, y);
+    }
+    return top;
+  };
+};
+
+const PLAIN: readonly GroundSurface[] = ["road", "sidewalk", "square", "cobble", "footway", "grass", "rail"];
+const boundsOfGrid = (g: TerrainGrid) => ({ minX: g.originX, maxX: g.originX + (g.cols - 1) * g.cell, minZ: g.originZ, maxZ: g.originZ + (g.rows - 1) * g.cell });
+const entriesOn = (grids: readonly TerrainGrid[], pieces: readonly { readonly surface: GroundSurface; readonly ring: readonly P2[] }[]): MapEntries => {
+  const e = new MapEntries();
+  grids.forEach((grid, i) => e.terrains.set(i + 1, { grid, open: undefined, bounds: boundsOfGrid(grid), mesh: null }));
+  pieces.forEach((p, i) => e.addGround(1000 + i, { ...p, y: 0, bounds: boundsOf(p.ring), cell: "" }));
+  return e;
+};
+const laid = (e: MapEntries): MeshSink => {
+  const sink = new MeshSink();
+  for (const id of e.grounds.keys()) planGround(sink, new MeshSink(), e, id);
+  return sink;
+};
+const terrainMesh = (g: TerrainGrid): MeshSink => {
+  const sink = new MeshSink();
+  planTerrain(sink, g);
+  return sink;
+};
+
+describe("the paving laid over the terrain's cells with finer heights (G-849)", () => {
+  // The middle of each finer cell stands 1 m up; the lawn's edges cut its cells askew.
+  const lawn: P2[] = [{ x: 0.4, z: 0.3 }, { x: 9.7, z: 0.9 }, { x: 9.2, z: 9.6 }, { x: 0.8, z: 8.9 }];
+  const g = gridOf(2.5);
+
+  it("lies its lift over the terrain drawn, all over the lawn, once", () => {
+    const e = entriesOn([g], [{ surface: "grass", ring: lawn }]);
+    const sink = laid(e);
+    const [terrain, grass] = [drawnAt(terrainMesh(g)), drawnAt(sink)];
+    let read = 0;
+    for (let x = 0.05; x < 10; x += 0.13) {
+      for (let z = 0.05; z < 10; z += 0.13) {
+        const y = grass(x, z);
+        if (y === null) continue;
+        read++;
+        expect(y - terrain(x, z)!, `${x},${z}`).toBeCloseTo(SURFACE_LIFT.grass, 6);
+      }
+    }
+    expect(read).toBeGreaterThan(4000);
+    const area = Math.abs(lawn.reduce((s, p, i) => s + p.x * lawn[(i + 1) % 4]!.z - lawn[(i + 1) % 4]!.x * p.z, 0)) / 2;
+    expect(upTriangles(sink).reduce((s, t) => s + t.area, 0)).toBeCloseTo(area, 6);
+  });
+
+  it("is read at the same height by the drones' pools and the mesh-free query", () => {
+    const ground = (x: number, z: number) => terrainHeightAt(g, x, z);
+    const at = { x: 0, y: 0, z: 0 };
+    const items: { view: ViewDescriptor; at: typeof at }[] = [{ view: { kind: "terrain", grid: g }, at }, { view: { kind: "ground", surface: "grass", outline: lawn }, at }];
+    const grass = drawnAt(laid(entriesOn([g], [{ surface: "grass", ring: lawn }])));
+    const paving = drawnPavingOf(items, ground, () => -5);
+    for (const [x, z] of [[3.75, 3.75], [3.4, 3.1], [6.6, 4.2], [1.2, 1.9]] as const) {
+      expect(drapeHeightAt(lawn, triangulate(lawn), finerGround(items, ground), SURFACE_LIFT.grass, x, z)).toBeCloseTo(grass(x, z)!, 6);
+      expect(paving(x, z)).toBeCloseTo(grass(x, z)!, 6);
+    }
+  });
+
+  it("is read on the ground itself in the cell a breakline crosses, on the drape's triangles in the others (G-971)", () => {
+    // A bowl: the triangles run over it between the drape's corners.
+    const bowl = (x: number, z: number) => (x - 5) ** 2 + (z - 5) ** 2;
+    const h = Object.assign(bowl, { breaks: { cell: DRAPE_GRID, at: (i: number, k: number) => (i === 2 && k === 1 ? [[]] : undefined) } }) as unknown as Parameters<typeof drapeHeightAt>[2];
+    const over = (x: number, z: number) => drapeHeightAt(lawn, triangulate(lawn), h, 0, x, z)! - bowl(x, z);
+    expect(over(6.1, 3.4)).toBeCloseTo(0, 9);
+    for (const [x, z] of [[1.1, 3.4], [6.1, 6.1], [3.6, 3.4]] as const) expect(over(x, z), `${x},${z}`).toBeGreaterThan(1);
+  });
+
+  it("keeps a road's line over the terrain drawn, across a raised cell", () => {
+    const e = entriesOn([g], []);
+    const line = [{ x: 0.5, z: 3.75 }, { x: 9.5, z: 3.75 }];
+    e.addGround(7, { surface: "road", marking: "edge", ring: line, y: 0, bounds: boundsOf(line), cell: "" });
+    const [paint, terrain] = [drawnAt(laid(e)), drawnAt(terrainMesh(g))];
+    const over: number[] = [];
+    for (let x = 0.6; x < 9.5; x += 0.1) over.push(paint(x, 3.75)! - terrain(x, 3.75)!);
+    expect(Math.min(...over)).toBeGreaterThan(0.01);
+    expect(Math.max(...over) - Math.min(...over)).toBeLessThan(1e-6);
+  });
+
+  it("forgets a terrain's finer cells with the terrain, and takes a new one's", () => {
+    const plain: TerrainGrid = { ...g, fine: undefined };
+    const e = entriesOn([plain], []);
+    expect(e.terrains.fine()).toBeNull();
+    e.terrains.set(1, { grid: g, open: undefined, bounds: boundsOfGrid(g), mesh: null });
+    expect(e.terrains.fine()!.at(1, 1)).toBe(2);
+    // Kept between two reads: a drape asks for it every piece of ground.
+    expect(e.terrains.fine()).toBe(e.terrains.fine());
+    e.terrains.delete(1);
+    expect(e.terrains.fine()).toBeNull();
+    e.terrains.set(1, { grid: g, open: undefined, bounds: boundsOfGrid(g), mesh: null });
+    expect(e.terrains.fine()).not.toBeNull();
+    e.terrains.clear();
+    expect(e.terrains.fine()).toBeNull();
+  });
+
+  it("cuts the drape's cells of a grid of 5 m too, and none the drape is as fine as", () => {
+    const at = (cell: number, parts: number, originX = 0) => drapeFine([{ ...gridOf(cell), originX, fine: { parts, cells: new Map([[1 * 4 + 2, []]]) } }], DRAPE_GRID);
+    expect(at(5, 2)).toBeNull();
+    expect(at(2.5, 1)).toBeNull();
+    const wide = at(5, 4, -20)!;
+    // The cell in column 2 and row 1 of 5 m from x = -20: x -10 to -5, z 5 to 10.
+    for (let i = -9; i <= 5; i++) for (let k = -2; k <= 6; k++) expect(wide.at(i, k), `${i},${k}`).toBe((i === -4 || i === -3) && (k === 2 || k === 3) ? 2 : undefined);
+    expect(at(2.5, 3)!.at(2, 1)).toBe(3);
+  });
+
+  it("covers the terrain everywhere on Podzamcze's chunk with the castle's stairs", () => {
+    const c = LUBLIN_CHUNKS.find((k) => k.id === "podzamcze-1-0")!;
+    const pieces = c.ground.flatMap((q) => {
+      const view = groundView(q);
+      if (view.kind !== "ground" || view.deck) return [];
+      const ring = cleanRing(view.outline.map((p) => ({ x: p.x, z: p.z })));
+      return ring.length >= 3 && PLAIN.includes(view.surface) ? [{ surface: view.surface, ring }] : [];
+    });
+    const ground = SHAPED_TERRAIN.get(c.id)!;
+    const paved = drawnAt(laid(entriesOn([ground], pieces)));
+    const terrain = drawnAt(terrainMesh(ground));
+    const { originX, originZ, cell, cols, rows, fine } = ground;
+    const through: string[] = [];
+    let [read, overFine] = [0, 0];
+    for (let x = originX + 0.17; x < originX + (cols - 1) * cell; x += 0.4) {
+      for (let z = originZ + 0.17; z < originZ + (rows - 1) * cell; z += 0.4) {
+        const y = paved(x, z);
+        const t = y === null ? null : terrain(x, z);
+        if (y === null || t === null) continue;
+        read++;
+        if (fine!.cells.has(Math.floor((z - originZ) / cell) * (cols - 1) + Math.floor((x - originX) / cell))) overFine++;
+        if (t > y) through.push(`${x.toFixed(1)}, ${z.toFixed(1)}: ${(t - y).toFixed(2)} m`);
+      }
+    }
+    expect(read).toBeGreaterThan(50_000);
+    expect(overFine).toBeGreaterThan(1500);
+    expect(through).toEqual([]);
+  });
+});
