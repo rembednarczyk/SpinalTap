@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2276 Postać idzie po niektórych schodach zanurzona w stopniach
+- Ważność: S3 · Zasięg: 10 biegów, najwięcej 1,69 m przy (673,5; -197,8), potem (687,6; -183,8) i (762,4; 217,2)
+- Opis: Kontrola schodów (G-850, G-847), z obliczeń: 100 stopnic stoi ponad 0,45 m nad gruntem, po którym się chodzi, także na osi biegu. Obejrzeć w ruchu i podnieść grunt pod biegiem albo obniżyć bieg. Razem z G-849.
+- Status: naprawione (31.12, 2218 scalony); wcześniej: w naprawie (fix/podesty, najpierw obejrzeć w ruchu); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-849 Schody zamkowe: pochyłe podesty i plac zamiast poziomych
+- Ważność: S3 · Zasięg: Podzamcze, schody Placu Zamkowego x 768..810, z 234..250
+- Opis: Teren gry (NMT) wznosi się na podestach w1305889407 (781,4..784,6) o ok. 0,17 m/m i w1305940838 (800,3..802,6) o ok. 0,20 m/m, a plac 768..776,7 o 0,76 m; biegi pokonują 7,46 z 9,76 m. W rzeczywistości podesty są poziome, a wysokość jest na 65 stopniach (OSM). Oczekiwane: PADS na podestach, rzędy niskich stopni na placu (w1435832499). Proponowana kontrola steps-count-osm
+- Status: naprawione (31.12, 2218 scalony); wcześniej: w naprawie (fix/podesty); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim/src/content/lublin (sites.ts, PADS) + tools/osm-import
+- Po G-840 r2 biegi 2 (w1305940836) i 4 (w1305940837) mają liczbę stopni z OSM (12 i 13) przy podstopniach 0,094–0,099 i 0,080–0,086 m, bo wysokość zabierają pochyłe podesty. Klucze steps-riser-norm podzamcze-1-0 781,242 ×2, 782,245, 806,240 ×2, 807,242, 807,245 zejdą, gdy podesty będą poziome.
+- 30.12: poziome podesty są gotowe na gałęzi fix/schody-podesty (biegi 12, 40 i 13 stopni, 7 wpisów steps-riser-norm mniej), ale siatka gruntu 1,25 m objęła cały kafel podzamcze-1-0 i zmieniła ślady ruchu i policji. Następny krok: gęsta siatka tylko w obrysie schodów i podestów, potem sprawdzić drone-low-pool-sunk.
+
 ### G-2222 Pod sufitem limitu: 14 frontów kamienic ma 21 wierzchołków zapasu
 - Ważność: S4 · Zasięg: facade2077, 35 979 z 36 000 wierzchołków, telefon 2477 z 2500 trójkątów
 - Opis: Po #2173 i #2180. Następna porcja z bryłami (ozdoby P3a3-c) musi najpierw odchudzić istniejące.
