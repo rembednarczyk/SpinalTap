@@ -35,7 +35,7 @@ const SHRUB_GREENS = [
 
 type Span = readonly [number, number];
 /** A shrub's dome (its middle and its half sizes) with the clumps brought to it: the model's few far ones hung in the air, each leaf in its own ink, and those deep inside were not seen at all. */
-const domeOf = (which: number): { readonly c: Vec; readonly h: Vec; readonly places: Vec[] } => {
+export const domeOf = (which: number): { readonly c: Vec; readonly h: Vec; readonly places: Vec[] } => {
   const raw = placesOf(SHRUB_SHAPES[which % SHRUB_SHAPES.length]!.clumps);
   const [x, y, z] = (["x", "y", "z"] as const).map((k) => [Math.min(...raw.map((p) => p[k])), Math.max(...raw.map((p) => p[k]))] as const) as [Span, Span, Span];
   const c = v3((x[0] + x[1]) / 2, y[1] * SHRUB_CORE.foot, (z[0] + z[1]) / 2);
@@ -95,6 +95,9 @@ const HEDGE_MODULE = 2;
 const HEDGE_LEAVES = 3;
 const HEDGE_LEAF = 0.115;
 const END_LEAVES = 20;
+const END_LEAF = 0.16;
+/** How far before the core's end they stand (m): under it they were a bare board (PR #2238). */
+const END_LIFT = 0.03;
 
 /** From this far a tile's hedges have one big leaf (m) to every so many places, over a core as wide as the leaves were. */
 const COARSE = { every: 4, leaf: 0.26, inset: 0.015, shade: 0.95 };
@@ -131,13 +134,13 @@ const hedgeOf = (sink: MeshSink, b: BarrierLayout, coarse: boolean): void => {
   }
 };
 
-/** Leaves over a hedge's two ends, darker: where the next stretch goes on they show in the joint only. */
+/** Leaves over a hedge's two ends, spread evenly and larger than on its sides, for there are few: where the next stretch goes on its core hides them. */
 const endLeaves = (sink: MeshSink, b: BarrierLayout, half: number, ground: (z: number) => number): void => {
   for (const s of [-1, 1])
     for (let k = 0; k < END_LEAVES; k++) {
-      const [x, y] = [(hash(k, s, 1, 28) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * hash(k, s, 2, 28)];
-      const z = s * (b.length / 2 - CORE_INSET / 2);
-      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), HEDGE_LEAF, shade(HEDGE[k % HEDGE.length]!, 0.55 + 0.25 * (y / b.height)), SMALL_LEAF);
+      const [x, y] = [(((k * 0.7549 + 0.3) % 1) * 2 - 1) * (half - 0.04), 0.03 + (b.height - 0.08) * ((k * 0.5698 + 0.5) % 1)];
+      const z = s * (b.length / 2 + END_LIFT);
+      leaf(sink, v3(x, y + ground(z), z), v3(0, 0.2, s), END_LEAF * (0.85 + 0.3 * hash(k, s, 3, 28)), shade(HEDGE[Math.floor(hash(k, s, 2, 28) * HEDGE.length)]!, 0.68 + 0.28 * (y / b.height)), SMALL_LEAF);
     }
 };
 

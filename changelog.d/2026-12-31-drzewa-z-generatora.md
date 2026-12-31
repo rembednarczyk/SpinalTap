@@ -1,1 +1,1 @@
-W pełnym wyglądzie drzewa Lublina mają prawdziwy układ konarów i nieregularne korony, po trzy kształty na lipę, klon i kasztanowiec, krzewy i żywopłoty są z liści, a pod drzewami leżą opadłe liście (ADR-0143 P3g).
+W pełnym wyglądzie drzewa Lublina mają prawdziwy układ konarów i nieregularne korony, po trzy kształty na lipę, klon, kasztanowiec, dąb i topolę, krzewy i żywopłoty są z liści, a pod drzewami leżą opadłe liście (ADR-0143 P3g).
