@@ -92,8 +92,14 @@ def line(im, across, y, at, low, high, wide, colour):
 # The hair's chains: the angle from the face, the heights of their joints, (stiffness, drag) of the hinge and of the joint under it, radius of what they hit things with.
 # Behind, the last eight centimetres are one mass that swings from a hinge over the nape; by the ears and before them it gives less.
 CHAINS = {54: ((1.425, 1.390, 1.345), (1.05, .26), (2.0, .36), .016), 92: ((1.408, 1.385, 1.350), (.78, .24), (1.6, .32), .010), 122: ((1.442, 1.405, 1.362), (.48, .19), (1.0, .22), .012),
-          152: ((1.454, 1.414, 1.368), (.41, .17), (.80, .20), .012), 180: ((1.456, 1.416, 1.370), (.38, .17), (.80, .20), .012)}
+          152: ((1.465, 1.420, 1.382), (.285, .16), (.55, .19), .012), 180: ((1.465, 1.420, 1.384), (.28, .16), (.56, .19), .012)}
 HANGS = .006  # how deep under the shell the joints lie
+# Behind they lie deep in the head, before the nape: a mass that turns about such a hinge goes up as it goes back, and bares the neck. How far from the middle.
+DEEP_IN = {152: (.059, .054, .079), 180: (.059, .054, .079)}
+# At a sprint each joint behind comes to lie on a ball that rides with the head: (how far back, how far up) it may get from rest.
+STOPS, BALL = {152: ((.0235, .0040), (.046, .036)), 180: ((.0240, .0042), (.046, .036))}, .110
+NEAREST = (-.0110, 0), (-.0230, -.0060)  # and how far in to the nape, when she stops
+GIVES = {152: (.075, .030), 180: (.075, .030)}  # and over how much above the hinge and under it the hair gives way to it
 
 
 def chained(figure):
@@ -111,10 +117,21 @@ def chained(figure):
         while nodes[chain[-1]].get('children'):
             chain.append(nodes[chain[-1]]['children'][0])
         at = bob.lift(np.full(3, float(angle)), np.array(heights)) - np.array([x, 0, z]) * HANGS
+        if abs(angle) in DEEP_IN:
+            at = np.array([[MID[0] + x * far, y, MID[2] + z * far] for far, y in zip(DEEP_IN[abs(angle)], heights)])
         for i, p in zip(chain, [*at, at[2] + (at[2] - at[1]) * .3]):
             figure.at[i] = p
-        for i, (stiff, drag) in zip(chain, springs_):  # the later group takes over from the joint it names
-            motion['boneGroups'].append({**old[0], 'comment': 'Hair', 'stiffiness': stiff, 'dragForce': drag, 'hitRadius': radius, 'bones': [i]})
+        for k, (i, (stiff, drag)) in enumerate(zip(chain, springs_)):  # the later group takes over from the joint it names
+            balls = list(old[0]['colliderGroups'])
+            if abs(angle) in STOPS:
+                where = []
+                for stops, much in ((STOPS[abs(angle)], 1), (NEAREST, -1)):
+                    spot = lambda c: at[c] + (np.array([0, *stops[c - 1][::-1]]) if c else 0)
+                    arm = spot(k + 1) - spot(k)  # the ball stands in the way it swings, square to its arm
+                    where.append(spot(k + 1) + unit(np.array([0, arm[2], -arm[1]])) * much * (BALL + radius) - figure.where('C_Head'))
+                balls.append(len(motion['colliderGroups']))
+                motion['colliderGroups'].append({'node': figure.joints[figure.bone('C_Head')], 'colliders': [{'offset': dict(zip('xyz', map(float, c * [1, 1, -1]))), 'radius': BALL} for c in where]})
+            motion['boneGroups'].append({**old[0], 'comment': 'Hair', 'stiffiness': stiff, 'dragForce': drag, 'hitRadius': radius, 'colliderGroups': balls, 'bones': [i]})
         out_.append((angle, [figure.joints.index(c) for c in chain[:3]], list(heights)))
     return out_
 
@@ -128,11 +145,12 @@ def weights(turn, level, chains, joints, head):
     before = (k - 1) % len(at)
     share = smooth(((turn - at[before]) % 360) / np.maximum((at[k] - at[before]) % 360, 1e-6), .10, .90)  # each chain carries a strand of its own
     for which, much in ((before, 1 - share), (k, share)):
-        for c, (_, bones, heights) in enumerate(order):
+        for c, (angle, bones, heights) in enumerate(order):
             on = which == c
             left = much * on
-            for bone, high in reversed(list(zip(bones, heights))):
-                down = smooth(level, high + .014, high - .022)
+            for k_, (bone, high) in reversed(list(enumerate(zip(bones, heights)))):
+                over, below = GIVES.get(abs(angle), (.014, .022)) if k_ == 0 else (.014, .022)
+                down = smooth(level, high + over, high - below)
                 full[:, bone] += left * down
                 left = left * (1 - down)
             full[:, head] += left
@@ -207,7 +225,7 @@ def tucked(figure):
 
 def under(figure):
     """Short dark hair close on the nape: what the swinging mass bares first, so that neither the shell's inside nor the bare head is seen under it."""
-    turn, level = np.linspace(119, 241, 19), np.array([1.4700, 1.4450, 1.4250, 1.4110, 1.4020])
+    turn, level = np.linspace(119, 241, 19), np.array([1.4760, 1.4570, 1.4420, 1.4310, 1.4240])
     skins = [figure.part('Body_00_SKIN'), figure.part('Face_00_SKIN')]
     p, n = np.zeros((len(level), len(turn), 3)), np.zeros((len(level), len(turn), 3))
     for i, y in enumerate(level):
