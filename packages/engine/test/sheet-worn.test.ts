@@ -23,10 +23,11 @@ const withSheets = (sheets: readonly SheetSpec[]): Uint8Array<ArrayBuffer> =>
     json.extras = { ...json.extras, sheets };
   });
 
-/** 4 m from the camera: how large the first joint and the first copy are drawn, the most a chain's end goes in a frame of a run, mm, and
- * how large the joint is still drawn a tenth of a second after the camera went out of reach. */
-const worn = async (reach: number): Promise<{ joint: number; copy: number; swing: number; left: number }> => {
-  const stage = fingerStage(() => ID, { civilian: { url: "z-plachta.vrm" } } as unknown as Parameters<typeof fingerStage>[1], reach);
+/** 4 m from the camera: how large the first joint and the first copy are drawn, the most a chain's end goes in a frame of a run and how far it
+ * goes in one on the average, mm, and how large the joint is still drawn a tenth of a second after the camera went out of reach.
+ * `fullMotion` false: the runner without every bone of its clip (`?ruch=dawny`). */
+const worn = async (reach: number, fullMotion = true): Promise<{ joint: number; copy: number; swing: number; goes: number; left: number }> => {
+  const stage = fingerStage(() => ID, { civilian: { url: "z-plachta.vrm" } } as unknown as Parameters<typeof fingerStage>[1], reach, undefined, fullMotion);
   const file = withSheets([SHEET]);
   vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array(file).buffer) }));
   stage.views.spawn(ID, { kind: "npc", preset: "civilian" } as unknown as Parameters<Stage["views"]["spawn"]>[1], STAND);
@@ -36,14 +37,16 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number; swing
   for (let i = 0; i < 30; i++) stage.views.update(1 / 30);
   const node = (name: string) => stage.scene.transformNodes.find((n) => n.name.endsWith(`-m-${name}`))!;
   const end = node(SHEET.joints[0]!.at(-1)!);
-  let swing = 0;
+  let [swing, goes] = [0, 0];
   for (let i = 0; i < 60; i++) {
     const last = end.position.clone();
     stage.views.move(ID, { ...STAND, position: { x: 0, y: 0, z: 0 }, speed: 5 } as Parameters<Stage["views"]["move"]>[1]);
     stage.views.update(1 / 30);
-    swing = Math.max(swing, Vector3.Distance(end.position, last) * 1000);
+    const by = Vector3.Distance(end.position, last) * 1000;
+    swing = Math.max(swing, by);
+    goes += by / 60;
   }
-  const seen = { joint: node(SHEET.joints[0]![0]!).scaling.z, copy: node(SHEET.copies[0]![0]).scaling.x, swing };
+  const seen = { joint: node(SHEET.joints[0]![0]!).scaling.z, copy: node(SHEET.copies[0]![0]).scaling.x, swing, goes };
   stage.scene.activeCamera.position.z = -40;
   for (let i = 0; i < 3; i++) stage.views.update(1 / 30);
   const out = { ...seen, left: node(SHEET.joints[0]![0]!).scaling.z };
@@ -54,15 +57,25 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number; swing
 afterEach(() => void vi.unstubAllGlobals());
 
 it("moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone", async () => {
-  const near = await worn(4.1);
+  const near = await worn(4.1, false);
   expect(near).toMatchObject({ joint: 2, copy: 0 });
   // 154 mm measured; at half the time 103, at twice the time 142.
   expect(near.swing).toBeGreaterThan(148);
   expect(near.swing).toBeLessThan(200);
   // 0.1 s of the 0.35 s in which it gives way: at twice the time it would be 0.79.
   expect(near.left).toBeCloseTo(1.603, 2);
-  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0, left: 0 });
-  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0, left: 0 });
+  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0, goes: 0, left: 0 });
+  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0, goes: 0, left: 0 });
+});
+
+it("moves it no less on one who runs with every bone of the clip (G-2252), without its largest jump", async () => {
+  const [full, plain] = [await worn(4.1), await worn(4.1, false)];
+  expect(full).toMatchObject({ joint: 2, copy: 0 });
+  // 124 mm measured; at half the time 100, at three quarters 167.
+  expect(full.swing).toBeGreaterThan(110);
+  expect(full.swing).toBeLessThan(145);
+  expect(full.goes).toBeGreaterThan(plain.goes);
+  expect(full.left).toBeCloseTo(1.603, 2);
 });
 
 it("moves the two flaps of a coat as a pair, the right one under the left", async () => {
