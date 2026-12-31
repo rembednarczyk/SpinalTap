@@ -1,0 +1,359 @@
+{
+ "opis": "Tańsze okna elewacji: wyjścia ściany spoza okna, los witryny raz na piksel, światła bez look; progi z obu stron i podłączenia",
+ "testy": [
+  "packages/engine/test/facade-pane-cost.test.ts",
+  "packages/engine/test/shop-fronts.test.ts",
+  "packages/engine/test/clinic-portal-look.test.ts",
+  "packages/engine/test/model-street-windows.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "ściana: wyjście znika",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "  if (rect < 0.5 && detail >= 1.0) return vec4(0.0);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana: wyjście od połowy oddalenia",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "detail >= 1.0) return",
+   "zamiana": "detail >= 0.5) return",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana: wyjście nigdy",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "detail >= 1.0) return",
+   "zamiana": "detail >= 3.0) return",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana: wyjście także z okna",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (rect < 0.5 &&",
+   "zamiana": "if (rect < 1.5 &&",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana: próg szyby poniżej zera",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (rect < 0.5 &&",
+   "zamiana": "if (rect < -0.5 &&",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna: wyjście wokół szyby znika",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "    if (vit < 0.5) return vec4(0.0);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna: wyjście także z szyby",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (vit < 0.5)",
+   "zamiana": "if (vit < 1.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "daleko: średnia od połowy",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (detail <= 0.0)",
+   "zamiana": "if (detail <= 0.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "daleko: średnia nigdy",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (detail <= 0.0)",
+   "zamiana": "if (detail <= -1.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "daleko: blask ×0,5",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "glow = share * 0.3;",
+   "zamiana": "glow = share * 0.15;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "daleko: blask ×3",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "glow = share * 0.3;",
+   "zamiana": "glow = share * 0.9;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okno: światło nigdy",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (lit > 0.0)",
+   "zamiana": "if (lit > 2.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okno: światło zawsze",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (lit > 0.0)",
+   "zamiana": "if (lit > -1.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brama: pyta każde przęsło",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "abs(c - 1.0) < 0.5) {",
+   "zamiana": "abs(c - 1.0) < 9.5) {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "brama: nie pyta żadne",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "abs(c - 1.0) < 0.5) {",
+   "zamiana": "abs(c - 1.0) < 0.0) {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pokój: szara szyba także za światłem",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "if (!front && lit < 0.5)",
+   "zamiana": "if (!front && lit < 1.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pokój: szarej szyby nie ma",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "if (!front && lit < 0.5)",
+   "zamiana": "if (!front && lit < 0.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pokój: zmrok pytany dla każdego okna",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "shopDark(\"its\", \"night\", \"front\")",
+   "zamiana": "shopDark(\"its\", \"night\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pokój: zmrok pytany drugi raz",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "seed * 7.0))) * night > 0.5);\", \"night\", \"its\")",
+   "zamiana": "seed * 7.0))) * night > 0.5);\", \"night\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna: zmrok pytany drugi raz",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "seed * 7.0))) * night;\", \"night\", \"its\")",
+   "zamiana": "seed * 7.0))) * night;\", \"night\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "los: numer kliniki pominięty",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "      by = ${one};\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/clinic-portal-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "los: zmrok kliniki od własnego frontu",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "dark(night, one)",
+   "zamiana": "dark(night)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/clinic-portal-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "los: różowy od niższego progu",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "roll > ${PINK} &&",
+   "zamiana": "roll > ${PINK} * 0.5 &&",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "los: różowy bez końca",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "roll <= ${CLEAR} ?",
+   "zamiana": "roll <= ${CLEAR} * 3.0 ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "los: różowy tylko z przodu",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "by < 3.5 ||",
+   "zamiana": "by < 1.5 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "los: różowy w każdym miejscu ściany",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "by < 3.5 ||",
+   "zamiana": "by < 10.5 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światła: róż neonów także bez neonów",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "export const SHOP_LIGHT = `\n#ifdef NEON",
+   "zamiana": "export const SHOP_LIGHT = `\n#ifndef NOTHING",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światła: szarość tylko z neonami",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "#if defined(WORN) || defined(NEON)\n  ${over(WARMTH)}",
+   "zamiana": "#if defined(NEON)\n  ${over(WARMTH)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światła: szarość także dziś",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "#if defined(WORN) || defined(NEON)\n  ${over(WARMTH)}",
+   "zamiana": "#ifndef NOTHING\n  ${over(WARMTH)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SIEĆ: szara bez domów",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "if ((${greyHere}) &&",
+   "zamiana": "if (!(${greyHere}) &&",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SIEĆ: szara także nocą",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "&& !(${known ?? dark(night)})) h",
+   "zamiana": "&& (${known ?? dark(night)})) h",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  },
+  {
+   "nazwa": "klinika bez neonów: własny los frontów",
+   "plik": "packages/engine/src/npr/shop-fronts.ts",
+   "tekst": "#if defined(WORN) && !defined(NEON)",
+   "zamiana": "#if defined(WORN) && defined(NEON)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade-pane-cost.test.ts",
+    "packages/engine/test/shop-fronts.test.ts",
+    "packages/engine/test/clinic-portal-look.test.ts",
+    "packages/engine/test/model-street-windows.test.ts"
+   ]
+  }
+ ]
+}

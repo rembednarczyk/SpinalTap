@@ -371,7 +371,7 @@ ${LAMPED_GLSL}
       vec3 room = pond ? pondWater(in2 - 0.5 * (pane.xy + pane.zw), s, pane.zw - pane.xy, c, px, dist, show) * mix(${f(POND.day)}, 1.0, night) : front || lamped ? shopRoom(in2, s, size, pane, light, id, front ? shopKind(floor(seed * 256.0)) : 1.0, px, dist) : lit > 0.0 ? homeRoom(in2, s, size, pane, light, id, px, dist) : vec3(0.0);
       if (lamped && !front) room = lampLit(room, light);
       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
-      if (!front) {
+      if (!front && lit < 0.5) {
         // Nobody home: grey glass that holds a little of the street's light, every field its own shade, and one glint across it.
         float field = hash(vec2(step(mid, in2.x) + 2.0 * (step(low, in2.y) + step(bar, in2.y)), id));
         float across = in2.x - mid + 0.55 * (in2.y - 0.5 * (pane.y + pane.w)) - (hash(vec2(id, 31.0)) - 0.5) * 0.6 * (pane.z - pane.x);

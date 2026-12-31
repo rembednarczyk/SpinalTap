@@ -16,6 +16,9 @@ import { WORN_MARK, WORN_TOP } from "./worn-mark";
  * distance so far grids do not shimmer.
  */
 
+/** Glass with nobody behind it, in `facadeGlass`: a night blue, lighter the more aslant one looks. */
+const DARK_GLASS = "vec3(0.04, 0.055, 0.08) + vec3(0.06, 0.08, 0.12) * pow(1.0 - abs(dot(n, v)), 2.0)";
+
 /**
  * Facades: uv = (along the wall, up from the ground floor) in metres; uv2.x = storey in
  * decimetres (integer) + 128 × the surface's detail layer (ADR-0092) + bay / 10, uv2.y = style (integer: window style, +8 shop front, 16 roof)
@@ -130,23 +133,27 @@ float facadeWindow(float style, float u, float fy) {
   return step(0.2, u) * step(u, 0.8) * step(0.3, fy) * step(fy, 0.76);
 }
 
-/** Glass of the windows and shop fronts: rgb, a = mask; glow = how much of it is self-lit. */
+/**
+ * Glass of the windows and shop fronts: rgb, a = mask; glow = how much of it is self-lit. The wall between the panes leaves
+ * before anything of a window is worked out, from afar with the windows' mean. Nothing here may take a derivative or read a
+ * texture: past those returns the pixels of one quad go different ways, and the card would have no neighbour to measure by.
+ */
 vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out float glow) {
   glow = 0.0;
   float storey; float bay; float style; float shop; float seed;
   facadeDecode(meta, storey, bay, style, shop, seed);
   if (storey < 0.05 || style > 15.5 || abs(n.y) > 0.5) return vec4(0.0);
-  float detail = 1.0 - smoothstep(120.0, 240.0, dist);
   float ground = storey * 1.25;
-  float graze = pow(1.0 - abs(dot(n, v)), 2.0);
-  vec3 dark = vec3(0.04, 0.055, 0.08) + vec3(0.06, 0.08, 0.12) * graze;
   float church = step(3.5, style) * step(style, 4.5);
   if (q.y < ground && shop > 0.5 && church < 0.5) {
     float sb = bay * (fract(seed * 3.1) > 0.5 ? 1.0 : 2.0);
-    float c = floor(q.x / sb);
-    float u = fract(q.x / sb);
+    float fronts = q.x / sb;
+    float c = floor(fronts);
+    float u = fract(fronts);
     float top = ground - 0.85;
     float vit = step(0.05, u) * step(u, 0.95) * step(0.45, q.y) * step(q.y, top);
+    if (vit < 0.5) return vec4(0.0);
+    vec3 dark = ${DARK_GLASS};
 ${shopDark("its", "night")}
 ${shopLine("    float h = hash(vec2(c, seed * 53.0));", "night", "its")}
     vec3 shopCol = ${SHOP_LIGHT};
@@ -162,55 +169,68 @@ ${shopLine("    float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;", 
 #ifdef PAINTED
     if (shutter > 0.5) col *= wallDab;
 #endif
-    glow = vit * lit * (1.0 - frame);
-    return vec4(col, vit);
+    glow = lit * (1.0 - frame);
+    return vec4(col, 1.0);
   }
-  float row = church > 0.5 ? 0.0 : floor((q.y - ground) / storey) + 1.0;
-  float fy = church > 0.5 ? q.y / ground : (q.y < ground ? q.y / ground : fract((q.y - ground) / storey));
   if (church > 0.5 && q.y > ground) return vec4(0.0);
-  float c = floor(q.x / bay);
-  float u = fract(q.x / bay);
+  float storeys = (q.y - ground) / storey;
+  float row = church > 0.5 ? 0.0 : floor(storeys) + 1.0;
+  float fy = church > 0.5 || q.y < ground ? q.y / ground : fract(storeys);
+  float bays = q.x / bay;
+  float c = floor(bays);
+  float u = fract(bays);
   float rect = facadeWindow(style, u, fy);
   // Gate of a tenement: one bay of the ground floor is a dark passage into the courtyard.
-  if (row < 0.5 && church < 0.5 && style < 1.5) {
-    float gate = step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0)));
+  float gate = 0.0;
+  if (row < 0.5 && style < 1.5 && abs(c - 1.0) < 0.5) {
+    gate = step(0.35, hash(vec2(seed, 3.0)));
     rect = max(rect * (1.0 - gate), gate * step(0.16, u) * step(u, 0.84) * step(q.y, ground * 0.8) * step(0.0, q.y));
   }
+  float detail = 1.0 - smoothstep(120.0, 240.0, dist);
+  // The wall between the windows.
+  if (rect < 0.5 && detail >= 1.0) return vec4(0.0);
+  vec3 dark = ${DARK_GLASS};
   float share = (0.34 + 0.28 * fract(seed * 7.7)) * night;
 #ifdef DUSK
   // Fewer homes lit (ADR-0143 P1b); a church's lancets keep theirs, still and whole.
   if (church < 0.5) share *= ${DUSK_HOMES};
 #endif
+  // Far away: the average glow of the grid instead of single windows.
+  vec3 avg = mix(dark, vec3(1.0, 0.72, 0.42), share * 0.8);
+  if (detail <= 0.0) {
+    glow = share * 0.3;
+    return vec4(avg, 0.3);
+  }
   float floorOn = step(0.22, hash(vec2(row, seed * 91.0)));
   float r = hash(vec2(c, row) + seed * 137.0);
   float lit = step(1.0 - share, r) * floorOn * step(0.5, row + church);
 ${LIT_HOMES_GLSL}
-  vec3 litCol = ${HOME_LIGHT};
-  // Curtains and a half-drawn blind in some lit windows.
-  litCol *= 1.0 - 0.45 * step(0.6, hash(vec2(c * 3.0, row))) * step(0.5, u);
+  vec3 litCol = vec3(0.0);
+  if (lit > 0.0) {
+    litCol = ${HOME_LIGHT};
+    // Curtains and a half-drawn blind in some lit windows.
+    litCol *= 1.0 - 0.45 * step(0.6, hash(vec2(c * 3.0, row))) * step(0.5, u);
 #ifdef DUSK
-  if (church < 0.5) litCol *= homeDim(c, row, seed, dist);
+    if (church < 0.5) litCol *= homeDim(c, row, seed, dist);
 #endif
+  }
   float mx = abs(u - 0.5) * bay;
-  float mullion = (1.0 - step(0.03, mx)) * step(style, 3.5);
-  float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
 #ifdef ${ROOMS}
-  float passage = row < 0.5 && style < 1.5 ? step(abs(c - 1.0), 0.5) * step(0.35, hash(vec2(seed, 3.0))) : 0.0;
 ${LAMPED_GLSL}
-  if (lamped && passage < 0.5) {
+  if (lamped && gate < 0.5) {
     lit = night;
     litCol = vec3(${LAMPED.color.join(", ")});
   }
-  vec3 col = mix(church + passage > 0.5 ? dark : kept * ${FAR_PANES.glass}, litCol, lit);
-  mullion = (1.0 - step(${FAR_PANES.half}, mx)) * step(style, 3.5);
-  transom = ${FAR_PANES.bars};
-  if (passage < 0.5) col = mix(col, kept * ${FAR_PANES.steel}, max(mullion, transom) * detail);
+  vec3 col = mix(church + gate > 0.5 ? dark : kept * ${FAR_PANES.glass}, litCol, lit);
+  float mullion = (1.0 - step(${FAR_PANES.half}, mx)) * step(style, 3.5);
+  float transom = ${FAR_PANES.bars};
+  if (gate < 0.5) col = mix(col, kept * ${FAR_PANES.steel}, max(mullion, transom) * detail);
 #else
+  float mullion = (1.0 - step(0.03, mx)) * step(style, 3.5);
+  float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);
   vec3 col = mix(dark, litCol, lit);
   col = mix(col, vec3(0.03, 0.035, 0.045), max(mullion, transom) * detail);
 #endif
-  // Far away: the average glow of the grid instead of single windows.
-  vec3 avg = mix(dark, vec3(1.0, 0.72, 0.42), share * 0.8);
   float mask = mix(0.3, rect, detail);
   glow = mix(share * 0.3, rect * lit, detail);
   return vec4(mix(avg, col, detail), mask);
