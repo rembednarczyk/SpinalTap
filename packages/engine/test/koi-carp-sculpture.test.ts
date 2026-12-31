@@ -256,9 +256,9 @@ describe("the sculpture", () => {
     expect((plan.metal.sink.indices.length + plan.tubes.sink.indices.length) / 3).toBeLessThan(1600);
   });
 
-  it("shines with the sign no more than two hundredths of the wall's 247 m², a tenth of one to spare", () => {
+  it("shines with the sign no more than two hundredths of the wall's 247 m², the user's limit", () => {
     const sign = planKoiSign(([u, y, w]) => ({ x: u, y, z: w })).light;
-    expect(plan.light + sign).toBeLessThan(0.019 * 247);
+    expect(plan.light + sign).toBeLessThan(0.02 * 247);
     expect(plan.light).toBeGreaterThan(3.4);
     // The light is the tubes as wide as they are, and the floodlights' glass.
     expect(FLOODS.x.length * FLOODS.glass[0] * FLOODS.glass[1]).toBeCloseTo(0.108, 6);

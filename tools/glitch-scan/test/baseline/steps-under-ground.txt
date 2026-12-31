@@ -1,2 +1,0 @@
-# steps-under-ground: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-stare-miasto-1-0 757,-149

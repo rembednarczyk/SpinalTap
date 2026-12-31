@@ -142,7 +142,7 @@ export const planTerrain = (sink: MeshSink, grid: TerrainGrid, open?: TerrainOpe
         continue;
       }
       if (grid.fine?.cells.has(Math.floor(j / sub) * (grid.cols - 1) + Math.floor(i / sub))) {
-        if (i % sub === 0 && j % sub === 0) planFineCell(sink, grid, i / sub, j / sub, h, normal, TERRAIN, meta, DRAPE_GRID);
+        if (i % sub === 0 && j % sub === 0) planFineCell(sink, grid, i / sub, j / sub, h, normal, TERRAIN, meta);
         continue;
       }
       const a = idx[j * nx + i] as number;
@@ -271,8 +271,8 @@ const eachDrapeTriangle = (ring: readonly P2[], grid: number, within: DrapeCells
           put(clipConvex(part, (p) => p.x - px - (p.z - pz)));
           put(clipConvex(part, (p) => p.z - pz - (p.x - px)));
         };
-        const squares = on.fine?.at(i, k);
-        if (squares) eachPart(cell, x0, z0, squares, halve);
+        const parts = on.fine?.at(i, k);
+        if (parts) eachPart(cell, x0, z0, grid / parts, parts, halve);
         else halve(cell, x0, z0);
       }
     }
@@ -339,12 +339,8 @@ const drapeHeights = (h: HeightAt, lift: number): ((p: P2) => number) => {
 
 /** Is (x, z) in a cell of the drape a breakline crosses (G-971)? */
 const cutAt = (h: HeightAt, x: number, z: number): boolean => !!h.breaks?.at(Math.floor(x / DRAPE_GRID), Math.floor(z / DRAPE_GRID));
-/** The side of the drape's triangles at (x, z): the grid's, a square's in a cell with finer heights (G-849). */
-const sideAt = (h: HeightAt, x: number, z: number): number => {
-  const [i, k] = [Math.floor(x / DRAPE_GRID), Math.floor(z / DRAPE_GRID)];
-  const [dx, dz] = [x - i * DRAPE_GRID, z - k * DRAPE_GRID];
-  return h.fine?.at(i, k)?.find((q) => dx >= q.i && dx < q.i + q.side && dz >= q.j && dz < q.j + q.side)?.side ?? DRAPE_GRID;
-};
+/** The side of the drape's triangles at (x, z): the grid's, a part's in a cell with finer heights (G-849). */
+const sideAt = (h: HeightAt, x: number, z: number): number => DRAPE_GRID / (h.fine?.at(Math.floor(x / DRAPE_GRID), Math.floor(z / DRAPE_GRID)) ?? 1);
 /** The drape's height of `surface` at (x, z): the ground's own in a cell a breakline crosses, else `drapeY`. */
 const layY = (h: HeightAt, surface: HeightAt, x: number, z: number): number => (cutAt(h, x, z) ? surface(x, z) : drapeY(surface, x, z, sideAt(h, x, z)));
 

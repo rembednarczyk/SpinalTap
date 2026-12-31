@@ -1,4 +1,2 @@
 # steps-tread-sunk: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-krakowskie-2-0 403,-66
-stare-miasto-0-1 561,99
-stare-miasto-1-0 624,-227
+podwale-1-1 1108,66

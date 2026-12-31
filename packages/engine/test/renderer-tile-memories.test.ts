@@ -51,8 +51,8 @@ type Run = NonNullable<LublinChunkData["stepRuns"]>[number];
 const quayRun = (): { readonly tile: string; readonly ring: { x: number; z: number }[] } => {
   const listing = new Map<string, Set<string>>();
   for (const c of LUBLIN_CHUNKS) for (const r of c.stepRuns ?? []) listing.set(r.id, (listing.get(r.id) ?? new Set()).add(tileOfChunk(c.id)));
-  const c = LUBLIN_CHUNKS.find((k) => (k.stepRuns ?? []).some((r) => r.steps !== undefined && listing.get(r.id)!.size === 1))!;
-  const run: Run = c.stepRuns!.find((r) => r.steps !== undefined && listing.get(r.id)!.size === 1)!;
+  const c = LUBLIN_CHUNKS.find((k) => (k.stepRuns ?? []).some((r) => listing.get(r.id)!.size === 1))!;
+  const run: Run = c.stepRuns!.find((r) => listing.get(r.id)!.size === 1)!;
   const [ax, az, bx, bz] = run.run as readonly number[] as [number, number, number, number];
   const len = Math.hypot(bx - ax, bz - az);
   const [ux, uz] = [(bx - ax) / len, (bz - az) / len];
