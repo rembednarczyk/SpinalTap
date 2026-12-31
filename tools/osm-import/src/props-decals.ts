@@ -89,6 +89,8 @@ export interface DecalWall {
   readonly light?: { readonly wall: number; readonly band: number };
   /** What the renderer bolts on it: pipes, air conditioners, scaffolds (along it from `a`, world y). */
   readonly fixtures?: readonly { readonly u0: number; readonly u1: number; readonly bottom: number; readonly top: number }[];
+  /** The venues' fronts that stand out before it, with what they hide of it under them. */
+  readonly fronts?: DecalWall["fixtures"];
   /** The bands that stick out of it from end to end: the string course, the cornice's steps, a flat roof's cap (world y). */
   readonly trims?: readonly { readonly bottom: number; readonly top: number }[];
   /** Its building has the game's doorways or passages. */
@@ -266,6 +268,7 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
   }
   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
   if (s.kind === "graffiti" && !s.behind && w.fixtures?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
+  if (s.kind === "graffiti" && w.fronts?.some((b) => b.u0 < u1 + FIXTURE_ROOM && b.u1 > u0 - FIXTURE_ROOM && b.bottom < top && b.top > bottom)) return "fixture";
   if (s.kind === "graffiti" && w.trims?.some((b) => b.bottom < top + TRIM_ROOM - 0.1 && b.top > bottom - TRIM_ROOM + 0.1)) return "fixture";
   if (taken.some((b) => !(s.over && b.paint) && b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
   if (w.passages || site.nearPassage(at, PASSAGE_ROOM)) return "passage";
@@ -334,7 +337,8 @@ const graffitiStretches = (w: DecalWall, zone: DecalZone, ctx: DecalContext): Pi
     // A venue's board along the wall: under it.
     const under = Math.min(w.top - TOP_ROOM, ...w.boards.filter((b) => b.u0 <= s0 && b.u1 >= s1 && b.bottom > street).map((b) => b.bottom - BOARD_ROOM));
     if (zone === "street") return [{ u0: s0, u1: s1, bottom: street, cap: under }];
-    if (zone === "plinth") return w.band && w.base - paving >= PLINTH_MIN ? [{ u0: s0, u1: s1, bottom: Math.max(paving + PLINTH_FOOT, w.band.bottom), cap: w.band.top - PLINTH_HEAD }] : [];
+    // Not in the gap before a neighbour that covers the wall over its band.
+    if (zone === "plinth") return w.band && w.from < w.band.top && w.base - paving >= PLINTH_MIN ? [{ u0: s0, u1: s1, bottom: Math.max(paving + PLINTH_FOOT, w.band.bottom), cap: w.band.top - PLINTH_HEAD }] : [];
     const [u0, u1] = clearOfPanes(w.ground?.panes ?? [], street + 1.6 + PANE_ROOM - w.base, s0, s1).sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0] ?? [0, 0];
     return u1 - u0 < 0.7 ? [] : [{ u0, u1, bottom: street, cap: Math.min(w.top - TOP_ROOM, paneCap(w, u0, u1)) }];
   });

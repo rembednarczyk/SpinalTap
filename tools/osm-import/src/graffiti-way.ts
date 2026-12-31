@@ -28,12 +28,12 @@ const EYES: readonly Pt[] = MAIN_WAY.slice(1).flatMap((b, i) => {
 export const WAY_NEAR = 45;
 const ASLANT = 62;
 
-/** From how many of the way's steps nearer than `WAY_NEAR` a piece is seen whole: over the houses, and at most `hidden` of it behind poles and trees. */
-export const seenOnWay = (s: DecalSpot, r: PieceRect, hidden = 0.15): number => {
+/** From how many of the way's steps nearer than `near` a piece is seen whole: over the houses, and at most `hidden` of it behind poles and trees. */
+export const seenOnWay = (s: DecalSpot, r: PieceRect, hidden = 0.15, near = WAY_NEAR): number => {
   const at = s.at(r.u);
   return EYES.filter((p) => {
     const d = Math.hypot(p.x - at.x, p.z - at.z);
-    if (d > WAY_NEAR || d < 2) return false;
+    if (d > near || d < 2) return false;
     const turn = ((((Math.atan2(p.x - at.x, p.z - at.z) - Math.atan2(s.front.x, s.front.z)) * 180) / Math.PI + 540) % 360) - 180;
     if (Math.abs(turn) > ASLANT) return false;
     const eye = { far: [d], turn: [turn] };

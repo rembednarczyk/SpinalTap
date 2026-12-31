@@ -20,10 +20,8 @@ export type { DecalSpot } from "./graffiti-paint.ts";
 export const BY_THE_WAY = 25;
 export const HIDDEN = 0.05;
 const NAMES = ["akira", "remur", "nana"] as const;
-/** The murals: over how much of the wall, how much of one may be hidden from the pavement, how high its foot is at most (m), and how much one the way passes is worth. */
-const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4 } as const;
-/** What a mural by the way leaves of its wall to a name of the user (m). */
-const NAME_ROOM = 4.9;
+/** The murals: over how much of the wall, how much of one may be hidden from the pavement, how high its foot is at most (m), and how far off the way one is still for those on it. */
+const MURAL = { least: { zuraw: 0.5, karp: 0.28 }, most: 0.96, hidden: 0.1, eyes: 2, copies: 2, foot: 4, way: 65 } as const;
 /** The rollers: how many under the eaves and how many on low walls, how far apart, over how much of the wall, how high a roof is one (m). */
 const ROLLER = { eaves: 7, low: 5, apart: 65, least: 0.4, most: 0.8, high: 4, mural: 25, eyes: 3, hidden: 0.1 } as const;
 
@@ -53,10 +51,10 @@ const paintNames = (hand: Hand, spots: readonly DecalSpot[], left: readonly Deca
       return width === null ? [] : [{ s, width }];
     });
     search: for (const { s, width } of fits.sort((a, b) => off(a.s) - off(b.s) || b.width - a.width || (a.s.key < b.s.key ? -1 : 1))) {
-      // From the wall's start, so that the next name has room beside it; in the middle of its height or right under its top.
-      const tries = [width, Math.max(GRAFFITI_TABLE[design]!.from, width * 0.88)].flatMap((w) => {
+      // From the wall's start, so that the next name has room beside it; in the middle of its height, right under its top or low, under a shop's front.
+      const tries = [1, 0.88, 0.76, 0.66].map((k) => Math.max(GRAFFITI_TABLE[design]!.from, width * k)).flatMap((w) => {
         const free = s.cap - s.bottom - graffitiHeight(design, w) - 0.1;
-        return steps(s.u0 + w / 2, s.u1 - w / 2, 0.4).flatMap((u) => [Math.min(0.5, free / 2), free].map((up) => ({ u, width: w, bottom: s.bottom + Math.max(0, up), top: s.bottom + Math.max(0, up) + graffitiHeight(design, w) })));
+        return steps(s.u0 + w / 2, s.u1 - w / 2, 0.4).flatMap((u) => [Math.min(0.5, free / 2), free, 0.1].map((up) => ({ u, width: w, bottom: s.bottom + Math.max(0, up), top: s.bottom + Math.max(0, up) + graffitiHeight(design, w) })));
       });
       for (const r of tries) {
         if (s.seen(r.u, (r.bottom + r.top) / 2) < 14 || !isClear(s, r) || !hand.paint(s, design, r.u, r.width, r.bottom, { fresh: true })) continue;
@@ -115,19 +113,20 @@ const paintMurals = (hand: Hand, spots: readonly DecalSpot[], used: Set<DecalSpo
     const design = designOf(name);
     const { aspect, from: least } = GRAFFITI_TABLE[design]!;
     const fits = walls.flatMap((s) => {
-      if (used.has(s) || (byWay && wayAway(middle(s)) > WAY_NEAR)) return [];
-      const most = Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most, byWay ? s.u1 - s.u0 - NAME_ROOM : Infinity);
+      if (used.has(s) || (byWay && wayAway(middle(s)) > MURAL.way)) return [];
+      // In whole decimetres, as it is painted: a piece at the wall's end must not come over it.
+      const most = Math.floor(Math.min(fitsOn(s, design) ?? 0, s.length * MURAL.most) * 10 + 1e-6) / 10;
       // By the way a little smaller too, past a pipe in the middle of the wall.
-      return [most, ...(byWay ? [most - 0.4, most - 0.8] : [])].filter((width) => width >= least && width >= s.length * MURAL.least[name]).flatMap((width) => {
+      return [most, ...(byWay ? [0.4, 0.8, 1.1].map((less) => most - less) : [])].filter((width) => width >= least && (byWay || width >= s.length * MURAL.least[name])).flatMap((width) => {
       // As low as what stands before it lets it.
       const [a, b] = [s.u0 + width / 2, s.u1 - width / 2];
-      return (byWay ? [a, b] : steps(a, b, 0.5)).flatMap((u) => steps(s.bottom, Math.min(s.ground(u) + MURAL.foot, s.cap - 0.1 - width / aspect), 0.4).flatMap((bottom) => {
+      return steps(a, b, 0.5).flatMap((u) => steps(s.bottom, Math.min(s.ground(u) + MURAL.foot, s.cap - 0.1 - width / aspect), 0.4).flatMap((bottom) => {
         const r = { u, width, bottom, top: bottom + width / aspect };
         const good = eyes.filter(([d, t]) => {
           const from = { far: [d], turn: [t] };
           return s.hidden(r, d, t) <= MURAL.hidden && [r.bottom + 0.4, (r.bottom + r.top) / 2, r.top - 0.4].every((y) => s.seen(u - width * 0.42, y, from) > 0 && s.seen(u + width * 0.42, y, from) > 0);
         }).length;
-        const way = byWay ? seenOnWay(s, r) : 0;
+        const way = byWay ? seenOnWay(s, r, MURAL.hidden, MURAL.way) : 0;
         return good < MURAL.eyes || (byWay && way === 0) ? [] : [{ s, r, score: good + way + width - Math.abs(u - s.length / 2) * 0.5 - (bottom - s.bottom) * 0.3 }];
       }));
       });

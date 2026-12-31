@@ -15,6 +15,7 @@ import { cellKey } from "../../../packages/engine/src/renderer/mapcity/map-index
 import { PROP_BLOCK } from "../../../packages/engine/src/renderer/mapcity/prop-shapes";
 import { isPoleLamp } from "../../../packages/engine/src/renderer/mapcity/utility-poles";
 import { holoMayHang } from "../../../packages/engine/src/renderer/mapcity/sign-plan";
+import { planShopfronts, wallPoint } from "../../../packages/engine/src/renderer/mapcity/facade-props";
 import { planWallClutter } from "../../../packages/engine/src/renderer/mapcity/wall-clutter";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
 /** The game's passages with their widths (hand-made and the map's), which the wall decals keep off. */
@@ -76,6 +77,22 @@ const boltedOn = (sink: MeshSink, w: Wall): DecalWall["fixtures"] => {
   return out;
 };
 
+/** The venues' fronts (`planShopfronts`) stand this far out over what is under them: seen from the pavement they hide so much of it (m). */
+const FRONT_HIDES = 0.25;
+
+/** The venues' fronts of a building on its wall `w`, with what they hide under them (world y). */
+const frontsOn = (f: FacadeFrame, w: Wall): DecalWall["fronts"] => {
+  const out: { u0: number; u1: number; bottom: number; top: number }[] = [];
+  planShopfronts(f, ({ at, out: n, width = 0, height = 0 }) => {
+    const foot = wallPoint(w, 0, at.y);
+    const u = ((at.x - foot.x) * (w.b.x - w.a.x) + (at.z - foot.z) * (w.b.z - w.a.z)) / w.length;
+    const off = (at.x - foot.x) * w.nx + (at.z - foot.z) * w.nz;
+    if (Math.abs(off) < 0.05 && n.x * w.nx + n.z * w.nz > 0.99 && u > 0 && u < w.length) out.push({ u0: u - width / 2, u1: u + width / 2, bottom: at.y - FRONT_HIDES, top: at.y + height });
+    return true;
+  });
+  return out;
+};
+
 /** Every drawn wall of the buildings among `views` (landmarks marked, lifted parts left out). */
 export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
   const ids = buildingIds();
@@ -114,6 +131,7 @@ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
           holo: holoMayHang(f, w),
           light: { wall: lightOf(f.style.plaster), band: lightOf(f.style.plinth) },
           fixtures: boltedOn(bolted, w),
+          fronts: b.landmark ? [] : frontsOn(f, w),
           trims: b.landmark ? [] : trimBands(f).map((q) => ({ bottom: q.bottom, top: q.top })),
           band: plinthBand(f.b),
           passages: (f.b.passages?.length ?? 0) + (f.b.doorways?.length ?? 0) > 0,
