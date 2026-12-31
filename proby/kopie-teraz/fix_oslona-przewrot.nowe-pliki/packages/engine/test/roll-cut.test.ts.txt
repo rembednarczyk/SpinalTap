@@ -1,0 +1,97 @@
+import type { EntityId, Transform } from "@seki/core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type TransformNode, Vector3 } from "../src/babylon";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import type { CharacterDescriptor } from "../src/renderer/character-views";
+import { calmLeft } from "../src/renderer/clips/cut-blow";
+import { armScene, worldOf } from "./arm-scene";
+import { STAND } from "./finger-measure";
+import { disposeModelScenes } from "./game-models";
+
+/*
+ * A roll that ends before its time (off an edge, into a car, a jump out of a landing's) goes over to the next pose
+ * in some tenths of a second: at once, it threw the head up by a third of a metre in a frame (G-2273). The figures
+ * as the game dresses and poses them, every bone of the clips shown and not (`?ruch=dawny`).
+ */
+
+const scenes = new Map<boolean, ReturnType<typeof armScene>>();
+beforeAll(async () => {
+  for (const full of [true, false]) {
+    const s = armScene(full);
+    scenes.set(full, s);
+    await s.warm();
+  }
+}, 20_000);
+afterAll(() => {
+  for (const s of scenes.values()) s.stage.scene.getEngine().dispose();
+  disposeModelScenes();
+});
+
+const WHO = {
+  seki: { kind: "heroine" },
+  ganger: { kind: "enemy", preset: "ganger", look: 1 },
+  policeman: { kind: "enemy", preset: "corpo", enforcer: true },
+} as const;
+type Who = keyof typeof WHO;
+/** What the simulation tells of a frame; `air` moves the figure too. */
+type Told = Partial<Transform>;
+
+let ids = 100;
+const actor = async (full: boolean, who: Who, dt: number) => {
+  const { stage } = scenes.get(full)!;
+  const id = ids++ as EntityId;
+  stage.views.spawn(id, WHO[who] as CharacterDescriptor, STAND);
+  await stage.ready();
+  const rig = stage.views.rigOf(id)!;
+  setWeaponDrawn(rig, false, true);
+  const bone = (name: string): TransformNode => rig.root.getDescendants(false).find((q): q is TransformNode => q.name.endsWith(`J_Bip_${name}`))!;
+  const nodes = [bone("C_Hips"), bone("C_Head"), bone("L_Foot"), bone("R_Foot")];
+  const at = new Vector3();
+  /** Where the hips, the head and the feet are of the figure, `aside` metres put aside before it. */
+  const step = (t: Told, aside = 0): Vector3[] => {
+    at.x += aside;
+    at.y += (t.air ?? 0) * dt;
+    at.z += (t.speed ?? 0) * dt;
+    stage.cam.set(at.x, 1.6, at.z - 4);
+    stage.views.move(id, { ...STAND, ...t, position: { x: at.x, y: at.y, z: at.z } } as Transform);
+    stage.views.update(dt);
+    return nodes.map((n) => worldOf(n).subtract(at));
+  };
+  return { rig, step, leave: () => stage.views.despawn(id, false) };
+};
+type Actor = Awaited<ReturnType<typeof actor>>;
+
+/** The simulation's way along the clip is not even; near enough here. */
+const PACE = 3.3;
+const rolling = (roll: number): Told => ({ speed: PACE, crouch: Math.min(1, roll / 0.12), moves: { roll } });
+/** Runs and rolls until `end` seconds into the roll. */
+const roll = (a: Actor, end: number, dt: number): Vector3[] => {
+  let last: Vector3[] = [];
+  for (let t = 0; t < 0.8; t += dt) last = a.step({ speed: 5 });
+  for (let t = 0; t < end - 1e-6; t += dt) last = a.step(rolling(t));
+  return last;
+};
+const falls = (t: number, crouch = 1): Told => ({ speed: PACE, crouch: Math.max(0, crouch - t / 0.22), air: -20 * t });
+/** The most the hips and the head go in a frame over `seconds` of `next`, metres. */
+const most = (a: Actor, from: Vector3[], next: (t: number) => Told, dt: number, seconds = 0.8): number => {
+  let [was, far] = [from, 0];
+  for (let t = dt; t < seconds; t += dt) {
+    const now = a.step(next(t));
+    far = Math.max(far, Vector3.Distance(now[0]!, was[0]!), Vector3.Distance(now[1]!, was[1]!));
+    was = now;
+  }
+  return far;
+};
+
+describe.each([true, false])("every bone shown %s", (full) => {
+  it.each(["seki", "ganger", "policeman"] as const)("a %s's roll cut short: neither the head nor the hips jump", async (who) => {
+    for (const [fps, limit] of [[60, 0.115], [30, 0.2]] as const)
+      for (const end of [0.15, 0.3, 0.45, 0.6, 0.75])
+        for (const [name, next] of [["off an edge", (t: number) => falls(t)], ["to a walk", () => ({ speed: 2, crouch: 1 })], ["to a stand", () => ({})]] as const) {
+          const a = await actor(full, who, 1 / fps);
+          const far = most(a, roll(a, end, 1 / fps), next, 1 / fps);
+          expect(far, `${name} ${end} s in, ${fps} frames a second`).toBeLessThan(limit);
+          a.leave();
+        }
+  });
+});

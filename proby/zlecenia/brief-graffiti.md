@@ -38,3 +38,6 @@ Testy: brak graffiti na `listed`, odległość powtórzeń, proporcje, wariant w
 
 ## Kolizje
 fokna (npr/{door-panes,shop-fronts,toon-*}, cell-plan, neon-sources), fszyldy (koi-sign, sign-plan, neon-curtain), schody3 (mapcity/{steps-*,terrain-fine,ground-plan}, kafle mapy), nowe cieniowanie (npr/toon-shader.ts ma pełny limit 500 linii). Tych plików nie ruszaj.
+
+## Stan main, 31.12, 14:20
+Po starcie tej pracy do main weszły #2231 (schody: zmienione kafle `map/{-1_0,1_-1,3_1,3_2}.props.json` i `index.json`, `prop-models.ts`) i #2236 (okna; wpis w `credits.ts`). Domknięcie najpierw scala origin/main: kafli nie łącz ręcznie, weź wersję main i przelicz `pnpm -s osm:build` przez seki-heavy, potem `pnpm -s hashes:check` i `git status` bez niespodzianek. Trójkąty telefonu na deptaku: limit 1,47 mln, zapas najwyżej kilka tysięcy, więc graffiti nie może dokładać brył.

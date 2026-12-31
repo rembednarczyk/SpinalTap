@@ -1,11 +1,12 @@
-import { VEHICLE_SIZE, type SaveSnapshot, hm } from "@seki/core";
+import { type SaveSnapshot, hm } from "@seki/core";
 import { expect, it } from "vitest";
 import { type Entity, Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import type { SimContext } from "../src/world/context";
+import { wayRoundClear } from "../src/systems/traffic-solids";
+import { roundPlayer } from "../src/systems/traffic-wrecks";
 import { SIM_DT } from "../src/step-rate";
 import { CIVIL } from "../src/world/driver-profile";
-import { solidIndexOf } from "../src/world/solid-index";
-import { closestXZ, collidersOf } from "../src/world/solids";
 import { halfSize, lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
@@ -26,59 +27,43 @@ const at8 = (): SaveSnapshot => {
   return (base = sim.snapshot(null, "t", "") as SaveSnapshot);
 };
 
-/** What stands in the van's body where it is now. */
-const inBody = (sim: Simulation, v: V): string[] => {
-  const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
-  const { x, y, z } = v.position;
-  const out: string[] = [];
-  const near = { x: 0, z: 0 };
-  for (const e of solidIndexOf(sim.world).near(x - 3.2, z - 3.2, x + 3.2, z + 3.2))
-    for (const c of collidersOf([e])) {
-      if (c.box.max.y <= y + 0.2 || c.box.min.y >= y + VEHICLE_SIZE.delivery.height) continue;
-      for (let f = -HALF.l; f <= HALF.l; f += 0.29) for (let r = -HALF.w; r <= HALF.w; r += 0.205) {
-        const [px, pz] = [x + tx * f + tz * r, z + tz * f - tx * r];
-        closestXZ(c, px, pz, near);
-        if (Math.hypot(near.x - px, near.z - pz) < 0.01) out.push(`${near.x.toFixed(1)}, ${near.z.toFixed(1)}`);
-      }
+/** The street at 8:00 with one van on it, alone, standing at `s` of its lane held up by the player `ahead` m before it, `off` m to its right. */
+let street: { sim: Simulation; van: V } | null = null;
+const stood = (lane: number, s: number, ahead: number, off: number): { sim: Simulation; van: V } => {
+  if (!street) {
+    const sim = Simulation.fromSnapshot(at8(), undefined, "off", "high");
+    const p = lanePose(TRAFFIC_ROUTES[lane]!, s);
+    teleportPlayer(sim, ground(p.x, p.z), 0);
+    let van: V | undefined;
+    for (let k = 0; k < 20 / SIM_DT && !van; k++) {
+      sim.step();
+      van = [...sim.world].find((e): e is V => e.vehicle !== undefined && !e.vehicle.patrol);
     }
-  return out;
-};
-
-/** The van driven from 16 m before her, she `off` m beside its line at `at`: did it get past her, and what did it touch? */
-const pass = (lane: number, at: number, off: number): { past: boolean; hit: string[] } => {
+    if (!van) throw new Error("no vehicle to drive");
+    street = { sim, van };
+  }
+  const { sim, van } = street;
   const r = TRAFFIC_ROUTES[lane]!;
-  const sim = Simulation.fromSnapshot(JSON.parse(JSON.stringify(at8())) as SaveSnapshot, undefined, "off", "high");
-  const p = lanePose(r, at);
-  const her = ground(p.x + p.tz * off, p.z - p.tx * off);
-  teleportPlayer(sim, her, p.yaw + Math.PI);
-  const cars = () => [...sim.world].filter((e): e is V => e.vehicle !== undefined);
-  let v: V | undefined;
-  for (let k = 0; k < 20 / SIM_DT && !v; k++) {
-    sim.step();
-    v = cars().find((c) => !c.vehicle.patrol);
-  }
-  if (!v) throw new Error("no vehicle to drive");
-  const s = at - 16;
   const q = lanePose(r, s);
-  Object.assign(v.vehicle, { route: lane, index: 0, s, v: 3, aside: 0, blocked: 0, horn: 0, panic: null, damage: 0, guest: true, driver: CIVIL, bend: null, half: HALF });
-  v.position = v.prevPosition = ground(q.x, q.z);
-  v.yaw = v.prevYaw = q.yaw;
-  const hit = new Set<string>();
-  for (let k = 0; k < 25 / SIM_DT && v.vehicle.s < at + 12; k++) {
-    teleportPlayer(sim, her, p.yaw + Math.PI);
-    sim.step();
-    for (const c of cars()) if (c !== v) sim.world.remove(c);
-    if (k % 6 === 0 && v.vehicle.aside !== 0) for (const h of inBody(sim, v)) hit.add(h);
-  }
-  return { past: v.vehicle.s >= at + 11, hit: [...hit] };
+  Object.assign(van.vehicle, { route: lane, index: 0, s, v: 0, aside: 0, blocked: 3, horn: 5, panic: null, damage: 0, guest: true, driver: CIVIL, bend: null, half: HALF });
+  van.position = van.prevPosition = ground(q.x, q.z);
+  van.yaw = van.prevYaw = q.yaw;
+  teleportPlayer(sim, ground(q.x + q.tx * ahead + q.tz * off, q.z + q.tz * ahead - q.tx * off), q.yaw + Math.PI);
+  return street;
 };
-
+const RULES = { brake: 6, follow: 2.2, margin: 0.35, room: 1, body: 0.38, most: 2.8 };
 it("skan", () => {
+  let n = 0;
   for (const [i, r] of TRAFFIC_ROUTES.entries()) {
     if (r.use !== "deliveries") continue;
-    for (let at = 25; at < r.length - 15; at += 25) {
-      const o = pass(i, at, 0.3);
-      if (o.past || o.hit.length) process.stderr.write(`WYNIK ${i} ${r.id} ${at} past ${o.past} hit ${o.hit.slice(0, 3).join(" | ")}\n`);
+    for (let s = 8; s < r.length - 12; s += 4) for (const off of [-0.6, 0, 0.6]) {
+      const { sim, van } = stood(i, s, 4.5, off);
+      const ctx = { world: sim.world } as unknown as SimContext;
+      const go = (clear: ((to: number, end: number) => boolean) | null) => roundPlayer(van, sim.player()!, off, lanePose(r, s), new Map(), RULES, null, clear);
+      const [a, b] = [go(null), go((to, end) => wayRoundClear(ctx, van, r, to, end, 5.5))];
+      n++;
+      if (a !== 0) process.stderr.write(`WYNIK ${a === b ? "=" : "RÓŻNE"} ${i} ${r.id} s ${s} off ${off}: ${a.toFixed(2)} -> ${b.toFixed(2)}\n`);
     }
   }
-}, 800000);
+  process.stderr.write(`WYNIK RAZEM ${n}\n`);
+}, 200000);
