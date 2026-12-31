@@ -88,6 +88,23 @@ describe("as looked over", () => {
 
 const headNode = (d: Dressed): Vector3 => worldOf(d.rig.root.getDescendants(false).find((n) => n.name.endsWith("J_Bip_C_Head")) as Dressed["bones"][0]["wrist"]).clone();
 
+const SHOT_PLAIN = [-185, 1220, 351, 229, 1120, 161, -193, 1250, 138, 263, 1170, -45, 96, 1480, 91, -95, 238, 153, 120, 210, -186, -49, 1212, 390, 294, 1136, 115, -137, 1217, 195, 286, 1185, -94, 105, 1478, 64, -69, 203, 213, 122, 208, -216, 54, 1210, 392, 308, 1148, 132, -74, 1198, 220, 303, 1181, -79, 118, 1480, 61, -60, 202, 227, 123, 214, -222, 147, 1189, 374, 291, 1143, 172, -8, 1177, 226, 309, 1162, -41, 138, 1479, 75, -58, 204, 237, 130, 216, -223];
+it("hana without every bone (`?ruch=dawny`, far off), shot as she runs: her arms come back to her as before", async () => {
+  const plain = armScene(false);
+  await plain.warm();
+  const d = await plain.dressed("hana");
+  plain.go(d, { speed: 5 }, 37);
+  const { x, z } = d.rig.root.position;
+  noteHit(d.rig, new Vector3(x, 1.6, z + 0.2), true);
+  const at: number[] = [];
+  for (let i = 1; i <= 16; i++) {
+    plain.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1);
+    if ([7, 10, 13, 16].includes(i)) at.push(...placesOf(d));
+  }
+  plain.stage.scene.getEngine().dispose();
+  expect(apart(at, SHOT_PLAIN), JSON.stringify(at)).toBeLessThanOrEqual(2);
+});
+
 it.each(["kaito", "mori"])("%s in a roll: the head is not in the ground, nor held off it", async (who) => {
   const d = await s.dressed(who);
   s.go(d, { speed: 4 }, 20);
@@ -124,7 +141,10 @@ it("mori's elbow, bent in his file, is straight a quarter of a second after his 
   s.go(d, {}, 10);
   s.go(d, OUT, 45);
   const at: number[] = [];
-  for (let i = 0; i < 12; i++) (s.go(d, {}, 1), at.push(fullShown(d.rig)?.straight ?? 0));
+  for (let i = 0; i < 12; i++) {
+    s.go(d, {}, 1);
+    at.push(fullShown(d.rig)?.straight ?? 0);
+  }
   s.leave(d);
   expect(at[1]).toBe(0);
   expect(at[7]! - at[1]!).toBeCloseTo(0.8, 2);
@@ -140,7 +160,10 @@ it.each(["hana", "kaito"])("%s shot in the head as it walks: it falls from where
   const hips = (): Vector3 => mid(worldOf(d.legs[0]![0]!), worldOf(d.legs[1]![0]!));
   const chest = (): Vector3 => mid(worldOf(d.bones[0].shoulder), worldOf(d.bones[1].shoulder));
   const at = [[hips(), chest()] as const];
-  for (let i = 0; i < 36; i++) (s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1), at.push([hips(), chest()]));
+  for (let i = 0; i < 36; i++) {
+    s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1);
+    at.push([hips(), chest()]);
+  }
   s.leave(d);
   const up = at.map(([h]) => h.y);
   expect(Math.min(...up), "gives way at once").toBeGreaterThan(up[0]! - 0.002);
