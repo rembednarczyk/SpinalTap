@@ -40,29 +40,29 @@
     {
       "nazwa": "BY_ROOMS 0.3",
       "plik": "packages/sim/src/world/police-beside.ts",
-      "tekst": "BY_ROOMS = [0.25, 0.17]",
-      "zamiana": "BY_ROOMS = [0.3, 0.17]",
+      "tekst": "BY_ROOMS = [0.25, 0.17, 0.12]",
+      "zamiana": "BY_ROOMS = [0.3, 0.17, 0.12]",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "BY_ROOMS 0.2",
       "plik": "packages/sim/src/world/police-beside.ts",
-      "tekst": "BY_ROOMS = [0.25, 0.17]",
-      "zamiana": "BY_ROOMS = [0.2, 0.17]",
+      "tekst": "BY_ROOMS = [0.25, 0.17, 0.12]",
+      "zamiana": "BY_ROOMS = [0.2, 0.17, 0.12]",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "BY_ROOMS drugie 0.21",
       "plik": "packages/sim/src/world/police-beside.ts",
-      "tekst": "BY_ROOMS = [0.25, 0.17]",
-      "zamiana": "BY_ROOMS = [0.25, 0.21]",
+      "tekst": "BY_ROOMS = [0.25, 0.17, 0.12]",
+      "zamiana": "BY_ROOMS = [0.25, 0.21, 0.12]",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "BY_ROOMS drugie 0.08",
+      "nazwa": "BY_ROOMS drugie 0.13",
       "plik": "packages/sim/src/world/police-beside.ts",
-      "tekst": "BY_ROOMS = [0.25, 0.17]",
-      "zamiana": "BY_ROOMS = [0.25, 0.08]",
+      "tekst": "BY_ROOMS = [0.25, 0.17, 0.12]",
+      "zamiana": "BY_ROOMS = [0.25, 0.13, 0.12]",
       "oczekiwanie": "pada"
     },
     {
@@ -80,10 +80,10 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "BY_STEP 0.3",
+      "nazwa": "BY_STEP 0.15",
       "plik": "packages/sim/src/world/police-beside.ts",
-      "tekst": "const BY_STEP = 0.1;",
-      "zamiana": "const BY_STEP = 0.3;",
+      "tekst": "const BY_STEP = 0.05;",
+      "zamiana": "const BY_STEP = 0.15;",
       "oczekiwanie": "pada"
     },
     {
@@ -96,8 +96,8 @@
     {
       "nazwa": "turnShort niepodłączone",
       "plik": "packages/sim/src/systems/police-stages.ts",
-      "tekst": "if (!tessenHunts(ctx.state.domain.heat)) u.path = turnShort(",
-      "zamiana": "if (false) u.path = turnShort(",
+      "tekst": "if (!tessenHunts(ctx.state.domain.heat)) {\n    const way = turnShort(",
+      "zamiana": "if (false) {\n    const way = turnShort(",
       "oczekiwanie": "pada"
     },
     {
@@ -383,8 +383,8 @@
     {
       "nazwa": "turnShort także w pościgu",
       "plik": "packages/sim/src/systems/police-stages.ts",
-      "tekst": "if (!tessenHunts(ctx.state.domain.heat)) u.path = turnShort(",
-      "zamiana": "if (true) u.path = turnShort(",
+      "tekst": "if (!tessenHunts(ctx.state.domain.heat)) {\n    const way = turnShort(",
+      "zamiana": "if (true) {\n    const way = turnShort(",
       "oczekiwanie": "pada"
     },
     {
@@ -435,8 +435,8 @@
     {
       "nazwa": "turnShort bez zaparkowanych",
       "plik": "packages/sim/src/systems/police-stages.ts",
-      "tekst": "() => parkedAhead(ctx, car));\n",
-      "zamiana": "() => []);\n",
+      "tekst": "() => parkedAhead(ctx, car), undefined, Math.max(0, u.left));\n",
+      "zamiana": "() => [], undefined, Math.max(0, u.left));\n",
       "oczekiwanie": "pada"
     },
     {
@@ -456,8 +456,8 @@
     {
       "nazwa": "prawie równoważna: besideSpeed bez mijanego, bo goBy i tak zwalnia przed tym autem do 2 m/s; besideSpeed czasem hamuje wcześniej, gdy wóz jest poza linią",
       "plik": "packages/sim/src/systems/police-stages.ts",
-      "tekst": "besideSpeed(car, u.path, u.along, aside, [...near, ...parked])",
-      "zamiana": "besideSpeed(car, u.path, u.along, aside, [...by.near, ...parked])",
+      "tekst": "besideSpeed(car, u.path, u.along, aside, call ? [...near, ...parked]",
+      "zamiana": "besideSpeed(car, u.path, u.along, aside, call ? [...by.near, ...parked]",
       "oczekiwanie": "przechodzi"
     },
     {

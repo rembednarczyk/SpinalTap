@@ -34,7 +34,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a siren coming thro
 {
   "cars": "49 at most, 56 came, 7 went",
   "events": "PoliceSiren 2",
-  "hashes": "2c3ddf72ff7f 0211a69458c9",
+  "hashes": "c6fcdfbba179 f89f41e400fb",
   "seen": "stood 2, held 0, stopped by a shot 0, fleeing 0, guests 330, aside 0.00 left 2.80 right",
   "steps": 360,
 }
