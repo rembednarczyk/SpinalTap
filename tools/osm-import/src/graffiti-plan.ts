@@ -6,7 +6,6 @@
  */
 import { GRAFFITI_MAX_LIFT, graffitiHeight, graffitiVariant } from "../../../packages/core/src/world/decals.ts";
 import { GRAFFITI_TABLE, type GraffitiKind } from "../../../packages/core/src/world/graffiti-table.generated.ts";
-import { TERRITORIES } from "../../../packages/core/src/world/territories.ts";
 import type { Pt } from "./geometry.ts";
 import type { DecalZone } from "./props-decals.ts";
 import { unit } from "./props-place.ts";
@@ -64,12 +63,11 @@ export const fitsOn = (s: Pick<DecalSpot, "u0" | "u1" | "bottom" | "cap">, desig
   return width >= d.from ? { width, height: graffitiHeight(design, width) } : null;
 };
 
-/** Plans the graffiti on the city's free stretches; `cores` are where the gangs' people stand. */
-export const paintCity = (spots: readonly DecalSpot[], cores: readonly { readonly territory: keyof typeof TERRITORIES; readonly at: Pt }[]): void => {
+/** Plans the graffiti on the city's free stretches; `hebi` are where the gang's people stand. */
+export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): void => {
   const placed: Pt[][] = GRAFFITI_TABLE.map(() => []);
   const glows: Pt[] = [];
   const nearest = (list: readonly Pt[], p: Pt): number => list.reduce((m, q) => Math.min(m, far(p, q)), Infinity);
-  const hebi = cores.filter((c) => TERRITORIES[c.territory].faction === "hebi").map((c) => c.at);
 
   /** Paints the design; what is left of the stretch beside it. */
   const paint = (s: DecalSpot, design: number, fit: Fit, plain = false): DecalSpot[] | null => {

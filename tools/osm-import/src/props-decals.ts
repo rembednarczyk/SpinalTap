@@ -42,7 +42,6 @@ import { LISTED_BUILDINGS } from "./listed-buildings.ts";
 import { yawOf } from "./props-place.ts";
 import type { Site } from "./props-site.ts";
 import { loadRegister } from "./register.ts";
-import { TERRITORY_GROUPS } from "../../../packages/sim/src/content/territory-groups.ts";
 
 /** A pane of a wall's ground floor: metres along the wall from `a`, metres over its ground floor's line. */
 export interface WallPane {
@@ -98,6 +97,8 @@ export interface DecalWall {
 }
 
 export interface DecalContext {
+  /** Where the people of the gang of the snake stand (`TERRITORY_GROUPS`): its marks are near them only. */
+  readonly hebi?: readonly Pt[];
   /** The ground the game puts the furniture on (the shaped terrain): a piece's `y`. */
   readonly groundY: (p: Pt) => number;
   /** The paving drawn at a point; the ground without it. */
@@ -441,7 +442,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
       }
     });
   }
-  paintCity(spots, TERRITORY_GROUPS.map((g) => ({ territory: g.territory, at: g.core })));
+  paintCity(spots, ctx.hebi ?? []);
   for (const s of street) put(s.item);
   return { per, rejected };
 };

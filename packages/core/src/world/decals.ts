@@ -1,5 +1,5 @@
 import type { StreetPropKind } from "./city-geo";
-import { GRAFFITI_TABLE } from "./graffiti-table.generated";
+import { GRAFFITI_TABLE } from "./graffiti-table.generated.ts";
 
 /**
  * Decals of Lublin 2077 (ADR-0058 stage 6): graffiti on walls without glass, house numbers by the
