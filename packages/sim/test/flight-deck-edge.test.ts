@@ -34,7 +34,7 @@ const walk = (from: P, to: P, seconds = 25): number | null => {
     velocity: { x: 0, y: 0, z: 0 },
     health: { current: 60, max: 60 },
     civilian: { home: goal },
-    passerby: { chunk: sim.player().chunk ?? "", index: 99, goal, yaw: 0, activity: "walk", waypoint: null, repath: 0 },
+    passerby: { chunk: sim.player()?.chunk ?? "", index: 99, goal, yaw: 0, activity: "talk", waypoint: null, repath: 0 },
   });
   for (let k = 0; k < seconds * 60; k++) {
     sim.step();
