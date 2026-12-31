@@ -69,6 +69,14 @@ describe("a delivery van's way round the player", () => {
     expect(clear(street({ x: [1.2, 1.22], z: [49, 51] }), { to: 2.5, aside: 2.5 })).toBe(true);
   });
 
+  it("is read from where it is aside already, not from its line: what it has left behind holds it no more", () => {
+    const left = 1 - VAN.w - ROOM;
+    const crate = street({ x: [left - 0.3, left - 0.01], z: [49, 51] });
+    expect(clear(crate, { to: 2.5, aside: 1 })).toBe(true);
+    // From its line it would go through it.
+    expect(clear(crate, { to: 2.5 })).toBe(false);
+  });
+
   it("is read on past her till it is back on its line, and no further", () => {
     const wall = (z: number): World<Entity> => street({ x: [-0.5, 0.5], z: [z, z + 1] });
     expect(clear(wall(ROUND + VAN.l + ROOM - 0.02))).toBe(false);

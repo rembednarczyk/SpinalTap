@@ -85,6 +85,20 @@
       "tekst": "if (r.use !== \"deliveries\") return [p];",
       "zamiana": "return [p];",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok w bok czytany od linii, nie od miejsca auta",
+      "plik": "packages/sim/src/systems/traffic-solids.ts",
+      "tekst": "aside + ((to - aside) * k) / steps",
+      "zamiana": "(to * k) / steps",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przechodzień czeka bliżej, niż auto mija",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "half + BODY + SIDE_MARGIN + SPARE",
+      "zamiana": "half + BODY + SPARE",
+      "oczekiwanie": "pada"
     }
   ]
 }
