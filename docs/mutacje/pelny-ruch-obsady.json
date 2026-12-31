@@ -236,14 +236,14 @@
     {
       "nazwa": "biodra zabitego skaczą w górę",
       "plik": "packages/engine/src/renderer/clips/death-clips.ts",
-      "tekst": "rig.fullClears ? sunkBy(rig) : 0",
+      "tekst": "fullClears(rig) ? sunkBy(rig) : 0",
       "zamiana": "0",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "but zabitego przy wstawaniu w ziemi",
       "plik": "packages/engine/src/renderer/clips/full-feet.ts",
-      "tekst": "const slumps = rig.fullClears === true && heldBack(rig) === \"now\";",
+      "tekst": "const slumps = fullClears(rig) && heldBack(rig) === \"now\";",
       "zamiana": "const slumps = false;",
       "oczekiwanie": "pada"
     },

@@ -5,6 +5,7 @@ import type { CharacterRig } from "../character-rig";
 import { HAND_THICK, handSpots } from "../hand-spots";
 import { bodyOnGround } from "./full-body";
 import { rotationOf } from "./pose-lay";
+import { fullClears } from "./full-share";
 
 /*
  * The hands that carry weight (G-2252): getting up, the original leans on its fingertips and on the edge of a hand 14 to
@@ -280,7 +281,7 @@ export const layHand = (rig: CharacterRig, hold: Hand, on: Leaning, seat: Seat, 
   on.lies ||= on.k >= 1;
   // It slides there as the arm draws it, and does not go back.
   if (on.lies && w >= 1 && on.step === null) on.at.copyFrom(to);
-  const bent = bends.at(rig.fullClears ? offGround(bends, on.round * w) : on.round * w);
+  const bent = bends.at(fullClears(rig) ? offGround(bends, on.round * w) : on.round * w);
   const upperTo = between(elbow.subtract(shoulder), bent.subtract(shoulder)).multiply(upperTurn);
   const carried = between(wrist.subtract(elbow), to.subtract(bent)).multiply(foreTurn);
   const winds = windOf(Quaternion.Inverse(carried).multiply(turn)) - windOf(rotationOf(hand));

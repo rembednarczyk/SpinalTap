@@ -8,6 +8,7 @@ import { rotationOf } from "./pose-lay";
 import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
+import { fullClears } from "./full-share";
 
 /*
  * One pose cut short for another. A stagger ends a swing at once, and with it went all of its clip in
@@ -226,7 +227,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
     }
     return near;
   };
-  if (cut.steps && !cut.blow && rig.fullClears) {
+  if (cut.steps && !cut.blow && fullClears(rig)) {
     const nods = (w: number): boolean => (lay(w, far), apart(jointsOf(rig, s.at[0]), cut.shown, HEAD) > HEAD_CALM * dt);
     if (nods(wish)) wish = upTo(cut.w, wish, nods);
   }

@@ -4,6 +4,7 @@ import { type Sole, solesOf } from "../soles";
 import { toesUp } from "../toes-up";
 import { type FullBody, fullBodyOf, headJoint, hipJoint, pointOnGround } from "./full-body";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
+import { fullClears } from "./full-share";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
 import { ROLL_TIME } from "./roll-clips";
@@ -164,7 +165,7 @@ const riseSlowly = (rig: CharacterRig, shown: FullShown, body: FullBody, by: num
   if (rig.roll !== null || getsUp(rig)) s.over = 0;
   else if (w < s.w) s.over += Math.max(0, Math.min(by, 0) - s.by);
   s.over *= Math.exp(-dt / UP_IN);
-  if (rig.fullClears && (getsUp(rig) || rig.knockedAt !== undefined)) {
+  if (fullClears(rig) && (getsUp(rig) || rig.knockedAt !== undefined)) {
     const high = body.hips.applyRotationQuaternion(rotationOf(rig.body)).y + rig.body.position.y;
     s.over = Math.max(0, high - (risen.get(rig) ?? high) - RISE_MOST * dt);
     risen.set(rig, high - s.over);
@@ -213,7 +214,7 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
   const want = shown.low.map((low, i) => low * (feet[i]!.thigh + feet[i]!.shin.length())) as [number, number];
   const near = want.map((high) => 1 - smooth(high, NEAR)) as [number, number];
   /** Killed or knocked out on the way up, it slumps on its boots as they are turned now: `legsOnGround` knows them stiff on the shins alone, and a ganger's was 5 cm in the ground as the clip's went. */
-  const slumps = rig.fullClears === true && heldBack(rig) === "now";
+  const slumps = fullClears(rig) && heldBack(rig) === "now";
   /** How much higher each is to be: near the ground as the clip has it, further off only out of the ground. */
   const to = legs.map(({ low }, i) => {
     const by = near[i]! * (want[i]! - low);
@@ -224,13 +225,13 @@ const feetAsClip = (rig: CharacterRig, shown: FullShown, body: FullBody, w: numb
   // A roll and a getting up have the hips their own way.
   const steps = rig.roll === null && !getsUp(rig) && rig.knockedAt === undefined;
   // Bent legs that give way to straight ones had both boots over the ground, a taller figure's 2.5 cm.
-  if (rig.fullClears && getsUp(rig)) {
+  if (fullClears(rig) && getsUp(rig)) {
     const hangs = Math.max(0, Math.min(to[0], to[1]) - Math.min(want[0], want[1])) * up * Math.min(1, w / LAST);
     to[0] -= hangs;
     to[1] -= hangs;
   }
   /** On its hands and knees a boot comes down only as far as the knee has room: a broad man's went 7 cm into the ground. */
-  const lies = rig.fullClears === true && getsUp(rig) && up < 1;
+  const lies = fullClears(rig) && getsUp(rig) && up < 1;
   const both = near[0] ** 2 + near[1] ** 2;
   const asked = both > 1e-6 ? stands * Math.max(near[0], near[1]) * ((near[0] ** 2 * (to[0] - legs[0].low) + near[1] ** 2 * (to[1] - legs[1].low)) / both) : 0;
   const flies = steps ? w * smooth(Math.min(want[0], want[1]), FLIES) : 0;

@@ -16,7 +16,7 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 3. **Dosunięcie** (`plantFull`, po wszystkich pozach klatki): stopy na wysokość z klipu, wyjście z przewrotu po ziemi, dłoń niosąca ciężar płasko, a ciało schodzi do niej tyle, ile trzeba. Oparta samotnie dłoń schodzi na palce i puszcza razem z ciężarem z klipu.
 4. **Bieg.** Miednica idzie w górę i w dół jak w klipie, a różnicę długości nóg biorą kolana; same stopy dokładały jedno skinienie głowy na krok.
 5. **Kto** (`full-reach.ts`). Seki zawsze, dorośli do 18 m od kamery (liczone jak z biodra, więc przez lunetę dalej), najwyżej czworo w ruchu naraz, najbliżsi pierwsi; wracają od 16,5 m, przejście 0,4 s i nigdy w środku przewrotu, ciosu ani upadku. Dzieci nie mają go wcale. Ciosy obsady zostają przy swoich klipach (G-2116).
-6. **Inne ciała** (`CharacterRig.fullClears`): głowa i wolne ręce trzymają się nad ziemią i nad udami, zgięty łokieć z pliku prostuje się na ziemi, wstający nie wbija w nią kolan ani łokci i nie wisi nad nią, a mężczyzna ma 2,2 cm miejsca nad spodniami, liczone z jego chodu.
+6. **Inne ciała** (`fullClears` w `clips/full-share.ts`): głowa i wolne ręce trzymają się nad ziemią i nad udami, zgięty łokieć z pliku prostuje się na ziemi, wstający nie wbija w nią kolan ani łokci i nie wisi nad nią, a mężczyzna ma 2,2 cm miejsca nad spodniami, liczone z jego chodu.
 7. **Długa spódnica** (`skirt-legs.ts`) idzie za nogami i zwęża się przy ich mijaniu: rąbek do 1,3 szerokości spoczynkowej przy stopach obok siebie, do 1,6 w pełnym wykroku.
 8. **`?ruch=dawny`** pokazuje stary ruch do porównań; po obejrzeniu filmu przez użytkownika usuwa się `fullMotion` z `boot-params.ts`, `game-renderer.ts` i opcji renderera razem z tablicą `BEFORE` w `motion-others.test.ts`.
 

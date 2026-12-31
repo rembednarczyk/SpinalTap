@@ -4,6 +4,7 @@ import { armsFree } from "./arms-free";
 import { sampleBody } from "./body-sample";
 import type { FullTurns } from "./full-clip";
 import { fullArm, fullShown, layBack, layClavicle, shareOf } from "./full-pose";
+import { fullClears, fullShare } from "./full-share";
 import { UPPERS, gaitFull } from "./gait-uppers";
 import type { LegClip } from "./leg-clip";
 import { clipShare, gaitOf, legWeights, limpOf, runOf, turnTowards } from "./leg-pose";
@@ -97,7 +98,7 @@ const layArm = (rig: CharacterRig, side: 0 | 1, arms: readonly number[], out: nu
 };
 
 /** How far the arm that draws has gone over from the gait's to the holster: wholly as the pistol changes places. The clip's arm hangs from its own shoulder, 11 cm off the hip as the hand should be on the grip. */
-const draws = (rig: CharacterRig, side: 0 | 1): number => (side === 1 && rig.fullClears && rig.aiming ? smooth(Math.min(1, rig.drawn / 0.5)) : 0);
+const draws = (rig: CharacterRig, side: 0 | 1): number => (side === 1 && fullClears(rig) && rig.aiming ? smooth(Math.min(1, rig.drawn / 0.5)) : 0);
 
 /** A gait's bones as far as the figure shows them. */
 const gaitOfRig = (rig: CharacterRig, g: ReturnType<typeof gaitFull>): ReturnType<typeof gaitFull> => g && { ...g, turns: shareOf(rig, g.turns)! };
@@ -133,7 +134,7 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, leant) - SPRINT_LEAN * s.sprint);
   Quaternion.SlerpToRef(Quaternion.Identity(), lean.multiply(torso.chest), smooth(s.chest), chest.rotationQuaternion!);
   if (rig.dying !== null) return;
-  const full = rig.full && rig.fullShare !== 0 ? gaitOfRig(rig, gaitFull(legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false), gait?.phase ?? 0)) : null;
+  const full = rig.full && fullShare(rig) !== 0 ? gaitOfRig(rig, gaitFull(legWeights(gait?.heading ?? 0, s.run, 0, rig.masculine ?? false), gait?.phase ?? 0)) : null;
   layGaitBack(rig, full, lean, smooth(s.chest));
   if (w <= 0 || f.share <= 0) return;
   const out = upper.out.walk + (upper.out.run - upper.out.walk) * s.run;

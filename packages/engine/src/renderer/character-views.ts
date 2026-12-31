@@ -2,9 +2,9 @@ import { keepHands, poseDown } from "./clips/hands-over-ground";
 import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
-import { type AbstractMesh, type BaseTexture, type Scene, Vector3 } from "../babylon";
+import type { AbstractMesh, BaseTexture, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
-import { type CameraRig, lookScaleFor } from "../camera/camera-rig";
+import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
 import { castAsFigure } from "../npr/shadow-square";
@@ -14,9 +14,8 @@ import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
 import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
-import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody } from "./characters";
+import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, hangBag, keepOffBody, reachOthers } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
-import { type Near, reachFull } from "./full-reach";
 import { easeLift, groundLift } from "./ground-lift";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
@@ -349,7 +348,7 @@ export class CharacterViews implements FxActors {
     if (holder) holder.rig.handsBusy = busy;
     this.deps.camera.handsBusy = busy;
     this.coverTime += clock;
-    reachFull(this.nearby(followed, eye), clock);
+    reachOthers(this.views, followed, eye, this.deps.scene.activeCamera, clock);
     for (const [id, v] of this.views) {
       // Far characters are switched off and skip their animation (ADR-0040).
       let t = v.transform;
@@ -434,15 +433,6 @@ export class CharacterViews implements FxActors {
     for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
     for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
     for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);
-  }
-
-  /** How far off each figure but the followed one is, as the view from the hip has it, and how fast it goes (`full-reach.ts`). */
-  private nearby(followed: EntityId | null, eye: Vector3): Near[] {
-    const camera = this.deps.scene.activeCamera;
-    const scale = camera ? lookScaleFor(camera.fov) : 1;
-    const out: Near[] = [];
-    for (const [id, v] of this.views) if (id !== followed) out.push({ rig: v.rig, off: Vector3.Distance(v.rig.root.position, eye) * scale, speed: v.transform.speed });
-    return out;
   }
 
   /** Hides the player's body in first person. */

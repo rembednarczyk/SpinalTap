@@ -1,6 +1,7 @@
 import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BONE, type FullAt, type FullTurns, fullTurns } from "./full-clip";
+import { fullShare } from "./full-share";
 
 /*
  * What a clip has beside the rig's own joints (G-2252): the pelvis, the back, the neck, the shoulders, the feet and the toes,
@@ -79,11 +80,11 @@ const lay = (s: FullShown, i: number, q: Quaternion | null, w: number, share: nu
 };
 
 /** The bones of a frame for a figure that shows them; null: it goes as before. */
-export const fullOf = (rig: CharacterRig, f: { readonly full?: FullAt | undefined }): FullTurns | null => (rig.full && f.full && rig.fullShare !== 0 ? shareOf(rig, fullTurns(f.full)) : null);
+export const fullOf = (rig: CharacterRig, f: { readonly full?: FullAt | undefined }): FullTurns | null => (rig.full && f.full && fullShare(rig) !== 0 ? shareOf(rig, fullTurns(f.full)) : null);
 
 /** As much of the bones as the figure shows (`full-reach.ts`). */
 export const shareOf = <T extends FullTurns>(rig: CharacterRig, f: T | null): T | null => {
-  const k = rig.fullShare ?? 1;
+  const k = fullShare(rig);
   return f && k < 1 ? { ...f, share: f.share * k, holds: [f.holds[0] * k, f.holds[1] * k] } : f;
 };
 

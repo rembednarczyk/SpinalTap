@@ -6,6 +6,7 @@ import { type FullBody, bodyOnGround, drawnOnGround, fullBodyOf, hipJoint, point
 import { ankleOf, fullFeet, headOffGround, kneeOf, rollOnGround, sinkHips } from "./full-feet";
 import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, offThigh, shortOf, smooth, stepHand } from "./full-hands";
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
+import { fullClears } from "./full-share";
 import { rotationOf } from "./pose-lay";
 import { getsUp, heldBack } from "./takedown-clips";
 
@@ -195,7 +196,7 @@ const fullHands = (rig: CharacterRig, dt: number): void => {
     const seat = { hips, hip: by(hipJoint(rig, body, side), stands.turn).addInPlace(stands.at), knee: over(kneeOf(rig, body, side)) };
     layHand(rig, handAt(rig, side, shoulderJoint(rig, body, side)), arm, seat, ROUND * dt);
     if (arm.lies) drawnOnGround(rig, arm.drawn.copyFrom(arm.at), false);
-    if (rig.fullClears && arm.k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), seat, over(ankleOf(rig, body, side)), Vector3.Up().applyRotationQuaternion(stands.turn.multiply(shown.turns[0]!)), shows);
+    if (fullClears(rig) && arm.k <= 0 && (rig.roll !== null || rig.knockedAt !== undefined || getsUp(rig))) offThigh(rig, handAt(rig, side, shoulderJoint(rig, body, side)), seat, over(ankleOf(rig, body, side)), Vector3.Up().applyRotationQuaternion(stands.turn.multiply(shown.turns[0]!)), shows);
   }
 };
 
@@ -206,7 +207,7 @@ const STRAIGHTENS = 4;
 export const plantFull = (rig: CharacterRig, dt: number): void => {
   fullFeet(rig, dt);
   rollOnGround(rig, dt);
-  if (rig.fullClears) headOffGround(rig);
+  if (fullClears(rig)) headOffGround(rig);
   const shown = fullShown(rig);
   if (shown) shown.straight = goTo(shown.straight, rig.roll !== null || Math.max(...shown.holds) > 0.05 ? 1 : 0, STRAIGHTENS * dt);
   // Its getting up stands still, and so do the hands and the body on them: woken, they go on from there with it (G-2237).

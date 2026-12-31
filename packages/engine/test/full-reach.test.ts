@@ -5,6 +5,7 @@ import { BASE_FOV } from "../src/camera/camera-rig";
 import type { CharacterRig } from "../src/renderer/character-rig";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { fullShown } from "../src/renderer/clips/full-pose";
+import { fullClears, fullShare } from "../src/renderer/clips/full-share";
 import { MOST, REACH, mayFull, noFull, reachFull } from "../src/renderer/full-reach";
 import { STAND, fingerStage } from "./finger-measure";
 import { disposeModelScenes } from "./game-models";
@@ -19,7 +20,7 @@ const grown = (): CharacterRig => {
 };
 const LONG = 10;
 /** One figure walking so far off, for so long. */
-const walks = (rig: CharacterRig, off: number, dt = LONG, speed = 1.4): number => (reachFull([{ rig, off, speed }], dt), rig.fullShare!);
+const walks = (rig: CharacterRig, off: number, dt = LONG, speed = 1.4): number => (reachFull([{ rig, off, speed }], dt), fullShare(rig));
 
 describe("how near", () => {
   it("nearer than 18 m it keeps every bone, past it they go", () => {
@@ -45,7 +46,7 @@ describe("how near", () => {
     expect(walks(rig, 30, 0.1)).toBeCloseTo(0.75, 6);
     expect(walks(rig, 30, 0.2)).toBeCloseTo(0.25, 6);
     walks(rig, 30, 0.2);
-    expect([rig.fullShare, rig.full]).toEqual([0, true]);
+    expect([fullShare(rig), rig.full]).toEqual([0, true]);
     walks(rig, 30, 0.29);
     expect(rig.full).toBe(true);
     walks(rig, 30, 0.02);
@@ -59,7 +60,7 @@ describe("how near", () => {
     for (const what of busy) {
       const rig = Object.assign(grown(), what);
       reachFull([{ rig, off: 30, speed: 0 }], LONG);
-      expect([rig.full, rig.fullShare], JSON.stringify(what)).toEqual([true, undefined]);
+      expect([rig.full, fullShare(rig)], JSON.stringify(what)).toEqual([true, 1]);
     }
     // Lying knocked out, or up again, it may go.
     for (const knockout of [0, 1]) expect(walks(Object.assign(grown(), { knockout }), 30)).toBe(0);
@@ -70,20 +71,20 @@ describe("how near", () => {
     noFull(off);
     for (const rig of [bare, off]) {
       reachFull([{ rig, off: 1, speed: 1 }], LONG);
-      expect([rig.full, rig.fullShare, rig.fullClears]).toEqual([undefined, undefined, undefined]);
+      expect([rig.full, fullShare(rig), fullClears(rig)]).toEqual([undefined, 1, false]);
     }
   });
 
   it("the heroine's clips are her own: only the others keep clear of their bodies", () => {
     const hers = figure();
     mayFull(hers, true);
-    expect([hers.full, hers.fullClears, grown().fullClears]).toEqual([true, undefined, true]);
+    expect([hers.full, fullClears(hers), fullClears(grown())]).toEqual([true, false, true]);
   });
 });
 
 describe("how many", () => {
   const crowd = (n: number, off: (i: number) => number, speed: (i: number) => number = () => 1.4) => Array.from({ length: n }, (_, i) => ({ rig: grown(), off: off(i), speed: speed(i) }));
-  const shows = (all: readonly { rig: CharacterRig }[]): number[] => all.flatMap(({ rig }, i) => (rig.fullShare === 1 ? [i] : []));
+  const shows = (all: readonly { rig: CharacterRig }[]): number[] => all.flatMap(({ rig }, i) => (fullShare(rig) === 1 ? [i] : []));
 
   it("the nearest of those who move, four at the most: with five the walks of a crowd cost over 1 ms a frame more", () => {
     expect(MOST).toBe(4);
@@ -120,10 +121,10 @@ describe("how many", () => {
     const stands = last.off;
     out.off = stands - 0.9;
     reachFull(all, LONG);
-    expect([last.rig.fullShare, out.rig.fullShare]).toEqual([1, 0]);
+    expect([fullShare(last.rig), fullShare(out.rig)]).toEqual([1, 0]);
     out.off = stands - 1.1;
     reachFull(all, LONG);
-    expect([last.rig.fullShare, out.rig.fullShare]).toEqual([0, 1]);
+    expect([fullShare(last.rig), fullShare(out.rig)]).toEqual([0, 1]);
   });
 });
 

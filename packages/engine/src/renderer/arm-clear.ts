@@ -8,6 +8,7 @@ import { limpOf } from "./clips/leg-pose";
 import { upperShown } from "./clips/upper-clips";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type OnThigh, onThigh, reachThigh, restingOf, spotOnThigh } from "./hands-on-thighs";
+import { fullClears } from "./clips/full-share";
 
 /*
  * The last word on a free arm's pose. One that hangs is held by the body as people hold theirs (G-2104): no further
@@ -416,7 +417,7 @@ export const clearFallingArms = (rig: CharacterRig, w: number, dt: number): void
   for (const side of [0, 1] as const) {
     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
     readTurns(s, w, 0);
-    const fast = rig.fullClears ? LETS_BACK_FULL : LETS_BACK;
+    const fast = fullClears(rig) ? LETS_BACK_FULL : LETS_BACK;
     layTurns(s, letBack(shown[side]!, whole, dt, fast), letBack(shown[side + 2]!, folded, dt, fast));
   }
 };

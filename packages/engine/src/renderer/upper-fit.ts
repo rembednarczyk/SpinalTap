@@ -6,6 +6,7 @@ import type { ArmSpot, BodyRoom } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 import { type FullBody, fullBodyOf, shoulderJoint, trunkTurns } from "./clips/full-body";
 import { aside, backShown, fullLeg } from "./clips/full-pose";
+import { fullClears } from "./clips/full-share";
 import { gaitFull } from "./clips/gait-uppers";
 import { legWeights, poseLeg, runOf, sampleLegs } from "./clips/leg-pose";
 import { rotationOf } from "./clips/pose-lay";
@@ -231,7 +232,7 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
   rig.upper = {
     ...body,
     cane: look.accessories.some((a) => a.id === "cane"),
-    out: outOf(rig, body, 0, rig.fullClears ? { gap: retarget.masculine ? TROUSERS : GAP, masculine: retarget.masculine } : undefined),
+    out: outOf(rig, body, 0, fullClears(rig) ? { gap: retarget.masculine ? TROUSERS : GAP, masculine: retarget.masculine } : undefined),
     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
   };
 };

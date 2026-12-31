@@ -11,6 +11,7 @@ import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { legsOnGround } from "./death-feet";
 import { sunkBy } from "./full-feet";
 import { backOf, keepBack } from "./full-pose";
+import { fullClears } from "./full-share";
 import { hipsAt } from "./ground";
 import { diedDown } from "./knockdown-clips";
 import { hipsOver, legOf, smooth } from "./lay-frame";
@@ -76,9 +77,9 @@ const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: numbe
 export const dieFromHere = (rig: CharacterRig): void => {
   if (rig.dying !== null || rig.knockout > 0 || rig.carried > 0) return;
   chosen.delete(rig);
-  const sunk = rig.fullClears ? sunkBy(rig) : 0;
+  const sunk = fullClears(rig) ? sunkBy(rig) : 0;
   const hips = hipsAt(rig) + sunk;
-  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: rig.fullClears ? backOf(rig) : [] });
+  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [] });
 };
 /**
  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
