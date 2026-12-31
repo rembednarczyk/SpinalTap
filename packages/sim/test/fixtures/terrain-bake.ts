@@ -7,6 +7,7 @@ import { MAP_CHUNKS, rawHeight } from "../../src/content/lublin/map-chunks";
 import { stitchSeams } from "../../src/content/lublin/seams";
 import { type Ramp, fineUnder, flightGrid, flightRamps, stepRamps } from "../../src/content/lublin/shape";
 import { LEVEL, type StepBand, bandReach, crossFall, levelBands, stationsOf } from "../../src/content/lublin/step-bands";
+import { type RunGround, bendGround } from "../../src/content/lublin/step-landings";
 import { boxesMeet } from "../../src/content/lublin/chunk-reach";
 import { type WayRamp, shapeWays, steepWays, wayRamps, waySegments } from "../../src/content/lublin/steep-ways";
 import type { TERRAIN_BAKE } from "../../src/content/lublin/terrain-bake.generated";
@@ -52,6 +53,7 @@ const ACROSS = 1;
  * The map's runs of steps whose ground is laid level across them (G-2278), each with the pieces of steps drawn on it
  * in every chunk: those whose ground falls across them by more than a tread bears (`LEVEL`), off the castle's stairs
  * (their own ramps, `castle-stairs.ts`) and the bridges' decks, on which a flight is walked as the deck's (G-255).
+ * At a way's bends their ground is a landing (`bendGround`).
  */
 export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x: number, z: number) => boolean): StepBand[] => {
   const height = (x: number, z: number) => {
@@ -75,11 +77,25 @@ export const levelledRuns = (grids: ReadonlyMap<string, TerrainGrid>, onDeck: (x
     }
     if (best) rings.set(best.id, [...(rings.get(best.id) ?? []), ring]);
   }
+  // Half as wide as its steps lie to the narrower side of its axis: a corner piece goes farther to the other.
+  const halfOf = (id: string, [ax, az, bx, bz]: readonly number[]): number => {
+    const len = Math.hypot(bx! - ax!, bz! - az!);
+    const vs = (rings.get(id) ?? []).flat().map((p) => ((p.z - az!) * (bx! - ax!) - (p.x - ax!) * (bz! - az!)) / len);
+    return vs.length > 0 ? Math.max(0, Math.min(Math.max(...vs), -Math.min(...vs))) : 0;
+  };
+  const grounds = new Map<string, RunGround>();
+  for (const way of new Set([...runs.keys()].map((id) => id.split("/")[0]!))) {
+    const own = [...runs].filter(([id]) => id.startsWith(`${way}/`)).sort(([p], [q]) => Number(p.split("/")[1]) - Number(q.split("/")[1]));
+    const corners = own.flatMap(([, r], i) => (i === 0 ? [height(r[0]!, r[1]!), height(r[2]!, r[3]!)] : [height(r[2]!, r[3]!)]));
+    // A way with a gap between its runs, or off the map, keeps the map's ground.
+    if (corners.includes(null) || own.some(([, r], i) => i > 0 && Math.hypot(r[0]! - own[i - 1]![1][2]!, r[1]! - own[i - 1]![1][3]!) > ROUNDED)) continue;
+    bendGround(own.map(([id, r]) => ({ a: { x: r[0]!, z: r[1]! }, b: { x: r[2]!, z: r[3]! }, half: halfOf(id, r) })), corners.map((y) => y!)).forEach((g, i) => grounds.set(own[i]![0], g));
+  }
   return [...rings].flatMap(([id, own]) => {
     const [ax, az, bx, bz] = runs.get(id)! as readonly [number, number, number, number];
     const [a, b] = [{ x: ax, z: az }, { x: bx, z: bz }];
     if (own.some((r) => CASTLE_RAMPS.some((c) => pointInRingEvenOdd((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2, r)) || r.filter((p) => onDeck(p.x, p.z)).length * 2 > r.length)) return [];
-    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height), rings: own }] : [];
+    return crossFall({ a, b, rings: own }, height) > LEVEL ? [{ a, b, ys: stationsOf(a, b, height, grounds.get(id)), rings: own }] : [];
   });
 };
 

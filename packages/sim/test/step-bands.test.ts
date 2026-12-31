@@ -61,6 +61,17 @@ describe("the ground level across a flight of steps (G-2278)", () => {
     expect(bandReach(band)).toEqual({ minX: 7.5, maxX: 18.5, minZ: 16, maxZ: 24 });
   });
 
+  it("does not fall to a flight whose end it is past: they meet at a bend, level there", () => {
+    // The lower one ends at x 16, the higher runs across the way it goes on, 0.5 m off its end.
+    const across: StepBand = { a: { x: 18, z: 14 }, b: { x: 18, z: 26 }, ys: Array.from({ length: 21 }, () => 20), rings: [rect(16.5, 14, 19.5, 26)] };
+    const y = (x: number, z: number) => bandHeight(x, z, 0, [band, across]);
+    expect(y(17, 20)).toBeCloseTo(20, 6);
+    expect(y(16.6, 20)).toBeCloseTo(20, 6);
+    // Beside it, short of its end, it does.
+    const beside: StepBand = { ...across, a: { x: 14, z: 22 }, b: { x: 14, z: 30 }, rings: [rect(12.5, 21.8, 15.5, 30)] };
+    expect(bandHeight(15, 22.5, 0, [band, beside])).toBeCloseTo(slope(15, 20) + 0.4, 2);
+  });
+
   it("reads its run's ground to PAST beyond its ends, past the map's edge as at the edge", () => {
     const len = (band.ys.length - 1) * ((6 + 2 * PAST) / (band.ys.length - 1));
     expect(len).toBeCloseTo(9, 9);

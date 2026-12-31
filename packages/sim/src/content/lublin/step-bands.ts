@@ -1,4 +1,5 @@
 import { type GroundPoint, type TerrainGrid, breakCells, pointInRingEvenOdd, terrainHeightAt } from "@seki/core";
+import { type RunGround, runHeight } from "./step-landings";
 
 /**
  * The ground under the map's flights of steps, level across each (G-2278). A flight's treads are
@@ -40,13 +41,18 @@ export const LEVEL = 0.03;
 
 const lengthOf = (a: GroundPoint, b: GroundPoint): number => Math.hypot(b.x - a.x, b.z - a.z);
 
-/** The ground `height` on the run's axis at a band's stations, to the millimetre; past the map's edge (null) as high as at the last one on it. */
-export const stationsOf = (a: GroundPoint, b: GroundPoint, height: (x: number, z: number) => number | null): number[] => {
+/**
+ * The ground `height` on the run's axis at a band's stations, to the millimetre; past the map's edge (null) as high as at
+ * the last one on it. With `ground` it is level by the way's bends (`bendGround`), past them too, and climbs between them
+ * as the map's does, or evenly where a bend's height is not the map's.
+ */
+export const stationsOf = (a: GroundPoint, b: GroundPoint, height: (x: number, z: number) => number | null, ground?: RunGround): number[] => {
   const len = lengthOf(a, b);
   const n = Math.ceil((len + 2 * PAST) / STATION);
+  const on = (t: number) => height(a.x + ((b.x - a.x) * t) / len, a.z + ((b.z - a.z) * t) / len);
   const read = Array.from({ length: n + 1 }, (_, i) => {
-    const t = (-PAST + (i * (len + 2 * PAST)) / n) / len;
-    return height(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t);
+    const t = -PAST + (i * (len + 2 * PAST)) / n;
+    return ground ? runHeight(ground, len, on, t) : on(t);
   });
   const known = read.flatMap((y, i) => (y === null ? [] : [i]));
   const [first, last] = [known[0] ?? 0, known[known.length - 1] ?? 0];
@@ -89,7 +95,8 @@ export const bandHeight = (x: number, z: number, h: number, bands: readonly Step
     const t = ((x - s.a.x) * (s.b.x - s.a.x) + (z - s.a.z) * (s.b.z - s.a.z)) / len;
     const y = onAxis(s, len, t);
     if (d <= FLAT) on = true;
-    under = Math.min(under, y + FALL * Math.max(0, d - FLAT));
+    // Beside a flight, not past its ends: there the way's next one is, level with it at their bend (`bendGround`).
+    if (d <= FLAT || (t >= 0 && t <= len)) under = Math.min(under, y + FALL * Math.max(0, d - FLAT));
     if (d <= FLAT || d >= END) continue;
     // Past an end the bank is `END` long, off a side `SIDE`, round a corner from the one to the other.
     const past = Math.min(1, Math.max(0, -t, t - len) / d);
