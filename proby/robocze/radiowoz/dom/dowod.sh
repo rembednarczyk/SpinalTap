@@ -1,0 +1,3 @@
+#!/bin/bash
+cd /home/user/SpinalTap/.claude/worktrees/radiowoz
+/home/user/bin/seki-heavy timeout 880 pnpm dowod packages/sim/test/police-map-on-call.test.ts packages/sim/test/police-round-map.test.ts packages/sim/test/police-turn-by-her.test.ts packages/sim/test/police-corner.test.ts packages/sim/test/police-keep-line.test.ts --files packages/sim/src/world/police-driver.ts packages/sim/src/world/police-beside.ts packages/sim/src/world/police-round.ts packages/sim/src/world/police-turn.ts packages/sim/src/systems/police-stages.ts --base origin/main --out /tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/dowod > /tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/dowod.log 2>&1; echo rc $? >> /tmp/claude-0/s/999399459739/scratchpad/radiowoz/dom/dowod.log
