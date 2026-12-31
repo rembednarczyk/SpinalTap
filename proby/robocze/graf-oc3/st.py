@@ -15,3 +15,7 @@ for i,a in enumerate(G):
 print(sorted((v,k) for k,v in m.items())[:8])
 for g in sorted(G,key=lambda g:g['tr'])[:60]: print(round(g['tr']),g['n'],g['x'],g['y'],g['z'],round(g['yaw'],2),{k:g[k] for k in g if k in('w','h','lift','age','hue','layer','band','glow')})
 print('glow',sum(1 for g in G if g.get('glow')))
+print('=====')
+for g in G:
+  if g['k'] in('piece','wild','mural','roller') or g['glow']: print(g['n'],g['dz'],g['x'],g['y'],g['z'],round(g['yaw'],2),'w',g['w'],'lift',g['lift'],'age',g['age'],'hue',g['hue'],'glow',g['glow'],'tr',round(g['tr']), 'blisko',sum(1 for b in G if math.hypot(b['x']-g['x'],b['z']-g['z'])<12)-1)
+print(collections.Counter(g['dz'] for g in G)); 

@@ -1,5 +1,5 @@
 import type { Effect, GeometryBufferRenderer, SubMesh, ShaderMaterial } from "../babylon";
-import { GeometryBufferUniforms, ShaderStore, Vector3 } from "../babylon";
+import { GeometryBufferUniforms, ShaderStore, Vector3, geometryVertexShader } from "../babylon";
 
 /**
  * The wind in the leaves of the generator's plants (ADR-0143 P3g-2, the user's order of 31.12): the graphics card moves
@@ -48,14 +48,14 @@ export const windyDepthVertex = (source: string): string => {
   for (const part of [STANDS, DEFINITIONS]) if (source.split(part).length !== 2) throw new Error(`Babylon's geometry shader has no single "${part}"`);
   return source
     .replace(DEFINITIONS, () => `${DEFINITIONS}\n#ifdef HAS_NORMAL_ATTRIBUTE\n${LEAF_WIND_GLSL}#endif\n`)
-    .replace(STANDS, () => `${STANDS}\n#ifdef HAS_NORMAL_ATTRIBUTE\nworldPos.xyz+=leafWind(worldPos.xyz,normal);\n#endif\n`);
+    .replace(STANDS, () => `${STANDS}\n#if defined(HAS_NORMAL_ATTRIBUTE) && NUM_BONE_INFLUENCERS==0\nworldPos.xyz+=leafWind(worldPos.xyz,normal);\n#endif\n`);
 };
 
 /** The ink's depth and normals of `gbuffer` follow the wind: its programs get it as they are bound. */
 export const leafWindInDepth = (gbuffer: GeometryBufferRenderer, wind: LeafWind): void => {
   if (told.has(gbuffer)) return;
   told.add(gbuffer);
-  ShaderStore.ShadersStore["geometryVertexShader"] = windyDepthVertex(ShaderStore.ShadersStore["geometryVertexShader"] ?? "");
+  ShaderStore.ShadersStore[geometryVertexShader.name] = windyDepthVertex(geometryVertexShader.shader);
   if (!GeometryBufferUniforms.includes("wind")) GeometryBufferUniforms.push("wind");
   const fed = new WeakSet<Effect>();
   const ready = gbuffer.isReady.bind(gbuffer);

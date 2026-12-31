@@ -1,0 +1,67 @@
+diff --git a/tools/graffiti/bryla.py b/tools/graffiti/bryla.py
+index 5e08eed5b..cfe1a6f2a 100644
+--- a/tools/graffiti/bryla.py
++++ b/tools/graffiti/bryla.py
+@@ -59,8 +59,8 @@ def bryla(pl, g, wektor, jasna, ciemna, kreska, gruba=1.6, warstw=26):
+     return o[..., :3], o[..., 3]
+ 
+ 
+-def napis(pl, litery, wypelnienie, *, wektor=(9, -9), boki=("#7a2bd0", "#3a1070"), tusz="#120d1c", kontur=3.0, drugi=None, chmura=None, kolejnosc=None, blask="#ffffff", polysk=0.9, zaciek=0.0, po_literze=None, trzeci=None):
+-    """Rysuje cały napis. `wypelnienie(pl, i, maska)` oddaje obraz barw litery i. `drugi`, `trzeci`: (barwa, grubość)."""
++def napis(pl, litery, wypelnienie, *, wektor=(9, -9), boki=("#7a2bd0", "#3a1070"), tusz="#120d1c", kontur=3.0, drugi=None, chmura=None, kolejnosc=None, blask="#ffffff", polysk=0.9, zaciek=0.0, po_literze=None, trzeci=None, splyw=None):
++    """Rysuje cały napis. `wypelnienie(pl, i, maska)` oddaje obraz barw litery i. `drugi`, `trzeci`: (barwa, grubość). `splyw`: (barwa, ile, od, do) długich zacieków."""
+     suma = unary_union(litery)
+     M = pl.maska(suma)
+     boki_rgb, boki_a = bryla(pl, suma, wektor, *boki, tusz, gruba=kontur * 0.5)
+@@ -78,6 +78,8 @@ def napis(pl, litery, wypelnienie, *, wektor=(9, -9), boki=("#7a2bd0", "#3a1070"
+         pl.poloz(dr if trzeci or chmura else pl.miekko(dr, 0.7), drugi[0])
+         if zaciek:
+             pl.zacieki(dr, drugi[0], 5, zaciek, 1.4)
++        if splyw:
++            pl.splyw(dr, *splyw)
+     pl.poloz(obrys, tusz)
+     pl.poloz(boki_a, boki_rgb)
+     swiatlo = np.array([-0.55, 0.83])
+diff --git a/tools/graffiti/farba.py b/tools/graffiti/farba.py
+index 940f3200c..4e7742c25 100644
+--- a/tools/graffiti/farba.py
++++ b/tools/graffiti/farba.py
+@@ -112,6 +112,7 @@ class Plotno:
+         self.rgb = np.zeros((self.H, self.W, 3), np.float32)
+         self.a = np.zeros((self.H, self.W), np.float32)
+         self._n = 0
++        self.pory = (0.55, 0.76)  # ile farby ubywa w porze tynku i od jakiej wysokości szumu jest pora
+ 
+     @property
+     def ksztalt(self):
+@@ -206,14 +207,28 @@ class Plotno:
+             g.append(pas([(x, y + w * 0.8, w * 1.7), (x, y - l * 0.18, w), (x + chw, y - l * 0.7, w * 0.8), (x + chw, y - l, w * 1.15)]))
+         self.poloz(self.maska(unary_union(g)), kolor)
+ 
++    def splyw(self, maska, kolor, ile, od, do, grubosc=1.6):
++        """Długie zacieki spod dolnej krawędzi całości, po jednym na równy kawałek szerokości, `od`..`do` jednostek."""
++        los = np.random.default_rng([self.ziarno, 77])
++        pelna = maska > 0.5
++        kol = np.nonzero(pelna.any(0))[0]
++        g = []
++        for czesc in np.array_split(kol, ile):
++            i = czesc[int(len(czesc) * (0.15 + 0.7 * los.random()))]
++            x, y = (i - self.ox) / self.s, (self.oy - np.nonzero(pelna[:, i])[0].max()) / self.s
++            l, w = od + (do - od) * los.random(), grubosc * (0.75 + 0.5 * los.random())
++            g.append(pas([(x, y + w, w * 1.9), (x, y - l * 0.15, w), (x, y - l * 0.75, w * 0.75), (x, y - l, w * 1.25)]))
++        self.poloz(self.maska(unary_union(g)), kolor)
++
+     # -- wynik ---------------------------------------------------------------
+ 
+-    def oddaj(self, krycie=0.1, pory=0.55):
++    def oddaj(self, krycie=0.1):
+         """Pory tynku i nierówne krycie, potem pomniejszenie; obraz RGBA bez przemnożenia."""
+         duzy = szum(self.ksztalt, 70 * NAD, self.nowe(), 3)
+         drobny = szum(self.ksztalt, 2.6 * NAD, self.nowe(), 2)
+         skupiska = krok(0.5, 0.72, szum(self.ksztalt, 34 * NAD, self.nowe(), 3))
+-        ubytek = pory * krok(0.76, 0.86, drobny + 0.14 * skupiska - 0.04)
++        ile, prog = self.pory
++        ubytek = ile * krok(prog, prog + 0.1, drobny + 0.14 * skupiska - 0.04)
+         moc = np.clip(1 - krycie * krok(0.4, 0.8, duzy) - ubytek, 0, 1)
+         w4 = np.dstack([self.rgb * moc[..., None], self.a * moc])
+         w4 = w4.reshape(self.h, NAD, self.w, NAD, 4).mean((1, 3))

@@ -1,14 +1,16 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { type StreetPropKind, TREE_SPECIES } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { GeometryBufferUniforms, Scene, ShaderStore } from "../src/babylon";
+import { GeometryBufferUniforms, Scene, geometryVertexShader } from "../src/babylon";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { LEAF_WIND, LEAF_WIND_GLSL, swayLength, windyDepthVertex } from "../src/npr/leaf-wind";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { TOON_VERTEX } from "../src/npr/toon-shader-vertex";
 import { farGrownOf } from "../src/renderer/mapcity/prop-green";
 import { nearModel } from "../src/renderer/mapcity/prop-models";
-import { GROWN_STYLE, TREE_SPECIES } from "../src/renderer/mapcity/prop-shapes";
-import type { MeshSink } from "../src/renderer/mesh-sink";
+import { bake, placeModel, type WorldProp } from "../src/renderer/mapcity/prop-batch";
+import { GROWN_STYLE, PROP_SHAPES } from "../src/renderer/mapcity/prop-shapes";
+import { MeshSink as Sink, type MeshSink } from "../src/renderer/mesh-sink";
 import { glslProgram } from "./glsl-functions";
 
 /** The wind in the leaves (ADR-0143 P3g-2, the user's order of 31.12). */
@@ -22,7 +24,7 @@ const times = Array.from({ length: 80 }, (_, i) => i * 0.37);
 describe("the wind in the leaves", () => {
   it("moves what is marked a leaf, and nothing else: a full normal, a missing one and a slightly short one stand", () => {
     for (const t of times.slice(0, 12)) {
-      for (const n of [[0, 1, 0], [0.577, 0.577, 0.577], [0, 0, 0], [0, 0.99, 0]]) expect(glsl.call("leafWind", [[3, 5, 8], n], { wind: windAt(t) }).value).toEqual([0, 0, 0]);
+      for (const n of [[0, 1, 0], [0.577, 0.577, 0.577], [0, 0, 0], [0, 0.99, 0]]) expect(glsl.call("leafWind", [[3, 5, 8], n], { wind: windAt(t) }).value).toEqual([0, 0, 0].map(() => expect.closeTo(0, 9)));
     }
     expect(Math.max(...times.map((t) => far(by([3, 5, 8], 1, windAt(t)))))).toBeGreaterThan(0.6 * RAIN);
   });
@@ -73,6 +75,29 @@ describe("which leaves the wind moves", () => {
     expect(mean(top(tree, true))).toBeLessThan(mean(top(tree, false)) - 0.05);
   });
 
+  it("the same leaves of a tree squeezed between two walls, baked either way", () => {
+    const shape = GROWN_STYLE * TREE_SPECIES;
+    const model = nearModel("tree", shape, "high");
+    const at: WorldProp = { prop: "tree", x: 4, y: 1, z: -3, yaw: 0.7, shape, scale: 1.1, spread: 0.6 };
+    const sink = new Sink();
+    bake(sink, model, at);
+    const packed = { positions: new Float32Array(model.vertexCount * 3), normals: new Float32Array(model.vertexCount * 3), colors: new Float32Array(model.vertexCount * 4), uvs: new Float32Array(model.vertexCount * 2), indices: new Uint32Array(model.indices.length) };
+    placeModel(packed, 0, 0, model, at);
+    const was = lengths(model);
+    lengths(sink).forEach((l, i) => Math.abs(l - was[i]!) > 1e-6 && expect(l, `wierzchołek ${i}`).toBeCloseTo(was[i]!, 6));
+    for (let i = 0; i < was.length; i += 97) expect(Math.hypot(...packed.normals.slice(3 * i, 3 * i + 3))).toBeCloseTo(was[i]!, 5);
+  });
+
+  it("nothing else of the street's furniture: no model has a normal as short as a leaf's", () => {
+    const kinds = Object.keys(PROP_SHAPES).filter((k) => k !== "tree") as StreetPropKind[];
+    const odd = [...kinds, "bollard" as const].flatMap((kind) =>
+      (["low", "high"] as const).flatMap((quality) =>
+        Array.from({ length: PROP_SHAPES[kind] ?? 1 }, (_, s) => (lengths(nearModel(kind, s, quality)).some((l) => l > 0.4 && l < 0.98) ? [`${kind} ${s} ${quality}`] : [])).flat(),
+      ),
+    );
+    expect(odd).toEqual([]);
+  });
+
   it("none of the trees without the full look, nor of the fallen leaves' tiles there", () => {
     for (const shape of [0, TREE_SPECIES]) for (const l of lengths(nearModel("tree", shape, "high"))) expect(l).toBeCloseTo(1, 5);
   });
@@ -80,7 +105,7 @@ describe("which leaves the wind moves", () => {
 
 describe("the wind in the passes", () => {
   it("the ink's depth has the very same wind as the picture, once", () => {
-    const depth = windyDepthVertex(ShaderStore.ShadersStore["geometryVertexShader"]!);
+    const depth = windyDepthVertex(geometryVertexShader.shader);
     for (const source of [depth, TOON_VERTEX]) expect(source.split(LEAF_WIND_GLSL).length).toBe(2);
     expect(depth).toMatch(/worldPos\.xyz\+=leafWind\(worldPos\.xyz,normal\);/);
     expect(TOON_VERTEX).toMatch(/wp\.xyz \+= leafWind\(wp\.xyz, normal\);/);
