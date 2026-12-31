@@ -6,8 +6,6 @@ import { underDecks } from "../src/content/lublin/abutments";
 import { breakGrid, nearBreakline } from "../src/content/lublin/breaklines";
 import { inBuilding } from "../src/content/lublin/places";
 import { stitchSeams } from "../src/content/lublin/seams";
-import { bandReach, levelBands } from "../src/content/lublin/step-bands";
-import { stepBandsOf } from "../src/content/lublin/terrain-items";
 import { DIG_PADS, FLIGHT_RAMPS, MAP_CHUNKS, PADS, RAMPS } from "../src/content/lublin/sites";
 import { SHAPED_TERRAIN, WAY_RAMPS, laidWith, siteGrid, w3Grid } from "../src/content/lublin/terrain";
 import { shapeWays, waySegments } from "../src/content/lublin/steep-ways";
@@ -109,15 +107,12 @@ describe("flights' ramps in the city (G-236)", () => {
       const t = Math.max(0, Math.min(1, ((x - r.a.x) * dx + (z - r.a.z) * dz) / (dx * dx + dz * dz)));
       return Math.hypot(x - r.a.x - t * dx, z - r.a.z - t * dz) - r.width / 2;
     };
-    // The ground level across another flight is that one's own (G-2278, `step-bands.test.ts`).
-    const bands = MAP_CHUNKS.flatMap((c) => stepBandsOf(c.id)).map(bandReach);
-    const byBand = (x: number, z: number) => bands.some((b) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ);
     let checked = 0;
     for (const r of FLIGHT_RAMPS) {
       for (let x = Math.min(r.a.x, r.b.x) - 12; x <= Math.max(r.a.x, r.b.x) + 12; x += 0.5) {
         for (let z = Math.min(r.a.z, r.b.z) - 12; z <= Math.max(r.a.z, r.b.z) + 12; z += 0.5) {
           // The steps under the retaining walls shape their own ground (T-351, `breaklines.test.ts`).
-          if (FLIGHTS.some((q) => off(x, z, q) < 2) || inBuilding(x, z) || nearBreakline(x, z) || byBand(x, z)) continue;
+          if (FLIGHTS.some((q) => off(x, z, q) < 2) || inBuilding(x, z) || nearBreakline(x, z)) continue;
           checked++;
           expect(Math.abs(game(x, z) - map(x, z)), `(${x.toFixed(1)}, ${z.toFixed(1)})`).toBeLessThanOrEqual(0.05);
         }
@@ -160,11 +155,11 @@ describe("flights' ramps in the city (G-236)", () => {
     expect(worst).toBeLessThan(1e-6);
   });
 
-  it("are the city's terrain with the walls' steps (T-351), the steep ways (G-755) and the ground kept under the bridges' decks after them (G-736), the seams stitched last (G-748), the castle's stairs over them in cells of their own (G-849), and the ground level across the flights last (G-2278)", () => {
+  it("are the city's terrain with the walls' steps (T-351), the steep ways (G-755) and the ground kept under the bridges' decks after them (G-736), the seams stitched last (G-748), and the castle's stairs over them in cells of their own (G-849)", () => {
     const ways = new Map([...BROKEN].map(([id, g]) => [id, shapeWays(flightGrid(g, waySegments(WAY_RAMPS)), WAY_RAMPS)]));
     const stitched = stitchSeams(MAP_CHUNKS, underDecks(MAP_CHUNKS, ways));
     expect(new Map([...SHAPED_TERRAIN].map(([id, g]) => [id, g.heights]))).toEqual(new Map([...stitched].map(([id, g]) => [id, g.heights])));
-    expect(new Map(SHAPED_TERRAIN)).toEqual(new Map([...stitched].map(([id, g]) => [id, levelBands(fineUnder(g, CASTLE_RAMPS, CASTLE_CELL), stepBandsOf(id))])));
+    expect(new Map(SHAPED_TERRAIN)).toEqual(new Map([...stitched].map(([id, g]) => [id, fineUnder(g, CASTLE_RAMPS, CASTLE_CELL)])));
   });
 
   it("refines a grid by a whole factor without moving its surface", () => {

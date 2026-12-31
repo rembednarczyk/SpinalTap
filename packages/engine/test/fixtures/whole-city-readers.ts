@@ -27,10 +27,10 @@ export const streetKindAtWhole = (chunks: readonly LublinChunkData[], x: number,
 /** The steps the map counts on a band, of every chunk's runs each once (`steps-osm.ts`). */
 export const osmStepCountWhole = (chunks: readonly LublinChunkData[], ring: readonly P2[]): number | undefined => {
   if (ring.length < 3) return undefined;
-  const byId = new Map<string, { a: P2; b: P2; steps?: number }>();
-  for (const c of chunks) for (const s of c.stepRuns ?? []) byId.set(s.id, { a: { x: s.run[0]!, z: s.run[1]! }, b: { x: s.run[2]!, z: s.run[3]! }, ...(s.steps !== undefined ? { steps: s.steps } : {}) });
+  const byId = new Map<string, { a: P2; b: P2; steps: number }>();
+  for (const c of chunks) for (const s of c.stepRuns ?? []) byId.set(s.id, { a: { x: s.run[0]!, z: s.run[1]! }, b: { x: s.run[2]!, z: s.run[3]! }, steps: s.steps });
   const box = orientedBox(ring);
-  let best: { steps?: number; off: number; len: number } | null = null;
+  let best: { steps: number; off: number; len: number } | null = null;
   for (const run of byId.values()) {
     const len = Math.hypot(run.b.x - run.a.x, run.b.z - run.a.z);
     if (len < 1e-6) continue;
@@ -39,8 +39,8 @@ export const osmStepCountWhole = (chunks: readonly LublinChunkData[], ring: read
     const s = (box.cx - run.a.x) * ux + (box.cz - run.a.z) * uz;
     const off = Math.abs((box.cz - run.a.z) * ux - (box.cx - run.a.x) * uz);
     if (s < -0.5 || s > len + 0.5 || off > 8 || (best && off >= best.off)) continue;
-    best = { ...(run.steps !== undefined ? { steps: run.steps } : {}), off, len };
+    best = { steps: run.steps, off, len };
   }
-  if (best?.steps === undefined) return undefined;
+  if (!best) return undefined;
   return Math.max(1, Math.round((best.steps * Math.min(best.len, box.halfLong * 2)) / best.len));
 };

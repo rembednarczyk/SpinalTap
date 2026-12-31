@@ -74,7 +74,7 @@ class Bench {
     this.metal.quad([this.at(c[0]), this.at(c[1]), this.at(c[2]), this.at(c[3])], this.at(n), color, undefined, META);
   }
 
-  /** A tube bent along `line`: four faces with a hot core, `r` its half. */
+  /** A tube bent along `line`: four faces with a hot core, `r` its half; no higher than `HIGH`, where the sharp corners of the N end flat. */
   tube(line: readonly P2[], w: number, r: number, color: Tube): void {
     const row = TUBE_ROW[color];
     const n = line.length;
@@ -91,7 +91,7 @@ class Bench {
       const k = Math.min(MITRE, l / (mx * d0[0] + my * d0[1]));
       return [(-my / l) * r * k, (mx / l) * r * k];
     });
-    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * PROFILE[k]![0], line[i]![1] + side[i]![1] * PROFILE[k]![0], w + r * PROFILE[k]![1]];
+    const point = (i: number, k: number): P3 => [line[i]![0] + side[i]![0] * PROFILE[k]![0], Math.min(HIGH, line[i]![1] + side[i]![1] * PROFILE[k]![0]), w + r * PROFILE[k]![1]];
     for (let i = 0; i + 1 < n; i++) {
       this.light += 2 * r * Math.hypot(line[i + 1]![0] - line[i]![0], line[i + 1]![1] - line[i]![1]);
       for (let k = 0; k + 1 < PROFILE.length; k++) {
@@ -181,12 +181,12 @@ class Bench {
 const HALF = 3.5;
 /** The highest anything of it reaches: 3 cm under the first floor's sills. */
 const HIGH = 0.395;
-/** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 1.9 hundredths of the wall. */
-const TUBE = { letter: 0.039, crest: 0.012, back: 0.019, belly: 0.014 } as const;
+/** The halves of the tubes (m): the letters', the crest's line, the carp's back and its belly. With the carp over the roof they keep to 2 hundredths of the wall. */
+const TUBE = { letter: 0.048, crest: 0.0115, back: 0.028, belly: 0.022 } as const;
 /** The halves of the dark bands behind them. */
-const BAND = { letter: 0.085, carp: 0.05 } as const;
+const BAND = { letter: 0.066, carp: 0.044 } as const;
 /** Between two letters, and between the two words (m). */
-const GAP = 0.26;
+const GAP = 0.275;
 const WORDS = 0.68;
 
 export const planKoiSign = (frame: SignFrame): KoiSignPlan => {
@@ -199,7 +199,7 @@ export const planKoiSign = (frame: SignFrame): KoiSignPlan => {
     const u = -HALF + 0.06 + ((2 * HALF - 0.12) * i) / 42;
     return [u, crest(u) - 0.02 + 0.015 * Math.sin(u * 5.2)];
   }), 0.33, TUBE.crest, "coral");
-  b.name(-3.2, (u) => crest(u) + 0.043, 0.505, 0.36);
+  b.name(-3.2, (u) => crest(u) + 0.054, 0.505, 0.36);
   b.carp(1.9, -0.03, 1.2, 0.1, 0.36);
   return b;
 };
