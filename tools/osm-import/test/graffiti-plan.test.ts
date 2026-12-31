@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GRAFFITI_TABLE, graffitiHeight } from "../../../packages/core/src/world/decals.ts";
 import { ROW, coveredBy, paintLayers, WORD_COVER } from "../src/graffiti-layers.ts";
-import { type DecalSpot, designOf, kindOf, newHand, wordOf } from "../src/graffiti-paint.ts";
+import { type DecalSpot, kindOf, newHand, wordOf } from "../src/graffiti-paint.ts";
 import { BY_THE_WAY, paintCity } from "../src/graffiti-plan.ts";
 import { wayAway } from "../src/graffiti-way.ts";
 import { unit } from "../src/props-place.ts";

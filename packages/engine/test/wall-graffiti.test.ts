@@ -1,4 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+// @ts-expect-error The engine is typed for the browser; the test reads the packed files off disk.
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GRAFFITI_TABLE, TAG_PAINTS } from "@seki/core";
@@ -199,19 +200,20 @@ describe("the atlas and its tables", () => {
   const root = new URL("../../../", import.meta.url);
   /** A WebP's width and height, from its VP8X header. */
   const sizeOf = (file: string): readonly [number, number] => {
-    const b = readFileSync(new URL(`packages/app/public/textures/${file}`, root));
-    expect([b.toString("latin1", 0, 4), b.toString("latin1", 12, 16)]).toEqual(["RIFF", "VP8X"]);
-    return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`packages/app/public/textures/${file}`, root));
+    const [word, size] = [(at: number): string => String.fromCharCode(...b.slice(at, at + 4)), (at: number): number => b[at]! + 256 * b[at + 1]! + 65536 * b[at + 2]! + 1];
+    expect([word(0), word(12)]).toEqual(["RIFF", "VP8X"]);
+    return [size(24), size(27)];
   };
 
   it("are the generator's: its designs in its order, kinds and widths, the picture as big as the table says, the phone's half of it", () => {
-    const code = readFileSync(new URL("tools/graffiti/graffiti.py", root), "utf8");
+    const code = (readFileSync as (url: URL, enc: "utf8") => string)(new URL("tools/graffiti/graffiti.py", root), "utf8");
     const list = code.slice(code.indexOf("SPIS = {"), code.indexOf("\n}\n", code.indexOf("SPIS = {")));
     const rows = [...list.matchAll(/"([\w-]+)": \("(\w+)", (\d+), ([\d.]+), ([\d.]+)\)/g)];
     expect(rows.map((r) => [r[1], r[2], Number(r[4]), Number(r[5])])).toEqual(GRAFFITI_TABLE.map((d) => [d.name, d.kind, d.from, d.to]));
     expect(rows.map((r) => Number(r[3]))).toEqual(GRAFFITI_RECTS.map((r) => r[2]));
     expect(GRAFFITI_TABLE.length).toBeGreaterThanOrEqual(28);
-    expect(existsSync(new URL("tools/graffiti/README.md", root))).toBe(true);
+    expect((existsSync as (url: URL) => boolean)(new URL("tools/graffiti/README.md", root))).toBe(true);
     expect([sizeOf(GRAFFITI_FILE), sizeOf(GRAFFITI_LOW_FILE)]).toEqual([[GRAFFITI_ATLAS.width, GRAFFITI_ATLAS.height], [GRAFFITI_ATLAS.width / 2, GRAFFITI_ATLAS.height / 2]]);
   });
 
