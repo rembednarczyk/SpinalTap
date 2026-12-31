@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (970: ID · ważność · status · pakiet · tytuł)
+## Glitche (971: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1064,6 +1064,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2295 · S4 · zablokowane · packages/sim · Ogrodzenie nad zygzakiem na zboczu wisi nad wykopem
 - G-2296 · S4 · zgłoszone · packages/engine · Planista dronów nie zna kurtyn świateł wzorcowej ulicy pod samym look=full
 - G-2297 · S4 · zgłoszone · packages/engine · Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
+- G-2298 · S4 · zgłoszone · map · Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopł…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

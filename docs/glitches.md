@@ -6410,6 +6410,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2298 Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopłot
+- Ważność: S4 · Zasięg: Narutowicza, przy (212; −216), żywopłot z linii 225,−235 do 208,−207
+- Opis: Na zdjęciach z 31.12 (w main i po generatorze flory) szara ściana murku wychodzi z boku żywopłotu na kilku metrach. Do sprawdzenia inne żywopłoty (83, razem 1745 m) na murkach: skan pary bariera–bariera bliżej niż pół grubości.
+- Status: zgłoszone
+- Pakiet właściciela: map
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
