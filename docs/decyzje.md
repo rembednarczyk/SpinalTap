@@ -911,3 +911,5 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - Włosy od nowa jako jedna bryła z obrysów wzoru, kosmyki na końcu; kamizelka balistyczna jako osobna, gruba bryła z taśmami, kurtka pod nią schowana.
 - Biust mniejszy: miejscowe wysunięcie z ok. 2,5 cm na ok. 1 cm. Zmienia to część decyzji o szóstej rundzie; pośladki, talia i szyja zostają.
 - Po zgodzie na arkusz Seki od razu wchodzi do gry.
+
+**Nowa Seki, dziewiąta runda (użytkownik, 31.12):** „Robimy dziewiątą rundę Seki na włosy - dłuższe z tyłu, fajnie będą ukazywać szyję podczas ruchu”. Runda 8: kamizelka i sylwetka przyjęte (8), włosy 6. Zakres: same włosy; w spoczynku zakrywają górę karku, w ruchu odchylają się i pokazują szyję z portami. Reszta postaci zamrożona.

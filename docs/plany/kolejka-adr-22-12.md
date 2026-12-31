@@ -26,7 +26,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 203 | lekkie | 0145 2b | etap 2 zrobiony 31.12 (#2232); zostaje usunięcie `?ruch=dawny` po pomiarze kosztu na telefonie | S | pomiar na telefonie | engine |
 | 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
 | 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
-| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 8) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
+| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 9, same włosy) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
 | 253 | ciężkie | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny i drzwi, obraz przyjęty 31.12, domknięcie | M | nic | engine/ui/tools |
 | 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
 | 255 | zrobione 31.12 (#2234) | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
