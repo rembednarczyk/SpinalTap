@@ -12,11 +12,13 @@ import { solesOf } from "./soles";
  */
 
 /** How thick a leg is about its line at the hip, the knee and the ankle, in lengths of the thigh, and the cloth over it (m). */
-const [HIP, KNEE, ANKLE, CLOTH] = [0.24, 0.19, 0.16, 0.016];
+const [HIP, KNEE, ANKLE, CLOTH] = [0.2, 0.19, 0.16, 0.016];
 /** The cloth beside a leg goes with it, less and less so far to the side, in half widths of the row. */
 const ASIDE = 1.1;
 /** Of what the row above it is pushed by, a row has this much at least: the cloth hangs down from the knee. */
 const HANGS = 0.93;
+/** The belt holds the cloth at the waist: it gives way wholly only so far down the skirt (of its height). */
+const BELT = 0.25;
 
 interface Row {
   readonly y: number;
@@ -85,7 +87,9 @@ export const skirtOverLegs = (rig: CharacterRig): void => {
     const long = solesOf(rig).feet[0].thigh;
     /** How far the front and the back go out at each leg. */
     const pushed = [[0, 0], [0, 0]];
+    const [top, hem] = [s.rows[0]!.y, s.rows.at(-1)!.y];
     for (const { y, wide, deep, points } of s.rows) {
+      const loose = smooth((top - y) / (BELT * (top - hem)));
       const spots = legs.map((leg) => legAt(leg, long, y));
       spots.forEach(([x, z, r], i) => {
         const cloth = deep * Math.sqrt(Math.max(0, 1 - ((Math.abs(x) + 0.5 * r) / wide) ** 2));
@@ -97,7 +101,7 @@ export const skirtOverLegs = (rig: CharacterRig): void => {
         // The seam at the side stays where it is.
         const faces = smooth((2 * Math.abs(z)) / deep);
         const out = Math.max(...spots.map(([at, , r], i) => pushed[i]![way]! * (1 - smooth((Math.abs(x - at) - r) / (ASIDE * wide)))));
-        s.at[p * 3 + 2] = z + (way ? -1 : 1) * share * faces * out;
+        s.at[p * 3 + 2] = z + (way ? -1 : 1) * share * loose * faces * out;
       }
     }
   }
