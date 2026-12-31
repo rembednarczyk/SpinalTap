@@ -3,6 +3,7 @@ import numpy as np
 from PIL import Image
 
 import over
+import raster
 from sheets import line, rgb
 from model import pieces
 from shape import soft
@@ -21,7 +22,7 @@ HAIR_SHADE = .80, .68, .66  # skin under the hair behind the ear
 TEMPLE = .90, .83, .80  # and on the ear itself with the temple
 EAR = 1.28, 1.10  # taller and deeper about its lobe, as in the drawing
 INSIDE = .50, .46, .46
-INK, LASH, LIP, LIP_LOW, LIP_DARK = '#1f2130', '#1d1a22', '#e8a793', '#fac8b4', '#98564e'
+INK, LASH, LIP, LIP_LOW, LIP_DARK, MOUTH_DARK = '#1f2130', '#1d1a22', '#e8a793', '#fac8b4', '#98564e', '#5a2527'
 
 
 def moved(p):
@@ -120,6 +121,20 @@ def lashes(c, x, y):
     c.a[c.row, c.col, 3] = np.where(shown, 255, np.where(under | corner, 0, c.a[c.row, c.col, 3]))
 
 
+def behind_lips(face, c):
+    """Texels of the lips' inner side, which only an open mouth shows: in the lips' own colours they were pale wedges in its corners."""
+    size, half = 900, .025
+    middle = np.array([0, MOUTH[1], 0])
+    front, share = raster.shot(face.p, face.t, 0, middle, half, (size, size))
+    seen = np.einsum('nk,nkc->nc', share.reshape(-1, 3), face.p[face.t[front.ravel()]])[:, 2].reshape(size, size)
+    q = c.p - middle
+    at = [((k / half + 1) * size / 2).astype(int) for k in (-q[:, 1], -q[:, 0])]
+    close = (np.abs(q[:, 0]) < .0175) & (np.abs(q[:, 1]) < .012) & (c.p[:, 2] < -.05)
+    u, v = part_uv(face, c).T
+    row, col = (k.clip(0, size - 1) for k in at)
+    return close & ~((u > INSIDE_AT[0]) & (v < INSIDE_AT[1])) & (c.p[:, 2] > seen[row, col] + .0010)
+
+
 def painted(figure):
     face, lash, iris, white = (figure.part(k) for k in ('Face_00_SKIN', 'Eyeline', 'EyeIris', 'EyeWhite'))
     for q in (face, lash, iris, white):
@@ -164,19 +179,22 @@ def painted(figure):
             c.a[:int(INSIDE_AT[1] * len(c.a)), int(INSIDE_AT[0] * len(c.a)):, :3] *= INSIDE  # teeth and tongue: no shadow reaches them in the game
             x, y, front = np.abs(c.p[:, 0]), c.p[:, 1], c.p[:, 2] < -.05
             u, v = part_uv(face, c).T
-            c.lay((u > INSIDE_AT[0]) & (v < INSIDE_AT[1]) & (x > .0088), np.array([70., 25., 28.]))  # no pale wedge in the open mouth's corners
+            lining = (u > INSIDE_AT[0]) & (v < INSIDE_AT[1])
+            c.lay(lining & (x > .0088), np.array([70., 25., 28.]))  # no pale wedge in the open mouth's corners
+            c.lay(lining & (x <= .0088), np.array([90., 35., 37.]), .55)  # grey teeth were a cold spot between warm lips
+            front &= ~lining  # the lips' paint fell on the lining too: bands across the open mouth
             lip = front & (x < .023) & (y > 1.372) & (y < 1.396) & (c.colour[:, 0] - c.colour[:, 1] > 66)
             c.lay(lip, rgb(LIP))
             under = 1.3857 - y  # the lower lip, fuller than the old file's
             c.lay(front & (under > 0) & (under < .0074 * (1 - (x / .0140) ** 4).clip(0) ** .7), rgb(LIP_LOW))
             c.lay(front & (under <= 0) & (under > -.0021 * (1 - (x / .0135) ** 2).clip(0) ** .6), rgb(LIP))
-            # The upper lip's underside, seen with the mouth open only: with the lower lip's colour it was a pale wedge in each corner.
             opened = face.targets[next(k for k, name in enumerate(figure.expressions) if name.endswith('MTH_A'))]
             still = opened[face.t].mean(1)[c.triangle, 1] > -.0020
-            c.lay(front & (under > .0004) & (under < .0060) & (x < .0165) & still, np.array([112., 56., 52.]))
+            c.lay(front & (under > 0) & (under < .0060) & (x < .0125) & still, rgb(LIP))  # the upper lip's lower edge keeps the upper lip's colour
             c.lay(front & (np.abs(under - .0092) < .0008 * (1 - (x / .0068) ** 2)), rgb('#c78f7e'))
             c.lay(front & (np.abs(y - np.interp(x, *BROW)) < np.interp(x, *BROW_THICK)) & (x > BROW[0][0]) & (x < BROW[0][-1]), rgb(INK))
             c.lay(front & (x < .0172) & (np.abs(y - 1.3857 + .042 * (x - .004).clip(0) + CORNER[1] * np.exp(-((x - CORNER[0][0]) / .0075) ** 2)) < .0006), rgb(LIP_DARK))
+            c.lay(behind_lips(face, c), rgb(MOUTH_DARK))
             near = lambda points, wide: (1 - np.min([np.hypot(x - a - (b_ - a) * k, y - h - (g - h) * k) for (a, h), (b_, g) in zip(points[:-1], points[1:]) for k in np.linspace(0, 1, 12)], 0) / wide).clip(0, 1)
             shade = .35 * soft(near(((.0680, 1.4180), (.0585, 1.4020), (.0490, 1.3850), (.0380, 1.3740)), .0085), 0, .75) * soft(x, .034, .052)
             shade = np.maximum(shade, soft(1 - np.hypot(x / .0095, (y - 1.4020) / .0030), 0, .45)) * front
