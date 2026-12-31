@@ -107,7 +107,7 @@ Odpowiedź użytkownika 19.12: wszystkie punkty według rekomendacji.
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików (`packages/sim/src`, chyba że podano) |
 |---|---|---|---|---|
 | P2b3 | 10% agresywnych cywilów: `BOLD_SHARE` 0 → 0,1 | S | dwie poprawki niżej | `world/driver-profile.ts`, `systems/traffic-wreck*`, `systems/traffic-system.ts` |
-| H5 | podział ruchu bez zmiany zachowania: `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts` | M | ADR-0136 etap 1 (`pushOut` do `traffic-push.ts`) | `systems/traffic-system.ts` (499 z 500 liczonych linii) |
+| H5 (zrobione 23.12, #2044) | podział ruchu bez zmiany zachowania: `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts` | M | ADR-0136 etap 1 (`pushOut` do `traffic-push.ts`) | `systems/traffic-system.ts` (499 z 500 liczonych linii) |
 | P3a | klasa drogi i znaki w tablicy tras, bez zmiany jazdy | M | nic | `tools/osm-import/src/osm.ts`, `content/lublin/traffic-pieces.ts`, `content/traffic-lane.ts`, wypiek `pnpm osm:props` |
 | P3b | pierwszeństwo z pkt 4, ronda, suwak, wjazd tylko z miejscem za skrzyżowaniem | L | H5, P3a | `systems/traffic-yield.ts`, `systems/traffic-bodies.ts` |
 | P3c | światła: zegar, lampy, czerwone dla ruchu | L | P3b | nowy `systems/traffic-lights.ts`, `packages/engine/src/renderer/mapcity/prop-street.ts:278`, `content/lublin/crossing-bands.ts` |

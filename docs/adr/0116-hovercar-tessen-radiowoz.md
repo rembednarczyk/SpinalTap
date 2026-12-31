@@ -167,7 +167,7 @@ Paczka „załoga w środku” (G-1391, G-1893, G-1896, G-1868, G-1294, G-1892, 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików (`sim/src`) |
 |---|---|---|---|---|
-| H4 | podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” | `systems/police-call-system.ts` (441 linii) → `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` |
+| H4 (zrobione 23.12, #2038) | podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” | `systems/police-call-system.ts` (441 linii) → `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` |
 | 6i | tempo (G-1839) i zwalnianie we mgle | M | H4, G-1863 (ADR-0136, etap 4a, zrobione) | nowy `world/police-tempo.ts`, jazda jednostki |
 | 6j | mgła: bez strzałów z okna | S | 6i | `systems/ai/window-gunner.ts` |
 | 6k | przeczesywanie ulic | M | H4 | nowy `world/police-sweep.ts`, `world/police-pursuit.ts`, jazda jednostki |

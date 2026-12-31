@@ -40,8 +40,8 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| E3a | Scenariusz pomiaru: `?bench=1` i przycisk „Zmierz wydajność” w ustawieniach, raport do skopiowania | M | nic | nowy `app/src/bench/`, `boot-params.ts`, `settings-panel.tsx`, `i18n/{en,pl}` |
-| E3b | APK z E3a, instalacja, 15 minut pomiaru | S, bez kodu | E3a, użytkownik z telefonem | uruchomienie workflow |
+| E3a (zrobione 23.12 jako adresy `?koszt=`, bez przycisku w ustawieniach) | Scenariusz pomiaru: `?bench=1` i przycisk „Zmierz wydajność” w ustawieniach, raport do skopiowania | M | nic | nowy `app/src/bench/`, `boot-params.ts`, `settings-panel.tsx`, `i18n/{en,pl}` |
+| E3b (zrobione 23.–29.12, siedem pomiarów w Chrome na telefonie, bez APK) | APK z E3a, instalacja, 15 minut pomiaru | S, bez kodu | E3a, użytkownik z telefonem | uruchomienie workflow |
 | E3c | Korekta progów z raportu | S | E3b | `tools/perf-budgets.json`, ten ADR |
 | E3d | Limit klatek: 30 domyślnie na telefonie, 60 jako opcja | S | E3b | `main.tsx` (pętla), `settings.ts`, `settings-panel.tsx` |
 | E3e | Automatyczna jakość: zejście o stopień, gdy klatka nie mieści się w celu | M | E3c, E3d | `settings-controller.ts`, `packages/engine/src/renderer` |

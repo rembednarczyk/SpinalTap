@@ -28,7 +28,7 @@ Gotowe: pogoda, jej skutki, okno czekania z klawiaturą i dotykiem, test e2e okn
 ### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
 |---|---|---|---|---|
-| E1 | Prognoza w `core`, przeniesienie dwóch wzorów, pole `forecast` w `WaitVm`, pasek i wiersz w oknie, teksty pl i en, `changelog.d` | M | #2017 | `core/src/world/forecast.ts` (nowy), `sim/src/systems/ai/weather-sight.ts`, `weather-hearing.ts`, `app/src/controllers/wait-controller.ts`, `ui/src/store/wait-vm.ts`, `ui/src/wait/*`, `ui/src/i18n/{pl,en}/wait.ts` |
+| E1 (zrobione 24.12, #2058) | Prognoza w `core`, przeniesienie dwóch wzorów, pole `forecast` w `WaitVm`, pasek i wiersz w oknie, teksty pl i en, `changelog.d` | M | #2017 | `core/src/world/forecast.ts` (nowy), `sim/src/systems/ai/weather-sight.ts`, `weather-hearing.ts`, `app/src/controllers/wait-controller.ts`, `ui/src/store/wait-vm.ts`, `ui/src/wait/*`, `ui/src/i18n/{pl,en}/wait.ts` |
 | E2 | Nagłówek „Golem v.XIV” i jedna kwestia Golema przy oknie | S | E1, ADR-0135 E1 | `ui/src/i18n/{pl,en}/wait.ts` |
 | E3 | Przy przyjętym zleceniu znaczniki godzin, w których cicha droga ma najdłuższą przerwę | M, tylko po osobnej zgodzie użytkownika | E1, cicha droga G-1851 | do ustalenia |
 
