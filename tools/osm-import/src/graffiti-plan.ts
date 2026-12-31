@@ -11,12 +11,15 @@ import { unit } from "./props-place.ts";
 
 /** The same design no nearer than this to itself, a big one no nearer than twice as far (m). */
 export const SAME_APART = 60;
+/** What is painted or pasted without a ladder. */
+const HAND_KINDS: ReadonlySet<GraffitiKind> = new Set(["tag", "stencil", "poster", "hebi"]);
 const BIG: ReadonlySet<GraffitiKind> = new Set(["piece", "wild", "mural", "roller"]);
 /** A gang's marks keep this near its people, and shining paint this far from other shining paint (m). */
 export const GANG_REACH = 90;
 export const GLOW_APART = 120;
-/** The middle of what a hand paints over the paving (m), and between two pieces side by side. */
+/** The middle of what a hand paints over the paving and the highest foot of it (m), and between two pieces side by side. */
 const HAND = 1.45;
+export const HAND_REACH = 2;
 const BESIDE = 0.35;
 
 /** A free stretch of a wall: from u0 to u1 along it, from `bottom` up to `cap` (world y), and where it is. */
@@ -30,6 +33,8 @@ export interface DecalSpot {
   readonly bottom: number;
   readonly cap: number;
   readonly at: (u: number) => Pt;
+  /** The ground's height in front of the wall at u (world y). */
+  readonly ground: (u: number) => number;
   /** From how many places on the ground (of `VIEWS`) the wall is seen at u, `y` high. */
   readonly seen: (u: number, y: number) => number;
   /** Paints it, unless something is in the way. */
@@ -87,6 +92,7 @@ export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): voi
     const k = `${s.key}:${design}`;
     const height = graffitiHeight(design, width);
     const at = s.at(u);
+    if (HAND_KINDS.has(kind) && bottom > s.ground(u) + HAND_REACH) return null;
     if (nearest(placed[design]!, at) < apart(design) || s.seen(u, bottom + height / 2) < (plain ? SEEN_WELL : SEEN)) return null;
     const glow = !plain && (kind === "tag" || kind === "throwup" || kind === "hebi") && unit(`${k}:glow`) < 0.2 && nearest(glows, at) > GLOW_APART;
     const years = unit(`${k}:age`);
@@ -106,7 +112,7 @@ export const paintCity = (spots: readonly DecalSpot[], hebi: readonly Pt[]): voi
     const width = Math.max(from, Math.floor((fit.width - unit(`${k}:w`) * 0.35 * (fit.width - from)) * 10) / 10);
     const height = graffitiHeight(design, width);
     const highest = s.cap - height - 0.1;
-    const byHand = kind === "tag" || kind === "stencil" || kind === "poster" || (kind === "hebi" && height < 1.6);
+    const byHand = HAND_KINDS.has(kind);
     const bottom = kind === "roller" ? highest : byHand ? Math.min(Math.max(s.bottom, s.bottom - 0.3 + HAND - height / 2 + (unit(`${k}:y`) - 0.5) * 0.4), highest) : s.bottom;
     for (const t of [unit(`${k}:u`), 0, 1]) {
       const rest = paintAt(s, design, s.u0 + width / 2 + t * (s.u1 - s.u0 - width), width, bottom, plain);

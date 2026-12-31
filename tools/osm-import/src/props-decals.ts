@@ -433,6 +433,7 @@ export const addDecals = (byChunk: Map<string, StreetPropItem[]>, site: Site, wa
           spots.push({
             ...s, building, zone, key: `${building}:${k}:${zone}:${i}`,
             at: (u) => pointOn(w, u),
+            ground: (u) => ctx.groundY(pointOn(w, u)),
             seen: (u, y) => seen(pointOn(w, u), { x: w.nx, z: w.nz }, ctx.groundY(pointOn(w, u)), y),
             share: (PAINT[w.district] ?? 0) * ZONE_SHARE[zone],
             put: (p) => {
