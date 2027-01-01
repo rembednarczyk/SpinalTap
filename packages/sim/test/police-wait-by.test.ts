@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type Entity, type Simulation, ground } from "../src";
 import { parkedProp } from "../src/content/parked-cars";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { ownEnd } from "../src/content/traffic-lane";
 import { goBy } from "../src/world/police-beside";
 import { driveHeightAt } from "../src/world/drive-surface";
 import { propEntity } from "../src/world/factory";
@@ -142,7 +143,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     const lane = TRAFFIC_ROUTES[82]!;
     const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
     const fold = foldNear(path, 0, path.length)!;
-    const p = lanePose(lane, lane.length);
+    const p = lanePose(lane, ownEnd(lane));
     const taxi = { x: p.x, z: p.z, vx: 0, vz: 0, w: 0.91, l: 2.3, yaw: p.yaw };
     const at = (d: number, over: number) => goBy(carOn(path, fold + d, 1), path, fold + d, over, [taxi], []);
     expect(at(5, -0.3)).toMatchObject({ over: expect.closeTo(-0.1, 6), most: 2 });
@@ -231,7 +232,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
     const lane = TRAFFIC_ROUTES[82]!;
     const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
     const s = foldNear(path, 0, path.length)! + 5;
-    const p = lanePose(lane, lane.length);
+    const p = lanePose(lane, ownEnd(lane));
     const i = stepped(path, s, 1, (sim) => {
       const taxi = vehicleOn(sim, 190, { at: 0 });
       Object.assign(taxi, { position: { ...taxi.position, x: p.x, z: p.z }, yaw: p.yaw });

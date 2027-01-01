@@ -2,6 +2,7 @@ import { EMPTY_INPUT } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { LANE_GRAPH, TRAFFIC_ROUTES } from "../src/content/traffic";
+import { ownEnd } from "../src/content/traffic-lane";
 import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
 import { type LanePath, laneRoute } from "../src/world/police-lanes";
@@ -64,10 +65,11 @@ describe("a unit on a call by what the map has beside its way", () => {
   });
 
   it("back from Kapucyńska's corner, turned back sooner for her there, it straightens out by the kerb's bollard and touches nothing (G-2233)", () => {
-    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+    // The seed puts its patrol on the lane 30 m before the corner (2101 till the lane went on into Narutowicza, G-2288).
+    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2173 }, undefined, "off", "off");
     const lane = TRAFFIC_ROUTES[9]!;
     const spot = ground(164 + 1.6 * Math.sin(224 / 57.3), -211.1 + 1.6 * Math.cos(224 / 57.3), 0.05);
-    teleportPlayer(sim, ground(lanePose(lane, lane.length - 25, 8).x, lanePose(lane, lane.length - 25, 8).z, 0.05), 0);
+    teleportPlayer(sim, ground(lanePose(lane, ownEnd(lane) - 25, 8).x, lanePose(lane, ownEnd(lane) - 25, 8).z, 0.05), 0);
     for (let i = 0; i < 180; i++) sim.step();
     const at = lanePose(lane, 20, 6);
     sim.session.police.calls.push({ at: { x: at.x, y: 0, z: at.z }, kind: "secure", seconds: 60 });
