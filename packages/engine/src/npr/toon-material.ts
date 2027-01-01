@@ -49,6 +49,9 @@ export interface ImportedMaterialOptions {
   readonly film?: boolean;
 }
 
+/** How far over the skin the hair of the sheet shading lies (ADR-0142), in steps of the depth buffer. */
+const HAIR_OVER = 24;
+
 /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
 export type MaterialDrop = (key: string, material: ShaderMaterial) => boolean;
 
@@ -161,6 +164,8 @@ export class ToonMaterials {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
       const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook, sheet });
       if (options.doubleSided) m.backFaceCulling = false;
+      // Steps of the depth buffer: a tenth of a millimetre at a metre and a half, four at ten, where the skin of the crown came through the hair a millimetre over it.
+      if (sheet?.tone === "hair" && !options.layer) m.zOffsetUnits = -HAIR_OVER;
       if (options.layer) {
         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
         m.zOffset = -options.layer;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Surface, bakeShade, drawLips } from "../src/renderer/fringe-shade";
-import { flattenSheets, headForm, headNormals } from "../src/renderer/head-form";
+import { flattenSheets, headForm, headNormals, neckNormals } from "../src/renderer/head-form";
 
 /** What the sheet shading lays over a head as its file is read (ADR-0142 C2): an egg's normals, the fringe's shade and the line of the lips. */
 
@@ -39,6 +39,15 @@ describe("the egg of a head", () => {
     const n = sizes(flattenSheets(at, [...box.faces, 4, 5, 6, 5, 7, 6], own, own));
     expect(n.slice(0, 4)).toEqual([1, 1, 1, 1]);
     for (const l of n.slice(4)) expect(l).toBeCloseTo(0.01, 6);
+  });
+});
+
+describe("the neck of a head in the body's own skin", () => {
+  it("is turned to the front from 10 cm under the head's lowest point to 11 over it, 13 cm to a side", () => {
+    const one = (x: number, y: number, ahead = -1) => Array.from(neckNormals([x, y, 0], [1, 0, 0], 1.35, ahead));
+    for (const [x, y] of [[0.12, 1.26], [-0.12, 1.45]] as const) expect(one(x, y)[2]).toBeCloseTo(-1 / Math.hypot(1, 0.3), 6);
+    expect(one(0, 1.3, 1)[2]).toBeGreaterThan(0.9);
+    for (const [x, y] of [[0, 1.24], [0, 1.47], [0.14, 1.35], [-0.14, 1.35]] as const) expect(one(x, y)).toEqual([1, 0, 0]);
   });
 });
 

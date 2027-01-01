@@ -18,6 +18,8 @@ const HEAD = {
   chin: [1.12, 0.95],
   /** How much of the hair's normals is the egg's, and how much bigger the hair's own egg is. */
   hair: { share: 1, over: 1.15 },
+  /** The neck of a head in the body's own skin, by the lowest point of that head (from, to) and off the middle (m), and how much of its normals is its own. */
+  neck: { from: -0.1, to: 0.11, wide: 0.13, own: 0.3 },
   /** How long the normals of a loose sheet on a pair of glasses are. */
   sheet: 0.01,
 } as const;
@@ -91,9 +93,23 @@ export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, o
   return out;
 };
 
+/**
+ * The normals of a neck turned to the front (`ahead` along z), `low`: the lowest point of its head. Between the plates of an implant the signs' light lay on it in strips;
+ * turned so, it has none from the front and one patch from the side.
+ */
+export const neckNormals = (at: ArrayLike<number>, own: ArrayLike<number>, low: number, ahead: number): Float32Array => {
+  const out = Float32Array.from(own), { from, to, wide, own: share } = HEAD.neck;
+  for (let o = 0; o + 2 < at.length; o += 3) {
+    if (at[o + 1]! < low + from || at[o + 1]! > low + to || Math.abs(at[o]!) > wide) continue;
+    const n = unit(own[o]! * share, own[o + 1]! * share, ahead);
+    for (const k of [0, 1, 2] as const) out[o + k] = n[k];
+  }
+  return out;
+};
+
 /** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. */
 export const roundHeads = (container: AssetContainer): void => {
-  const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [], glass: AbstractMesh[] = [];
+  const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [], glass: AbstractMesh[] = [], body: AbstractMesh[] = [], head: AbstractMesh[] = [];
   const data = (m: AbstractMesh): { at: ArrayLike<number>; faces: ArrayLike<number> } => ({ at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] });
   const span = (m: AbstractMesh): number => {
     let [low, top] = [Infinity, -Infinity];
@@ -109,19 +125,25 @@ export const roundHeads = (container: AssetContainer): void => {
     else if (tone === "mouth") mouth.push(m);
     else if (tone === "glass") glass.push(m);
     else if (part === "skin" && /_face_/i.test(m.material.name) && span(m) < HEAD.body) face.push(m);
+    else if (part === "skin") (/\bface(\b|_)/i.test(m.name) ? head : body).push(m);
   }
-  if (face.length === 0 || hair.length === 0) return;
   const mean = (list: readonly AbstractMesh[]): number => {
     let [sum, n] = [0, 0];
     for (const m of list) each(data(m).at, data(m).faces, (_x, _y, z) => ([sum, n] = [sum + z, n + 1]));
     return sum / Math.max(1, n);
   };
-  const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
   // The primitives of one file's mesh share their buffer: each of these gets one of its own, and the shared one stays the others'.
   const give = (m: AbstractMesh, normals: (own: ArrayLike<number>) => Float32Array): void => {
     const own = m.getVerticesData(VertexBuffer.NormalKind);
     if (own) m.geometry?.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), normals(own), VertexBuffer.NormalKind, false), null, false);
   };
+  if (hair.length > 0 && head.length > 0) {
+    let low = Infinity;
+    for (const m of head) each(data(m).at, data(m).faces, (_, y) => (low = Math.min(low, y)));
+    for (const m of body) give(m, (own) => neckNormals(data(m).at, own, low, mean(head) > mean(hair) ? 1 : -1));
+  }
+  if (face.length === 0 || hair.length === 0) return;
+  const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
   for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) for (const m of list) give(m, (own) => headNormals(data(m).at, own, form, part));
   for (const m of glass) give(m, (own) => flattenSheets(data(m).at, data(m).faces, own, headNormals(data(m).at, own, form, "face")));
 };

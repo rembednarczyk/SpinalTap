@@ -65,6 +65,20 @@ describe("the cast in the sheet shading", () => {
     expect([...widths.get("eye")!, ...widths.get("mouth")!]).toEqual([0, 0]);
   });
 
+  it("has its hair over the skin in depth, brows in their own layer, and the heroine's neck turned to the front", async () => {
+    const all = await cast();
+    for (const m of all.flat()) {
+      const { part, tone, layer } = toonSourceOf(m)!.source;
+      if (part === "hair") expect(m.material!.zOffsetUnits).toBe(-24);
+      else if (layer) expect(m.material!.zOffsetUnits).toBe(-4 * layer);
+      else if (tone !== "hair") expect(m.material!.zOffsetUnits).toBe(0);
+    }
+    const neck = all[0]!.filter((m) => toneOf(m) === "skin").map((m) => ({ at: m.getVerticesData(VertexBuffer.PositionKind)!, n: m.getVerticesData(VertexBuffer.NormalKind)!, used: new Set(m.getIndices()!) }));
+    const front = neck.flatMap(({ at, n, used }) => [...used].filter((i) => Math.abs(at[3 * i]!) < 0.06 && at[3 * i + 1]! > 1.3 && at[3 * i + 1]! < 1.38).map((i) => n[3 * i + 2]!));
+    expect(front.length).toBeGreaterThan(20);
+    expect(Math.max(...front)).toBeLessThan(-0.9);
+  });
+
   it("is lit by an egg for a head: the hair's normals are of one length and turn with its place, and a face has the shade of its fringe", async () => {
     const [, kaito] = await cast();
     const hair = kaito!.filter((m) => toonSourceOf(m)!.source.part === "hair");
