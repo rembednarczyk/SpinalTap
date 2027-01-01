@@ -1,0 +1,65 @@
+diff --git a/packages/sim/src/systems/ai/ganger-walk.ts b/packages/sim/src/systems/ai/ganger-walk.ts
+index 564b80113..7b26aff5f 100644
+--- a/packages/sim/src/systems/ai/ganger-walk.ts
++++ b/packages/sim/src/systems/ai/ganger-walk.ts
+@@ -1,3 +1,4 @@
++import { roundCars as roundCarsMain } from "./zz-main-round-cars";
+ import { MOST_UNSTICK_STEPS, type Vec3 } from "@seki/core";
+ import { aboveGround, groundOf, heightApart } from "../../world/ground";
+ import type { SimContext } from "../../world/context";
+@@ -355,7 +356,8 @@ export class GangerWalk {
+     const { ctx, self } = this.at;
+     if (!ctx || !self) return;
+     // Round the cars that stand on the way, which the steering's solids have not (G-2323); with no way by them, at them as ever.
+-    const { x, z } = roundCars(ctx, self.position, { x: goalX, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };
++    const { x, z } = ((globalThis as any).process.env.R2_MAIN ? roundCarsMain : roundCars)(ctx, self.position, { x: goalX, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };
++    (globalThis as any).__rc?.push([goalX, goalZ, this.led?.x, this.led?.z, x, z, self.position.x, self.position.z]);
+     this.led = null;
+     const dx = x - self.position.x;
+     const dz = z - self.position.z;
+diff --git a/packages/sim/src/systems/ai/round-cars.ts b/packages/sim/src/systems/ai/round-cars.ts
+index 18087710c..b0d6314a1 100644
+--- a/packages/sim/src/systems/ai/round-cars.ts
++++ b/packages/sim/src/systems/ai/round-cars.ts
+@@ -109,27 +109,30 @@ type Piece = { readonly at: number; readonly from: P2; readonly cost: number; re
+ 
+ /**
+  * The first piece of the shortest way from `from` over the `corners` to `last`, the last of them, or with `onward` to where that
+- * leads on from any of them; null with none. A* with each piece looked at (`open`) only when the way by it is the next
++ * leads on from any of them; null with none, or with `near` to the corner nearest it of those he gets to, there `from` itself: the
++ * search, out of pieces, has the way to each. A* with each piece looked at (`open`) only when the way by it is the next
+  * shortest (G-2344): by a queue of six cars most of the 300 between their corners never are, and a look goes along the ground.
+  */
+-const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b: P2) => boolean, onward: ((p: P2) => Onward | null) | null): P2 | null => {
++const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b: P2) => boolean, onward: ((p: P2) => Onward | null) | null, near: P2 | null): P2 | null => {
+   const left: Piece[] = [];
+   const done = corners.map(() => false);
+   const add = (at: number, by: P2, cost: number, first: P2 | null): void => void left.push({ at, from: by, cost, first, least: cost + Math.max(0, apart(corners[at]!, last) - (onward ? IN_CELLS : 0)) });
+   // At a corner already, the way's first piece is the one on from it.
+   for (const [i, p] of corners.entries()) add(i, from, apart(from, p), apart(from, p) < AT_CORNER ? null : p);
+   let [way, length]: [P2 | null, number] = [null, Infinity];
++  let [stand, off]: [P2 | null, number] = [null, Infinity];
+   for (;;) {
+     let best = -1;
+     for (let i = 0; i < left.length; i++) if (best < 0 || left[i]!.least < left[best]!.least) best = i;
+     const piece = left[best];
+-    if (!piece || piece.least >= length) return way;
++    if (!piece || piece.least >= length) return way ?? stand;
+     left[best] = left[left.length - 1]!;
+     left.pop();
+     const p = corners[piece.at]!;
+     if (done[piece.at] || (piece.first && !open(piece.from, p))) continue;
+     done[piece.at] = true;
+     if (!onward && p === last) return piece.first ?? last;
++    if (near && apart(p, near) < off) [stand, off] = [piece.first ?? from, apart(p, near)];
+     const on = onward?.(p);
+     // No way by it is shorter than straight to where it leads on from.
+     if (on && apart(from, on.to) + on.rest < length && open(p, on.to)) {
+@@ -171,5 +174,6 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
+   const open = (a: P2, b: P2): boolean => fitsPast(all, a, b, last) && straightWalk(ctx.world, onFloor(ctx, from, a), onFloor(ctx, from, b));
+   const onward = end ? null : (p: P2): Onward | null => stepOn(ctx, onFloor(ctx, from, p), goal!);
+   // With a car on the steering's step from every corner too, the way to the step from here at least.
+-  return firstPiece(from, end ? [...corners, end] : corners, end ?? last, open, onward) ?? (goal && roundCars(ctx, from, to));
++  const near = fits(gaps, last) ? null : last;
++  return firstPiece(from, end ? [...corners, end] : corners, end ?? last, open, onward, near) ?? (goal && roundCars(ctx, from, to));
+ };

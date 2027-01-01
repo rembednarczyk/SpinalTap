@@ -1,0 +1,52 @@
+diff --git a/packages/engine/src/renderer/clips/air-clips.ts b/packages/engine/src/renderer/clips/air-clips.ts
+index 22df7042b..08c40a074 100644
+--- a/packages/engine/src/renderer/clips/air-clips.ts
++++ b/packages/engine/src/renderer/clips/air-clips.ts
+@@ -2,7 +2,7 @@ import { Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+ import { BODY_CLIPS } from "./body-clips.generated";
+ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
+-import { calmOver } from "./cut-blow";
++import { ROLL_IN, calmOver } from "./cut-blow";
+ import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollCrouch, rollWeight, stepRoll } from "./roll-clips";
+ import { landingRollAt, setLandingRoll } from "./roll-at";
+ 
+@@ -74,15 +74,21 @@ const landedFrame = (s: AirState, t: number, moving: number): AirFrame | null =>
+   return w > 1e-3 ? { frame: sampleBody(BODY_CLIPS.hardLanding, TOUCH + t, false), w, roll: false } : null;
+ };
+ 
+-/** Before the frame is posed: `air` told (off the ground again) in the middle of a landing's roll cuts it short (G-2273). */
+-const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
++/** Before the frame is posed: `air` told (off the ground again) in the middle of a landing's roll cuts it short (G-2273), and a dodge (`roll`) takes its place. */
++const leaveLandingRoll = (rig: CharacterRig, air: number | undefined, roll: number | null): void => {
+   const s = states.get(rig);
+-  if (air !== undefined && s?.roll && s.landed !== null && s.landed < ROLL_TIME - ROLL_OVER) calmOver(rig, ROLL_UP);
++  if (!s?.roll || s.landed === null) return;
++  if (roll !== null) {
++    // The dodge rolls from the start: coming in over a roll half way round, its clip threw the head aside by up to 0.9 m (G-2303).
++    calmOver(rig, ROLL_IN);
++    s.landed = null;
++    setLandingRoll(rig, null);
++  } else if (air !== undefined && s.landed < ROLL_TIME - ROLL_OVER) calmOver(rig, ROLL_UP);
+ };
+ 
+ /** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
+ export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
+-  leaveLandingRoll(rig, air);
++  leaveLandingRoll(rig, air, roll);
+   const t = landingRollAt(rig);
+   // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
+   rig.landing = Math.min(rig.landing, rollCrouch(1, t));
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index 85931cab3..d82f22d12 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -38,7 +38,7 @@ const HEAD_CALM = 1.2;
+ /** A pose far from the next one (`calmOver`: a roll, a cover) gives way so soon at the earliest (s). */
+ const CALM_FADE = 0.2;
+ /** Stopped or struck in a landing's roll, the head and the hips go over into it no faster than this (m/s): a little faster than the roll has them go. */
+-const ROLL_IN = 7.2;
++export const ROLL_IN = 7.2;
+ /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
+ const BLOW = 0.2;
+ const READY = 0.75;
