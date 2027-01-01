@@ -6720,7 +6720,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: kopnięcie w 0,05-0,8 s uniku: głowa i biodra najwyżej 0,15 m na klatkę przy 60 kl./s i 0,3 przy 30
-- 01.01: poprawione razem z G-2368 (gałąź feat/kopniecie-sprint): kopnięcie ustępuje przewrotowi uniku, skok ciała 0,69 m → 0,12 m. Zostaje pytanie o regułę: cios zaczęty w pierwszych 0,5 s przewrotu trafia, choć nogi nie widać.
+- 01.01: poprawione razem z G-2368 (gałąź feat/kopniecie-sprint): mocny cios z przytrzymania ustępuje przewrotowi uniku, skok ciała 1,90 m → 0,19 m przy 60 kl./s (1,78 → 0,28 przy 30). Kopnięcia gra w przewrocie nie zaczyna: atak daje tam zwykły cios. Zostaje pytanie o regułę: mocny cios zaczęty na początku przewrotu trafia, choć ręki nie widać.
 - Kontrola #2260: unik w trakcie kopnięcia po przewrocie ma do 2,11 m na klatkę przy 30 kl./s i 1,23 m przy 60 (main 2,12 i 1,39). Zmierzyć ponownie na gałęzi feat/kopniecie-sprint.
 
 ### G-2372 Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
@@ -6785,6 +6785,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: po zmianie rozmiaru silnika i drugim rysowaniu neonPixel jest nowy
+
+### G-2381 Lądowanie z wybicia po kopnięciu w sprincie ma szarpnięcie w jednej klatce
+- Ważność: S4 · Zasięg: renderer/clips/{move-clips,full-feet}.ts, 0,52-0,57 s kopnięcia
+- Opis: W 2-3 fazach biegu na 20 biodra spadają o 10-12 cm między klatkami po ok. 4 cm (5,95 m/s: 12 cm, 6,6 m/s: 14 cm); zwykłe lądowanie ze skoku ma 27 cm. Trafienie w trakcie przy 30 kl./s 25 -> 30 cm. Kontrola kopnięcia 01.01.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: 20 faz biegu przy trzech prędkościach: biodra do 8 cm na klatkę przy lądowaniu z kopnięcia
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
