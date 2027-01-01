@@ -13,7 +13,7 @@ const HOLED: Readonly<Record<string, RegExp>> = {
   "kaito.vrm": /EyeIris|HairBack|_Body_|_Bottoms_/,
   "kurosawa.vrm": /EyeIris|HairBack|_Bottoms_/,
   "mori.vrm": /EyeIris|HairBack|_Onepice_|_Shoes_/,
-  "seki.vrm": /EyeIris|HairBack|_Body_|Eye_Mech/,
+  "seki.vrm": /EyeIris|HairBack|_Body_/,
 };
 
 /** Whether a file's cut-out material may have holes; a file not measured always may. */

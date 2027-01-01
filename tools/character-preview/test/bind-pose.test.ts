@@ -47,9 +47,9 @@ it("says so when the file has no such arms", () => {
   expect(() => bindPose(body, [skeleton], 58)).toThrow(/0 kości ramion/);
 });
 
-it("draws the seven reference views at one scale, the figure turned and the light left alone", () => {
+it("draws the five reference views at one scale, the figure turned and the light left alone", () => {
   const { cells } = SHEETS.orto[0];
-  expect(cells.map((c) => c.label)).toEqual(["przód", "trzy czwarte", "bok prawy", "tył", "bok lewy", "z góry", "z dołu"]);
-  expect(cells.map((c) => c.camera)).toEqual([...Array<object>(5).fill({ ortho: true, height: 1.85 }), { ortho: true, height: 1.85, from: "above" }, { ortho: true, height: 1.85, from: "below" }]);
-  expect(cells.map((c) => Math.round(((c.who.badany?.yaw ?? 0) * -180) / Math.PI))).toEqual([0, 45, 90, 180, 270, 0, 0]);
+  expect(cells.map((c) => c.label)).toEqual(["przód", "trzy czwarte", "bok prawy", "tył", "bok lewy"]);
+  expect(new Set(cells.map((c) => JSON.stringify(c.camera))).size).toBe(1);
+  expect(cells.map((c) => Math.round(((c.who.badany?.yaw ?? 0) * -180) / Math.PI))).toEqual([0, 45, 90, 180, 270]);
 });

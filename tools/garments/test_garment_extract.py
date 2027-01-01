@@ -170,32 +170,6 @@ class GarmentExtractTest(unittest.TestCase):
         self.assertEqual(low.json['accessors'][5]['count'], 12)
         np.testing.assert_array_equal(low.accessor(0), self.out.accessor(0))
 
-    def test_plain_evens_a_rectangle_out_between_the_rows_round_it_and_leaves_the_rest(self):
-        was = np.asarray(self.out.image(0).convert('RGBA')).astype(int)
-        y0, y1 = 4, 7
-        now = np.asarray(ge.Glb(ge.plain(ge.extract(self.src, RECIPE, 32), [[2, y0, 6, y1]])).image(0).convert('RGBA')).astype(int)
-        for i, y in enumerate(range(y0, y1)):
-            np.testing.assert_allclose(now[y, 2:6], was[y0 - 1, 2:6] + (was[y1, 2:6] - was[y0 - 1, 2:6]) * (i + 1) / 4, atol=.51)
-        now[y0:y1, 2:6] = was[y0:y1, 2:6]
-        np.testing.assert_array_equal(now, was)
-
-    def test_lining_goes_by_the_middle_of_its_triangles_with_its_own_vertices(self):
-        full, size = self.out, self.out.image(0).size[0]
-        tri = full.accessor(5).reshape(-1, 3).astype(int)
-        mid = full.accessor(2)[tri].mean(1) * size
-        x, y = mid[0]
-        for rect, goes in (([x - .01, y - .01, x + .01, y + .01], True), ([x + .01, y - .01, size, size], False), ([0, y + .01, size, size], False), ([0, 0, x - .01, size], False), ([0, 0, size, y - .01], False)):
-            out = ge.Glb(ge.without_lining(ge.extract(self.src, RECIPE, 32), [rect]))
-            at = out.accessor(0)[out.accessor(5).reshape(-1, 3).astype(int)]
-            here = [np.array_equal(t, full.accessor(0)[tri[0]]) for t in at]
-            self.assertEqual(any(here), not goes, rect)
-            self.assertEqual(len(np.unique(out.accessor(5))), len(out.accessor(0)))
-
-    def test_the_recipe_does_all_three(self):
-        recipe = {**RECIPE, 'vents': [[2, 4, 6, 7]], 'plain': [[8, 4, 12, 7]], 'lining': [[0, 0, 1, 1]]}
-        long = ge.extract(self.src, RECIPE, 32)
-        self.assertEqual(ge.extract(self.src, recipe, 32), ge.without_lining(ge.plain(ge.close_vents(long, recipe['vents']), recipe['plain']), recipe['lining']))
-
 
 if __name__ == '__main__':
     unittest.main()

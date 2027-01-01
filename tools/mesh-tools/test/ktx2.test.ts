@@ -34,8 +34,6 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
     // One picture under the whole of the generator's file (ADR-0132), a WebP that hangs on its extension.
     const webp = before.gltf.images!.some((image) => image.mimeType === "image/webp");
     if (webp) expect(kept).toEqual([0]);
-    // Seki's has five pictures and nothing else (ADR-0132 E8s).
-    else if (file === "seki.vrm") expect(kept).toEqual([0, 1, 2, 3, 4]);
     else expect(kept.length).toBeGreaterThan(8);
     // Lengths off the multiple of 4, so a view after them must move and stay aligned.
     const after = readGlb(writeGlb(withKtx2(before, new Map(kept.map((image, i) => [image, new Uint8Array(101 + i).fill(i + 1)])))));
@@ -60,7 +58,7 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
   });
 
   it("keeps the hidden EyeExtra layer, the normal maps and the thumbnail as they are", () => {
-    const { gltf } = readGlb(readFileSync(new URL("civilian.vrm", MODELS)));
+    const { gltf } = readGlb(readFileSync(new URL("seki.vrm", MODELS)));
     const names = keptImages(gltf).map((i) => gltf.images![i]!.name);
     expect(names.some((n) => /Face_00$/.test(n!))).toBe(true);
     expect(names.filter((n) => /eyeextra|nml|matcap|thumbnail|shader_none/i.test(n!))).toEqual([]);

@@ -3,8 +3,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { armLean } from "../src/renderer/arm-room";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { setWeaponDrawn } from "../src/renderer/characters";
-import { givesAlways } from "../src/renderer/upper-fit";
-import { pressedIn } from "./dented";
 import { ArmClearance, type Reading } from "./arm-clearance";
 import { STAND, fingerStage } from "./finger-measure";
 import { serveModels } from "./game-models";
@@ -64,7 +62,7 @@ const dressed = async (cast: string, seed: number = SEEDS[0]) => {
   const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never) && !m.name.endsWith("-cane"));
   // A model back from the pool keeps the names it was made with.
   const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
-  return { id, rig, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", ""), undefined, givesAlways(rig) && pressedIn) };
+  return { id, rig, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
 };
 
 interface Worst {

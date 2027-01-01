@@ -14,24 +14,16 @@ import { LYING_LIFTS } from "./lying-lift.generated";
 export const LYING_WAYS = ["front", "back", "head", "prone", "down", "woken", "knocked"] as const;
 export type LyingWay = (typeof LYING_WAYS)[number];
 
-/**
- * The hips lie under the first share of their standing height, and are over the second as long as the feet carry the figure. One whose
- * head came down over its knees just as the lift went is off the ground by another as it gets up: Seki, high on her wide trousers (ADR-0132 E8s).
- */
-const LOW = { lying: 0.25, up: 0.55 } as const;
-const RISEN: Readonly<Record<string, number>> = { heroine: 0.36 };
-const RISING: readonly LyingWay[] = ["woken", "knocked"];
-
-const worn = new WeakMap<CharacterRig, { readonly lifts: readonly number[]; readonly risen: number }>();
+const worn = new WeakMap<CharacterRig, readonly number[]>();
 /** The figure of the manifest over the rig; without one, the rig's own shapes lie as the pose has them. */
-export const wearLying = (rig: CharacterRig, who: string): void => void worn.set(rig, { lifts: LYING_LIFTS[who] ?? [], risen: RISEN[who] ?? LOW.up });
+export const wearLying = (rig: CharacterRig, who: string): void => void worn.set(rig, LYING_LIFTS[who] ?? []);
+
+/** The hips lie under the first share of their standing height, and are over the second as long as the feet carry the figure. */
+const LOW = { lying: 0.25, up: 0.55 } as const;
 
 /** Raises the figure lying `way`, as far as its hips have come down, `w` of the way. */
 export const raiseLying = (rig: CharacterRig, way: LyingWay, w = 1): void => {
-  const on = worn.get(rig);
-  if (!on) return;
-  const lift = on.lifts[LYING_WAYS.indexOf(way)] ?? 0;
+  const lift = worn.get(rig)?.[LYING_WAYS.indexOf(way)] ?? 0;
   const high = hipsAt(rig) / rig.legL.position.y;
-  const up = RISING.includes(way) ? on.risen : LOW.up;
-  rig.body.position.y += (lift / 1000) * w * smooth((up - high) / (up - LOW.lying));
+  rig.body.position.y += (lift / 1000) * w * smooth((LOW.up - high) / (LOW.up - LOW.lying));
 };

@@ -171,14 +171,6 @@ describe("boxSkinnedMeshes", () => {
     expect([face, body, boots].map(box)).toEqual([less, less, less]);
   });
 
-  it("swings that box out to the sides as well where the hair is one of them (ADR-0132 E8s)", () => {
-    const { skeleton, body, lock } = figure(modelScene());
-    boxSkinnedMeshes([body, lock]);
-    shareBodyBox([body, lock]);
-    setRoom(skeleton, true);
-    for (const mesh of [body, lock]) expect(roomOf(mesh)).toEqual([0.25, 0.2, 0.85]);
-  });
-
   it("gives the figure built of parts its own, and a garment put on meanwhile what the figure has", () => {
     const scene = modelScene();
     const { skeleton } = figure(scene);

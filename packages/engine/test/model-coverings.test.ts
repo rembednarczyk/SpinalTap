@@ -175,10 +175,9 @@ const expectDarkLeggings = (meshes: readonly Mesh[], who: string): void => {
 };
 
 describe("the cloth on the legs (ADR-0132 E0)", () => {
-  it("has no child and no passer-by on a file of the generator, a named grown one's own and Seki's (ADR-0132 E7, E8s)", () => {
-    const { cast: named = {}, heroine, ...others } = GAME;
+  it("has no child and no passer-by on a file of the generator, a named grown one's own (ADR-0132 E7)", () => {
+    const { cast: named = {}, ...others } = GAME;
     expect(Object.entries(named).filter(([, s]) => isGenerated(s.url)).map(([key, s]) => [key, s.child ?? false])).toEqual([["mori", false]]);
-    expect(heroine!.url).toBe("seki.vrm");
     expect(GAME_MODEL_FILES.filter((url) => isGenerated(url) && JSON.stringify(others).includes(url))).toEqual([]);
   });
 
