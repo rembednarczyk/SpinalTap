@@ -9,7 +9,7 @@ import { backUp, heldAtTurn, sweepClear, turnShort, turnsBack } from "../world/p
 import { overForParked, parkedAhead } from "../world/police-parked";
 import { gapRound, goRound, mayRound } from "../world/police-round";
 import { oneCall, rowPlace } from "../world/police-row";
-import { CREW_WAIT, crewIn, crewOut, crewWalk, crewWays, stepCrewActs } from "../world/police-crew";
+import { CREW_WAIT, crewIn, crewOut, crewWalk, crewWays, doorsAhead, placesAhead, stepCrewActs, waysAhead } from "../world/police-crew";
 import { deserted } from "../world/police-seats";
 import { paceOf } from "../world/police-siren";
 import { PARKED_INPUT, type PoliceStage, type PoliceUnit } from "../world/police-unit";
@@ -131,6 +131,11 @@ const ON_FOOT = 60;
 const walksThere = (ctx: SimContext, u: PoliceUnit, body: UnitCar): boolean =>
   crewWays(ctx, u, body).every(([door, post]) => walkLength(ctx.world, door, post) <= ON_FOOT && walkLength(ctx.world, post, door) <= ON_FOOT);
 
+/** How long before it may be asked for the way of its crew on foot is made ahead (s): 600 000 cells (`AHEAD_WORK`), where the two ways there and back take up to 500 000. */
+const SEARCH_AHEAD = 5;
+/** From this near its way's end (m) the ground round where it parks is looked over for its crew: some two seconds of braking, and 180 000 cells. */
+const PARKS_SOON = 30;
+
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
 const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: UnitCar | null, dt: number): boolean => {
   // Its end: its way's, or its place in the line of cars parked by it. It brakes for its place behind one still driving
@@ -189,7 +194,15 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
   // In her sight turning round is not standing; out of it that too soon gives up its body, and it gets on without one.
   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap && (hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along)) ? u.stuck + dt : 0;
   // With no way on where it turns back its crew walks the rest, where they get there and back (G-2290).
-  if (!hunt && u.stage === "respond" && heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)) return true;
+  // The search of its crew's ways is made over the seconds before they get out, not in one step (G-2322).
+  const onCall = u.stage === "respond";
+  const held = (within: number): boolean => !hunt && onCall && heldAtTurn(u.path, u.along, u.stuck + within - dt, within);
+  if (held(SEARCH_AHEAD)) waysAhead(ctx, u, body);
+  else if (onCall && end - u.along < PARKS_SOON) {
+    const p = poseOn(u.path, end);
+    placesAhead(ctx, u, { ...p, yaw: Math.atan2(p.tx, p.tz) }, body.position.y);
+  }
+  if (held(dt) && walksThere(ctx, u, body)) return true;
   u.unseen = watched(ctx, player, car.pos) ? 0 : u.unseen + dt;
   if (u.stuck > STUCK_AFTER && u.unseen > UNSEEN_AFTER) {
     giveUpBody(ctx, u, body);
@@ -272,6 +285,8 @@ const standing =
     crewToHer(ctx, player, u, body);
     stepCrewActs(ctx, u, body, dt);
     crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));
+    if (body && u.stage === "arrive") placesAhead(ctx, u, parked, body.position.y);
+    if (body && u.stage === "engage") doorsAhead(ctx, u, body);
     const ready = aboard(ctx, s, parked);
     if (u.left <= 0 && ready) STAGES[u.stage].done(ctx, player, u, here);
   };
