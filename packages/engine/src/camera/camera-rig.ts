@@ -389,10 +389,9 @@ export class CameraRig {
     const t = this.bobPhase;
 
     const pos = shoulder.add(back.scale(this.currentDistance));
-    // A sidestep dodge ducks the eye and tips it to its side (ADR-0125 4b2a), a kick at a sprint takes it up, in first person only.
-    const own = motion * (1 - this.blend);
-    const duck = dodgeEye(target.moves?.dodge, own);
-    pos.y += Math.abs(Math.sin(t)) * 0.035 * bob - duck.drop + this.meleeView.up * own;
+    // A sidestep dodge ducks the eye and tips it to its side (ADR-0125 4b2a), in first person only.
+    const duck = dodgeEye(target.moves?.dodge, motion * (1 - this.blend));
+    pos.y += Math.abs(Math.sin(t)) * 0.035 * bob - duck.drop;
     this.camera.position.copyFrom(pos);
     this.camera.rotation.set(
       pitch - this.recoil * 0.025 + Math.sin(t * 2) * 0.004 * bob + Math.sin(t * 37) * 0.03 * sh,

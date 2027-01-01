@@ -131,7 +131,7 @@ const read: number[][] = [];
 const texture = (_: Value, at: Value): Value => (read.push([...(at as number[])]), held());
 const program = glslProgram(NEON_AIR_GLSL, [NEON, "MAP_GROUND", NEON_AIR, WET_MIRROR], { texture, texture2D: texture });
 const call = (name: string, args: readonly Value[], globals: Record<string, Value> = {}): number[] =>
-  program.call(name, args, { neonMist: 0, neonOnStreet: 0, neonAir: [0, 8, 1, 1000], neonSteam: [0, 0, 0, 0], cameraPosition: [0, 0, 0], streetDrawn: 1, ...globals }).value as number[];
+  program.call(name, args, { neonMist: 0, neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], neonOnStreet: 0, neonAir: [0, 8, 1, 1000], neonSteam: [0, 0, 0, 0], cameraPosition: [0, 0, 0], streetDrawn: 1, ...globals }).value as number[];
 
 describe("the stone under the neons' light on the wet street", () => {
   const stone = (o: { color?: Rgb; hue?: Rgb; light?: number }): number[] => call("neonStreet", [[...(o.color ?? [0, 0, 0])], [...(o.hue ?? WHITE).map((c) => c * (o.light ?? 0)), o.light ?? 0], 1]);
