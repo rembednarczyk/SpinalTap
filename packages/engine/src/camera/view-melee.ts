@@ -86,7 +86,7 @@ export class ViewMelee {
     this.guard += (want - this.guard) * Math.min(1, dt * (want > this.guard ? 16 : 8));
     if (this.parried !== null) this.parried = this.parried + dt < PARRY_VIEW[2] && this.fists ? this.parried + dt : null;
     const offset = this.advance(dt);
-    this.up = Math.max(this.swing && this.fists ? hopOf({ ...this.swing, own: true }) : 0, this.swing ? 0 : this.up - DOWN * dt);
+    this.up = Math.max(this.swing ? hopOf({ ...this.swing, own: true }) : 0, this.swing ? 0 : this.up - DOWN * dt);
     return { guard: smooth(this.guard), offset };
   }
 

@@ -62,6 +62,7 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
     expect(moveClipOf("heavy", true, true)).toBe("uppercut");
     expect(moveClipOf("kick", true, false)).toBe("kickFlying");
     expect(moveClipOf("kick", false, false)).toBe("kickRound");
+    expect(moveClipOf("kick", false, true)).toBe("kickFlying");
     expect(moveClipOf("kick", true, true)).toBe("kickFlying");
     expect(new Set(BLOWS.map((b) => b.id)).size).toBe(3);
   });
@@ -152,17 +153,21 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
     expect(hopAt(0.3, 0.3)).toBeCloseTo(1, 6);
     expect(hopAt(0.18, 0.3)).toBeCloseTo(0.75, 6);
     expect(hopAt(0.54, 0.3)).toBe(0);
+    // Nor under the ground before and after it.
+    for (const t of [0, 0.6, 0.9]) expect(hopAt(t, 0.3)).toBe(0);
     const kick = { move: "kick", own: true, elapsed: 0.3, windup: 0.3 } as const;
     expect(hopOf(kick)).toBeCloseTo(0.16, 6);
     for (const none of [{ ...kick, air: true }, { ...kick, own: false }, { ...kick, move: "heavy" } as const, null]) expect(hopOf(none)).toBe(0);
     // On the figure: as much higher as the blow lands than the same kick off the ground, whose height is the simulation's.
-    const body = (motion: Motion): number => {
+    const body = (motion: Motion, after = motion): number => {
       const r = fighter("hop", motion);
       startSwing(r, 2, 0.3, 0.65, { move: "kick", own: true });
-      for (let t = 0; t < 0.3 - DT / 2; t += DT) frame(r, motion);
+      for (let t = 0; t < 0.3 - DT / 2; t += DT) frame(r, t < 0.05 ? motion : after);
       return r.body.position.y;
     };
     expect(body({ speed: 6 }) - body({ air: 1 })).toBeCloseTo(0.16, 1);
+    // Jumping in it, she has the jump's height alone.
+    expect(body({ speed: 6 }, { speed: 6, air: 1 }) - body({ air: 1 })).toBeLessThan(0.06);
   });
 
   it("the uppercut leaves the fist up over the blow and goes back to the stance over the last half second", () => {

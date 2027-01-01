@@ -63,17 +63,32 @@ describe("her kick at a sprint (G-2368)", () => {
     expect(low).toBeGreaterThan(-0.03);
   });
 
-  it("begun in a dodge's roll it waits for her to come up: the roll's clip has all of her (G-2371)", async () => {
+  /** Her head and hips, frame by frame, `told` how she moves; she kicks in frame `at`. */
+  const goes = async (frames: number, told: (t: number) => { readonly speed: number }, at = -1) => {
     const a = await jumps.actor(true, "seki", 60);
     Object.assign(a.rig, { melee: true, aiming: true, fists: true });
     a.go(0.9, () => ({ speed: SPEED }));
-    let far = 0;
-    for (let k = 1; k <= 90; k++) {
-      const t = k / 60;
-      if (k === 21) startSwing(a.rig, 0, WINDUP, RECOVERY, { own: true, move: "kick" });
-      far = Math.max(far, a.step(t < 0.88 ? { speed: 3.3, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed: SPEED }));
+    const [hips, far]: number[][] = [[], []];
+    for (let k = 1; k <= frames; k++) {
+      if (k === at) startSwing(a.rig, 0, WINDUP, RECOVERY, { own: true, move: "kick" });
+      far!.push(a.step(told(k / 60)));
+      hips!.push(a.hips().y);
     }
     a.leave();
-    expect(far).toBeLessThan(0.2);
+    return { hips: hips!, far: Math.max(...far!) };
+  };
+  const roll = (t: number) => (t < 0.88 ? { speed: 3.3, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed: SPEED });
+
+  it("begun in a dodge's roll it waits for her to come up: the roll's clip has all of her (G-2371)", async () => {
+    const [late, early, rolled] = [await goes(90, roll, 21), await goes(90, roll, 5), await goes(90, roll)];
+    expect(late.far).toBeLessThan(0.2);
+    // Her hips go the roll's way, close over the ground: no hop in it.
+    for (let k = 14; k < 34; k++) expect(Math.abs(early.hips[k]! - rolled.hips[k]!), `frame ${k}`).toBeLessThan(0.08);
+  });
+
+  it("over, she runs on with her hips after her feet again", async () => {
+    const run = () => ({ speed: SPEED });
+    const [kicked, ran] = [await goes(132, run, 1), await goes(132, run)];
+    for (let k = 90; k < 132; k++) expect(Math.abs(kicked.hips[k]! - ran.hips[k]!), `frame ${k}`).toBeLessThan(0.03);
   });
 });

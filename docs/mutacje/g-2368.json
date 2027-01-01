@@ -103,7 +103,7 @@
    "zamiana": "hopOf(sw)",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/kick-sprint.test.ts"
+    "packages/engine/test/move-clips.test.ts"
    ]
   },
   {
@@ -161,16 +161,6 @@
    "plik": "packages/engine/src/camera/view-melee.ts",
    "tekst": "const DOWN = 2;",
    "zamiana": "const DOWN = 0.2;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/fpp-kick.test.ts"
-   ]
-  },
-  {
-   "nazwa": "wybicie oka także z bronią w ręce",
-   "plik": "packages/engine/src/camera/view-melee.ts",
-   "tekst": "this.swing && this.fists ? hopOf",
-   "zamiana": "this.swing ? hopOf",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/fpp-kick.test.ts"
