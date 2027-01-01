@@ -61,6 +61,11 @@ export const FIGURE_NEON_LOOK = {
      * (`still`, rad) the eye goes and the patches keep their place on the figure, or they would crawl over a face with every turn of the camera.
      */
     side: { from: [0.56, 0.42], share: 0.62, cloth: 0.55, hair: 0.25, keep: 0.35, pace: 1.6, cut: 0.85, still: 0.17 },
+    /**
+     * On a face the other light is a narrow patch whose edge follows the cheekbone: from which turn on there, how much later over it at the eye and under it at the jaw (`bend`), how high the bone is
+     * (the normal's y, and how far up and down from it the edge goes back), and how much of the first light's hue the face has on that side: none from the turn `clear` (from, to).
+     */
+    face: { from: 0.58, bend: 0.2, bone: -0.35, up: 0.4, down: 0.45, clear: [0.1, 0.3] },
     /** Hair, of cards, has its rim from a greater turn on, and whole: the cards' own turning broke it into crumbs. */
     hair: 0.14,
     /** The crowd's rim, whose boxes are rounded there. */
@@ -146,12 +151,16 @@ vec3 figureNeonLit(vec3 color, vec3 hue) {
   const vec3 eye = vec3(${pair(SEEN)});
   return hue * min((dot(color, eye) * ${f(L.sheet.bright)} + ${f(L.sheet.least)}) / max(dot(hue, eye), 0.35), 1.0);
 }
-/** A flat patch down one side of the figure as the eye has it, from = the turn it begins at; going over to the other side it narrows to the edge. */
-float figureNeonPatch(vec3 n, float side, float from) {
+/** How far round to one side of the figure, as the eye has it, a surface is turned. */
+float figureNeonTurned(vec3 n, float side) {
   vec3 way = normalize(vec3(cameraPosition.x - vWorldPos.x, 0.0, cameraPosition.z - vWorldPos.z) + 1e-4);
   float c = cos(figureNeonTurn), s = sin(figureNeonTurn);
   way = vec3(way.x * c - way.z * s, 0.0, way.x * s + way.z * c);
-  float turn = dot(n, vec3(way.z, 0.0, -way.x)) * (side < 0.0 ? -1.0 : 1.0);
+  return dot(n, vec3(way.z, 0.0, -way.x)) * (side < 0.0 ? -1.0 : 1.0);
+}
+/** A flat patch down one side of the figure as the eye has it, from = the turn it begins at; going over to the other side it narrows to the edge. */
+float figureNeonPatch(vec3 n, float side, float from) {
+  float turn = figureNeonTurned(n, side);
   float soft = max(0.012, fwidth(turn) * 0.7);
   float at = mix(1.03, from, min(abs(side), 1.0));
   return smoothstep(at - soft, at + soft, turn);
@@ -179,13 +188,17 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
   vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
 #ifdef SHEET
   pale = max(pale, sheetSkin);
-  lit = mix(lit, figureNeonLit(lit, figureNeonHue), smoothstep(${pair(L.sheet.from)}, toward) * mix(mix(${f(L.sheet.cloth)}, 1.0, pale) * ${f(L.sheet.share)}, ${f(L.sheet.skin.share)}, sheetSkin) * held);
-  lit = mix(lit, figureNeonLit(lit, figureNeonHue), figureNeonPatch(n, -figureNeonSide.x, ${f(L.sheet.skin.from)}) * sheetSkin * ${f(L.sheet.skin.side)});
+  float most2 = max(figureNeonSide.y, max(figureNeonSide.z, figureNeonSide.w));
+  // A face has one hue on each side: none of the first light's where the other one is.
+  float face = step(sheetKind.y, -0.5), own = 1.0 - face * min(most2 * 2.0, 1.0) * smoothstep(${pair(L.sheet.face.clear)}, figureNeonTurned(n, figureNeonSide.x));
+  float bone = n.y - ${f(L.sheet.face.bone)}, later = ${f(L.sheet.face.bend)} * smoothstep(0.0, 1.0, bone > 0.0 ? bone / ${f(L.sheet.face.up)} : -bone / ${f(L.sheet.face.down)});
+  lit = mix(lit, figureNeonLit(lit, figureNeonHue), own * smoothstep(${pair(L.sheet.from)}, toward) * mix(mix(${f(L.sheet.cloth)}, 1.0, pale) * ${f(L.sheet.share)}, ${f(L.sheet.skin.share)}, sheetSkin) * held);
+  lit = mix(lit, figureNeonLit(lit, figureNeonHue), figureNeonPatch(n, -figureNeonSide.x, mix(${f(L.sheet.skin.from)}, ${f(L.sheet.face.from)} + later, face)) * sheetSkin * ${f(L.sheet.skin.side)});
   // An eye is no edge: the white stays white.
   if (sheetKind.x < -0.5) return mix(color, lit, s);
   float hair = (1.0 - sheetSkin) * step(sheetKind.y, 0.0);
-  float most2 = max(figureNeonSide.y, max(figureNeonSide.z, figureNeonSide.w));
-  lit = mix(lit, figureNeonLit(lit, figureNeonSide.yzw / max(most2, 0.001)), figureNeonPatch(n, figureNeonSide.x, mix(${pair(L.sheet.side.from)}, sheetSkin)) * most2 * held * ${f(L.sheet.side.share)} * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
+  float from = mix(mix(${pair(L.sheet.side.from)}, sheetSkin), ${f(L.sheet.face.from)} + later, face);
+  lit = mix(lit, figureNeonLit(lit, figureNeonSide.yzw / max(most2, 0.001)), figureNeonPatch(n, figureNeonSide.x, from) * most2 * held * ${f(L.sheet.side.share)} * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
 #endif
   float away = smoothstep(${pair(L.rim.over)}, dist);
   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
@@ -206,7 +219,7 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
 #ifdef SHEET
   // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
   edge += ${f(L.sheet.hair)} * hair;
-  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair));
+  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair)) * own;
 #endif
 #endif
   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.

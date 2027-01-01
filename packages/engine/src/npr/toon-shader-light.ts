@@ -13,6 +13,8 @@ export const SHEET_LOOK = {
   turn: 0.08,
   /** The two hard edges: the turn to the key under which a surface is in the shade (skin and hair later: a third of a face, not half), and away from it past which in the deep one. */
   edge: { shade: 0.36, skin: 0.1, deep: 0.62 },
+  /** The levels of the shade map under which a line is drawn there (the lips'), and how much of the paint it leaves. */
+  drawn: { at: [4, 14], left: [0.52, 0.42, 0.42] },
   /** How many of the shade map's 255 levels over or under 128 move the edge by a whole turn. */
   map: 80,
   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
@@ -97,7 +99,8 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
   float turn = dot(n, normalize(eyeWay * ${f(S.key.eye)} + sideWay * ${f(S.key.side)} + vec3(0.0, ${f(S.key.up)}, 0.0)));
 #endif
 #ifdef SHEET_MAP
-  turn += (texture2D(sheetSampler, vUV).r * 255.0 - 128.0) / ${f(S.map)};
+  float mapped = texture2D(sheetSampler, vUV).r * 255.0;
+  turn += (mapped - 128.0) / ${f(S.map)};
 #endif
   float soft = max(0.012, fwidth(turn) * 0.7);
   vec2 thrown = moonShadow();
@@ -191,6 +194,10 @@ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
   darkest = mix(darkest, ${vec(SHEET_TONES.skin.deep)}, warm);
 #endif
   vec3 paint = albedo * mix(mix(shaded, darkest, deep), toned, moon);
+#ifdef SHEET_MAP
+  // A drawn line is as dark in the light as in the shade: the map's own low value has it shaded already.
+  paint = mix(albedo * ${vec(S.drawn.left)}, paint, smoothstep(${pair(S.drawn.at)}, mapped));
+#endif
 #if defined(SHEET_VERTEX_TONE) && defined(DUSK)
   // Under an umbrella: black without the street's light from below.
   spec += mix(rimColor, rimTint.rgb, rimTint.a) * mix(${f(S.under[0])}, ${f(S.under[1])}, step(0.0, dot(n, sideWay))) * smoothstep(0.72, 0.8, -n.y) * (1.0 - sheetSkin) * duskNow.x;

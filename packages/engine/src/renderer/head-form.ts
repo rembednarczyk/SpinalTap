@@ -63,7 +63,7 @@ export const headNormals = (at: ArrayLike<number>, own: ArrayLike<number>, form:
 
 /** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. */
 export const roundHeads = (container: AssetContainer): void => {
-  const face: AbstractMesh[] = [], hair: AbstractMesh[] = [];
+  const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [];
   const data = (m: AbstractMesh): { at: ArrayLike<number>; faces: ArrayLike<number> } => ({ at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] });
   const span = (m: AbstractMesh): number => {
     let [low, top] = [Infinity, -Infinity];
@@ -73,8 +73,10 @@ export const roundHeads = (container: AssetContainer): void => {
   };
   for (const m of container.meshes) {
     if (!m.material || m.getTotalVertices() === 0) continue;
-    const { part } = readSourceMaterial(m.material);
+    const { part, tone } = readSourceMaterial(m.material);
     if (part === "hair") hair.push(m);
+    // The mouth turns as the face does, or each of its corners was a crease in ink.
+    else if (tone === "mouth") mouth.push(m);
     else if (part === "skin" && /_face_/i.test(m.material.name) && span(m) < HEAD.body) face.push(m);
   }
   if (face.length === 0 || hair.length === 0) return;
@@ -84,7 +86,7 @@ export const roundHeads = (container: AssetContainer): void => {
     return sum / Math.max(1, n);
   };
   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
-  for (const [list, part] of [[face, "face"], [hair, "hair"]] as const) for (const m of list) {
+  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) for (const m of list) {
     const own = m.getVerticesData(VertexBuffer.NormalKind);
     // The primitives of one file's mesh share their buffer: each of these gets one of its own, and the shared one stays the others'.
     if (own) m.geometry?.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), headNormals(data(m).at, own, form, part), VertexBuffer.NormalKind, false), null, false);

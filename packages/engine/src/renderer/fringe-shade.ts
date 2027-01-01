@@ -18,6 +18,8 @@ const FRINGE = {
   neck: 0.14,
   /** The map's value in the shade. */
   shade: 20,
+  /** Where the lips meet the map holds a drawn line (0, which the shader draws): how far from the skin's edge round the mouth (m). */
+  lips: 0.0011,
 } as const;
 
 /** A mesh's surface: its corners, its faces and, for what receives, its places in the texture. */
@@ -90,6 +92,40 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
   return out;
 };
 
+/** How far `p` is from the segment from `a` to `b`. */
+const apart = (p: readonly number[], a: readonly number[], b: readonly number[]): number => {
+  const along = [0, 1, 2].map((k) => b[k]! - a[k]!), to = [0, 1, 2].map((k) => p[k]! - a[k]!);
+  const t = Math.max(0, Math.min(1, along.reduce((sum, v, k) => sum + v * to[k]!, 0) / (along.reduce((sum, v) => sum + v * v, 0) || 1)));
+  return Math.hypot(...to.map((v, k) => v - along[k]! * t));
+};
+
+/** Draws the line the lips close in into a face's map `out`: along the skin's edge where the mesh of the mouth begins. */
+export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8Array): void => {
+  const { at, uv, faces } = face;
+  if (!uv) return;
+  const corner = (s: Surface, i: number): readonly [number, number, number] => [s.at[3 * i]!, s.at[3 * i + 1]!, s.at[3 * i + 2]!];
+  const named = (p: readonly number[]): string => p.map((v) => Math.round(v * 1e4)).join();
+  const inner = new Set(Array.from(mouth.faces, (i) => named(corner(mouth, i))));
+  const rim: (readonly [readonly number[], readonly number[]])[] = [];
+  const sides = [[0, 1], [1, 2], [2, 0]] as const;
+  for (let t = 0; t + 2 < faces.length; t += 3) for (const [a, b] of sides) {
+    const [p, q] = [corner(face, faces[t + a]!), corner(face, faces[t + b]!)];
+    if (inner.has(named(p)) && inner.has(named(q))) rim.push([p, q]);
+  }
+  if (rim.length === 0) return;
+  const far = (p: readonly number[]): number => Math.min(...rim.map(([a, b]) => apart(p, a, b)));
+  for (let t = 0; t + 2 < faces.length; t += 3) {
+    const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!], c = i.map((v) => corner(face, v));
+    // A triangle whose sides are this short reaches the line only from so near.
+    const long = Math.max(...sides.map(([a, b]) => Math.hypot(...[0, 1, 2].map((k) => c[a]![k]! - c[b]![k]!))));
+    if (far(c[0]!) > long + FRINGE.lips) continue;
+    const s = i.map((v) => [uv[2 * v]! * size, uv[2 * v + 1]! * size] as const);
+    fill(s[0]!, s[1]!, s[2]!, size, size, (o, a, b, e) => {
+      if (far([0, 1, 2].map((k) => a * c[0]![k]! + b * c[1]![k]! + e * c[2]![k]!)) <= FRINGE.lips) out[o] = 0;
+    });
+  }
+};
+
 const surfaceOf = (m: AbstractMesh): Surface | null => {
   const at = m.getVerticesData(VertexBuffer.PositionKind);
   const faces = m.getIndices();
@@ -104,13 +140,13 @@ const middle = (s: Surface, k: number): number => {
 
 /** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head. */
 export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMesh, Texture> => {
-  const found = { face: [] as AbstractMesh[], body: [] as AbstractMesh[], hair: [] as Surface[] };
+  const found = { face: [] as AbstractMesh[], body: [] as AbstractMesh[], hair: [] as Surface[], mouth: [] as Surface[] };
   for (const m of container.meshes) {
     if (!m.material || m.getTotalVertices() === 0) continue;
-    const { part } = readSourceMaterial(m.material);
+    const { part, tone } = readSourceMaterial(m.material);
     if (part === "skin") found[/_face_/i.test(m.material.name) ? "face" : "body"].push(m);
-    const s = part === "hair" ? surfaceOf(m) : null;
-    if (s) found.hair.push(s);
+    const s = part === "hair" || tone === "mouth" ? surfaceOf(m) : null;
+    if (s) found[part === "hair" ? "hair" : "mouth"].push(s);
   }
   const out = new Map<AbstractMesh, Texture>();
   const lay = (m: AbstractMesh, size: number, bytes: Uint8Array): void => void out.set(m, RawTexture.CreateLuminanceTexture(bytes, size, size, container.scene, false, false, Texture.BILINEAR_SAMPLINGMODE));
@@ -120,7 +156,12 @@ export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMes
   const mean = (list: readonly Surface[]): number => list.reduce((sum, s) => sum + middle(s, 2), 0) / list.length;
   const ahead = mean(faces) > mean(found.hair) ? 1 : -1;
   const { slope, size } = FRINGE;
-  found.face.forEach((m, i) => faces[i] && lay(m, size.face, bakeShade(faces[i], found.hair, ahead, slope.face, size.face)));
+  found.face.forEach((m, i) => {
+    if (!faces[i]) return;
+    const map = bakeShade(faces[i], found.hair, ahead, slope.face, size.face);
+    for (const mouth of found.mouth) drawLips(faces[i], mouth, size.face, map);
+    lay(m, size.face, map);
+  });
   let chin = Infinity;
   for (const s of faces) for (const i of Array.from(s.faces)) chin = Math.min(chin, s.at[3 * i + 1]!);
   for (const m of found.body) {
