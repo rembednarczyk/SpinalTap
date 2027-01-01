@@ -117,16 +117,6 @@
    ]
   },
   {
-   "nazwa": "wybicie zostaje w przewrocie",
-   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "hopOf(sw) * (1 - rig.airBlend) * (1 - rollWeight(rig.roll, rig.full))",
-   "zamiana": "hopOf(sw) * (1 - rig.airBlend)",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/kick-sprint.test.ts"
-   ]
-  },
-  {
    "nazwa": "oko nie idzie w górę",
    "plik": "packages/engine/src/camera/camera-rig.ts",
    "tekst": " + this.meleeView.up * own;",

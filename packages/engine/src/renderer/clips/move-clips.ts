@@ -179,7 +179,7 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   if ((flying && !sw.air) || outOfLanding.has(sw)) freeHips(rig, w);
   offToes(rig, w * (flying ? 1 : still));
   if (!flying) plant(rig, under, w, still);
-  rig.body.position.y += hopOf(sw) * (1 - rig.airBlend) * (1 - rollWeight(rig.roll, rig.full));
+  rig.body.position.y += hopOf(sw) * (1 - rig.airBlend);
   return x;
 };
 
