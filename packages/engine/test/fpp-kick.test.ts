@@ -224,7 +224,7 @@ interface End {
   readonly mesh: Mesh;
   readonly corners: readonly number[];
 }
-/** The corners on the open edges: where the thigh's skin and the shorts over it end. Whole, the leg has none lower down. */
+/** The corners on the open edges: where the thigh's cloth and the skin under it end. Whole, the leg has none lower down. */
 const cutEnds = (): readonly End[] => {
   camera.startSwing(2, WINDUP, RECOVERY, "kick");
   step(STANDING, WINDUP);

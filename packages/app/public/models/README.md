@@ -27,6 +27,4 @@ bez COLOR_0 już w oryginale.
 oryginał. Po każdej zmianie `.vrm` trzeba powtórzyć `pnpm wypiek:ktx2`: `ktx2/raport.json` ma skrót pliku źródłowego,
 a test `packages/app/test/ktx2-models.test.ts` porównuje go z plikiem.
 
-Szorty Seki pod spódnicą (`"shorts": true` w `manifest.json`) robi gra z jej własnej siatki, plik się nie zmienia.
-
 Ta obsada zostaje w MVP gry (decyzja z 27.10.2026); własne postacie mogą ją zastąpić później. Wyłączenie: `?models=off`.

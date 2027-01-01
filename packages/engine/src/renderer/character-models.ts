@@ -72,10 +72,13 @@ interface Attach {
 
 const NO_DONORS: Donors = { torso: [], legs: [] };
 
-/** The files that may lend `spec`'s variants cloth: the donors but itself, by name. */
+/**
+ * The files that may lend `spec`'s variants cloth: the donors but itself and the heroine, by name. Her clothes are her
+ * own body's (ADR-0132 E8s), painted for its faces alone, though their materials carry a VRoid cut's name.
+ */
 const lendersOf = (manifest: CharacterModelManifest, spec: CharacterModelSpec): CharacterModelSpec[] =>
   donorFiles(manifest)
-    .filter((f) => f.url !== spec.url)
+    .filter((f) => f.url !== spec.url && f.url !== manifest.heroine?.url)
     .sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
 
 export interface CharacterModelsDeps {
@@ -354,8 +357,8 @@ export class CharacterModels {
   }
 
   /**
-   * The tops and trousers the donor files (`donorFiles`: the heroine's and the background roles')
-   * of `spec`'s VRoid base lend it; Seki's jacket is hers alone. The set is fixed by the manifest,
+   * The tops and trousers the donor files (`lendersOf`: the background roles' and those marked `lends`)
+   * of `spec`'s VRoid base lend it; Seki's clothes are hers alone. The set is fixed by the manifest,
    * not by what has loaded, so a look wears the same cloth in every scene (ADR-0076 §3, G-560): the
    * dressing waits for those files, which the start loads when its scene borrows (`startFiles`),
    * and a file that fails fails the whole set until it comes: a shorter one would be other cloth (G-1940).
@@ -364,13 +367,11 @@ export class CharacterModels {
     const pending = this.donors.get(spec.url);
     if (pending) return pending;
     const { library } = this.deps;
-    const heroine = this.manifest.heroine?.url;
     const files = lendersOf(this.manifest, spec);
     const asked: Promise<Donors> = Promise.all([library.clothOf(spec), ...files.map((f) => library.clothOf(f))]).then(([own, ...cloth]) => {
-      const lenders = cloth.map((c, i) => ({ url: files[i]!.url, cloth: c }));
       const donors: Donors = {
-        torso: lenders.flatMap((l) => (l.url !== heroine && l.cloth.torso && lends(l.cloth, own, "torso") ? [l.cloth.torso] : [])),
-        legs: lenders.flatMap((l) => (l.cloth.legs && lends(l.cloth, own, "legs") ? [l.cloth.legs] : [])),
+        torso: cloth.flatMap((c) => (c.torso && lends(c, own, "torso") ? [c.torso] : [])),
+        legs: cloth.flatMap((c) => (c.legs && lends(c, own, "legs") ? [c.legs] : [])),
       };
       // A new manifest has its own donors: these came too late (G-576).
       if (this.donors.get(spec.url) === asked) this.donorsReady.set(spec.url, donors);
