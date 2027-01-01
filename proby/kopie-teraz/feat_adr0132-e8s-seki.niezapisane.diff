@@ -1,16 +1,171 @@
-diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
-index ebac4641e..dc26fbee6 100644
---- a/packages/engine/src/renderer/arm-room.ts
-+++ b/packages/engine/src/renderer/arm-room.ts
-@@ -324,7 +324,7 @@ const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 37afc9324..832b2e385 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -109,6 +109,8 @@ interface Side {
+   readonly off: number;
+   /** It comes out of the body to its own side, not the nearest way. */
+   readonly aside?: boolean;
++  /** How far its clothes give way to it (m). */
++  readonly gives: number;
+   /** The room a forearm that does not hang has to the clothes (m). */
+   readonly pad: number;
+   /** How far it is hurt (0..1). */
+@@ -140,10 +142,10 @@ const readArm = ({ rig, side }: Side): void => {
  };
  
- /** Wide trousers and the sweatshirt over them give way so far under a hanging arm (m). */
--const GIVES = 0.001;
-+const GIVES = Number(process.env.G ?? 0.001);
- /** Whether the file has a skirt's bones and draws nothing on them: wide trousers on the skeleton of one in a skirt (Seki's, ADR-0132 E8s) widen from the waist as a skirt does, and are none. */
- const noSkirtOn = (meshes: readonly AbstractMesh[]): boolean => {
-   const skirted = meshes.filter((m) => m.skeleton?.bones.some((b) => SKIRT.test(b.name)));
+ /** How much further out a spot of the thickness `thick`, so far from the shoulder, has to be (m); the way there goes to `away`. */
+-const lackAt = ({ room, hipY, side, sign, build, down, ahead }: Side, x: number, y: number, z: number, thick: number): number => {
++const lackAt = ({ room, hipY, side, sign, build, down, ahead, gives }: Side, x: number, y: number, z: number, thick: number): number => {
+   // A bent back took the shoulders off the hips, not off the chest.
+   const bent = Math.min(1, Math.max(0, -y / hipY));
+-  return thick - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
++  return thick - gives - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
+ };
+ /** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
+ const turnFor = (lack: number, sign: number, lever: number): number => {
+@@ -207,7 +209,9 @@ const RUNS = { from: 1.6, over: 1.4 } as const;
+  * that leg it leaves less room for the folds of the hip by such a share, and none for a skirt's, which lies nearer to
+  * the thigh than the table has it, by so much (m).
+  */
+-const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01 } as const;
++const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01, wide: Number(process.env.L ?? 0.028) } as const;
++/** Wide clothes with no skin under them (Seki's) give way so far under an arm hanging still or resting on the thigh (m); walking, it goes past the stiff belt over them. */
++const GIVES = { still: Number(process.env.G ?? 0.012), moving: Number(process.env.M ?? 0.004) } as const;
+ /**
+  * How far an arm limps along when its figure does so far (`drags`), and so far as fast as a jog (`limp`). The right one,
+  * a limping one's at any pace (`pacedArm`), comes in to a short skirt or trousers at once; beside a long skirt both make
+@@ -416,7 +420,7 @@ export const clearFallingArms = (rig: CharacterRig, w: number, dt: number): void
+   let shown = falling.get(rig);
+   if (!shown) falling.set(rig, (shown = Array.from({ length: 4 }, () => Quaternion.Identity())));
+   for (const side of [0, 1] as const) {
+-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) + FALLS, off: 0, gives: 0, aside: true, pad: TOUCH.fore * room.arm.loose, hurt: 0, limp: 0, drags: NO_DRAG, bag: false, hand: handSpots(rig, side, room.arm.hand, spots) };
+     readTurns(s, w, 0);
+     const fast = fullClears(rig) ? LETS_BACK_FULL : LETS_BACK;
+     layTurns(s, letBack(shown[side]!, whole, dt, fast), letBack(shown[side + 2]!, folded, dt, fast));
+@@ -431,7 +435,7 @@ export const clearCutArms = (rig: CharacterRig, dt: number): void => {
+ 
+ /** Hangs the free arms by the body and turns them out of it and the clothes. `speed`: how fast it goes (m/s). Call once the whole pose is laid, before the retarget. */
+ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void => {
+-  const { room, skirt } = rig.armsOut;
++  const { room, skirt, noSkirt } = rig.armsOut;
+   if (!room || !rig.reach || rig.dying !== null) return;
+   // A gait's own clip has the arms: they are its, and the clothes give way (`upper-clips.ts`).
+   const left = 1 - upperShown(rig);
+@@ -443,17 +447,19 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+   let shown = states.get(rig);
+   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
+   shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
++  const gives = noSkirt ? GIVES.still * shown.still : 0;
+   const [jog, hurt] = [eased(jogShown(rig)), limpOf(rig.hurt ?? 0)];
+   const drags = hurt * (1 - shown.still);
+   // Running hurt, the thighs come too fast for it, and the left arm is not a jogger's.
+   const limp = drags * (1 - jog);
+   const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - Math.max(limp, jog * (1 - hurt))) + ROOM.jog * jog * (1 - hurt);
++  const nearer = noSkirt ? GIVES.moving * (1 - shown.still) * (1 - hurt) : 0;
+   const rush = ROOM.rush * drags * limpPace(jog);
+   for (const side of [0, 1] as const) {
+     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
+     // Beside the bad leg.
+     const bad = side === 0 ? limp : 0;
+-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, room.flare)) - bad * LIMPS.skirt * room.flare, off: off + rush * (side === 0 ? room.long : 1), pad, hurt: rig.hurt ?? 0, limp, drags: dragOf(side, room.long, drags, limp), bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, noSkirt ? 1 : room.flare)) - bad * (noSkirt ? LIMPS.wide : LIMPS.skirt * room.flare), off: off - nearer + rush * (side === 0 ? room.long : 1), gives, pad, hurt: rig.hurt ?? 0, limp, drags: dragOf(side, room.long, drags, limp), bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+     shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
+     const rests = shown.rests[side] * shown.free[side];
+     const hung = hangArm(s, shown, (shown.free[side] - rests) * left, speed, dt);
+diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
+index ab8e38bc4..60f933c70 100644
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -295,6 +295,7 @@ export class CharacterModels {
+     rig.reach = null;
+     delete rig.hips;
+     delete rig.upper;
++    delete rig.gives;
+     rig.chest?.dispose();
+     delete rig.chest;
+     delete rig.headY;
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index 75a6cf06e..f7a5c8e44 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -179,6 +179,8 @@ export interface BareFigure {
+   readonly skin: Skin;
+   /** How thick its forearm is with its sleeve (m). */
+   readonly fore: number;
++  /** It has no skin under its clothes: they give way to its arms in every pose. */
++  readonly clad: boolean;
+ }
+ /** The bodies read, by their file's own skin. */
+ const bodies = new WeakMap<object, BareFigure>();
+@@ -201,7 +203,7 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
+   const room = readArmsOut(inside ? dressed : own, { armBoneOf, isHeadBone }, true, inside ? CLOTH : 0)?.room;
+   if (!room) return null;
+   keepFiled(dressed);
+-  const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
++  const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes), clad: inside };
+   bodies.set(file, read);
+   readClothRoom(meshes, read.skin, tuckUnderTop(meshes));
+   // Last: what is under a sleeve or a belt is not drawn, but it is there.
+@@ -246,6 +248,7 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
+     out: straps ? { walk: out.walk, run: out.run + (retarget.masculine ? 0 : STRAPS) } : out,
+     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
+   };
++  if (bare.clad) rig.gives = rig.upper;
+ };
+ 
+ /** A garment put on over the file's clothes, or taken off (G-2098): its sleeves are thicker, the clothes give way to them, and the arms are held out for as much more. */
+@@ -254,11 +257,15 @@ export const wearOver = (rig: CharacterRig, garments: readonly AbstractMesh[]):
+   if (!own) return;
+   const fore = garments.length > 0 ? foreThick(garments, true) : 0;
+   const pad = fore - own.cloth.fore;
+-  if (pad <= 0) return void (rig.upper = own);
++  const wears = (fit: UpperFit): void => {
++    rig.upper = fit;
++    if (rig.gives) rig.gives = fit;
++  };
++  if (pad <= 0) return wears(own);
+   // Told from the turns it has: they may have been worked out by another gait's clip than the figure goes by now (`rig.masculine`).
+   const [bare, wide] = [outOf(rig, own), outOf(rig, own, pad)];
+   const out = { walk: own.out.walk + wide.walk - bare.walk, run: own.out.run + wide.run - bare.run };
+-  rig.upper = { ...own, out, cloth: { ...own.cloth, fore, hand: Math.max(own.cloth.hand, fore) }, under: own };
++  wears({ ...own, out, cloth: { ...own.cloth, fore, hand: Math.max(own.cloth.hand, fore) }, under: own });
+ };
+ 
+ /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
+@@ -302,14 +309,15 @@ const FADES = 0.25;
+ export const givesAt = (off: number, reach: number): number => (reach <= 0 ? 0 : Math.max(0, Math.min(1, (reach - off) / (reach * FADES))));
+ 
+ const pressed = new WeakMap<CharacterRig, number>();
+-/** The clothes give way to the arms of a gait's clip as they are now, `gives` of the way (`givesAt`), and are told of a kick. */
++/** The clothes give way to the arms of a gait's clip as they are now, those of `rig.gives` to any but a falling one's, `gives` of the way (`givesAt`), and are told of a kick. */
+ export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives: number): void => {
+-  if (!rig.upper || !rig.reach) return;
++  const fit = rig.upper ?? rig.gives;
++  if (!fit || !rig.reach) return;
+   const turned = upperShown(rig);
+-  const { bare: room, spine, look, cloth } = rig.upper;
+-  const w = turned * gives;
++  const { bare: room, spine, look, cloth } = fit;
++  const w = (rig.gives && rig.dying === null && rig.roll === null ? 1 : turned) * gives;
+   const kicked = rig.swing?.move === "kick" ? npcBlowEase(rig.swing.elapsed, rig.swing.windup, rig.swing.recovery) : 0;
+-  const written = Math.max(turned, kicked);
++  const written = Math.max(turned, kicked, w);
+   const arm = (points: readonly [Float32Array, Float32Array], size: number): [DentArm, DentArm] => [
+     { points: points[0], fore: cloth.fore * size, hand: cloth.hand * size },
+     { points: points[1], fore: cloth.fore * size, hand: cloth.hand * size },
+diff --git a/packages/engine/src/renderer/upper-rig.ts b/packages/engine/src/renderer/upper-rig.ts
+index 5e4fbb107..1475f7cdc 100644
+--- a/packages/engine/src/renderer/upper-rig.ts
++++ b/packages/engine/src/renderer/upper-rig.ts
+@@ -37,4 +37,6 @@ export interface UpperRig {
+   chest?: TransformNode;
+   /** Its torso and free arms go by the gait's own clips (`clips/upper-clips.ts`), held out as it needs (`upper-fit.ts`). */
+   upper?: UpperFit;
++  /** The same, where the clothes give way to whatever has the arms, not to a gait's clip alone: wide ones with no skin under them (Seki's, ADR-0132 E8s). */
++  gives?: UpperFit;
+ }
 diff --git a/packages/engine/test/arm-jog.test.ts b/packages/engine/test/arm-jog.test.ts
 index 6951c9361..48e24364f 100644
 --- a/packages/engine/test/arm-jog.test.ts
@@ -99,3 +254,33 @@ index d5fdf433c..4218d1142 100644
      const d = await scene.dressed(who);
      const sit: Doing = { activity: "sit" };
      scene.go(d, sit, 45);
+diff --git a/packages/engine/test/arm-scene.ts b/packages/engine/test/arm-scene.ts
+index 0154272c9..601f58fea 100644
+--- a/packages/engine/test/arm-scene.ts
++++ b/packages/engine/test/arm-scene.ts
+@@ -2,6 +2,7 @@ import type { ActivityId, EntityId, Transform } from "@seki/core";
+ import { type TransformNode, Vector3 } from "../src/babylon";
+ import type { CharacterDescriptor } from "../src/renderer/character-views";
+ import { ArmClearance, type Reading, fresh } from "./arm-clearance";
++import { pressedIn } from "./dented";
+ import { STAND, fingerStage } from "./finger-measure";
+ import { serveModels } from "./game-models";
+ 
+@@ -67,7 +68,7 @@ export const worldOf = (n: TransformNode, done = new Set<TransformNode>()): Vect
+ export const armScene = (fullMotion = true) => {
+   const stage = fingerStage(() => 999 as EntityId, undefined, 0, undefined, fullMotion);
+   let [x, z, yaw] = [0, 0, 0];
+-  /** A figure as it is drawn now. */
++  /** A figure as it is drawn now: where its clothes give way in every pose (`rig.gives`), with the dents. */
+   const look = (id: EntityId) => {
+     const rig = stage.views.rigOf(id)!;
+     const own = new Set<unknown>(rig.meshes);
+@@ -80,7 +81,7 @@ export const armScene = (fullMotion = true) => {
+     const bone = (name: string): TransformNode => stage.scene.transformNodes.find((n) => under(n) && n.name === hips.name.replace("C_Hips", name))!;
+     const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`), knuckle: bone(`${s}_Middle1`) }));
+     const legs = (["L", "R"] as const).map((s) => [bone(`${s}_UpperLeg`), bone(`${s}_LowerLeg`), bone(`${s}_Foot`)]);
+-    return { id, rig, legs, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
++    return { id, rig, legs, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", ""), undefined, rig.gives && pressedIn) };
+   };
+ 
+   /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. `fights`: as an enemy, only those kick. */

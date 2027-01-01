@@ -1,0 +1,782 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "467aa61c6817525044122cb86ab6503149e9dc89",
+ "baseline": {
+  "files": 17,
+  "tests": 272,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kołnierz nie chowa się pod kurtką",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/garment-assets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-assets.test.ts > garment assets (ADR-0086) seki.vrm: under the jacket her collar goes whole, her sweatshirt goes on in under the flaps, and its hem over the trousers is as it hangs: AssertionError: expected 601 to be less than 450"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "794ff05ec73c0c4d"
+  },
+  {
+   "name": "COAT_OUTLINE_WIDTH ×0,5",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 226,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/coat-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/coat-look.test.ts > the hull of an imported model is 3 mm on a coat always, 6 mm on the rest when the model asks for one: AssertionError: expected [ [ true, 0.0015 ], [ true, 0.0015 ] ] to deeply equal [ [ true, 0.003 ], [ true, 0.003 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "6b434a20558d0f3d",
+   "auto": {
+    "constant": "COAT_OUTLINE_WIDTH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OFF_CLOTHES ×0,5",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 226,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of a jacket put on over the clothes (G-2098) is what there is to the skin but for 16 mm: the clothes under it have to go in as well: AssertionError: expected 0.02200000286102295 to be close to 0.014, received difference is 0.008000002861022948, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "a593f2cd397b5bc0",
+   "auto": {
+    "constant": "OFF_CLOTHES",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OVER_LEGS ×0,5",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 120,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/garment-assets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-assets.test.ts > garment assets (ADR-0086) seki.vrm: under the jacket her collar goes whole, her sweatshirt goes on in under the flaps, and its hem over the trousers is as it hangs: AssertionError: expected 22 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "3a78006692f4dd5b",
+   "auto": {
+    "constant": "OVER_LEGS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FIGURE ×0,5",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 192,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/vest-plate-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vest-plate-model.test.ts > the ballistic vest on a model (G-870) is a plate carrier of the model's own top, over the bust and the cloth at rest, aiming, running and crouched: TypeError: Cannot read properties of null (reading 'bones')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "aee7fe7b37e74465",
+   "auto": {
+    "constant": "FIGURE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "STEP ×0,5",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 63,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/vest-plate-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vest-plate-model.test.ts > the ballistic vest on a model (G-870) is a plate carrier of the model's own top, over the bust and the cloth at rest, aiming, running and crouched: TypeError: Cannot read properties of null (reading 'bones')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "7cc13bb3b509c045",
+   "auto": {
+    "constant": "STEP",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "cloth-room.ts:193 argument",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 78,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of a jacket put on over the clothes (G-2098) is as much on the hem, which goes by the legs, and none on its sleeves: AssertionError: expected -4.470348358154297e-9 to be close to 0.044, received difference is 0.04400000447034835, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "6a81add29e0b8a30"
+  },
+  {
+   "name": "garment-dress.ts:165 warunek",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 226,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/hair-under.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hair-under.test.ts > hair under a helmet (G-2015) inks the helmet as thin as the model, and changes neither the rig's helmet nor the visor: AssertionError: expected 0.003 to be 0.018 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "296e935f223aa5fa"
+  },
+  {
+   "name": "model-apron.ts:61 wywołanie",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 272,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "17343d27231d08da"
+  },
+  {
+   "name": "plate-geometry.ts:44 argument",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 272,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 54,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "8a6f29953f2409f1"
+  },
+  {
+   "name": "two-hand-hold.ts:150 argument",
+   "file": "packages/engine/src/renderer/two-hand-hold.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 17,
+    "tests": 272,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/chest-stock.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/chest-stock.test.ts > how far a gun from the hip is held off the chest looks 15 cm along the stock and under the butt to its heel, 6 cm down: AssertionError: expected +0 to be 0.08 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts"
+   ],
+   "key": "29e974897ccd9f6c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "kołnierz nie chowa się pod kurtką",
+    "plik": "packages/engine/src/renderer/garment-assets.ts",
+    "tekst": "collar.has(v) || (covered(v) && !shows(v))",
+    "zamiana": "covered(v) && !shows(v)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts"
+    ]
+   },
+   {
+    "nazwa": "COAT_OUTLINE_WIDTH ×0,5",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "const COAT_OUTLINE_WIDTH = 0.003;",
+    "zamiana": "const COAT_OUTLINE_WIDTH = 0.0015;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "auto": {
+     "constant": "COAT_OUTLINE_WIDTH",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OFF_CLOTHES ×0,5",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "const OFF_CLOTHES = 0.016;",
+    "zamiana": "const OFF_CLOTHES = 0.008;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF_CLOTHES",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OVER_LEGS ×0,5",
+    "plik": "packages/engine/src/renderer/garment-assets.ts",
+    "tekst": "const OVER_LEGS = 0.035;",
+    "zamiana": "const OVER_LEGS = 0.0175;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "auto": {
+     "constant": "OVER_LEGS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FIGURE ×0,5",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "const FIGURE = 1.6;",
+    "zamiana": "const FIGURE = 0.8;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "auto": {
+     "constant": "FIGURE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "STEP ×0,5",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "const STEP = 0.01;",
+    "zamiana": "const STEP = 0.005;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "auto": {
+     "constant": "STEP",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:193 argument",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "Infinity",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:193 Infinity → 0",
+     "symbol": "garmentRoom"
+    }
+   },
+   {
+    "nazwa": "garment-dress.ts:165 warunek",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "        } else if (shell) applyOutline(mesh, COAT_OUTLINE_WIDTH); // as thin as the jacket's line under it: a plate's edges stand out by themselves",
+    "zamiana": "        } else if (true) applyOutline(mesh, COAT_OUTLINE_WIDTH); // as thin as the jacket's line under it: a plate's edges stand out by themselves",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-dress.ts:165 shell → true",
+     "symbol": "GarmentDresser"
+    }
+   },
+   {
+    "nazwa": "model-apron.ts:61 wywołanie",
+    "plik": "packages/engine/src/renderer/model-apron.ts",
+    "tekst": "body.computeWorldMatrix(true);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-apron.ts:61 body.computeWorldMatrix(true); → (usunięte)",
+     "symbol": "frameOf"
+    }
+   },
+   {
+    "nazwa": "plate-geometry.ts:44 argument",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "0x121213",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/plate-geometry.ts:44 0x121213 → 0",
+     "symbol": "TRIM"
+    }
+   },
+   {
+    "nazwa": "two-hand-hold.ts:150 argument",
+    "plik": "packages/engine/src/renderer/two-hand-hold.ts",
+    "tekst": "g.butt.x + x!",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/two-hand-hold.ts:150 g.butt.x + x! → 0",
+     "symbol": "stockOut"
+    }
+   }
+  ]
+ }
+}

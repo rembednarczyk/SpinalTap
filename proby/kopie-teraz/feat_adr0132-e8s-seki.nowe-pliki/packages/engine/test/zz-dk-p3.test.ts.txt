@@ -1,0 +1,24 @@
+import { it, beforeAll } from "vitest";
+import { appendFileSync } from "node:fs";
+const log = (...a: unknown[]) => appendFileSync("/root/wzor-seki/wejscie/prace/dk-p3.txt", a.join(" ") + "\n");
+import { armScene } from "./arm-scene";
+import { toonSourceOf } from "../src/renderer/model-library";
+const scene = armScene();
+beforeAll(scene.warm, 20_000);
+it("p3", async () => {
+  const d = await scene.dressed("seki");
+  for (const m of d.meshes) {
+    const w = m.getVerticesData("matricesWeights"), j = m.getVerticesData("matricesIndices"), p = m.getVerticesData("position");
+    if (!w || !j || !p) { log(m.name, "no skin"); continue; }
+    const used = [...new Set(m.getIndices()!)];
+    const rooms: Record<string, number[]> = {};
+    for (const v of used) {
+      const s = w[v*4]!+w[v*4+1]!+w[v*4+2]!+w[v*4+3]!;
+      const b = m.skeleton!.bones[j[v*4]!]!.name.replace(/.*J_(Bip|Sec)_/, "$1_");
+      (rooms[b] ??= []).push(Math.round(s > 1.5 ? (s-2)/10*1000 : -1));
+    }
+    const ys = used.map((v) => p[v*3+1]!);
+    log(m.name, toonSourceOf(m)?.source.part, m.isVerticesDataPresent("matricesWeightsExtra"), used.length, `y ${Math.min(...ys).toFixed(2)}..${Math.max(...ys).toFixed(2)}`, Object.entries(rooms).map(([b, r]) => `${b}:${r.length}[${Math.min(...r)}..${Math.max(...r)}]`).join(" ").slice(0, 500));
+  }
+  scene.leave(d);
+});
