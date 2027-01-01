@@ -1,3 +1,4 @@
 2260|/home/user/SpinalTap/.claude/worktrees/ladowanie
 2263|/home/user/SpinalTap/.claude/worktrees/dzwieki-e1
 2265|/home/user/SpinalTap/.claude/worktrees/neony-koszt
+2266|/home/user/SpinalTap/.claude/worktrees/cien2

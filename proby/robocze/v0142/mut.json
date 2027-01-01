@@ -1,0 +1,12 @@
+{"opis":"kontrola: miejsca poza listą autora","testy":["packages/engine/test/sheet-tones.test.ts","packages/engine/test/sheet-light-pixel.test.ts","packages/engine/test/sheet-cast.test.ts","packages/engine/test/sheet-outline.test.ts","packages/engine/test/sheet-head.test.ts","packages/engine/test/sheet-neon.test.ts","packages/engine/test/sheet-neon-pixel.test.ts","packages/engine/test/sheet-ink.test.ts","packages/engine/test/crowd.test.ts","packages/engine/test/sheet-wiring.test.ts","packages/engine/test/cloth-dent.test.ts","packages/engine/test/figure-neon.test.ts","packages/engine/test/figure-neon-wiring.test.ts","packages/engine/test/toon-shader-parts.test.ts","packages/engine/test/moon-shadow-cache.test.ts"],"mutacje":[
+{"nazwa":"lampa 0,68 w górę","plik":"packages/engine/src/npr/toon-shader-light.ts","tekst":"round: 0.68, body","zamiana":"round: 2.04, body"},
+{"nazwa":"przesunięcie głębi zostaje po linii włosów","plik":"packages/engine/src/npr/outline.ts","tekst":"    [lines.zOffset, lines.zOffsetUnits] = [zOffset, zOffsetUnits];\n","zamiana":""},
+{"nazwa":"szerokość oprawek nie wraca","plik":"packages/engine/src/npr/outline.ts","tekst":"    mesh.outlineWidth = width;\n    engine","zamiana":"    engine"},
+{"nazwa":"materiał bez tonu w kluczu","plik":"packages/engine/src/npr/toon-material.ts","tekst":"${sheet ? `:${sheet.tone}","zamiana":"${sheet ? `:"},
+{"nazwa":"mapa cienia zwolniona","plik":"packages/engine/src/renderer/model-library.ts","tekst":"if (source.shade && materials.sheet) read.add","zamiana":"if (false && source.shade) read.add"},
+{"nazwa":"ubranie pod ręką świeci z tyłu","plik":"packages/engine/src/npr/cloth-dent.ts","tekst":"`${SHEET_RIM} dentEdge() *`","zamiana":"SHEET_RIM"},
+{"nazwa":"neon bez oka kamery","plik":"packages/engine/src/npr/toon-neon.ts","tekst":"() => scene.activeCamera?.globalPosition ?? null","zamiana":"() => null"},
+{"nazwa":"tłum bez drugiego neonu","plik":"packages/engine/src/npr/figure-neon.ts","tekst":"if (this.near.some((n) => n.side)) effect","zamiana":"if (false) effect"},
+{"nazwa":"mapa cienia z pliku nieczytana","plik":"packages/engine/src/renderer/source-material.ts","tekst":"shade: (m?.ambientTexture ?? null) as Texture | null","zamiana":"shade: null"},
+{"nazwa":"mapy cienia razem mimo sheet","plik":"packages/engine/src/renderer/babylon-renderer.ts","tekst":"tier.shadowMap, options.shading === \"sheet\")","zamiana":"tier.shadowMap, false)"}
+]}
