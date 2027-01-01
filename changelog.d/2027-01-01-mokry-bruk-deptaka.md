@@ -1,1 +1,0 @@
-Mokra ulica od kliniki do Neon Koi: odbicia witryn są spokojniejsze i bez kropek, bruk pod ścianami nie jest czarny, światło latarni rozchodzi się miękko, a na końcu deptaka wisi ciepła mgła i unosi się para (tylko z `?look=full`, ADR-0143).
