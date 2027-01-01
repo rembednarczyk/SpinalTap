@@ -1,7 +1,7 @@
 import type { GarmentMeshId } from "@seki/core";
 import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
-import { garmentRoom, hasDents } from "./cloth-room";
+import { garmentRoom, hasDents, wornOf } from "./cloth-room";
 import { filedOf } from "./filed-mesh";
 import { clothRemainder, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
@@ -302,7 +302,7 @@ export class GarmentAssets {
       const garment = fitGarment(template.geometry, targetSkeletonOf(anchor.skeleton!), bodySurfaceOf(meshes, anchor.skeleton!));
       const body = knownFigure(meshes);
       const worn = { at: garment.positions, bones: garment.joints, weights: garment.weights, triangles: template.geometry.indices };
-      fit = { garment, giving: body && garmentRoom(worn, anchor.skeleton!, body.skin), uncovered: new WeakMap() };
+      fit = { garment, giving: body && garmentRoom(worn, anchor.skeleton!, body.skin, wornOf(meshes, anchor.skeleton!)), uncovered: new WeakMap() };
       known.set(id, fit);
     }
     return fit;

@@ -67,7 +67,7 @@ describe("the room of a jacket put on over the clothes (G-2098)", () => {
   const roomOver = (off: number, on: On = { J_Bip_C_Hips: 1 }): number => {
     const jacket = tube(bones, "torso", { from: 0.8, to: 1.1, radius: 0.1 + off, on: () => on });
     const [at, joints, weights] = kinds.map((k) => jacket.getVerticesData(k)!) as unknown as [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>];
-    const giving = garmentRoom({ at, bones: joints, weights, triangles: jacket.getIndices()! }, bones, skinOf([skinTube()]));
+    const giving = garmentRoom({ at, bones: joints, weights, triangles: jacket.getIndices()! }, bones, skinOf([skinTube()]), new Skin());
     const v = vertexAt(jacket, [0, 0.95, 1]);
     return (giving.slice(v * 4, v * 4 + 4).reduce((a, b) => a + b, 0) - 2) / 10;
   };
