@@ -1,0 +1,28 @@
+diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
+index 801e3f817..41f8c0760 100644
+--- a/packages/engine/src/renderer/upper-fit.ts
++++ b/packages/engine/src/renderer/upper-fit.ts
+@@ -186,6 +186,12 @@ const bodies = new WeakMap<object, BareFigure>();
+ /** The body of a model whose clothes are ready to give way already (`readFigure`); null for any other. */
+ export const knownFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => bodies.get((meshes.find((m) => toonSourceOf(m)?.source.part === "skin") as Mesh | undefined)?.geometry ?? {}) ?? null;
+ 
++/** Whether a bone moves any vertex the mesh draws. */
++const carries = (m: AbstractMesh, bone: number): boolean => {
++  const [at, w] = [m.getVerticesData("matricesIndices"), m.getVerticesData("matricesWeights")];
++  return !!at && !!w && Array.from(m.getIndices() ?? []).some((v) => [0, 1, 2, 3].some((k) => at[v * 4 + k] === bone && w[v * 4 + k]! > 0.5));
++};
++
+ /** Reads the file's body once and makes its clothes ready to give way to the arms; null where it has no body to read. */
+ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => {
+   const own = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
+@@ -193,7 +199,9 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
+   if (!file) return null;
+   const known = bodies.get(file);
+   if (known) return known;
+-  const room = readArmsOut(own, { armBoneOf, isHeadBone }, true)?.room;
++  // The generator's Seki has no skin under her clothes (ADR-0132 E8s): her body there is what they are (the tries of it: PROBA).
++  const whole = own.some((m) => m.skeleton?.bones.some((b, i) => /Hips$/.test(b.name) && carries(m, i)));
++  const room = readArmsOut(whole ? own : meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")), { armBoneOf, isHeadBone }, true)?.room;
+   if (!room) return null;
+   keepFiled(meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")));
+   const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
