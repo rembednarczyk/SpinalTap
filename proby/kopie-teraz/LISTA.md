@@ -1,4 +1,4 @@
-- feat/adr0142-kolor: 09d9c852567d7e56d792311400baf21b2973e02a, worktree cien-kolor, odtworzenie: git fetch <plik> feat/adr0142-kolor:feat/adr0142-kolor
+- feat/adr0142-kolor: 11f23d957d05623d8d450f3e7ef39b02f3753c58, worktree cien-kolor, odtworzenie: git fetch <plik> feat/adr0142-kolor:feat/adr0142-kolor
 - feat/adr0142-c1-cieniowanie: 5ddeebde4851701fca11261e0e6af8fd092b51b7, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
 - feat/kopniecie-sprint: 3114ba91786db9940ca729fae21d1662138c1040, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
