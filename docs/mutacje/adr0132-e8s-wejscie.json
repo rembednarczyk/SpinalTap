@@ -352,24 +352,6 @@
    ]
   },
   {
-   "nazwa": "przy chorej nodze w dół",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "bad: 2 }",
-   "zamiana": "bad: 1 }",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "przy chorej nodze w górę",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "bad: 2 }",
-   "zamiana": "bad: 6 }",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
    "nazwa": "szerokie spodnie przy chorej nodze w dół",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
    "tekst": "wide: 0.01 }",
