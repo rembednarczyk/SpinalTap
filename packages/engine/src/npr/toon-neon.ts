@@ -48,6 +48,7 @@ export class ToonNeon {
   readonly koi = new KoiGlow();
   private readonly at = { x: 0, y: 0, z: 0, w: 0 };
   private readonly air: { x: number; y: number; z: number; w: number };
+  private readonly steam = { x: 0, y: 0, z: 0, w: 0 };
   private texture: RawTexture3D | null = null;
   private mist: RawTexture3D | null = null;
   private street: RawTexture | null = null;
@@ -97,6 +98,7 @@ export class ToonNeon {
     const per = NEON_FIELD.mist;
     if (gl) m.setTexture(NEON_AIR_SAMPLER, (this.mist ??= this.made("neon-mist", field.mist, NEON_FIELD.size / per, NEON_FIELD.tall / per)));
     m.setVector4("neonAir", this.air);
+    m.setVector4("neonSteam", this.steam);
   }
 
   /** The grid as a texture, for a pass of its own; null without a graphics card. */
@@ -142,6 +144,10 @@ export class ToonNeon {
     at.w = Math.min(written, Number.isFinite(slice) ? at.w + dt / RISE : 1);
     air.x += (street - air.x) * (jumped || !Number.isFinite(slice) ? 1 : 1 - Math.exp(-dt / SETTLE));
     air.z = this.night;
+    const C = NEON_AIR_LOOK.columns;
+    const off = Math.min(...C.at.map(([x, z]) => Math.hypot(x - eye.x, z - eye.z)));
+    this.steam.x = (this.steam.x + dt) % 600;
+    this.steam.y = air.y < NEON_AIR_LOOK.steps.full ? 0 : Math.max(0, Math.min(1, (C.far[1] - off) / (C.far[1] - C.far[0])));
     // The mist looks no further than its own way: it is up long before the corners of the window are.
     const far = Math.min(NEON_AIR_LOOK.far, field.written(true));
     air.w = Number.isFinite(slice) ? Math.min(far, (jumped ? 0 : air.w) + (NEON_AIR_LOOK.far * dt) / RISE) : far;
