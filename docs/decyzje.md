@@ -941,3 +941,10 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 ## Dźwięk walki na pięści (użytkownik, 1.01.2027)
 
 „Zmień sam dźwięk walki na pięści - póki co mają dźwięk ostrza podczas uderzeń”. Pięści i kopniaki dostają własny zamach, trafienie i cios na gardzie (G-2353, #2258). Dźwięki ostrza i pałki oraz dzwonek udanego parowania bez zmian.
+
+## Generator dźwięków (użytkownik, 1.01.2027)
+
+„Do kolejki jako nowy adr: napisanie generatora dźwięków proceduralnie. Cel: możliwość tworzenia własnych dźwięków SFX w grze, co pozwoli na lepsze dopasowanie do gry oraz modulację intensywności, głośności itd. zrób głęboki research jak się to robi w branży. Z mojego doświadczenia generator taki będzie np znał budowę samochodu i silnika i na tej podstawie będzie tworzył dźwięk samochodu. Podobnie z dźwiękami broni, uderzeń itd”. Dopowiedzenie: „Oczywiście wymienione dźwięki to przykłady - intencją są wszystkie dźwięki w grze”.
+
+- ADR-0146, najpierw research. Zmienia kierunek z 18.11 i 22.11 (nagrania zamiast syntezy); jak dokładnie, rozstrzyga ADR.
+- Modele rozpoznające dźwięk (CLAP i AST) w skrypcie startowym środowiska: zgoda z 1.01, narzędzie `pnpm sluch` (#2259).
