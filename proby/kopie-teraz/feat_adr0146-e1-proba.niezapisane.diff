@@ -1,0 +1,29 @@
+diff --git a/packages/engine/src/audio/gen/presets.ts b/packages/engine/src/audio/gen/presets.ts
+index 11cb1656f..9b66005b6 100644
+--- a/packages/engine/src/audio/gen/presets.ts
++++ b/packages/engine/src/audio/gen/presets.ts
+@@ -109,7 +109,7 @@ export interface RotorVoice {
+   readonly motor: number;
+   readonly gain: number;
+ }
+-export const ROTOR_VOICE: RotorVoice = { blades: 1, air: 0.5, motor: 1, gain: 4 };
++export const ROTOR_VOICE: RotorVoice = { blades: 1, air: 1.6, motor: 1, gain: 4 };
+ 
+ /** A box fan of a terminal, and a roof extractor in its shaft. */
+ export const SMALL_FAN: RotorCard = { rotors: 1, blades: 7, radius: 0.06, chord: 0.026, spread: 0 };
+diff --git a/packages/engine/src/audio/gen/rotor.ts b/packages/engine/src/audio/gen/rotor.ts
+index f9a685d9d..677e2c907 100644
+--- a/packages/engine/src/audio/gen/rotor.ts
++++ b/packages/engine/src/audio/gen/rotor.ts
+@@ -13,9 +13,9 @@ export interface RotorRun {
+ /** Points of one turn's pressure. */
+ const TURN = 2048;
+ /** Spread of one blade from another: its place, share of the gap, and its strength. */
+-const BLADE = 0.02;
++const BLADE = 0.04;
+ /** How far a rotor's speed wanders, share, and how fast, Hz. */
+-const WANDER = 0.006;
++const WANDER = 0.01;
+ const WANDER_RATE = 1.5;
+ /** Of a duct's wave, what its open end sends back. */
+ const DUCT_BACK = 0.55;
