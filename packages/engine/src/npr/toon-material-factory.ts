@@ -17,7 +17,7 @@ import { PAINTED } from "./wall-paint";
 import { PAINTED_INK } from "./painted-ink";
 import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
-import { SHEET, SHEET_MAP, SHEET_SAMPLER, SHEET_TONES, SHEET_UNIFORMS, SHEET_VERTEX_TONE, type SheetTone, vertexToned } from "./sheet-tones";
+import { SHEET, SHEET_MAP, SHEET_SAMPLER, SHEET_UNIFORMS, SHEET_VERTEX_TONE, type SheetTone, sheetPaint, vertexToned } from "./sheet-tones";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
 import { GRAFFITI, GRAFFITI_SAMPLER } from "./wall-graffiti";
 import { WORN, WORN_LITE } from "./wall-wear";
@@ -178,13 +178,13 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
   if (p.held && marksScene(look)) m.alphaMode = SOLID_MODE;
   if (texture) m.setTexture("baseSampler", texture);
   if (sheet) {
-    const tone = SHEET_TONES[sheet.tone];
+    const film = texture !== null && sheet.film === true, tone = sheetPaint(sheet.tone, film);
     m.setColor3("sheetLight", Color3.FromArray(tone.light));
     m.setColor3("sheetShade", Color3.FromArray(tone.shade));
     m.setColor3("sheetDeep", Color3.FromArray(tone.deep));
     m.setFloat("sheetEdge", tone.edge);
     m.setVector2("sheetKind", { x: tone.kind[0], y: tone.kind[1] });
-    m.setFloat("sheetFilm", texture && sheet.film ? 1 : 0);
+    m.setFloat("sheetFilm", film ? 1 : 0);
     m.setFloat("sheetGamma", texture && !texture.gammaSpace ? 1 : 0);
     if (shade) m.setTexture(SHEET_SAMPLER, shade);
   }

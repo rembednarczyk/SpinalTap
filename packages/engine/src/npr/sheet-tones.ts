@@ -55,6 +55,14 @@ export const SHEET_TONES = {
 
 export type SheetTone = keyof typeof SHEET_TONES;
 
+/** The shade on a file painted for today's shading (`SHEET_FILM`), whose hair came out bluer and whose jacket darker and more violet than in its drawing. */
+const FILM_SHADES: Readonly<Partial<Record<SheetTone, Rgb>>> = { hair: [0.55, 0.51, 0.61], cloth: [0.61, 0.65, 0.72] };
+/** What a surface's paint is multiplied by; `film`: its file is such a one. */
+export const sheetPaint = (tone: SheetTone, film = false): SheetPaint => {
+  const paint: SheetPaint = SHEET_TONES[tone], shade = film ? FILM_SHADES[tone] : undefined;
+  return shade ? { ...paint, shade } : paint;
+};
+
 const NAMED: readonly (readonly [RegExp, SheetTone])[] = [
   [/facemouth/i, "mouth"],
   [/_HAIR(\b|_)|facebrow|eyelash|eyeline/i, "hair"],
