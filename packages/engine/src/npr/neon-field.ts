@@ -59,10 +59,12 @@ export const NEON_FIELD = {
    * the amber of the lamps and the fronts goes by `rose` over to `blush`: together they made it sand.
    */
   wet: {
-    street: { neon: 2.2, own: 1.3, venue: 2.4, shop: 2.4, lamp: 0.2, rod: 1.2 },
+    street: { neon: 2.2, own: 1.3, venue: 3.8, shop: 2.4, lamp: 0.2, rod: 1.2 },
     tell: { neon: 3, own: 400, venue: 1, shop: 3, lamp: 1, rod: 3 },
     warm: { street: 0.9, tell: 0.3 },
-    near: [2.2, 4.4],
+    near: [2.4, 4.8],
+    /** The same of a venue's cyan front, whose light is the strongest: it thins out from the very wall, or the stone before it was one flat mat of turquoise. */
+    venue: [0, 4.4],
     /** The same of a sign: a board of the map and one of the game's own. */
     board: [1.4, 3.2],
     rose: 0.85,
@@ -408,7 +410,7 @@ export class NeonField {
     if (f <= 0) return;
     if (by === "neon" || by === "rod") f **= F.low;
     // The lanterns, the rods and the lamps hang over the street; what is on a wall lights the foot of it.
-    const near = by === "own" || (by === "neon" && s.n) ? W.board : by === "shop" || by === "venue" ? W.near : null;
+    const near = by === "own" || (by === "neon" && s.n) ? W.board : by === "venue" ? W.venue : by === "shop" ? W.near : null;
     if (near) f *= Math.min(1, Math.max(0, (near[1] - flat) / (near[1] - near[0]))) ** 2;
     const pale = by === "lamp" ? F.pale : 0;
     const tell = f ** 3 * (warm ? W.warm.tell : W.tell[by]);
@@ -467,22 +469,14 @@ export class NeonField {
   /** The colour of the light at a place by its sources, linear, the strongest sign's over the fronts' and the lamps' as on the street: the grid only knows their mix. */
   signAt(x: number, y: number, z: number): [number, number, number] {
     const out: [number, number, number] = [0, 0, 0];
-    this.around(x, y, z, (s, light) => {
-      const f = light ** 3 * F.wet.tell[s.by ?? "neon"];
-      for (const c of [0, 1, 2] as const) out[c] += s.color[c] * f;
-    });
-    return out;
-  }
-
-  /** Every source that lights a place, no building in its way: how strong it is there and the way to it. */
-  around(x: number, y: number, z: number, each: (s: NeonSource, light: number, dx: number, dz: number) => void): void {
     const [bx, bz] = [Math.floor(x / F.block), Math.floor(z / F.block)];
     for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz - 1; k <= bz + 1; k++) {
       for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {
         const [dx, dz] = [s.x - x, s.z - z];
-        const light = this.through(s, dx, s.y - y, dz, Math.hypot(dx, dz), []);
-        if (light > 0) each(s, light, dx, dz);
+        const f = this.through(s, dx, s.y - y, dz, Math.hypot(dx, dz), []) ** 3 * F.wet.tell[s.by ?? "neon"];
+        if (f > 0) for (const c of [0, 1, 2] as const) out[c] += s.color[c] * f;
       }
     }
+    return out;
   }
 }

@@ -1,1 +1,0 @@
-Trolejbusy z al. Tysiąclecia skręcają w Lubartowską, a z Al. Unii Lubelskiej jadą przez rondo Dmowskiego w Lwowską, zamiast stać na końcu trasy w pasie aut; auto dostawcze odjeżdża od ludzi napierających na jego tył (G-2326, G-1638, G-2325).

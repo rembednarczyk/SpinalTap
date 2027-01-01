@@ -97,8 +97,6 @@ export interface RendererOptions {
   readonly crowdDistance?: number;
   /** The trial look of the city (ADR-0143, `?look=`); without it today's. */
   readonly look?: CityLook;
-  /** The characters' new shading (ADR-0142, `?shading=sheet`); without it today's. */
-  readonly shading?: "sheet";
 }
 
 /** The effects over the whole frame the game sets (ADR-0030): hits, quickhacks, heat, the scanner; the fog for the map preview. */
@@ -221,13 +219,13 @@ export class BabylonRenderer implements RenderPort {
   ) {
     const { scene } = stage;
     const tier = qualityTier(stage.options.quality);
-    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt, options.shading === "sheet");
+    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt);
     const high = tier.shadowMap > 1024;
     // Before any material: the wet presets compile with the probe in them.
     const fixed = () => [this.atmosphere.skyMesh, this.signage.mesh, ...this.farCity.meshes];
     this.wet = tier.wetProbe ? new WetAsphalt({ stage, size: tier.wetProbe, fixed }) : null;
     if (this.wet) this.materials.setEnvironment(this.wet.texture, WET_PRESETS);
-    this.shadow = new MoonShadow(scene, NIGHT_RIG, 28, tier.shadowMap, options.shading === "sheet");
+    this.shadow = new MoonShadow(scene, NIGHT_RIG, 28, tier.shadowMap);
     this.materials.setShadow({
       texture: this.shadow.texture,
       moving: this.shadow.movingTexture,

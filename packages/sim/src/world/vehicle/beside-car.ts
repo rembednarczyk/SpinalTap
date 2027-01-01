@@ -27,7 +27,7 @@ export type Gap = (p: P2) => number;
 const TOUCH = 1e-6;
 
 /** The distance from a box of half-sizes (hx to its right, hz ahead) at `at`, heading `yaw`. */
-export const carGap = (at: P2, yaw: number, hx: number, hz: number): Gap => {
+const boxGap = (at: P2, yaw: number, hx: number, hz: number): Gap => {
   const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
   return (p) => {
     const [dx, dz] = [p.x - at.x, p.z - at.z];
@@ -63,11 +63,11 @@ export const solidGaps = (ctx: SimContext, at: P2, reach: number, y: number): { 
 export const carGaps = (ctx: SimContext, y: number, self: EntityId | null): Gap[] => {
   const out: Gap[] = [];
   for (const v of ctx.world.with("vehicle")) {
-    if (v.id !== self && Math.abs(v.position.y - y) < BODY.height) out.push(carGap(v.position, v.yaw, v.vehicle.half.w, v.vehicle.half.l));
+    if (v.id !== self && Math.abs(v.position.y - y) < BODY.height) out.push(boxGap(v.position, v.yaw, v.vehicle.half.w, v.vehicle.half.l));
   }
   for (const e of ctx.world.with("car") as Iterable<Entity & { car: CarState }>) {
     const half = bodySpec(e.car.model).half;
-    if (e.id !== self && Math.abs(floorOf(e) - y) < BODY.height) out.push(carGap(e.position, e.yaw, half.x, half.z));
+    if (e.id !== self && Math.abs(floorOf(e) - y) < BODY.height) out.push(boxGap(e.position, e.yaw, half.x, half.z));
   }
   return out;
 };
