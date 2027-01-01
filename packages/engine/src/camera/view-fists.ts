@@ -78,8 +78,6 @@ const UPPERCUT: Punch = {
 };
 /** Both fists come in before the chest and this much down (m) as the leg goes out in a kick. */
 const KICK_TUCK = 0.05;
-/** The knee driven in on her left takes the left arm down out of its way, this much further (m). */
-const KNEE_CLEARS = 0.17;
 
 /**
  * The parry (ADR-0125 etap 3b, as “Outward Block” in third person): the lead left forearm sweeps
@@ -113,8 +111,6 @@ export interface FistSwing {
   readonly windup: number;
   readonly recovery: number;
   readonly move?: MeleeMove;
-  /** Begun off the ground. */
-  readonly air?: boolean;
 }
 
 /**
@@ -134,7 +130,7 @@ export const fistsInView = (origin: Vector3, guard: number, swing: FistSwing | n
     const at = mix(rest.at, key.cocked.at, key.through.at, cock, thru);
     const tuck = swing?.move === "kick" ? phase.cock : 0;
     at.x *= 1 - GUARD_CLOSE * Math.max(guard * (1 - (parry ? out : 0)), tuck);
-    at.y -= (KICK_TUCK + (side === "left" && !swing?.air ? KNEE_CLEARS : 0)) * tuck;
+    at.y -= KICK_TUCK * tuck;
     return {
       at: at.addInPlace(origin),
       fore: mix(rest.fore, key.cocked.fore, key.through.fore, cock, thru).normalize(),

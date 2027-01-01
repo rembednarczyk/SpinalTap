@@ -8,7 +8,7 @@ import { type CharacterRig, animateRig, buildHeroine, startDeath, startStagger, 
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
-import { DODGE_TIME, MOVE_IMPACT, type MoveClipId, dodgeWeight, moveClipOf, moveEase, moveTime, takeMoves } from "../src/renderer/clips/move-clips";
+import { DODGE_TIME, MOVE_IMPACT, type MoveClipId, dodgeWeight, hopAt, hopOf, moveClipOf, moveEase, moveTime, takeMoves } from "../src/renderer/clips/move-clips";
 import { swingEnd } from "../src/renderer/melee-timing";
 
 /*
@@ -49,31 +49,31 @@ const SHIN = 0.42;
 const STANDING: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
 
 /** The blows with a clip, whose they are, the simulation's times for them and how she moves. */
-const BLOWS: readonly { readonly id: MoveClipId; readonly move: MeleeMove; readonly own: boolean; readonly windup: number; readonly recovery: number; readonly motion: Motion; readonly limb: (r: CharacterRig) => Vector3 }[] = [
-  { id: "uppercut", move: "heavy", own: true, windup: 0.45, recovery: 0.7, motion: {}, limb: (r) => at(r, r.wristR) },
-  { id: "kickKnee", move: "kick", own: true, windup: 0.3, recovery: 0.65, motion: { speed: 6 }, limb: (r) => at(r, r.kneeL) },
-  { id: "kickFlying", move: "kick", own: true, windup: 0.3, recovery: 0.65, motion: { air: 1 }, limb: (r) => at(r, r.kneeL, SHIN) },
-  { id: "kickRound", move: "kick", own: false, windup: 0.45, recovery: 0.65, motion: {}, limb: (r) => at(r, r.kneeL, SHIN) },
+const BLOWS: readonly { readonly id: MoveClipId; readonly on: string; readonly move: MeleeMove; readonly own: boolean; readonly windup: number; readonly recovery: number; readonly motion: Motion; readonly limb: (r: CharacterRig) => Vector3 }[] = [
+  { id: "uppercut", on: "standing", move: "heavy", own: true, windup: 0.45, recovery: 0.7, motion: {}, limb: (r) => at(r, r.wristR) },
+  { id: "kickFlying", on: "off the ground", move: "kick", own: true, windup: 0.3, recovery: 0.65, motion: { air: 1 }, limb: (r) => at(r, r.kneeL, SHIN) },
+  { id: "kickFlying", on: "at a sprint", move: "kick", own: true, windup: 0.3, recovery: 0.65, motion: { speed: 6 }, limb: (r) => at(r, r.kneeL, SHIN) },
+  { id: "kickRound", on: "standing", move: "kick", own: false, windup: 0.45, recovery: 0.65, motion: {}, limb: (r) => at(r, r.kneeL, SHIN) },
 ];
 
 describe("the clip of each move (ADR-0125 4b2a)", () => {
-  it("a heavy blow, a kick at a sprint, off the ground and an NPC's each have their own", () => {
+  it("her kick at a sprint is the one off the ground (G-2368); a heavy blow and an NPC's kick have their own", () => {
     expect(moveClipOf("heavy", true, false)).toBe("uppercut");
     expect(moveClipOf("heavy", true, true)).toBe("uppercut");
-    expect(moveClipOf("kick", true, false)).toBe("kickKnee");
+    expect(moveClipOf("kick", true, false)).toBe("kickFlying");
     expect(moveClipOf("kick", false, false)).toBe("kickRound");
     expect(moveClipOf("kick", true, true)).toBe("kickFlying");
-    expect(new Set(BLOWS.map((b) => b.id)).size).toBe(4);
+    expect(new Set(BLOWS.map((b) => b.id)).size).toBe(3);
   });
 
-  it.each(BLOWS)("$id: the limb is furthest out within a frame of the simulation's blow", ({ id, move, own, windup, recovery, motion, limb }) => {
+  it.each(BLOWS)("$id $on: the limb is furthest out within a frame of the simulation's blow", ({ id, on, move, own, windup, recovery, motion, limb }) => {
     expect(moveTime(id, windup, windup, recovery)).toBeCloseTo(MOVE_IMPACT[id], 6);
     // Evenly up to it: no jump at the blow.
     expect(moveTime(id, windup / 2, windup, recovery)).toBeCloseTo(MOVE_IMPACT[id] / 2, 6);
     expect(moveTime(id, 0, windup, recovery)).toBe(0);
     expect(moveTime(id, swingEnd(windup, recovery), windup, recovery)).toBeCloseTo(BODY_CLIPS[id].cycle, 6);
     // On the figure: the limb's way out, frame by frame, against its stance's.
-    const r = fighter(id, motion);
+    const r = fighter(`${id} ${on}`, motion);
     const rest = limb(r).z;
     startSwing(r, 2, windup, recovery, { move, own });
     const way: { readonly t: number; readonly z: number; readonly y: number }[] = [];
@@ -94,10 +94,10 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
     expect(Math.min(...out)).toBeLessThanOrEqual(FRAME + 1e-6);
   });
 
-  it("the flying kick lands with the leg straight, not folding again", () => {
-    const r = fighter("straight", { air: 1 });
+  it.each([["off the ground", { air: 1 }], ["at a sprint", { speed: 6 }]] as const)("the flying kick %s lands with the leg straight, not folding again", (on, motion) => {
+    const r = fighter(`straight ${on}`, motion);
     startSwing(r, 2, 0.3, 0.65, { move: "kick", own: true });
-    for (let t = 0; t < 0.3 - DT / 2; t += DT) frame(r, { air: 1 });
+    for (let t = 0; t < 0.3 - DT / 2; t += DT) frame(r, motion);
     const [hip, knee, foot] = [at(r, r.legL), at(r, r.kneeL), at(r, r.kneeL, SHIN)];
     expect(Vector3.Dot(knee.subtract(hip).normalize(), foot.subtract(knee).normalize())).toBeGreaterThan(0.93);
   });
@@ -132,21 +132,37 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
     expect(r.hands.fist[0]).toBe(0);
   });
 
-  it("the kick on the run hardly leans her back: she runs on under it", () => {
+  it("an NPC's kick on the run hardly leans him back: he runs on under it", () => {
     const back = (motion: Motion): number => {
       const r = fighter("lean", motion);
       let most = 0;
-      startSwing(r, 2, 0.3, 0.65, { move: "kick", own: true });
-      for (let t = 0; t < 0.6; t += DT) {
+      startSwing(r, 2, 0.45, 0.65, { move: "kick", own: false });
+      for (let t = 0; t < 0.7; t += DT) {
         frame(r, motion);
         r.root.computeWorldMatrix(true);
         most = Math.max(most, -Vector3.TransformNormal(Vector3.Up(), r.body.computeWorldMatrix(true)).z);
       }
       return Math.asin(most);
     };
-    expect(back({ speed: 6 })).toBeLessThan(0.25);
-    expect(back({ speed: 6 })).toBeGreaterThan(0.17);
-    expect(back({})).toBeGreaterThan(0.3);
+    expect(back({ speed: 6 })).toBeLessThan(0.6 * back({}));
+  });
+
+  it("at a sprint she pushes off the ground into it, for the eye alone: up as the blow lands, down 0.24 s after; not off the ground already, nor an NPC", () => {
+    expect(hopAt(0.06, 0.3)).toBe(0);
+    expect(hopAt(0.3, 0.3)).toBeCloseTo(1, 6);
+    expect(hopAt(0.18, 0.3)).toBeCloseTo(0.75, 6);
+    expect(hopAt(0.54, 0.3)).toBe(0);
+    const kick = { move: "kick", own: true, elapsed: 0.3, windup: 0.3 } as const;
+    expect(hopOf(kick)).toBeCloseTo(0.16, 6);
+    for (const none of [{ ...kick, air: true }, { ...kick, own: false }, { ...kick, move: "heavy" } as const, null]) expect(hopOf(none)).toBe(0);
+    // On the figure: as much higher as the blow lands than the same kick off the ground, whose height is the simulation's.
+    const body = (motion: Motion): number => {
+      const r = fighter("hop", motion);
+      startSwing(r, 2, 0.3, 0.65, { move: "kick", own: true });
+      for (let t = 0; t < 0.3 - DT / 2; t += DT) frame(r, motion);
+      return r.body.position.y;
+    };
+    expect(body({ speed: 6 }) - body({ air: 1 })).toBeCloseTo(0.16, 1);
   });
 
   it("the uppercut leaves the fist up over the blow and goes back to the stance over the last half second", () => {
@@ -186,7 +202,7 @@ describe("how a move comes in and gives way (ADR-0125 4b2a)", () => {
   const [windup, recovery] = [0.3, 0.65];
   const total = swingEnd(windup, recovery);
   it("a kick is in by 0.1 s, going from 0.22 s before its end", () => {
-    const w = (t: number) => moveEase("kickKnee", t, windup, recovery, 0);
+    const w = (t: number) => moveEase("kickRound", t, windup, recovery, 0);
     expect(w(0)).toBe(0);
     expect(w(0.05)).toBeCloseTo(0.5, 6);
     expect(w(0.1)).toBeCloseTo(1, 6);
@@ -211,23 +227,13 @@ describe("how a move comes in and gives way (ADR-0125 4b2a)", () => {
   });
 });
 
-describe("a kick begun off the ground or on it stays the one it was (ADR-0125 4b2a)", () => {
-  const [windup, recovery] = [0.3, 0.65];
-  /** The kicking knee's bend (radians) as the blow lands, begun in `from` and gone on in `to` since 0.02 s before it. */
-  const bend = (name: string, from: Motion, to: Motion): number => {
+describe("a kick off the ground and on it is the same one, whatever she does in it (ADR-0125 4b2a, G-2368)", () => {
+  it.each([["landing", { air: 1 }, {}], ["taking off", { speed: 6 }, { speed: 6, air: 1 }]] as const)("%s in it, the leg stays straight", (name, from, to) => {
     const r = fighter(name, from);
-    startSwing(r, 2, windup, recovery, { move: "kick", own: true });
-    for (let t = 0; t < windup - 0.02 - 1e-9; t += DT) frame(r, from);
+    startSwing(r, 2, 0.3, 0.65, { move: "kick", own: true });
+    for (let t = 0; t < 0.28 - 1e-9; t += DT) frame(r, from);
     frame(r, to);
-    return Math.abs(r.kneeL.rotation.x);
-  };
-  it("landing, the flying kick's leg stays straight; taking off, the knee stays bent", () => {
-    const flying = bend("fly", { air: 1 }, { air: 1 });
-    const knee = bend("knee", { speed: 6 }, { speed: 6 });
-    expect(flying).toBeLessThan(0.3);
-    expect(knee).toBeGreaterThan(0.5);
-    expect(bend("landing", { air: 1 }, {})).toBeLessThan(0.3);
-    expect(bend("taking-off", { speed: 6 }, { speed: 6, air: 1 })).toBeGreaterThan(0.5);
+    expect(Math.abs(r.kneeL.rotation.x)).toBeLessThan(0.3);
   });
 });
 
