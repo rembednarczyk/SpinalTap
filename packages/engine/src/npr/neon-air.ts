@@ -55,7 +55,7 @@ export const NEON_AIR_LOOK = {
    * rise (of their grain a second), the share of the light round them and their own, warm colour and how much of it.
    */
   columns: { at: [[350.6, -98.6, 3.4], [361, -88.8, 4.4], [387, -96.8, 5.2]], far: [95, 120], rise: 0.13, light: 0.7, held: 0.35, own: "#c88c50", least: 1 },
-  /** On a phone, whose four readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
+  /** On a phone, whose three readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
   phone: { much: 0.36, tint: [1, 0.84, 1.2] },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
@@ -117,32 +117,24 @@ uniform vec4 neonAir;
 #ifdef WET_MIRROR
 /** The steam's time (s), and how much of it there is where the eye is. */
 uniform vec4 neonSteam;
-const vec3 STEAM_COLUMNS[${A.columns.at.length}] = vec3[](${A.columns.at.map(vec3s).join(", ")});
-
-/** The light of the columns of steam between the eye and a place \`dist\` metres along \`ray\`, linear: the vision's ("para"), a flat card turned to the eye. */
-vec3 steamColumns(vec3 ray, float dist) {
-  vec3 sum = vec3(0.0);
+/** The light of one column of steam (where: x, z, how tall; \`by\`: its grain) between the eye and a place \`dist\` metres along \`ray\`, linear: the vision's ("para"), a flat card turned to the eye. */
+vec3 steamColumn(vec3 ray, float dist, vec3 c, float by) {
   float level = max(length(ray.xz), 0.001);
   vec2 way = ray.xz / level;
-  for (int i = 0; i < ${A.columns.at.length}; i++) {
-    vec3 c = STEAM_COLUMNS[i];
-    vec2 to = c.xy - cameraPosition.xz;
-    float t = dot(to, way) / level;
-    if (t < 0.5 || t > dist + 0.4) continue;
-    vec3 a = cameraPosition + ray * t;
-    float y = (a.y - neonAir.x + 0.2) / c.z;
-    if (y < 0.0 || y > 1.0) continue;
-    float wide = (0.09 + 0.41 * y) * c.z;
-    float x = dot(a.xz - c.xy, vec2(-way.y, way.x)) - y * y * 0.5;
-    if (abs(x) > wide) continue;
-    vec2 at = vec2(x / wide * 1.3 + float(i) * 7.3, y * c.z * 0.9 - neonSteam.x * ${f(A.columns.rise * 6)});
-    float n = vnoise(at + 1.2 * vnoise(at * 0.5 + 3.1)) * 0.7 + vnoise(at * 2.7) * 0.3;
-    float much = smoothstep(1.0, 0.15, abs(x) / wide) * smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.45, y) * smoothstep(0.3, 0.62, n + 0.12 * (1.0 - y));
-    vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
-    l *= l * ${f(F.most)};
-    sum += much * (0.55 + 0.45 * smoothstep(0.5, 0.6, n)) * (l.rgb / (1.0 + ${f(A.columns.held)} * l.a) * ${f(A.columns.light)} + ${vec3s(linearOf(A.columns.own).map((c) => c * A.columns.least))});
-  }
-  return sum;
+  float t = dot(c.xy - cameraPosition.xz, way) / level;
+  if (t < 0.5 || t > dist + 0.4) return vec3(0.0);
+  vec3 a = cameraPosition + ray * t;
+  float y = (a.y - neonAir.x + 0.2) / c.z;
+  if (y < 0.0 || y > 1.0) return vec3(0.0);
+  float wide = (0.09 + 0.41 * y) * c.z;
+  float x = dot(a.xz - c.xy, vec2(-way.y, way.x)) - y * y * 0.5;
+  if (abs(x) > wide) return vec3(0.0);
+  vec2 at = vec2(x / wide * 1.3 + by, y * c.z * 0.9 - neonSteam.x * ${f(A.columns.rise * 6)});
+  float n = vnoise(at + 1.2 * vnoise(at * 0.5 + 3.1)) * 0.7 + vnoise(at * 2.7) * 0.3;
+  float much = (1.0 - smoothstep(0.15, 1.0, abs(x) / wide)) * smoothstep(0.0, 0.06, y) * (1.0 - smoothstep(0.45, 1.0, y)) * smoothstep(0.3, 0.62, n + 0.12 * (1.0 - y));
+  vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
+  l *= l * ${f(F.most)};
+  return much * (0.55 + 0.45 * smoothstep(0.5, 0.6, n)) * (l.rgb / (1.0 + ${f(A.columns.held)} * l.a) * ${f(A.columns.light)} + ${vec3s(linearOf(A.columns.own).map((c) => c * A.columns.least))});
 }
 #endif
 /** The neons' light the mist between the eye and a place throws to the eye, linear. */
@@ -154,20 +146,21 @@ vec3 neonHaze(vec3 p, float dist) {
   for (int i = 0; i < ${A.steps.full}; i++) {
     if (float(i) >= neonAir.y) break;
     float to = far * pow((float(i) + 1.0) / neonAir.y, ${f(A.thin)});
-    // Nothing of what is this near is seen (near), so it is not read either.
-    if (0.5 * (from + to) <= ${f(A.near[0])}) { from = to; continue; }
-    vec3 a = cameraPosition + ray * (0.5 * (from + to));
-    vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
-    l *= l * ${f(F.most)};
-    float high = a.y - neonAir.x;
-    float lies = (${f(A.even)} + ${f(1 - A.even)} * exp(-max(high, 0.0) / ${f(A.high)})) * (1.0 - smoothstep(${f(F.tall - F.under - F.rise - 8)}, ${f(F.tall - F.under - F.rise - 2)}, high));
+    // The mist this near is not seen, so it is not read either.
+    if (0.5 * (from + to) > ${f(A.near[0])}) {
+      vec3 a = cameraPosition + ray * (0.5 * (from + to));
+      vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
+      l *= l * ${f(F.most)};
+      float high = a.y - neonAir.x;
+      float lies = (${f(A.even)} + ${f(1 - A.even)} * exp(-max(high, 0.0) / ${f(A.high)})) * (1.0 - smoothstep(${f(F.tall - F.under - F.rise - 8)}, ${f(F.tall - F.under - F.rise - 2)}, high));
 #ifdef WET_MIRROR
-    if (neonAir.y > ${f(A.steps.full - 0.5)}) {
-      float end = smoothstep(${A.end.from.map(f).join(", ")}, 0.5 * (from + to)) * (1.0 - smoothstep(${A.end.to.map(f).join(", ")}, 0.5 * (from + to))) * (1.0 - smoothstep(${A.end.high.map(f).join(", ")}, high));
-      l.rgb = mix(l.rgb, mix(l.rgb, dot(l.rgb, ${vec3s(SEEN)}) * ${hueOf(A.end.hue)}, ${f(A.end.warm)}) * ${f(A.end.more)}, end);
-    }
+      if (neonAir.y > ${f(A.steps.full - 0.5)}) {
+        float end = smoothstep(${A.end.from.map(f).join(", ")}, 0.5 * (from + to)) * (1.0 - smoothstep(${A.end.to.map(f).join(", ")}, 0.5 * (from + to))) * (1.0 - smoothstep(${A.end.high.map(f).join(", ")}, high));
+        l.rgb = mix(l.rgb, mix(l.rgb, dot(l.rgb, ${vec3s(SEEN)}) * ${hueOf(A.end.hue)}, ${f(A.end.warm)}) * ${f(A.end.more)}, end);
+      }
 #endif
-    sum += l.rgb * (to - from) * lies * smoothstep(${f(A.near[0])}, ${f(A.near[1])}, 0.5 * (from + to)) / (1.0 + ${f(A.held)} * l.a);
+      sum += l.rgb * (to - from) * lies * smoothstep(${f(A.near[0])}, ${f(A.near[1])}, 0.5 * (from + to)) / (1.0 + ${f(A.held)} * l.a);
+    }
     from = to;
   }
   float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
@@ -184,7 +177,7 @@ vec3 neonHaze(vec3 p, float dist) {
 #endif
   sum = pow(sum / top, vec3(${f(A.clear)})) * light;
 #ifdef WET_MIRROR
-  if (neonSteam.y > 0.0) sum += steamColumns(ray, dist) * neonSteam.y;
+  if (neonSteam.y > 0.0) sum += (${A.columns.at.map((c, i) => `steamColumn(ray, dist, ${vec3s(c)}, ${f(i * 7.3)})`).join(" + ")}) * neonSteam.y;
 #endif
   return sum * neonAir.z;
 }

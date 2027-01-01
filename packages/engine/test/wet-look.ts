@@ -35,10 +35,10 @@ export const band = ([x, z]: V2, away: number, high: number): number => {
   const at = (k: number): number => noise(x / 2 ** k + k * 7, z / 2 ** k + k * 7);
   return mix(at(by), at(by + 1), ease(0.35, 0.65, size - by));
 };
-/** Of the light so much is mirrored: wet stone 5% straight down and 62% more at a grazing look, of which 36% is left; water 12% and 85%. */
+/** Of the light so much is mirrored: wet stone 8% straight down and 60% more at a grazing look, of which 36% is left; water 19% and 78%. */
 export const share = (water: number, down: number): number => {
   const graze = (1 - Math.min(1, Math.max(0, down))) ** 3;
-  return mix(0.05 + 0.62 * graze, 0.12 + 0.85 * graze, water) * mix(0.36, 1, water);
+  return mix(0.08 + 0.6 * graze, 0.19 + 0.78 * graze, water) * mix(0.36, 1, water);
 };
 /** The screen's colour of a light: over 0.6 it nears white. */
 export const screen = (c: C): number[] => {
@@ -58,11 +58,11 @@ export const inCircle = (c: C, on: number): number[] => {
   const over = Math.min(on * 1.3, 1) * 0.8 * (1 - ease(0.2, 0.5, its));
   return c.map((x, i) => mix(x + lamp[i]! * 0.075 * on, lamp[i]! * (its + 0.075 * on), over));
 };
-/** What the street takes of a thing by night: a light 1.45 times as clear, a white one 32% of itself; of a dark thing 8% in the night's violet. */
+/** What the street takes of a thing by night: 88% of a light 1.36 times as clear, of a white one 32% of that; of a dark thing 16% in the night's violet. */
 export const glow = (c: C): number[] => {
   const [top, its] = [Math.max(...c), dot(c, EYES)];
   const coloured = ease(0.12, 0.42, 1 - Math.min(...c) / Math.max(top, 0.0001));
   const night = hue("#523a6a");
   const lit = ease(0.14, 0.5, top / mix(3.2, 1, coloured));
-  return c.map((x, i) => mix(night[i]! * its * 0.08, Math.max(mix(its, x, 1.45), 0) * mix(0.32, 1, coloured), lit));
+  return c.map((x, i) => mix(night[i]! * its * 0.16, Math.max(mix(its, x, 1.36), 0) * mix(0.32, 1, coloured) * 0.88, lit));
 };
