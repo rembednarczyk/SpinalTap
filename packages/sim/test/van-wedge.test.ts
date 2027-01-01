@@ -12,8 +12,8 @@ import { halfSize, lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
 /*
- * A walker wedged between a delivery van and a wall goes on before the van's nose (G-2307): it held
- * the van for good.
+ * A walker wedged between a delivery van and a wall goes on before the van's nose (G-2307), and by a van that stands for the
+ * player people walk on (G-2306): it held the van for good, and they stood by it for as long as she did.
  */
 
 type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
@@ -113,6 +113,45 @@ describe("a walker wedged between a delivery van and a wall (G-2307)", () => {
   });
 });
 
+describe("a walker by a delivery van that stands for the player (G-2306)", () => {
+  const stands = van({ blocked: 4.1 });
+
+  it("walks on along it the way its route goes, once the van has stood so for four seconds", () => {
+    for (const dir of [1, -1] as const)
+      for (const side of [1, -1]) {
+        const go = (v: V) => {
+          const w = walker(1, side * 1.4, dir);
+          step(w, v);
+          w.position = spot(1, side * (FREE + 0.02));
+          return step(w, v)!;
+        };
+        const past = go(stands);
+        expect(past.along).toBeCloseTo(1.2 * dir, 6);
+        expect(past.right).toBeCloseTo(0, 6);
+        // It may yet go round her, or it goes: they wait.
+        expect(go(van({ blocked: 3.9 }))).toEqual({ along: 0, right: 0 });
+        expect(go(van({ blocked: 4.1, v: 0.1 }))).toEqual({ along: 0, right: 0 });
+      }
+  });
+
+  it("close by its side it goes along it and off it, before it first aside", () => {
+    const at = (fwd: number, lat: number, dir: 1 | -1) => step(walker(fwd, lat, dir), stands)!;
+    const beside = at(1, VAN.w + 0.36, 1);
+    expect(beside.along).toBeGreaterThan(0.9);
+    expect(beside.right / beside.along).toBeCloseTo(0.6, 6);
+    expect(at(1, -VAN.w - 0.36, -1).right).toBeLessThan(-0.5);
+    const before = at(VAN.l + 0.2, VAN.w + 0.34, 1);
+    expect(before.right).toBeGreaterThan(0.9);
+    expect(before.along).toBeLessThan(-0.5);
+  });
+
+  it("wedged there too it goes the other way along it", () => {
+    const w = walker(1, 1.4);
+    step(w, stands);
+    expect(after(w, 1.6, stands).along).toBeLessThan(-0.9);
+  });
+});
+
 describe("on Krakowskie", () => {
   const { length } = TRAFFIC_ROUTES[KRAKOWSKIE]!;
   const lane = TRAFFIC_ROUTES[KRAKOWSKIE]!;
@@ -162,5 +201,31 @@ describe("on Krakowskie", () => {
     }
     expect(car.vehicle.s).toBeGreaterThanOrEqual(s + 6);
     expect(hit).toBe(0);
+  });
+
+  it("nobody stands by the van for long while it stands for her (430 m)", () => {
+    const { sim, car, look, run } = scene(3, 425.5, 430);
+    look();
+    const at = new Map<number, { x: number; z: number; t: number }>();
+    let [longest, met] = [0, 0];
+    for (let k = 0; k < seconds(45); k++) {
+      run();
+      for (const e of sim.world.with("passerby")) {
+        const { x, z } = e.position;
+        if (!e.passerby.lane || Math.hypot(x - car.position.x, z - car.position.z) > 5.5) {
+          at.delete(e.id);
+          continue;
+        }
+        const was = at.get(e.id);
+        if (!was) met++;
+        if (!was || Math.hypot(x - was.x, z - was.z) > 0.4) at.set(e.id, { x, z, t: k });
+        else longest = Math.max(longest, (k - was.t) * SIM_DT);
+      }
+    }
+    // It still stands for her.
+    expect(car.vehicle.v).toBe(0);
+    expect(car.vehicle.s).toBeLessThan(426);
+    expect(met).toBeGreaterThan(0);
+    expect(longest).toBeLessThan(5);
   });
 });

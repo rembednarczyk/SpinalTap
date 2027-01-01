@@ -3,6 +3,8 @@ import { TRAFFIC_ROWS } from "../../content/traffic";
 import type { VanPass } from "../../world/activity-types";
 import type { VehicleState } from "../../world/components";
 import type { SimContext } from "../../world/context";
+import { crowdLane } from "../../world/crowd";
+import { laneGeom, lanePoint, nearestArc } from "../../world/crowd-lanes";
 import { BODY, SIDE_MARGIN } from "../traffic-bodies";
 import { type Walker, holdLanePlace } from "./crowd-walk";
 
@@ -21,6 +23,8 @@ const BACK = 0.6;
 const LEFT = 2;
 /** So long (s) at one place, within so much of it (m), a walker on its way by a van is wedged between it and a wall (G-2307). */
 const [WEDGED, HERE] = [1.5, 0.3];
+/** A van the player has held this long stands for good (s): it had its time to go round (`PASS_AFTER`), and people go by it (G-2306). */
+const STANDS = 4;
 
 type Van = { readonly id: EntityId; readonly position: Vec3; readonly yaw: number; readonly vehicle: VehicleState };
 
@@ -48,6 +52,16 @@ const touches = (v: Van, self: Walker): boolean => {
   return Math.abs(fwd) < v.vehicle.half.l + r && Math.abs(lat) < v.vehicle.half.w + r && Math.abs(self.position.y - v.position.y) < (self.body?.height ?? 0);
 };
 
+/** Which way along the van a walker's own route goes on: 1 past its nose, -1 past its tail. */
+const wayAlong = (self: Walker, tx: number, tz: number): 1 | -1 => {
+  const w = self.passerby.lane;
+  const lane = crowdLane(w.lane);
+  if (!lane) return -1;
+  const g = laneGeom(lane);
+  const p = lanePoint(g, nearestArc(g, self.position.x, self.position.z));
+  return (p.tx * tx + p.tz * tz) * w.dir < 0 ? -1 : 1;
+};
+
 /**
  * Counts how long the walker has not got on. Once wedged it goes the other way along the van, and wedged so too it tries
  * from the start again: `before` the van's nose, to the other side of it.
@@ -62,8 +76,9 @@ const watchWedge = (by: VanPass, p: Vec3, before: boolean, dt: number): void => 
 
 /**
  * Makes way for a van the walker touches: aside, on the side of the van it is on, until the van has room to drive by, then
- * waiting there until the van is past; then back to its route from where it stands. Wedged between the van and a wall it
- * goes on before the van's nose, and from there across it. False where no van is in question.
+ * waiting there until the van is past; then back to its route from where it stands. By a van that stands for the player it
+ * does not wait but walks on along it. Wedged between the van and a wall it goes on before the van's nose, and from there
+ * across it. False where no van is in question.
  */
 export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolean => {
   const w = self.passerby.lane;
@@ -80,21 +95,26 @@ export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolea
     return false;
   }
   w.van = van.id;
-  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false });
+  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, on: null });
   // Only before its nose is the other side in reach.
   const before = at.fwd > l;
   if (!before) by.side = at.lat < 0 ? -1 : 1;
   const { side } = by;
   const off = at.lat * side;
   const roomy = off >= half + BODY + SIDE_MARGIN + SPARE;
-  if (roomy) {
+  const stands = van.vehicle.blocked > STANDS && van.vehicle.v === 0;
+  if (roomy && !stands) {
     by.held = 0;
     self.velocity = { x: 0, y: 0, z: 0 };
     self.yaw = Math.atan2(-at.tz * side, at.tx * side);
     return true;
   }
   watchWedge(by, self.position, before, dt);
-  const [aside, along] = [by.side, by.turned ? BACK : -BACK];
+  // Beside a van that stands, along it, and no nearer its side; before it, or a van that drives on, aside.
+  const past = stands && off >= half + (self.body?.radius ?? BODY);
+  if (past) by.on ??= wayAlong(self, at.tx, at.tz);
+  const [out, on] = past ? [roomy ? 0 : BACK, by.on ?? -1] : [1, -BACK];
+  const [aside, along] = [out * by.side, by.turned ? -on : on];
   const v = w.speed / Math.hypot(aside, along);
   self.velocity = { x: (at.tz * aside + at.tx * along) * v, y: 0, z: (-at.tx * aside + at.tz * along) * v };
   self.yaw = Math.atan2(self.velocity.x, self.velocity.z);
