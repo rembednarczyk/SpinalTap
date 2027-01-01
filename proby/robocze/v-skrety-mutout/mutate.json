@@ -1,0 +1,276 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-skrety-mut.json",
+ "ref": "HEAD",
+ "sha": "2f26e58ad8225391b2e3a332f9db00472b487c14",
+ "baseline": {
+  "files": 6,
+  "tests": 65,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "petla zawrotki od konca luku",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 12,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) holds the patrol cars' graph of the whole city: its nodes and the edges out of each, in their order: AssertionError: expected [ …(846) ] to deeply equal [ …(846) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts",
+    "packages/sim/test/police-lanes.test.ts"
+   ],
+   "key": "e10511333da426b3"
+  },
+  {
+   "name": "dwa pasy wlaczaja sie w jeden",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 21,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-junctions.test.ts > turns at junctions (ADR-0055) is a pure function of the lanes: the same routes every time, in the same order: AssertionError: expected [ { …(11) }, { …(8) }, …(127) ] to deeply equal [ { …(11) }, { …(8) }, …(127) ]",
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) joins the whole city's routes from the tiles, to the bit, and puts every point where the route made in the game does: AssertionError: expected [ { …(11) }, { …(8) }, …(127) ] to deeply equal [ { …(11) }, { …(8) }, …(127) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts"
+   ],
+   "key": "a9938f8f204313bc"
+  },
+  {
+   "name": "skret czyta pasy juz zmienione",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 41,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts"
+   ],
+   "key": "29bc09738cc7d770"
+  },
+  {
+   "name": "toczacy sie wolno liczony jako stojacy",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 21,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-turns-out.test.ts > a car turning out of its lane's end in her sight (G-2288) with its nose already in the other's way it goes on and clears the street, the other slowing down behind it: AssertionError: expected 10.266666666666667 to be less than 7.75"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts"
+   ],
+   "key": "70ebbd1020b14296"
+  },
+  {
+   "name": "ustepowanie przed regula ciala na miejscu",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 21,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts"
+   ],
+   "key": "f6f4e0ee8820fa9a"
+  },
+  {
+   "name": "odstep 4 s za krotki 3",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-turns-out.test.ts > a car turning out of its lane's end in her sight (G-2288) one 56 m down Szkolna keeps its pace past the one that stopped for it: AssertionError: expected 4 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "8fbce5a60e201dfb"
+  },
+  {
+   "name": "odstep 4 s za dlugi 6",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-turns-out.test.ts > a car turning out of its lane's end in her sight (G-2288) does not wait for one still far down the street: AssertionError: expected 0.5242338782554302 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "a6c97954e1fdc250"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v-skrety: miejsca nieobjete przez autora",
+  "mutacje": [
+   {
+    "nazwa": "petla zawrotki od konca luku",
+    "plik": "packages/sim/src/content/lane-graph-make.ts",
+    "tekst": "out[index.get(`${i}:${ownEnd(r)}`)!]!.push({ to: ids[0]!",
+    "zamiana": "out[last]!.push({ to: ids[0]!",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-tiles.test.ts",
+     "packages/sim/test/police-lanes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dwa pasy wlaczaja sie w jeden",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "if (out[i]!.then || taken.has(j)) continue;",
+    "zamiana": "if (out[i]!.then) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-tiles.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skret czyta pasy juz zmienione",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "const turn = turnArc(routes[i]!, routes[j]!, s);",
+    "zamiana": "const turn = turnArc(out[i]!, out[j]!, s);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-tiles.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts"
+    ]
+   },
+   {
+    "nazwa": "toczacy sie wolno liczony jako stojacy",
+    "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "(out ? a.vehicle.v === 0 && atA > 0 : b.vehicle.v === 0 && atB > 0)",
+    "zamiana": "(out ? a.vehicle.v < 3 && atA > 0 : b.vehicle.v < 3 && atB > 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ustepowanie przed regula ciala na miejscu",
+    "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "  if ((atA <= 0) !== (atB <= 0)) return atA <= 0;\n",
+    "zamiana": "  if (out !== outB) return outB;\n  if ((atA <= 0) !== (atB <= 0)) return atA <= 0;\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odstep 4 s za krotki 3",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "const TURN_OUT_GAP = 4;",
+    "zamiana": "const TURN_OUT_GAP = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odstep 4 s za dlugi 6",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "const TURN_OUT_GAP = 4;",
+    "zamiana": "const TURN_OUT_GAP = 6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ]
+   }
+  ]
+ }
+}
