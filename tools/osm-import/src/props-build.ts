@@ -26,6 +26,7 @@ import { type PropsStats, placeProps } from "./props-gen.ts";
 import { loadBuildingTags, loadNodeTags } from "./props-art.ts";
 import type * as DecalWalls from "./decal-walls.ts";
 import type * as VenueBoards from "./venue-boards.ts";
+import { churchHouses, loadChurchLand } from "./church-land.ts";
 import { type DecalsOut, addDecals } from "./props-decals.ts";
 import { Site } from "./props-site.ts";
 import { SITES_OUT, emitSites, loadSiteOutlines, planSites } from "./construction-table.ts";
@@ -165,6 +166,8 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
     poleLamp: decalWalls.poleLampAt,
     blockOf: decalWalls.furnitureBlock,
     passages: decalWalls.PASSAGES,
+    hebi: decalWalls.hebiPlaces(),
+    church: churchHouses(chunks, loadChurchLand()),
   });
   // The still crowd (ADR-0058 stage 8) last: it keeps clear of every piece, and of the simulation's moving
   // crowd, which seats itself on this run's furniture (the crowd does not read the figures).

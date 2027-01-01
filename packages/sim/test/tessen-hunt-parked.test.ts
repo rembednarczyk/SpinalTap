@@ -6,12 +6,12 @@ import { hitsOf } from "./crash-pace-scene";
 import { hunted, tenOClock } from "./police-crew-scene";
 import { teleportPlayer } from "./helpers";
 
-/* Tessen's hunt on foot on a street with cars parked by it (G-2225): its driver saw none of them, and drove into two within 4 s. */
+/* Tessen's hunt on foot on a street with cars parked by it (G-2225): its driver saw none of them, and drove into two within 4 s (seed 739; with the lane going on into Narutowicza, G-2288, the seed is 775). */
 
 describe("Tessen's hunt by the parked cars of a street (G-2225)", () => {
   it("on Kapucyńska its cars come to her and drive into none", () => {
     const lane = TRAFFIC_ROUTES[9]!;
-    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 739 }, undefined, "off", "low");
+    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 775 }, undefined, "off", "low");
     const p = lanePose(lane, 170, 6);
     const her = ground(p.x, p.z, 0.05);
     teleportPlayer(sim, her, p.yaw);

@@ -14,6 +14,8 @@ export interface ToonPreset {
   readonly surface?: "concrete" | "metal";
   /** Vertex alpha carries flags (ADR-0027): 1 painted, 0.5 wet, 0 self-lit. */
   readonly vertexFlags?: boolean;
+  /** Has the walls' graffiti in it (`wall-graffiti.ts`). */
+  readonly graffiti?: boolean;
   /** City from map data (ADR-0044): facades or ground surfaces painted from two UV channels. */
   readonly city?: "facade" | "ground";
   /** The map city's ground: its third UV channel is the water field (ADR-0084). */
@@ -105,7 +107,7 @@ export const PRESETS = {
   mapGround: { base: "#ffffff", gloss: 0.2, rimStrength: 0, vertexFlags: true, city: "ground", water: true },
   mapTerrain: { base: "#ffffff", gloss: 0, rimStrength: 0, vertexFlags: true, city: "ground" },
   // Street furniture of the map city (ADR-0047): thin instances and far meshes coloured per vertex, self-lit glass and neon in the alpha.
-  streetProp: { base: "#ffffff", gloss: 0.25, rimStrength: 0.14, rim: "#8fb3c9", vertexFlags: true },
+  streetProp: { base: "#ffffff", gloss: 0.25, rimStrength: 0.14, rim: "#8fb3c9", vertexFlags: true, graffiti: true },
 } as const satisfies Record<string, ToonPreset>;
 
 export type PresetName = keyof typeof PRESETS;

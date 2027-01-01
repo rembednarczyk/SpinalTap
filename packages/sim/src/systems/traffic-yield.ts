@@ -5,7 +5,7 @@ import type { Entity, VehicleState } from "../world/components";
 import type { SimContext } from "../world/context";
 import { reactionOf } from "../world/driver-profile";
 import { lanePose } from "../world/traffic";
-import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, goesFirst } from "./traffic-bodies";
+import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, goesFirst, turnsOut } from "./traffic-bodies";
 import { CRAWL, creepBy, safeSpeed } from "./traffic-headway";
 import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
@@ -67,10 +67,15 @@ const CROSS_MARGIN = 0.5;
 export const MERGE_COS = 0.7;
 /** How far ahead both look for a crossing (m): far enough to stop from a hurried drive (art. 25 ust. 1 PoRD, no number). */
 export const CROSS_LOOK = 25;
+/**
+ * The gap in the street's traffic one turning out of its lane's end waits for (s): the seconds its turn takes it at `TURN_SPEED`,
+ * some 8-12 m of arc and its own length behind it. Rule of the game (art. 25 ust. 1 PoRD, no number).
+ */
+const TURN_OUT_GAP = 4;
 
 /**
  * Turns at a crossing: where the two vehicles' lines meet ahead of `self`, the one nearer the
- * meeting point goes first (the lower id on a tie) and the other stops short of it; a vehicle
+ * meeting point goes first (the lower id on a tie; one turning out of its lane's end last, `turnsOut`) and the other stops short of it; a vehicle
  * already over the crossing always goes on and clears it, so two never wait for each other.
  * The most `self` may drive giving way, Infinity where it does not.
  */
@@ -87,7 +92,11 @@ const yieldAtCrossing = (self: Vehicle, o: Vehicle, pose: { x: number; z: number
   if (mine - st.half.l < CROSS_MARGIN || mine > CROSS_LOOK) return Infinity;
   if (theirs < -clear || theirs > CROSS_LOOK) return Infinity;
   const onIt = Math.abs(theirs) < clear;
-  const first = theirs < mine - CROSS_MARGIN || (Math.abs(theirs - mine) <= CROSS_MARGIN && o.id < self.id);
+  const nearer = theirs < mine - CROSS_MARGIN || (Math.abs(theirs - mine) <= CROSS_MARGIN && o.id < self.id);
+  // One turning out of its lane's end gives way to the one along the street it turns into, nearer or not (G-2288),
+  // unless it already stands in that one's way: then the nearer goes, and it clears the street.
+  const [out, outO] = [turnsOut(self, mine), turnsOut(o, theirs)];
+  const first = out === outO || (out && bodiesMeet(self, 0, o, CROSS_LOOK) !== null) ? nearer : out;
   if (!onIt && !first) return Infinity;
   const gap = mine - st.half.l - o.vehicle.half.w - CROSS_MARGIN;
   return gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP));
@@ -318,7 +327,8 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
       }
       // Crossing round a bend, the other's body may sweep across its lane before their lines meet (G-1458): their bodies
       // read as far ahead of the other as the crossing rule looks, not its stopping distance alone.
-      hold(out, giveWayToBody(self, o, reach, false, CROSS_LOOK));
+      // Turning out of its lane's end it looks as far back along the street as one comes in while it turns (G-2288).
+      hold(out, giveWayToBody(self, o, reach, false, turnsOut(self, reach) ? Math.max(CROSS_LOOK, o.vehicle.v * TURN_OUT_GAP) : CROSS_LOOK));
       const crossing = yieldAtCrossing(self, o, pose, ox, oz);
       // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on
       // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.
