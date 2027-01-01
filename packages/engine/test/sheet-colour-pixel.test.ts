@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SHEET_TONES, type SheetTone } from "../src/npr/sheet-tones";
-import { toonPixel } from "./toon-pixel";
+import { toonCost, toonPixel } from "./toon-pixel";
 
 /**
  * The numbers of the sheet shading's colour (ADR-0142 C4, accepted by the user on 1.01), worked out on the CPU. What is expected is written here as a number,
@@ -71,5 +71,19 @@ describe("the paint", () => {
     const SKIN = [0.7, 0.5, 0.42];
     const [crowd, own] = [paint("cloth", SKIN, {}, ["SHEET_VERTEX_TONE"]), paint("skin", SKIN)];
     expect(crowd.map((v, i) => v / own[i]!)).toEqual([1.1, 1, 1.01].map((v) => expect.closeTo(v, 3)));
+  });
+});
+
+describe("the price of a pixel", () => {
+  const ops = (vNormal: V3, sheetFilm = 0): number => {
+    const t = SHEET_TONES.cloth;
+    return toonCost({ defines: ["SHEET", "TEXTURE"], with: { ...FULL, fill: 1, sheetLight: [...t.light], sheetShade: [...t.shade], sheetDeep: [...t.deep], sheetEdge: 1, sheetGamma: 1, sheetFilm, sheetKind: [...t.kind], vNormal: [...vNormal], world: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] } as never }).ops;
+  };
+  it("has the film's curve only on a file painted for it, and the light from behind only on an edge", () => {
+    const plain = ops([0, 0, 1]);
+    expect(ops([0, 0, 1], 1) - plain).toBeGreaterThan(80);
+    // Turned from the eye by 0.56, under where that light begins, and by 0.64.
+    expect(ops([0.898, 0, 0.44])).toBe(plain);
+    expect(ops([0.933, 0, 0.36]) - plain).toBeGreaterThan(40);
   });
 });

@@ -88,15 +88,19 @@ uniform sampler2D sheetSampler;
  * Whether an edge turned from the eye is the figure's outline (1) or a hollow, where the smoothed normals turn as well (0: a crotch, an armpit, under a buttock):
  * the surface itself turns away and bulges, and does not look down. \`away\`: 0 close by, 1 from afar, where a rim begins at a lesser turn.
  */
-float outerEdge(vec3 n, vec3 v, float away) {
-  float turned = abs(dot(normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)) + 1e-12), v));
-  float d = length(cameraPosition - vWorldPos), facing = dot(n, v);
-  vec2 deeper = vec2(dFdx(d), dFdy(d));
-  float bulge = dot(vec2(dFdx(facing), dFdy(facing)), deeper) / max(dot(deeper, deeper), 1e-12);
+float outerEdgeOf(vec3 right, vec3 down, vec2 deeper, vec2 bend, vec3 n, vec3 v, float away) {
+  float turned = abs(dot(normalize(cross(right, down) + 1e-12), v));
+  float bulge = dot(bend, deeper) / max(dot(deeper, deeper), 1e-12);
   return (1.0 - smoothstep(mix(0.5, 0.64, away), mix(0.65, 0.8, away), turned)) * (1.0 - smoothstep(0.0, 2.0, bulge)) * smoothstep(-0.35, -0.05, n.y);
+}
+float outerEdge(vec3 n, vec3 v, float away) {
+  float d = length(cameraPosition - vWorldPos), facing = dot(n, v);
+  return outerEdgeOf(dFdx(vWorldPos), dFdy(vWorldPos), vec2(dFdx(d), dFdy(d)), vec2(dFdx(facing), dFdy(facing)), n, v, away);
 }
 vec3 sheetPainted(vec3 c) {
   c = mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
+  // Every other file's paint is as it is, spared the curve's price.
+  if (sheetFilm <= 0.0) return c;
   const vec3 eye = vec3(0.299, 0.587, 0.114);
   vec3 drawn = ${filmBack("c")};
   float seen = dot(c, eye);
@@ -247,15 +251,19 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
 #ifdef SHEET
   // A light behind the figure, across from the key: a hard line on one side only. Smoothed normals would turn it on in hollows too (a crotch, an armpit),
   // so the surface itself must turn away from the eye and bulge, and only its last two centimetres count, none of them looking down.
-  float facing = dot(n, v);
-  vec3 across1 = dFdx(vWorldPos) - v * dot(dFdx(vWorldPos), v);
-  float toEdge = max(facing, 0.0) * length(across1) / max(length(vec2(dFdx(facing), dFdy(facing))), 1e-5);
-  float line = outerEdge(n, v, 0.0) * (1.0 - smoothstep(0.012, 0.026, toEdge));
-  float back = smoothstep(0.6, 0.63, fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
+  // The derivatives are read outside the branch, which most of a figure, turned to the eye, never enters.
+  float facing = dot(n, v), away1 = length(cameraPosition - vWorldPos);
+  vec3 right1 = dFdx(vWorldPos), down1 = dFdy(vWorldPos);
+  vec2 deeper1 = vec2(dFdx(away1), dFdy(away1)), bend1 = vec2(dFdx(facing), dFdy(facing));
+  if (fres > 0.6) {
+    float toEdge = max(facing, 0.0) * length(right1 - v * dot(right1, v)) / max(length(bend1), 1e-5);
+    float line = outerEdgeOf(right1, down1, deeper1, bend1, n, v, 0.0) * (1.0 - smoothstep(0.012, 0.026, toEdge));
+    float back = smoothstep(0.6, 0.63, fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
 #ifdef DUSK
-  back *= 1.0 - duskNow.x;
+    back *= 1.0 - duskNow.x;
 #endif
-  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
+    color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
+  }
 #ifdef DUSK
   color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)));
 #endif
