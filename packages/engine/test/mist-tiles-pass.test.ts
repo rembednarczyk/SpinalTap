@@ -7,7 +7,9 @@ import { NIGHT_RIG } from "../src/npr/lighting";
 import { MIST_TILES, MIST_TILES_SAMPLER } from "../src/npr/mist-tiles";
 import { NEON_AIR_SAMPLER } from "../src/npr/neon-air";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WET_MIRROR } from "../src/npr/wet-mirror";
+import { preprocess } from "./glsl-functions";
 
 /** The tiles of the neons' mist in the city's programs (`mist-tiles-pass.ts`, ADR-0079): whose eye they are of, and when they are drawn. */
 
@@ -41,6 +43,20 @@ describe("the tiles of the neons' mist", () => {
 
   it("are the wet look's own where the city has it", () => {
     expect([city({ ink: true, dusk: true, wet: true }), city()].map(({ tiles }) => String(tiles.defines).includes(WET_MIRROR))).toEqual([true, false]);
+  });
+
+  it("leave every surface of the full look within the 16 textures a phone's card has for one", () => {
+    const all = { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: true, wet: true, figures: true };
+    const { materials } = city(all);
+    const textures = (["facade", "mapGround", "mapTerrain", "dressing"] as const).map((preset) => {
+      const text = preprocess(TOON_FRAGMENT, (materials.get(preset) as unknown as { options: { defines: string[] } }).options.defines);
+      const named = [...text.matchAll(/^\s*uniform\s+(?:highp\s+|mediump\s+|lowp\s+)?sampler\w+\s+(\w+)\s*;/gm)].map((m) => m[1]!);
+      return [preset, named.filter((name) => text.split(new RegExp(`\\b${name}\\b`)).length > 2)] as const;
+    });
+    for (const [preset, names] of textures) {
+      expect(names, preset).toContain(MIST_TILES_SAMPLER);
+      expect(names.length, `${preset}: ${names.join(" ")}`).toBeLessThanOrEqual(16);
+    }
   });
 
   it("are nobody's till they are drawn, then the camera's: its place, its way, its lens and a pixel of its picture", () => {
