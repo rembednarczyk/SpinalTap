@@ -68,6 +68,8 @@ export interface CharacterModelSpec {
    * body has no springs of its own (`hasStillBody`, G-2005).
    */
   readonly child?: boolean;
+  /** Its pictures are painted brighter than their drawing, for today's shading: the sheet shading takes that back (`SHEET_FILM`, ADR-0142). */
+  readonly film?: boolean;
 }
 
 /**
@@ -158,9 +160,9 @@ export const pluginExtensionFor = (url: string): string | undefined =>
  * compiles VERTEXCOLOR into the toon shader for any mesh with the buffer, and the albedo is
  * multiplied by it: `kaito.vrm` carries one of zeros and drew as a black figure (G-474).
  *
- * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`).
+ * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`). `film`: the file's `CharacterModelSpec.film`.
  */
-export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map()): void => {
+export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false): void => {
   const replaced = new Set<unknown>();
   const groups = new Map<string, AbstractMesh[]>();
   const dataIds = new Map<object, number>();
@@ -179,7 +181,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
     const named = readSourceMaterial(mesh.material);
     // A head in the same skin as the body (`seki.vrm`) is a face by its mesh alone.
     const file = named.tone === "skin" && /\bface(\b|_)/i.test(mesh.name) ? { ...named, tone: "face" as const } : named;
-    const own = file.shade ? file : { ...file, shade: shades?.get(mesh) ?? null };
+    const own = { ...file, shade: file.shade ?? shades?.get(mesh) ?? null, film };
     const source = lining && own.part === "skin" ? { ...own, leggings: leggingsOn(mesh, lining, true) } : own;
     replaced.add(mesh.material);
     if (source.hidden) {
@@ -384,7 +386,7 @@ export class ModelLibrary {
           const { texture } = readSourceMaterial(m);
           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
         }
-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung);
+        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung, spec.film);
         boxSkinnedMeshes(container.meshes);
         shareBodyBox(container.meshes);
         reportTextures(spec.url, container.textures);

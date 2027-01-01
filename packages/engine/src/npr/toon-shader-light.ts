@@ -3,7 +3,7 @@
  * what the shading of the characters changes stands here, the city's own light in `dusk-look.ts` and `neon-*.ts`.
  */
 import { DUSK_LOOK } from "./dusk-look";
-import { SHEET_TONES } from "./sheet-tones";
+import { SHEET_FILM, SHEET_TONES } from "./sheet-tones";
 
 /** The numbers of the sheet shading (ADR-0142). */
 export const SHEET_LOOK = {
@@ -44,6 +44,13 @@ const vec = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const pair = (p: readonly number[]): string => p.map(f).join(", ");
 
+/** The drawing's colour by the file's (`SHEET_FILM`), a broken line as the sum of its bends. */
+const filmBack = (c: string): string => {
+  const { file, drawn } = SHEET_FILM;
+  const slope = (row: readonly number[], i: number): number => (i < 0 ? 0 : (row[i + 1]! - row[i]!) / (file[i + 1]! - file[i]!));
+  return file.slice(0, -1).map((x, i) => `vec3(${drawn.map((row) => (slope(row, i) - slope(row, i - 1)).toFixed(4)).join(", ")}) * max(${c} - ${(x / 255).toFixed(4)}, 0.0)`).join(" + ");
+};
+
 /** What the sheet shading takes besides. */
 export const SHEET_GLSL = /* glsl */ `#ifdef SHEET
 /** What the material's tone multiplies the paint by in the light, the shade and the deepest shade. */
@@ -54,6 +61,8 @@ uniform vec3 sheetDeep;
 uniform float sheetEdge;
 /** 1 when the texture comes decoded from sRGB: the paint is mixed and shown as it was painted. */
 uniform float sheetGamma;
+/** 1 on a file painted brighter for today's shading. */
+uniform float sheetFilm;
 /** x: 1 on skin, -1 on an eye, y: how much a dark paint is lifted. */
 uniform vec2 sheetKind;
 /** How much of skin a point is (the crowd's by its colour). */
@@ -78,7 +87,11 @@ float outerEdge(vec3 n, vec3 v, float away) {
   return (1.0 - smoothstep(mix(0.5, 0.64, away), mix(0.65, 0.8, away), turned)) * (1.0 - smoothstep(0.0, 2.0, bulge)) * smoothstep(-0.35, -0.05, n.y);
 }
 vec3 sheetPainted(vec3 c) {
-  return mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
+  c = mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
+  const vec3 eye = vec3(0.299, 0.587, 0.114);
+  vec3 drawn = ${filmBack("c")};
+  float seen = dot(c, eye);
+  return mix(c, min(drawn * pow(seen / max(dot(drawn, eye), 0.004), ${f(SHEET_FILM.keep)}), 1.0), sheetFilm * (1.0 - smoothstep(${pair(SHEET_FILM.bright)}, seen)));
 }
 #endif
 `;

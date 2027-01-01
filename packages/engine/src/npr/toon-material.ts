@@ -45,6 +45,8 @@ export interface ImportedMaterialOptions {
   /** What it paints and the shade painted for it (the sheet shading, ADR-0142); without a tone the preset's. */
   readonly tone?: SheetTone | null;
   readonly shade?: Texture | null;
+  /** Its picture is brighter than its drawing, for today's shading (`SHEET_FILM`). */
+  readonly film?: boolean;
 }
 
 /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
@@ -138,9 +140,9 @@ export class ToonMaterials {
   }
 
   /** How a surface of a character (`fill`) is shaded on the sheet; null for the rest and without the sheet shading. */
-  private sheetOf(preset: PresetName, { tone = null, shade = null }: Pick<ImportedMaterialOptions, "tone" | "shade"> = {}): ToonMaterialSpec["sheet"] {
+  private sheetOf(preset: PresetName, { tone = null, shade = null, film = false }: Pick<ImportedMaterialOptions, "tone" | "shade" | "film"> = {}): ToonMaterialSpec["sheet"] {
     const p: ToonPreset = PRESETS[preset];
-    return this.sheet && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade } : null;
+    return this.sheet && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade, film } : null;
   }
 
   /**
@@ -154,7 +156,7 @@ export class ToonMaterials {
     const cut = !blend && !lining && options.alphaTest === true && texture !== null && mayCut(texture);
     const tint = options.tint === true && texture !== null;
     const sheet = this.sheetOf(preset, options);
-    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}${sheet ? `:${sheet.tone}` : ""}`;
+    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}${sheet ? `:${sheet.tone}${sheet.film ? ":film" : ""}` : ""}`;
     return this.cached(key, () => {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
       const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook, sheet });

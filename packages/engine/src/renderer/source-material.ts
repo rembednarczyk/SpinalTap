@@ -9,6 +9,8 @@ export interface SourceMaterial {
   readonly alphaTest: boolean;
   readonly alphaBlend: boolean;
   readonly doubleSided: boolean;
+  /** The file's pictures are brighter than their drawing (`CharacterModelSpec.film`). */
+  readonly film?: boolean;
   /**
    * Inverted-hull ink. Off for the face (the hull shows through the eye sockets), for
    * blended layers and for double-sided cut-out cards like hair strands, whose hull would

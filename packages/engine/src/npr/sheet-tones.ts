@@ -10,10 +10,22 @@ export const SHEET_MAP = "SHEET_MAP";
 /** The mesh has its colours on the vertices, skin and cloth on one material: the tone is told from the colour. */
 export const SHEET_VERTEX_TONE = "SHEET_VERTEX_TONE";
 
-export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetKind"] as const;
+export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetFilm", "sheetKind"] as const;
 export const SHEET_SAMPLER = "sheetSampler";
 
 type Rgb = readonly [number, number, number];
+
+/**
+ * A file of the character generator painted for today's shading (`film` in `tools/blender/characters/paint.py`, its two tables): brighter and greyer than its drawing,
+ * as that shading darkens a colour and pulls its channels apart. The sheet shading does neither: it takes the drawing's hue back whole, its darkness by a power
+ * (`keep`: the share of the file's brightness), and leaves what is bright (`bright`, from, to: skin and white), which the curve hardly changes.
+ */
+export const SHEET_FILM = {
+  file: [0, 40, 80, 120, 160, 200, 220],
+  drawn: [[0, 7, 28, 67, 125, 206, 255], [0, 8, 29, 69, 130, 214, 255], [0, 9, 35, 82, 153, 254, 256]],
+  keep: 0.5,
+  bright: [0.62, 0.78],
+} as const;
 
 /** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes; `kind`: 1 on skin and -1 on an eye, and how much a dark paint is lifted (-1 on a face, which takes the signs' light in a shape of its own). */
 export interface SheetPaint {

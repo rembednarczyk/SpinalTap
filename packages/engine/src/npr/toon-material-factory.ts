@@ -105,7 +105,7 @@ export interface ToonMaterialSpec {
   /** The parts of the trial look compiled in (ADR-0143). */
   readonly look?: CityLook;
   /** The sheet shading (ADR-0142) of a character's surface: what it paints and the shade its file brings; null: today's shading. */
-  readonly sheet?: { readonly tone: SheetTone; readonly shade: BaseTexture | null } | null;
+  readonly sheet?: { readonly tone: SheetTone; readonly shade: BaseTexture | null; readonly film?: boolean } | null;
   /** No pass draws the wet street's reflections (a phone): the ground does. */
   readonly mirrorsItself?: boolean;
 }
@@ -183,6 +183,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     m.setColor3("sheetDeep", Color3.FromArray(tone.deep));
     m.setFloat("sheetEdge", tone.edge);
     m.setVector2("sheetKind", { x: tone.kind[0], y: tone.kind[1] });
+    m.setFloat("sheetFilm", texture && sheet.film ? 1 : 0);
     m.setFloat("sheetGamma", texture && !texture.gammaSpace ? 1 : 0);
     if (shade) m.setTexture(SHEET_SAMPLER, shade);
   }
