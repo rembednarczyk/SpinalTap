@@ -76,7 +76,7 @@ export interface EngineCard {
   readonly common: { readonly share: number; readonly length: number };
   /** The silencer: length of its chambers (m), and the cutoff of its packing (Hz). */
   readonly silencer: { readonly chambers: readonly number[]; readonly packing: number };
-  /** Radius of the exhaust's end, m. */
+  /** Radius of the exhaust's end, m. Not read yet: stage 1 takes one fixed edge of 600 Hz for every engine. */
   readonly tail: number;
   /** Friction torque at rest and at 1000 rpm more, N·m. */
   readonly friction: readonly [still: number, perThousand: number];

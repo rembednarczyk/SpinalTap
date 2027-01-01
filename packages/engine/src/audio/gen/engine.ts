@@ -164,7 +164,7 @@ export const engine = (card: EngineCard, run: EngineRun, seed: number, sampleRat
       const end = pipes[b]!.next(flows[b]!);
       together += end * card.common.share;
       const own = ends[b]!.silencer.next(end) * (1 - card.common.share);
-      // An open end sounds by how fast its flow changes, up to the pitch its radius carries.
+      // An open end sounds by how fast its flow changes, up to a fixed 600 Hz (the card's `tail` is not read yet).
       sound += card.banks[b]!.near * ends[b]!.edge.high(own);
       gas += Math.abs(own);
     }

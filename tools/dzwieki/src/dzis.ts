@@ -1,4 +1,4 @@
-/** The engine as the game plays it today (`engine-loop.ts`): one recorded loop pitched with the revs, and the same over the whole range of them. */
+/** The engine much as the game plays it today (`engine-loop.ts`): one recorded loop pitched with the revs, and the same over the whole range of them. Unlike the game, the throttle it gets is shut during a change of gear (`jazda.ts`). */
 import { KOZIOL_SPEC } from "../../../packages/core/src/world/vehicle-spec";
 import { engineVoice } from "../../../packages/engine/src/audio/engine-loop";
 import type { Drive } from "./jazda";
