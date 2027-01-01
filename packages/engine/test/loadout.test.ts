@@ -128,7 +128,7 @@ describe("Loadouts", () => {
   });
 
   it("puts garment add-ons on the rig's head and body while undressed", () => {
-    const { scene, loadouts, rig } = setup();
+    const { scene, materials, loadouts, rig } = setup();
     loadouts.set(rig, look({}, { ...HELMET, head: { attachments: [{ point: "eyes", mesh: "visor" }] } }), "hero");
     expect(loadouts.attachments(rig)).toEqual([
       { id: "visor", onModel: false },
@@ -137,6 +137,8 @@ describe("Loadouts", () => {
     expect(scene.getMeshByName("hero-visor")!.parent).toBe(rig.head);
     expect(scene.getMeshByName("hero-vest-plate")!.parent).toBe(rig.body);
     expect(scene.getMeshByName("hero-vest-plate")!.outlineWidth).toBe(OUTLINE_WIDTH);
+    // In materials of their own: only a shell of the model's cloth is painted by its points.
+    expect(scene.getMeshByName("hero-visor")!.material).not.toBe(materials.get("charVertexColor"));
     // The visor's arc bulges forward, in front of the face.
     const visor = scene.getMeshByName("hero-visor")!;
     visor.refreshBoundingInfo({});
