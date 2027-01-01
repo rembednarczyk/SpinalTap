@@ -8,6 +8,8 @@ Format: OGG Vorbis, 44,1 kHz. Dźwięki auta (21.11, 22.11) są zgrane do mono, 
 
 Poziomy broni (21.11): wzmocnienia strzałów i dźwięków obsługi broni liczy manifest z poziomu zmierzonego w pliku (najgłośniejsze 50 ms RMS, `python3 -I tools/audio_levels.py`, tabela `WEAPON_MEASURED`) i celu klasy (`WEAPON_LEVELS`: strzał gracza −24 dB, strzał innych −29 dB, obsługa −32 dB). Nowy dźwięk broni: zmierz go i dopisz do tabeli.
 
+Nowy albo zmieniony dźwięk (1.01.2027): `pnpm sluch <początek nazwy>` mówi, co w nagraniu słyszą dwa lokalne modele. Wynik niezgodny ze zdarzeniem (pięść jak ostrze) to powód, żeby zmienić nagranie; czy dźwięk brzmi dobrze, ocenia człowiek.
+
 ## Źródła
 
 | Paczka | Autor | Licencja | Link | Pobranie |

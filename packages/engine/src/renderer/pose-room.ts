@@ -14,6 +14,8 @@ const ROOM = {
   body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },
   head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },
   hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },
+  // Hair in one box with what the neck carries (Seki's and her ports, ADR-0132 E8s): leaned with the body, swung on its springs.
+  mane: { easy: new Vector3(0.25, 0.2, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },
   parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },
 } as const;
 type RoomOf = keyof typeof ROOM;
@@ -94,13 +96,14 @@ export const skeletonsOf = (meshes: readonly AbstractMesh[]): Skeleton[] => [...
 export const shareBodyBox = (meshes: readonly AbstractMesh[]): void => {
   for (const skeleton of skeletonsOf(meshes)) {
     const on = hung.get(skeleton)?.meshes;
-    if (!on || ![...on.values()].includes("body")) continue;
+    const of = new Set(on?.values());
+    if (!on || !of.has("body")) continue;
     const boxes = [...on.keys()].map((mesh) => mesh.getBoundingInfo());
     const lo = boxes.reduce((least, { minimum }) => Vector3.Minimize(least, minimum), boxes[0]!.minimum);
     const hi = boxes.reduce((most, { maximum }) => Vector3.Maximize(most, maximum), boxes[0]!.maximum);
     for (const mesh of on.keys()) {
       mesh.buildBoundingInfo(lo, hi, mesh.worldMatrixFromCache);
-      on.set(mesh, "body");
+      on.set(mesh, of.has("hair") ? "mane" : "body");
     }
   }
 };
