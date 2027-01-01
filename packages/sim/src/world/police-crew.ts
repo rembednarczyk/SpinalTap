@@ -1,4 +1,4 @@
-import { type CarPose, type Vec3, bodySpec } from "@seki/core";
+import { type CarPose, type Vec3 } from "@seki/core";
 import { BODY_RADIUS } from "../content/walker-size";
 import type { Entity } from "./components";
 import type { CrewAct } from "./components/police";
@@ -8,6 +8,7 @@ import { walkLength } from "../systems/ai/steering";
 import { NEAR_WINDOW, outsideWindow } from "../systems/ai/nav-field";
 import { type Spending, type Way, aStep, nearAhead } from "../systems/ai/near-ahead";
 import { aboveGround } from "./ground";
+import { type Car, type CrewDoor, type Flat, type Parked, behind, crewDoor, doorNow, doorOf, doorOfAct, inBy, outBy } from "./police-doors";
 import { CREW_SIZE, crewInside, seatNow, seatsOut, takeWheel } from "./police-seats";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
@@ -15,15 +16,14 @@ import { enemyScalingIn } from "./enemy-scaling";
 import { incapacitated } from "./takedown";
 import { fits, solidGaps } from "./vehicle/beside-car";
 import { doorTarget, onTheWay, seatInWorld, startAct, stepAct } from "./vehicle/car-act";
-import { doorFacing, doorSpot, exitSpot, stepApproach } from "./vehicle/door-approach";
+import { doorFacing, stepApproach } from "./vehicle/door-approach";
 import { driveModeOf } from "./vehicle/drive-mode";
 import { attitude } from "./vehicle/frame";
-import type { CarState } from "./vehicle/state";
 
 /*
  * The crew of a patrol car of Tessen's on a call (ADR-0116 §4, stage 5b): two `tessen_guard`, the
  * coupé's two seats. They get out at `dismount` by their doors (the driver's on the left, the
- * other's on the right) and walk to the call's place on foot, round the walls by the navigation field
+ * other's on the right, or both on the side with room, `police-doors.ts`) and walk to the call's place on foot, round the walls by the navigation field
  * (the pedestrian streets and the Old Town too: the car stops on the carriageway nearest, `pullOver`),
  * where they stand by it while the unit secures it (`engage`). They are the security's backup of
  * ADR-0029, sent in as the heat's reinforcements are (`security:<n>@<since>`, G-202): saved with them,
@@ -35,8 +35,6 @@ import type { CarState } from "./vehicle/state";
  * where the clip has it and its mind waits (`atCarDoor`).
  */
 
-/** How far from the car's side a crew member stands at its door (m). */
-const AT_DOOR = 0.5;
 /** It is at its door within this much of it (m), and steps onto the clip's spot from there: a guard stands at its post within 0.3 m (`HoldPosition`). */
 const IN_REACH = 0.6;
 /** Where the two stand at the call's place: this far to each side of it, across the way from the car (m). */
@@ -46,18 +44,10 @@ const OTHER_FLOOR = 1;
 /** How long past its two seconds a unit waits for its crew to get back in (s). */
 export const CREW_WAIT = 30;
 
-type Flat = { readonly x: number; readonly z: number };
 const flat = (a: Flat, b: Flat): number => Math.hypot(a.x - b.x, a.z - b.z);
-export type Parked = Flat & { readonly yaw: number };
 
 /** The keys of the crews out of their cars: the heat's own do not send them home. */
 export const crewKeys = (d: PoliceDispatch): Set<string> => new Set(d.units.flatMap((u) => u.crew));
-
-/** The door of seat `i` of a car parked at `car` (0 the driver's, on the left). */
-const doorOf = (car: Parked, i: number): Flat => {
-  const d = (bodySpec("tessen-hover").half.x + AT_DOOR) * (i === 0 ? 1 : -1);
-  return { x: car.x - Math.cos(car.yaw) * d, z: car.z + Math.sin(car.yaw) * d };
-};
 
 /** Where the man of seat `i` stands at the call's place: beside it, the two across the line from the car to it. */
 const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
@@ -114,7 +104,7 @@ const found = (steps: Generator<Way, Vec3>): Vec3 => {
 const roomBy = (ctx: SimContext, door: Vec3, post: Vec3, others: readonly Flat[]): Vec3 => found(roomSteps(ctx, door, post, others));
 
 /** The door of seat `i` of the car parked at `car`, on the ground. */
-const doorOnGround = (ctx: SimContext, car: Parked, i: number, y: number): Vec3 => onGround(ctx, { ...doorOf(car, i), y });
+const doorOnGround = (ctx: SimContext, car: Parked, i: number, y: number): Vec3 => onGround(ctx, { ...doorOf(car, crewDoor(ctx, car, y, i)), y });
 
 /** The place by `post` he goes to from `door` (`roomSteps`), or the post with no way to it or none back: the car drives on for a nearer one. */
 function* placeSteps(ctx: SimContext, door: Vec3, post: Vec3): Generator<Way, Vec3> {
@@ -129,8 +119,7 @@ function* placeSteps(ctx: SimContext, door: Vec3, post: Vec3): Generator<Way, Ve
 /** Where each of the crew in `car`, as it stands, gets out by his door and where his post at the call's place is, both on the ground. */
 const doorsAndPosts = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] =>
   crewInside(u).map((i) => {
-    const out = exitSpot(car.car, i === 1);
-    return [onGround(ctx, { x: car.position.x + out.x, y: car.position.y, z: car.position.z + out.z }), onGround(ctx, postOf(car.position, u.call.at, i))];
+    return [onGround(ctx, { ...outBy(car, doorNow(ctx, car, i)), y: car.position.y }), onGround(ctx, postOf(car.position, u.call.at, i))];
   });
 
 /** The way on foot of each of the crew in `car`, as it stands: from where he gets out by his door to his place by the call's. */
@@ -142,10 +131,23 @@ const ahead = (ctx: SimContext, steps: Generator<Way, Vec3>, spend: Spending): b
   return true;
 };
 
+/** With all of its crew's ways from where its car stands made, a unit looks for a new one this often (steps, G-2344). */
+const WAYS_AGAIN = 15;
+/** A car this far off where it stood then (m) stands elsewhere: its ways are looked for at once. */
+const ELSEWHERE = 0.1;
+/** The step each unit looks again at, and where its car stood; only of what is made ahead, so a loaded game goes the same without it. */
+const made = new WeakMap<PoliceUnit, Flat & { readonly again: number }>();
+const allMade = (ctx: SimContext, u: PoliceUnit, car: Flat): boolean => {
+  const m = made.get(u);
+  return !!m && ctx.tick < m.again && flat(m, car) < ELSEWHERE;
+};
+const restIf = (all: boolean, ctx: SimContext, u: PoliceUnit, { x, z }: Flat): void => void (all && made.set(u, { x, z, again: ctx.tick + WAYS_AGAIN }));
+
 /** Makes ahead a step's slice of what the crew's places by the call's take (`near-ahead.ts`, G-2322), the car parked at `parked`, its middle at `y`, or about to. */
 export const placesAhead = (ctx: SimContext, u: PoliceUnit, parked: Parked, y: number): void => {
+  if (allMade(ctx, u, parked)) return;
   const spend = aStep();
-  crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx, parked, i, y), postOf(parked, u.call.at, i)), spend));
+  restIf(crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx, parked, i, y), postOf(parked, u.call.at, i)), spend)), ctx, u, parked);
 };
 
 /** The same of its ways from the car where it stands on its way (`crewWays`), and back. */
@@ -156,8 +158,10 @@ export const waysAhead = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
 
 /** The same of the ways of those out back to its doors: round the cars standing there too, where he leaves a straight one. */
 export const doorsAhead = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
+  if (allMade(ctx, u, car.position)) return;
   const [seats, spend] = [seatsOut(u), aStep()];
-  members(ctx, u).every((e, i) => !standing(e) || nearAhead(ctx.world, [e.position, doorHome(ctx, u, car, doorSpot(car.car, seats[i] === 1))], spend, true));
+  const all = members(ctx, u).every((e, i) => !standing(e) || nearAhead(ctx.world, [e.position, doorHome(ctx, u, car, inBy(car, doorNow(ctx, car, seats[i]!)))], spend, true));
+  restIf(all, ctx, u, car.position);
 };
 
 /** The crew of `u` in the world, in its order (null for one gone). */
@@ -175,8 +179,6 @@ const able = (ctx: SimContext, e: Entity | null): e is Entity => standing(e) && 
 /** Where those of the crew on their feet are headed, `but` for one of them. */
 const homesOf = (ctx: SimContext, u: PoliceUnit, but?: Entity): Vec3[] => members(ctx, u).flatMap((e) => (standing(e) && e !== but ? [e.ai!.home] : []));
 
-type Car = Entity & { car: CarState };
-
 /**
  * The crews of the cars a squad of `size` comes in (ADR-0116 stage 6h, ADR-0082's numbers): a car for each `CREW_SIZE`
  * of it, the last with the rest (a squad of 3 is a car of two and a car of one).
@@ -193,25 +195,24 @@ export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   // On the car's own level, as in 5b (the walk settles it on the ground); the clip's floor is the ground under the car.
   const [y, floor] = [car.position.y, driveModeOf(car.car).groundUnder(car.car)];
   for (const i of crewInside(u)) {
-    const right = i === 1;
-    const out = exitSpot(car.car, right);
+    const door = doorNow(ctx, car, i);
     watch.sent += 1;
-    const g = reinforcementEntity(ctx.streamer.takeId(), watch.sent, ctx.tick, "tessen_guard", { x: car.position.x + out.x, y, z: car.position.z + out.z }, enemyScalingIn(ctx));
+    const g = reinforcementEntity(ctx.streamer.takeId(), watch.sent, ctx.tick, "tessen_guard", { ...outBy(car, door), y }, enemyScalingIn(ctx));
     if (g.ai) g.ai = { ...g.ai, home: roomBy(ctx, doorOnGround(ctx, { ...car.position, yaw: car.yaw }, i, car.position.y), postOf(car.position, u.call.at, i), homesOf(ctx, u)) };
     g.yaw = car.yaw;
     ctx.world.add(g);
     const key = securityKey(g.security!);
     u.crew.push(key);
     u.seats[i] = "out";
-    u.acts.push({ key, right, act: startAct("exit") });
-    pin(g, car, u.acts[u.acts.length - 1]!, floor);
+    u.acts.push({ key, right: door.right, act: startAct("exit") });
+    pin(g, car, u.acts[u.acts.length - 1]!, door, floor);
   }
 };
 
 /** Where the man of seat `i` heads for now: his post by the place, or at `remount` his own door, whoever else is back in, late or dead (G-1294). */
-const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat => {
+const goalOf = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat => {
   if (u.stage !== "remount") return postOf(parked, u.call.at, i);
-  return car ? doorSpot(car.car, i === 1) : doorOf(parked, i);
+  return car ? inBy(car, doorNow(ctx, car, i)) : doorOf(parked, crewDoor(ctx, parked, u.call.at.y, i));
 };
 
 /** His `door` as the place he heads for: on a slope the level of the call's place is another floor by it: he walked straight back, up to the first wall (G-2290). */
@@ -231,12 +232,12 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
   members(ctx, u).forEach((e, i) => {
     if (!standing(e) || !e.ai || u.acts.some((a) => a.key === u.crew[i])) return;
     if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
-    const goal = goalOf(u, car, parked, seats[i]!);
+    const goal = goalOf(ctx, u, car, parked, seats[i]!);
     let to: Vec3;
     if (u.stage === "remount") to = doorHome(ctx, u, car, goal);
     else {
       // The place by his post he is headed for already stands (`roomBy`); by his door for want of one, he looks again now and then.
-      if (flat(e.ai.home, goal) <= OFF_POST + 1e-6 || (ctx.tick % LOOK_AGAIN !== 0 && flat(e.ai.home, doorOf(parked, seats[i]!)) < IN_REACH)) return;
+      if (flat(e.ai.home, goal) <= OFF_POST + 1e-6 || (ctx.tick % LOOK_AGAIN !== 0 && flat(e.ai.home, doorOf(parked, crewDoor(ctx, parked, e.position.y, seats[i]!))) < IN_REACH)) return;
       to = roomBy(ctx, doorOnGround(ctx, parked, seats[i]!, e.position.y), { ...goal, y: u.call.at.y }, homesOf(ctx, u, e));
     }
     if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: to };
@@ -255,15 +256,15 @@ export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: 
     const [key, seat] = [keys[i]!, seats[i]!];
     if (u.acts.some((a) => a.key === key)) return;
     if (!standing(e) || !e.ai) return seatNow(u, key, "gone");
-    if (!able(ctx, e) || flat(e.position, goalOf(u, car, parked, seat)) > IN_REACH) {
+    if (!able(ctx, e) || flat(e.position, goalOf(ctx, u, car, parked, seat)) > IN_REACH) {
       if (waited) seatNow(u, key, "gone");
     } else if (!car) {
       ctx.world.remove(e);
       seatNow(u, key, "in");
     } else {
       // The last steps onto the spot where the clip starts, and the turn to face the car, as hers (`stepApproach`).
-      const right = seat === 1;
-      u.acts.push({ key, right, act: startAct("enter", 0, [doorSpot(car.car, right)]) });
+      const door = doorNow(ctx, car, seat);
+      u.acts.push({ key, right: door.right, act: startAct("enter", 0, [inBy(car, door)]) });
     }
   });
   takeWheel(u);
@@ -271,16 +272,16 @@ export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: 
 };
 
 /** A guard in its clip at the car's door stands where the clip has it (on its own level), facing as it does, still: its mind waits (`atCarDoor`); `floor` the ground's by the door, the clip's. */
-const pin = (e: Entity, car: Car, a: CrewAct, floor: number): void => {
+const pin = (e: Entity, car: Car, a: CrewAct, door: CrewDoor, floor: number): void => {
   const enter = a.act.kind === "enter";
-  const at = enter ? doorSpot(car.car, a.right) : exitSpot(car.car, a.right);
-  const [x, z] = enter ? [at.x, at.z] : [car.position.x + at.x, car.position.z + at.z];
+  const { x, z } = enter ? inBy(car, door) : outBy(car, door);
   e.position = { x, y: e.position.y, z };
   e.prevPosition = { ...e.position };
   e.yaw = enter ? doorFacing(car.car, a.right) : car.yaw;
   e.prevYaw = e.yaw;
   if (e.velocity) e.velocity = { x: 0, y: 0, z: 0 };
-  const pose: CarPose = { act: a.act.kind, t: a.act.t, yaw: attitude(car.car.q).yaw, seat: seatInWorld(car.car, a.right), floor, ...(a.right ? { side: "right" } : {}) };
+  const [seat, off] = [seatInWorld(car.car, a.right), behind(car, door)];
+  const pose: CarPose = { act: a.act.kind, t: a.act.t, yaw: attitude(car.car.q).yaw, seat: { x: seat.x + off.x, y: seat.y + off.y, z: seat.z + off.z }, floor, ...(a.right ? { side: "right" } : {}) };
   e.carPose = pose;
 };
 
@@ -298,11 +299,11 @@ export const stepCrewActs = (ctx: SimContext, u: PoliceUnit, car: Car | null, dt
     const fit = able(ctx, e);
     // On its last steps to the clip's spot: there, facing the car, it takes the clip's first pose; the clip plays from the next step.
     if (fit && car && onTheWay(a.act)) {
-      if (stepApproach(e, a.act.walk!, car.car, dt, floor, a.right)) pin(e, car, a, floor);
+      if (stepApproach(e, a.act.walk!, car.car, dt, floor, a.right)) pin(e, car, a, doorOfAct(u, a), floor);
       return true;
     }
     const through = !fit || !car || stepAct(a.act, dt);
-    if (fit && car) pin(e, car, a, floor);
+    if (fit && car) pin(e, car, a, doorOfAct(u, a), floor);
     if (!through) return true;
     if (e) delete e.carPose;
     if (a.act.kind === "enter" && fit) {
