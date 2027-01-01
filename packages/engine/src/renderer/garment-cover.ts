@@ -7,7 +7,8 @@ import { roomToMove } from "./pose-room";
  * top (and what it wears over the top) that the garment covers are not drawn while it is worn, so
  * a short sleeve or a collar cannot show through the jacket in motion. The skin of the arms and the
  * torso under it goes the same way (user notes of 19.11: the shoulders showed through the jacket). An open jacket covers the
- * sleeves, the back and the sides, not the front between its flaps: there the top stays.
+ * sleeves, the back and the sides, not the front between its flaps: there the top stays, and a
+ * little way in under them (`garment-opening.ts`).
  *
  * A triangle is covered when each of its corners has a garment vertex over it (`COVER`). The rest of
  * the cloth is drawn by a small mesh of its own (only the vertices it uses), since every instance
@@ -21,20 +22,20 @@ import { roomToMove } from "./pose-room";
  */
 export const COVER = { SIDE: 0.02, BELOW: 0.005, ABOVE: 0.06 } as const;
 
-/**
- * The indices of the cloth's triangles left uncovered, from the garment's vertices (fitted, same space).
- * `may` limits what may be hidden by vertex (the skin of the arms and the torso, not of the legs or the hands).
- */
-export const uncoveredTriangles = (
-  cloth: { positions: ArrayLike<number>; normals: ArrayLike<number>; indices: ArrayLike<number> },
-  garment: Float32Array,
-  may: (v: number) => boolean = () => true,
-): number[] => {
+/** A cloth or a skin as its mesh gives it: three floats of position and normal per vertex. */
+export interface Cloth {
+  readonly positions: ArrayLike<number>;
+  readonly normals: ArrayLike<number>;
+  readonly indices: ArrayLike<number>;
+}
+
+/** Whether a vertex of the cloth is under the garment (fitted, same space). */
+export const coveredBy = (cloth: Cloth, garment: Float32Array): ((v: number) => boolean) => {
   const grid = new BodyGrid({ positions: garment, normals: garment });
   const p = cloth.positions;
   const n = cloth.normals;
   const near = new Map<number, boolean>();
-  const covered = (v: number): boolean => {
+  return (v) => {
     let c = near.get(v);
     if (c === undefined) {
       const [x, y, z] = [p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!];
@@ -48,11 +49,14 @@ export const uncoveredTriangles = (
     }
     return c;
   };
+};
+
+/** The indices of the triangles left drawn: those with a corner that may not be hidden. */
+export const uncoveredTriangles = (idx: ArrayLike<number>, hides: (v: number) => boolean): number[] => {
   const out: number[] = [];
-  const idx = cloth.indices;
   for (let t = 0; t + 2 < idx.length; t += 3) {
     const [a, b, c] = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
-    if (!may(a) || !may(b) || !may(c) || !covered(a) || !covered(b) || !covered(c)) out.push(a, b, c);
+    if (!hides(a) || !hides(b) || !hides(c)) out.push(a, b, c);
   }
   return out;
 };
@@ -67,8 +71,14 @@ const KINDS = [
   [VertexBuffer.MatricesWeightsExtraKind, 4],
 ] as const;
 
+/** The triangles of a cloth left drawn and where its vertices are then. */
+export interface ClothRest {
+  readonly indices: readonly number[];
+  readonly at: ArrayLike<number>;
+}
+
 /** A mesh of only the given triangles of `cloth`, on its skeleton, place and material; null when none are left. */
-export const clothRemainder = (scene: Scene, cloth: AbstractMesh, indices: readonly number[], name: string): Mesh | null => {
+export const clothRemainder = (scene: Scene, cloth: AbstractMesh, { indices, at }: ClothRest, name: string): Mesh | null => {
   if (indices.length === 0) return null;
   const remap = new Map<number, number>();
   const order: number[] = [];
@@ -83,7 +93,7 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, indices: reado
   });
   const mesh = new MeshClass(name, scene);
   for (const [kind, size] of KINDS) {
-    const data = cloth.getVerticesData(kind);
+    const data = kind === VertexBuffer.PositionKind ? at : cloth.getVerticesData(kind);
     if (!data) continue;
     const out = new Float32Array(order.length * size);
     order.forEach((v, j) => {

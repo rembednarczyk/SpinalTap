@@ -3,8 +3,9 @@ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skele
 import type { ToonMaterials } from "../npr/toon-material";
 import { garmentRoom, hasDents, wornOf } from "./cloth-room";
 import { filedOf } from "./filed-mesh";
-import { clothRemainder, uncoveredTriangles } from "./garment-cover";
+import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
 import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
+import { byOpening, openingOf, tuckedIn } from "./garment-opening";
 import { loadUnboxed } from "./model-bounds";
 import { roomToMove } from "./pose-room";
 import { knownFigure } from "./upper-fit";
@@ -56,12 +57,14 @@ export interface WornGarment {
   readonly rest: readonly (Mesh | null)[];
 }
 
-/** A fit to one cast file: the garment's geometry and, per covered cloth (its index buffer), the triangles left. */
+/** A fit to one cast file: the garment's geometry and, per covered cloth (its index buffer), what is left of it. */
 interface Fit {
   readonly garment: FittedGarment;
   /** Its weights with the room it has to give way under an arm (`cloth-room.ts`); null on a file nobody reads one for. */
   readonly giving: Float32Array | null;
-  readonly uncovered: WeakMap<object, number[]>;
+  readonly uncovered: WeakMap<object, ClothRest>;
+  /** The edges of its open front (`openingOf`). */
+  readonly opening: Float32Array;
 }
 
 /** Depth bias of the garment's material over the body (ADR-0086, second layer against clipping). */
@@ -122,6 +125,12 @@ const hideableSkin = (m: AbstractMesh): ((v: number) => boolean) => {
     for (let i = 1; i < 4; i++) if (w[v * 4 + i]! > w[v * 4 + k]!) k = i;
     return ok[j[v * 4 + k]!] ?? false;
   };
+};
+
+/** Per vertex of a fitted garment: how much of its weight is on the arms. */
+const onArms = ({ joints, weights }: FittedGarment, skeleton: Skeleton): ((v: number) => number) => {
+  const arm = skeleton.bones.map((b) => /(UpperArm|LowerArm|Hand)$/.test(b.name));
+  return (v) => [0, 1, 2, 3].reduce((sum, k) => sum + (arm[joints[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0);
 };
 
 /**
@@ -261,7 +270,10 @@ export class GarmentAssets {
       const kind = coverKindOf(m);
       return m.skeleton === anchor.skeleton && kind !== null && covers.includes(kind) && m.isEnabled(false);
     });
-    const rest = hidden.map((m) => clothRemainder(this.scene, m, this.uncoveredOf(fit, m), `${m.name}-${id}-rest`));
+    const rest = hidden.map((m) => {
+      const left = this.uncoveredOf(fit, m);
+      return left && clothRemainder(this.scene, m, left, `${m.name}-${id}-rest`);
+    });
     for (const m of hidden) m.setEnabled(false);
     return { id, mesh, hidden, rest };
   }
@@ -302,21 +314,28 @@ export class GarmentAssets {
       const garment = fitGarment(template.geometry, targetSkeletonOf(anchor.skeleton!), bodySurfaceOf(meshes, anchor.skeleton!));
       const body = knownFigure(meshes);
       const worn = { at: garment.positions, bones: garment.joints, weights: garment.weights, triangles: template.geometry.indices };
-      fit = { garment, giving: body && garmentRoom(worn, anchor.skeleton!, body.skin, wornOf(meshes, anchor.skeleton!)), uncovered: new WeakMap() };
+      fit = { garment, giving: body && garmentRoom(worn, anchor.skeleton!, body.skin, wornOf(meshes, anchor.skeleton!)), uncovered: new WeakMap(), opening: openingOf(garment.positions, template.geometry.indices, onArms(garment, anchor.skeleton!)) };
       known.set(id, fit);
     }
     return fit;
   }
 
-  /** The triangles of a cloth the fitted garment leaves uncovered, once per cloth of a file (its shared index buffer). */
-  private uncoveredOf(fit: Fit, cloth: AbstractMesh): number[] {
+  /** What the fitted garment leaves of a cloth, once per cloth of a file (its shared index buffer); null for one that cannot be read. */
+  private uncoveredOf(fit: Fit, cloth: AbstractMesh): ClothRest | null {
     const indices = cloth.getIndices();
     const positions = cloth.getVerticesData(VertexBuffer.PositionKind);
     const normals = cloth.getVerticesData(VertexBuffer.NormalKind);
-    if (!indices || !positions || !normals) return [];
+    if (!indices || !positions || !normals) return null;
     let left = fit.uncovered.get(indices);
     if (!left) {
-      left = uncoveredTriangles({ positions, normals, indices }, fit.garment.positions, coverKindOf(cloth) === "skin" ? hideableSkin(cloth) : undefined);
+      const covered = coveredBy({ positions, normals, indices }, fit.garment.positions);
+      if (coverKindOf(cloth) === "skin") {
+        const may = hideableSkin(cloth);
+        left = { indices: uncoveredTriangles(indices, (v) => may(v) && covered(v)), at: positions };
+      } else {
+        const shows = byOpening(fit.opening, positions);
+        left = { indices: uncoveredTriangles(indices, (v) => covered(v) && !shows(v)), at: tuckedIn(positions, normals, indices, covered) };
+      }
       fit.uncovered.set(indices, left);
     }
     return left;
