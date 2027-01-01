@@ -53,9 +53,9 @@ describe("limping at a jog", () => {
   ] as const;
   /** The furthest the right wrist may go in a frame at each pace (m): as on main, but Ume's, 40 to 42 mm there, 5 to 14 mm deep in her skirt. */
   const JUMP: Readonly<Record<string, readonly number[]>> = { seki: [0.043, 0.05, 0.058, 0.071], hana: [0.055, 0.047, 0.055, 0.069], kaito: [0.075, 0.06, 0.068, 0.094], ume: [0.048, 0.046, 0.045, 0.045] };
-  /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right, no nearer either. */
+  /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right, no nearer either. Seki: in wide trousers, between a skirt and a man's trousers (ADR-0132 E8s). */
   const NEAR: Readonly<Record<string, { readonly left: readonly number[]; readonly right: readonly [number, number] }>> = {
-    seki: { left: [0.057, 0.057, 0.072, 0.082], right: [0.0435, 0.06] },
+    seki: { left: [0.073, 0.074, 0.082, 0.087], right: [0.0435, 0.065] },
     hana: { left: [0.072, 0.079, 0.09, 0.083], right: [0.062, 0.085] },
     kaito: { left: [0.094, 0.091, 0.093, 0.098], right: [0.0435, 0.052] },
     ume: { left: [0.087, 0.089, 0.091, 0.094], right: [0.0335, 0.057] },
