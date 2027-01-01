@@ -49,7 +49,7 @@ const STITCH = rgb(0x0a0a0b);
 const CARRIER = { half: [0.098, 0.104], hem: 0.965, neck: 1.222, rise: 0.036, back: 1.256, lift: 0.011, trim: 0.01 } as const;
 const PANEL = { half: 0.08, hem: 0.995, top: 1.19, corner: 0.045, lift: 0.02 } as const;
 const WEBBING = { rows: [1.061, 1.108, 1.155], tall: 0.022, half: 0.074, stitches: [-0.0555, -0.0185, 0.0185, 0.0555], lift: 0.0225 } as const;
-const STRAP = { half: 0.022, ends: 0.08, top: 0.1, from: 1.19, lift: 0.0245 } as const;
+const STRAP = { half: 0.02, ends: 0.08, top: 0.12, from: 1.19, lift: 0.0245 } as const;
 const BAND = { low: 0.985, high: 1.075, from: 0.085, lift: 0.009 } as const;
 const BUCKLE = { from: 0.24, to: 0.42, lift: 0.0135 } as const;
 /** How wide the bevel is, and how far the walls go into the cloth. */
