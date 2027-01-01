@@ -1,5 +1,5 @@
 import { type Pt, polylineLength } from "./lublin/roads";
-import { type TrafficRoute, pointAt, routeLoops } from "./traffic-lane";
+import { type TrafficRoute, ownEnd, pointAt, routeLoops, slice } from "./traffic-lane";
 import { bezier, onCarriageway, tightest } from "./traffic-junctions";
 import { HALF_CAR, LINE_ROOM, lineClear } from "./lane-room";
 import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "./lane-graph";
@@ -147,16 +147,23 @@ const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, s
   return out;
 };
 
+/** A route up to its own lane's end: the links turn off it there every way they can, not off the street it runs on into (G-2288). */
+const ownLane = (r: TrafficRoute): TrafficRoute => {
+  const length = ownEnd(r);
+  return length < r.length ? { ...r, points: slice(r.points, 0, length), length } : r;
+};
+
 /** The lane graph (ADR-0116 §4) of the whole city's routes, as main made it on the first call before ADR-0115 B3c6b. */
-export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked): LaneGraphData => {
+export const makeLaneGraph = (made: readonly TrafficRoute[], offParked: OffParked): LaneGraphData => {
+  const all = made.map(ownLane);
   const routes = all.flatMap((r, i) => (drivable(r) ? [i] : []));
   const boxes = new Map(routes.map((i) => [i, boxOf(all[i]!)] as const));
-  const made = new Map<number, Samples>();
-  const samples = (i: number): Samples => made.get(i) ?? made.set(i, samplesOf(all[i]!)).get(i)!;
+  const sampled = new Map<number, Samples>();
+  const samples = (i: number): Samples => sampled.get(i) ?? sampled.set(i, samplesOf(all[i]!)).get(i)!;
   const links: Link[] = [];
   for (const ia of routes) for (const ib of routes) if (ia !== ib && near(boxes.get(ia)!, boxes.get(ib)!, END_REACH)) links.push(...linksBetween(all, ia, ib, samples, offParked));
-  // The points of each route: its ends, where links leave and join it, where it runs on into another (`then`).
-  const at = new Map<number, Set<number>>(routes.map((i) => [i, new Set([0, all[i]!.length])]));
+  // The points of each route: its ends and its own lane's, where links leave and join it, where it runs on into another (`then`).
+  const at = new Map<number, Set<number>>(routes.map((i) => [i, new Set([0, all[i]!.length, made[i]!.length])]));
   for (const l of links) {
     at.get(l.from.route)!.add(l.from.s);
     at.get(l.to.route)!.add(l.to.s);
@@ -178,7 +185,7 @@ export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked
   }
   const out: LaneEdge[][] = nodes.map(() => []);
   for (const i of routes) {
-    const r = all[i]!;
+    const r = made[i]!;
     const ids = along.get(i)!;
     for (let k = 1; k < ids.length; k++) {
       const ds = nodes[ids[k]!]!.s - nodes[ids[k - 1]!]!.s;
@@ -189,9 +196,9 @@ export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked
     else if (routeLoops(r)) {
       // A turn round at a dead end, driven round and round by the traffic: its end goes on into its start, else a start with
       // no link into it (Plac Zamkowy's, by the castle) is reached by no way, nor is a beat's point before its first link (G-1429).
-      const [a, b] = [pointAt(r.points, r.length), pointAt(r.points, 0)];
+      const [a, b] = [pointAt(r.points, ownEnd(r)), pointAt(r.points, 0)];
       const gap = Math.hypot(b.x - a.x, b.z - a.z);
-      out[last]!.push({ to: ids[0]!, cost: gap / LINK_SPEED, length: gap, arc: null });
+      out[index.get(`${i}:${ownEnd(r)}`)!]!.push({ to: ids[0]!, cost: gap / LINK_SPEED, length: gap, arc: null });
     }
     if (r.then && along.has(r.then.route)) out[last]!.push({ to: index.get(`${r.then.route}:${r.then.s}`)!, cost: 0, length: 0, arc: null });
   }
