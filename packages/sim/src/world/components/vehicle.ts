@@ -7,7 +7,7 @@ export interface VehicleState {
   readonly index: number;
   /**
    * Driven on from its own lane's end onto the next one in the player's view (`TrafficRoute.then`, G-1008): no timetable
-   * there (the lane's are its own vehicles'), it cruises behind the one ahead and goes out of sight at the next end it
+   * there (the lane's are its own vehicles'; a trolleybus's own `phase` of it, for its stops), it cruises behind the one ahead and goes out of sight at the next end it
    * reaches unseen, and its own lane puts it back on its timetable from then.
    */
   guest: boolean;
@@ -41,6 +41,8 @@ export interface VehicleState {
   signal?: TurnSignal;
   /** Its next bend as last found (`nextBend`), kept from step to step; null before its first step. */
   bend?: NextBend | null;
+  /** A trolleybus driven on as a guest onto another line: its phase on that line's timetable (`plannedFrom`, G-2342); null for the rest. */
+  phase?: number | null;
   /** Who drives it (ADR-0133 point 5, `driverOf`), drawn as it comes; absent: a civil driver (`CIVIL`). */
   readonly driver?: DriverProfile;
 }
