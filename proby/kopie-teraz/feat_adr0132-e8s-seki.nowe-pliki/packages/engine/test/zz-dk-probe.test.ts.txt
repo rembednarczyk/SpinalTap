@@ -1,0 +1,27 @@
+import { appendFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { type Doing, armScene } from "./arm-scene";
+import { ownArms } from "./own-arms";
+import { setWeaponDrawn } from "../src/renderer/characters";
+const scene = armScene();
+beforeAll(scene.warm, 20_000);
+it("probe", { timeout: 120_000 }, async () => {
+  const mm = (a: readonly number[]) => a.map((v) => (v * 1000).toFixed(1)).join("/");
+  const row = async (name: string, doing: Doing, own: boolean, n: number, every: number, pre = 60, drawn = false) => {
+    const d = await scene.dressed("seki");
+    if (drawn) setWeaponDrawn(d.rig, false, true);
+    if (own) ownArms(d);
+    if (doing.with?.hurt && doing.speed) scene.go(d, { speed: doing.speed }, 69);
+    scene.go(d, doing, pre);
+    const s = scene.watch(d, doing, n, every);
+    appendFileSync(process.env.OUTP!, `${process.env.G ?? "-"} ${name}: hand ${mm(s.hand)} fore ${mm(s.fore)} mean ${mm(s.mean)} far ${mm(s.far)} out ${s.out.map((v) => v.toFixed(1)).join("/")} jump ${mm(s.jump)}\n`);
+    scene.leave(d);
+  };
+  await row("stoi", {}, true, 100, 10, 60, true);
+  await row("chod", { speed: 1.4 }, true, 40, 2, 120, true);
+  await row("bieg", { speed: 3.5 }, true, 24, 2, 60, true);
+  for (const [speed, hurt] of [[2.45, 1], [2.65, 0.8], [2.97, 0.5], [3.5, 1]] as const) await row(`utyka ${speed}`, { speed, with: { hurt } }, true, 40, 2);
+  await row("ranna", { with: { hurt: 1 } } as Doing, false, 64, 8);
+  await row("ranna-klip", { with: { hurt: 1 } } as Doing, false, 181, 4, 30);
+  await row("siad", { activity: "sit" }, false, 20, 5, 45);
+});

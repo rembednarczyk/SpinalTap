@@ -1,0 +1,269 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-grzezna-m.json",
+ "ref": "HEAD",
+ "sha": "6892e2dbd1972e9a840fe98632a6678a0ac4f1d2",
+ "baseline": {
+  "files": 5,
+  "tests": 37,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "gracz nie liczony",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "63110a3ee89b66ad"
+  },
+  {
+   "name": "osoba na innym pietrze",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "53e40bad6bba1531"
+  },
+  {
+   "name": "brak doorsAhead",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 27,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/sim/test/near-ahead.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/near-ahead.test.ts > the crew's ways on foot from a car parking on route 54 are searched a slice a step: AssertionError: expected 0 to be greater than 50000"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "10ba1175b8ae2dcd"
+  },
+  {
+   "name": "bez drogi powrotnej",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 14,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/sim/test/near-ahead.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/near-ahead.test.ts > the crew's ways on foot from a car parking on route 44 are searched a slice a step: AssertionError: expected 108021 to be less than 30000"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "7c019e3813010369"
+  },
+  {
+   "name": "wozy z fizyka nie stoja",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 14,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew.test.ts > the crew of Tessen's patrol car on a call (ADR-0116 stage 5b) two guards get out by their doors, stand by the place while it is secured, keep an eye on her, and get back in (median of seeds 9, 17, 404): AssertionError: expected 4.170495135077383 to be less than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "8b6f43e530ab8e45"
+  },
+  {
+   "name": "poza oknem nie idzie",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 37,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "6c13682a7dc2cdb6"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "wlasne",
+  "mutacje": [
+   {
+    "nazwa": "gracz nie liczony",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "(!b.player && !b.passerby)",
+    "zamiana": "!b.passerby",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "osoba na innym pietrze",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "if (level(b.position.y) && Math.hypot(b.velocity",
+    "zamiana": "if (Math.hypot(b.velocity",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brak doorsAhead",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "if (body && u.stage === \"engage\") doorsAhead(ctx, u, body);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez drogi powrotnej",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "if (!reaches(ctx, p, door)) continue;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wozy z fizyka nie stoja",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "level(floorOf(e))) cars.push",
+    "zamiana": "level(floorOf(e)) && false) cars.push",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poza oknem nie idzie",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "outsideWindow(NEAR_WINDOW, from, to) || walkLength",
+    "zamiana": "walkLength",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   }
+  ]
+ }
+}

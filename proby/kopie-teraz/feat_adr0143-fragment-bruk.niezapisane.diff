@@ -1,11 +1,13 @@
 diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
-index 07cda0da2..22a104b80 100644
+index 07cda0da2..2fa5d2e9a 100644
 --- a/packages/engine/src/npr/neon-air.ts
 +++ b/packages/engine/src/npr/neon-air.ts
-@@ -44,17 +44,21 @@ export const NEON_AIR_LOOK = {
+@@ -43,18 +43,22 @@ export const NEON_AIR_LOOK = {
+    */
    street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
    /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
-   wet: { night: "#563a70", dark: 4.3, knee: 24, full: 0.3, clear: 0.62, strong: 0.042, pools: 1, glints: 1 },
+-  wet: { night: "#563a70", dark: 4.3, knee: 24, full: 0.3, clear: 0.62, strong: 0.042, pools: 1, glints: 1 },
++  wet: { night: "#563a70", dark: 4.3, knee: 24, full: 0.3, clear: 0.62, strong: 0.05, pools: 1, glints: 1 },
 +  /** On the wet street by night so much of the moon's light and of its cast shadow goes over to one even light, this share of the moon's: the cables' and the lanterns' shadows lay on the brighter stone like creepers. */
 +  moon: { share: 0.8, even: 0.45 },
    /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
@@ -14,8 +16,8 @@ index 07cda0da2..22a104b80 100644
     * The far end of a street under the wet look, on a computer: from and to where along the look (m), how much more light the mist there throws, how much of it goes over to the amber of the lamps, and from and to which height (m) that goes out: over the lanterns it stays violet.
     */
    end: { from: [32, 46], to: [88, 104], more: 1.24, warm: 0.62, hue: "#e8934a", high: [5, 15] },
-+  /** There the mist also hides what stands in it: from and to where (m), how much of it, how much more light it throws for that, and from and to which height (m) that goes out. */
-+  veil: { far: [48, 74], much: 0.45, more: 0.3, high: [10, 24] },
++  /** There the mist also hides what stands in it: from and to where (m), how much of it, and from and to which height (m) that goes out. */
++  veil: { far: [48, 74], much: 0.45, high: [10, 24] },
    /**
 -   * Steam out of the manholes at the far end of the deptak, drawn by what stands behind it and so no mesh: where (x, z) and how tall and wide (m), after the vision's columns; how far off they are still drawn, how fast they
 -   * rise (of their grain a second), the share of the light round them and their own, warm colour and how much of it.
@@ -23,7 +25,7 @@ index 07cda0da2..22a104b80 100644
 +   * no more, half its width at the foot and how much more at the top (of its height), how fast they rise (m/s), over how many metres they go out towards what is behind, the share of the light round them and their own grey and how much of it.
     */
 -  columns: { at: [[350.6, -98.6, 3.4], [361, -88.8, 4.4], [387, -96.8, 5.2]], far: [95, 120], rise: 0.13, light: 0.7, held: 0.35, own: "#c88c50", least: 1 },
-+  columns: { at: [[350.6, -95.6, 3.4], [361, -90.6, 4.4], [387, -95.6, 5.2]], far: [95, 120], near: [12, 18], wide: [0.07, 0.32], rise: 0.45, soft: 0.6, light: 0.5, held: 0.35, own: "#b09a8e", least: 0.4 },
++  columns: { at: [[350.6, -95.6, 3.4], [361, -90.6, 4.4], [387, -95.6, 5.2]], far: [95, 120], near: [12, 18], wide: [0.07, 0.32], rise: 0.45, soft: 0.6, light: 0.6, held: 0.35, own: "#b09a8e", least: 0.4 },
    /** On a phone, whose three readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
    phone: { much: 0.36, tint: [1, 0.84, 1.2] },
    /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
@@ -86,7 +88,7 @@ index 07cda0da2..22a104b80 100644
  #else
      lamp *= 1.0 - ${f(A.street.pools)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
  #endif
-@@ -242,9 +255,19 @@ export const NEON_DRAWN_GLSL = `#ifdef NEON
+@@ -242,9 +255,17 @@ export const NEON_DRAWN_GLSL = `#ifdef NEON
  /** The mist over whatever is there, after the haze. */
  export const NEON_MIST_GLSL = /* glsl */ `#ifdef NEON_AIR
    vec3 haze = neonHaze(vWorldPos, dist);
@@ -98,14 +100,13 @@ index 07cda0da2..22a104b80 100644
 -  haze = mix(haze, neonPane(haze, dot(glass.rgb, ${vec3s(SEEN)})), glass.a * (1.0 - facadeGlow));
 +  // In the veil a dark pane is as far behind the mist as the wall is.
 +  haze = mix(haze, neonPane(haze, dot(glass.rgb, ${vec3s(SEEN)})), glass.a * (1.0 - facadeGlow) * (1.0 - veil));
- #endif
++#endif
 +#ifdef WET_MIRROR
 +  veil *= ${f(A.veil.much)};
-+  color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) * (1.0 - veil) + haze * (1.0 + ${f(A.veil.more)} * veil), vec3(${f(1 / FILM.gamma)}));
-+#else
-   color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + haze, vec3(${f(1 / FILM.gamma)}));
  #endif
-+#endif
+-  color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + haze, vec3(${f(1 / FILM.gamma)}));
++  color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) * (1.0 - veil) + haze, vec3(${f(1 / FILM.gamma)}));
+ #endif
  `;
 diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
 index ecca04f35..ffa2354e2 100644
@@ -135,7 +136,7 @@ index ecca04f35..ffa2354e2 100644
      const pale = by === "lamp" ? F.pale : 0;
      const tell = f ** 3 * (warm ? W.warm.tell : W.tell[by]);
 diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
-index 8adfc52b8..061a2d259 100644
+index 8adfc52b8..34b6aac97 100644
 --- a/packages/engine/src/npr/wet-mirror.ts
 +++ b/packages/engine/src/npr/wet-mirror.ts
 @@ -53,7 +53,7 @@ export const WET_MIRROR_LOOK = {
@@ -152,7 +153,7 @@ index 8adfc52b8..061a2d259 100644
     */
    glow: [0.14, 0.5],
 -  dim: 0.16,
-+  dim: 0.3,
++  dim: 0.2,
    grey: 3.2,
    night: "#523a6a",
    clear: 1.36,
@@ -163,16 +164,18 @@ index 8adfc52b8..061a2d259 100644
    pale: { much: 0.32, from: 0.12, to: 0.42 },
    /**
     * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
-@@ -79,6 +81,8 @@ export const WET_MIRROR_LOOK = {
+@@ -79,6 +81,10 @@ export const WET_MIRROR_LOOK = {
    /** All of it over what is there, and how much darker the stone under it gets. */
    gain: 1,
    under: 0.3,
 +  /** And so much more of its own light the stone loses where the reflection outshines it: the colours stay clear of its violet. */
 +  yields: 0.6,
++  /** How much brighter the stone is at a grazing look, where its film shines: far off and seen from low down, not under the feet. */
++  sheen: 0.6,
    /** The game's picture is the screen's: a light at white was so many times brighter before the film. */
    white: 0.62,
    /** How dark a joint of the paving still makes what it mirrors. */
-@@ -171,7 +175,7 @@ vec3 wetGlow(vec3 c) {
+@@ -171,7 +177,7 @@ vec3 wetGlow(vec3 c) {
    float top = max(c.r, max(c.g, c.b));
    float its = dot(c, ${EYE});
    float hued = 1.0 - min(c.r, min(c.g, c.b)) / max(top, 0.0001);
@@ -181,7 +184,7 @@ index 8adfc52b8..061a2d259 100644
    return mix(${hueOf(L.night)} * its * ${f(L.dim)}, clear, smoothstep(${f(L.glow[0])}, ${f(L.glow[1])}, top / mix(${f(L.grey)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued))));
  }
  `;
-@@ -463,7 +467,7 @@ void main(void) {
+@@ -463,7 +469,7 @@ void main(void) {
    float away = length(ray);
    water = wetFilm(toWorld[3].xz + ray.xz, water);
    // Eight of the half picture's own mixes, closer together in water: the pattern its pixels start by does not show.
@@ -190,14 +193,39 @@ index 8adfc52b8..061a2d259 100644
    vec4 m = vec4(0.0);
    for (int i = 0; i < 4; i++) {
      vec2 way = vec2(i == 0 || i == 3 ? 1.0 : -1.0, i < 2 ? 1.0 : -1.0);
-@@ -475,7 +479,9 @@ void main(void) {
+@@ -475,7 +481,9 @@ void main(void) {
    // The joints of the paving, darker than what is round them, stay drawn in the reflection.
    vec3 stone = pow(max(base.rgb, 0.0), vec3(${G}));
    float drawn = clamp((dot(stone, vec3(1.0)) + 0.002) / (dot(wetUnpack(texture2D(smallSampler, vUV).rgb), vec3(1.0)) + 0.002), ${f(L.joint)}, 1.0);
 -  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) + wetUnpack(m.rgb / m.a) * share * drawn * ${f(L.gain)};
 +  vec3 seen = wetUnpack(m.rgb / m.a) * share * ${f(L.gain)};
 +  float over = dot(seen, ${EYE});
-+  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) * (1.0 - ${f(L.yields)} * over / (over + dot(stone, ${EYE}) + 0.002)) + seen * drawn;
++  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) * (1.0 + ${f(L.sheen)} * pow(1.0 + ray.y / away, 5.0)) * (1.0 - ${f(L.yields)} * over / (over + dot(stone, ${EYE}) + 0.002)) + seen * drawn;
    vec3 p = toWorld[3].xyz + ray;
    float on = 0.0;
    for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) if (lamps[i].w > 0.0) on = max(on, lamps[i].w * wetCircle(distance(p.xz, lamps[i].xz), lamps[i].y - p.y, away * texel.y / max(-ray.y / away, 0.05)));
+diff --git a/packages/engine/test/wet-light.test.ts b/packages/engine/test/wet-light.test.ts
+index 6e053cf71..ba4781120 100644
+--- a/packages/engine/test/wet-light.test.ts
++++ b/packages/engine/test/wet-light.test.ts
+@@ -32,8 +32,10 @@ const mist = (f: NeonField): number[] => {
+ /** A light 3 m over the street, blue. */
+ const lamp = (by: Kind, more: Partial<NeonSource> = {}): NeonSource => ({ x: 8.5, y: 3, z: 8.5, color: [0.2, 0.3, 1], power: 1, reach: 8, ...(by === "neon" ? {} : { by }), ...more });
+ const KINDS = ["neon", "own", "venue", "shop", "lamp", "rod"] as const;
++/** What a venue's front leaves right under it: it thins out from 0.4 m on, and a cell's middle is half a metre aside. */
++const NEXT = 1;
+ const AMBER = [1, 0.6, 0.2] as const;
+-const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 7, shop: 2.4, lamp: 0.2, rod: 1.2 };
++const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 11, shop: 2.4, lamp: 0.2, rod: 1.2 };
+ /** The street's strength under a light `flat` metres aside, before it goes out with the distance. */
+ const under = (by: Kind, power: number, flat = 0, share = SHARE[by]): number => {
+   const its = share * power * neonFalloff(Math.hypot(flat, 2.58), 8);
+@@ -42,7 +44,7 @@ const under = (by: Kind, power: number, flat = 0, share = SHARE[by]): number =>
+ 
+ describe("the light on the wet street", () => {
+   it("is of each kind of light by its own share, a warm front's 0.9", () => {
+-    for (const by of KINDS) for (const power of [1, 6]) expect(street(lit([lamp(by, { power })]), 8, 8)[3], by).toBeCloseTo(Math.min(12, under(by, power)), 1);
++    for (const by of KINDS) for (const power of [1, 6]) expect(street(lit([lamp(by, { power })]), 8, 8)[3], by).toBeCloseTo(Math.min(12, under(by, power) * (by === "venue" ? NEXT : 1)), 1);
+     // To a hundredth, where a step of the byte is as small.
+     expect(street(lit([lamp("lamp")]), 8, 8)[3]).toBeCloseTo(under("lamp", 1), 2);
+     for (const power of [1, 6]) expect(street(lit([lamp("shop", { power, color: AMBER })]), 8, 8)[3]).toBeCloseTo(under("shop", power, 0, 0.9), 1);

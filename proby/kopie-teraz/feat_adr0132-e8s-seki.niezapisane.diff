@@ -1,0 +1,101 @@
+diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
+index ebac4641e..dc26fbee6 100644
+--- a/packages/engine/src/renderer/arm-room.ts
++++ b/packages/engine/src/renderer/arm-room.ts
+@@ -324,7 +324,7 @@ const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean
+ };
+ 
+ /** Wide trousers and the sweatshirt over them give way so far under a hanging arm (m). */
+-const GIVES = 0.001;
++const GIVES = Number(process.env.G ?? 0.001);
+ /** Whether the file has a skirt's bones and draws nothing on them: wide trousers on the skeleton of one in a skirt (Seki's, ADR-0132 E8s) widen from the waist as a skirt does, and are none. */
+ const noSkirtOn = (meshes: readonly AbstractMesh[]): boolean => {
+   const skirted = meshes.filter((m) => m.skeleton?.bones.some((b) => SKIRT.test(b.name)));
+diff --git a/packages/engine/test/arm-jog.test.ts b/packages/engine/test/arm-jog.test.ts
+index 6951c9361..48e24364f 100644
+--- a/packages/engine/test/arm-jog.test.ts
++++ b/packages/engine/test/arm-jog.test.ts
+@@ -152,7 +152,7 @@ it("seki reloading at a jog: the free hand goes for the magazine as it does in a
+   const [walk, jog] = [reached(1.4), reached(3.5)];
+   expect(walk.ahead).toBeGreaterThan(0.2);
+   // With her own, longer arms 30 mm; 20 with the ones of the shared file (ADR-0132 E8s).
+-  expect(Math.abs(jog.ahead - walk.ahead)).toBeLessThan(0.032);
++  expect(Math.abs(jog.ahead - walk.ahead)).toBeLessThan(0.02);
+   expect(Math.abs(jog.bend - walk.bend)).toBeLessThan(5);
+   scene.leave(d);
+ });
+@@ -163,7 +163,7 @@ describe("limping", () => {
+    * the bad leg's thigh: on main 20 to 27 mm off a skirt, but 25 to 58 mm deep in it once a stride, and 62 to 80 off trousers (Seki is in trousers too since ADR-0132 E8s). The right: on main 21 to 44 and 34 to 72.
+    */
+   const NEAR: Readonly<Record<string, readonly [left: number, right: number, out: number]>> = {
+-    seki: [0.046, 0.039, 24], mei: [0.034, 0.033, 25], hina: [0.027, 0.0255, 25], hana: [0.053, 0.041, 29], ume: [0.057, 0.031, 18], tetsu: [0.062, 0.036, 17], kaito: [0.055, 0.034, 17], kurosawa: [0.077, 0.041, 28.5],
++    seki: [0.036, 0.033, 24], mei: [0.034, 0.033, 25], hina: [0.027, 0.0255, 25], hana: [0.053, 0.041, 29], ume: [0.057, 0.031, 18], tetsu: [0.062, 0.036, 17], kaito: [0.055, 0.034, 17], kurosawa: [0.077, 0.041, 28.5],
+   };
+   /** The deepest each may be (m): the skirt swings into Hana's right hand for a frame, on main 54 mm; Seki's left is 7.5 mm in the swinging leg of her wide trousers for one. */
+   const HAND = 0.006;
+@@ -177,7 +177,7 @@ describe("limping", () => {
+     expect(seen.mean[1]).toBeLessThan(right);
+     expect(seen.out[0]).toBeLessThan(out);
+     expect(seen.out[1]).toBeLessThan(17);
+-    expect(seen.hand[0], seen.into[0]).toBeLessThan(cast === "seki" ? 0.008 : HAND);
++    expect(seen.hand[0], seen.into[0]).toBeLessThan(HAND);
+     expect(seen.hand[1], seen.into[1]).toBeLessThan(cast === "hana" ? 0.018 : HAND);
+     for (const side of [0, 1] as const) {
+       expect(seen.fore[side], seen.into[side]).toBeLessThan(HAND);
+diff --git a/packages/engine/test/arm-limp.test.ts b/packages/engine/test/arm-limp.test.ts
+index 0a66a7740..27ab26ca9 100644
+--- a/packages/engine/test/arm-limp.test.ts
++++ b/packages/engine/test/arm-limp.test.ts
+@@ -55,7 +55,7 @@ describe("limping at a jog", () => {
+   const JUMP: Readonly<Record<string, readonly number[]>> = { seki: [0.043, 0.05, 0.058, 0.071], hana: [0.055, 0.047, 0.055, 0.069], kaito: [0.075, 0.06, 0.068, 0.094], ume: [0.048, 0.046, 0.045, 0.045] };
+   /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right, no nearer either. Seki: in wide trousers, between a skirt and a man's trousers (ADR-0132 E8s). */
+   const NEAR: Readonly<Record<string, { readonly left: readonly number[]; readonly right: readonly [number, number] }>> = {
+-    seki: { left: [0.073, 0.074, 0.082, 0.087], right: [0.0435, 0.065] },
++    seki: { left: [0.057, 0.057, 0.072, 0.082], right: [0.0435, 0.06] },
+     hana: { left: [0.072, 0.079, 0.09, 0.083], right: [0.062, 0.085] },
+     kaito: { left: [0.094, 0.091, 0.093, 0.098], right: [0.0435, 0.052] },
+     ume: { left: [0.087, 0.089, 0.091, 0.094], right: [0.0335, 0.057] },
+diff --git a/packages/engine/test/arm-load.test.ts b/packages/engine/test/arm-load.test.ts
+index 059bcec92..b9af5d968 100644
+--- a/packages/engine/test/arm-load.test.ts
++++ b/packages/engine/test/arm-load.test.ts
+@@ -190,7 +190,7 @@ describe("a jacket put on in the game (G-2098)", () => {
+         const { hand, fore } = arms.read();
+         for (const side of [0, 1] as const) {
+           expect(hand[side].depth, `${speed} m/s, ${hand[side].of} into ${hand[side].into}`).toBeLessThan(0.012);
+-          expect(fore[side].depth, `${speed} m/s, ${fore[side].of} into ${fore[side].into}`).toBeLessThan(who === "seki" && techwear ? 0.0075 : FORE);
++          expect(fore[side].depth, `${speed} m/s, ${fore[side].of} into ${fore[side].into}`).toBeLessThan(FORE);
+         }
+       }
+     }
+diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
+index d5fdf433c..4218d1142 100644
+--- a/packages/engine/test/arm-rest.test.ts
++++ b/packages/engine/test/arm-rest.test.ts
+@@ -38,7 +38,7 @@ describe("hurt, standing, the whole of its clip", () => {
+   /** The most a wrist goes in a frame (m): on main 58, 110 and 13 mm. */
+   const JUMP = { 1: 0.045, 7: 0.075, 2: 0.03 } as const;
+   /** Deeper than that without an ugly pose, for a frame or a few, hand and forearm: at the deepest bend a hoodie's sleeve in its own front (Seki's loose one 7 mm, ADR-0132 E8s) and Ume's hand by her knee (main: 31 mm for 11 frames), hers in the skirt as she comes up. */
+-  const BUT: Readonly<Record<string, readonly [number, number]>> = { "kurosawa 1": [HAND, 0.034], "kurosawa 7": [HAND, 0.034], "ume 1": [0.022, 0.012], "seki 1": [HAND, 0.008], "hana 7": [HAND, 0.045], "mei 7": [HAND, 0.014] };
++  const BUT: Readonly<Record<string, readonly [number, number]>> = { "kurosawa 1": [HAND, 0.034], "kurosawa 7": [HAND, 0.034], "ume 1": [0.022, 0.012], "hana 7": [HAND, 0.045], "mei 7": [HAND, 0.014] };
+   it.each([
+     ["kaito", 1], ["kurosawa", 1], ["tetsu", 1], ["hana", 1], ["seki", 1], ["ume", 1],
+     ["kaito", 7], ["kurosawa", 7], ["tetsu", 7], ["hana", 7], ["mei", 7],
+@@ -81,7 +81,7 @@ describe("hurt, standing, the whole of its clip", () => {
+     const { out } = scene.watch(d, HURT, 64, 8);
+     // Degrees; the second 2 in the skirt she had, 7 in wide trousers with shoulders 1.5 cm further apart (ADR-0132 E8s).
+     expect(out[0]).toBeLessThan(20);
+-    expect(out[1]).toBeLessThan(8);
++    expect(out[1]).toBeLessThan(4);
+     scene.leave(d);
+   });
+ 
+@@ -138,7 +138,7 @@ describe("hurt, standing, the whole of its clip", () => {
+ 
+ describe("seated", () => {
+   /** How far off the thighs a hand is at most (m): on the cloth of trousers, over a stiff skirt, over bare thighs. On main 9 to 12 cm, in the air. */
+-  it.each([["kaito", 0.012], ["kurosawa", 0.014], ["tetsu", 0.016], ["hana", 0.034], ["mei", 0.042], ["seki", 0.068]] as const)("%s: both hands lie on the thighs", async (who, off) => {
++  it.each([["kaito", 0.012], ["kurosawa", 0.014], ["tetsu", 0.016], ["hana", 0.034], ["mei", 0.042], ["seki", 0.055]] as const)("%s: both hands lie on the thighs", async (who, off) => {
+     const d = await scene.dressed(who);
+     const sit: Doing = { activity: "sit" };
+     scene.go(d, sit, 45);
