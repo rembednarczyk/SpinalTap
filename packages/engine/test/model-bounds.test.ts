@@ -37,9 +37,9 @@ const isSkinned = (m: AbstractMesh): boolean => m.skeleton !== null && m.getTota
 const boxOf = (m: AbstractMesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray());
 /** The meshes of the generator's files on the head alone: Mori's hair, and the face of Seki, whose neck is the body's. */
 const ON_HEAD: Readonly<Record<string, RegExp>> = { "ripperdoc.vrm": /Body_primitive1$/, "seki.vrm": /^Face/ };
-/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head. */
+/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head (`Hair001_primitive1`, Seki's ports and their plate, is on her neck). */
 const roomy = (box: readonly number[], name: string, url: string): number[] => {
-  const room = (ON_HEAD[url] ?? /Face/).test(name) ? [0.1, 0.12, 0.25] : /Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
+  const room = (ON_HEAD[url] ?? /Face/).test(name) ? [0.1, 0.12, 0.25] : /Hair/.test(name) && !(url === "seki.vrm" && name === "Hair001_primitive1") ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
   return box.map((v, i) => v + (i < 3 ? -1 : 1) * room[i % 3]!);
 };
 const rounded = (box: readonly number[]): number[] => box.map((v) => Math.round(v * 1e4) / 1e4);
