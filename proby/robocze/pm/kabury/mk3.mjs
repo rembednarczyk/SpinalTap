@@ -30,3 +30,4 @@ writeFileSync(f,JSON.stringify(S)); }
 S.hebi2={figs:[[0,1001],[.6,1000],[1.57,1003],[3.14,1012],[-1.57,1011],[-2.2,262580162]].map(([yaw,id],i)=>({view:i%2?e:e1,look:pb,yaw,id,at:[(2.5-i)*.85,0,0]})),from:[0,1.25,6.2],to:[0,.95,0],fov:.24,w:1800,h:560};
 S.pochyl={figs:[-1,-1.57,-2.35,3.14,2.2].map((yaw,i)=>({view:e,look:A("smg",null,null,"primary",hebi),yaw,id:262580162+i*0,silent:true,at:[(2-i)*1.05,0,0]})).map((x,i)=>({...x,id:i===1?262580162:[1003,0,1006,1011,1028][i]||1003})),from:[0,1.35,6.2],to:[0,1.05,0],fov:.2,w:1800,h:640,steps:5};
 writeFileSync(f,JSON.stringify(S)); }
+{ const S=JSON.parse(readFileSync(f)); [1,30,60,90,120,160,200,250,300].forEach((st,i)=>{ S['f'+i]={figs:[{view:e,look:A("smg",null,null,"primary",hebi),yaw:-2.35,id:262580162,silent:true,at:[0,0,0]}],from:[0,1.4,2.12],to:[0,1.0,0],fov:.8,w:800,h:600,steps:st}; }); writeFileSync(f,JSON.stringify(S)); }

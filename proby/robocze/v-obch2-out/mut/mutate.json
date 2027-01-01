@@ -1,0 +1,391 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-obch2-out/mut.json",
+ "ref": "HEAD",
+ "sha": "2839ad465275cea4ef79a2f11b2c5f697c54060e",
+ "baseline": {
+  "files": 2,
+  "tests": 25,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wylot w innym aucie",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "41931bc7fa27dc50"
+  },
+  {
+   "name": "auto przy Seki: pierwsze, nie najbliższe",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "c6775a6c675d3f00"
+  },
+  {
+   "name": "ciasno od drugiego auta też przechodzi",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: +0, z: 3.45 } to deeply equal { x: +0, y: +0, z: 3.25 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "f13d88d51a95461b"
+  },
+  {
+   "name": "szpara nie mierzona u wylotu",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected 0.044180860376688384 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "7f97195389c77c8f"
+  },
+  {
+   "name": "ściana w drodze od wylotu pominięta",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "327956918197771b"
+  },
+  {
+   "name": "bez drogi dalej nie idzie do kroku stąd",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes by the steering's step from each corner, and with a car on all of them to the step from where he is: AssertionError: expected null to deeply equal { x: 1.45, z: 2.25 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "8fd74a0a0bbfb8e0"
+  },
+  {
+   "name": "u wylotu drga wokół narożnika",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets to the nearest place by a car that stands on his goal, and stays there: AssertionError: expected { x: 1.45, z: 3.25 } to deeply equal { x: 1.437503197996492, y: +0, …(1) }",
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body too narrow for him to get in, is waited for at its mouth, not walked at through the cars: by 2 cars: AssertionError: 0.5 m, from 0,-7: expected 173 to be less than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "4b1320a8c0b33148"
+  },
+  {
+   "name": "wylot przy ścianie w pół szpary",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body is come up to and struck there from any side: 0.7 m and more, cars by it: 1: AssertionError: 0.7 m, from 0,-7: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "68b583b0fe2b9c67"
+  },
+  {
+   "name": "przy za wąskiej staje na dowolnym narożniku",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way walks up to a goal nearer a car than a body is wide, and to the nearest corner only for one in the car (G-2343): AssertionError: expected { x: -1.4523110642977557, …(1) } to deeply equal { …(2) }",
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body too narrow for him to get in, is waited for at its mouth, not walked at through the cars: by 2 cars: AssertionError: 0.5 m, from 6,1: expected 3.666379766456642 to be less than 2.9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "bb040424ecc4bde6"
+  },
+  {
+   "name": "szpara tylko z bokiem bliżej niż ciało",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 25,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected null to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }",
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body is come up to and struck there from any side: 0.7 m and more, cars by it: 1: AssertionError: 0.7 m, from 6,1: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "fe3efc48a8bf5eb7"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola obchodzenia, runda 2",
+  "mutacje": [
+   {
+    "nazwa": "wylot w innym aucie",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "if (!fits(all, p)) continue;",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "auto przy Seki: pierwsze, nie najbliższe",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "beside.find((c) => beside.every((d) => c.gap(goal) <= d.gap(goal)))",
+    "zamiana": "beside[0]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ciasno od drugiego auta też przechodzi",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "near = all.map((g) => (g === car.gap ? SQUEEZE : BODY_RADIUS))",
+    "zamiana": "near = all.map(() => SQUEEZE)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szpara nie mierzona u wylotu",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "room(goal) && room(at)",
+    "zamiana": "room(goal)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ściana w drodze od wylotu pominięta",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": " && fitsPast(solids, p, goal, goal)) ways",
+    "zamiana": " ) ways",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez drogi dalej nie idzie do kroku stąd",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "?? (goal && roundCars(ctx, from, to))",
+    "zamiana": "?? null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "u wylotu drga wokół narożnika",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "if (stand.includes(p)) return piece.first ?? from;",
+    "zamiana": "if (stand.includes(p)) return piece.first ?? p;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wylot przy ścianie w pół szpary",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "here + g(at) - OFF_WALL",
+    "zamiana": "(here + g(at)) / 2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przy za wąskiej staje na dowolnym narożniku",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "stand = shut ? corners.filter((p) => apart(p, last) < nearest + AS_NEAR) : []",
+    "zamiana": "stand = shut ? corners : []",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szpara tylko z bokiem bliżej niż ciało",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "c.gap(goal) < OFF);",
+    "zamiana": "c.gap(goal) < SQUEEZE);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   }
+  ]
+ }
+}
