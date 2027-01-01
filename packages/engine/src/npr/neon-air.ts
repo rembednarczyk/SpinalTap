@@ -45,7 +45,7 @@ export const NEON_AIR_LOOK = {
   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
   wet: { night: "#563a70", dark: 4.3, knee: 24, full: 0.3, clear: 0.62, strong: 0.05, pools: 1, glints: 1 },
   /** On the wet street by night so much of the moon's light and of its cast shadow goes over to one even light, this share of the moon's: the cables' and the lanterns' shadows lay on the brighter stone like creepers. */
-  moon: { share: 0.8, even: 0.45 },
+  moon: { share: 0.7, even: 0.35 },
   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
   puffs: { least: 0.76, more: 3.4, most: 0.26 },
   /**

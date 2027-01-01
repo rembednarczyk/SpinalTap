@@ -40,8 +40,8 @@ export const share = (water: number, down: number): number => {
   const graze = (1 - Math.min(1, Math.max(0, down))) ** 3;
   return mix(0.08 + 0.6 * graze, 0.19 + 0.78 * graze, water) * mix(0.36, 1, water);
 };
-/** What is left of the stone's own light under so much (`much`) of what it mirrors, `seen` as bright there: it shines at a grazing look and gives way to what outshines it. */
-export const left = (stone: C, seen: number, much: number, down: number): number => (1 - 0.21 * much) * (1 + 0.35 * (1 - down) ** 5) * (1 - (0.6 * seen) / (seen + dot(stone, EYES) + 0.002));
+/** What is left of the stone's own light under so much (`much`) of what it mirrors, `seen` as bright there: it gives way to what outshines it. */
+export const left = (stone: C, seen: number, much: number): number => (1 - 0.21 * much) * (1 - (0.6 * seen) / (seen + dot(stone, EYES) + 0.002));
 /** The screen's colour of a light: over 0.6 it nears white. */
 export const screen = (c: C): number[] => {
   const top = Math.max(...c);

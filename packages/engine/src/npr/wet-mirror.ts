@@ -83,8 +83,6 @@ export const WET_MIRROR_LOOK = {
   under: 0.3,
   /** And so much more of its own light the stone loses where the reflection outshines it: the colours stay clear of its violet. */
   yields: 0.6,
-  /** How much brighter the stone is at a grazing look, where its film shines: far off and seen from low down, not under the feet. */
-  sheen: 0.35,
   /** The game's picture is the screen's: a light at white was so many times brighter before the film. */
   white: 0.62,
   /** How dark a joint of the paving still makes what it mirrors. */
@@ -483,7 +481,7 @@ void main(void) {
   float drawn = clamp((dot(stone, vec3(1.0)) + 0.002) / (dot(wetUnpack(texture2D(smallSampler, vUV).rgb), vec3(1.0)) + 0.002), ${f(L.joint)}, 1.0);
   vec3 seen = wetUnpack(m.rgb / m.a) * share * ${f(L.gain)};
   float over = dot(seen, ${EYE});
-  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) * (1.0 + ${f(L.sheen)} * pow(1.0 + ray.y / away, 5.0)) * (1.0 - ${f(L.yields)} * over / (over + dot(stone, ${EYE}) + 0.002)) + seen * drawn;
+  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) * (1.0 - ${f(L.yields)} * over / (over + dot(stone, ${EYE}) + 0.002)) + seen * drawn;
   vec3 p = toWorld[3].xyz + ray;
   float on = 0.0;
   for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) if (lamps[i].w > 0.0) on = max(on, lamps[i].w * wetCircle(distance(p.xz, lamps[i].xz), lamps[i].y - p.y, away * texel.y / max(-ray.y / away, 0.05)));
