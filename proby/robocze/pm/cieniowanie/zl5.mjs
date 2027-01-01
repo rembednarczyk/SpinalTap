@@ -6,5 +6,5 @@ export const post = (o) => new Promise((ok) => { const r = request({ port: 8792,
 if (sc === "stop") { await post("stop"); process.exit(0); }
 if (sc === "eval") { await post({ eval: readFileSync(jak, "utf8") }); process.exit(0); }
 const BEZ = process.env.BEZ; for (const n of sc.split(",")) { const z = D.sceny[n]; const par = [z.par, extra, jak === "nowe" ? "shading=sheet" : ""].filter(Boolean).join("&");
-  const r = await post({ dist: process.env.DIST ?? S + "/dist-r4", par, godzina: z.godzina, shader: jak === "nowe" && !process.env.DIST, rozmiar: z.rozmiar, scena: BEZ ? undefined : z.scena, kadry: Object.entries(z.kadry).filter(([k]) => !kadry || kadry.split(",").includes(k)).map(([k, v]) => ({ ...v, plik: `${out}/${n}-${k}.png` })) });
+  const r = await post({ dist: process.env.DIST ?? S + "/dist-po", par, godzina: z.godzina, shader: jak === "nowe" && !process.env.DIST, rozmiar: z.rozmiar, scena: BEZ ? undefined : z.scena, kadry: Object.entries(z.kadry).filter(([k]) => !kadry || kadry.split(",").includes(k)).map(([k, v]) => ({ ...v, plik: `${out}/${n}-${k}.png` })) });
   if (/BŁĄD/.test(r)) process.exit(1); }

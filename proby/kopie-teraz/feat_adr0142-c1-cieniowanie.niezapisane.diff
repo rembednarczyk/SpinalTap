@@ -1,0 +1,212 @@
+diff --git a/packages/app/public/models/manifest.json b/packages/app/public/models/manifest.json
+index 677b2ad52..e25adc39a 100644
+--- a/packages/app/public/models/manifest.json
++++ b/packages/app/public/models/manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "heroine": { "url": "seki.vrm", "scale": 1.04 },
++  "heroine": { "url": "seki.vrm", "scale": 1.04, "film": true },
+   "fixer": { "url": "kaito.vrm", "scale": 1.03, "dress": { "tie": "#2c3148", "hair": "#6e6a66" } },
+   "ganger": { "url": "ganger.vrm", "scale": 1.07 },
+   "civilian": { "url": "civilian.vrm", "scale": 0.97 },
+diff --git a/packages/app/src/model-manifest.ts b/packages/app/src/model-manifest.ts
+index 24d41ee60..32fdb6881 100644
+--- a/packages/app/src/model-manifest.ts
++++ b/packages/app/src/model-manifest.ts
+@@ -15,6 +15,7 @@ const specOf = (entry: unknown, base: string): CharacterModelSpec | null => {
+   if (!isObject(entry) || typeof entry.url !== "string") return null;
+   if (entry.lends !== undefined && typeof entry.lends !== "boolean") return null;
+   if (entry.child !== undefined && typeof entry.child !== "boolean") return null;
++  if (entry.film !== undefined && typeof entry.film !== "boolean") return null;
+   return { ...(entry as Partial<CharacterModelSpec>), url: new URL(entry.url, base).href };
+ };
+ 
+diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
+index 1833db3db..956008399 100644
+--- a/packages/engine/src/npr/sheet-tones.ts
++++ b/packages/engine/src/npr/sheet-tones.ts
+@@ -10,11 +10,23 @@ export const SHEET_MAP = "SHEET_MAP";
+ /** The mesh has its colours on the vertices, skin and cloth on one material: the tone is told from the colour. */
+ export const SHEET_VERTEX_TONE = "SHEET_VERTEX_TONE";
+ 
+-export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetKind"] as const;
++export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetFilm", "sheetKind"] as const;
+ export const SHEET_SAMPLER = "sheetSampler";
+ 
+ type Rgb = readonly [number, number, number];
+ 
++/**
++ * A file of the character generator painted for today's shading (`film` in `tools/blender/characters/paint.py`, its two tables): brighter and greyer than its drawing,
++ * as that shading darkens a colour and pulls its channels apart. The sheet shading does neither: it takes the drawing's hue back whole, its darkness by a power
++ * (`keep`: the share of the file's brightness), and leaves what is bright (`bright`, from, to: skin and white), which the curve hardly changes.
++ */
++export const SHEET_FILM = {
++  file: [0, 40, 80, 120, 160, 200, 220],
++  drawn: [[0, 7, 28, 67, 125, 206, 255], [0, 8, 29, 69, 130, 214, 255], [0, 9, 35, 82, 153, 254, 256]],
++  keep: 0.5,
++  bright: [0.62, 0.78],
++} as const;
++
+ /** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes; `kind`: 1 on skin and -1 on an eye, and how much a dark paint is lifted (-1 on a face, which takes the signs' light in a shape of its own). */
+ export interface SheetPaint {
+   readonly light: Rgb;
+diff --git a/packages/engine/src/npr/toon-material-factory.ts b/packages/engine/src/npr/toon-material-factory.ts
+index d1b9a1b6a..ed6f9a727 100644
+--- a/packages/engine/src/npr/toon-material-factory.ts
++++ b/packages/engine/src/npr/toon-material-factory.ts
+@@ -105,7 +105,7 @@ export interface ToonMaterialSpec {
+   /** The parts of the trial look compiled in (ADR-0143). */
+   readonly look?: CityLook;
+   /** The sheet shading (ADR-0142) of a character's surface: what it paints and the shade its file brings; null: today's shading. */
+-  readonly sheet?: { readonly tone: SheetTone; readonly shade: BaseTexture | null } | null;
++  readonly sheet?: { readonly tone: SheetTone; readonly shade: BaseTexture | null; readonly film?: boolean } | null;
+   /** No pass draws the wet street's reflections (a phone): the ground does. */
+   readonly mirrorsItself?: boolean;
+ }
+@@ -183,6 +183,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
+     m.setColor3("sheetDeep", Color3.FromArray(tone.deep));
+     m.setFloat("sheetEdge", tone.edge);
+     m.setVector2("sheetKind", { x: tone.kind[0], y: tone.kind[1] });
++    m.setFloat("sheetFilm", texture && sheet.film ? 1 : 0);
+     m.setFloat("sheetGamma", texture && !texture.gammaSpace ? 1 : 0);
+     if (shade) m.setTexture(SHEET_SAMPLER, shade);
+   }
+diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
+index 5c98a2bd9..14dbfa095 100644
+--- a/packages/engine/src/npr/toon-material.ts
++++ b/packages/engine/src/npr/toon-material.ts
+@@ -45,6 +45,8 @@ export interface ImportedMaterialOptions {
+   /** What it paints and the shade painted for it (the sheet shading, ADR-0142); without a tone the preset's. */
+   readonly tone?: SheetTone | null;
+   readonly shade?: Texture | null;
++  /** Its picture is brighter than its drawing, for today's shading (`SHEET_FILM`). */
++  readonly film?: boolean;
+ }
+ 
+ /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
+@@ -138,9 +140,9 @@ export class ToonMaterials {
+   }
+ 
+   /** How a surface of a character (`fill`) is shaded on the sheet; null for the rest and without the sheet shading. */
+-  private sheetOf(preset: PresetName, { tone = null, shade = null }: Pick<ImportedMaterialOptions, "tone" | "shade"> = {}): ToonMaterialSpec["sheet"] {
++  private sheetOf(preset: PresetName, { tone = null, shade = null, film = false }: Pick<ImportedMaterialOptions, "tone" | "shade" | "film"> = {}): ToonMaterialSpec["sheet"] {
+     const p: ToonPreset = PRESETS[preset];
+-    return this.sheet && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade } : null;
++    return this.sheet && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade, film } : null;
+   }
+ 
+   /**
+@@ -154,7 +156,7 @@ export class ToonMaterials {
+     const cut = !blend && !lining && options.alphaTest === true && texture !== null && mayCut(texture);
+     const tint = options.tint === true && texture !== null;
+     const sheet = this.sheetOf(preset, options);
+-    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}${sheet ? `:${sheet.tone}` : ""}`;
++    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}${sheet ? `:${sheet.tone}${sheet.film ? ":film" : ""}` : ""}`;
+     return this.cached(key, () => {
+       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
+       const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook, sheet });
+diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
+index e3ec2dab7..067a51396 100644
+--- a/packages/engine/src/npr/toon-shader-light.ts
++++ b/packages/engine/src/npr/toon-shader-light.ts
+@@ -3,7 +3,7 @@
+  * what the shading of the characters changes stands here, the city's own light in `dusk-look.ts` and `neon-*.ts`.
+  */
+ import { DUSK_LOOK } from "./dusk-look";
+-import { SHEET_TONES } from "./sheet-tones";
++import { SHEET_FILM, SHEET_TONES } from "./sheet-tones";
+ 
+ /** The numbers of the sheet shading (ADR-0142). */
+ export const SHEET_LOOK = {
+@@ -44,6 +44,13 @@ const vec = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+ const pair = (p: readonly number[]): string => p.map(f).join(", ");
+ 
++/** The drawing's colour by the file's (`SHEET_FILM`), a broken line as the sum of its bends. */
++const filmBack = (c: string): string => {
++  const { file, drawn } = SHEET_FILM;
++  const slope = (row: readonly number[], i: number): number => (i < 0 ? 0 : (row[i + 1]! - row[i]!) / (file[i + 1]! - file[i]!));
++  return file.slice(0, -1).map((x, i) => `vec3(${drawn.map((row) => (slope(row, i) - slope(row, i - 1)).toFixed(4)).join(", ")}) * max(${c} - ${(x / 255).toFixed(4)}, 0.0)`).join(" + ");
++};
++
+ /** What the sheet shading takes besides. */
+ export const SHEET_GLSL = /* glsl */ `#ifdef SHEET
+ /** What the material's tone multiplies the paint by in the light, the shade and the deepest shade. */
+@@ -54,6 +61,8 @@ uniform vec3 sheetDeep;
+ uniform float sheetEdge;
+ /** 1 when the texture comes decoded from sRGB: the paint is mixed and shown as it was painted. */
+ uniform float sheetGamma;
++/** 1 on a file painted brighter for today's shading. */
++uniform float sheetFilm;
+ /** x: 1 on skin, -1 on an eye, y: how much a dark paint is lifted. */
+ uniform vec2 sheetKind;
+ /** How much of skin a point is (the crowd's by its colour). */
+@@ -78,7 +87,11 @@ float outerEdge(vec3 n, vec3 v, float away) {
+   return (1.0 - smoothstep(mix(0.5, 0.64, away), mix(0.65, 0.8, away), turned)) * (1.0 - smoothstep(0.0, 2.0, bulge)) * smoothstep(-0.35, -0.05, n.y);
+ }
+ vec3 sheetPainted(vec3 c) {
+-  return mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
++  c = mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
++  const vec3 eye = vec3(0.299, 0.587, 0.114);
++  vec3 drawn = ${filmBack("c")};
++  float seen = dot(c, eye);
++  return mix(c, min(drawn * pow(seen / max(dot(drawn, eye), 0.004), ${f(SHEET_FILM.keep)}), 1.0), sheetFilm * (1.0 - smoothstep(${pair(SHEET_FILM.bright)}, seen)));
+ }
+ #endif
+ `;
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index 2ac04a32a..9569b2d91 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -68,6 +68,8 @@ export interface CharacterModelSpec {
+    * body has no springs of its own (`hasStillBody`, G-2005).
+    */
+   readonly child?: boolean;
++  /** Its pictures are painted brighter than their drawing, for today's shading: the sheet shading takes that back (`SHEET_FILM`, ADR-0142). */
++  readonly film?: boolean;
+ }
+ 
+ /**
+@@ -158,9 +160,9 @@ export const pluginExtensionFor = (url: string): string | undefined =>
+  * compiles VERTEXCOLOR into the toon shader for any mesh with the buffer, and the albedo is
+  * multiplied by it: `kaito.vrm` carries one of zeros and drew as a black figure (G-474).
+  *
+- * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`).
++ * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`). `film`: the file's `CharacterModelSpec.film`.
+  */
+-export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map()): void => {
++export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false): void => {
+   const replaced = new Set<unknown>();
+   const groups = new Map<string, AbstractMesh[]>();
+   const dataIds = new Map<object, number>();
+@@ -179,7 +181,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
+     const named = readSourceMaterial(mesh.material);
+     // A head in the same skin as the body (`seki.vrm`) is a face by its mesh alone.
+     const file = named.tone === "skin" && /\bface(\b|_)/i.test(mesh.name) ? { ...named, tone: "face" as const } : named;
+-    const own = file.shade ? file : { ...file, shade: shades?.get(mesh) ?? null };
++    const own = { ...file, shade: file.shade ?? shades?.get(mesh) ?? null, film };
+     const source = lining && own.part === "skin" ? { ...own, leggings: leggingsOn(mesh, lining, true) } : own;
+     replaced.add(mesh.material);
+     if (source.hidden) {
+@@ -384,7 +386,7 @@ export class ModelLibrary {
+           const { texture } = readSourceMaterial(m);
+           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
+         }
+-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung);
++        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung, spec.film);
+         boxSkinnedMeshes(container.meshes);
+         shareBodyBox(container.meshes);
+         reportTextures(spec.url, container.textures);
+diff --git a/packages/engine/src/renderer/source-material.ts b/packages/engine/src/renderer/source-material.ts
+index 7e999cf22..1103c61e1 100644
+--- a/packages/engine/src/renderer/source-material.ts
++++ b/packages/engine/src/renderer/source-material.ts
+@@ -9,6 +9,8 @@ export interface SourceMaterial {
+   readonly alphaTest: boolean;
+   readonly alphaBlend: boolean;
+   readonly doubleSided: boolean;
++  /** The file's pictures are brighter than their drawing (`CharacterModelSpec.film`). */
++  readonly film?: boolean;
+   /**
+    * Inverted-hull ink. Off for the face (the hull shows through the eye sockets), for
+    * blended layers and for double-sided cut-out cards like hair strands, whose hull would
