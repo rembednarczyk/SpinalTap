@@ -161,7 +161,6 @@ export class Ragdolls {
     if (e.came) {
       const thrown = capturePose(rig);
       e.off = offOf(rig, e.came);
-      easeFrom(rig, e.came, 0);
       e.low = lowest(rig, e.rd);
       easeFrom(rig, thrown, 0);
       e.came = null;

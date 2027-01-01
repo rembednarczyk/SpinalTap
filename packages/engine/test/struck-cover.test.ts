@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CAUGHT } from "../src/renderer/ragdoll/ragdolls";
 import { type Actor, type Told, WHOSE, type Who, bodyJumps } from "./body-jumps";
-import { planThrow } from "./struck-plan";
+import { type Plan, planThrow } from "./struck-plan";
 
 /*
  * Struck by a car down behind a cover (G-2300): the throw's pose has the whole body, and it was put 0.57 m up in the
@@ -53,6 +53,40 @@ describe.each([true, false])("every bone shown %s", (full) => {
 });
 
 describe("the way into the throw", () => {
+  /** The throw the other way: along +X, off her side. */
+  const ASIDE: Plan = { ...PLAN, track: PLAN.track.map(({ t, at }) => ({ t, at: { x: at.z, y: at.y, z: at.x } })), rest: { ...PLAN.rest, at: { ...PLAN.rest.at, x: PLAN.rest.at.z, z: PLAN.rest.at.x } } };
+
+  it.each([["ahead", PLAN], ["aside", ASIDE]] as const)("thrown %s before the first frame of it is shown, the body goes along with it", async (_, plan) => {
+    for (const fps of [60, 30]) {
+      const a = await waits(true, "seki", fps, behind(true), 0);
+      expect(a.thrown(plan, 1 / fps), `${fps} frames a second`).toBeLessThan(0.08);
+      a.leave();
+    }
+  });
+
+  it("turned about in the step of the blow, the body is still where it was", async () => {
+    const a = await waits(true, "seki", 60, behind(true), 0);
+    expect(a.thrown(PLAN, 0, 1.5)).toBeLessThan(0.05);
+    a.leave();
+  });
+
+  it("killed by the blow, one goes into the throw as gently, and flies", async () => {
+    for (const who of WHOSE) {
+      const a = await waits(true, who, 60, behind(true), 0);
+      const from = a.hips().y;
+      const next = a.killed(PLAN);
+      expect(next(1 / 60), who).toBeLessThan(0.08);
+      let [far, high] = [0, from];
+      for (let k = 2; k <= 24; k++) {
+        far = Math.max(far, next(k / 60));
+        high = Math.max(high, a.hips().y + a.at.y);
+      }
+      expect(far, who).toBeLessThan(0.17);
+      expect(high - from, who).toBeGreaterThan(0.3);
+      a.leave();
+    }
+  });
+
   it("is over in 0.3 s: then a body is where the throw has it, whatever it was struck in", async () => {
     const [a, b] = [await waits(true, "seki", 60, behind(true), 0), await waits(true, "seki", 60, {}, 0)];
     /** How far the two are apart, as low as they are (m). */

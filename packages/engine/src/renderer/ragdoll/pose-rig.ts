@@ -161,20 +161,18 @@ export interface RigOff {
   readonly hips: Vector3;
   readonly turns: readonly Quaternion[];
 }
-/** How far `from` is off the pose laid on the rig now. */
+/** How far `from` is off the pose laid on the rig now; leaves `from` on it. */
 export const offOf = (rig: CharacterRig, from: RigPose): RigOff => {
   const now = capturePose(rig);
   const hips = hipsOf(rig);
   easeFrom(rig, from, 0);
   const gone = new Vector3(now.root.x - from.root.x, 0, now.root.z - from.root.z);
-  const off = { hips: hipsOf(rig).addInPlace(gone).subtractInPlace(hips), turns: from.turns.map((q, i) => Quaternion.Inverse(now.turns[i]!).multiply(q)) };
-  easeFrom(rig, now, 0);
-  return off;
+  return { hips: hipsOf(rig).addInPlace(gone).subtractInPlace(hips), turns: from.turns.map((q, i) => Quaternion.Inverse(now.turns[i]!).multiply(q)) };
 };
-/** Puts the rig `w` of `off` off the pose laid on it now; the root stays where it is. */
+/** Puts the rig `w` of `off` off the pose laid on it now; the root stays where it is, turned as far as it was. */
 export const layOff = (rig: CharacterRig, off: RigOff, w: number): void => {
   const hips = hipsOf(rig).addInPlace(off.hips.scale(w));
-  jointsOf(rig).forEach((n, i) => i > 0 && turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w));
+  jointsOf(rig).forEach((n, i) => turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w));
   rig.body.position.addInPlace(hips.subtractInPlace(hipsOf(rig)).applyRotationQuaternionInPlace(Quaternion.Inverse(rotationOf(rig.root))));
 };
 
