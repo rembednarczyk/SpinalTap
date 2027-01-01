@@ -1,0 +1,567 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "31b891241a489c4a138ace80d9e6b09a4710487d",
+ "baseline": {
+  "files": 2,
+  "tests": 22,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "OFF ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes straight with none there, and round one across the way without touching it: AssertionError: expected 20 to be less than 0.06",
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body is come up to and struck there from any side: 0.7 m and more, cars by it: 1: AssertionError: 0.7 m, from 6,1: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "1e34d7511a438baa",
+   "auto": {
+    "constant": "OFF",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OFF ×3",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way takes the shorter side, though the corner nearest his goal is on the other, and goes on from a corner he is at: AssertionError: expected { x: -2.35, z: 9.65 } to deeply equal { …(2) }",
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body is come up to and struck there from any side: 0.7 m and more, cars by it: 2: AssertionError: 0.82 m, from 6,1: expected 6 to be less than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "0726cad746442f8c",
+   "auto": {
+    "constant": "OFF",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SQUEEZE ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: +0, z: 3.45 } to deeply equal { x: +0, y: +0, z: 3.25 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "32654683a594c787",
+   "auto": {
+    "constant": "SQUEEZE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SQUEEZE ×3",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: 0.09999999999999987, z: 3.25 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }",
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body is come up to and struck there from any side: 0.7 m and more, cars by it: 1: AssertionError: 0.7 m, from 0,-7: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "e15433d32ae6f87b",
+   "auto": {
+    "constant": "SQUEEZE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "AISLE ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: +0, z: 3.25 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }",
+     "packages/sim/test/strike-between-cars.test.ts > she in a gap by a car, narrower than a body is come up to and struck there from any side: 0.7 m and more, cars by it: 1: AssertionError: 0.7 m, from 0,-7: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "8790a131006d18e7",
+   "auto": {
+    "constant": "AISLE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AISLE ×3",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: +0, z: 3.45 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "23426de1f374bf16",
+   "auto": {
+    "constant": "AISLE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LEAD ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: +0, z: 3.5 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "aa43d06fb5ece26c",
+   "auto": {
+    "constant": "LEAD",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LEAD ×3",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: +0, z: 4 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "735a5aa96e84d2d7",
+   "auto": {
+    "constant": "LEAD",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "AS_NEAR ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: she at 6.1: expected [ 2.795, 3.25 ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "97ec32c4a759a537",
+   "auto": {
+    "constant": "AS_NEAR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AS_NEAR ×3",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected 0.10499999999999998 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "0d0a2fde27208a2e",
+   "auto": {
+    "constant": "AS_NEAR",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "IN_CELLS ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "fe845058a1259d67",
+   "auto": {
+    "constant": "IN_CELLS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "IN_CELLS ×3",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way looks along few pieces of the way by a queue of six cars, with a way and with none (G-2344): AssertionError: expected 67 to be less than 50"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "b305e70147053c0b",
+   "auto": {
+    "constant": "IN_CELLS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "OFF ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const OFF = 0.45;",
+    "zamiana": "const OFF = 0.225;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OFF ×3",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const OFF = 0.45;",
+    "zamiana": "const OFF = 1.35;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SQUEEZE ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const SQUEEZE = 0.315;",
+    "zamiana": "const SQUEEZE = 0.1575;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "SQUEEZE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SQUEEZE ×3",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const SQUEEZE = 0.315;",
+    "zamiana": "const SQUEEZE = 0.945;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "SQUEEZE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "AISLE ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const AISLE = 0.12;",
+    "zamiana": "const AISLE = 0.06;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "AISLE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "AISLE ×3",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const AISLE = 0.12;",
+    "zamiana": "const AISLE = 0.36;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "AISLE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "LEAD ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const LEAD = 0.2;",
+    "zamiana": "const LEAD = 0.1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "LEAD",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "LEAD ×3",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const LEAD = 0.2;",
+    "zamiana": "const LEAD = 0.6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "LEAD",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "AS_NEAR ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const AS_NEAR = 0.3;",
+    "zamiana": "const AS_NEAR = 0.15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "AS_NEAR",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "AS_NEAR ×3",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const AS_NEAR = 0.3;",
+    "zamiana": "const AS_NEAR = 0.9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "AS_NEAR",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "IN_CELLS ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const IN_CELLS = 1;",
+    "zamiana": "const IN_CELLS = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "IN_CELLS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "IN_CELLS ×3",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const IN_CELLS = 1;",
+    "zamiana": "const IN_CELLS = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ],
+    "auto": {
+     "constant": "IN_CELLS",
+     "side": "×3"
+    }
+   }
+  ]
+ }
+}
