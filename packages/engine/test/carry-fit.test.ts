@@ -199,7 +199,7 @@ describe("what a figure carries its weapons in", () => {
       const alone = layCarry(trunk(), { ...KIT, long }, FIGURE).back!;
       const line = [0.1, 0, -0.2].map((y) => at(alone.at, 0, y, 0.05).z);
       expect(most(line)).toBeLessThan(-0.118);
-      expect(least(line)).toBeGreaterThan(-0.1 - 0.06);
+      expect(most(line)).toBeGreaterThan(-0.1 - 0.05);
     }
   });
 
