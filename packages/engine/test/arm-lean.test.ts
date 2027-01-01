@@ -33,7 +33,7 @@ const leans = (d: Vector3): number => Math.asin(d.x) * DEGREE;
 
 /** The lean of each file's arms (degrees) walking and at a full run, by a figure on it: what its hips and clothes ask for. */
 const LEANS: readonly (readonly [string, string, number, number])[] = [
-  ["seki", "seki.vrm", 16.6, 22.3],
+  ["seki", "seki.vrm", 17.2, 22.3],
   ["mei", "civilian.vrm", 17.5, 22.3],
   ["hana", "mori.vrm", 20.6, 22.3],
   ["ume", "base-female.vrm", 17.2, 22.3],

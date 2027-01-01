@@ -103,47 +103,9 @@ describe("fists on the melee slot (ADR-0125)", () => {
     const hits = collect<Hit>(sim, "DamageDealt");
     run(sim, ticks(WEAPON_CATALOG.baton.melee.npcWindup) + 2, input({ aim: true, moveX: 0.0001 }));
     expect(p.melee!.guard).toBe(true);
-    // Her fists are bare, his baton is not: nothing rings on them.
-    expect(blocked).toEqual([expect.objectContaining({ parried: false, kind: "melee", defenderId: p.id, bare: true })]);
+    expect(blocked).toEqual([expect.objectContaining({ parried: false, kind: "melee", defenderId: p.id })]);
     const hit = hits.find((h) => h.targetId === p.id)!;
     expect(hit.amount).toBeLessThan(WEAPON_CATALOG.baton.npc.damage);
-  });
-
-  it.each([
-    ["fists", false, "fists"],
-    ["fists, in the air a kick", true, "fists"],
-  ] as const)("says what her blow was struck with, for its sound: %s", (_, inAir, look) => {
-    const sim = fistsUp();
-    const blows = collect<{ look: string }>(sim, "MeleeStrike");
-    if (inAir) sim.step(input({ jump: true }));
-    sim.step(input({ fire: true }));
-    run(sim, ticks(FISTS.combo[0].windup) + 30);
-    expect(blows.map((b) => b.look)).toEqual([look]);
-  });
-
-  it("a baton's blow says so", () => {
-    const sim = fistsUp(withBaton);
-    sim.enqueue({ type: "equip-item", uid: "b1" });
-    sim.step(input());
-    const blows = collect<{ look: string }>(sim, "MeleeStrike");
-    run(sim, ticks(1), input({ fire: true }));
-    expect(blows.length).toBeGreaterThan(0);
-    expect(new Set(blows.map((b) => b.look))).toEqual(new Set(["baton"]));
-  });
-
-  it("a thug's fists on her baton ring no more than his baton on her fists", () => {
-    const sim = fistsUp(withBaton);
-    sim.enqueue({ type: "equip-item", uid: "b1" });
-    sim.step(input());
-    const p = sim.player()!;
-    expect(p.combatant!.weapon).toBe("baton");
-    const t = gangerEntity(4000, { key: "thug", position: { x: p.position.x, y: p.position.y, z: p.position.z + 1.1 }, yaw: Math.PI }, null, 10_000, p.chunk ?? "", undefined, "hebi_thug");
-    t.ai!.alerted = true;
-    sim.world.add(t);
-    const blocked = collect<{ parried: boolean; bare: boolean }>(sim, "AttackBlocked");
-    run(sim, ticks(2.5), input({ aim: true }));
-    expect(blocked.length).toBeGreaterThan(0);
-    expect(new Set(blocked.map((b) => b.bare))).toEqual(new Set([true]));
   });
 
   it("a baton put on slot 3 while the fists are up comes straight into the hand", () => {

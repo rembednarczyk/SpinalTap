@@ -265,7 +265,7 @@ describe("guard and parry (ADR-0019)", () => {
     const hits = collect<Hit>(sim, "DamageDealt");
     run(sim, ticks(BATON.npcWindup) + 2, input({ aim: true, moveX: 0.0001 }));
     expect(p.melee!.guard).toBe(true);
-    expect(blocked).toEqual([expect.objectContaining({ parried: false, kind: "melee", bare: false })]);
+    expect(blocked).toEqual([expect.objectContaining({ parried: false, kind: "melee" })]);
     const hit = hits.find((h) => h.targetId === p.id)!;
     expect(hit.amount).toBeLessThanOrEqual(Math.ceil(WEAPON_CATALOG.baton.damage * BATON.block.melee));
     expect(b.melee!.stagger).toBe(0);
@@ -281,7 +281,7 @@ describe("guard and parry (ADR-0019)", () => {
     while (swing.length === 0) sim.step();
     run(sim, ticks(BATON.npcWindup) - 4);
     run(sim, 8, input({ aim: true }));
-    expect(blocked).toEqual([expect.objectContaining({ parried: true, bare: false })]);
+    expect(blocked).toEqual([expect.objectContaining({ parried: true })]);
     expect(hits.filter((h) => h.targetId === p.id)).toHaveLength(0);
     expect(b.melee!.stagger).toBeGreaterThan(BATON.block.parryStun - 0.2);
     // A stunned brawler neither moves nor swings.

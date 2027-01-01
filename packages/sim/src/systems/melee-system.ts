@@ -116,9 +116,8 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
     if (!clearShot(ctx.world, eye, chest)) continue;
     hits++;
     const guard = guardAgainst(t, f.position, "melee");
-    const bare = weapon.look === "fists" || meleeWeaponOf(t)?.look === "fists";
     if (guard.parried) {
-      ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: true, kind: "melee", at: chest, bare });
+      ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: true, kind: "melee", at: chest });
       // Crushing Parry (ADR-0059): the player's parry stuns longer, so the takedown window stays open.
       const stun = (t.combatant?.stats?.melee?.block.parryStun ?? 0) * (t.player ? parryStunScale(ctx.state.domain.progression.perks) : 1);
       stagger(ctx, f, stun, "parry");
@@ -152,7 +151,7 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
       // Only her blow meets anyone with an AI (gangers never hit each other).
       alert: "fight",
     });
-    if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest, bare });
+    if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
     else {
       // A blow on a fighter a parry stunned knocks him down (ADR-0125 etap 3b); the player stays on her feet.
       const down = !t.player && !!t.melee?.stunned && t.melee.stagger > 0;
@@ -169,7 +168,7 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
   }
   // Her blow on a parked car smashes it (ADR-0116 stage 8d2).
   if (f.player && !parried) strikeParked(ctx, eye, facing, range, profile.arc);
-  ctx.bus.emit("MeleeStrike", { entityId: f.id, strike: f.melee.strike, hits, look: weapon.look });
+  ctx.bus.emit("MeleeStrike", { entityId: f.id, strike: f.melee.strike, hits });
   alertNearbyGangers(ctx, chestOf(f), weapon.alertRadius, f);
   if (hits > 0) disturb(ctx, "fight", f.position, FIGHT_NOISE, f.id);
   return parried;

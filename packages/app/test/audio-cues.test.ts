@@ -113,27 +113,9 @@ describe("weapon, loot and trade cues (E12)", () => {
 
   it("knocks when a melee blow lands, a miss is the whoosh alone", () => {
     const { bus, cues } = setup();
-    bus.emit("MeleeStrike", { entityId: PLAYER, strike: 1, hits: 0, look: "blade" });
-    bus.emit("MeleeStrike", { entityId: PLAYER, strike: 2, hits: 1, look: "baton" });
+    bus.emit("MeleeStrike", { entityId: PLAYER, strike: 1, hits: 0 });
+    bus.emit("MeleeStrike", { entityId: PLAYER, strike: 2, hits: 1 });
     expect(cues).toEqual(["swing", "swing", "impact-melee"]);
-  });
-
-  it.each([["her", PLAYER], ["another's", NPC]] as const)("a bare fist has no blade in it, %s: its own swing, blow and guard", (_, entityId) => {
-    const { bus, cues } = setup();
-    const at = { x: 0, y: 1, z: 0 };
-    bus.emit("MeleeStrike", { entityId, strike: 0, hits: 0, look: "fists" });
-    bus.emit("MeleeStrike", { entityId, strike: 1, hits: 1, look: "fists" });
-    bus.emit("AttackBlocked", { attackerId: entityId, defenderId: 9, parried: false, kind: "melee", at, bare: true });
-    bus.emit("AttackBlocked", { attackerId: entityId, defenderId: 9, parried: true, kind: "melee", at, bare: true });
-    bus.emit("AttackBlocked", { attackerId: entityId, defenderId: 9, parried: false, kind: "melee", at, bare: false });
-    expect(cues).toEqual(["swing-fist", "swing-fist", "impact-fist", "block-fist", "parry", "block"]);
-  });
-
-  it("plays no recording of a weapon for the fists, and none of theirs for a weapon", () => {
-    const urls = (...cues: AudioCue[]): string[] => cues.flatMap((c) => audioSampleManifest("https://game.test/audio/").cues?.[c]?.urls ?? []);
-    const [fists, weapons] = [urls("swing-fist", "impact-fist", "block-fist"), urls("swing", "impact-melee", "block")];
-    expect(fists).toHaveLength(8);
-    expect(fists.filter((u) => weapons.includes(u))).toEqual([]);
   });
 
   it("every weapon kind fires its own recorded shot; others are heard from further away", () => {
