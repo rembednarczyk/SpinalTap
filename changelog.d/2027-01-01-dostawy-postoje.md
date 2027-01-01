@@ -1,0 +1,1 @@
+Rano na ulicach pieszych auta dostawcze nie stają już na dobre przed posterunkiem Hebi na Grodzkiej, dużo rzadziej zatrzymuje je ktoś wciśnięty przy donicy, a gdy stoją przed Seki, przechodnie idą dalej obok nich (G-2305, G-2306, G-2307).
