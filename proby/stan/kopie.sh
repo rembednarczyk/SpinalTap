@@ -26,6 +26,7 @@ import glob,os
 from PIL import Image
 S="/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/"
 for f in glob.glob(S+"pm/*/ark*.png")+glob.glob(S+"pm/*/kurtyny*.png")+glob.glob(S+"pm/*/rece*.png"):
+    if "/cieniowanie/" in f or os.path.exists(os.path.join(os.path.dirname(f),"BEZ-KOPII")): continue  # arkusze z wzorami użytkownika: nigdy na GitHub
     o=S+"kopia-wt/proby/arkusze/"+f[len(S)+3:].replace("/","-")[:-4]+".jpg"
     if os.path.exists(o) and os.path.getmtime(o)>os.path.getmtime(f): continue
     i=Image.open(f).convert("RGB"); i.thumbnail((2600,2600)); i.save(o,quality=78)
