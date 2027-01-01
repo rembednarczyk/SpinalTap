@@ -64,6 +64,7 @@ def main():
     merged.merged(figure)
     if not a.surowe:
         colours.filmed(figure)
+    merged.fitted(figure)
     size = figure.save(a.out)
     print(f'{a.out}: {size / 2 ** 20:.2f} MiB, {sum(figure.triangles().values())} trójkątów, {len({p.name for p in figure.parts.values()})} materiałów', figure.triangles())
 

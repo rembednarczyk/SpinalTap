@@ -52,3 +52,26 @@ def merged(figure):
     made |= {f'reszta {mesh}': one(group, REST, rest, 'MASK') for mesh, group in groups.items()}
     parts.clear()
     parts.update(made)
+
+
+FITTED = {'SKIN': 1536, 'Tops': 1536, REST: 1536, 'HAIR': 512}  # pixels a side: with these the cast's pictures stay within the 300 MiB of the graphics card (`model-release.test.ts`)
+
+
+def fitted(figure):
+    """Pictures no finer than the game can show, the colour of a hole kept out of its edge. BOX: softer filters blur the lines into colours that doubled the file."""
+    done = {}
+    for part in figure.parts.values():
+        size = next((n for key, n in FITTED.items() if key in part.name), None)
+        if size is None:
+            continue
+        if id(part.image) not in done:
+            a = np.asarray(part.image.convert('RGBA')).astype(np.float32)
+            solid = a[..., 3:] / 255
+            bands = [np.asarray(Image.fromarray(b).resize((size, size), Image.BOX)) for b in np.moveaxis(np.concatenate([a[..., :3] * solid, solid], -1), -1, 0)]
+            cover = bands[3].clip(0, 1)
+            colour = np.stack(bands[:3], -1) / np.maximum(cover, 1 / 255)[..., None]
+            colour = Image.fromarray(colour.round().clip(0, 255).astype(np.uint8))
+            if 'SKIN' not in part.name:  # flat colours with lines: few are enough, and the file stays under 2 MiB
+                colour = colour.quantize(256, dither=Image.Dither.NONE).convert('RGB')
+            done[id(part.image)] = part.image, Image.merge('RGBA', (*colour.split(), Image.fromarray((cover * 255).round().astype(np.uint8))))
+        part.image = done[id(part.image)][1]
