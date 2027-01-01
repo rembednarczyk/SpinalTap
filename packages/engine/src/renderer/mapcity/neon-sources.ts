@@ -221,7 +221,10 @@ export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): W
     const half = 0.45 * (to - from);
     if (half < 0.3 || f.ground < 1.6) return [];
     const t = (0.5 * (from + to)) / w.length;
-    return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: pondFront(f, w, from) ? (linear(light).map((c) => c * POND.street.phone) as unknown as Colour) : linear(light), seed: i % 97 }];
+    const color = linear(light);
+    const pane: WetPane = { x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color, seed: i % 97 };
+    const { light: more, wide, stone } = POND.street.phone;
+    return [pondFront(f, w, from) ? { ...pane, half: half * wide, color: [color[0] * more, color[1] * more, color[2] * more], stone } : pane];
   });
 
 /** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, those of the street as high as its point light and those of the wall right by it, or a lamp's one; `light` is what it has for the point lights. */

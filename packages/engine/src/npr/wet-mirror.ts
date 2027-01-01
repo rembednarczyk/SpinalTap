@@ -264,7 +264,7 @@ vec3 wetStreet(vec3 color, vec3 p, vec3 v, float dist, float standing, float kno
   r = normalize(r);
   float share = wetShare(standing, v.y) * wetness * known;
   vec4 gleams = wetGleams(p, r, dist, roll);
-  vec3 mirrored = (wetPanes(p, r) * ${f(L.lite.pane)} + gleams.rgb) * (${f(L.lite.bands.dark)} + ${f(L.lite.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
+  vec3 mirrored = (wetPanes(p, r, standing) * ${f(L.lite.pane)} + gleams.rgb) * (${f(L.lite.bands.dark)} + ${f(L.lite.bands.more)} * smoothstep(${f(L.bands.from - 0.12)}, ${f(L.bands.from + 0.12)}, roll));
   color = wetScreen(pow(max(color, 0.0), vec3(${G})) * (1.0 - ${f(L.under * 0.7)} * share) + mirrored * share * ${f(L.gain)});
   return wetLit(color, gleams.a * known * min(wetness * 1.5, 1.0));
 }

@@ -25,6 +25,6 @@ vec2 pondAt(vec3 at, vec3 c) { float on = pondOn(at, c); return vec2(on, max(on,
 /** What the street gives of what it sees, pond = the aquarium's in it. One strength for both: the water alone made brighter left the carp as dark holes in it. */
 vec3 pondGives(vec3 seen, vec2 pond, float water) {
   vec3 c = mix(seen, vec3(dot(seen, vec3(${SEEN.map(f).join(", ")}))), ${f(pale)} * pond.x) * mix(1.0, mix(${f(gives.stone)}, ${f(gives.water)}, water), pond.y);
-  return c * mix(vec3(1.0), vec3(${carp.map(f).join(", ")}), (pond.y - pond.x) * (1.0 - water));
+  return c * mix(vec3(1.0), mix(vec3(${carp.stone.map(f).join(", ")}), vec3(${carp.water.map(f).join(", ")}), water), pond.y - pond.x);
 }
 `;
