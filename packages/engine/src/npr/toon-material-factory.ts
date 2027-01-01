@@ -67,6 +67,7 @@ const UNIFORMS = [
   "duskNow",
   "neonAt",
   "neonAir",
+  "neonSteam",
   ...KOI_GLOW.uniforms,
   ...WET_PANE_UNIFORMS,
 ];
