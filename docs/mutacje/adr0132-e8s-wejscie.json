@@ -17,7 +17,14 @@
   "packages/engine/test/chest-stock.test.ts",
   "packages/engine/test/spring-bones.test.ts",
   "packages/engine/test/model-bounds-poses.test.ts",
-  "packages/engine/test/model-coverings.test.ts"
+  "packages/engine/test/model-coverings.test.ts",
+  "packages/engine/test/garment-weights.test.ts",
+  "packages/engine/test/optics-light.test.ts",
+  "packages/engine/test/figure-frame.test.ts",
+  "packages/engine/test/model-bounds-parts.test.ts",
+  "packages/engine/test/arm-body.test.ts",
+  "packages/engine/test/model-donors.test.ts",
+  "packages/engine/test/upper-fit.test.ts"
  ],
  "mutacje": [
   {
@@ -403,6 +410,150 @@
    "zamiana": "rising: 0.55",
    "testy": [
     "tools/animations/test/wysokosci.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wyrównanie wag 1 raz",
+   "plik": "packages/engine/src/renderer/garment-fit.ts",
+   "tekst": "const EVEN_ROUNDS = 3;",
+   "zamiana": "const EVEN_ROUNDS = 1.5;",
+   "testy": [
+    "packages/engine/test/garment-weights.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wyrównanie wag 9 razy",
+   "plik": "packages/engine/src/renderer/garment-fit.ts",
+   "tekst": "const EVEN_ROUNDS = 3;",
+   "zamiana": "const EVEN_ROUNDS = 9;",
+   "testy": [
+    "packages/engine/test/garment-weights.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozdarcie od 0,2",
+   "plik": "packages/engine/src/renderer/garment-fit.ts",
+   "tekst": "const TORN = 0.4;",
+   "zamiana": "const TORN = 0.2;",
+   "testy": [
+    "packages/engine/test/garment-weights.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozdarcie od 1,2",
+   "plik": "packages/engine/src/renderer/garment-fit.ts",
+   "tekst": "const TORN = 0.4;",
+   "zamiana": "const TORN = 1.2;",
+   "testy": [
+    "packages/engine/test/garment-weights.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odstęp od ubrania pod kurtką 3 mm",
+   "plik": "packages/engine/src/renderer/cloth-room.ts",
+   "tekst": "const OFF_WORN = 0.006;",
+   "zamiana": "const OFF_WORN = 0.003;",
+   "testy": [
+    "packages/engine/test/cloth-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasięg od ciała 36 cm",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "const FAR = 0.12;",
+   "zamiana": "const FAR = 0.36;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ścianki płyt 3 mm w głąb",
+   "plik": "packages/engine/src/renderer/plate-geometry.ts",
+   "tekst": "const INTO = 0.006;",
+   "zamiana": "const INTO = 0.003;",
+   "testy": [
+    "packages/engine/test/vest-plate-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siatka płyty o połowę węższa",
+   "plik": "packages/engine/src/renderer/plate-geometry.ts",
+   "tekst": "const COLS = 13;",
+   "zamiana": "const COLS = 7;",
+   "testy": [
+    "packages/engine/test/vest-plate-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "własny plik jako pożyczony",
+   "plik": "packages/engine/src/renderer/character-models.ts",
+   "tekst": "f.url !== spec.url && ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-donors.test.ts"
+   ]
+  },
+  {
+   "nazwa": "optyka jak na figurze z części",
+   "plik": "packages/engine/src/renderer/loadout.ts",
+   "tekst": "!!head, head ?",
+   "zamiana": "!head, head ?",
+   "testy": [
+    "packages/engine/test/loadout.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obrys kamizelki jak na figurze z części",
+   "plik": "packages/engine/src/renderer/garment-dress.ts",
+   "tekst": "applyOutline(mesh, COAT_OUTLINE_WIDTH)",
+   "zamiana": "applyOutline(mesh)",
+   "testy": [
+    "packages/engine/test/vest-plate-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zwrot figury bez wyrównania długości",
+   "plik": "packages/engine/src/renderer/model-apron.ts",
+   "tekst": "  forward.normalize();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-frame.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wspólny bufor liczony dwa razy",
+   "plik": "packages/engine/src/renderer/model-apron.ts",
+   "tekst": "    read.add(buffer);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/figure-frame.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pudełko bez miejsca na włosy",
+   "plik": "packages/engine/src/renderer/pose-room.ts",
+   "tekst": "of.has(\"hair\") ? \"mane\" : \"body\"",
+   "zamiana": "\"body\"",
+   "testy": [
+    "packages/engine/test/model-bounds-parts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "długi włos wraca dopiero po 30 cm",
+   "plik": "packages/engine/src/renderer/spring-bones.ts",
+   "tekst": "this.steady ? LEFT_BEHIND : 0",
+   "zamiana": "LEFT_BEHIND",
+   "testy": [
+    "packages/engine/test/spring-bones.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ciało pod ubraniem czytane z ubrania",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": "readArmsOut(inside ? dressed : own,",
+   "zamiana": "readArmsOut(dressed,",
+   "testy": [
+    "packages/engine/test/upper-fit.test.ts"
    ]
   }
  ]

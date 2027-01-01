@@ -222,7 +222,6 @@ export class FppHands implements ViewArms {
       if (!hand || !knuckle) return false;
       // The grips were chosen on a palm of this length (G-770): a longer one would close through the gun (ADR-0132 E8s).
       hand.scaling.setAll(Math.min(1, (GRIP_PALM * VIEW_ARMS_SCALE) / Vector3.Distance(at(hand), at(knuckle))));
-      refresh();
       const chain: TransformNode[] = [];
       for (let n = upper.parent as TransformNode | null; n && n !== this.holder; n = n.parent as TransformNode | null) chain.unshift(n);
       const curl = FingerCurl.create(hand, side, (n) => modelRotation(n, root), DOWN, (name) => normaliseBoneName(name, prefix));

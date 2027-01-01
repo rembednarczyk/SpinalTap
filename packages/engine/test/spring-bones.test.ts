@@ -94,6 +94,20 @@ describe("SpringBones", () => {
     expect(angle(a.rotationQuaternion)).toBeLessThan(1e-3);
   });
 
+  it("re-primes after a jump of four lengths of a strand, where a steady one holds on up to 30 cm (ADR-0132 E8s)", () => {
+    const after = (steady: boolean): number => {
+      const { root, a } = strand(0.05);
+      const springs = SpringBones.create(root, { steady })!;
+      springs.update(1 / 60);
+      // A quarter of it is not carried: 22.5 cm behind.
+      root.position.x += 0.9;
+      springs.update(1 / 60);
+      return angle(a.rotationQuaternion);
+    };
+    expect(after(false)).toBeLessThan(1e-3);
+    expect(after(true)).toBeGreaterThan(0.5);
+  });
+
   it("uses authored VRM groups: their settings, colliders and only their bones", () => {
     const { root, a } = strand();
     const vrm = {

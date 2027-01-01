@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AbstractMesh, Matrix, Scene, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
+import { COAT_OUTLINE_WIDTH } from "../src/npr/outline";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
 import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
@@ -172,6 +173,8 @@ describe("the ballistic vest on a model (G-870)", () => {
         expect(Math.min(...p.covered), `e${id} ${name}: front and back`).toBeGreaterThan(100);
       }
     }
+    // Its line is as thin as a jacket's: its edges stand out by themselves (ADR-0132 E8s).
+    for (const [id] of who) expect(scene.getMeshByName(`e${id}-vest-plate`)!.outlineWidth, `e${id}`).toBe(COAT_OUTLINE_WIDTH);
     // Skinned with the model, not hung on a bone.
     for (const [id] of who) expect(scene.getMeshByName(`e${id}-vest-plate`)!.skeleton, `e${id}`).not.toBeNull();
   });
@@ -221,5 +224,16 @@ describe("the ballistic vest on a model (G-870)", () => {
     expect(Math.max(...folded.map(([, , z]) => z))).toBeGreaterThan(0.13 + 0.01);
     for (let i = 0; i < plain.shares.length; i += 4) expect(plain.shares.slice(i, i + 4).reduce((s, w) => s + w)).toBeCloseTo(1, 6);
     expect(plateOver(top(0, 1))).toBeNull();
+    // Graphite cloth, its darker binding, the webbing and its stitches: four of one grey, told apart.
+    const tones = new Set(plain.colours.filter((_, i) => i % 4 === 0).map((r) => Math.round(r * 255)));
+    expect([0x30, 0x1e, 0x12, 0x0a].filter((tone) => !tones.has(tone))).toEqual([]);
+    // The walls of a side band go 6 mm into the cloth: no gap under its edge, and none of them through to the skin.
+    const band = points(plain.positions).filter(([x, y, z]) => Math.abs(z) < 0.05 && Math.abs(x) > 0.09 && y > 0.98 && y < 1.08);
+    const deep = 0.12 - Math.min(...band.map(([x, , z]) => Math.hypot(x, z)));
+    expect(deep).toBeGreaterThan(0.005);
+    expect(deep).toBeLessThan(0.008);
+    // The boards follow the chest to their own sides, 10 cm from the middle.
+    const side = points(plain.positions).filter(([x, y, z]) => z > 0.05 && Math.abs(x) > 0.085 && Math.abs(x) < 0.1 && y > 1 && y < 1.15);
+    expect(Math.max(...side.map(([, , z]) => z))).toBeLessThan(0.115);
   });
 });

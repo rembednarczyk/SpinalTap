@@ -94,6 +94,15 @@ describe("named characters' borrowed cloth (ADR-0076 stage 4a, G-575)", () => {
     });
   });
 
+  it("never takes a file's own clothes for borrowed ones", async () => {
+    const ume = GAME.cast!.ume!;
+    for (const from of [0, 0.35, 0.65, 0.99]) {
+      const { top } = (await donorsOfCast(["ume"], { ...GAME, cast: { ...GAME.cast, ume: { ...ume, dress: { ...ume.dress, topFrom: from } } } })).ume!;
+      expect(["own", "base-female.vrm"], `${from}: ${top}`).not.toContain(top);
+      disposeModelScenes();
+    }
+  });
+
   // Her trousers are painted for her own body's faces (ADR-0132 E8s): on a woman's skirt they would be a scatter of patches.
   it("never lends Seki's own clothes, whatever a look draws", async () => {
     const mei = GAME.cast!.mei!;
