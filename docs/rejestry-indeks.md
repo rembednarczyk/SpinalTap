@@ -97,7 +97,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1008: ID · ważność · status · pakiet · tytuł)
+## Glitche (1010: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1106,6 +1106,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2357 · S3 · zgłoszone · packages/engine/src/renderer · Śmierć tuż po twardym lądowaniu przenosi ciało o 1,9-3,0 m w jednej klatce
 - G-2358 · S4 · zgłoszone · packages/engine/src/renderer · Trafienie w przewrocie po lądowaniu wkłada palce stóp do 0,23 m w ziemię
 - G-2359 · S4 · zgłoszone · packages/app · Zabicie pięścią albo obaleniem gra uderzenie w blachę
+- G-2360 · S3 · zgłoszone · packages/engine · Strzał w głowę od tyłu przewraca postać na plecy
+- G-2361 · S4 · zgłoszone · packages/engine · Obrót w miejscu w kucki bez kroków
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

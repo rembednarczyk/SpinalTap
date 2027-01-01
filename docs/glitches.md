@@ -6659,6 +6659,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
 
+### G-2360 Strzał w głowę od tyłu przewraca postać na plecy
+- Ważność: S3 · Zasięg: każda śmierć od strzału w głowę od tyłu i z boku, całe miasto
+- Opis: deathClipOf (packages/engine/src/renderer/clips/death-clips.ts) dla trafienia w głowę zawsze wybiera deathHead, bez sprawdzenia kierunku. Znalezione w kodzie przy przeglądzie klipów 01.01, nieobejrzane w grze. Kierunek: klip death from back headshot z Pro Rifle Pack (docs/animacje-mixamo.md), biodra skrócone do DEATH_CARRY razem z G-1153.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: trafienie w głowę od tyłu: klatka piersiowa leżącego w dół, od przodu w górę
+
+### G-2361 Obrót w miejscu w kucki bez kroków
+- Ważność: S4 · Zasięg: Seki i strzelcy kucający, obrót na miejscu
+- Opis: turnFrame dostaje wagę postoju, która w kucki spada do zera (idleTarget w body-pose.ts), więc postać obraca się bez kroków. Znalezione w kodzie 01.01, nieobejrzane w grze. Kierunek: klipy crouching turn 90 left/right z Pro Rifle Pack.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: obrót o 90 stopni w kucki: stopa na ziemi przesuwa się najwyżej o kilka centymetrów
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

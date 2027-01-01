@@ -948,3 +948,7 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 - [ADR-0146](adr/0146-generator-dzwiekow.md) po researchu. Zmienia kierunek z 18.11 i 22.11: generator wchodzi tam, gdzie w ślepym odsłuchu użytkownika nie przegrywa z nagraniem. Pierwszy etap to próba bez zmian w grze (zderzenie, silnik, wentylator), drugi to warsztat, w którym użytkownik sam tworzy dźwięki.
 - Modele rozpoznające dźwięk (CLAP i AST) w skrypcie startowym środowiska: zgoda z 1.01, narzędzie `pnpm sluch` (#2259).
+
+## Klipy broni i ruch dłoni do kabury (użytkownik, 1.01.2027)
+
+Użytkownik obejrzał film z dobywaniem broni i dograł do Dysku „Rifle Put Away”, „Drawing Gun” i trzy paczki z karabinami; pistolet i karabin leżą teraz w folderze `weapons`. Dał też swobodę w układaniu plików na Dysku. Ruch dłoni do kabury wchodzi do planu jako ADR-0132 E14j, film przed wejściem do gry. Przegląd klipów: `docs/animacje-mixamo.md`.
