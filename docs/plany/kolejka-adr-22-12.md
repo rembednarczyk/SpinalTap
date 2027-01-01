@@ -4,7 +4,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 
 ## Jak czytać
 - **Grupa „ciężkie”** idzie przed krokami 1–9: pełny ruch obsady (29.12), nowa Seki i „Pełna moc”. Kolejność „Pełnej mocy” (`docs/decyzje.md`, 24.12 i „Plan po pomiarze pełnej mocy na telefonie”, 29.12): ocena fragmentu, pomiar części, co ujmujemy, włączenie, Brama Krakowska, reszta miasta. Z „Kolejności ciężkich prac” (27.12) wszystko jest w main. 0142 idzie zaraz po oknach wzorcowej ulicy (użytkownik, 31.12).
-- **Generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (zgody z 23.12, pkt 10). Mori jest w grze od 29.12 (#2195), zostaje E8s. Reszta kolejki korzysta z dwóch pozostałych miejsc.
+- **Generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (zgody z 23.12, pkt 10). Mori jest w grze od 29.12 (#2195), Seki od 1.01 (#2254). Reszta kolejki korzysta z dwóch pozostałych miejsc.
 - **Dwa miejsca na ADR-y naraz, w rozłącznych obszarach:** jedno bierze najwyższy wolny wiersz „sim”, drugie najwyższy wolny „engine/ui/tools”. Wiersz z dwoma obszarami zajmuje oba. Trzecie miejsce jest na glitche.
 - **Wolny** znaczy: wszystko z kolumny „Zależy od” jest w main. Zablokowany wiersz się omija, a nie czeka na niego.
 - **Krok „luźne”** nie ma miejsca w sekcji 6. Takie etapy wypełniają obszar, w którym nic innego nie jest wolne. Kolejność między ADR-ami w tej grupie jest umowna.
@@ -26,7 +26,6 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 203 | lekkie | 0145 2b | etap 2 zrobiony 31.12 (#2232); zostaje usunięcie `?ruch=dawny` po pomiarze kosztu na telefonie | S | pomiar na telefonie | engine |
 | 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
 | 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
-| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 10, wąska) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
 | 253 | zrobione | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny, drzwi i trzy drzewa (#2236, 31.12) | M | nic | engine/ui/tools |
 | 253a | zrobione | 0143 P3g-2 | drzewa: wiatr, płynne przejścia, korony z daleka (#2242, #2243, 31.12) | M | nic | engine |
 | 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
@@ -246,6 +245,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 250 | po umówionych | 0106 E7 | cicha trasa, 3 PR-y; poniżej 20% par z lepszą drogą po pierwszym reszta nie powstaje | M, M, S | E5a i E5b; drugi PR po 0107 E4e; przed E6b | engine/ui/tools |
 | 251 | po umówionych | 0099 W9 | pokoje, które pamiętają: klinika i Koi, 3 PR-y | S, S, M | W8; trzeci PR po H1 K4 i H6 | engine/ui/tools |
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
+| 264 | po researchu | 0146 | generator wszystkich dźwięków gry z budowy rzeczy (decyzja użytkownika 1.01); research w toku, etapy wpisze ADR | bez wyceny | ADR-0146 | engine/ui/tools |
 
 ## Co blokuje użytkownik
 - **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).

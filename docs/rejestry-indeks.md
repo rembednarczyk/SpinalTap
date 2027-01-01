@@ -9,7 +9,7 @@ Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2303 · S4 · w naprawie · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2303 · S4 · w PR #2260 · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2353 · S3 · w PR #2258 · packages/app, packages/engine/src/audio · Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie t…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -1060,7 +1060,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2297 · S4 · zgłoszone · packages/engine · Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
 - G-2298 · S4 · zgłoszone · map · Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopł…
 - G-2299 · S4 · zgłoszone · packages/engine · Z bronią w dłoni ręka Seki wchodzi w ciało do 4 cm przy przerwanym przewrocie
-- G-2303 · S4 · w naprawie · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2303 · S4 · w PR #2260 · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
 - G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
