@@ -1,4 +1,4 @@
-- feat/adr0143-fragment-bruk: a1c17c439a7b0a347ef98454d549dfce93d06341, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
+- feat/adr0143-fragment-bruk: 8712a2d861ee74fbbe4a1f9c35c410ae074dc4d6, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
 - feat/adr0142-c1-cieniowanie: 357a91d0a687f45e078483bd5c1b83031c0bdbfd, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - fix/ladowanie-przewrot-2: b17402ef26ed9984ff6c96c1532530f5d238de93, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
 - fix/obchodzenie-aut: 4bdb3edb8ee856d02e242f53dc2a3463cb55191a, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
