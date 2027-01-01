@@ -89,6 +89,8 @@ describe("the walk round the cars standing on the way", () => {
     expect(roundCars(gate(), from, shut)!.z).toBeLessThan(3);
     const first = roundCars(gate(), from, shut, goal)!;
     expect([Math.abs(first.x), first.z]).toEqual([expect.closeTo(1.45, 6), expect.closeTo(2.25, 6)]);
+    // The goal in sight past the car, the steering's step behind it: on to the goal.
+    expect(roundCars(ctxWith(car(0, 6)), at(1.6, 0), { x: 0, z: 10 }, at(1.6, 12))).toEqual(at(1.6, 12));
     const before = { x: 1.5, z: 9.1 };
     expect(roundCars(gate(car(0, 11.9)), from, goal)).toBeNull();
     expect(roundCars(gate(car(0, 11.9)), from, before, goal)).toEqual(roundCars(gate(car(0, 11.9)), from, before));
@@ -133,6 +135,32 @@ describe("the walk round the cars standing on the way", () => {
     const askew = (yaw: number) => roundCars(ctxWith(car(-1.36, 6), car(1.36, 6, yaw)), at(mouth.x, mouth.z), { x: 0, z: 6 })!;
     expect(Math.abs(askew(0.03).x)).toBeGreaterThan(1);
     expect(askew(-0.03)).toEqual({ x: expect.closeTo(0, 1), z: expect.closeTo(3.45, 1) });
+    // Too narrow by her, though wide enough at the far mouth: he waits at the one on his side.
+    const narrow = roundCars(ctxWith(car(-1.34, 6), car(1.34, 6, 0.03)), at(1.2, 0), { x: 0, z: 6 })!;
+    expect([Math.abs(narrow.x) < 0.2, narrow.z]).toEqual([true, expect.closeTo(3.25, 2)]);
+    // A car across the mouth nearest her: he waits where he gets to, not at a place in it.
+    const across = gap(0.69, { x: 4, z: 0 }, { x: 0, z: 5.5 }, car(0, 0.7));
+    expect(across).not.toBeNull();
+    expect(across.x).toBeGreaterThan(1);
+  });
+
+  it.each([[0], [0.5], [2.1]])("gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at %f rad", (yaw) => {
+    const turned = (x: number, z: number): P => ({ x: x * Math.cos(yaw) + z * Math.sin(yaw), z: z * Math.cos(yaw) - x * Math.sin(yaw) });
+    const here = (x: number, z: number) => ({ x: expect.closeTo(turned(x, z).x, 2), z: expect.closeTo(turned(x, z).z, 2) });
+    const way = (from: P, to: P, ...cars: P[]) => {
+      const f = turned(from.x, from.z);
+      return roundCars(ctxWith(...cars.map((c) => car(turned(c.x, c.z).x, turned(c.x, c.z).z, yaw))), at(f.x, f.z), turned(to.x, to.z));
+    };
+    // Bumper to bumper 0.7 m apart, she a hair nearer either; from the left and from the right.
+    const row = [{ x: 0, z: -2.65 }, { x: 0, z: 2.65 }];
+    for (const side of [-1, 1]) for (const z of [-0.03, 0.03]) {
+      expect(way({ x: side * 3, z: 1 }, { x: 0, z }, ...row), `${side}, ${z}`).toEqual(here(side * 1.45, 0));
+      expect(way({ x: side * 1.45, z: 0 }, { x: 0, z: 0 }, ...row)).toEqual(here(side * 1.25, 0));
+    }
+    // Side to side, she a hair nearer either.
+    for (const x of [-0.03, 0.03]) expect(way({ x: 0.3, z: -6 }, { x, z: 0 }, { x: -1.35, z: 0 }, { x: 1.35, z: 0 })).toEqual(here(0, -2.75));
+    // By one car's side or bumper, with room off it, straight up to her.
+    for (const to of [{ x: 1.2, z: 0.5 }, { x: -1.2, z: 0.5 }, { x: 0.5, z: 2.5 }, { x: 0.5, z: -2.5 }]) expect(way({ x: to.x * 3, z: to.z * 3 }, to, { x: 0, z: 0 })).toEqual(here(to.x, to.z));
   });
 
   it("goes by the side with room for a body between the car and a wall, and has no way with none", () => {

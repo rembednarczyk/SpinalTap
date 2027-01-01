@@ -232,7 +232,7 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
   const open = (a: P2, b: P2): boolean => (b.x === last.x && b.z === last.z && (gap || inCar) ? ways.includes(a) : fitsPast(all, a, b, last)) && straight(a, b);
   for (const w of ways) {
     const on = alongPiece(from, w, last);
-    if (on && straight(from, on)) return on;
+    if (on) return on;
   }
   if (to === last && open(from, last)) return to;
   const corners = [...cars.flatMap((c) => c.corners).filter((p) => fits(all, p)), ...(gap?.mouths ?? [])];

@@ -24,7 +24,7 @@
     {
       "nazwa": "cel bliżej auta niż ciało bez dojścia",
       "plik": "packages/sim/src/systems/ai/round-cars.ts",
-      "tekst": "(last && g(b)) || BODY_RADIUS",
+      "tekst": "last ? Math.min(near, g(b) || BODY_RADIUS) : BODY_RADIUS",
       "zamiana": "BODY_RADIUS",
       "oczekiwanie": "pada",
       "testy": [
@@ -193,6 +193,72 @@
       "testy": [
         "packages/sim/test/police-crew-post.test.ts"
       ]
+    },
+    {
+      "nazwa": "w szparę bez miejsca wróg idzie w auta",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "const stand = shut ? corners.filter((p) => apart(p, last) < nearest + AS_NEAR) : [];",
+      "zamiana": "const stand: P2[] = [];",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wejście w szparę tylko z wylotu, nie z drogi przy nim",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "if (on) return on;",
+      "zamiana": "if (on && apart(from, w) < 1e-9) return on;",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wylot przy boku auta Seki, nie środkiem",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "(here + g(at)) / 2",
+      "zamiana": "here",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szpara mierzona tylko przy Seki, nie u wylotu",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "room(goal) && room(at)",
+      "zamiana": "room(goal)",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szpara węższa o połowę wpuszcza",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "const SQUEEZE = 0.315;",
+      "zamiana": "const SQUEEZE = 0.1575;",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szpara 0,7 m nie wpuszcza",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "const SQUEEZE = 0.315;",
+      "zamiana": "const SQUEEZE = 0.33;",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }
