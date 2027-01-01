@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/v-seki-wt; export VITEST_MAX_WORKERS=2
+/home/user/bin/seki-heavy timeout 600 pnpm exec vitest run packages/engine/test/cast-moves.test.ts tools/code-health/test/god-measures.test.ts tools/animations/test/ustawienie.test.ts tools/animations/test/wysokosci.test.ts packages/engine/test/arm-limp.test.ts packages/app/test/asset-licenses.test.ts packages/app/test/ktx2-models.test.ts > /tmp/claude-0/s/999399459739/scratchpad/v-seki-tmp/head.log 2>&1

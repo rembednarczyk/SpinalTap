@@ -1,0 +1,387 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-seki-tmp/mut.json",
+ "ref": "HEAD",
+ "sha": "f024754f073019ce171665a0cf94aefcd7505f21",
+ "baseline": {
+  "files": 18,
+  "tests": 364,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "broń długa nie pyta ciała (podłączenie)",
+   "file": "packages/engine/src/renderer/two-hand-hold.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 49,
+    "unfinished": 45,
+    "failedFiles": [
+     "packages/engine/test/two-hand-motion.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/two-hand-motion.test.ts > a long gun through the moves (G-282): heroine rifle: through a stride, walking and crouch-walking from the hip and aimed, the gun stays clear of the body: AssertionError: crouch 0 aim 0 frame 0: body inside the gun: expected [ …(44) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/two-hand-hold.test.ts",
+    "packages/engine/test/two-hand-motion.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/reload-motion.test.ts",
+    "packages/engine/test/finger-reactions.test.ts"
+   ],
+   "key": "3ab8024706f13caa"
+  },
+  {
+   "name": "wgniecenie poza klipem nie zapisane",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 38,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/seki-trousers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seki-trousers.test.ts > her clothes give way to her arms in every pose, in a jacket too, another's to a gait's clip alone, and hers to none as she rolls or falls dead: AssertionError: roll: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "bbe338aceea9f9ff"
+  },
+  {
+   "name": "oko Seki bez wycięcia",
+   "file": "packages/engine/src/renderer/model-holes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/model-holes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-holes.test.ts > the holes in the character files' textures (ADR-0132 E0) seki.vrm of the generator: cut is what its file calls cut out, which has holes, and nothing is blended: AssertionError: expected [] to deeply equal [ 'F00_B_Eye_Mech' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-holes.test.ts"
+   ],
+   "key": "aaa4621a304f1365"
+  },
+  {
+   "name": "pas między rzędami kurtki niewidziany",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 41,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-trousers.test.ts"
+   ],
+   "key": "5f7c60af522294d0"
+  },
+  {
+   "name": "dłoń na udzie nie wciska spodni",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > seated seki: both hands lie on the thighs: AssertionError: expected 0.0649957645354003 to be less than 0.055"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ],
+   "key": "488c46b1b0728afd"
+  },
+  {
+   "name": "odstęp kurtki 8 mm jak dotąd",
+   "file": "packages/engine/src/renderer/garment-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "5cd9bfe65380cf5e"
+  },
+  {
+   "name": "środek fartucha znów średnią punktów",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 33,
+    "unfinished": 32,
+    "failedFiles": [
+     "packages/engine/test/figure-frame.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-frame.test.ts > a figure's middle, height and way are read of every mesh on its skeleton once, however its body leans and wherever it went (ADR-0132 E8s): AssertionError: expected -0.037500000558793545 to be close to -0.075, received difference is 0.03749999944120645, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-frame.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "f7972ec046b4a5b6"
+  },
+  {
+   "name": "wzrost w kamerze po staremu",
+   "file": "packages/engine/src/camera/body-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/seki-eyes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seki-eyes.test.ts > Seki's eyes and height on her model (ADR-0097, G-1095) crouch 0: the figure the TPP camera fades is as tall as her model: AssertionError: figure 1.68 m, model's 1.654 m: expected 0.02635049376162768 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/seki-eyes.test.ts"
+   ],
+   "key": "f7b2a989f1231094"
+  },
+  {
+   "name": "przedramię bez ustępowania ubrania",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 129,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 104,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ],
+   "key": "5e8c719a42fbf7a3"
+  },
+  {
+   "name": "reszta bluzy bez pudełka całej",
+   "file": "packages/engine/src/renderer/garment-cover.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 61,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/model-bounds-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds-poses.test.ts > seki in a techwear jacket and a helmet, from other files or cut to the figure, keeps within the boxes (G-2131): AssertionError: expected [ 'running', [ …(2) ] ] to deeply equal [ 'running', [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 75,
+   "tests": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "82e56996e995fd19"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator: wejście Seki, miejsca nieobjęte przez autora",
+  "mutacje": [
+   {
+    "nazwa": "broń długa nie pyta ciała (podłączenie)",
+    "plik": "packages/engine/src/renderer/two-hand-hold.ts",
+    "tekst": "recoilBack(rig), rig.armsOut?.room);",
+    "zamiana": "recoilBack(rig));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/two-hand-hold.test.ts",
+     "packages/engine/test/two-hand-motion.test.ts",
+     "packages/engine/test/model-figure-grip.test.ts",
+     "packages/engine/test/reload-motion.test.ts",
+     "packages/engine/test/finger-reactions.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wgniecenie poza klipem nie zapisane",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "Math.max(turned, kicked, w)",
+    "zamiana": "Math.max(turned, kicked)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "oko Seki bez wycięcia",
+    "plik": "packages/engine/src/renderer/model-holes.ts",
+    "tekst": "|_Body_|Eye_Mech/",
+    "zamiana": "|_Body_/",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-holes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pas między rzędami kurtki niewidziany",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "[-0.03, -0.015, 0, 0.015, 0.03] as const",
+    "zamiana": "[0] as const",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-trousers.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dłoń na udzie nie wciska spodni",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "(s.rig.armsOut.noSkirt ? -GIVES.still : 0)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odstęp kurtki 8 mm jak dotąd",
+    "plik": "packages/engine/src/renderer/garment-fit.ts",
+    "tekst": "GARMENT_LIFT = 0.0095",
+    "zamiana": "GARMENT_LIFT = 0.008",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-assets.test.ts"
+    ]
+   },
+   {
+    "nazwa": "środek fartucha znów średnią punktów",
+    "plik": "packages/engine/src/renderer/model-apron.ts",
+    "tekst": "  centre.addInPlace(right.scale((left + far) / 2 - Vector3.Dot(centre, right)));\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-frame.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wzrost w kamerze po staremu",
+    "plik": "packages/engine/src/camera/body-fade.ts",
+    "tekst": "FIGURE_HEIGHT = 1.65",
+    "zamiana": "FIGURE_HEIGHT = 1.68",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/seki-eyes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przedramię bez ustępowania ubrania",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "(TOUCH.fore * room.arm.loose - (noSkirt ? GIVES.still : 0))",
+    "zamiana": "(TOUCH.fore * room.arm.loose)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-rest.test.ts",
+     "packages/engine/test/arm-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "reszta bluzy bez pudełka całej",
+    "plik": "packages/engine/src/renderer/garment-cover.ts",
+    "tekst": "  mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/garment-assets.test.ts"
+    ]
+   }
+  ]
+ }
+}

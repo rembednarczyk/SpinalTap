@@ -1,25 +1,16 @@
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index d6abe5f63..de9ed8474 100644
+index d6abe5f63..e54e85a0b 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -38,7 +38,7 @@ const HEAD_CALM = 1.2;
- /** A pose far from the next one (`calmOver`: a roll, a cover) gives way so soon at the earliest (s). */
- const CALM_FADE = 0.2;
- /** Stopped or struck in a landing's roll, the head and the hips go over into it no faster than this (m/s): a little faster than the roll has them go. */
--const ROLL_IN = 7.2;
-+const ROLL_IN = 6;
- /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
- const BLOW = 0.2;
- const READY = 0.75;
-@@ -427,7 +427,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
-       const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
-       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
-       const down = begun && speed < STANDS && feet > 0.99;
--      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => Quaternion.Inverse(own.turns[i]!).multiplyInPlace(q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
-+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun && !rolls ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => Quaternion.Inverse(own.turns[i]!).multiplyInPlace(q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
-       layShown(rig, s.nodes, s.own);
-     }
-   }
+@@ -407,7 +407,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+     const running = longer && !rig.fists && (gait || !!s.cut?.steps);
+     const quick = short || running;
+     // Slowed as it goes into a landing's roll it goes over however little it jumps: the clip coming in over that took the head 19 cm in a frame.
+-    const only = (edge && !stopped && !landsInRoll(rig)) || (longer && !running);
++    const only = !landsInRoll(rig) && ((edge && !stopped) || (longer && !running));
+     const now = only ? jointsOf(rig, s.at[0]) : null;
+     const shown = jointsIn(s.nodes, s.last, s.at[1]);
+     const hit = low && rig.stagger > 0 !== s.stagger > 0;
 diff --git a/packages/engine/test/roll-landing.test.ts b/packages/engine/test/roll-landing.test.ts
 index 995c3be82..adec67d39 100644
 --- a/packages/engine/test/roll-landing.test.ts

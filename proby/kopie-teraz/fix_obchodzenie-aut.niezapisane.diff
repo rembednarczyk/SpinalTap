@@ -1,0 +1,45 @@
+diff --git a/packages/sim/test/round-cars.test.ts b/packages/sim/test/round-cars.test.ts
+index eb56c80d6..39e7c3a96 100644
+--- a/packages/sim/test/round-cars.test.ts
++++ b/packages/sim/test/round-cars.test.ts
+@@ -4,6 +4,9 @@ import { roundCars } from "../src/systems/ai/round-cars";
+ import { BODY_RADIUS } from "../src/content/walker-size";
+ import type { Entity } from "../src/world/components";
+ import type { SimContext } from "../src/world/context";
++import { GroundField, bindGround } from "../src/world/ground";
++import { solidIndexOf } from "../src/world/solid-index";
++import { gridOf } from "./terrain-world";
+ 
+ /*
+  * A guard's walk round the cars that stand on his way (G-2323): the steering's rasters hold no car of the street's, and he
+@@ -123,4 +126,30 @@ describe("the walk round the cars standing on the way", () => {
+     expect(first(car(0, 6), on(1.7))).not.toEqual(goal);
+     expect(first(car(0, 6), on(1.9))).toEqual(goal);
+   });
++
++  it("looks along few pieces of the way by a queue of six cars, with a way and with none (G-2344)", () => {
++    const six = [0, 3.2].flatMap((x) => [6, 12, 18].map((z) => car(x, z)));
++    /** The sight lines one asking takes, the dear part of a piece: each goes along the ground too. */
++    const looks = (ctx: SimContext, from: P, to: P, goal?: P): number => {
++      const { stats } = solidIndexOf(ctx.world);
++      const before = stats.queries;
++      const way = roundCars(ctx, at(from.x, from.z), to, goal ? at(goal.x, goal.z) : null);
++      expect(way === null).toBe(to.z === 30);
++      return stats.queries - before;
++    };
++    const shut = [wall(-60, 60, 26, 26.5), wall(-60, 60, -6, -5.5), wall(-20, -19.5, -6, 26.5), wall(20, 20.5, -6, 26.5)];
++    const n = { straight: looks(ctxWith(...six), { x: 1, z: 0 }, { x: 1, z: 24 }), led: looks(ctxWith(...six, wall(-4, 30, 22, 22.5)), { x: 1, z: 0 }, { x: -4.2, z: 21.8 }, { x: 1, z: 24 }), none: looks(ctxWith(...six, ...shut), { x: 1, z: 0 }, { x: 1, z: 30 }) };
++    console.log(JSON.stringify(n));
++  });
++
++  it("goes by the cars on a slope as on the level: the corners lie on the ground there (G-2344)", () => {
++    const [from, goal] = [{ x: 0.1, z: 0 }, { x: 0, z: 20 }];
++    const way = (rise: number) => {
++      const ctx = ctxWith(car(0, 5, 0, 0, rise * 5), { ...wall(-30, 5, 11, 11.5), solid: { min: { x: -30, y: -5, z: 11 }, max: { x: 5, y: 5, z: 11.5 } } as never });
++      bindGround(ctx.world, new GroundField([{ bounds: { minX: -60, maxX: 60, minZ: -60, maxZ: 60 }, terrain: gridOf(-60, -60, 1, 121, 121, (_x, z) => rise * z), decks: [] }]));
++      const up = (p: P) => ({ x: p.x, y: rise * p.z, z: p.z });
++      return roundCars(ctx, up(from), { x: 5.5, z: 10.5 }, up(goal));
++    };
++    console.log(JSON.stringify([0, 0.05, 0.1, 0.15, -0.05, -0.1, -0.15].map(way)));
++  });
+ });

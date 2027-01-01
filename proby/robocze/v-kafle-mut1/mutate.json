@@ -1,0 +1,291 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-kafle-mut.json",
+ "ref": "HEAD",
+ "sha": "90f3321784171235015399f62d8bf6f097f7ce70",
+ "baseline": {
+  "files": 3,
+  "tests": 59,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "komunikat metra zawsze po angielsku",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "705251b66cbd2ab2"
+  },
+  {
+   "name": "komunikat metra: inny powód",
+   "file": "packages/app/src/controllers/metro-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/late-ticket-session.test.ts > a metro ticket whose tiles come late (G-1993) in the same game takes her on the ride, and says so when they do not come: AssertionError: expected 'Not enough zlotys for a ticket.' to be 'The map at that station did not load.…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/late-ticket-session.test.ts"
+   ],
+   "key": "86b7041b0b2e369d"
+  },
+  {
+   "name": "start W-3: bliżej Genzo",
+   "file": "packages/app/src/start-save.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "unfinished": 33,
+    "failedFiles": [
+     "packages/app/test/w3-start-save-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/w3-start-save-session.test.ts > W-3's start save at level 12 (ADR-0082, G-909) stands her on the ground by Genzō, and is the save a new game in the city gives (G-2317): AssertionError: expected [ 2491.3, 385 ] to deeply equal [ 2491.3, 384.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/w3-start-save-session.test.ts"
+   ],
+   "key": "61fbacb4c75d0482"
+  },
+  {
+   "name": "start W-3: tyłem do Genzo",
+   "file": "packages/app/src/start-save.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/app/test/w3-start-save-session.test.ts"
+   ],
+   "key": "364610fe765109ad"
+  },
+  {
+   "name": "start W-3: zdrowie nowej gry zamiast poziomu 12",
+   "file": "packages/app/src/start-save.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "unfinished": 34,
+    "failedFiles": [
+     "packages/app/test/w3-start-save-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/w3-start-save-session.test.ts > W-3's start save at level 12 (ADR-0082, G-909) loads from its slot like a save: level 12, the AR-5 loaded in hand, by Genzō, who offers W-3: AssertionError: expected { current: 100, max: 133 } to deeply equal { current: 133, max: 133 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/w3-start-save-session.test.ts"
+   ],
+   "key": "e47c1bd4317937d3"
+  },
+  {
+   "name": "start: grunt czytany z mapy jak przed zmianą",
+   "file": "packages/app/src/controllers/start-save-controller.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/app/test/tiles-jump-session.test.ts"
+   ],
+   "key": "6d5a8319e4a36306"
+  },
+  {
+   "name": "teleport: prevPosition zostaje w starym miejscu",
+   "file": "packages/app/src/debug-api.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/tiles-jump-session.test.ts > the debug's teleport off the tiles in (G-2317) holds the game till the tiles there come, then puts her on the ground, and the game goes on: AssertionError: expected [ -30.3, -0.5 ] to deeply equal [ -30.3, -30.3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/app/test/tiles-jump-session.test.ts"
+   ],
+   "key": "42b891188b4525c3"
+  },
+  {
+   "name": "teleport: kafle nie są zamawiane",
+   "file": "packages/app/src/debug-api.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/tiles-jump-session.test.ts > the debug's teleport off the tiles in (G-2317) holds the game till the tiles there come, then puts her on the ground, and the game goes on: AssertionError: expected [ -0.5, -0.5 ] to deeply equal [ -30.3, -30.3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/app/test/tiles-jump-session.test.ts"
+   ],
+   "key": "f30e9de5189468ae"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2317, miejsca nieobjęte przez autora",
+  "mutacje": [
+   {
+    "nazwa": "komunikat metra zawsze po angielsku",
+    "plik": "packages/app/src/controllers/metro-controller.ts",
+    "tekst": "translate(locale, \"metro.refusal.map\")",
+    "zamiana": "translate(\"en\", \"metro.refusal.map\")",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "komunikat metra: inny powód",
+    "plik": "packages/app/src/controllers/metro-controller.ts",
+    "tekst": "translate(locale, \"metro.refusal.map\")",
+    "zamiana": "translate(locale, \"metro.refusal.funds\")",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/late-ticket-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "start W-3: bliżej Genzo",
+    "plik": "packages/app/src/start-save.ts",
+    "tekst": "GENZO_SPOT.z - 1.8",
+    "zamiana": "GENZO_SPOT.z - 1.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/w3-start-save-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "start W-3: tyłem do Genzo",
+    "plik": "packages/app/src/start-save.ts",
+    "tekst": "z: GENZO_SPOT.z - 1.8, yaw: 0",
+    "zamiana": "z: GENZO_SPOT.z - 1.8, yaw: 3",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/w3-start-save-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "start W-3: zdrowie nowej gry zamiast poziomu 12",
+    "plik": "packages/app/src/start-save.ts",
+    "tekst": "yaw, pitch: 0, hp }",
+    "zamiana": "yaw, pitch: 0 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/w3-start-save-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "start: grunt czytany z mapy jak przed zmianą",
+    "plik": "packages/app/src/controllers/start-save-controller.ts",
+    "tekst": "const meta = {",
+    "zamiana": "sim.streamer.ground.heightAt(2491.3, 384.2);\n      const meta = {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "teleport: prevPosition zostaje w starym miejscu",
+    "plik": "packages/app/src/debug-api.ts",
+    "tekst": "void (p.position = p.prevPosition = { x, y: height, z })",
+    "zamiana": "void (p.position = { x, y: height, z })",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "teleport: kafle nie są zamawiane",
+    "plik": "packages/app/src/debug-api.ts",
+    "tekst": "tiles.bring({ x, z }).then",
+    "zamiana": "Promise.resolve().then",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ]
+   }
+  ]
+ }
+}
