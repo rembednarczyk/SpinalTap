@@ -96,6 +96,14 @@ export const CUES: Readonly<Record<AudioCue, Recipe>> = {
       { type: "triangle", freq: 420, to: 260, dur: 0.05, gain: 0.08, attack: 0.001 },
     ],
   },
+  // A bare fist or a kick on a body: a low thud and a dull slap of skin and cloth.
+  "impact-fist": {
+    send: 0.12,
+    voices: [
+      { type: "sine", freq: 105, to: 50, dur: 0.12, gain: 0.34 },
+      { type: "noise", freq: 0, dur: 0.07, gain: 0.2, filter: 1600, filterTo: 350, attack: 0.001 },
+    ],
+  },
   hurt: {
     voices: [
       { type: "sawtooth", freq: 110, to: 70, dur: 0.18, gain: 0.25, filter: 900 },
@@ -264,6 +272,17 @@ export const CUES: Readonly<Record<AudioCue, Recipe>> = {
   swing: {
     send: 0.1,
     voices: [{ type: "noise", freq: 0, dur: 0.16, gain: 0.2, attack: 0.03, filter: 700, filterTo: 2600, filterType: "bandpass", q: 1.4, pan: -0.4, panTo: 0.4 }],
+  },
+  "swing-fist": {
+    send: 0.08,
+    voices: [{ type: "noise", freq: 0, dur: 0.12, gain: 0.2, attack: 0.03, filter: 260, filterTo: 700, filterType: "bandpass", q: 1, pan: -0.25, panTo: 0.25 }],
+  },
+  "block-fist": {
+    send: 0.12,
+    voices: [
+      { type: "noise", freq: 0, dur: 0.06, gain: 0.24, filter: 900, filterTo: 300, attack: 0.001 },
+      { type: "sine", freq: 150, to: 80, dur: 0.08, gain: 0.2 },
+    ],
   },
   block: {
     send: 0.3,
