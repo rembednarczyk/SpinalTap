@@ -248,6 +248,20 @@
       "tekst": "const MERGE_COS = 0.7;",
       "zamiana": "const MERGE_COS = 2.1;",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wjazdy liczone także z tras daleko od ronda (tylko koszt)",
+      "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+      "tekst": "const boxesMeet = (a: Box, b: Box): boolean => a[0] <= b[2] &&",
+      "zamiana": "const boxesMeet = (a: Box, b: Box): boolean => true ||  a[0] <= b[2] &&",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "odcinki ronda bez pamięci (tylko koszt)",
+      "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+      "tekst": "  rounds.set(route, out);\n",
+      "zamiana": "",
+      "oczekiwanie": "przechodzi"
     }
   ]
 }
