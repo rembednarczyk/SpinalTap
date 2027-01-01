@@ -86,15 +86,15 @@
     {
       "nazwa": "zawsze w przód",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "* w.dir < 0 ? -1 : 1",
-      "zamiana": "* w.dir < 0 ? 1 : 1",
+      "tekst": "< 0 ? -1 : 1;\n};\n\n/**\n * Counts",
+      "zamiana": "< 0 ? 1 : 1;\n};\n\n/**\n * Counts",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "kierunek bez zwrotu trasy",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "(p.tx * tx + p.tz * tz) * w.dir",
-      "zamiana": "(p.tx * tx + p.tz * tz)",
+      "tekst": "const dir = w.rejoin === null ? 1 : w.dir;",
+      "zamiana": "const dir = 1;",
       "oczekiwanie": "pada"
     },
     {
@@ -109,6 +109,13 @@
       "plik": "packages/sim/src/systems/ai/van-way.ts",
       "tekst": "[roomy ? 0 : BACK, by.on]",
       "zamiana": "[0, by.on]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kierunek z samego miejsca",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "(on.x + on.tx * dir - self.position.x) * tx + (on.z + on.tz * dir - self.position.z) * tz",
+      "zamiana": "(on.x - self.position.x) * tx + (on.z - self.position.z) * tz",
       "oczekiwanie": "pada"
     }
   ]
