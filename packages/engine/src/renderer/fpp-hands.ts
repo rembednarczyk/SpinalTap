@@ -69,6 +69,8 @@ const boneIndices = (skeleton: Skeleton, nodes: ReadonlySet<TransformNode>): Set
  * went up to 6 mm into the guns.
  */
 export const VIEW_ARMS_SCALE = 1.15;
+/** From the wrist to the middle finger's knuckle (m, in the file) of the hand the grips were chosen on. */
+const GRIP_PALM = 0.0668;
 
 /**
  * Seki's own forearms and hands in first person (the user's wish of 13.11), instead of the
@@ -218,6 +220,8 @@ export class FppHands implements ViewArms {
       const hand = lower.getChildren((n): n is TransformNode => "rotation" in n && names(HAND_NAMES[side])(n as TransformNode), true)[0];
       const knuckle = hand?.getChildren((n): n is TransformNode => "rotation" in n && names(MIDDLE_KNUCKLE[side])(n as TransformNode), true)[0];
       if (!hand || !knuckle) return false;
+      // The grips were chosen on a palm of this length (G-770): a longer one would close through the gun (ADR-0132 E8s).
+      hand.scaling.setAll(Math.min(1, (GRIP_PALM * VIEW_ARMS_SCALE) / Vector3.Distance(at(hand), at(knuckle))));
       const chain: TransformNode[] = [];
       for (let n = upper.parent as TransformNode | null; n && n !== this.holder; n = n.parent as TransformNode | null) chain.unshift(n);
       const curl = FingerCurl.create(hand, side, (n) => modelRotation(n, root), DOWN, (name) => normaliseBoneName(name, prefix));

@@ -21,7 +21,7 @@ export interface Reading {
 }
 
 interface Corner { readonly bones: readonly TransformNode[]; readonly inv: readonly Matrix[]; readonly weights: readonly number[]; readonly at: Vector3; /** How far it may give way under an arm (m), written into its weights. */ readonly room: number }
-interface Piece { readonly mesh: AbstractMesh; readonly name: string; readonly corners: readonly Corner[]; readonly indices: Uint32Array; /** The corners its body triangles use, each once. */ readonly used: readonly number[]; /** Its triangles go round the front (b - a) x (c - a) as the file has them, 1, or the other way, -1. */ readonly turn: number }
+interface Piece { readonly mesh: AbstractMesh; readonly name: string; readonly corners: readonly Corner[]; readonly indices: Uint32Array; /** The corners its body triangles use, each once. */ readonly used: readonly number[]; /** Its triangles go round the front (b - a) x (c - a) as the file has them, 1, or the other way, -1. */ readonly turn: number; /** Whose loose sleeve each body triangle hangs of (`J_Sec_R_LowerArm`), left 0, right 1, and -1 of none. */ readonly sleeves: Int8Array }
 interface Arm { readonly side: 0 | 1; readonly part: ArmPart; readonly points: readonly (readonly [Piece, number])[]; /** Pairs of `points`, the arm's edges. */ readonly edges: readonly (readonly [number, number])[]; /** By piece of the body, the triangle each of `points` was the nearest to when last looked at. */ readonly near: Map<string, Int32Array> }
 
 /** Moves a point of the mesh with so much room (m) as the clothes give way to the arms. */
@@ -36,6 +36,9 @@ const kindOf = (bone: string): { side: 0 | 1; part: ArmPart } | "none" | "body" 
   if (arm) return { side: arm[1] === "l" ? 0 : 1, part: arm[2] === "lowerarm" ? "fore" : "hand" };
   return /upperarm|shoulder|head|neck|hair|eye|face|sleeve/.test(bone) ? "none" : "body";
 };
+
+/** The side of a loose sleeve's own spring bone over the forearm, -1 of any other. */
+const sleeveOf = (bone: string): number => [/sec_?l_?lowerarm/i, /sec_?r_?lowerarm/i].findIndex((r) => r.test(bone));
 
 /** Works out a node and all it hangs on anew, but for those `done` already in this pose: one set for many nodes, or each works out the whole spine again. */
 export const fresh = (n: TransformNode, done: Set<TransformNode>): void => {
@@ -118,11 +121,16 @@ export class ArmClearance {
       const to = new Map(used.map((v, i) => [v, i]));
       const kinds = corners.map((c) => (c.bones[0] ? kindOf(normaliseBoneName(c.bones[0].name, prefix)) : "body"));
       const kept: number[] = [];
+      const sleeves: number[] = [];
+      const hangs = corners.map((c) => (c.bones[0] ? sleeveOf(c.bones[0].name) : -1));
       for (let i = 0; i < triangles.length; i += 3) {
         const t = [0, 1, 2].map((k) => to.get(triangles[i + k]!)!);
-        if (t.every((v) => kinds[v] === "body")) kept.push(...t);
+        if (t.every((v) => kinds[v] === "body")) {
+          kept.push(...t);
+          sleeves.push(t.every((v) => hangs[v] === hangs[t[0]!]) ? hangs[t[0]!]! : -1);
+        }
       }
-      const piece: Piece = { mesh, name: mesh.name, corners, indices: Uint32Array.from(kept), used: [...new Set(kept)], turn: turnOf(mesh) };
+      const piece: Piece = { mesh, name: mesh.name, corners, indices: Uint32Array.from(kept), used: [...new Set(kept)], turn: turnOf(mesh), sleeves: Int8Array.from(sleeves) };
       if (kept.length > 0) body.push(piece);
       const placed = new Map<number, number>();
       const armOf = (i: number) => {
@@ -270,7 +278,8 @@ export class ArmClearance {
         if (s.shell) gap = Math.min(gap, near.distance);
         // Behind the nearest cloth, and out through it on the way aside: over a waistband only the first holds.
         else if (near.outside || near.rim || s.surface().cast([p.x, p.y, p.z], [a.side === 0 ? -1 : 1, 0, 0])?.front !== false) gap = Math.min(gap, near.distance);
-        else {
+        // A forearm inside its own sleeve is in no body.
+        else if (a.part !== "fore" || this.body[Number(s.id)]!.sleeves[s.surface().triangle] !== a.side) {
           gap = 0;
           if (near.distance > depth) [depth, into, of] = [near.distance, s.name, a.points[k]![0].name];
         }

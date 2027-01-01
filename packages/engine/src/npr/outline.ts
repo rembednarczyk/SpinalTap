@@ -18,7 +18,7 @@ export const applyOutline = (mesh: AbstractMesh, width = OUTLINE_WIDTH): void =>
 export const IMPORTED_OUTLINE_WIDTH = 0.006;
 
 /** The same on a coat with loose flaps, which has it always: the drawn line of its long dark sleeves, a pixel wide, went out in dashes before a light sky. */
-const COAT_OUTLINE_WIDTH = 0.003;
+export const COAT_OUTLINE_WIDTH = 0.003;
 
 /** The drawn line of a character in the sheet shading (ADR-0142): a pixel at three metres, whole where the screen's own line goes out in dashes. */
 export const SHEET_OUTLINE_WIDTH = 0.003;

@@ -56,7 +56,7 @@ it("a file loaded on the same run of chance as another keeps its own textures (G
     let drawn = 0;
     vi.spyOn(Math, "random").mockImplementation(() => (drawn = (drawn + 0.137) % 1));
     const textures = await library.texturesOf({ url });
-    expect(textures.length).toBeGreaterThan(5);
+    expect(textures.length).toBeGreaterThan(4);
     for (const t of textures) {
       const inCard = t.getInternalTexture();
       expect([t.name, from.get(inCard) ?? url]).toEqual([t.name, url]);

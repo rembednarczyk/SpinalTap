@@ -55,10 +55,10 @@ const meshOf = (views: CharacterViews, id: EntityId, part: string): AbstractMesh
 const idOf = (t: unknown): number => (t as { uniqueId: number }).uniqueId;
 
 /** The named characters `cast` in a scene with every file's owner: the file each one's top and trousers come from. */
-const donorsOfCast = async (cast: readonly CastKey[]): Promise<Record<string, { top: string; legs: string }>> => {
+const donorsOfCast = async (cast: readonly CastKey[], manifest = GAME): Promise<Record<string, { top: string; legs: string }>> => {
   serveModels();
   const views = viewsOn(modelScene());
-  views.setCharacterModels(GAME);
+  views.setCharacterModels(manifest);
   // Named ones first: the owners' files load after, so a donor set counted from what has loaded would miss them.
   cast.forEach((key, i) => views.spawn(100 + i, { kind: "npc", preset: "civilian", umbrella: false, cast: key }, STAND));
   await settled(views);
@@ -92,5 +92,24 @@ describe("named characters' borrowed cloth (ADR-0076 stage 4a, G-575)", () => {
       "koi-regular-1": { top: "ganger.vrm", legs: "own" },
       "koi-regular-2": { top: "base-female.vrm", legs: "base-female.vrm" },
     });
+  });
+
+  it("never takes a file's own clothes for borrowed ones", async () => {
+    const ume = GAME.cast!.ume!;
+    for (const from of [0, 0.35, 0.65, 0.99]) {
+      const { top } = (await donorsOfCast(["ume"], { ...GAME, cast: { ...GAME.cast, ume: { ...ume, dress: { ...ume.dress, topFrom: from } } } })).ume!;
+      expect(["own", "base-female.vrm"], `${from}: ${top}`).not.toContain(top);
+      disposeModelScenes();
+    }
+  });
+
+  // Her trousers are painted for her own body's faces (ADR-0132 E8s): on a woman's skirt they would be a scatter of patches.
+  it("never lends Seki's own clothes, whatever a look draws", async () => {
+    const mei = GAME.cast!.mei!;
+    const drawing = (from: number): CharacterModelManifest => ({ ...GAME, cast: { ...GAME.cast, mei: { ...mei, dress: { ...mei.dress, topFrom: from, bottomFrom: from } } } });
+    for (const from of [0, 0.99]) {
+      expect(await donorsOfCast(["mei"], drawing(from))).toEqual({ mei: { top: "base-female.vrm", legs: "base-female.vrm" } });
+      disposeModelScenes();
+    }
   });
 });
