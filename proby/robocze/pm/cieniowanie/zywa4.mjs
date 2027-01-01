@@ -45,7 +45,7 @@ const glowa = (page, k) => page.evaluate(async (k) => {
   const mid = (l) => l.reduce((a, p) => [a[0] + p[0] / l.length, a[1] + p[1] / l.length, a[2] + p[2] / l.length], [0, 0, 0]);
   const all = of(() => true), skel = all.find((m) => m.skeleton)?.skeleton; if (!skel) throw new Error("brak postaci " + all.length);
   const bone = (n) => { const b = skel.bones.find((b) => n.test(b.name)); return b?.getTransformNode?.() ?? b; };
-  const H = bone(/C_Head$/i); if (k.prosto) { let i = 0; globalThis.__dt = 90; while ((H.getWorldMatrix().m ?? H.getWorldMatrix()._m)[5] < 0.95 * Math.hypot(...Array.from((H.getWorldMatrix().m ?? H.getWorldMatrix()._m).slice(4, 7))) && i++ < 90) await kl(); globalThis.__dt = 0; await kl(); await kl(); }
+  const H = bone(/C_Head$/i); if (k.prosto) { let i = 0; globalThis.__dt = 90; while ((H.getWorldMatrix().m ?? H.getWorldMatrix()._m)[5] < 0.95 * Math.hypot(...Array.from((H.getWorldMatrix().m ?? H.getWorldMatrix()._m).slice(4, 7))) && i++ < 40) { s.step(15); s.session.render?.(1); await kl(); } console.log('prosto', i); globalThis.__i = i; globalThis.__dt = 0; await kl(); await kl(); }
   const a = H.getWorldMatrix().m ?? H.getWorldMatrix()._m;
   const c0 = [a[12], a[13], a[14]], nm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
   // Twarz: oczy względem głowy dają przód, oś y kości górę.
@@ -68,7 +68,7 @@ const zlec = async (o, say) => {
   const t = Date.now(), sek = () => ((Date.now() - t) / 1000).toFixed(0) + " s";
   if (o.eval && g) { await setAsleep(g.page, false); say(JSON.stringify(await g.page.evaluate(o.eval))); return setAsleep(g.page, true); }
   const k = JSON.stringify([o.dist, o.par, o.rozmiar ?? [1280, 720]]);
-  if (k !== key) { if (g) await g.stop(); g = null; key = ""; texts = o.shader ? await czytaj() : null; g = await openGame(o.dist, o.par, o.godzina, o.rozmiar ?? [1280, 720], say); key = k; hour = o.godzina; say("start " + sek()); }
+  if (k !== key && o.scena) { if (g) await g.stop(); g = null; key = ""; texts = o.shader ? await czytaj() : null; g = await openGame(o.dist, o.par, o.godzina, o.rozmiar ?? [1280, 720], say); key = k; hour = o.godzina; say("start " + sek()); }
   else await setAsleep(g.page, false);
   if (o.shader && texts) { const nowe = await czytaj(), pary = [...nowe].filter(([n, v]) => texts.has(n) && texts.get(n) !== v).map(([name, to]) => ({ name, from: texts.get(name), to })); if (pary.length) { const r = await swapTexts(g.page, pary); say(`podmiana ${r.programs} programów ${r.errors.join("\n")} ${sek()}`); if (r.errors.length) return; texts = nowe; } }
   if (hour !== o.godzina) { await setHour(g.page, o.godzina); hour = o.godzina; await g.page.evaluate(() => { window.__stand = null; }); }

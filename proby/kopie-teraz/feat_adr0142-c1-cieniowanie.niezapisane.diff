@@ -1,0 +1,415 @@
+diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
+index bb655b80a..707671c7d 100644
+--- a/packages/engine/src/npr/figure-neon.ts
++++ b/packages/engine/src/npr/figure-neon.ts
+@@ -61,6 +61,11 @@ export const FIGURE_NEON_LOOK = {
+      * (`still`, rad) the eye goes and the patches keep their place on the figure, or they would crawl over a face with every turn of the camera.
+      */
+     side: { from: [0.56, 0.42], share: 0.62, cloth: 0.55, hair: 0.25, keep: 0.35, pace: 1.6, cut: 0.85, still: 0.17 },
++    /**
++     * On a face the other light is a narrow patch whose edge follows the cheekbone: from which turn on there, how much later over it at the eye and under it at the jaw (`bend`), how high the bone is
++     * (the normal's y, and how far up and down from it the edge goes back), and how much of the first light's hue the face has on that side: none from the turn `clear` (from, to).
++     */
++    face: { from: 0.7, bend: 0.2, bone: -0.12, up: 0.3, down: 0.42, clear: [0.1, 0.3] },
+     /** Hair, of cards, has its rim from a greater turn on, and whole: the cards' own turning broke it into crumbs. */
+     hair: 0.14,
+     /** The crowd's rim, whose boxes are rounded there. */
+@@ -146,12 +151,16 @@ vec3 figureNeonLit(vec3 color, vec3 hue) {
+   const vec3 eye = vec3(${pair(SEEN)});
+   return hue * min((dot(color, eye) * ${f(L.sheet.bright)} + ${f(L.sheet.least)}) / max(dot(hue, eye), 0.35), 1.0);
+ }
+-/** A flat patch down one side of the figure as the eye has it, from = the turn it begins at; going over to the other side it narrows to the edge. */
+-float figureNeonPatch(vec3 n, float side, float from) {
++/** How far round to one side of the figure, as the eye has it, a surface is turned. */
++float figureNeonTurned(vec3 n, float side) {
+   vec3 way = normalize(vec3(cameraPosition.x - vWorldPos.x, 0.0, cameraPosition.z - vWorldPos.z) + 1e-4);
+   float c = cos(figureNeonTurn), s = sin(figureNeonTurn);
+   way = vec3(way.x * c - way.z * s, 0.0, way.x * s + way.z * c);
+-  float turn = dot(n, vec3(way.z, 0.0, -way.x)) * (side < 0.0 ? -1.0 : 1.0);
++  return dot(n, vec3(way.z, 0.0, -way.x)) * (side < 0.0 ? -1.0 : 1.0);
++}
++/** A flat patch down one side of the figure as the eye has it, from = the turn it begins at; going over to the other side it narrows to the edge. */
++float figureNeonPatch(vec3 n, float side, float from) {
++  float turn = figureNeonTurned(n, side);
+   float soft = max(0.012, fwidth(turn) * 0.7);
+   float at = mix(1.03, from, min(abs(side), 1.0));
+   return smoothstep(at - soft, at + soft, turn);
+@@ -179,13 +188,17 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
+   vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
+ #ifdef SHEET
+   pale = max(pale, sheetSkin);
+-  lit = mix(lit, figureNeonLit(lit, figureNeonHue), smoothstep(${pair(L.sheet.from)}, toward) * mix(mix(${f(L.sheet.cloth)}, 1.0, pale) * ${f(L.sheet.share)}, ${f(L.sheet.skin.share)}, sheetSkin) * held);
++  float most2 = max(figureNeonSide.y, max(figureNeonSide.z, figureNeonSide.w));
++  // A face has one hue on each side: none of the first light's where the other one is.
++  float face = step(sheetKind.y, -0.5), own = 1.0 - face * min(most2 * 2.0, 1.0) * smoothstep(${pair(L.sheet.face.clear)}, figureNeonTurned(n, figureNeonSide.x));
++  lit = mix(lit, figureNeonLit(lit, figureNeonHue), own * smoothstep(${pair(L.sheet.from)}, toward) * mix(mix(${f(L.sheet.cloth)}, 1.0, pale) * ${f(L.sheet.share)}, ${f(L.sheet.skin.share)}, sheetSkin) * held);
+   lit = mix(lit, figureNeonLit(lit, figureNeonHue), figureNeonPatch(n, -figureNeonSide.x, ${f(L.sheet.skin.from)}) * sheetSkin * ${f(L.sheet.skin.side)});
+   // An eye is no edge: the white stays white.
+   if (sheetKind.x < -0.5) return mix(color, lit, s);
+   float hair = (1.0 - sheetSkin) * step(sheetKind.y, 0.0);
+-  float most2 = max(figureNeonSide.y, max(figureNeonSide.z, figureNeonSide.w));
+-  lit = mix(lit, figureNeonLit(lit, figureNeonSide.yzw / max(most2, 0.001)), figureNeonPatch(n, figureNeonSide.x, mix(${pair(L.sheet.side.from)}, sheetSkin)) * most2 * held * ${f(L.sheet.side.share)} * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
++  float bone = n.y - ${f(L.sheet.face.bone)};
++  float from = mix(mix(${pair(L.sheet.side.from)}, sheetSkin), ${f(L.sheet.face.from)} + ${f(L.sheet.face.bend)} * smoothstep(0.0, 1.0, bone > 0.0 ? bone / ${f(L.sheet.face.up)} : -bone / ${f(L.sheet.face.down)}), face);
++  lit = mix(lit, figureNeonLit(lit, figureNeonSide.yzw / max(most2, 0.001)), figureNeonPatch(n, figureNeonSide.x, from) * most2 * held * ${f(L.sheet.side.share)} * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
+ #endif
+   float away = smoothstep(${pair(L.rim.over)}, dist);
+   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
+@@ -206,7 +219,7 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
+ #ifdef SHEET
+   // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
+   edge += ${f(L.sheet.hair)} * hair;
+-  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair));
++  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair)) * own;
+ #endif
+ #endif
+   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
+diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
+index dfb58abe0..97e26b9f9 100644
+--- a/packages/engine/src/npr/outline.ts
++++ b/packages/engine/src/npr/outline.ts
+@@ -1,4 +1,4 @@
+-import { Color3, Material, type AbstractMesh, type Mesh, type Scene } from "../babylon";
++import { Color3, Material, Vector3, type AbstractMesh, type Mesh, type Scene } from "../babylon";
+ import { isWorn } from "./sheet-tones";
+ 
+ export const OUTLINE_COLOR = Color3.FromHexString("#07080c");
+@@ -25,15 +25,25 @@ export const SHEET_OUTLINE_WIDTH = 0.003;
+ 
+ /** The same round the hair (ADR-0142): of locks, which have no outline of their own, pushed out from the head and behind every lock, so what stands out is the line of the whole hairdress. */
+ export const SHEET_HAIR_WIDTH = 0.0035;
+-/** How far behind its own place that line lies, in steps of the depth buffer: the thickness of a lock at two metres. */
+-const HAIR_BEHIND = 5000;
++/** How far behind its own place that line lies (m): farther than any skin of the head is under its hair, where the inside of a lock standing off it filled the gap with black. */
++const HAIR_BEHIND = 0.15;
++/** The steps of the depth buffer from the eye to the far plane. */
++const DEPTH_STEPS = 2 ** 24;
++
++/**
++ * The line round the frame of a pair of glasses (ADR-0142), its most (m): thinner than a pixel from two metres, the frame alone went out in dashes. As wide round it as
++ * `px` of a pixel (720 lines), so a frame of a millimetre and a half stays a whole line; past `far` (m, from, to) it is gone, or the glasses were a black blot.
++ */
++export const SHEET_GLASS_WIDTH = 0.0025;
++const GLASS = { px: 0.5, far: [3.2, 5] } as const;
+ 
+ type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly part?: string | null; readonly alphaBlend?: boolean } } } | null;
+ 
+ /** Cloth is a closed shape though VRoid marks it two-sided and cut out: on the sheet it has its line, which only cards (hair) go without. */
+ const isCloth = (d: Drawn): boolean => (d?.toonSource?.source?.tone === "cloth" || isWorn(d?.toonSource?.preset ?? "")) && !d?.toonSource?.source?.alphaBlend;
+-/** A pair of glasses is a line itself: with one round it, it was a black blot from three metres. */
+-const isGlass = (d: Drawn): boolean => d?.toonSource?.source?.tone === "eye" && !isWorn(d.toonSource.preset);
++/** What lies in the eyes and the mouth has no outline, and glasses have one of their own. */
++const isEye = (d: Drawn): boolean => ["eye", "mouth"].includes(d?.toonSource?.source?.tone ?? "") && !isWorn(d!.toonSource!.preset);
++const isGlass = (d: Drawn): boolean => d?.toonSource?.source?.tone === "glass" && !isWorn(d.toonSource.preset);
+ /** The locks; not the brows and the lashes, whose tone is the hair's. */
+ const isHair = (d: Drawn): boolean => d?.toonSource?.source?.part === "hair";
+ 
+@@ -43,10 +53,20 @@ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boo
+     if (m.getTotalVertices() === 0) continue;
+     if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
+     else if (enabled && width === SHEET_OUTLINE_WIDTH && isHair(data)) applyOutline(m, SHEET_HAIR_WIDTH);
+-    else if (enabled && (width !== SHEET_OUTLINE_WIDTH || !isGlass(data)) && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
++    else if (enabled && width === SHEET_OUTLINE_WIDTH && isGlass(data)) applyOutline(m, SHEET_GLASS_WIDTH);
++    else if (enabled && (width !== SHEET_OUTLINE_WIDTH || !isEye(data)) && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
+   }
+ };
+ 
++/** The steps of the depth buffer that hair `d` metres from the eye goes back by, `near` the camera's near plane. */
++export const hairBehind = (d: number, near: number): number => (HAIR_BEHIND * near * DEPTH_STEPS) / (d * d);
++
++/** How wide the line round glasses is `d` metres from the eye (m); `lens`: the projection's scale up the picture. */
++export const glassWidth = (d: number, lens: number): number => {
++  const t = Math.min(1, Math.max(0, (d - GLASS.far[0]) / (GLASS.far[1] - GLASS.far[0])));
++  return Math.min(SHEET_GLASS_WIDTH, (GLASS.px * d) / (360 * lens)) * (1 - t * t * (3 - 2 * t));
++};
++
+ /**
+  * Babylon draws the hull with the culling of the mesh itself, so its second pass leaves the depth of the figure's front three millimetres out: hair painted a
+  * millimetre over the skin (`HairBack`) fell behind it. The lines of the sheet have the far side only, which stands out round the figure and never before it.
+@@ -54,12 +74,15 @@ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boo
+ export const drawSheetLinesBehind = (scene: Scene): void => {
+   const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
+   lines.render = (subMesh, batch, useOverlay, pass) => {
+-    const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial();
+-    if (useOverlay || !material || (mesh.outlineWidth !== SHEET_OUTLINE_WIDTH && mesh.outlineWidth !== SHEET_HAIR_WIDTH)) return whole(subMesh, batch, useOverlay, pass);
++    const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial(), width = mesh.outlineWidth;
++    if (useOverlay || !material || (width !== SHEET_OUTLINE_WIDTH && width !== SHEET_HAIR_WIDTH && width !== SHEET_GLASS_WIDTH)) return whole(subMesh, batch, useOverlay, pass);
+     const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
+-    const hair = mesh.outlineWidth === SHEET_HAIR_WIDTH;
+-    engine.setState(!hair, 0, false, clockwise, false, undefined, hair ? HAIR_BEHIND : 0);
++    const hair = width === SHEET_HAIR_WIDTH, camera = scene.activeCamera;
++    const d = camera && width !== SHEET_OUTLINE_WIDTH ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
++    if (width === SHEET_GLASS_WIDTH) mesh.outlineWidth = glassWidth(d, camera ? camera.getProjectionMatrix().m[5]! : 1);
++    engine.setState(!hair, 0, false, clockwise, false, undefined, hair ? hairBehind(d, camera?.minZ ?? 1) : 0);
+     whole(subMesh, batch, useOverlay, pass);
++    mesh.outlineWidth = width;
+     engine.setState(material.backFaceCulling, 0, false, clockwise, material.cullBackFaces);
+   };
+ };
+diff --git a/packages/engine/src/npr/painted-ink.ts b/packages/engine/src/npr/painted-ink.ts
+index caea1f5fd..9c8135a62 100644
+--- a/packages/engine/src/npr/painted-ink.ts
++++ b/packages/engine/src/npr/painted-ink.ts
+@@ -82,8 +82,8 @@ export const INK = {
+   face: [0.005, 0.04],
+   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
+   figure: [40, 75],
+-  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are. */
+-  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2] },
++  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are; `lock`: the most that hair stands off the face under it (m, from, to). */
++  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2], lock: [0.05, 0.08] },
+   /** What a line within a character's skin loses on the sheet shading, and from how far off (m). */
+   bare: { less: 0.6, from: [2, 2.8] },
+   /** What the haze takes of a line's strength where it is thickest. */
+@@ -244,7 +244,19 @@ vec4 figureLine(vec3 n, float d, float alpha) {
+     // The outermost pixel is a mix with what is behind it: the next one in says who it is.
+     person = max(person, inkPerson(markAt(at)));
+     dEdge = max(dEdge, gap);
++#ifdef SHEET_INK
++    float turned = 1.0 - dot(n, normalAt(at));
++    // What is a pixel or two wide (the frame of a pair of glasses) is a line itself: creases on both its sides broke it into dashes.
++    if (turned > lineParams.z && d < ${f(INK.hem.to[1])} && person > 0.5) {
++      vec2 to = at - vUV;
++      vec3 m = normalAt(at);
++      float wide = max(inkTurn(n, vUV + to * 3.0), inkTurn(n, vUV + to * 4.0)) * max(inkTurn(m, vUV - to * 2.0), inkTurn(m, vUV - to * 3.0));
++      turned *= step(0.5, wide);
++    }
++    nEdge = max(nEdge, turned);
++#else
+     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
++#endif
+   }
+   float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
+   float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);
+@@ -260,6 +272,15 @@ vec4 figureLine(vec3 n, float d, float alpha) {
+       vec3 a = sceneAt(vUV + to * 2.0), b = sceneAt(vUV - to * 2.0);
+       crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(0.03, 0.05, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(${f(INK.hem.unlike[0])}, ${f(INK.hem.unlike[1])}, length(a - b)));
+     }
++    // Hair over the face, both with the head's own normals: its line lies on the skin as well, a pixel each side, so it is as broad all along.
++    for (int i = 0; i < 4; i++) {
++      vec2 to = i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y);
++      float lock = depthAt(vUV + to);
++      float drop = d - lock - max(lock - depthAt(vUV + to * 2.0), 0.0);
++      if (lock <= 0.0 || drop < ${f(INK.hem.drop[0])} || inkTurn(n, vUV + to) > 0.5) continue;
++      vec3 a = sceneAt(vUV - to), b = sceneAt(vUV + to * 2.0);
++      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(${f(INK.hem.lock[0])}, ${f(INK.hem.lock[1])}, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(${f(INK.hem.unlike[0])}, ${f(INK.hem.unlike[1])}, length(a - b)));
++    }
+   }
+ #endif
+ #ifdef SHEET_INK
+diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
+index 3762280ed..011cc72a5 100644
+--- a/packages/engine/src/npr/sheet-tones.ts
++++ b/packages/engine/src/npr/sheet-tones.ts
+@@ -15,7 +15,7 @@ export const SHEET_SAMPLER = "sheetSampler";
+ 
+ type Rgb = readonly [number, number, number];
+ 
+-/** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes; `kind`: 1 on skin and -1 on an eye, and how much a dark paint is lifted. */
++/** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes; `kind`: 1 on skin and -1 on an eye, and how much a dark paint is lifted (-1 on a face, which takes the signs' light in a shape of its own). */
+ export interface SheetPaint {
+   readonly light: Rgb;
+   readonly shade: Rgb;
+@@ -24,27 +24,38 @@ export interface SheetPaint {
+   readonly kind: readonly [number, number];
+ }
+ 
++const SKIN = { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1, kind: [1, 0] } as const satisfies SheetPaint;
++const EYE = { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0, kind: [-1, 0] } as const satisfies SheetPaint;
++
+ /** The shades by what a material paints: a warm red under skin, a cool blue under cloth, a dim violet in the hair, hardly any on an eye. */
+ export const SHEET_TONES = {
+-  skin: { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1, kind: [1, 0] },
++  skin: SKIN,
++  /** A face: the skin's own shades. */
++  face: { ...SKIN, kind: [1, -1] },
++  /** Between the lips: the line they close in, over a third as bright as the skin. */
++  mouth: { light: [0.5, 0.4, 0.4], shade: [0.43, 0.32, 0.33], deep: [0.4, 0.3, 0.31], edge: 0, kind: [-1, 0] },
+   cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1, kind: [0, 0.07] },
+   hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1, kind: [0, 0] },
+-  eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0, kind: [-1, 0] },
++  eye: EYE,
++  /** What is worn before the eyes: an eye's shades, and a frame that stays a line from afar (`outline.ts`). */
++  glass: EYE,
+ } as const satisfies Record<string, SheetPaint>;
+ 
+ export type SheetTone = keyof typeof SHEET_TONES;
+ 
++const NAMED: readonly (readonly [RegExp, SheetTone])[] = [
++  [/facemouth/i, "mouth"],
++  [/_HAIR(\b|_)|facebrow|eyelash|eyeline/i, "hair"],
++  [/_Eye_|szklo|glass|lens/i, "glass"],
++  [/_EYE\b|_FACE\b/i, "eye"],
++  [/_CLOTH\b/i, "cloth"],
++];
++
+ /** The tone of a material of a character's file by its name (VRoid's, and the generator's after it); null for a name that says nothing. */
+ export const toneOf = (name: string): SheetTone | null =>
+   /_SKIN\b/.test(name)
+-    ? "skin"
+-    : /_HAIR(\b|_)|facebrow|eyelash|eyeline/i.test(name)
+-      ? "hair"
+-      : /_EYE\b|_FACE\b|_Eye_|szklo|glass|lens/i.test(name)
+-        ? "eye"
+-        : /_CLOTH\b/i.test(name)
+-          ? "cloth"
+-          : null;
++    ? /_face_/i.test(name) ? "face" : "skin"
++    : (NAMED.find(([re]) => re.test(name))?.[1] ?? null);
+ 
+ /** The tone of a preset's own surfaces (the procedural figures), where it is not cloth. */
+ const PRESET_TONES: Readonly<Record<string, SheetTone>> = {
+diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
+index 9b0110c1f..1b66df9df 100644
+--- a/packages/engine/src/npr/toon-shader-light.ts
++++ b/packages/engine/src/npr/toon-shader-light.ts
+@@ -13,6 +13,8 @@ export const SHEET_LOOK = {
+   turn: 0.08,
+   /** The two hard edges: the turn to the key under which a surface is in the shade (skin and hair later: a third of a face, not half), and away from it past which in the deep one. */
+   edge: { shade: 0.36, skin: 0.1, deep: 0.62 },
++  /** The levels of the shade map under which a line is drawn there (the lips'), and how much of the paint it leaves. */
++  drawn: { at: [4, 14], left: [0.47, 0.38, 0.38] },
+   /** How many of the shade map's 255 levels over or under 128 move the edge by a whole turn. */
+   map: 80,
+   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
+@@ -97,7 +99,8 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
+   float turn = dot(n, normalize(eyeWay * ${f(S.key.eye)} + sideWay * ${f(S.key.side)} + vec3(0.0, ${f(S.key.up)}, 0.0)));
+ #endif
+ #ifdef SHEET_MAP
+-  turn += (texture2D(sheetSampler, vUV).r * 255.0 - 128.0) / ${f(S.map)};
++  float mapped = texture2D(sheetSampler, vUV).r * 255.0;
++  turn += (mapped - 128.0) / ${f(S.map)};
+ #endif
+   float soft = max(0.012, fwidth(turn) * 0.7);
+   vec2 thrown = moonShadow();
+@@ -191,6 +194,10 @@ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
+   darkest = mix(darkest, ${vec(SHEET_TONES.skin.deep)}, warm);
+ #endif
+   vec3 paint = albedo * mix(mix(shaded, darkest, deep), toned, moon);
++#ifdef SHEET_MAP
++  // A drawn line is as dark in the light as in the shade: the map's own low value has it shaded already.
++  paint = mix(albedo * ${vec(S.drawn.left)}, paint, smoothstep(${pair(S.drawn.at)}, mapped));
++#endif
+ #if defined(SHEET_VERTEX_TONE) && defined(DUSK)
+   // Under an umbrella: black without the street's light from below.
+   spec += mix(rimColor, rimTint.rgb, rimTint.a) * mix(${f(S.under[0])}, ${f(S.under[1])}, step(0.0, dot(n, sideWay))) * smoothstep(0.72, 0.8, -n.y) * (1.0 - sheetSkin) * duskNow.x;
+diff --git a/packages/engine/src/renderer/fringe-shade.ts b/packages/engine/src/renderer/fringe-shade.ts
+index 1da675815..d64d11e3f 100644
+--- a/packages/engine/src/renderer/fringe-shade.ts
++++ b/packages/engine/src/renderer/fringe-shade.ts
+@@ -18,6 +18,8 @@ const FRINGE = {
+   neck: 0.14,
+   /** The map's value in the shade. */
+   shade: 20,
++  /** Where the lips meet the map holds a drawn line (0, which the shader draws): how far from the skin's edge round the mouth (m). */
++  lips: 0.0011,
+ } as const;
+ 
+ /** A mesh's surface: its corners, its faces and, for what receives, its places in the texture. */
+@@ -90,6 +92,40 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
+   return out;
+ };
+ 
++/** How far `p` is from the segment from `a` to `b`. */
++const apart = (p: readonly number[], a: readonly number[], b: readonly number[]): number => {
++  const along = [0, 1, 2].map((k) => b[k]! - a[k]!), to = [0, 1, 2].map((k) => p[k]! - a[k]!);
++  const t = Math.max(0, Math.min(1, along.reduce((sum, v, k) => sum + v * to[k]!, 0) / (along.reduce((sum, v) => sum + v * v, 0) || 1)));
++  return Math.hypot(...to.map((v, k) => v - along[k]! * t));
++};
++
++/** Draws the line the lips close in into a face's map `out`: along the skin's edge where the mesh of the mouth begins. */
++export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8Array): void => {
++  const { at, uv, faces } = face;
++  if (!uv) return;
++  const corner = (s: Surface, i: number): readonly [number, number, number] => [s.at[3 * i]!, s.at[3 * i + 1]!, s.at[3 * i + 2]!];
++  const named = (p: readonly number[]): string => p.map((v) => Math.round(v * 1e4)).join();
++  const inner = new Set(Array.from(mouth.faces, (i) => named(corner(mouth, i))));
++  const rim: (readonly [readonly number[], readonly number[]])[] = [];
++  const sides = [[0, 1], [1, 2], [2, 0]] as const;
++  for (let t = 0; t + 2 < faces.length; t += 3) for (const [a, b] of sides) {
++    const [p, q] = [corner(face, faces[t + a]!), corner(face, faces[t + b]!)];
++    if (inner.has(named(p)) && inner.has(named(q))) rim.push([p, q]);
++  }
++  if (rim.length === 0) return;
++  const far = (p: readonly number[]): number => Math.min(...rim.map(([a, b]) => apart(p, a, b)));
++  for (let t = 0; t + 2 < faces.length; t += 3) {
++    const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!], c = i.map((v) => corner(face, v));
++    // A triangle whose sides are this short reaches the line only from so near.
++    const long = Math.max(...sides.map(([a, b]) => Math.hypot(...[0, 1, 2].map((k) => c[a]![k]! - c[b]![k]!))));
++    if (far(c[0]!) > long + FRINGE.lips) continue;
++    const s = i.map((v) => [uv[2 * v]! * size, uv[2 * v + 1]! * size] as const);
++    fill(s[0]!, s[1]!, s[2]!, size, size, (o, a, b, e) => {
++      if (far([0, 1, 2].map((k) => a * c[0]![k]! + b * c[1]![k]! + e * c[2]![k]!)) <= FRINGE.lips) out[o] = 0;
++    });
++  }
++};
++
+ const surfaceOf = (m: AbstractMesh): Surface | null => {
+   const at = m.getVerticesData(VertexBuffer.PositionKind);
+   const faces = m.getIndices();
+@@ -104,13 +140,13 @@ const middle = (s: Surface, k: number): number => {
+ 
+ /** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head. */
+ export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMesh, Texture> => {
+-  const found = { face: [] as AbstractMesh[], body: [] as AbstractMesh[], hair: [] as Surface[] };
++  const found = { face: [] as AbstractMesh[], body: [] as AbstractMesh[], hair: [] as Surface[], mouth: [] as Surface[] };
+   for (const m of container.meshes) {
+     if (!m.material || m.getTotalVertices() === 0) continue;
+-    const { part } = readSourceMaterial(m.material);
++    const { part, tone } = readSourceMaterial(m.material);
+     if (part === "skin") found[/_face_/i.test(m.material.name) ? "face" : "body"].push(m);
+-    const s = part === "hair" ? surfaceOf(m) : null;
+-    if (s) found.hair.push(s);
++    const s = part === "hair" || tone === "mouth" ? surfaceOf(m) : null;
++    if (s) found[part === "hair" ? "hair" : "mouth"].push(s);
+   }
+   const out = new Map<AbstractMesh, Texture>();
+   const lay = (m: AbstractMesh, size: number, bytes: Uint8Array): void => void out.set(m, RawTexture.CreateLuminanceTexture(bytes, size, size, container.scene, false, false, Texture.BILINEAR_SAMPLINGMODE));
+@@ -120,7 +156,12 @@ export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMes
+   const mean = (list: readonly Surface[]): number => list.reduce((sum, s) => sum + middle(s, 2), 0) / list.length;
+   const ahead = mean(faces) > mean(found.hair) ? 1 : -1;
+   const { slope, size } = FRINGE;
+-  found.face.forEach((m, i) => faces[i] && lay(m, size.face, bakeShade(faces[i], found.hair, ahead, slope.face, size.face)));
++  found.face.forEach((m, i) => {
++    if (!faces[i]) return;
++    const map = bakeShade(faces[i], found.hair, ahead, slope.face, size.face);
++    for (const mouth of found.mouth) drawLips(faces[i], mouth, size.face, map);
++    lay(m, size.face, map);
++  });
+   let chin = Infinity;
+   for (const s of faces) for (const i of Array.from(s.faces)) chin = Math.min(chin, s.at[3 * i + 1]!);
+   for (const m of found.body) {
+diff --git a/packages/engine/src/renderer/head-form.ts b/packages/engine/src/renderer/head-form.ts
+index 126a24e27..e9848ac7e 100644
+--- a/packages/engine/src/renderer/head-form.ts
++++ b/packages/engine/src/renderer/head-form.ts
+@@ -63,7 +63,7 @@ export const headNormals = (at: ArrayLike<number>, own: ArrayLike<number>, form:
+ 
+ /** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. */
+ export const roundHeads = (container: AssetContainer): void => {
+-  const face: AbstractMesh[] = [], hair: AbstractMesh[] = [];
++  const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [];
+   const data = (m: AbstractMesh): { at: ArrayLike<number>; faces: ArrayLike<number> } => ({ at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] });
+   const span = (m: AbstractMesh): number => {
+     let [low, top] = [Infinity, -Infinity];
+@@ -73,8 +73,10 @@ export const roundHeads = (container: AssetContainer): void => {
+   };
+   for (const m of container.meshes) {
+     if (!m.material || m.getTotalVertices() === 0) continue;
+-    const { part } = readSourceMaterial(m.material);
++    const { part, tone } = readSourceMaterial(m.material);
+     if (part === "hair") hair.push(m);
++    // The mouth turns as the face does, or each of its corners was a crease in ink.
++    else if (tone === "mouth") mouth.push(m);
+     else if (part === "skin" && /_face_/i.test(m.material.name) && span(m) < HEAD.body) face.push(m);
+   }
+   if (face.length === 0 || hair.length === 0) return;
+@@ -84,7 +86,7 @@ export const roundHeads = (container: AssetContainer): void => {
+     return sum / Math.max(1, n);
+   };
+   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
+-  for (const [list, part] of [[face, "face"], [hair, "hair"]] as const) for (const m of list) {
++  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) for (const m of list) {
+     const own = m.getVerticesData(VertexBuffer.NormalKind);
+     // The primitives of one file's mesh share their buffer: each of these gets one of its own, and the shared one stays the others'.
+     if (own) m.geometry?.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), headNormals(data(m).at, own, form, part), VertexBuffer.NormalKind, false), null, false);

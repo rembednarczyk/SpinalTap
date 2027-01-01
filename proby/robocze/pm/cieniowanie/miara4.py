@@ -6,8 +6,8 @@ from scipy import ndimage as nd
 KL={'skora':1,'usta':2,'wlosy':3,'oko':4,'okulary':5,'inne':6}
 def klasa(s):
     if s['part']=='hair': return 3
-    if s['part']=='skin': return 1
-    if s['tone']=='eye' and s['layer']==0: return 5 if s.get('szklo') else 2
+    if s['part']=='skin': return 1 if 'Face' in s['nazwa'] else 7
+    if s['tone'] in('eye','mouth','glass') and s['layer']==0: return 2 if s['preset']!='importedApron' and 'Face' in s['nazwa'] and len(s['I'])==1488 else 5 if 'Face' in s['nazwa'] else 6
     if s['layer'] or s['part']=='brow': return 4
     return 6
 def glowa(p):
@@ -40,11 +40,23 @@ def usta_okno(K,us,m):
     elif len(us): f=us[us[:,2]<=us[:,2].min()+0.012]; xs,ys=f[:,0],f[:,1]
     else: return None
     return [int(xs.min()-r),int(ys.min()-r),int(xs.max()+r)+1,int(ys.max()+r)+1]
-def twarz(K,m):
-    """Skóra głowy: piksele klasy 1 i ust w promieniu głowy nad brodą."""
-    return None
+def neon(K,R):
+    """Udział różu i turkusu na skórze twarzy (%), róż i turkus po stronie różu, odchylenie granicy różu od pionu (% szerokości twarzy)."""
+    t=np.isin(K,(1,)); r,g,b=(R[...,i] for i in range(3)); ro=(r>g+35)&(b>g+15)&(b>0.55*r)&t; tu=(g>r+15)&(b>r+10)&t
+    n=t.sum(); xs=np.where(t)[1]; x0,x1=np.percentile(xs,[1,99]); w=x1-x0; o={'twarz px':int(n),'roz %':round(100*ro.sum()/n,1),'turkus %':round(100*tu.sum()/n,1)}
+    if ro.sum()>0.01*n:
+        mid=np.median(np.where(ro)[1]); pr=mid>(x0+x1)/2; X=np.arange(K.shape[1])[None]; bok=(X>mid-0.02*w) if pr else (X<mid+0.02*w); o['strona']='P' if pr else 'L'; o['turkus po stronie rozu %']=round(100*(tu&bok).sum()/n,2)
+        L=[]
+        for y in range(*[int(v) for v in np.percentile(np.where(ro)[0],[4,96])]):
+            q=np.where(ro[y])[0]
+            if len(q)>1: L.append(q.min() if pr else q.max())
+        if len(L)>8: L=nd.median_filter(np.array(L,float),5); o['wygiecie %']=round(100*(np.percentile(L,97)-np.percentile(L,3))/w,1)
+    return o
 if __name__=='__main__':
     for p in sys.argv[1:]:
-        K,us,m=glowa(p); R=np.array(Image.open(p).convert('RGB')).astype(int); o=usta_okno(K,us,m)
-        x0,y0,x1,y1=[max(0,v) for v in o]; B=czern(R[y0:y1,x0:x1])&np.isin(K[y0:y1,x0:x1],(1,2))
-        print(os.path.basename(p),'usta okno',o,'czern',int(B.sum()),'skupiska',skup(B)[:6])
+        K,us,m=glowa(p); R=np.array(Image.open(p).convert('RGB')).astype(int); o=usta_okno(K,us,m); n=os.path.basename(p)
+        if 'mori' not in n and 'm-' not in n and o:
+            x0,y0,x1,y1=[max(0,v) for v in o]; B=czern(R[y0:y1,x0:x1])&np.isin(K[y0:y1,x0:x1],(1,2)); print(n,'usta czern',int(B.sum()),'skupiska',skup(B)[:5],end=' ')
+        else: print(n,end=' ')
+        if 'kat' in n or 'noc' in n: print(neon(K,R),end='')
+        print()
