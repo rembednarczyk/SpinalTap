@@ -83,7 +83,11 @@ export interface DebugApi {
    * player not in yet (ADR-0115 B3c8d3: the browser's memory spec); null when the whole city is in.
    */
   tiles(): { content: readonly string[]; traffic: readonly string[]; heldFrames: number } | null;
-  /** Moves the player; `y` is the floor to stand on (a roof, the overpass deck), Lublin's ground by default. */
+  /**
+   * Moves the player; `y` is the floor to stand on (a roof, the overpass deck), Lublin's ground by default. Where the
+   * map's tiles are not in, the game holds till they come, as it does for her own way there, and only then is she put on
+   * the ground (G-2317); tiles that did not come are named in the console.
+   */
   teleport(x: number, z: number, yaw?: number, pitch?: number, y?: number): void;
   /**
    * Restarts the running game from its own snapshot with part of the domain replaced, e.g. to
@@ -227,9 +231,19 @@ export const createDebugApi = (
   teleport(x, z, yaw = 0, pitch = 0, y) {
     const p = session.sim.player();
     if (!p) return;
+    const put = (height: number): void => void (p.position = p.prevPosition = { x, y: height, z });
     // On the ground of the map (ADR-0045) unless a height is given (a deck, a roof).
-    p.position = { x, y: y ?? session.sim.streamer.ground.heightAt(x, z), z };
-    p.prevPosition = p.position;
+    const { tiles, sim } = session;
+    const ground = (): number => sim.streamer.ground.heightAt(x, z);
+    if (y !== undefined || !tiles || tiles.ready({ x, z })) put(y ?? ground());
+    else {
+      // At her own height till the ground there can be read: no step is taken before that (`SessionLoop.holding`).
+      put(p.position.y);
+      const held = p.position;
+      tiles.bring({ x, z }).then(() => {
+        if (p.position === held) put(ground());
+      }, console.error);
+    }
     p.yaw = yaw;
     p.prevYaw = yaw;
     p.pitch = pitch;
