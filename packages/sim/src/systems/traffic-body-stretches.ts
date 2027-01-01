@@ -133,7 +133,7 @@ export const meetingSamples = (a: number, b: number): { readonly a: readonly Sam
   const st = stretches(a, b);
   const of = (route: number, at: readonly number[]): readonly Sample[] => {
     const on = new Set(at);
-    return at.length === 0 ? [] : [...samples(route).values()].flat().filter((p) => on.has(p.s)).sort((p, q) => p.s - q.s);
+    return [...samples(route).values()].flat().filter((p) => on.has(p.s)).sort((p, q) => p.s - q.s);
   };
   return { a: of(a, st.a), b: of(b, st.b) };
 };

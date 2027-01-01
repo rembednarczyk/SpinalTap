@@ -29,9 +29,8 @@ describe("where two oncoming vehicles do not fit side by side (G-2375)", () => {
     expect(narrowsOf(east, body, west(wide + 0.01), body)).toEqual([]);
     const [only, ...more] = narrowsOf(east, body, west(wide - 0.01), body);
     expect(more).toEqual([]);
-    // The one's front reaches the other's lane's end (x = 10) a body's length before it.
-    expect(only!.from).toBeGreaterThan(10 - 2 * body.l - 0.5);
-    expect(only!.from).toBeLessThanOrEqual(10 - 2 * body.l + 0.5);
+    // The other's lane ends at x = 10: a sedan's length, the gap and a sample's half metre before it is the first within reach.
+    expect(only!.from).toBe(5);
     expect(only!.to).toBe(30);
     expect([only!.oFrom, only!.oTo]).toEqual([only!.from, 30]);
   });

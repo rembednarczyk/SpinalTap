@@ -99,7 +99,7 @@ export const narrowsOf = (A: readonly Sample[], pa: Half, B: readonly Sample[], 
   return boxes.filter((b) => b.least <= ONCOMING && b.most < 0).map(({ from, to, oFrom, oTo }) => ({ from, to, oFrom, oTo })).sort((p, q) => p.from - q.from);
 };
 
-/** Two lanes' narrow places: of their samples on the widest bodies' places those of each pair of bodies, read as they first come. */
+/** Two lanes' narrow places by the pair of bodies, read as each pair first comes, off the samples where any of theirs meet. */
 interface Pair {
   readonly a: readonly Sample[];
   readonly b: readonly Sample[];
@@ -110,9 +110,7 @@ interface Pair {
 const pairOf = (ra: number, rb: number): Pair | null => {
   if (ra === rb) return null;
   const { a, b } = meetingSamples(ra, rb);
-  const widest = narrowsOf(a, halfOf(ra), b, halfOf(rb));
-  if (widest.length === 0) return null;
-  return { a: a.filter((p) => widest.some((n) => p.s >= n.from && p.s <= n.to)), b: b.filter((q) => widest.some((n) => q.s >= n.oFrom && q.s <= n.oTo)), of: new Map() };
+  return narrowsOf(a, halfOf(ra), b, halfOf(rb)).length === 0 ? null : { a, b, of: new Map() };
 };
 
 const pairs = new Map<string, Pair | null>();
