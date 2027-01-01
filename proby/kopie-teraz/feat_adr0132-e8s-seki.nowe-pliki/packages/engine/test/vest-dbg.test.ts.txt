@@ -138,10 +138,10 @@ afterEach(() => {
 });
 
 
-const TRY = [[.022,.1,.0245]];
+const TRY = [[.018,.11],[.018,.115],[.02,.115],[.016,.11],[.02,.12],[.022,.12],[.016,.115]];
 it("scan", async () => {
-  for (const [half, top, lift] of TRY) {
-    Object.assign((globalThis as unknown as { __S: object }).__S, { half, top, lift });
+  for (const [half, top] of TRY) {
+    Object.assign((globalThis as unknown as { __S: object }).__S, { goes: 0, top, half, lift: 0.0245 });
     serveModels();
     const scene = new Scene(new NullEngine());
     const views = viewsOn(scene);
@@ -162,7 +162,7 @@ it("scan", async () => {
       for (let i = 0; i < 100; i++) { views.update(1 / 60); if (i < 40 || i % 12 > 0) continue;
         for (const [id] of who) { const p = piercing(scene, id, views); if (p.count) line += ` e${id}-${speed}-${i}:${p.count}/${(p.worst*1000).toFixed(1)}`; } }
     }
-    appendFileSync("/root/wzor-seki/wejscie/prace/scan.txt", `${half} ${top} ${lift} ${line || "czysto"}\n`);
+    appendFileSync("/root/wzor-seki/wejscie/prace/scan.txt", `${half} ${top} ${line || "czysto"}\n`);
     scene.dispose();
   }
 }, 600000);

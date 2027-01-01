@@ -1,0 +1,747 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/przewrot-r2-mut.json",
+ "ref": "HEAD",
+ "sha": "7dd7fb14fd83de1119c6364b5296415f833cd168",
+ "baseline": {
+  "files": 1,
+  "tests": 10,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kucnięcie pod lądowaniem",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: crouch held, 60 frames a second: expected -0.08623779614766525 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "a2cee668b7591186"
+  },
+  {
+   "name": "przysiad po lądowaniu znika naraz",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.067 s, 60 frames a second: expected 0.152573823928833 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "d8e66a91d2a854f0"
+  },
+  {
+   "name": "przysiad nie ustępuje przewrotowi",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: from too low to slow her, slowed after 0.017 s, 30 frames a second: expected 0.31913454467022895 to be less than 0.31"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "158d25f2cb914357"
+  },
+  {
+   "name": "zwolnienie bez przejścia",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.017 s, 60 frames a second: expected 0.16006214085336798 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "811ebc785e2b2543"
+  },
+  {
+   "name": "przejście w przewrocie",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a ganger with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected -0.029037364323934778 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "555414e9fb59000a"
+  },
+  {
+   "name": "przejście tylko przy skoku",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.017 s, 60 frames a second: expected 0.16006214085336798 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "94f340415ceaa604"
+  },
+  {
+   "name": "przejście krócej",
+   "file": "packages/engine/src/renderer/clips/roll-at.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.067 s, 60 frames a second: expected 0.16028876203806094 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "ce509d89581ca574"
+  },
+  {
+   "name": "przejście dłużej",
+   "file": "packages/engine/src/renderer/clips/roll-at.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a ganger with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected -0.029037364323934778 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "3d6f85ba46e32a95"
+  },
+  {
+   "name": "air-clips.ts:88 warunek",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "fdb905778493bdc3"
+  },
+  {
+   "name": "air-clips.ts:88 argument",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.067 s, 60 frames a second: expected 0.152573823928833 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "8febb5e5a972a634"
+  },
+  {
+   "name": "air-clips.ts:89 argument",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "81d1a1a617831ead"
+  },
+  {
+   "name": "air-clips.ts:89 argument 2",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: crouch held, 60 frames a second: expected -0.03058780034383224 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "4465cb4ce73b7b51"
+  },
+  {
+   "name": "air-clips.ts:112 warunek",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.067 s, 60 frames a second: expected 0.152573823928833 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "83d99117b09a1024"
+  },
+  {
+   "name": "air-clips.ts:112 warunek 2",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "bb463b2ddee04fae"
+  },
+  {
+   "name": "cut-blow.ts:349 warunek",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected 0.1597966310571812 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "304531d3afb404a4"
+  },
+  {
+   "name": "cut-blow.ts:349 warunek 2",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.017 s, 60 frames a second: expected 0.16006214085336798 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "ec4ba8c520bffaf2"
+  },
+  {
+   "name": "cut-blow.ts:406 warunek",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "5b05998fd1a3fe89"
+  },
+  {
+   "name": "cut-blow.ts:406 warunek 2",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "40602dd1aa721af9"
+  },
+  {
+   "name": "roll-at.ts:19 warunek",
+   "file": "packages/engine/src/renderer/clips/roll-at.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "e676379be18436af"
+  },
+  {
+   "name": "roll-at.ts:19 warunek 2",
+   "file": "packages/engine/src/renderer/clips/roll-at.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a ganger with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected -0.029037364323934778 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "4ec6764febbb71d4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "r2",
+  "mutacje": [
+   {
+    "nazwa": "kucnięcie pod lądowaniem",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "rollCrouch(stepRoll(rig, roll, crouch), t)",
+    "zamiana": "stepRoll(rig, roll, crouch)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przysiad po lądowaniu znika naraz",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!s.roll) rig.landing = 0;",
+    "zamiana": "rig.landing = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przysiad nie ustępuje przewrotowi",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (t !== null) rig.landing",
+    "zamiana": "if (t === -1) rig.landing",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zwolnienie bez przejścia",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "inLandingRoll(rig) && !landsInRoll(rig)",
+    "zamiana": "inLandingRoll(rig)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście w przewrocie",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "inLandingRoll(rig) && !landsInRoll(rig)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście tylko przy skoku",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "edge && !stopped && !landsInRoll(rig)",
+    "zamiana": "edge && !stopped",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście krócej",
+    "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+    "tekst": "COMES = 0.12",
+    "zamiana": "COMES = 0.06",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście dłużej",
+    "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+    "tekst": "COMES = 0.12",
+    "zamiana": "COMES = 0.36",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "air-clips.ts:88 warunek",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "t !== null",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:88 t !== null → true",
+     "symbol": "stepRolls"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:88 argument",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  if (t !== null) rig.landing = Math.min(rig.landing, rollCrouch(1, t));",
+    "zamiana": "  if (t !== null) rig.landing = Math.min(rig.landing, rollCrouch(0, t));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:88 1 → 0",
+     "symbol": "stepRolls"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:89 argument",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "stepRoll(rig, roll, crouch)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:89 stepRoll(rig, roll, crouch) → 0",
+     "symbol": "stepRolls"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:89 argument 2",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  return rollCrouch(stepRoll(rig, roll, crouch), t);",
+    "zamiana": "  return rollCrouch(stepRoll(rig, 0, crouch), t);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:89 roll → 0",
+     "symbol": "stepRolls"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:112 warunek",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "!s.roll",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:112 !s.roll → true",
+     "symbol": "airFrame"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:112 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "!s.roll",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:112 !s.roll → false",
+     "symbol": "airFrame"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:349 warunek",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "inLandingRoll(rig)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:349 inLandingRoll(rig) → true",
+     "symbol": "switched"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:349 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "  if (inLandingRoll(rig) && !landsInRoll(rig)) return null;",
+    "zamiana": "  if (inLandingRoll(rig) && true) return null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:349 !landsInRoll(rig) → true",
+     "symbol": "switched"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:406 warunek",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "    const only = (edge && !stopped && !landsInRoll(rig)) || (longer && !running);",
+    "zamiana": "    const only = (true && !stopped && !landsInRoll(rig)) || (longer && !running);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:406 edge → true",
+     "symbol": "easeCuts"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:406 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "!stopped",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:406 !stopped → true",
+     "symbol": "easeCuts"
+    }
+   },
+   {
+    "nazwa": "roll-at.ts:19 warunek",
+    "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+    "tekst": "inLandingRoll(rig)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/roll-at.ts:19 inLandingRoll(rig) → true",
+     "symbol": "landsInRoll"
+    }
+   },
+   {
+    "nazwa": "roll-at.ts:19 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+    "tekst": "landingRollAt(rig)! < COMES",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/roll-at.ts:19 landingRollAt(rig)! < COMES → true",
+     "symbol": "landsInRoll"
+    }
+   }
+  ]
+ }
+}
