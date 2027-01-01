@@ -11,7 +11,7 @@ type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 const HALF = halfSize("delivery");
 const n = (s: number) => Math.round(s / SIM_DT);
 const f = (x: number) => +x.toFixed(2);
-const [P, Q] = (process.env.P_PART ?? "1/2").split("/").map(Number) as [number, number];
+const [P, Q] = (process.env.P_PART ?? "0/1").split("/").map(Number) as [number, number];
 const HOLD = 120;
 const HER: Record<string, [number, number]> = { przed: [HALF.l + 1.2, 0], przedbok: [HALF.l + 0.9, 1], dalej: [4.5, 0] };
 const K = "Krakowskie Przedmieście#krakowskie-0-0.8:d";
