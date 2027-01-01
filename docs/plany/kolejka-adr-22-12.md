@@ -187,7 +187,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 201 | luźne | 0132 E8b | po jednej: Ume, Ren, Oyaji, Kurosawa, Genzō, Nao | S albo M na postać | E8a; od szóstego pliku E13 | engine/ui/tools |
 | 202 | luźne | 0132 E9 | poziom zamożności w kartach postaci, stali bywalcy z poziomem z ręki | M | E8a, K15 | engine/ui/tools |
 | 258 | luźne | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` | M | E8s w grze | engine/ui/tools |
-| 263 | luźne | 0132 E14i | kabury i paski na broń na ubranych modelach (dziś broń wisi w powietrzu) | M | E8s w grze | engine/ui/tools |
+| 263 | zrobione | 0132 E14i | kabury i paski na broń na ubranych modelach (#2264, 01.01) | M | E8s w grze | engine/ui/tools |
 | 273 | luźne | 0132 E14j | dłoń sięga po broń przy dobyciu i chowaniu (klipy Mixamo), film przed wejściem do gry; `docs/plany/warstwy-ubran.md`, `docs/animacje-mixamo.md` | M | E14i | engine/tools |
 | 274 | luźne | 0145 5a | kucanie w ośmiu kierunkach i obrót w kucki z krokami (G-2361); film przed wejściem do gry | M | klipy na Dysku | engine/tools |
 | 275 | luźne | 0145 5b | upadki: głowa od tyłu (G-2360), strzał z boku, śmierć w kucki, razem z G-1153; film przed wejściem do gry | M | 0145 5a | engine/tools |
