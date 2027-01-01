@@ -5,12 +5,13 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (6):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2303 · S4 · w PR #2260 · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2368 · S3 · w naprawie · packages/engine · Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony,…
+- G-2375 · S3 · w naprawie · packages/sim · Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93;…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -95,7 +96,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1020: ID · ważność · status · pakiet · tytuł)
+## Glitche (1021: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1116,6 +1117,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2372 · S4 · zgłoszone · packages/engine · Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
 - G-2373 · S4 · zgłoszone · packages/engine · Pierwsze ułożenie pasów na broń zajmuje 50-150 ms w jednej klatce, a ich siatki…
 - G-2374 · S4 · zgłoszone · packages/engine · Koszula gangera przebija rękawy kurtki Hebi jako różowe plamki
+- G-2375 · S3 · w naprawie · packages/sim · Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93;…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
