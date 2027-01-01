@@ -98,7 +98,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (990: ID · ważność · status · pakiet · tytuł)
+## Glitche (992: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1089,6 +1089,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2325 · S3 · zgłoszone · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
 - G-2326 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
 - G-2327 · S3 · zgłoszone · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
+- G-2328 · S3 · zgłoszone · packages/sim (systems/traffic-yield, po… · Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim…
+- G-2329 · S4 · zgłoszone · packages/sim (systems/traffic-drive) · Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

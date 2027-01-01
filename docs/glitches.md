@@ -6535,6 +6535,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (systems/traffic-yield)
 
+### G-2328 Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim, dopóki Seki patrzy
+- Ważność: S3 · Zasięg: Cerkiewna przy al. Tysiąclecia, trasa 64, (912; 346); Seki 14 m przed rogiem po prawej: 4 z 8 ziaren
+- Opis: Kontrola #2250 (1.01): auto zjeżdża przed syreną 2,8 m w prawo i blokuje róg. Bilans zmiany jest dodatni (radiowóz nie przejeżdżał w 16 z 37 rogów, teraz w 2), drugi róg to Targowa przy Ruskiej, trasa 71, zablokowana też wcześniej.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (systems/traffic-yield, police)
+
+### G-2329 Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
+- Ważność: S4 · Zasięg: Browarna, trasa 69, skraj pola widzenia, ok. 4 m od Seki stojącej przy pasie
+- Opis: Kontrola #2250 (1.01): auto spóźnione o ponad 40 m przeskakuje (RESYNC w traffic-drive.ts); w 2 minutach sondy 1 raz przed zmianą, 8 razy po. Mechanizm stary.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (systems/traffic-drive)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
