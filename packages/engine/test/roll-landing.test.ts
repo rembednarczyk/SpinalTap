@@ -58,12 +58,13 @@ const land = (a: Actor, fps: number, drop: Drop, after: number, each?: () => voi
 /** The most the head and the hips go in a frame (m), 60, 30 and 120 a second: of one slowed, and of one who runs on. */
 const MOST = { seki: [[0.14, 0.27, 0.08], [0.165, 0.31, 0.09]], ganger: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]], policeman: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]] } as const;
 
-/** What may be done in it, from `at` seconds on: let go of the run, crouched, turned back, struck, been hit, or two of them at once. */
+/** What may be done in it, from `at` seconds on: let go of the run, crouched, turned back, struck or kicked, been hit, or two of them at once. */
 interface Deed {
   readonly stands?: true;
   readonly crouch?: 1;
   readonly back?: true;
   readonly blow?: true;
+  readonly kick?: true;
   readonly hit?: true;
 }
 const DEEDS: Readonly<Record<string, Deed>> = {
@@ -78,6 +79,11 @@ const DEEDS: Readonly<Record<string, Deed>> = {
 /** Her jab (`items/catalog.ts`) and a hit's stagger (s). */
 const JAB = { strike: 0, windup: 0.12, recovery: 0.22 };
 const STAGGER = 0.35;
+/** A blow on the sprint is a kick (`items/catalog.ts`): its windup is long, and it has the body but some frames into it. */
+const KICK = { strike: 0, windup: 0.3, recovery: 0.65 };
+/** The most the head and the hips go in a frame then (m): she comes out of the roll into it. */
+const KICKED = { 60: 0.26, 30: 0.42 } as const;
+const KICKS: Readonly<Record<string, Deed>> = { kicks: { kick: true }, "kicks and lets go": { kick: true, stands: true } };
 /** Seconds the simulation takes to have her down in her crouch. */
 const DOWN = 0.22;
 const AT = [0.03, 0.05, 0.07, 0.1];
@@ -86,8 +92,8 @@ const THROWN = { seki: { 60: 0.135, 30: 0.26 }, ganger: { 60: 0.155, 30: 0.3 }, 
 
 /** One of them lands on the run, slowed a step later, and does it: the deepest joint and the most the hips or the head go in a frame past the landing's own (m). */
 const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void): { low: number; far: number } => {
-  const speed = 3.5;
-  if (deed.blow) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+  const speed = deed.kick ? 5 : 3.5;
+  if (deed.blow || deed.kick) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
   a.go(0.4, () => ({ speed }));
   a.go(0.55, (t) => ({ speed, air: -GRAVITY * t }));
   let [low, far, done] = [0, 0, false];
@@ -96,6 +102,7 @@ const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void):
     const now = t > at - 1e-6;
     if (now && !done) {
       if (deed.blow) startSwing(a.rig, JAB.strike, JAB.windup, JAB.recovery, { own: true });
+      if (deed.kick) startSwing(a.rig, KICK.strike, KICK.windup, KICK.recovery, { own: true, move: "kick" });
       if (deed.hit) startStagger(a.rig, STAGGER);
       done = true;
     }
@@ -218,6 +225,16 @@ describe("the roll of a hard landing (G-2303)", () => {
       const { low, far } = does(a, fps, deed, at);
       expect(far, name).toBeLessThan(THROWN[who][fps]);
       expect(low, name).toBeGreaterThan(-0.1);
+      a.leave();
+    }
+  });
+
+  it.each([60, 30] as const)("she kicks in it, %i frames a second: nothing throws her head or her hips", async (fps) => {
+    for (const [name, deed] of Object.entries(KICKS)) for (const at of [0.15, 0.2, 0.25, 0.3, 0.35, 0.4]) {
+      const a = await jumps.actor(true, "seki", fps);
+      const { low, far } = does(a, fps, deed, at);
+      expect(far, `${name} ${at} s after she lands`).toBeLessThan(KICKED[fps]);
+      expect(low, `${name} ${at} s after she lands`).toBeGreaterThan(-0.16);
       a.leave();
     }
   });

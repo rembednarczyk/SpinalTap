@@ -39,6 +39,8 @@ const HEAD_CALM = 1.2;
 const CALM_FADE = 0.2;
 /** Stopped or struck in a landing's roll, the head and the hips go over into it no faster than this (m/s): a little faster than the roll has them go. */
 const ROLL_IN = 7.2;
+/** How much of what has given way may come back in a frame, tried one after the other. */
+const BACK = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
 const BLOW = 0.2;
 const READY = 0.75;
@@ -294,12 +296,18 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   };
   if (cut.calm < Infinity || (cut.steps && !cut.blow && fullClears(rig))) {
     const [parts, most] = cut.calm < Infinity ? [HEAD_HIPS, cut.calm * dt] : [[HEAD], HEAD_CALM * dt];
-    const nods = (w: number): boolean => {
+    /** The most one of `parts` goes this frame (m) with `w` of the pose. */
+    const goes = (w: number): number => {
       lay(w, far);
       const now = jointsOf(rig, s.at[0]);
-      return parts.some((i) => apart(now, cut.shown, i) > most);
+      return Math.max(...parts.map((i) => apart(now, cut.shown, i)));
     };
-    if (nods(wish)) wish = upTo(cut.w, wish, nods);
+    const nods = (w: number): boolean => goes(w) > most;
+    if (nods(wish)) {
+      // A kick in a landing's roll has its body only some frames into it, and that turns over under the pose then: more of the pose again holds the head back (G-2303).
+      const held = cut.calm === ROLL_IN && nods(cut.w) ? BACK.map((share) => cut.w + (1 - cut.w) * share) : null;
+      wish = held ? held.reduce((best, w) => (goes(w) < goes(best) ? w : best)) : upTo(cut.w, wish, nods);
+    }
   }
   // Going over calmly its feet go as far round as the head and the hips let them.
   if (cut.ways) {
@@ -415,7 +423,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     const running = longer && !rig.fists && (gait || !!s.cut?.steps);
     const quick = short || running;
     // Slowed or striking as it goes into a landing's roll it goes over however little it jumps: the clip coming in over that took the head 19 cm in a frame.
-    const only = !landsInRoll(rig) && ((edge && !stopped) || (longer && !running));
+    const only = !landsInRoll(rig) && !(begun && rolls) && ((edge && !stopped) || (longer && !running));
     const now = only ? jointsOf(rig, s.at[0]) : null;
     const shown = jointsIn(s.nodes, s.last, s.at[1]);
     const hit = low && rig.stagger > 0 !== s.stagger > 0;
