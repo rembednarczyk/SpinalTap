@@ -407,7 +407,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     const running = longer && !rig.fists && (gait || !!s.cut?.steps);
     const quick = short || running;
     // Slowed as it goes into a landing's roll it goes over however little it jumps: the clip coming in over that took the head 19 cm in a frame.
-    const only = (edge && !stopped && !landsInRoll(rig)) || (longer && !running);
+    const only = !landsInRoll(rig) && ((edge && !stopped) || (longer && !running));
     const now = only ? jointsOf(rig, s.at[0]) : null;
     const shown = jointsIn(s.nodes, s.last, s.at[1]);
     const hit = low && rig.stagger > 0 !== s.stagger > 0;
