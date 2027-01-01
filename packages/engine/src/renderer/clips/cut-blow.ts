@@ -85,7 +85,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
 /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
 const ARMS_FROM = 6;
 
-/** Turns `node` `w` of the way to `q`, round the way `way` goes: a chest upside down is as near by either, and half way over it went round the other one. */
+/** Turns `node` `w` of the way to `q`, round the way `way` goes, and keeps in it how that goes now: a chest upside down is as near by either, and half way over it went round the other one; so did what was left of a run over a landing's roll, turned right round since it was cut (G-2303). */
 export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way: Quaternion): void => {
   const own = rotationOf(node);
   const by = Quaternion.Inverse(own).multiplyInPlace(q);
@@ -387,7 +387,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
   /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
-  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS || rig.stagger > 0);
+  // So is whatever stops or strikes in a landing's roll, or hits her as she goes down into it (G-2303).
+  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS || (rig.stagger > 0 && landsInRoll(rig)));
   const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);
   s.asked = null;
   s.calm = Infinity;
@@ -406,7 +407,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     // With a weapon it goes over in none, but out of a run or the steps to a stand: those would go on past the blow.
     const running = longer && !rig.fists && (gait || !!s.cut?.steps);
     const quick = short || running;
-    // Slowed as it goes into a landing's roll it goes over however little it jumps: the clip coming in over that took the head 19 cm in a frame.
+    // Slowed or striking as it goes into a landing's roll it goes over however little it jumps: the clip coming in over that took the head 19 cm in a frame.
     const only = !landsInRoll(rig) && ((edge && !stopped) || (longer && !running));
     const now = only ? jointsOf(rig, s.at[0]) : null;
     const shown = jointsIn(s.nodes, s.last, s.at[1]);
@@ -437,7 +438,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     if (s.cut.w <= 0 && (s.cut.steps?.there(s.cut.t) ?? true)) s.cut = null;
   }
   keep(rig, s.nodes, s.last);
-  // Asked for by `calmOver` from its own frame; one under way may be cut by the next.
+  // Asked for by `calmOver` from its own frame; one under way, or a landing's roll, may be cut by the next.
   s.full = calmLeft(rig) > 0 || landingRollAt(rig) !== null ? keepFull(rig) : null;
   s.seen = rig.dying === null;
   s.swing = sw;

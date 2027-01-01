@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { startStagger, startSwing } from "../src/renderer/characters";
 import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
 
 /*
  * A hard landing on the run rolls as the dodge does, no deeper in the ground and no faster (G-2303): taken for steps, it had
  * the head of a ganger 0.45 m under it, and the run's torso came over it upside down and threw the head aside by 0.34 m.
+ * Nor does anything done in it throw them: the last of what was cut for it, still there upside down, went round the other
+ * way and took the head 0.3 to 0.8 m in a frame.
  */
 
 const jumps = bodyJumps();
@@ -52,6 +55,56 @@ const land = (a: Actor, fps: number, drop: Drop, after: number, each?: () => voi
 };
 /** The most the head and the hips go in a frame (m), 60, 30 and 120 a second: of one slowed, and of one who runs on. */
 const MOST = { seki: [[0.14, 0.27, 0.08], [0.165, 0.31, 0.09]], ganger: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]], policeman: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]] } as const;
+
+/** What may be done in it, from `at` seconds on: let go of the run, crouched, turned back, struck, been hit, or two of them at once. */
+interface Deed {
+  readonly stands?: true;
+  readonly crouch?: 1;
+  readonly back?: true;
+  readonly blow?: true;
+  readonly hit?: true;
+}
+const DEEDS: Readonly<Record<string, Deed>> = {
+  "lets go": { stands: true },
+  "lets go and crouches": { stands: true, crouch: 1 },
+  "turns back": { back: true },
+  strikes: { blow: true },
+  "strikes and lets go": { blow: true, stands: true },
+  "is hit": { hit: true },
+  "is hit and lets go": { hit: true, stands: true },
+};
+/** Her jab (`items/catalog.ts`) and a hit's stagger (s). */
+const JAB = { strike: 0, windup: 0.12, recovery: 0.22 };
+const STAGGER = 0.35;
+/** Seconds the simulation takes to have her down in her crouch. */
+const DOWN = 0.22;
+const AT = [0.03, 0.05, 0.07, 0.1];
+/** The most the head and the hips go in a frame then (m), at 60 and 30 a second: no more than in a landing nothing is done in. A man's are further from the ground. */
+const THROWN = { seki: { 60: 0.135, 30: 0.26 }, ganger: { 60: 0.155, 30: 0.3 }, policeman: { 60: 0.155, 30: 0.3 } } as const;
+
+/** One of them lands on the run, slowed a step later, and does it: the deepest joint and the most the hips or the head go in a frame past the landing's own (m). */
+const does = (a: Actor, fps: number, deed: Deed, at: number): { low: number; far: number } => {
+  const speed = 3.5;
+  if (deed.blow) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+  a.go(0.4, () => ({ speed }));
+  a.go(0.55, (t) => ({ speed, air: -GRAVITY * t }));
+  let [low, far, done] = [0, 0, false];
+  for (let k = 0; k < fps; k++) {
+    const t = k / fps;
+    const now = t > at - 1e-6;
+    if (now && !done) {
+      if (deed.blow) startSwing(a.rig, JAB.strike, JAB.windup, JAB.recovery, { own: true });
+      if (deed.hit) startStagger(a.rig, STAGGER);
+      done = true;
+    }
+    const goes = now && deed.stands ? 0 : landed({ name: "", speed, fall: 0, slows: true }, t, STEP);
+    if (now && deed.back) a.at.z -= (2 * goes) / fps;
+    const gone = a.step({ speed: goes, ...(now && deed.crouch ? { crouch: Math.min(1, (t - at) / DOWN) } : {}) });
+    if (k > 0) far = Math.max(far, gone);
+    low = Math.min(low, a.low());
+  }
+  return { low, far };
+};
 
 describe("the roll of a hard landing (G-2303)", () => {
   it.each(WHOSE)("a %s with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge", async (who) => {
@@ -105,6 +158,17 @@ describe("the roll of a hard landing (G-2303)", () => {
       expect(head, drop.name).toBeGreaterThan(0);
       expect(up, drop.name).toBeLessThan(drop.toes ? 0.12 : 0.06);
       expect(far, drop.name).toBeLessThan(MOST[who][drop.slows ? 0 : 1][0]);
+      a.leave();
+    }
+  });
+
+  const cases = WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).flatMap((fps) => AT.map((at) => [who, full, fps, at] as const))));
+  it.each(cases)("a %s, every bone shown %s, %i frames a second, does something else %s s after it lands: nothing throws the head or the hips", async (who, full, fps, at) => {
+    for (const [name, deed] of Object.entries(DEEDS)) {
+      const a = await jumps.actor(full, who, fps);
+      const { low, far } = does(a, fps, deed, at);
+      expect(far, name).toBeLessThan(THROWN[who][fps]);
+      expect(low, name).toBeGreaterThan(-0.1);
       a.leave();
     }
   });
