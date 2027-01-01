@@ -1,0 +1,3 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie
+node zywa4.mjs 8798 > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/oc5/srv.log 2>&1 & P=$!; for i in $(seq 60); do (echo > /dev/tcp/127.0.0.1/8798) 2>/dev/null && break; sleep 1; done
+/home/user/bin/seki-heavy timeout 870 node /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/oc5/kl.mjs /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/oc5 > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/oc5/kl.log 2>&1; echo KONIEC $? >> /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/oc5/kl.log; kill $P 2>/dev/null

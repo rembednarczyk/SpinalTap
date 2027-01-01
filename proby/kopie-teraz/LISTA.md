@@ -3,4 +3,5 @@
 - feat/adr0132-e14i-kabury: 35c76959ffd4072e430a1ea83bdfebc36d796096, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - feat/kopniecie-sprint: 54de6dc8bc599fdb2dd3287194a53eb1803be546, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/ladowanie-przewrot-2: 0f5c7a06ce36d7fcf320def20d96d35c541b776b, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- fix/rondo-pierwszenstwo: c72a971e587d036a44cd378c6df5365382f3318e, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo
+- perf/neony-lzej: 1cb991d184db6cae6950682dffc88429c84a30d9, worktree neony-koszt, odtworzenie: git fetch <plik> perf/neony-lzej:perf/neony-lzej
+- fix/rondo-pierwszenstwo: 23f2008f3105cbb3b40787af57f6f355939658b2, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo
