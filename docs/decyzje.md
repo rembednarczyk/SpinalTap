@@ -929,3 +929,9 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Nowa Seki w grze i nowe graffiti (użytkownik, 31.12):** „Tak, wprowadź nową Seki i scal graffiti po poprawkach.” Seki wchodzi z łagodniejszym unoszeniem włosów w biegu i dorysowanym wnętrzem ucha (ADR-0132, E8s); kwestie Moriego o wszczepach czekają na osobną zgodę. Graffiti: ok. 360 malunków zamiast 911, #2246 wchodzi po przyjęciu kontroli i zielonych testach; potem skręty z G-2288.
 
 **Kwestie Moriego o wszczepach (użytkownik, 1.01):** „Tak wpisz kwestie Moriego”. Po przebudzeniu mówi o trzech parach portów, płycie na krtani i czujnikach nad uszami, a potem: „Połowę zakryją włosy. O resztę ludzie będą pytać, więc wymyśl coś lepszego niż prawda.” (EN: „Your hair will cover half of it. People will ask about the rest, so come up with something better than the truth.”). Wchodzą razem z nowym modelem Seki (ADR-0132, E8s).
+
+**Testy nowej Seki, przewrót, cieniowanie i historia kopii (użytkownik, 1.01):** cztery razy „Zgoda”/„Tak” na pytania orkiestratora.
+- **Nowa Seki (#2254):** wchodzi do gry po kontroli i zielonych testach z pięcioma zmianami w testach: `arm-limp` (lewa dłoń przy utykaniu 60,5 i 64,3 mm od spodni zamiast 57), `arm-flung` (dłonie z karabinem do 8 cm dalej), `garment-assets`, `fpp-hands` i `model-textures` pod budowę nowego modelu. Na inne limity zgody nie ma.
+- **Przewrót po twardym lądowaniu (G-2303):** ramiona mogą ustawiać się jak na pokazanym filmie (Seki do 29 stopni, ganger do 47 inaczej niż dziś); skok ciała po puszczeniu ruchu do naprawy przed wejściem.
+- **Cieniowanie postaci (ADR-0142):** czwarta, wąska runda na kropki w kącikach ust, plamę na skroni Moriego i różowy neon na twarzach; gdy każda cecha ma co najmniej 7/10, wchodzi do gry bez kolejnego pytania.
+- **Gałąź z kopiami `proby/generator-22-12`:** historia nadpisana 1.01, bez trzech arkuszy z miniaturami wzorów Seki.

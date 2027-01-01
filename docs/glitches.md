@@ -6386,7 +6386,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2303 Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - Ważność: S4 · Zasięg: twarde lądowanie w biegu
 - Opis: Autor #2240 (31.12), tak samo na main.
-- Status: częściowo (gałąź fix/ladowanie-przewrot, 589988b71; czeka na decyzję o ruchu rąk); wcześniej: w PR (#2252); wcześniej: zgłoszone
+- Status: w naprawie (zgoda użytkownika 1.01, fix/ladowanie-przewrot-2); wcześniej: częściowo (gałąź fix/ladowanie-przewrot, 589988b71; czeka na decyzję o ruchu rąk); wcześniej: w PR (#2252); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - 1.01: dwie kontrole. Przewrót po lądowaniu nie wchodzi już w ziemię i nie wisi do 0,5 m nad nią, ale ramiona Seki idą do 29 stopni inaczej (ganger do 47), a puszczenie ruchu albo kucnięcie 0,03-0,07 s po lądowaniu daje skok 0,33-0,53 m w klatce (cut-blow.ts switched(), roll-at.ts COMES). Bez zmiany tułowia w upper-clips.ts u Seki do 19 stopni i 0,14 m, u gangera zostaje skok 0,31 m. Sonda: v-stop.test.ts. Wyjęte z #2252.
 

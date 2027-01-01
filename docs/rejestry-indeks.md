@@ -5,11 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (11):
+Glitche w naprawie i w PR (12):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1638 · S4 · w PR · sim · Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przod…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2303 · S4 · w naprawie · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
 - G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
@@ -1067,7 +1068,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2297 · S4 · zgłoszone · packages/engine · Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
 - G-2298 · S4 · zgłoszone · map · Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopł…
 - G-2299 · S4 · zgłoszone · packages/engine · Z bronią w dłoni ręka Seki wchodzi w ciało do 4 cm przy przerwanym przewrocie
-- G-2303 · S4 · częściowo · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2303 · S4 · w naprawie · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
 - G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
@@ -1114,7 +1115,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-## Decyzje (259: data · początek wpisu)
+## Decyzje (263: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1375,6 +1376,10 @@ Decyzje z 7 dni do 23.12 (69):
 - 22.12 · Mundurek (ADR-0132)
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
+- ? · Nowa Seki (#2254)
+- ? · Przewrót po twardym lądowaniu (G-2303)
+- ? · Cieniowanie postaci (ADR-0142)
+- 1.01 · Gałąź z kopiami `proby/generator-22-12`
 
 ## Topografia (455: ID · miejsce · status)
 
