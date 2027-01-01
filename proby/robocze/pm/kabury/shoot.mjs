@@ -28,5 +28,5 @@ try {
   pg.on("pageerror", (e) => console.log("ERR", e.message.slice(0, 400)));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.waitForFunction(() => window.kab, null, { timeout: 90000 });
   const shots = JSON.parse(readFileSync(shotsFile));
-  for (const [n, s] of Object.entries(shots)) { if (names.length && !names.includes(n)) continue; const t = Date.now(); const u = await pg.evaluate((q) => window.kab.shot(q), s); writeFileSync(join(out, `${n}.png`), Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); console.log(n, Date.now() - t, "ms", JSON.stringify(await pg.evaluate(() => window.kab.stats()))); }
+  for (const [n, s] of Object.entries(shots)) { if (names.length && !names.includes(n)) continue; const t = Date.now(); const u = await pg.evaluate((q) => window.kab.shot(q), s); writeFileSync(join(out, `${n}.png`), Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); console.log(n, Date.now() - t, "ms", JSON.stringify(await pg.evaluate(() => window.kab.stats()))); if (process.env.MIARA) for (const m of await pg.evaluate(() => window.kab.measure())) console.log("  ", JSON.stringify(m)); }
 } finally { await br.close(); srv.close(); }

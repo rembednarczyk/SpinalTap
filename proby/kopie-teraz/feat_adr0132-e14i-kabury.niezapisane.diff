@@ -1,0 +1,47 @@
+diff --git a/packages/engine/src/renderer/carry-fit.ts b/packages/engine/src/renderer/carry-fit.ts
+index 02119c263..9e2c0abb8 100644
+--- a/packages/engine/src/renderer/carry-fit.ts
++++ b/packages/engine/src/renderer/carry-fit.ts
+@@ -54,7 +54,7 @@ const FULL = { pieces: 24, edges: true, bevel: 0.005 } as const;
+ const LITE = { pieces: 14, edges: false, bevel: 0 } as const;
+ type Detail = typeof FULL | typeof LITE;
+ /** How a weapon lies on the back: turned from straight down, its middle this far down the strap's from the strap's own (rad, m): clear of the hair. */
+-const BACK = { blade: { turn: 0.84, lower: 0.13 }, long: { turn: 0.78, lower: 0.15 } } as const;
++const BACK = ((globalThis as any).__BACK ??= { blade: { turn: 0.84, lower: 0.13 }, long: { turn: 0.78, lower: 0.15 } });
+ /** Half the thickness of each thing that lies on the body, its case with it (m). */
+ const THICK = { pistol: 0.0155, revolver: 0.0205, baton: 0.024, blade: 0.016, long: 0.026 } as const;
+ /** A holster's thickness at the muzzle against its top. */
+@@ -270,7 +270,7 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
+   if (sheath) {
+     const outline = SHEATH.map(([x, y]) => inHand("blade", x, y));
+     // The handle over the shoulder, for the right hand.
+-    const at = onBack(surface, downTo(1, BACK.blade.turn), sheath.middle.add(sheath.down.scale(BACK.blade.lower)), [[...outline, inHand("blade", -0.4, 0.054)]], THICK.blade);
++    const at = onBack(surface, downTo(1, BACK.blade.turn), sheath.middle.add(UP.scale(-BACK.blade.lower)), [[...outline, inHand("blade", -0.4, 0.054)]], THICK.blade);
+     const case_ = new CarryShape();
+     laySolid(case_, { outline, near: -0.0115, far: 0.0115, bevel: 0, frame: SIDE.multiply(at), stuff: "leather", mouth: outline.length - 1, both: true }, f.onChest);
+     append(shape, case_);
+@@ -279,7 +279,7 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
+   }
+   if (kit.long && span && sling) {
+     const parts = span.map((box) => box.map(([x, y]) => inHand(kit.long!, x, y)));
+-    back = { at: onBack(surface, downTo(-1, BACK.long.turn), sling.middle.add(sling.down.scale(BACK.long.lower)), parts, THICK.long), on: "chest" };
++    back = { at: onBack(surface, downTo(-1, BACK.long.turn), sling.middle.add(UP.scale(-BACK.long.lower)), parts, THICK.long), on: "chest" };
+   }
+   const hip = handgun && belt ? holster(shape, surface, handgun, belt, f, detail) : null;
+   if (kit.melee === "baton" && belt) melee = batonRing(shape, surface, belt, f);
+diff --git a/packages/engine/src/renderer/carry-shapes.ts b/packages/engine/src/renderer/carry-shapes.ts
+index 281722a2a..0c53e46eb 100644
+--- a/packages/engine/src/renderer/carry-shapes.ts
++++ b/packages/engine/src/renderer/carry-shapes.ts
+@@ -57,9 +57,9 @@ const OFF = 0.0035;
+ const SUNK = 0.003;
+ /** How far off a line looks for the clothes, and how far in from a tight band the strap gives to them (m). */
+ const SEEK = 0.07;
+-const GIVE = 0.03;
++const GIVE = 0.06;
+ /** The most a strap comes in or out along its length, for one. */
+-const SLOPE = 0.3;
++const SLOPE = 0.45;
+ 
+ interface Place {
+   at: Vector3;
