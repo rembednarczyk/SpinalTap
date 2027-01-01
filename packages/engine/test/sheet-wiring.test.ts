@@ -4,7 +4,7 @@ import { RawTexture, Scene } from "../src/babylon";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { PAINTED_INK } from "../src/npr/painted-ink";
-import { SHEET_MAP, SHEET_SAMPLER } from "../src/npr/sheet-tones";
+import { SHEET, SHEET_MAP, SHEET_SAMPLER, SHEET_TONES } from "../src/npr/sheet-tones";
 import { ToonMaterials } from "../src/npr/toon-material";
 import * as light from "../src/npr/toon-shader-light";
 import { CrowdViews } from "../src/renderer/crowd-views";
@@ -36,6 +36,15 @@ describe("the materials of the sheet", () => {
   it("read a painted shade only where the file has a picture to lay it on", () => {
     const [bare, painted] = [null, texture()].map((t) => sheet.forImported("#ffffff", t, "importedCharacter", { tone: "face", shade: texture() }).options);
     expect([bare!, painted!].map((o) => [o.defines.includes(SHEET_MAP), o.samplers.includes(SHEET_SAMPLER)])).toEqual([[false, false], [true, true]]);
+  });
+  it("shade a figure's own surfaces by what they paint, and leave the city and every surface without the sheet alone", () => {
+    const today = new ToonMaterials(scene, NIGHT_RIG, null, undefined, true, false);
+    const shadeOf = (m: object) => (m as { _colors3: Record<string, { asArray(): number[] }> })._colors3.sheetShade?.asArray() ?? null;
+    const own = (["skin", "heroineHair", "eyes", "umeJacket"] as const).map((p) => [shadeOf(sheet.get(p)), shadeOf(today.get(p))]);
+    expect(own).toEqual([SHEET_TONES.skin, SHEET_TONES.hair, SHEET_TONES.eye, SHEET_TONES.cloth].map((t) => [[...t.shade], null]));
+    for (const p of ["facade", "streetProp", "dressing"] as const) expect(sheet.get(p).options.defines).not.toContain(SHEET);
+    // A file whose material says nothing of its tone has its preset's.
+    expect(shadeOf(sheet.forImported("#ffffff", null, "heroineHair"))).toEqual([...SHEET_TONES.hair.shade]);
   });
   it("are written for the card with a point in every number of a light, and take eight lamps", () => {
     // A whole number is for a count or a place in a list alone: as a light's it does not compile.
