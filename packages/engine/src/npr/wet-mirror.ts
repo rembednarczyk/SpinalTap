@@ -46,8 +46,8 @@ export const WET_MIRROR_LOOK = {
    */
   film: { broad: [23, 0.72], fine: [5.3, 0.3], from: 0.49, to: 0.56, much: 1 },
   /** How much is mirrored looking straight down, and how much more at a grazing look: wet stone and standing water. */
-  stone: [0.05, 0.62],
-  water: [0.12, 0.85],
+  stone: [0.08, 0.6],
+  water: [0.19, 0.78],
   /** What a merely wet stone mirrors of it. */
   held: 0.36,
   /** How uneven the surface is (the normal's lean), and how much of it leans across the look: windows side by side stay apart. */
@@ -64,9 +64,9 @@ export const WET_MIRROR_LOOK = {
   dim: 0.16,
   grey: 3.2,
   night: "#523a6a",
-  clear: 1.2,
+  clear: 1.36,
   /** How much of a light itself the street takes. */
-  lit: 0.8,
+  lit: 0.88,
   pale: { much: 0.32, from: 0.12, to: 0.42 },
   /**
    * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
@@ -86,7 +86,7 @@ export const WET_MIRROR_LOOK = {
   /** Metres over the street the lanterns hang: a ray into the sky is looked up where it goes through that height. */
   lanterns: 6,
   /** The grid's light along the mirrored ray: where it is read (m), how strong, and the most of it. */
-  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.05, most: 0.3, clear: 0.9 },
+  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.075, most: 0.38, clear: 1 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));

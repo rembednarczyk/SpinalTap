@@ -43,18 +43,18 @@ export const NEON_AIR_LOOK = {
    */
   street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
-  wet: { night: "#5b406e", dark: 5, knee: 24, full: 0.3, clear: 0.62, strong: 0.042, pools: 1, glints: 1 },
+  wet: { night: "#563a70", dark: 4.3, knee: 24, full: 0.3, clear: 0.62, strong: 0.042, pools: 1, glints: 1 },
   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
   puffs: { least: 0.76, more: 3.4, most: 0.26 },
   /**
-   * The far end of a street under the wet look, on a computer: from and to where along the look (m), how much more light the mist there throws, and how much of it goes over to the amber of the lamps.
+   * The far end of a street under the wet look, on a computer: from and to where along the look (m), how much more light the mist there throws, how much of it goes over to the amber of the lamps, and from and to which height (m) that goes out: over the lanterns it stays violet.
    */
-  end: { from: [32, 46], to: [88, 104], more: 1.22, warm: 0.5, hue: "#e0a268" },
+  end: { from: [32, 46], to: [88, 104], more: 1.24, warm: 0.62, hue: "#e8934a", high: [5, 15] },
   /**
    * Steam out of the manholes at the far end of the deptak, drawn by what stands behind it and so no mesh: where (x, z) and how tall and wide (m), after the vision's columns; how far off they are still drawn, how fast they
    * rise (of their grain a second), the share of the light round them and their own, warm colour and how much of it.
    */
-  columns: { at: [[350.6, -98.6, 3.4], [361, -88.8, 4.4], [387, -96.8, 5.2]], far: [95, 120], rise: 0.13, light: 0.62, held: 0.35, own: "#a8825e", least: 0.3 },
+  columns: { at: [[350.6, -98.6, 3.4], [361, -88.8, 4.4], [387, -96.8, 5.2]], far: [95, 120], rise: 0.13, light: 0.7, held: 0.35, own: "#c88c50", least: 1 },
   /** On a phone, whose four readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
   phone: { much: 0.36, tint: [1, 0.84, 1.2] },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
@@ -163,7 +163,7 @@ vec3 neonHaze(vec3 p, float dist) {
     float lies = (${f(A.even)} + ${f(1 - A.even)} * exp(-max(high, 0.0) / ${f(A.high)})) * (1.0 - smoothstep(${f(F.tall - F.under - F.rise - 8)}, ${f(F.tall - F.under - F.rise - 2)}, high));
 #ifdef WET_MIRROR
     if (neonAir.y > ${f(A.steps.full - 0.5)}) {
-      float end = smoothstep(${A.end.from.map(f).join(", ")}, 0.5 * (from + to)) * (1.0 - smoothstep(${A.end.to.map(f).join(", ")}, 0.5 * (from + to)));
+      float end = smoothstep(${A.end.from.map(f).join(", ")}, 0.5 * (from + to)) * (1.0 - smoothstep(${A.end.to.map(f).join(", ")}, 0.5 * (from + to))) * (1.0 - smoothstep(${A.end.high.map(f).join(", ")}, high));
       l.rgb = mix(l.rgb, mix(l.rgb, dot(l.rgb, ${vec3s(SEEN)}) * ${hueOf(A.end.hue)}, ${f(A.end.warm)}) * ${f(A.end.more)}, end);
     }
 #endif
