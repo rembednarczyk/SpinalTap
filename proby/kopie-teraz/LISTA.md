@@ -1,5 +1,5 @@
-- feat/adr0143-fragment-bruk: 786ff7fc82d23ac7630b56f44b17a2826a3b1c20, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
-- feat/adr0142-c1-cieniowanie: f8c3d75f5ed3487a225016e1a8de6f6e81b788e4, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
+- feat/adr0143-fragment-bruk: af201905f52dde7f2f17a4b1104d4cd16415c5a6, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
+- feat/adr0142-c1-cieniowanie: 9a19483950098ab7f802a03862b3942f7a6dad51, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - fix/ladowanie-przewrot-2: b17402ef26ed9984ff6c96c1532530f5d238de93, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
 - fix/obchodzenie-aut: d2fa715f04713cbf74ac459ae7c957d8fe893fba, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
 - fix/dzwiek-piesci: ba7fafe5152c169bcbb2802f1a8660863dde9b27, worktree piesci, odtworzenie: git fetch <plik> fix/dzwiek-piesci:fix/dzwiek-piesci

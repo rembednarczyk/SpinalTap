@@ -1,0 +1,874 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d2fa715f04713cbf74ac459ae7c957d8fe893fba",
+ "baseline": {
+  "files": 49,
+  "tests": 598,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cel bliżej auta niż ciało bez dojścia",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 13,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes by the steering's step from each corner, and with a car on all of them to the step from where he is: TypeError: Cannot read properties of null (reading 'z')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts"
+   ],
+   "key": "25f4b6ff706c5254"
+  },
+  {
+   "name": "drogi do drzwi robione naprzód dla jednych drzwi",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the ways back to the car's doors are made while the crew stands by the call, each to his own, and then looked at every 15 steps (G-2344): AssertionError: expected 148530 to be 125473 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/police-crew-fence.test.ts"
+   ],
+   "key": "e74fb788bad02870"
+  },
+  {
+   "name": "droga od drzwi szukana co 90 kroków",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-post.test.ts > a guard whose post is in a block looks for a way from his door again every half second, and goes once there is one: AssertionError: expected 86 to be less than 30"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/police-crew-post.test.ts"
+   ],
+   "key": "26a646211ef166d3"
+  },
+  {
+   "name": "WAYS_AGAIN ×3",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 47,
+    "tests": 392,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the ways back to the car's doors are made while the crew stands by the call, each to his own, and then looked at every 15 steps (G-2344): AssertionError: expected 0 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 110,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/pending-commands.test.ts",
+    "packages/sim/test/police-armed-contract.test.ts",
+    "packages/sim/test/police-armed.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-crew-seats.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/police-pit-approach-rules.test.ts",
+    "packages/sim/test/police-pit-oncoming.test.ts",
+    "packages/sim/test/police-shots-leave-beat.test.ts",
+    "packages/sim/test/police-shots.test.ts",
+    "packages/sim/test/police-takeover.test.ts",
+    "packages/sim/test/police-way-back.test.ts",
+    "packages/sim/test/police-world-time.test.ts"
+   ],
+   "key": "20ad07f45201abe3",
+   "auto": {
+    "constant": "WAYS_AGAIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "BY_CAR ×3",
+   "file": "packages/sim/src/world/police-doors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 33,
+    "tests": 471,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 124,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts"
+   ],
+   "key": "96ac3b4b6b150443",
+   "auto": {
+    "constant": "BY_CAR",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "round-cars.ts:118 argument",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 74,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/deck-descent.test.ts",
+    "packages/sim/test/ganger-first-side.test.ts",
+    "packages/sim/test/walk-snapshot.test.ts",
+    "packages/sim/test/weapon-band.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/gun-tactic.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-window.test.ts",
+    "packages/sim/test/w3-cover-picture.test.ts",
+    "packages/sim/test/w3-cover.test.ts"
+   ],
+   "key": "13b2869eb9791d15"
+  },
+  {
+   "name": "round-cars.ts:138 warunek",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 218,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 66,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/deck-descent.test.ts",
+    "packages/sim/test/ganger-first-side.test.ts",
+    "packages/sim/test/walk-snapshot.test.ts",
+    "packages/sim/test/weapon-band.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/gun-tactic.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-window.test.ts",
+    "packages/sim/test/w3-cover-picture.test.ts",
+    "packages/sim/test/w3-cover.test.ts"
+   ],
+   "key": "d12e9ae0f8b3f732"
+  },
+  {
+   "name": "police-crew.ts:150 argument",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 47,
+    "tests": 586,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 152,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/pending-commands.test.ts",
+    "packages/sim/test/police-armed-contract.test.ts",
+    "packages/sim/test/police-armed.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-crew-seats.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/police-pit-approach-rules.test.ts",
+    "packages/sim/test/police-pit-oncoming.test.ts",
+    "packages/sim/test/police-shots-leave-beat.test.ts",
+    "packages/sim/test/police-shots.test.ts",
+    "packages/sim/test/police-takeover.test.ts",
+    "packages/sim/test/police-way-back.test.ts",
+    "packages/sim/test/police-world-time.test.ts"
+   ],
+   "key": "175d7a74171b71fe"
+  },
+  {
+   "name": "police-crew.ts:208 wywołanie",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 47,
+    "tests": 75,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched",
+     "packages/sim/test/police-unit-golden.test.ts > (file): Obsolete snapshots found when no snapshot update is expected."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/police-pit-approach-rules.test.ts",
+    "packages/sim/test/police-pit-oncoming.test.ts",
+    "packages/sim/test/police-shots-leave-beat.test.ts",
+    "packages/sim/test/police-way-back.test.ts",
+    "packages/sim/test/police-world-time.test.ts",
+    "packages/sim/test/police-zero-way.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/pending-commands.test.ts",
+    "packages/sim/test/police-armed-contract.test.ts",
+    "packages/sim/test/police-armed.test.ts",
+    "packages/sim/test/police-crew-seats.test.ts",
+    "packages/sim/test/police-pit-rules.test.ts"
+   ],
+   "key": "88dcbfb0716a3476"
+  },
+  {
+   "name": "police-doors.ts:44 argument",
+   "file": "packages/sim/src/world/police-doors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 47,
+    "tests": 409,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the crew of a car with a fence at one side's doors gets out on the open side, gets to the call and back in on route 30: AssertionError: expected 1.6991108785122575 to be less than -1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 132,
+   "tests": [
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/pending-commands.test.ts",
+    "packages/sim/test/police-armed-contract.test.ts",
+    "packages/sim/test/police-armed.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-crew-seats.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/police-pit-approach-rules.test.ts",
+    "packages/sim/test/police-pit-oncoming.test.ts",
+    "packages/sim/test/police-shots-leave-beat.test.ts",
+    "packages/sim/test/police-shots.test.ts",
+    "packages/sim/test/police-takeover.test.ts",
+    "packages/sim/test/police-way-back.test.ts",
+    "packages/sim/test/police-world-time.test.ts"
+   ],
+   "key": "54e3ecace7d75be3"
+  },
+  {
+   "name": "police-doors.ts:62 argument",
+   "file": "packages/sim/src/world/police-doors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 47,
+    "tests": 41,
+    "unfinished": 37,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-unit-golden.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the crew of a car with a fence at one side's doors gets out on the open side, gets to the call and back in on route 30: AssertionError: expected -1.4999809704124798 to be less than -1.5",
+     "packages/sim/test/police-unit-golden.test.ts > the traces of Tessen's units on calls (ADR-0116, H4) a call near her, watched on its way back (seed 1): Error: Snapshot `the traces of Tessen's units on calls (ADR-0116, H4) > a call near her, watched on its way back (seed 1) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts",
+    "packages/sim/test/police-turn-by-her.test.ts",
+    "packages/sim/test/police-turn-short.test.ts",
+    "packages/sim/test/police-wait-by.test.ts",
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/doors.test.ts",
+    "packages/sim/test/pending-commands.test.ts",
+    "packages/sim/test/police-armed-contract.test.ts",
+    "packages/sim/test/police-armed.test.ts",
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-crew-seats.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/police-pit-approach-rules.test.ts",
+    "packages/sim/test/police-pit-oncoming.test.ts",
+    "packages/sim/test/police-shots-leave-beat.test.ts",
+    "packages/sim/test/police-shots.test.ts",
+    "packages/sim/test/police-takeover.test.ts",
+    "packages/sim/test/police-way-back.test.ts",
+    "packages/sim/test/police-world-time.test.ts"
+   ],
+   "key": "3b4675ff104ce457"
+  },
+  {
+   "name": "beside-car.ts:102 warunek",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 47,
+    "tests": 410,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/push-thin-wall.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/push-thin-wall.test.ts > her way out from between a vehicle and a thin wall (G-2172) with every way shut, she stands still where she is, walks about in there and never through; once it drove on she is let be: AssertionError: 0.5: expected 2.6775337870423654 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 135,
+   "tests": [
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/sim/test/vehicle-exit-room.test.ts",
+    "packages/sim/test/vehicle-wedge.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts",
+    "packages/sim/test/cyber-hover.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-vandalism.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/traffic-player-car.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/vehicle-way-in.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/deck-descent.test.ts",
+    "packages/sim/test/ganger-first-side.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-side-room.test.ts",
+    "packages/sim/test/police-solids.test.ts",
+    "packages/sim/test/police-turn-back.test.ts"
+   ],
+   "key": "6ffa6e69800b642a"
+  },
+  {
+   "name": "door-approach.ts:111 argument",
+   "file": "packages/sim/src/world/vehicle/door-approach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 47,
+    "tests": 555,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 143,
+   "tests": [
+    "packages/sim/test/vehicle-exit-prompt.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/determinism-cars.test.ts",
+    "packages/sim/test/determinism.test.ts",
+    "packages/sim/test/door-approach.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew-held.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-unit-golden.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/reinforcement-sidestep.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/vehicle-exit-room.test.ts",
+    "packages/sim/test/vehicle-way-in.test.ts",
+    "packages/sim/test/vehicle-wedge.test.ts",
+    "packages/sim/test/car-boarding-limits.test.ts",
+    "packages/sim/test/cyber-hover.test.ts",
+    "packages/sim/test/focus-state.test.ts",
+    "packages/sim/test/police-block-crew.test.ts",
+    "packages/sim/test/police-block.test.ts",
+    "packages/sim/test/police-call.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-vandalism.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/tessen-hunt-seats.test.ts",
+    "packages/sim/test/traffic-player-car.test.ts",
+    "packages/sim/test/vehicle-carjack.test.ts",
+    "packages/sim/test/vehicle-push-player.test.ts",
+    "packages/sim/test/attack-tokens.test.ts",
+    "packages/sim/test/barriers.test.ts",
+    "packages/sim/test/deck-descent.test.ts",
+    "packages/sim/test/ganger-first-side.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/police-abandoned.test.ts",
+    "packages/sim/test/police-gap.test.ts",
+    "packages/sim/test/police-keep-line.test.ts",
+    "packages/sim/test/police-map-on-call.test.ts",
+    "packages/sim/test/police-parked-cars.test.ts",
+    "packages/sim/test/police-pursuit.test.ts",
+    "packages/sim/test/police-round-parked.test.ts",
+    "packages/sim/test/police-round-wreck.test.ts",
+    "packages/sim/test/police-side-room.test.ts"
+   ],
+   "key": "cba7d59294823236"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2344, G-2343, G-2345: droga wokół stojących aut liczona leniwie, cel w szparze przy aucie, wysiadanie po wolnej stronie.",
+  "mutacje": [
+   {
+    "nazwa": "cel bliżej auta niż ciało bez dojścia",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "(last && g(b)) || BODY_RADIUS",
+    "zamiana": "BODY_RADIUS",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drogi do drzwi robione naprzód dla jednych drzwi",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "inBy(car, doorNow(ctx, car, seats[i]!))",
+    "zamiana": "inBy(car, doorNow(ctx, car, 0))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ]
+   },
+   {
+    "nazwa": "droga od drzwi szukana co 90 kroków",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "const LOOK_AGAIN = 30;",
+    "zamiana": "const LOOK_AGAIN = 90;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ]
+   },
+   {
+    "nazwa": "WAYS_AGAIN ×3",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "const WAYS_AGAIN = 15;",
+    "zamiana": "const WAYS_AGAIN = 45;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "WAYS_AGAIN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "BY_CAR ×3",
+    "plik": "packages/sim/src/world/police-doors.ts",
+    "tekst": "const BY_CAR = 3;",
+    "zamiana": "const BY_CAR = 9;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "BY_CAR",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "round-cars.ts:118 argument",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "cost + Math.max(0, apart(corners[at]!, last) - (onward ? IN_CELLS : 0))",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/systems/ai/round-cars.ts:118 cost + Math.max(0, apart(corners[at]!, last) - (onward ? IN_CELLS : 0)… → 0",
+     "symbol": "firstPiece"
+    }
+   },
+   {
+    "nazwa": "round-cars.ts:138 warunek",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "      const l = (past ? apart(from, on.to) : piece.cost + apart(p, on.to)) + on.rest;",
+    "zamiana": "      const l = (true ? apart(from, on.to) : piece.cost + apart(p, on.to)) + on.rest;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/systems/ai/round-cars.ts:138 past → true",
+     "symbol": "firstPiece"
+    }
+   },
+   {
+    "nazwa": "police-crew.ts:150 argument",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx, parked, i, y), postOf(parked, u.call.at, i)), spend))",
+    "zamiana": "!crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx, parked, i, y), postOf(parked, u.call.at, i)), spend))",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-crew.ts:150 crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx,… → !crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx…",
+     "symbol": "placesAhead"
+    }
+   },
+   {
+    "nazwa": "police-crew.ts:208 wywołanie",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "pin(g, car, u.acts[u.acts.length - 1]!, door, floor);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-crew.ts:208 pin(g, car, u.acts[u.acts.length - 1]!, door, floor); → (usunięte)",
+     "symbol": "crewOut"
+    }
+   },
+   {
+    "nazwa": "police-doors.ts:44 argument",
+    "plik": "packages/sim/src/world/police-doors.ts",
+    "tekst": "  const { walls, parked } = solidGaps(ctx, car, BY_CAR, ctx.streamer.ground.heightAt(car.x, car.z, y + STEP_HEIGHT));",
+    "zamiana": "  const { walls, parked } = solidGaps(ctx, car, 0, ctx.streamer.ground.heightAt(car.x, car.z, y + STEP_HEIGHT));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-doors.ts:44 BY_CAR → 0",
+     "symbol": "crewDoor"
+    }
+   },
+   {
+    "nazwa": "police-doors.ts:62 argument",
+    "plik": "packages/sim/src/world/police-doors.ts",
+    "tekst": "export const behind = (car: Car, d: CrewDoor): V3 => toWorld(car.car.q, v3(0, 0, -d.back));",
+    "zamiana": "export const behind = (car: Car, d: CrewDoor): V3 => toWorld(car.car.q, v3(1, 0, -d.back));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/police-doors.ts:62 0 → 1",
+     "symbol": "behind"
+    }
+   },
+   {
+    "nazwa": "beside-car.ts:102 warunek",
+    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+    "tekst": "const enters = (p: number, d: number, lo: number, hi: number): number => (d === 0 ? (p < lo || p > hi ? Infinity : -Infinity) : Math.min((lo - p) / d, (hi - p) / d));",
+    "zamiana": "const enters = (p: number, d: number, lo: number, hi: number): number => (true ? (p < lo || p > hi ? Infinity : -Infinity) : Math.min((lo - p) / d, (hi - p) / d));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/vehicle/beside-car.ts:102 d === 0 → true",
+     "symbol": "enters"
+    }
+   },
+   {
+    "nazwa": "door-approach.ts:111 argument",
+    "plik": "packages/sim/src/world/vehicle/door-approach.ts",
+    "tekst": "  return Math.min(at(0), at(1), at((lo + hi) / 2)) < near;",
+    "zamiana": "  return Math.min(at(1), at(1), at((lo + hi) / 2)) < near;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/sim/src/world/vehicle/door-approach.ts:111 0 → 1",
+     "symbol": "comesWithin"
+    }
+   }
+  ]
+ }
+}

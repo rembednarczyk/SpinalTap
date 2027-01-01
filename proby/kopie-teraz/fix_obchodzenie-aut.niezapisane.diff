@@ -1,0 +1,36 @@
+diff --git a/packages/sim/test/police-crew-fence.test.ts b/packages/sim/test/police-crew-fence.test.ts
+index 68610cf64..5229a0d15 100644
+--- a/packages/sim/test/police-crew-fence.test.ts
++++ b/packages/sim/test/police-crew-fence.test.ts
+@@ -10,7 +10,7 @@ import { detourStep, nearBuilds } from "../src/systems/ai/steering";
+ import type { SimContext } from "../src/world/context";
+ import { FLAT_GROUND } from "../src/world/ground";
+ import { solidIndexOf } from "../src/world/solid-index";
+-import { doorsAhead } from "../src/world/police-crew";
++import { doorsAhead, placesAhead } from "../src/world/police-crew";
+ import { crewDoor, doorNow, doorOf, inBy } from "../src/world/police-doors";
+ import { laneRoute } from "../src/world/police-lanes";
+ import { patrolId } from "../src/world/police-patrol";
+@@ -121,6 +121,22 @@ describe("the ways back to the car's doors", () => {
+   });
+ });
+ 
++describe("the crew's places by the call", () => {
++  it("are looked for before the car's doors open, and with all made every 15 steps (G-2344)", () => {
++    const sim = called(1);
++    expect(until(sim, () => stage(sim) === "arrive")).toBe(true);
++    const [u, { position, yaw }, ctx] = [unitOf(sim)!, carOf(sim)!, ctxOf(sim)];
++    const asked = (tick: number): number => {
++      const before = solidIndexOf(sim.world).stats.queries;
++      placesAhead({ ...ctx, tick }, u, { x: position.x, z: position.z, yaw }, position.y);
++      return solidIndexOf(sim.world).stats.queries - before;
++    };
++    const from = ctx.tick + 1000;
++    for (let t = from; t < from + 400; t++) asked(t);
++    expect([asked(from + 1000) > 0, asked(from + 1014), asked(from + 1015) > 0]).toEqual([true, 0, true]);
++  });
++});
++
+ describe("the door a crew member uses", () => {
+   const wall = (x0: number, x1: number, extra: Partial<Entity> = {}): Partial<Entity> => ({ id: 1 + Math.round(x0 * 100), position: { x: (x0 + x1) / 2, y: 1, z: 0 }, solid: { min: { x: x0, y: 0, z: -4 }, max: { x: x1, y: 2, z: 4 } } as never, ...extra });
+   const car = { x: 10, z: 0, yaw: 0 };
