@@ -1,5 +1,5 @@
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
-import { type GlslProgram, type Value, glslProgram } from "./glsl-functions";
+import { type GlslProgram, type Tally, type Value, glslProgram, tally } from "./glsl-functions";
 
 /** One pixel of the toon shader worked out on the CPU (`glsl-functions.ts`), as its program paints it: for the tests of what `main` does with its parts. */
 
@@ -53,10 +53,21 @@ let mist: NonNullable<ToonPixel["mist"]> = dark;
 let street: NonNullable<ToonPixel["street"]> = dark;
 let picture: NonNullable<ToonPixel["picture"]> = dark;
 
+/** The counter of the programs that are counted (`toonCost`). */
+const spent: Tally = tally();
+
+/** The colour and the alpha `main` leaves, and what they cost: numbers worked out, calls by name (a texture's read is one of `texture…` or `detailTex`). */
+export const toonCost = (p: ToonPixel): { readonly color: number[]; readonly ops: number; readonly calls: ReadonlyMap<string, number> } => {
+  spent.ops = 0;
+  spent.calls.clear();
+  const color = toonPixel(p, spent);
+  return { color, ops: spent.ops, calls: new Map(spent.calls) };
+};
+
 /** The colour and the alpha `main` leaves. */
-export const toonPixel = (p: ToonPixel): number[] => {
-  const key = p.defines.join(" ");
-  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureCube: () => [...probe, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) });
+export const toonPixel = (p: ToonPixel, cost: Tally | null = null): number[] => {
+  const key = `${cost ? "counted " : ""}${p.defines.join(" ")}`;
+  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureCube: () => [...probe, 1], detailTex: () => [0.5, 0.5, 0.5, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) }, cost);
   programs.set(key, program);
   probe = p.probe ?? [0, 0, 0];
   pattern = p.pattern ?? (() => [0.5, 0.5]);

@@ -82,10 +82,6 @@ export const INK = {
   face: [0.005, 0.04],
   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
   figure: [40, 75],
-  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are. */
-  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2] },
-  /** What a line within a character's skin loses on the sheet shading, and from how far off (m). */
-  bare: { less: 0.6, from: [2, 2.8] },
   /** What the haze takes of a line's strength where it is thickest. */
   haze: 0.7,
 } as const;
@@ -247,27 +243,7 @@ vec4 figureLine(vec3 n, float d, float alpha) {
     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
   }
   float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
-  float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);
-#ifdef SHEET_INK
-  // A sleeve's end over the arm, a few millimetres of depth: the turn of its hem, a pixel wide, came out as a row of dots. Two things meet there, each of a colour
-  // of its own: a nose over its cheek has none, nor locks over locks, dark or in the light of a sign.
-  float near1 = 1.0 - smoothstep(${f(INK.hem.to[0])}, ${f(INK.hem.to[1])}, d);
-  if (near1 > 0.0 && person > 0.5) {
-    const vec3 eye = vec3(0.299, 0.587, 0.114);
-    for (int i = 0; i < 2; i++) {
-      vec2 to = i == 0 ? vec2(o.x, 0.0) : vec2(0.0, o.y);
-      float drop = depthAt(vUV + to) + depthAt(vUV - to) - 2.0 * d;
-      vec3 a = sceneAt(vUV + to * 2.0), b = sceneAt(vUV - to * 2.0);
-      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(0.03, 0.05, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(${f(INK.hem.unlike[0])}, ${f(INK.hem.unlike[1])}, length(a - b)));
-    }
-  }
-#endif
-#ifdef SHEET_INK
-  // Skin from afar: a face a few pixels high has its eyes and its mouth, a turn of its planes is a stain there.
-  vec3 own = sceneAt(vUV);
-  crease *= 1.0 - ${f(INK.bare.less)} * person * smoothstep(${f(INK.bare.from[0])}, ${f(INK.bare.from[1])}, d) * smoothstep(0.03, 0.08, own.r - own.g) * smoothstep(0.0, 0.03, own.g - own.b);
-#endif
-  return vec4(max(outline, crease), outline, behind, person);
+  return vec4(max(outline, smoothstep(lineParams.z, lineParams.z * 1.6, nEdge)), outline, behind, person);
 }
 
 /** How much of a character's outline is lit: before the dark, not before a shop window, and from some way off. */

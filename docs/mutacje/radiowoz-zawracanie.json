@@ -1,0 +1,289 @@
+{
+ "opis": "Radiowóz przy zawracaniu i na ostrym zakręcie (G-2290, G-2291)",
+ "testy": [
+  "packages/sim/test/police-turn-short.test.ts",
+  "packages/sim/test/police-turn-held.test.ts",
+  "packages/sim/test/police-corner-streets.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "G-2291: tylko szczyt, jak przed zmianą",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0]",
+   "testy": [
+    "packages/sim/test/police-corner-streets.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: najpierw za szczytem",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1, -1]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: krok ×2",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, -0.5, 0.5, -1, 1]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: do 3 m",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1, -1.25, 1.25, -1.5, 1.5, -2, 2, -2.5, 2.5, -3, 3]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2291: do 0,5 m",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "[0, -0.25, 0.25, -0.5, 0.5, -0.75, 0.75, -1, 1]",
+   "zamiana": "[0, -0.25, 0.25, -0.5, 0.5]",
+   "testy": [
+    "packages/sim/test/police-turn-short.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: 16 s ×0,5",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "HELD = { after: 16,",
+   "zamiana": "HELD = { after: 8,",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: 16 s ×3",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "HELD = { after: 16,",
+   "zamiana": "HELD = { after: 48,",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: obrót ×0,5",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "turning: 0.1 }",
+   "zamiana": "turning: 0.05 }",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: obrót ×3",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "turning: 0.1 }",
+   "zamiana": "turning: 0.3 }",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: od razu po starcie",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": "Math.floor(Math.max(0, stuck - dt) / HELD.after)",
+   "zamiana": "Math.floor((stuck - dt) / HELD.after)",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: obrót wszędzie, nie tylko przy zawracaniu",
+   "plik": "packages/sim/src/world/police-turn.ts",
+   "tekst": ">= HELD.turning && foldNear(path, along, STEP) !== null",
+   "zamiana": ">= HELD.turning",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: droga pieszo ×0,5",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "ON_FOOT = 60;",
+   "zamiana": "ON_FOOT = 30;",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: droga pieszo ×3",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "ON_FOOT = 60;",
+   "zamiana": "ON_FOOT = 180;",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: bez drogi tam",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "walkLength(ctx.world, door, post) <= ON_FOOT && ",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: bez drogi z powrotem",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": " && walkLength(ctx.world, post, door) <= ON_FOOT",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: wystarczy jeden z dwóch",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "crewWays(ctx, u, body).every(",
+   "zamiana": "crewWays(ctx, u, body).some(",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: obrót liczony jako postój",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "(hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along))",
+   "zamiana": "true",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: obrót nie jest postojem także w pościgu",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "(hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along))",
+   "zamiana": "(u.unseen > 0 || !turnsBack(car, u.path, u.along))",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: obrót nie jest postojem także poza oczami gracza",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "(hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along))",
+   "zamiana": "(hunt || !turnsBack(car, u.path, u.along))",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: także w drodze powrotnej",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "if (!hunt && u.stage === \"respond\" && heldAtTurn",
+   "zamiana": "if (!hunt && heldAtTurn",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: także w pościgu Tessena",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "if (!hunt && u.stage === \"respond\" && heldAtTurn",
+   "zamiana": "if (u.stage === \"respond\" && heldAtTurn",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: bez wysiadania, jak przed zmianą",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)",
+   "zamiana": "false",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: wysiada, choć nie dojdzie",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": " && walksThere(ctx, u, body)",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: do drzwi na poziomie miejsca wezwania",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y",
+   "zamiana": "u.call.at.y",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: droga od poziomu wozu, nie od ziemi",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "y: p.y - aboveGround(ctx.world, p)",
+   "zamiana": "y: p.y",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: w linii prostej zamiast drogi",
+   "plik": "packages/sim/src/systems/ai/steering.ts",
+   "tekst": "return field && start >= 0 ? (distOf(field, start) * NAV_CELL) / 2 : Infinity;",
+   "zamiana": "return field && start >= 0 ? Math.hypot(goal.x - from.x, goal.z - from.z) : Infinity;",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: brak drogi to linia prosta",
+   "plik": "packages/sim/src/systems/ai/steering.ts",
+   "tekst": "(distOf(field, start) * NAV_CELL) / 2 : Infinity;",
+   "zamiana": "(distOf(field, start) * NAV_CELL) / 2 : Math.hypot(goal.x - from.x, goal.z - from.z);",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: inne piętro jak to samo",
+   "plik": "packages/sim/src/systems/ai/steering.ts",
+   "tekst": "  if (heightApart(world, goal, from) > SAME_FLOOR) return Infinity;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: inne piętro ×0,5",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "OTHER_FLOOR = 1;",
+   "zamiana": "OTHER_FLOOR = 0.5;",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: inne piętro ×3",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "OTHER_FLOOR = 1;",
+   "zamiana": "OTHER_FLOOR = 3;",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2290: poziom drzwi także w drodze na miejsce",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "u.stage === \"remount\" ? Math.abs",
+   "zamiana": "true ? Math.abs",
+   "testy": [
+    "packages/sim/test/police-turn-held.test.ts"
+   ]
+  }
+ ]
+}

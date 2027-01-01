@@ -193,7 +193,8 @@ const ontoDeck = (ground: GroundField, a: Vec3, b: Vec3): boolean => {
 /**
  * Does the way from `a` to `b` on the ground cross a bank too steep to walk, or climb onto a
  * flight hung off a bridge more than a step high (its side, G-255, which the slope at the
- * samples steps over)? Sampled every half cell, the slope only off the blocks of terrain where
+ * samples steps over), or off one onto the deck beside it (G-2309: on the steps from Zamkowa's
+ * viaduct a walker went straight at a goal on the deck and stood under its edge for good)? Sampled every half cell, the slope only off the blocks of terrain where
  * none is steep (`GroundField.gentle`): a chase 200 m long sampled 400 slopes a step (G-886).
  */
 export const bankBetween = (ground: GroundField, a: Vec3, b: Vec3, reach: number): boolean => {
@@ -211,7 +212,7 @@ export const bankBetween = (ground: GroundField, a: Vec3, b: Vec3, reach: number
     if (!gentle && ground.steepAt(x, z, reach)) return true;
     if (!flights) continue;
     const h = ground.heightAt(x, z, reach);
-    if (h - last > STEP_HEIGHT && ground.onFlight(x, z)) return true;
+    if (h - last > STEP_HEIGHT && (ground.onFlight(x, z) || ground.onFlight(a.x + ((b.x - a.x) * (i - 1)) / n, a.z + ((b.z - a.z) * (i - 1)) / n))) return true;
     last = h;
   }
   return false;

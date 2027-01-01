@@ -53,8 +53,6 @@ export class MoonShadow {
     rig: LightingRig,
     private readonly halfExtent: number,
     private readonly size = 2048,
-    /** The characters' shadow apart from the city's in every frame, walking too: the sheet shading reads the two (ADR-0142). */
-    apart = false,
   ) {
     this.dir = new Vector3(rig.sunDir.x, rig.sunDir.y, rig.sunDir.z).normalize();
     const cam = new FreeCamera(MOON_CAMERA, this.dir.scale(90), scene, false);
@@ -69,7 +67,7 @@ export class MoonShadow {
     this.up = cam.getDirection(Vector3.Up());
     this.square = new ShadowSquare(this.right, this.up);
     this.square.set(0, 0, halfExtent);
-    this.maps = new ShadowMaps(scene, size, cam, this.square, apart);
+    this.maps = new ShadowMaps(scene, size, cam, this.square);
     this.texelSize = 1 / size;
     this.extent = halfExtent;
     this.texelWorld = 0;
