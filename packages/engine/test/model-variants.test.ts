@@ -293,12 +293,12 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
     for (const id of ids) expect(scene.meshes.filter((m) => m.name.startsWith(`e${id}-v-`)).length).toBeLessThanOrEqual(1);
   });
 
-  it("borrow the top or trousers of another file of the same base, never Seki's (ADR-0132 E8s)", async () => {
+  it("borrow the top or trousers of another file of the same base, never Seki's jacket", async () => {
     serveModels();
     const scene = new Scene(new NullEngine());
     const views = viewsOn(scene);
     views.setCharacterModels({ heroine: { url: "seki.vrm" }, civilian: { url: "civilian.vrm" }, ganger: { url: "ganger.vrm" }, fixer: { url: "kaito.vrm" }, pools: { civilian: [{ url: "civilian.vrm" }], ganger: [{ url: "ganger.vrm" }] } });
-    // Background looks whose variants borrow a top (Kaito's for Base_Male; none for Shino, Seki's clothes are hers).
+    // Background looks whose variants borrow a top (Kaito's for Base_Male; none for Shino, Seki's is hers).
     const borrowing = (want: "topFrom" | "bottomFrom") => {
       for (let look = 0; look < 5000; look++) if (variantOf(backgroundVariantOf(look))[want] !== null) return look;
       throw new Error("no such look");
@@ -318,9 +318,9 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
     };
     // Base_Male wears Kaito's top.
     expect(textures(2, "torso").drawn).not.toContain(textures(2, "torso").own);
-    // Shino has nothing to borrow here: Seki's top and trousers are painted for her own body (`model-donors.test.ts` has who lends).
+    // Shino has no top to borrow (Seki's jacket is hers), but Seki's trousers.
     expect(textures(3, "torso").drawn).toContain(textures(3, "torso").own);
-    expect(textures(4, "legs").drawn).toContain(textures(4, "legs").own);
+    expect(textures(4, "legs").drawn).not.toContain(textures(4, "legs").own);
   });
 });
 

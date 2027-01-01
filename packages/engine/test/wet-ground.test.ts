@@ -149,7 +149,7 @@ describe("the street of a phone", () => {
     const { roll, water, down } = ray(p, o.standing);
     const much = share(water, down) * (o.wetness ?? 1) * (o.known ?? 1);
     const strip = 0.74 + 0.52 * ease(0.3, 0.54, roll);
-    const c = screen((o.own ?? OWN).map((x, i) => x ** 2.2 * (1 - 0.315 * much) + light[i]! * strip * much));
+    const c = screen((o.own ?? OWN).map((x, i) => x ** 2.2 * (1 - 0.21 * much) + light[i]! * strip * much));
     return inCircle(c, (o.on ?? 0) * (o.known ?? 1) * Math.min(1, 1.5 * (o.wetness ?? 1)));
   };
   const PLACES: readonly V3[] = Array.from({ length: 40 }, (_, i) => [((i * 3.7) % 9) - 4, 0, 2 + ((i * 5.3) % 23)]);
@@ -178,7 +178,7 @@ describe("the street of a phone", () => {
       const across = (ax * r[2] - az * r[0]) / (level * (0.12 + 0.02 * d + 0.1 * roll));
       const up = (r[1] / level - ay / far) / 0.22;
       const k = 0.6 * Math.exp(-across * across - up * up);
-      const on = circle(far, ay, d * d * 0.0006) * (far < 2.65 ? 1 : 0);
+      const on = circle(far, ay) * (far < 2.65 ? 1 : 0);
       expect(street(p, lamps(lamp)), `${x} ${z}`).toEqual(made(p, lamp[1].map((c) => c * k), { on }).map((v) => near(v, 5)));
       if (k > peak.much) Object.assign(peak, { z, much: k });
     }
@@ -190,12 +190,11 @@ describe("the street of a phone", () => {
     expect(street([0, 0, 1.2], lamps([[0, 5.5, -2.9], [1, 1, 1]]))).toEqual(street([0, 0, 1.2]).map((x) => near(x)));
   });
 
-  it("has the hard circle of every lamp, a dim one's as much weaker, all eight of them", () => {
+  it("has the circle of every lamp, a dim one's as much weaker, all eight of them", () => {
     const p: V3 = [0.5, 0, 9];
-    const { d } = ray(p);
     for (const [off, red, y] of [[0, 1, 6], [1.2, 0.1, 6], [2.2, 1, 6], [2.4, 1, 6], [0, 1, 3.2]] as const) {
       // Behind the place, so that it is not mirrored there as well.
-      const on = circle(Math.max(off, 0.1), y, d * d * 0.0006) * Math.min(1, 4 * red);
+      const on = circle(Math.max(off, 0.1), y) * Math.min(1, 4 * red);
       const black: readonly [V3, V3] = [[90, 6, 90], [0, 0, 0]];
       expect(street(p, lamps(...Array.from({ length: 7 }, () => black), [[0.5, y, 9 - off], [red, 0, 0]])), `${off} ${y}`).toEqual(made(p, [0, 0, 0], { on }).map((v) => near(v, 4)));
     }
@@ -203,8 +202,7 @@ describe("the street of a phone", () => {
 
   it("has the circles dry with it from two thirds on", () => {
     const p: V3 = [0.5, 0, 9];
-    const { d } = ray(p);
-    for (const wetness of [0.1, 0.3, 0.6, 0.7]) expect(street(p, { ...lamps([[0.5, 6, 9], [1, 0, 0]]), wetness }), String(wetness)).toEqual(made(p, [0, 0, 0], { on: circle(0.1, 6, d * d * 0.0006), wetness }).map((v) => near(v, 4)));
+    for (const wetness of [0.1, 0.3, 0.6, 0.7]) expect(street(p, { ...lamps([[0.5, 6, 9], [1, 0, 0]]), wetness }), String(wetness)).toEqual(made(p, [0, 0, 0], { on: circle(0.1, 6), wetness }).map((v) => near(v, 4)));
   });
 
   describe("the thin streaks of the lights over the street", () => {

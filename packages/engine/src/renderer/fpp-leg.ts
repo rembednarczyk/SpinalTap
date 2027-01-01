@@ -4,6 +4,7 @@ import { armMesh } from "./arm-mesh";
 import { type BoneRest, type BoneSetter, boneRest } from "./fpp-bones";
 import type { ModelInstance } from "./model-library";
 import { normaliseBoneName } from "./model-rig";
+import { SKIRT } from "./model-shorts";
 
 /*
  * Her kicking leg in first person (ADR-0125 4b2a): the triangles her left leg's bones move, of the
@@ -11,8 +12,6 @@ import { normaliseBoneName } from "./model-rig";
  */
 
 const FOOT = ["lfoot", "leftfoot", "footl"];
-/** A bone of a skirt, by the file's name: it is not the leg's. */
-const SKIRT = /skirt/i;
 const TOES = ["ltoebase", "lefttoebase", "lefttoes", "toebasel", "ltoe"];
 
 interface Leg {

@@ -18,8 +18,6 @@ export interface ArmsOut {
   readonly figure?: { readonly build: number; readonly down: number; readonly ahead: number };
   /** Where the sides of its skirt hang now, where the cloth has bones; unset: with the legs. */
   readonly skirt?: readonly [SkirtSide, SkirtSide];
-  /** Whether its file has a skirt's bones with no cloth on them (`noSkirtOn`): they say nothing of where the legs' clothes are. */
-  readonly noSkirt?: boolean;
   /** The same without the garments put on over the file's clothes (`wearArmsOut`). */
   readonly bare?: ArmsOut;
 }
@@ -267,14 +265,6 @@ const movedOf = (mesh: AbstractMesh, triangles: ArrayLike<number>, by: ArmBones)
   return out;
 };
 
-const SKIRT = /skirt/i;
-/** Whether the mesh draws a vertex that goes most with a bone of such a name. */
-const drawnOn = (mesh: AbstractMesh, of: (name: string) => boolean): boolean => {
-  const [at, w] = [mesh.getVerticesData(VertexBuffer.MatricesIndicesKind), mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)];
-  const bones = mesh.skeleton?.bones.map((b) => of(b.name));
-  return !!at && !!w && !!bones && Array.from(mesh.getIndices() ?? []).some((v) => [0, 1, 2, 3].some((k) => bones[at[v * 4 + k]!] && w[v * 4 + k]! > 0.5));
-};
-
 /** A file's body and its arms as `gather` finds them. */
 interface Read {
   readonly joints: readonly [ArmJoints, ArmJoints];
@@ -314,33 +304,22 @@ const gather = (meshes: readonly AbstractMesh[], by: ArmBones, { joints: [l, r],
 /** glTF's figures face +Z with their left at +X, VRM 0.x's the other way about. */
 const aheadOf = (l: ArmJoints, r: ArmJoints): number => Math.sign(l.upper.x - r.upper.x);
 
-const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean, under: number, trousers: boolean): ArmsOut => {
+const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean): ArmsOut => {
   const [l, r] = joints;
   const ahead = aheadOf(l, r);
   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
   const half = Math.abs(l.upper.x - r.upper.x) / 2;
-  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead), bare || trousers, trousers && !bare ? GIVES : under);
-  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room, noSkirt: trousers };
+  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead), bare);
+  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
 };
 
-/** Wide trousers and the sweatshirt over them give way so far under a hanging arm (m). */
-const GIVES = 0.001;
-/** Whether the file has a skirt's bones and draws nothing on them: wide trousers on the skeleton of one in a skirt (Seki's, ADR-0132 E8s) widen from the waist as a skirt does, and are none. */
-const noSkirtOn = (meshes: readonly AbstractMesh[]): boolean => {
-  const skirted = meshes.filter((m) => m.skeleton?.bones.some((b) => SKIRT.test(b.name)));
-  return skirted.length > 0 && skirted.every((m) => !drawnOn(m, (name) => SKIRT.test(name)));
-};
-
-/** Whether it is a figure in wide trousers with no skin (`skin` of `meshes`) under them: Seki of the generator. */
-export const clad = (meshes: readonly AbstractMesh[], skin: readonly AbstractMesh[]): boolean => noSkirtOn(meshes) && !skin.some((m) => drawnOn(m, (name) => /Hips$/.test(name)));
-
-/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. `bare`: the meshes are the body alone, or its clothes, `under` (m) which it is; `worn`: with a garment over them, whose hem stands off as a skirt's does. */
-export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones, bare = false, under = 0, worn = false): ArmsOut | null => {
+/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. `bare`: the meshes are the body alone. */
+export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones, bare = false): ArmsOut | null => {
   const joints = jointsOf(meshes, by);
   if (!joints) return null;
   const read: Read = { joints, wrist: wristOf(meshes, by), widths: new Widths(), columns: new BodyColumns(), arms: [[], [], [], []] };
   gather(meshes, by, read);
-  return armsOutOf(read, bare, under, !worn && noSkirtOn(meshes));
+  return armsOutOf(read, bare);
 };
 
 /** By the file's own room: what its figures hold their arms out for in the garments of each name. */
@@ -356,7 +335,7 @@ export const wearArmsOut = (now: ArmsOut, meshes: readonly AbstractMesh[], worn:
   let known = dressed.get(bare.room);
   if (!known) dressed.set(bare.room, (known = new Map()));
   const key = worn.map((w) => w.id).sort().join();
-  if (!known.has(key)) known.set(key, readArmsOut([...meshes, ...worn.map((w) => w.mesh)], by, false, 0, true));
+  if (!known.has(key)) known.set(key, readArmsOut([...meshes, ...worn.map((w) => w.mesh)], by));
   const read = known.get(key);
   return read ? { ...bare, ...read, bare } : bare;
 };

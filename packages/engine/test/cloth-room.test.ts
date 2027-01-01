@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
 import { plainWeights } from "../src/npr/cloth-dent";
-import { DentRows, Skin, clothSkeletons, foreThick, garmentRoom, hasDents, middleOf, readClothRoom, skinOf, topOf, wornOf } from "../src/renderer/cloth-room";
+import { DentRows, Skin, clothSkeletons, foreThick, garmentRoom, hasDents, middleOf, readClothRoom, skinOf, topOf } from "../src/renderer/cloth-room";
 import { SkirtCloth } from "../src/renderer/skirt-cloth";
 import { type On, clothBones, clothMesh, clothScene, tube, vertexAt, weightsAt } from "./cloth-figure";
 
@@ -67,7 +67,7 @@ describe("the room of a jacket put on over the clothes (G-2098)", () => {
   const roomOver = (off: number, on: On = { J_Bip_C_Hips: 1 }): number => {
     const jacket = tube(bones, "torso", { from: 0.8, to: 1.1, radius: 0.1 + off, on: () => on });
     const [at, joints, weights] = kinds.map((k) => jacket.getVerticesData(k)!) as unknown as [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>];
-    const giving = garmentRoom({ at, bones: joints, weights, triangles: jacket.getIndices()! }, bones, skinOf([skinTube()]), new Skin());
+    const giving = garmentRoom({ at, bones: joints, weights, triangles: jacket.getIndices()! }, bones, skinOf([skinTube()]));
     const v = vertexAt(jacket, [0, 0.95, 1]);
     return (giving.slice(v * 4, v * 4 + 4).reduce((a, b) => a + b, 0) - 2) / 10;
   };
@@ -75,20 +75,6 @@ describe("the room of a jacket put on over the clothes (G-2098)", () => {
     expect(roomOver(0.03)).toBeCloseTo(0.014, 3);
     expect(roomOver(0.06)).toBeCloseTo(0.044, 3);
     expect(roomOver(0.015)).toBe(0);
-  });
-  it("leaves what is worn under it 6 mm, and a figure's hair is none of that, nor what is another figure's (ADR-0132 E8s)", () => {
-    const jacket = tube(bones, "torso", { from: 0.8, to: 1.1, radius: 0.16 });
-    const [at, joints, weights] = kinds.map((k) => jacket.getVerticesData(k)!) as unknown as [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>];
-    const over = (under: Skin): number => {
-      const giving = garmentRoom({ at, bones: joints, weights, triangles: jacket.getIndices()! }, bones, skinOf([skinTube()]), under);
-      const v = vertexAt(jacket, [0, 0.95, 1]);
-      return (giving.slice(v * 4, v * 4 + 4).reduce((a, b) => a + b, 0) - 2) / 10;
-    };
-    const belt = tube(bones, "legs", { from: 0.8, to: 1.1, radius: 0.14 });
-    expect(over(wornOf([belt], bones))).toBeCloseTo(0.014, 3);
-    expect(over(wornOf([tube(clothBones(scene), "legs", { from: 0.8, to: 1.1, radius: 0.14 })], bones))).toBeCloseTo(0.044, 3);
-    belt.metadata = { toonSource: { source: { part: "hair" } } };
-    expect(over(wornOf([belt], bones))).toBeCloseTo(0.044, 3);
   });
   it("is as much on the hem, which goes by the legs, and none on its sleeves", () => {
     expect(roomOver(0.06, { J_Bip_C_Hips: 0.1, J_Bip_L_UpperLeg: 0.9 })).toBeCloseTo(0.044, 3);

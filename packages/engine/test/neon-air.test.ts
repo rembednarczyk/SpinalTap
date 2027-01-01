@@ -120,19 +120,19 @@ describe("the mist", () => {
   /** How much of the light it is before the last limit, over the light all along its way. */
   const share = (v: number, dist: number, light = 0.01): number => (v / (1 - v / 0.16)) / (0.1792 * dist * (light / (1 + 3 * light)));
 
-  it("is read eight times on the way, or four on a phone, closer together by the eye, and no further than the light is known", () => {
-    for (const steps of [8, 4]) {
+  it("is read eight times on the way, or three on a phone, closer together by the eye, not where it is not seen yet and no further than the light is known", () => {
+    for (const steps of [8, 3]) {
       haze({ dist: 100, steps, far: 60 });
       const edge = (i: number): number => 60 * (i / steps) ** 1.6;
-      expect(read.map(([x]) => x! * 256)).toEqual(Array.from({ length: steps }, (_, i) => near((edge(i) + edge(i + 1)) / 2, 2)));
+      expect(read.map(([x]) => x! * 256)).toEqual(Array.from({ length: steps }, (_, i) => (edge(i) + edge(i + 1)) / 2).filter((at) => at > 10).map((at) => near(at, 2)));
     }
     haze({ dist: 20, steps: 8, far: 60 });
     expect(Math.max(...read.map(([x]) => x! * 256))).toBeLessThan(20);
     // The loop itself ends at the computer's eight.
-    haze({ dist: 100, steps: 99, far: 60 });
+    haze({ dist: 1e5, steps: 99, far: 1e5 });
     expect(read).toHaveLength(8);
-    haze({ dist: 8, high: 10 });
-    expect(read[0]).toEqual([near(4 / 256), near(10 / 40), 0]);
+    haze({ dist: 24, high: 10 });
+    expect(read[0]).toEqual([near(12 / 256), near(10 / 40), 0]);
   });
 
   it("adds up what is on the way, however many readings: twice as far is twice as much", () => {

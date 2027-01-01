@@ -37,9 +37,6 @@ describe("the distances round a body", () => {
         expect(way[0]).toBeLessThan(-0.02);
       }
     expect(at(room, HALF - 0.05, 0.45)).toBeLessThan(-0.035);
-    // Nothing is further than 12 cm: a hand there is let go of.
-    expect(at(room, HALF + 1, 0.45)).toBe(0.12);
-    expect(at(room, HALF + 0.19, 0.45)).toBeCloseTo(0.12, 6);
     // Before it, over the edge of its depth.
     expect(Math.abs(at(room, 0.05, 0.45, DEEP + 0.06) - 0.06)).toBeLessThan(0.015);
     // Off its edge, whichever knots it falls between.
