@@ -158,13 +158,15 @@ describe("the walk round the cars standing on the way", () => {
 
   it("goes by the cars on a slope as on the level: the corners lie on the ground there (G-2344)", () => {
     const [from, goal] = [{ x: 0.1, z: 0 }, { x: 0, z: 20 }];
-    const way = (rise: number) => {
-      const up = (p: P) => ({ x: p.x, y: rise * p.z, z: p.z });
-      const gate = ([[-30, -1.6], [1.6, 30]] as const).map(([x0, x1]) => ({ ...wall(x0, x1, 11, 11.5), solid: { min: { x: x0, y: -5, z: 11 }, max: { x: x1, y: 5, z: 11.5 } } as never }));
-      const ctx = ctxWith(car(0, 5, 0, 0, rise * 5), ...gate);
+    const way = (rise: number, floor = 0) => {
+      const up = (p: P) => ({ x: p.x, y: floor + rise * p.z, z: p.z });
+      const gate = ([[-30, -1.6], [1.6, 30]] as const).map(([x0, x1]) => ({ ...wall(x0, x1, 11, 11.5), solid: { min: { x: x0, y: -5, z: 11 }, max: { x: x1, y: 9, z: 11.5 } } as never }));
+      const ctx = ctxWith(car(0, 5, 0, 0, floor + rise * 5), ...gate);
       bindGround(ctx.world, new GroundField([{ bounds: { minX: -60, maxX: 60, minZ: -60, maxZ: 60 }, terrain: gridOf(-60, -60, 1, 121, 121, (_x, z) => rise * z), decks: [] }]));
       return roundCars(ctx, up(from), { x: -1.2, z: 4 }, up(goal));
     };
     for (const rise of [0, 0.1, 0.15, -0.1, -0.15]) expect(way(rise), `rise ${rise}`).toEqual({ x: expect.closeTo(1.45, 6), z: expect.closeTo(2.25, 6) });
+    // On a floor over the ground the corners stay on that floor.
+    expect(way(0, 4)).toEqual({ x: expect.closeTo(1.45, 6), z: expect.closeTo(2.25, 6) });
   });
 });

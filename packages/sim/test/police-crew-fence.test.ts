@@ -6,9 +6,12 @@ import { ground } from "../src/content/lublin/terrain";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { BODY_RADIUS } from "../src/content/walker-size";
 import { embody } from "../src/systems/police-unit-body";
+import { detourStep, nearBuilds } from "../src/systems/ai/steering";
 import type { SimContext } from "../src/world/context";
 import { FLAT_GROUND } from "../src/world/ground";
-import { crewDoor, doorOf } from "../src/world/police-doors";
+import { solidIndexOf } from "../src/world/solid-index";
+import { doorsAhead } from "../src/world/police-crew";
+import { crewDoor, doorNow, doorOf, inBy } from "../src/world/police-doors";
 import { laneRoute } from "../src/world/police-lanes";
 import { patrolId } from "../src/world/police-patrol";
 import { crewSeats } from "../src/world/police-seats";
@@ -16,7 +19,7 @@ import { PARKED_INPUT } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { EXIT_OUT } from "../src/world/vehicle/door-approach";
 import { teleportPlayer } from "./helpers";
-import { carOf, crewOf, ctxOf, load, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
+import { called, carOf, crewOf, ctxOf, load, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
 
 /*
  * A patrol car that stops with a fence at the doors of one side (G-2345): who sat there was put out in it and stood there,
@@ -56,7 +59,7 @@ describe("the crew of a car with a fence at one side's doors", () => {
     expect(apart(sim)).toBeGreaterThan(2 * BODY_RADIUS + 0.05);
     // The clip starts from a seat as far back of the front one: each at the same distance from his own.
     const fromSeat = crewOf(sim).map((e) => Math.hypot(e.carPose!.seat.x - e.position.x, e.carPose!.seat.z - e.position.z));
-    expect(fromSeat[1]).toBeCloseTo(fromSeat[0]!, 3);
+    for (const d of fromSeat) expect(d).toBeCloseTo(EXIT_OUT, 1);
     // A game loaded with both in their clips goes on with the same.
     const twin = load(saveOf(sim));
     for (let i = 0; i < 30; i++) {
@@ -64,6 +67,7 @@ describe("the crew of a car with a fence at one side's doors", () => {
       twin.step();
     }
     expect(places(twin)).toEqual(places(sim));
+    expect(apart(sim)).toBeGreaterThan(2 * BODY_RADIUS + 0.05);
     expect(until(sim, () => stage(sim) === "engage", 10)).toBe(true);
     const { at } = unitOf(sim)!.call;
     const off = () => crewOf(sim).map((e) => Math.hypot(e.position.x - at.x, e.position.z - at.z));
@@ -77,6 +81,36 @@ describe("the crew of a car with a fence at one side's doors", () => {
     };
     expect(until(sim, inside, 20)).toBe(true);
     expect([...sides]).toEqual([false]);
+  });
+});
+
+describe("the ways back to the car's doors", () => {
+  it("are made while the crew stands by the call, each to his own, and then looked at every 15 steps (G-2344)", () => {
+    const sim = called(1);
+    expect(until(sim, () => stage(sim) === "engage")).toBe(true);
+    const [u, car, ctx] = [unitOf(sim)!, carOf(sim)!, ctxOf(sim)];
+    const asked = (tick: number): number => {
+      const { stats } = solidIndexOf(sim.world);
+      const before = stats.queries;
+      doorsAhead({ ...ctx, tick }, u, car);
+      return stats.queries - before;
+    };
+    // From a tick far on, past any look of the steps before.
+    const from = ctx.tick + 1000;
+    const units = () => nearBuilds(sim.world).units;
+    let t = from;
+    for (let was = -1; units() !== was || t === from; t++) {
+      was = units();
+      asked(t);
+      expect(t - from).toBeLessThan(400);
+    }
+    expect(asked(from + 1000)).toBeGreaterThan(0);
+    expect(asked(from + 1014)).toBe(0);
+    expect(asked(from + 1015)).toBeGreaterThan(0);
+    // His way in, asked for when he is called back, makes nothing any more.
+    const made = units();
+    crewOf(sim).forEach((e, i) => detourStep(sim.world, e.position, { ...inBy(car, doorNow(ctx, car, i)), y: u.call.at.y }));
+    expect(units()).toBe(made);
   });
 });
 
