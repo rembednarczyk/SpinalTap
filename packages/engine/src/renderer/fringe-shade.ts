@@ -101,7 +101,7 @@ const apart = (p: readonly number[], a: readonly number[], b: readonly number[])
 
 /** Draws the line the lips close in into a face's map `out`: along the skin's edge where the mesh of the mouth begins. */
 export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8Array): void => {
-  const { at, uv, faces } = face;
+  const { uv, faces } = face;
   if (!uv) return;
   const corner = (s: Surface, i: number): readonly [number, number, number] => [s.at[3 * i]!, s.at[3 * i + 1]!, s.at[3 * i + 2]!];
   const named = (p: readonly number[]): string => p.map((v) => Math.round(v * 1e4)).join();

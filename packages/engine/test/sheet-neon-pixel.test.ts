@@ -5,7 +5,7 @@ import { type Value, glslProgram } from "./glsl-functions";
 /** The neons' light on a character in the sheet shading (ADR-0142 C2), worked out on the CPU: flat patches with an edge, one hue to a side of a face. */
 
 type V3 = readonly number[];
-const [FIRST, SECOND]: V3[] = [[1, 0, 0.5], [0, 1, 1]];
+const [FIRST, SECOND]: readonly [V3, V3] = [[1, 0, 0.5], [0, 1, 1]];
 const extern = { fwidth: () => 0, dFdx: (v: Value) => (Array.isArray(v) && Math.abs(v[1]! - 1) < 1e-9 ? [1, 0, 0] : [20, 0, 0]), dFdy: () => [0, 0, 0], outerEdge: () => 1 };
 const text = `float sheetSkin = 0.0;\nuniform vec2 sheetKind;\n${FIGURE_NEON_GLSL}`;
 const programs = { own: glslProgram(text, [FIGURE_NEON, "SHEET"], extern as never), crowd: glslProgram(text, [FIGURE_NEON, FIGURE_NEON_CROWD, "SHEET"], extern as never) };

@@ -11,7 +11,7 @@ interface Spot {
   readonly n?: V3;
   readonly mark?: number;
 }
-const [SKIN, SHIRT, HAIR]: V3[] = [[0.8, 0.6, 0.5], [0.5, 0.5, 0.6], [0.3, 0.3, 0.34]];
+const [SKIN, SHIRT, HAIR]: readonly [V3, V3, V3] = [[0.8, 0.6, 0.5], [0.5, 0.5, 0.6], [0.3, 0.3, 0.34]];
 const EYEWARD: V3 = [0, 0, -1];
 let picture: (x: number) => Spot = () => ({ d: 1, c: SKIN });
 const at = (uv: Value): Spot => picture(Math.round((uv as number[])[0]!));

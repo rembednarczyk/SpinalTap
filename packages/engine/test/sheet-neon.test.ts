@@ -7,7 +7,7 @@ import { otherLightAt } from "../src/npr/neon-other";
 
 type Rgb = readonly [number, number, number];
 const ORIGIN = { x: 0, y: 0, z: 0 };
-const [PINK, TEAL, GREY]: Rgb[] = [[1, 0.1, 0.5], [0.1, 1, 0.9], [0.5, 0.5, 0.4]];
+const [PINK, TEAL, GREY]: readonly [Rgb, Rgb, Rgb] = [[1, 0.1, 0.5], [0.1, 1, 0.9], [0.5, 0.5, 0.4]];
 /** Signs round the figure: a colour, where it is from it and how strong there. */
 const signs = (...list: readonly (readonly [Rgb, number, number, number])[]): Pick<NeonField, "around"> => ({ around: (_x, _y, _z, each) => list.forEach(([color, dx, dz, light]) => each({ color } as unknown as NeonSource, light, dx, dz)) });
 

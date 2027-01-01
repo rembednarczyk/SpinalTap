@@ -1,14 +1,13 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SHEET_TONES, isWorn, presetTone, sheetPaint, toneOf, vertexToned } from "../src/npr/sheet-tones";
+import { readModelFile } from "./game-models";
 
 /** What each surface of a character paints on the sheet shading (ADR-0142 C1, `?shading=sheet`). */
 
-const MODELS = `${import.meta.dirname}/../../app/public/models/`;
 /** The names of the materials a model's file draws with. */
 const materials = (file: string): string[] => {
-  const bytes = readFileSync(MODELS + file);
-  const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString()) as { materials: { name: string }[]; meshes: { primitives: { material?: number }[] }[] };
+  const bytes = readModelFile(file), long = new DataView(bytes.buffer, bytes.byteOffset).getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + long))) as { materials: { name: string }[]; meshes: { primitives: { material?: number }[] }[] };
   return [...new Set(json.meshes.flatMap((m) => m.primitives.map((p) => p.material)))].map((i) => json.materials[i ?? -1]?.name ?? "");
 };
 
