@@ -69,6 +69,16 @@ describe("the way into the throw", () => {
     }
   });
 
+  it("struck again where it lies, it starts from there and not from behind the cover", async () => {
+    const a = await waits(true, "seki", 60, behind(true), 0);
+    for (let t = 0; t < PLAN.rest.t + 0.3; t += 1 / 60) a.thrown(PLAN, t);
+    const lay = a.head().subtract(a.hips());
+    const { z } = PLAN.rest.at;
+    a.thrown({ ...PLAN, track: PLAN.track.map((q) => ({ ...q, at: { ...q.at, z: q.at.z + z } })), rest: { ...PLAN.rest, at: { ...PLAN.rest.at, z: 2 * z } } }, 1 / 60);
+    expect(a.head().subtract(a.hips()).subtract(lay).length()).toBeLessThan(0.1);
+    a.leave();
+  });
+
   it("turned about in the step of the blow, the body is still where it was", async () => {
     const a = await waits(true, "seki", 60, behind(true), 0);
     expect(a.thrown(PLAN, 0, 1.5)).toBeLessThan(0.05);
