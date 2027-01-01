@@ -93,7 +93,6 @@ const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | nul
   else if (landingRollAt(rig) !== null) {
     calmOver(rig, DODGE_IN);
     states.get(rig)!.landed = null;
-    setLandingRoll(rig, null);
     dodging.add(rig);
   }
   return roll !== null && dodging.has(rig) ? roll - LATE * Math.sin((Math.PI * roll) / ROLL_TIME) : roll;
