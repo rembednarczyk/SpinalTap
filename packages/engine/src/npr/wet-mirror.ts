@@ -6,6 +6,7 @@ import { NEON_AIR_SAMPLER } from "./neon-air";
 import { NEON_SAMPLER } from "./neon-look";
 import { WATER_NEVER } from "./water-mask";
 import { WET_PANES_GLSL } from "./wet-panes";
+import { WET_POND_GLSL } from "./wet-pond";
 
 /**
  * The wet street mirrors what stands over it (ADR-0143 P1c, `?look=mokro`): the panes, the signs and the lanterns where they
@@ -193,14 +194,6 @@ vec3 wetLit(vec3 c, float on) {
   return mix(c + lamp * ${f(L.circle.more)} * on, lamp * (its + ${f(L.circle.more)} * on), min(on * 1.3, 1.0) * ${f(L.circle.own)} * (1.0 - smoothstep(0.2, 0.5, its)));
 }
 `;
-/** How much of `c` the street mirrors at `at` is the water in Neon Koi's windows (`POND.street`): what is turquoise there, not the lantern before them. */
-const POND_GLSL = /* glsl */ `
-float pondOn(vec3 at, vec3 c) {
-  vec2 off = abs(at.xy - vec2(${f((POND.street.x[0] + POND.street.x[1]) / 2)}, ${f((POND.street.y[0] + POND.street.y[1]) / 2)})) - vec2(${f((POND.street.x[1] - POND.street.x[0]) / 2)}, ${f((POND.street.y[1] - POND.street.y[0]) / 2)});
-  float on = step(max(off.x, off.y), 0.0) * step(abs(at.z - ${f(POND.street.z)}), 0.8);
-  return on * smoothstep(0.2, 0.6, 1.0 - c.r / max(min(c.g, c.b), 0.0001));
-}
-`;
 /** A light in eight bits, up to seven times white. */
 const PACK_GLSL = /* glsl */ `
 vec3 wetPack(vec3 c) { return pow(c / 7.0, vec3(1.0 / 3.0)); }
@@ -341,7 +334,7 @@ uniform vec2 size;
 uniform mat4 view;
 /** The sky's own light, and by night 1. */
 uniform vec4 sky;
-${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}${POND_GLSL}
+${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}${WET_POND_GLSL}
 ${grid ? gridGlsl(L.grid.at) : ""}
 vec2 texelOf(vec2 uv) { return (floor(uv * size) + 0.5) / size; }
 float depthAt(vec2 uv) { return texture2D(depthSampler, texelOf(uv)).r; }
@@ -437,9 +430,9 @@ ${grid ? "  vec3 air = wetGrid(p, r) * sky.a;" : ""}
     }
     // The brush's bands lie on what is seen; on the grid's soft light they would be blots with a rim.
     vec3 seen = sum / all;
-    float pond = pondOn(p + r * hit, seen) * sky.a;
-    seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, mix(${f(POND.street.gives.stone)}, ${f(POND.street.gives.water)}, water), pond);
-    light = mix(none, seen * (mix(${f(L.bands.dark)}, ${f(POND.street.bands.dark)}, pond) + mix(${f(L.bands.more)}, ${f(POND.street.bands.more)}, pond) * step(${f(L.bands.from)}, roll)), held);
+    vec2 pond = pondAt(p + r * hit, seen) * sky.a;
+    seen = pondGives(seen, pond, water);
+    light = mix(none, seen * (mix(${f(L.bands.dark)}, ${f(POND.street.bands.dark)}, pond.y) + mix(${f(L.bands.more)}, ${f(POND.street.bands.more)}, pond.y) * step(${f(L.bands.from)}, roll)), held);
   }
 ${grid ? `  light = max(light, air * ${f(L.faint.more)} * smoothstep(${L.faint.past.map(f).join(", ")}, hit) * (1.0 - smoothstep(${L.faint.far.map(f).join(", ")}, away)) * smoothstep(${L.faint.from.map(f).join(", ")}, wetNoise(vec2(atan(look.y, look.x) * ${f(L.faint.many)}, away * ${f(L.faint.long)})) * (0.7 + 0.6 * roll)));
 ` : ""}  gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);

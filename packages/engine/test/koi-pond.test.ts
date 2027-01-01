@@ -236,12 +236,12 @@ describe("the bar's front as the city draws it", () => {
     expect(given({ rooms: true }, other)).toEqual(shopPanes([other], () => false));
   });
 
-  it("gives a phone's street 1.9 times the aquarium's light, and of no other front", () => {
+  it("gives a phone's street 1.65 times the aquarium's light, and of no other front", () => {
     const [water, same] = [koi.f, { ...koi.f, b: { ...koi.f.b, look: koi.f.b.look ^ 1 } }].map((f) => shopPanes([f], () => true)) as [ReturnType<typeof shopPanes>, ReturnType<typeof shopPanes>];
     const times = water.map((p, i) => p.color[2] / same[i]!.color[2]);
     const of = (p: { readonly x: number; readonly z: number }): boolean => p.z === wall.a.z && p.x > wall.a.x - POND.panes * WIDE;
     expect(water.filter(of).length).toBeGreaterThan(2);
-    expect(times).toEqual(water.map((p) => expect.closeTo(of(p) ? 1.9 : 1, 6)));
+    expect(times).toEqual(water.map((p) => expect.closeTo(of(p) ? 1.65 : 1, 6)));
   });
 });
 
@@ -436,7 +436,7 @@ describe("the depth of the water", () => {
 });
 
 describe("the water in the wet street", () => {
-  const { x: [x0, x1], y: [y0, y1], z } = POND.street;
+  const { x: [x0, x1], y: [y0, y1], z, panes: PANES } = POND.street;
   const trace = glslProgram(wetTraceFragment("high", true), [], { texture: () => [0, 0, 0, 0] });
   const more = (p: readonly number[], c: readonly number[] = [0.1, 0.9, 1]): number => trace.call("pondOn", [[...p], [...c]]).value as number;
 
@@ -464,34 +464,40 @@ describe("the water in the wet street", () => {
     expect(more(mid, light(mean(pane(1).map((s) => s.now))))).toBeCloseTo(1, 6);
   });
 
-  it("shines 0.83 times as bright in the puddles under the windows by night and 3.5 times on mere wet stone, as it is by day, and as bright beside them", () => {
+  it("shines 0.79 times as bright in the puddles under the windows by night and 3.5 times on mere wet stone, as it is by day, and as bright beside them", () => {
     const TURQUOISE = [0.13, 0.85, 0.95] as const;
     /** The light in a puddle 12 m from a wall that is all of one colour, 2.5 m up it, over the same wall's a street farther off: each over its own bands, the water's fainter ones and the street's. */
-    const beside = (x: number, night: number, color: readonly [number, number, number] = TURQUOISE, mark = PUDDLE): number => {
-      const [here, there] = [z, z - 40].map((at) => {
+    const beside = (x: number, night: number, color: readonly [number, number, number] = TURQUOISE, mark = PUDDLE, off = 0): number => {
+      const [here, there] = [z + off, z + off - 40].map((at) => {
         const scene: WetScene = { eye: [x, 1.6, at - 12], boxes: [{ lo: [x - 90, 0, at], hi: [x + 90, 6, at + 1], color }], mark: () => mark, sky: [0, 0, 0, night] };
         const p = streetAt(scene, 0.5, 0.204);
         const roll = band([p[0], p[2]], Math.hypot(1.6, p[2] - at + 12), 1.6);
-        const pond = at === z && x > x0 && x < x1 && color === TURQUOISE ? night : 0;
+        const pond = at === z && (color === TURQUOISE ? x > x0 && x < x1 : PANES.some(([a, b]) => x > a && x < b)) ? night : 0;
         const bright = mix(strip(roll), roll > 0.42 ? 1 : 0.85, pond);
         return dot(traced(scene, 0.5, 0.204)!, EYES) / bright;
       }) as [number, number];
       return here / there;
     };
-    expect(beside(318, 1)).toBeCloseTo(0.83, 2);
-    expect(beside(318, 0.5)).toBeCloseTo((1 + 0.83) / 2, 2);
+    expect(beside(318, 1)).toBeCloseTo(0.79, 2);
+    expect(beside(318, 0.5)).toBeCloseTo((1 + 0.79) / 2, 2);
     const at = streetAt({ eye: [318, 1.6, z - 12], boxes: [] }, 0.5, 0.204);
     expect(film([at[0], at[2]], 0)).toBeLessThan(0.5);
-    expect(beside(318, 1, TURQUOISE, STONE)).toBeCloseTo(mix(3.5, 0.83, film([at[0], at[2]], 0)), 1);
+    expect(beside(318, 1, TURQUOISE, STONE)).toBeCloseTo(mix(3.5, 0.79, film([at[0], at[2]], 0)), 1);
     expect(beside(318, 0)).toBeCloseTo(1, 2);
-    // And paler: 20% of its way to grey.
+    // And paler: 10% of its way to grey.
     const red = (at: number): number => {
       const scene: WetScene = { eye: [318, 1.6, at - 12], boxes: [{ lo: [228, 0, at], hi: [408, 6, at + 1], color: TURQUOISE }], mark: () => PUDDLE, sky: [0, 0, 0, 1] };
       const c = traced(scene, 0.5, 0.204)!;
       return (dot(c, EYES) - c[0]!) / dot(c, EYES);
     };
-    expect(red(z) / red(z - 40)).toBeCloseTo(0.8, 2);
-    expect([beside(328, 1), beside(307, 1), beside(318, 1, [1, 0.5, 0.1])]).toEqual([1, 1, 1].map((v) => expect.closeTo(v, 2)));
+    expect(red(z) / red(z - 40)).toBeCloseTo(0.9, 2);
+    expect([beside(328, 1), beside(307, 1)]).toEqual([1, 1].map((v) => expect.closeTo(v, 2)));
+    // The carp, which are not turquoise, as bright as the water round them, or they were dark holes in it; not the wall between the panes, nor a lantern before them.
+    const CARP = [0.6, 0.25, 0.2] as const;
+    expect(beside(318, 1, CARP)).toBeCloseTo(0.79, 2);
+    expect(beside(318, 1, CARP, STONE) / beside(318, 1, TURQUOISE, STONE)).toBeGreaterThan(0.9);
+    expect(beside(318, 0, CARP, STONE)).toBeCloseTo(1, 2);
+    expect([beside(320.5, 1, CARP, STONE), beside(315, 1, CARP, STONE), beside(318, 1, CARP, STONE, 0.5)]).toEqual([1, 1, 1].map((v) => expect.closeTo(v, 2)));
   });
 });
 
