@@ -5,13 +5,15 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (8):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2288 · S3 · w PR #2250 · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
 - G-2305 · S3 · w PR #2249 · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
 - G-2306 · S4 · w PR #2249 · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
 - G-2307 · S4 · w PR #2249 · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
+- G-2320 · S4 · w PR #2250 · tools · Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -96,7 +98,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (988: ID · ważność · status · pakiet · tytuł)
+## Glitche (990: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1052,7 +1054,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2284 · S4 · później · packages/engine · Auto dostawcze wygląda jak sportowe coupe
 - G-2286 · S4 · zgłoszone · tools · Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
 - G-2287 · S4 · zgłoszone · packages/sim, packages/engine (renderer) · Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez par…
-- G-2288 · S3 · potwierdzone · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
+- G-2288 · S3 · w PR #2250 · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
 - G-2289 · S4 · zgłoszone · packages/sim (world/police-turn) · Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
 - G-2290 · S3 · częściowo · packages/sim (world/police-turn, police… · Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
 - G-2292 · S4 · zgłoszone · packages/engine · Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
@@ -1079,12 +1081,14 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2317 · S4 · zgłoszone · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
 - G-2318 · S4 · zgłoszone · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
-- G-2320 · S4 · zgłoszone · tools · Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
+- G-2320 · S4 · w PR #2250 · tools · Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
 - G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
 - G-2322 · S4 · zgłoszone · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
 - G-2323 · S4 · zgłoszone · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
 - G-2324 · S4 · zgłoszone · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 - G-2325 · S3 · zgłoszone · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
+- G-2326 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
+- G-2327 · S3 · zgłoszone · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

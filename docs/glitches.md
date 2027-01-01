@@ -4329,6 +4329,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy G-1631 (chopina-fix 74220c98): koniec pasa trolejbusu Al. Unii Lubelskiej przy rondzie Dmowskiego ma przód pojazdu w pasie aut; przewód w OSM idzie dalej przez rondo, ale rondo nie ma pasa trolejbusu (rodzina G-1614: TROLLEY_RINGS).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- Pomiar przy G-2288 (1.01): trolejbus stojący na końcu trasy przy (1098; 266) i auta, które ocierają się o niego w pasie.
 
 ### G-1641 Probostwo: ukośny pas chodnika 0,5 m przez jezdnię
 - Ważność: S3 · Zasięg: Probostwo, czechowka-1-2 (ok. 360,688)
@@ -6319,7 +6320,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
 - Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
 - Opis: Kontrola #2230 (31.12), wezwanie calls 74 143 2417: auto ruchu staje i nie rusza, dopóki radiowóz stoi za nim, a radiowóz czeka na auto (co najmniej 165 s). Rozwiązuje się tylko, gdy Seki przestaje na nie patrzeć. Tak samo na main przed #2230.
-- Status: potwierdzone; wcześniej: zgłoszone
+- Status: w PR #2250; wcześniej: potwierdzone; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-*, systems/traffic)
 - Zgoda użytkownika z 31.12, po scaleniu graffiti: skręt z końca pasa na pas, który biegnie dalej (`ontoLanes` w `traffic-merges.ts` z drugim progiem dla skrętu), na 41 z 53 końców; łuk od 4 m, cały na jezdni. Potem `pnpm map:przelicz --od osm:props` i złote ślady ruchu.
 
@@ -6489,7 +6490,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2320 Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
 - Ważność: S4 · Zasięg: wzór vlepki, 20 miejsc, jedno przy (395,18; −60,15) w okolicy kościoła św. Ducha
 - Opis: Kontrola #2246: zmienić na „MOKRO ALE CIEPŁO” przy najbliższym przeliczeniu atlasu (razem z G-2288, które i tak przelicza kafle).
-- Status: zgłoszone
+- Status: w PR #2250; wcześniej: zgłoszone
 - Pakiet właściciela: tools
 
 ### G-2321 Radiowóz pcha Seki mocniej przy końcu trasy 30
@@ -6521,6 +6522,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezione przy G-2305-2307 (1.01), jest też na main: lookAhead w traffic-yield.ts:276 (fwd < -st.half.l - BODY) i ten sam próg w systems/ai/van-way.ts liczą człowieka dotykającego tylnego zderzaka jako stojącego na drodze.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (traffic-yield, ai/van-way)
+
+### G-2326 Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o niego
+- Ważność: S3 · Zasięg: (598; 380), razem z (1098; 266) z G-1638: 20 najechań w 123 przebiegach z G-2288, wcześniej 13
+- Opis: Pomiar przy G-2288 (1.01): trolejbus dojeżdża do końca trasy i stoi w pasie, gdy Seki patrzy; auto jadące tym pasem zahacza o niego. Rodzina G-1638 i G-1614: pas trolejbusu powinien iść dalej albo kończyć się poza pasem aut.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (content/traffic-net, traffic-merges)
+
+### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
+- Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
+- Opis: Pomiar przy G-2288 (1.01), S/skrety/rondo-*.txt: auta na rondzie i na wlotach stoją ponad 40 s na oczach Seki. Zator był też wcześniej. Przyczyna nieustalona; sprawdzić razem ze stojącym trolejbusem (G-1638).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (systems/traffic-yield)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
