@@ -1,0 +1,222 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "1ff46db1509cfd52444930f53bfc574d6f0474c6",
+ "baseline": {
+  "files": 7,
+  "tests": 80,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ostatni kafel bez sąsiada",
+   "file": "packages/engine/src/npr/mist-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 50,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts"
+   ],
+   "key": "074fc090d3cf0371"
+  },
+  {
+   "name": "kafel odczytany bez kwadratu",
+   "file": "packages/engine/src/npr/mist-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 44,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-picture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-picture.test.ts > the picture with the tiles of the mist is that of the mist read on each pixel's way, on a computer: AssertionError: expected 0.28717948717948716 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts"
+   ],
+   "key": "6147114f85fe2202"
+  },
+  {
+   "name": "widok zamiast miejsca kamery",
+   "file": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 50,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-pass.test.ts > the tiles of the neons' mist are nobody's till they are drawn, then the camera's: its place, its way, its lens and a pixel of its picture: AssertionError: expected [ -1, +0, +0 ] to deeply equal [ 1, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts"
+   ],
+   "key": "fdbaca5b159986b1"
+  },
+  {
+   "name": "para liczona bez nocy w kaflach: mgła bez siły nocy",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 50,
+    "unfinished": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-air.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-air.test.ts > the mist is a little clearer than the light it is of, and there by night alone: AssertionError: expected [ 0.10960244648318043, …(2) ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts"
+   ],
+   "key": "0aa4c8530bd55c18"
+  },
+  {
+   "name": "tempo: pierwsze zamiast środkowego",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/app/test/city-cost-work.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-work.test.ts > the phone's pace takes the phone's slowing down out of the bases: AssertionError: expected [ '23.00', '20.70', '23.00' ] to deeply equal [ '22.00', '19.80', '22.00' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-work.test.ts"
+   ],
+   "key": "09a1fc841e38227e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Kontrola mgły neonów w kaflach: miejsca poza listą autora",
+  "mutacje": [
+   {
+    "nazwa": "ostatni kafel bez sąsiada",
+    "plik": "packages/engine/src/npr/mist-tiles.ts",
+    "tekst": "min(floor(deep), ${f(T.deep - 2)})",
+    "zamiana": "floor(deep)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kafel odczytany bez kwadratu",
+    "plik": "packages/engine/src/npr/mist-tiles.ts",
+    "tekst": "return l * l * ",
+    "zamiana": "return l * ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts"
+    ]
+   },
+   {
+    "nazwa": "widok zamiast miejsca kamery",
+    "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+    "tekst": "camera.getWorldMatrix()",
+    "zamiana": "camera.getViewMatrix()",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts"
+    ]
+   },
+   {
+    "nazwa": "para liczona bez nocy w kaflach: mgła bez siły nocy",
+    "plik": "packages/engine/src/npr/neon-air.ts",
+    "tekst": "return sum * neonAir.z;",
+    "zamiana": "return sum;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tempo: pierwsze zamiast środkowego",
+    "plik": "packages/app/src/city-cost-run.ts",
+    "tekst": "paces[Math.floor((paces.length - 1) / 2)]",
+    "zamiana": "paces[paces.length - 1]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-work.test.ts"
+    ]
+   }
+  ]
+ }
+}

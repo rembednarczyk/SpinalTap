@@ -1,0 +1,296 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "091edc458352283babe6949b05531f2bb8fc603d",
+ "baseline": {
+  "files": 3,
+  "tests": 59,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez wybicia",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 32,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/move-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/move-clips.test.ts > the clip of each move (ADR-0125 4b2a) at a sprint she pushes off the ground into it, for the eye alone: up as the blow lands, down 0.24 s after; not off the ground already, nor an NPC: AssertionError: expected 0.009999999999999998 to be close to 0.16, received difference is 0.15, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/move-clips.test.ts"
+   ],
+   "key": "b8e6372f484a210d"
+  },
+  {
+   "name": "wybicie nie odejmuje skoku",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts"
+   ],
+   "key": "88a3c6556ad4891b"
+  },
+  {
+   "name": "camera-rig.ts:393 działanie",
+   "file": "packages/engine/src/camera/camera-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "6d5e48aac3bda751"
+  },
+  {
+   "name": "view-kick.ts:84 argument",
+   "file": "packages/engine/src/camera/view-kick.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fpp-kick.test.ts > her kick in first person (ADR-0125 4b2a) at a sprint the foot is in the frame when the blow lands, the leg away before and after: AssertionError: {X: -0.23548154532909393 Y: -0.02474987506866455 Z: 1.256328821182251}: expected 0.3587976406409107 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "da43e9dd069d009a"
+  },
+  {
+   "name": "view-melee.ts:90 argument",
+   "file": "packages/engine/src/camera/view-melee.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "dc8fa1052e2a88a4"
+  },
+  {
+   "name": "full-pose.ts:56 warunek",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/kick-sprint.test.ts > her kick at a sprint (G-2368) the boot is out before her at the height of her hips as the blow lands, both off the ground: AssertionError: expected 0.1428394913673401 to be greater than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "b05a2dc029c83944"
+  },
+  {
+   "name": "move-clips.ts:130 warunek",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 59,
+    "unfinished": 54,
+    "failedFiles": [
+     "packages/engine/test/move-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/move-clips.test.ts > the clip of each move (ADR-0125 4b2a) kickRound standing: the limb is furthest out within a frame of the simulation's blow: AssertionError: expected 0.11666666666666675 to be less than or equal to 0.016667666666666667"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "82329ff1c1d82583"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2368: kopnięcie ze skoku także w sprincie, z wybiciem tylko w obrazie.",
+  "mutacje": [
+   {
+    "nazwa": "bez wybicia",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "high: 0.16 }",
+    "zamiana": "high: 0.01 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/move-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wybicie nie odejmuje skoku",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "hopOf(sw) * (1 - rig.airBlend)",
+    "zamiana": "hopOf(sw)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ]
+   },
+   {
+    "nazwa": "camera-rig.ts:393 działanie",
+    "plik": "packages/engine/src/camera/camera-rig.ts",
+    "tekst": "    const own = motion * (1 - this.blend);",
+    "zamiana": "    const own = motion / (1 - this.blend);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/camera/camera-rig.ts:393 * → /",
+     "symbol": "CameraRig"
+    }
+   },
+   {
+    "nazwa": "view-kick.ts:84 argument",
+    "plik": "packages/engine/src/camera/view-kick.ts",
+    "tekst": "MOVE_IMPACT.kickFlying",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/camera/view-kick.ts:84 MOVE_IMPACT.kickFlying → 0",
+     "symbol": "hipAt"
+    }
+   },
+   {
+    "nazwa": "view-melee.ts:90 argument",
+    "plik": "packages/engine/src/camera/view-melee.ts",
+    "tekst": "    return { guard: smooth(this.guard), offset };",
+    "zamiana": "    return { guard: smooth(0), offset };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/camera/view-melee.ts:90 this.guard → 0",
+     "symbol": "ViewMelee"
+    }
+   },
+   {
+    "nazwa": "full-pose.ts:56 warunek",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, dips: 0, holds: [0, 0], spread: [0, 0], straight: 0, free: 0 }));",
+    "zamiana": "  if (true) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, dips: 0, holds: [0, 0], spread: [0, 0], straight: 0, free: 0 }));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-pose.ts:56 !s → true",
+     "symbol": "stateOf"
+    }
+   },
+   {
+    "nazwa": "move-clips.ts:130 warunek",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "  sw?.move === \"kick\" && sw.own && !sw.air ? HOP.high * hopAt(sw.elapsed, sw.windup) : 0;",
+    "zamiana": "  sw?.move === \"kick\" && true && !sw.air ? HOP.high * hopAt(sw.elapsed, sw.windup) : 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/move-clips.ts:130 sw.own → true",
+     "symbol": "hopOf"
+    }
+   }
+  ]
+ }
+}
