@@ -18,6 +18,8 @@ export interface ArmsOut {
   readonly figure?: { readonly build: number; readonly down: number; readonly ahead: number };
   /** Where the sides of its skirt hang now, where the cloth has bones; unset: with the legs. */
   readonly skirt?: readonly [SkirtSide, SkirtSide];
+  /** Whether its file has a skirt's bones with no cloth on them (`noSkirtOn`): they say nothing of where the legs' clothes are. */
+  readonly noSkirt?: boolean;
   /** The same without the garments put on over the file's clothes (`wearArmsOut`). */
   readonly bare?: ArmsOut;
 }
@@ -317,12 +319,12 @@ const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean
   const ahead = aheadOf(l, r);
   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
   const half = Math.abs(l.upper.x - r.upper.x) / 2;
-  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead), bare || trousers, trousers && !bare ? -FOLDS : under);
-  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
+  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead), bare || trousers, trousers && !bare ? GIVES : under);
+  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room, noSkirt: trousers };
 };
 
-/** The folds of wide trousers and of the sweatshirt over them swing out so far (m): the arms keep that much further off. */
-const FOLDS = 0.003;
+/** Wide trousers and the sweatshirt over them give way so far under a hanging arm (m). */
+const GIVES = 0.001;
 /** Whether the file has a skirt's bones and draws nothing on them: wide trousers on the skeleton of one in a skirt (Seki's, ADR-0132 E8s) widen from the waist as a skirt does, and are none. */
 const noSkirtOn = (meshes: readonly AbstractMesh[]): boolean => {
   const skirted = meshes.filter((m) => m.skeleton?.bones.some((b) => SKIRT.test(b.name)));

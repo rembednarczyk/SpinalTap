@@ -26,12 +26,20 @@ it("her trousers are no skirt, a skirt drawn on the same bones is", async () => 
   scene.leave(seki);
 });
 
-it("the arms keep 3 mm further off her clothes than they are, for the folds, and no more in a jacket, whose hem stands off as a skirt", async () => {
+it("her arms do not ask the bones of the skirt she has none of, a figure in a skirt asks hers", async () => {
+  const [seki, hana] = [await scene.dressed("seki"), await scene.dressed("hana")];
+  expect(seki.rig.armsOut.skirt).toBeUndefined();
+  expect(hana.rig.armsOut.skirt).toBeDefined();
+  scene.leave(seki);
+  scene.leave(hana);
+});
+
+it("her clothes give way 1 mm under the arms, and not in a jacket, whose hem stands off as a skirt", async () => {
   const d = await scene.dressed("seki");
   const { meshes } = (scene.stage.views as unknown as { models: CharacterModels }).models.of(d.rig)!.model;
   const by = { armBoneOf, isHeadBone };
   const [now, still] = [beside(d.rig.armsOut.room!), beside(readArmsOut(meshes, by, true)!.room!)];
-  now.forEach((v, i) => expect(still[i]! - v, `${i}`).toBeCloseTo(0.003, 5));
+  now.forEach((v, i) => expect(v - still[i]!, `${i}`).toBeCloseTo(0.001, 5));
   const worn = readArmsOut(meshes, by, false, 0, true)!.room!;
   expect(worn.flare).toBe(1);
   beside(worn).forEach((v, i) => expect(v, `${i}`).toBeCloseTo(still[i]!, 5));

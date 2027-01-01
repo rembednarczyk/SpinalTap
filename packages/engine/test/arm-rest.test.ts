@@ -138,7 +138,7 @@ describe("hurt, standing, the whole of its clip", () => {
 
 describe("seated", () => {
   /** How far off the thighs a hand is at most (m): on the cloth of trousers, over a stiff skirt, over bare thighs. On main 9 to 12 cm, in the air. */
-  it.each([["kaito", 0.012], ["kurosawa", 0.014], ["tetsu", 0.016], ["hana", 0.034], ["mei", 0.042], ["seki", 0.076]] as const)("%s: both hands lie on the thighs", async (who, off) => {
+  it.each([["kaito", 0.012], ["kurosawa", 0.014], ["tetsu", 0.016], ["hana", 0.034], ["mei", 0.042], ["seki", 0.068]] as const)("%s: both hands lie on the thighs", async (who, off) => {
     const d = await scene.dressed(who);
     const sit: Doing = { activity: "sit" };
     scene.go(d, sit, 45);

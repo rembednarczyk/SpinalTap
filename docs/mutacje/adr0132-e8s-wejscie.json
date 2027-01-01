@@ -282,10 +282,10 @@
    ]
   },
   {
-   "nazwa": "fałdy spodni w drugą stronę",
+   "nazwa": "ustępowanie spodni w drugą stronę",
    "plik": "packages/engine/src/renderer/arm-room.ts",
-   "tekst": "trousers && !bare ? -FOLDS : under",
-   "zamiana": "trousers && !bare ? FOLDS : under",
+   "tekst": "trousers && !bare ? GIVES : under",
+   "zamiana": "trousers && !bare ? -GIVES : under",
    "testy": [
     "packages/engine/test/seki-trousers.test.ts",
     "packages/engine/test/upper-fit.test.ts"
