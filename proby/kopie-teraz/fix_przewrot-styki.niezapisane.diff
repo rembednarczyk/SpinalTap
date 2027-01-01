@@ -1,0 +1,104 @@
+diff --git a/packages/engine/src/renderer/clips/air-clips.ts b/packages/engine/src/renderer/clips/air-clips.ts
+index 065b4b8c1..17ed99cfa 100644
+--- a/packages/engine/src/renderer/clips/air-clips.ts
++++ b/packages/engine/src/renderer/clips/air-clips.ts
+@@ -4,6 +4,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
+ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
+ import { calmOver } from "./cut-blow";
+ import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollWeight, stepRoll } from "./roll-clips";
++import { setLandingRoll } from "./roll-at";
+ 
+ /*
+  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
+@@ -108,6 +109,7 @@ export const airFrame = (rig: CharacterRig, dt: number, speed: number): AirFrame
+     rig.landing = 0;
+   } else if (s.landed !== null) s.landed += dt;
+   s.lastAir = rig.lastAir;
++  setLandingRoll(rig, s.roll && s.landed !== null && s.landed < ROLL_TIME ? s.landed : null);
+   const off = offGround(rig, s);
+   if (off) return { frame: off, w: rig.airBlend, roll: false };
+   if (s.landed === null) return null;
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index be2c88155..f9a99e17c 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -5,6 +5,7 @@ import { onToes, putOnToes } from "../toes-up";
+ import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
+ import { turnTowards } from "./leg-pose";
+ import { rotationOf } from "./pose-lay";
++import { inLandingRoll } from "./roll-at";
+ import { weaponFeetAt } from "./melee-clips";
+ import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
+ import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
+@@ -343,7 +344,10 @@ const GAIT = 1;
+ /** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that), or behind a cover for its legs' sake only (its arms bring up a gun as fast as they do, G-2120). */
+ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | "legs" | null => {
+   // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one, a shorter one too, starts from upright (G-2074).
+-  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total) || Math.abs(speed - s.speed) > GAIT) return "now";
++  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return "now";
++  // A landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
++  if (inLandingRoll(rig)) return null;
++  if (Math.abs(speed - s.speed) > GAIT) return "now";
+   const sw = rig.swing;
+   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
+   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
+diff --git a/packages/engine/src/renderer/clips/full-feet.ts b/packages/engine/src/renderer/clips/full-feet.ts
+index feea94649..e3fe7bb81 100644
+--- a/packages/engine/src/renderer/clips/full-feet.ts
++++ b/packages/engine/src/renderer/clips/full-feet.ts
+@@ -8,6 +8,7 @@ import { fullClears } from "./full-share";
+ import { moveAnkle } from "./ground";
+ import { rotationOf } from "./pose-lay";
+ import { ROLL_TIME } from "./roll-clips";
++import { rollAt } from "./roll-at";
+ import { calmLeft } from "./cut-blow";
+ import { getsUp, heldBack } from "./takedown-clips";
+ 
+@@ -111,7 +112,7 @@ const rolled = new WeakMap<CharacterRig, number>();
+ const rolledFor = (rig: CharacterRig, dt: number): number | null => {
+   const last = rolled.get(rig);
+   // One that ended before its time ends there.
+-  const t = rig.roll ?? (last !== undefined && last > ROLL_TIME - 0.1 ? Math.max(last, ROLL_TIME) + dt : null);
++  const t = rollAt(rig) ?? (last !== undefined && last > ROLL_TIME - 0.1 ? Math.max(last, ROLL_TIME) + dt : null);
+   if (t === null || t >= UP_BY || rig.dying !== null) rolled.delete(rig);
+   else rolled.set(rig, t);
+   return rolled.get(rig) ?? null;
+@@ -138,7 +139,7 @@ const HEAD = 0.045;
+ export const headOffGround = (rig: CharacterRig): void => {
+   const shown = fullShown(rig);
+   const body = fullBodyOf(rig);
+-  if (!shown || !body || rig.roll === null || rig.dying !== null) return;
++  if (!shown || !body || rollAt(rig) === null || rig.dying !== null) return;
+   const up = (HEAD - rig.body.position.y - headJoint(rig, body).applyRotationQuaternion(rotationOf(rig.body)).y) * shown.w[EXTRA.indexOf("upperChest")]!;
+   if (up <= 1e-4) return;
+   rig.body.position.y += up;
+@@ -156,7 +157,7 @@ const LAST = 0.2;
+ /** As what is left of a pose cut short goes from a quarter to nothing its feet come to their clip's heights: leaning still, she was pulled down to them by 40 cm. */
+ const FOOTS = [0.75, 1] as const;
+ /** In a roll or on its way out of one cut short, or of a cover gone: the hips go as that pose has them, not after the feet. */
+-const ownWay = (rig: CharacterRig): boolean => rig.roll !== null || calmLeft(rig) > 0;
++const ownWay = (rig: CharacterRig): boolean => rollAt(rig) !== null || calmLeft(rig) > 0;
+ /** How high a getting up last had the hips (m). */
+ const risen = new WeakMap<CharacterRig, number>();
+ /** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */
+diff --git a/packages/engine/src/renderer/clips/upper-clips.ts b/packages/engine/src/renderer/clips/upper-clips.ts
+index 9827522d4..bb0e495ca 100644
+--- a/packages/engine/src/renderer/clips/upper-clips.ts
++++ b/packages/engine/src/renderer/clips/upper-clips.ts
+@@ -1,4 +1,5 @@
+ import { Quaternion, Vector3 } from "../../babylon";
++import { inLandingRoll } from "./roll-at";
+ import type { CharacterRig } from "../character-rig";
+ import { armsFree } from "./arms-free";
+ import { sampleBody } from "./body-sample";
+@@ -127,8 +128,8 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt:
+   const free = armsFree(rig);
+   const to = clipShare(rig, speed) * Math.min(1, moving) * free * (1 - limpOf(rig.hurt ?? 0)) * f.share;
+   s.w = follow(s.w, to, dt * EASE);
+-  // Arms that are taken, by a gun or a blow, take the chest with them.
+-  s.chest = follow(s.chest, to, dt * (free > 0 ? LEANS : EASE));
++  // Arms that are taken, by a gun or a blow, take the chest with them; a landing's roll has the back, upside down in the middle of it (G-2303).
++  s.chest = follow(s.chest, inLandingRoll(rig) ? 0 : to, dt * (free > 0 ? LEANS : EASE));
+   const w = smooth(s.w);
+   s.sprint = speed >= UNDER_WAY ? Math.max(0, rig.body.rotation.x - rig.stoop) : follow(s.sprint, 0, dt * SPRINT_GOES);
+   const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, leant) - SPRINT_LEAN * s.sprint);
