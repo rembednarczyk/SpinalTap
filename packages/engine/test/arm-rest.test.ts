@@ -37,8 +37,8 @@ describe("hurt, standing, the whole of its clip", () => {
   const CLIPS = { 1: 181, 7: 153, 2: 280 } as const;
   /** The most a wrist goes in a frame (m): on main 58, 110 and 13 mm. */
   const JUMP = { 1: 0.045, 7: 0.075, 2: 0.03 } as const;
-  /** Deeper than that without an ugly pose, for a frame or a few, hand and forearm: at the deepest bend a hoodie's sleeve in its own front (Seki's loose one 7 mm, ADR-0132 E8s) and Ume's hand by her knee (main: 31 mm for 11 frames), hers in the skirt as she comes up. */
-  const BUT: Readonly<Record<string, readonly [number, number]>> = { "kurosawa 1": [HAND, 0.034], "kurosawa 7": [HAND, 0.034], "ume 1": [0.022, 0.012], "seki 1": [HAND, 0.008], "hana 7": [HAND, 0.045], "mei 7": [HAND, 0.014] };
+  /** Deeper than that without an ugly pose, for a frame or a few, hand and forearm: at the deepest bend the hoodie's sleeve in its own front and Ume's hand by her knee (main: 31 mm for 11 frames), hers in the skirt as she comes up. */
+  const BUT: Readonly<Record<string, readonly [number, number]>> = { "kurosawa 1": [HAND, 0.034], "kurosawa 7": [HAND, 0.034], "ume 1": [0.022, 0.012], "hana 7": [HAND, 0.045], "mei 7": [HAND, 0.014] };
   it.each([
     ["kaito", 1], ["kurosawa", 1], ["tetsu", 1], ["hana", 1], ["seki", 1], ["ume", 1],
     ["kaito", 7], ["kurosawa", 7], ["tetsu", 7], ["hana", 7], ["mei", 7],
@@ -79,9 +79,9 @@ describe("hurt, standing, the whole of its clip", () => {
     const d = await scene.dressed("seki");
     scene.go(d, HURT, 60);
     const { out } = scene.watch(d, HURT, 64, 8);
-    // Degrees; the second 2 in the skirt she had, 7 in wide trousers with shoulders 1.5 cm further apart (ADR-0132 E8s).
+    // Degrees; 24 and 6 with 3 cm of room for the forearm.
     expect(out[0]).toBeLessThan(20);
-    expect(out[1]).toBeLessThan(8);
+    expect(out[1]).toBeLessThan(4);
     scene.leave(d);
   });
 
@@ -138,7 +138,7 @@ describe("hurt, standing, the whole of its clip", () => {
 
 describe("seated", () => {
   /** How far off the thighs a hand is at most (m): on the cloth of trousers, over a stiff skirt, over bare thighs. On main 9 to 12 cm, in the air. */
-  it.each([["kaito", 0.012], ["kurosawa", 0.014], ["tetsu", 0.016], ["hana", 0.034], ["mei", 0.042], ["seki", 0.068]] as const)("%s: both hands lie on the thighs", async (who, off) => {
+  it.each([["kaito", 0.012], ["kurosawa", 0.014], ["tetsu", 0.016], ["hana", 0.034], ["mei", 0.042], ["seki", 0.055]] as const)("%s: both hands lie on the thighs", async (who, off) => {
     const d = await scene.dressed(who);
     const sit: Doing = { activity: "sit" };
     scene.go(d, sit, 45);

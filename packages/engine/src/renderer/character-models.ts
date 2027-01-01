@@ -295,6 +295,7 @@ export class CharacterModels {
     rig.reach = null;
     delete rig.hips;
     delete rig.upper;
+    delete rig.gives;
     rig.chest?.dispose();
     delete rig.chest;
     delete rig.headY;

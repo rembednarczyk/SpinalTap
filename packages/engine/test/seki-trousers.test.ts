@@ -3,9 +3,11 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { clad, readArmsOut } from "../src/renderer/arm-room";
 import type { BodyRoom } from "../src/renderer/body-room";
 import type { CharacterModels } from "../src/renderer/character-models";
-import { armBoneOf, isHeadBone } from "../src/renderer/model-rig";
+import type { CharacterRig } from "../src/renderer/character-rig";
+import { type HumanoidRetarget, armBoneOf, isHeadBone } from "../src/renderer/model-rig";
 import { toonSourceOf } from "../src/renderer/model-library";
-import { armScene } from "./arm-scene";
+import { pressCloth } from "../src/renderer/upper-fit";
+import { type Doing, armScene } from "./arm-scene";
 
 /* Seki in wide trousers on the skeleton of a figure in a skirt (ADR-0132 E8s): her arms hang as beside trousers, not out past a skirt. */
 
@@ -13,6 +15,9 @@ const scene = armScene();
 beforeAll(scene.warm, 20_000);
 afterAll(() => scene.stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
+
+const modelsOf = () => (scene.stage.views as unknown as { models: CharacterModels }).models;
+const retargetOf = (rig: CharacterRig) => (modelsOf() as unknown as { dressed: Map<CharacterRig, { retarget: HumanoidRetarget }> }).dressed.get(rig)!.retarget;
 
 const way = new Float64Array(3);
 const beside = (room: BodyRoom): number[] => [0.3, 0.4, 0.5].map((down) => room.distance(0.2, down, 0, way));
@@ -47,6 +52,35 @@ it("her clothes give way 1 mm under the arms, and not in a jacket, whose hem sta
   for (let i = 0; i < 400 && d.rig.armsOut.room!.flare === 0; i++) await new Promise((ok) => setTimeout(ok, 0));
   expect(d.rig.armsOut.room!.flare).toBe(1);
   scene.leave(d);
+});
+
+/** How far the clothes of one give way to her arms now, 0..1. */
+const pressed = (d: Awaited<ReturnType<typeof scene.dressed>>): number => d.meshes.find((m) => toonSourceOf(m)?.source.part === "torso")!.skeleton!.bones.find((b) => b.name === "dent-left")!.getLocalMatrix().m[15]!;
+
+it("her clothes give way to her arms in every pose, in a jacket too, another's to a gait's clip alone, and hers to none as she rolls or falls dead", async () => {
+  const [seki, mei] = [await scene.dressed("seki"), await scene.dressed("mei", 2)];
+  const poses: readonly Doing[] = [{}, { with: { hurt: 1 } }, { activity: "sit" }];
+  for (const pose of poses) {
+    scene.go(seki, pose, 40);
+    scene.go(mei, pose, 40);
+    expect([pressed(seki), pressed(mei)]).toEqual([1, 0]);
+  }
+  scene.leave(mei);
+  scene.stage.views.setAppearance(seki.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] });
+  for (let i = 0; i < 400 && !seki.rig.gives!.under; i++) await new Promise((ok) => setTimeout(ok, 0));
+  expect(seki.rig.gives).toBe(seki.rig.upper);
+  scene.go(seki, {}, 40);
+  expect(pressed(seki)).toBe(1);
+  for (const key of ["roll", "dying"] as const) {
+    const was = seki.rig[key];
+    seki.rig[key] = 0.5;
+    pressCloth(seki.rig, retargetOf(seki.rig), 1);
+    expect(pressed(seki), key).toBe(0);
+    seki.rig[key] = was;
+    pressCloth(seki.rig, retargetOf(seki.rig), 1);
+    expect(pressed(seki), key).toBe(1);
+  }
+  scene.leave(seki);
 });
 
 it("only she has no skin under her trousers; the others' bodies are read off their own", async () => {

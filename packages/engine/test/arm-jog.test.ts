@@ -151,8 +151,7 @@ it("seki reloading at a jog: the free hand goes for the magazine as it does in a
   };
   const [walk, jog] = [reached(1.4), reached(3.5)];
   expect(walk.ahead).toBeGreaterThan(0.2);
-  // With her own, longer arms 30 mm; 20 with the ones of the shared file (ADR-0132 E8s).
-  expect(Math.abs(jog.ahead - walk.ahead)).toBeLessThan(0.032);
+  expect(Math.abs(jog.ahead - walk.ahead)).toBeLessThan(0.02);
   expect(Math.abs(jog.bend - walk.bend)).toBeLessThan(5);
   scene.leave(d);
 });
@@ -160,12 +159,12 @@ it("seki reloading at a jog: the free hand goes for the magazine as it does in a
 describe("limping", () => {
   /**
    * How far off the clothes each hand is on average at most (m), and the upper arm out (degrees). The left goes round
-   * the bad leg's thigh: on main 20 to 27 mm off a skirt, but 25 to 58 mm deep in it once a stride, and 62 to 80 off trousers (Seki is in trousers too since ADR-0132 E8s). The right: on main 21 to 44 and 34 to 72.
+   * the bad leg's thigh: on main 20 to 27 mm off a skirt, but 25 to 58 mm deep in it once a stride, and 62 to 80 off trousers. The right: on main 21 to 44 and 34 to 72.
    */
   const NEAR: Readonly<Record<string, readonly [left: number, right: number, out: number]>> = {
-    seki: [0.046, 0.039, 24], mei: [0.034, 0.033, 25], hina: [0.027, 0.0255, 25], hana: [0.053, 0.041, 29], ume: [0.057, 0.031, 18], tetsu: [0.062, 0.036, 17], kaito: [0.055, 0.034, 17], kurosawa: [0.077, 0.041, 28.5],
+    seki: [0.036, 0.033, 24], mei: [0.034, 0.033, 25], hina: [0.027, 0.0255, 25], hana: [0.053, 0.041, 29], ume: [0.057, 0.031, 18], tetsu: [0.062, 0.036, 17], kaito: [0.055, 0.034, 17], kurosawa: [0.077, 0.041, 28.5],
   };
-  /** The deepest each may be (m): the skirt swings into Hana's right hand for a frame, on main 54 mm; Seki's left is 7.5 mm in the swinging leg of her wide trousers for one. */
+  /** The deepest each may be (m): the skirt swings into Hana's right hand for a frame, on main 54 mm. */
   const HAND = 0.006;
   it.each(CAST)("%s: the arms stand off the body no further than they have to", async (cast) => {
     const d = await figure(cast);
@@ -177,7 +176,7 @@ describe("limping", () => {
     expect(seen.mean[1]).toBeLessThan(right);
     expect(seen.out[0]).toBeLessThan(out);
     expect(seen.out[1]).toBeLessThan(17);
-    expect(seen.hand[0], seen.into[0]).toBeLessThan(cast === "seki" ? 0.008 : HAND);
+    expect(seen.hand[0], seen.into[0]).toBeLessThan(HAND);
     expect(seen.hand[1], seen.into[1]).toBeLessThan(cast === "hana" ? 0.018 : HAND);
     for (const side of [0, 1] as const) {
       expect(seen.fore[side], seen.into[side]).toBeLessThan(HAND);

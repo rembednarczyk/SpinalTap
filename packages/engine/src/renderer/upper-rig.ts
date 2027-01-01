@@ -37,4 +37,6 @@ export interface UpperRig {
   chest?: TransformNode;
   /** Its torso and free arms go by the gait's own clips (`clips/upper-clips.ts`), held out as it needs (`upper-fit.ts`). */
   upper?: UpperFit;
+  /** The same, where the clothes give way to whatever has the arms, not to a gait's clip alone: wide ones with no skin under them (Seki's, ADR-0132 E8s). */
+  gives?: UpperFit;
 }

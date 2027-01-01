@@ -15,7 +15,7 @@ const OFF_LEGS = 0.012;
 /** ... and what is worn over them all further than either. */
 const OFF_CLOTHES = 0.016;
 /** ... and off those as they are, where they have no skin under them to be pressed in to (Seki from the generator, her belt). */
-const OFF_WORN = 0.008;
+const OFF_WORN = 0.006;
 /** ... looked for so far (m) up and down too: a belt lies between two rows of a jacket's points. */
 const WORN_ROWS = [-0.03, -0.015, 0, 0.015, 0.03] as const;
 /** A vertex with more of its weight than this on an arm is a sleeve's and does not give way. */
