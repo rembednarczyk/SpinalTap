@@ -1,13 +1,15 @@
-import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
+import type { BaseTexture, Material, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
 import { type CityLook, shownLook } from "./city-look";
 import { letClothGive } from "./cloth-dent";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { PondClock } from "./koi-pond";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
+import { drawSheetLinesBehind } from "./outline";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
+import { type SheetTone, isWorn, presetTone } from "./sheet-tones";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
-import { type Leggings, createToonMaterial } from "./toon-material-factory";
+import { type Leggings, type ToonMaterialSpec, createToonMaterial } from "./toon-material-factory";
 import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
@@ -29,7 +31,7 @@ export interface ImportedMaterialOptions {
   /** Real alpha blending (glTF BLEND), for thin layers over an opaque surface. Wins over alphaTest. */
   readonly alphaBlend?: boolean;
   readonly doubleSided?: boolean;
-  /** Stacking order of coplanar face layers (eye white < iris < highlight); 0 for the rest. */
+  /** Stacking order of coplanar face layers (eye white < iris < highlight); 0 for the rest, less than 0 behind them. */
   readonly layer?: number;
   /**
    * Garment colour (ADR-0015 E7): the texture only gives the brightness and `base` the hue,
@@ -40,7 +42,30 @@ export interface ImportedMaterialOptions {
   readonly lining?: string | null;
   /** Opaque cloth on the skin below a height of the rest pose; needs a texture. */
   readonly leggings?: Leggings | null;
+  /** What it paints and the shade painted for it (the sheet shading, ADR-0142); without a tone the preset's. */
+  readonly tone?: SheetTone | null;
+  readonly shade?: Texture | null;
+  /** Its picture is brighter than its drawing, for today's shading (`SHEET_FILM`). */
+  readonly film?: boolean;
 }
+
+/** How far over the skin the hair of the sheet shading lies (ADR-0142), in steps of the depth buffer. */
+const HAIR_OVER = 24;
+
+/** How a surface of a character (`fill`) is shaded on the sheet; null for the rest and without the sheet shading. */
+const sheetOf = (on: boolean, preset: PresetName, { tone = null, shade = null, film = false }: Pick<ImportedMaterialOptions, "tone" | "shade" | "film"> = {}): ToonMaterialSpec["sheet"] => {
+  const p: ToonPreset = PRESETS[preset];
+  return on && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade, film } : null;
+};
+
+type ImportedInputs = Parameters<ToonMaterials["forImported"]>;
+const importedOf = new WeakMap<object, ImportedInputs>();
+
+/** An imported material's own look in another layer of depth (`ImportedMaterialOptions.layer`); any other material as it is. */
+export const inLayer = (materials: Pick<ToonMaterials, "forImported">, material: Material | null, layer: number): Material | null => {
+  const made = material && importedOf.get(material);
+  return made ? materials.forImported(made[0], made[1], made[2], { ...made[3], layer }) : material;
+};
 
 /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
 export type MaterialDrop = (key: string, material: ShaderMaterial) => boolean;
@@ -93,14 +118,17 @@ export class ToonMaterials {
     look?: CityLook,
     /** The line-art pass draws over the materials, so the look's ink has who draws it. */
     lineArt = true,
+    /** The characters in the sheet shading (ADR-0142, `?shading=sheet`). */
+    readonly sheet = false,
   ) {
     letClothGive();
+    if (sheet) drawSheetLinesBehind(scene);
     this.mirrorsItself = !lineArt;
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
     this.dusk = new ToonDusk(this.cityLook.dusk);
     // A phone, which has no line art, has the coarser grid.
-    this.neon = new ToonNeon(scene, this.cityLook.neons, !lineArt, this.cityLook.wet, this.cityLook.figures);
+    this.neon = new ToonNeon(scene, this.cityLook.neons, !lineArt, this.cityLook.wet, this.cityLook.figures, sheet);
     this.detail = new DetailTextures(scene);
     this.detail.setSwap((sampler, tex) => {
       for (const m of this.detailed) m.setTexture(sampler, tex);
@@ -120,7 +148,7 @@ export class ToonMaterials {
       const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= wallTexture(this.scene, this.folder, WALL_FILES.paint))] as const] : [];
       // The wear of the fronts of 2077 (P3a-3): one material has it, so its texture is made with it.
       const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wallTexture(this.scene, this.folder, this.mirrorsItself ? WALL_FILES.wearLow : WALL_FILES.wear)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, mirrorsItself: this.mirrorsItself });
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, sheet: sheetOf(this.sheet, preset), mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
       if (p.graffiti) m.setTexture(GRAFFITI_SAMPLER, noMural(this.scene));
       if (p.graffiti && this.folder) graffitiTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(GRAFFITI_SAMPLER, tex));
@@ -139,16 +167,20 @@ export class ToonMaterials {
     const leggings = texture !== null ? (options.leggings ?? null) : null;
     const cut = !blend && !lining && options.alphaTest === true && texture !== null && mayCut(texture);
     const tint = options.tint === true && texture !== null;
-    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}`;
+    const sheet = sheetOf(this.sheet, preset, options);
+    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}${sheet ? `:${sheet.tone}${sheet.film ? ":film" : ""}` : ""}`;
     return this.cached(key, () => {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
-      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook });
+      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook, sheet });
       if (options.doubleSided) m.backFaceCulling = false;
+      // Steps of the depth buffer: a tenth of a millimetre at a metre and a half, four at ten, where the skin of the crown came through the hair a millimetre over it.
+      if (sheet?.tone === "hair" && !options.layer) m.zOffsetUnits = -HAIR_OVER;
       if (options.layer) {
         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
         m.zOffset = -options.layer;
         m.zOffsetUnits = -4 * options.layer;
       }
+      importedOf.set(m, [base, texture, preset, options]);
       return m;
     });
   }

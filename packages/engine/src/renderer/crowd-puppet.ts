@@ -54,6 +54,9 @@ const norm = (a: V3): V3 => {
 
 /** Growing arrays of one figure. */
 class FigureBuilder {
+  /** How far the boxes' normals lean round at their corners (the sheet shading, ADR-0142): the light lies on a face in patches, as on a round body; 0: flat. */
+  constructor(private readonly round = 0) {}
+
   readonly pos: number[] = [];
   readonly nor: number[] = [];
   readonly col: number[] = [];
@@ -77,10 +80,10 @@ class FigureBuilder {
   }
 
   /** A flat quad through four corners in order round it. */
-  quad(part: number, c: Rgba, a: V3, b: V3, cc: V3, d: V3, outward: V3): void {
+  quad(part: number, c: Rgba, a: V3, b: V3, cc: V3, d: V3, outward: V3, lean: (p: V3, n: V3) => V3 = (_, n) => n): void {
     const n = norm(cross(sub(b, a), sub(d, a)));
     const facing: V3 = dot(n, outward) >= 0 ? n : [-n[0], -n[1], -n[2]];
-    const i = [a, b, cc, d].map((p) => this.vertex(p, facing, part, c));
+    const i = [a, b, cc, d].map((p) => this.vertex(p, lean(p, facing), part, c));
     this.tri(i[0] as number, i[1] as number, i[2] as number, facing);
     this.tri(i[0] as number, i[2] as number, i[3] as number, facing);
   }
@@ -103,12 +106,14 @@ class FigureBuilder {
       [cx - w1 / 2, y1, cz + dz1 + d1 / 2],
     ];
     const mid: V3 = [cx, (y0 + y1) / 2, cz + dz1 / 2];
+    const body = this.round > 0 && Math.min(w0, d0) > 0.05 && y1 - y0 > 0.05;
+    const lean = (p: V3, n: V3): V3 => (body ? norm([n[0] + this.round * Math.sign(p[0] - cx), n[1], n[2] + this.round * Math.sign(p[2] - mid[2])]) : n);
     for (let k = 0; k < 4; k++) {
       const k2 = (k + 1) % 4;
       const a = b[k] as V3;
       const bb = b[k2] as V3;
       const out = sub([(a[0] + bb[0]) / 2, mid[1], (a[2] + bb[2]) / 2], mid);
-      this.quad(part, c, a, bb, t[k2] as V3, t[k] as V3, out);
+      this.quad(part, c, a, bb, t[k2] as V3, t[k] as V3, out, lean);
     }
     this.quad(part, c, t[0] as V3, t[1] as V3, t[2] as V3, t[3] as V3, [0, 1, 0]);
     this.quad(part, c, b[0] as V3, b[1] as V3, b[2] as V3, b[3] as V3, [0, -1, 0]);
@@ -283,10 +288,10 @@ const umbrella = (f: FigureBuilder, d: PuppetDims, look: CrowdLook): void => {
 };
 
 /** The figure of `look`, with or without an umbrella in its left hand. */
-export const buildPuppet = (look: CrowdLook, withUmbrella: boolean): PuppetTemplate => {
+export const buildPuppet = (look: CrowdLook, withUmbrella: boolean, rounded = false): PuppetTemplate => {
   const s = look.height / 1.74;
   const d = puppetDims(look.height, look.width);
-  const f = new FigureBuilder();
+  const f = new FigureBuilder(rounded ? 0.8 : 0);
   legs(f, d, look, s);
   torso(f, d, look, s);
   arms(f, d, look, s);
