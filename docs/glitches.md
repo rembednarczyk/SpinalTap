@@ -6590,6 +6590,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: trolejbus po skręcie staje na przystanku nowej ulicy
 
+### G-2343 Seki w szparze ok. 0,7 m między stojącym autem a ścianą jest nietykalna dla wroga wręcz
+- Ważność: S4 · Zasięg: stojące auto przy Seki, wróg z pałką albo na pięści
+- Opis: Kontrola #2253 (1.01): strażnik staje 2,5-3,8 m dalej i nie podchodzi 15 s; przed zmianą trafiał po ok. 2,1 s. round-cars.ts, if (!fits(gaps, last)): cel bliżej auta niż 0,38 m liczy się jak cel w aucie. Poprawka: róg zastępuje cel tylko, gdy cel leży w bryle auta. Seki sama w taką szparę nie wejdzie, auto musi stanąć przy niej.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: Seki 0,7 m od ściany za autem: wróg wręcz dochodzi i trafia w 5 s
+
+### G-2344 Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
+- Ważność: S3 · Zasięg: kolejka 4-6 i więcej stojących aut na drodze idącego strażnika
+- Opis: Kontrola #2253 (1.01), bez wolnej maszyny: roundCars 4 auta 23 ms, 6 aut 44 ms na wywołanie, co krok dla każdego idącego. Pościg poziomu 3 z ruchem: do 14 ms na krok, suma kroków 14,6 s wobec 10,0 s. Poprawka: droga wokół aut liczona rzadziej i pamiętana.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim (round-cars.ts)
+- Test przyjęcia: 6 stojących aut w kolejce: obchodzenie liczone najwyżej raz na 0,25 s na strażnika
+
+### G-2345 Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
+- Ważność: S4 · Zasięg: trasy 30 i 82, ziarno 7; jeden z dwóch zostaje 12-13 m od wezwania
+- Opis: Autor i kontrola #2253 (1.01). crewOut nie sprawdza, czy miejsce przy drzwiach jest wolne.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim (police-crew.ts)
+- Test przyjęcia: wozu przy płocie: obaj wysiadają po stronie wolnej i dochodzą
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
