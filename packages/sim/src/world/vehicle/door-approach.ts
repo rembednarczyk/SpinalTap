@@ -127,6 +127,21 @@ const waysRound = (car: CarState, from: P2, to: P2): P2[][] => {
   return byLength.map((way) => way.slice(1).map((p) => inWorld(car, p.x, p.z)));
 };
 
+/** The shortest of `waysRound`, or straight there when the box shuts them all. */
+const wayRound = (car: CarState, from: P2, to: P2): P2[] => waysRound(car, from, to)[0] ?? [inWorld(car, to.x, to.z)];
+
+/**
+ * Where a patrol car's crew member at `from` heads for now on its way to `to` (ADR-0116 stage 5b2):
+ * the first point of its way round the car's box (its own door on the car's other side, or its post
+ * across the car) farther than `reach` off it, as a path is followed by its next waypoint once at
+ * one (a guard stops within some 0.3 m of where it heads); `to` itself when the way is clear. The
+ * guards' walk goes round walls, not round a car.
+ */
+export const nextRound = (car: CarState, from: P2, to: P2, reach: number): P2 => {
+  const way = wayRound(car, from, inFrame(car, to));
+  return way.find((p, i) => i === way.length - 1 || Math.hypot(p.x - from.x, p.z - from.z) > reach) ?? to;
+};
+
 /** The way she faces at the door: the car's side (the clip's facing at its start); at the other seat's door, the other way. */
 export const doorFacing = (car: CarState, right = false): number => attitude(car.q).yaw + (right ? -Math.PI / 2 : Math.PI / 2);
 

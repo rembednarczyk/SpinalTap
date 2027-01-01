@@ -141,7 +141,7 @@ export const cornersOffLanes = (x: number, z: number, yaw: number, model: Vehicl
  */
 export const fits = (x: number, z: number, yaw: number, model: VehicleModel, own?: string, strip?: KerbStrip): boolean => {
   if (!parkable(x, z) || !footprint(x, z, yaw, model, 0).every(([px, pz]) => parkable(px, pz)) || !clearOfZebras(x, z, yaw, model)) return false;
-  if (!clearOfBreaklines(x, z, yaw, model) || !clearOfKeptWays(x, z, yaw, model) || !clearOfStops(x, z, model) || !offMultiLaneKerbs(x, z, yaw)) return false;
+  if (!level(x, z, yaw, model) || !clearOfBreaklines(x, z, yaw, model) || !clearOfKeptWays(x, z, yaw, model) || !clearOfStops(x, z, model) || !offMultiLaneKerbs(x, z, yaw)) return false;
   if (!clearOfFurniture(x, z, yaw, model, strip)) return false;
   const { width, length } = VEHICLE_SIZE[model];
   const fx = Math.sin(yaw);
@@ -154,8 +154,7 @@ export const fits = (x: number, z: number, yaw: number, model: VehicleModel, own
   // Off every lane cars drive (a junction, a bend of a crossing street).
   if (byLane(x, z, LANE_CLEAR + width / 2)) return false;
   if (own && !offOtherRoads(x, z, width / 2, own)) return false;
-  // The level last: its ground is the dearest to read, and most places fall to the tests above (G-2324).
-  return clearOfGame(x, z, length / 2, length / 2) && chunkOf(x, z) !== "" && level(x, z, yaw, model);
+  return clearOfGame(x, z, length / 2, length / 2) && chunkOf(x, z) !== "";
 };
 
 export const modelAt = (x: number, z: number): VehicleModel => PARKED_MODELS[hash(x, z, 3) % PARKED_MODELS.length]!;
