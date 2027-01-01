@@ -6696,6 +6696,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: w podanych scenach skok głowy i bioder do 0,20 m na klatkę przy 60 kl./s i 0,35 m przy 30, staw najwyżej 3 cm pod ziemią
 - 1.01, 19:00: kopnięcie i mocny cios kończą przewrót jak unik (c11963c74): 304 kopnięcia i 128 kopnięć z trafieniem najwyżej 0,2 cm gorzej niż main. Zostaje mocny cios: stopa w pojedynczych chwilach do 15 cm w ziemi (main do 10), oraz kopnięcie zaczęte jeszcze w locie (0,30 m na klatkę przy 60 kl./s, main do 1,95).
+- Trzecia kontrola #2260 (01.01): kopnięcie zaczęte w locie ok. 0,26 s przed ziemią, z dalszym biegiem, rzuca ciałem 0,69 i 0,77 m przy 60 kl./s (main 0,57 i 0,63). Próba bez warunku rig.swing.air w strikeOutOfLanding: 0,69 na 0,27 m. Mocny cios w pierwszych 0,04 s po lądowaniu: 0,12-0,16 m na klatkę, w symulacji taki nie wystąpił.
 
 ### G-2368 Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony, noga nie sięga celu
 - Ważność: S3 · Zasięg: kopnięcie Seki w sprincie, widok z trzeciej osoby
@@ -6726,6 +6727,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: kopnięcie w 0,05-0,8 s uniku: głowa i biodra najwyżej 0,15 m na klatkę przy 60 kl./s i 0,3 przy 30
 - 01.01: poprawione razem z G-2368 (gałąź feat/kopniecie-sprint): kopnięcie ustępuje przewrotowi uniku, skok ciała 0,69 m → 0,12 m. Zostaje pytanie o regułę: cios zaczęty w pierwszych 0,5 s przewrotu trafia, choć nogi nie widać.
+- Kontrola #2260: unik w trakcie kopnięcia po przewrocie ma do 2,11 m na klatkę przy 30 kl./s i 1,23 m przy 60 (main 2,12 i 1,39). Zmierzyć ponownie na gałęzi feat/kopniecie-sprint.
 
 ### G-2372 Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
 - Ważność: S4 · Zasięg: członkowie gangu w kurtce z kilkoma sztukami broni, Seki w kurtce Hebi
@@ -6751,9 +6753,23 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2375 Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93; 325)
 - Ważność: S3 · Zasięg: ruch uliczny na łukach węższych niż dwa auta obok siebie, Chmielna przy (-93; 325)
 - Opis: Znalezione przy rondach (G-2341): w ziarnach 1-24 sceny Cichej z traffic-junction-meets main ma najechanie w 3 (5, 6, 22), 175 m od Seki. Ustępujący za późno poznaje miejsce styku i staje w torze drugiego. 11 wariantów ustępowania w samym traffic-yield.ts daje na łuku 3-6 najechań, więc nie pomagają. Kierunek: reguła wąskiego przejazdu, jeden czeka przed całym odcinkiem, na którym dwa pojazdy nie mieszczą się obok siebie. Blokuje scalenie G-2327 i G-2341.
-- Status: w naprawie
+- Status: w PR (#2267); wcześniej: w naprawie
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: ziarna 1-24 sceny Cichej i 12 ziaren samego łuku bez najechania, przejazdy nie mniej niż 98% dzisiejszych, bez postoju ponad 40 s
+
+### G-2376 Przewrót po lądowaniu rozpoznaje koniec ciosu po równej stałej, a trzy warunki nie mają testu
+- Ważność: S4 · Zasięg: air-clips.ts, cut-blow.ts, move-clips.ts
+- Opis: KICK_IN i ROLL_IN mają tę samą wartość 7,2, a stepCut rozpoznaje przewrót po cut.calm === ROLL_IN, więc zmiana jednej stałej po cichu wyłącza gałąź dla kopnięcia. Usunięcie rig.swing.air i move w strikeOutOfLanding oraz outOfLanding.has(sw) przechodzi testy (kontrola #2260, 01.01).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: rozpoznanie przewrotu po rodzaju, nie po liczbie; usunięcie każdego z trzech warunków kładzie test
+
+### G-2377 Plac Zamkowy: auto trasy 60 stoi na końcu pasa, a trasa 61 w nie wjeżdża
+- Ważność: S3 · Zasięg: (740; 281), trasy 60 i 61
+- Opis: Auto trasy 60 stoi na końcu pasa 41-50 s, a auto trasy 61 w nie wjeżdża (ziarno 1). Tak samo na main; znalezione przy G-2375 (01.01). Może dotyczyć tego samego miejsca co zderzenie (742; 343) zgłoszone przy rondach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: Plac Zamkowy na 12 ziarnach bez najechania przy końcu pasa trasy 60
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
