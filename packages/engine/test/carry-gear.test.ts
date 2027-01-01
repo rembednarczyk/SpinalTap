@@ -204,10 +204,12 @@ describe("belts and holsters on the game's figures", () => {
 /** The game's own way to a figure: its clothes read (`readFigure`), then the look, then the model; the jacket's file comes last. */
 const streets = () => {
   serveFiles();
+  /** What the scene was told of: it casts a shadow. */
+  const brought: AbstractMesh[] = [];
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
   const library = new ModelLibrary(scene, materials);
-  const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), () => {});
+  const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), (meshes) => brought.push(...meshes));
   let count = 0;
   const come = async (file: string, look: AppearanceDescriptor) => {
     const name = `f${count++}`;
@@ -222,6 +224,7 @@ const streets = () => {
   };
   const jacketOn = ({ name }: { name: string }) => {
     const mesh = scene.getMeshByName(`${name}-jacket-techwear`) as Mesh;
+    expect(brought).toContain(mesh);
     const rest = scene.meshes.filter((m) => m.name.startsWith(name) && m.name.endsWith("-jacket-techwear-rest"));
     return { at: Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)!), weights: Array.from(mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!), rest: rest.map((m) => m.getTotalIndices()) };
   };
