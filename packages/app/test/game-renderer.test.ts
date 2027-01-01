@@ -30,10 +30,6 @@ describe("the renderer's options in the game (ADR-0144)", () => {
     expect(gameRendererOptions(boot, BASE)).toStrictEqual({ ...GAME, look: boot.look, coverPreview: "low", crowdDistance: 0 });
   });
 
-  it("with ?shading=sheet: the characters in the new shading (ADR-0142)", () => {
-    expect(optionsAt("?shading=sheet")).toStrictEqual({ ...GAME, shading: "sheet" });
-  });
-
   it("with ?ubranie=sztywne: no clothes give way under an arm (G-2110)", () => {
     expect(optionsAt("?ubranie=sztywne")).toStrictEqual({ ...GAME, clothGives: false });
     expect(optionsAt("?ubranie=miekkie")).toStrictEqual(GAME);

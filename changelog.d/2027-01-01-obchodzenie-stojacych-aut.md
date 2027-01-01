@@ -1,0 +1,1 @@
+Strażnik sprawniej obchodzi kolejkę stojących aut i mniej obciąża grę, wróg wręcz częściej wchodzi do Seki w szparę przy aucie, a przy za wąskiej zwykle czeka u wylotu. Załoga radiowozu wysiada po stronie bez płotu (G-2344, G-2343, G-2345).

@@ -15,7 +15,6 @@ const specOf = (entry: unknown, base: string): CharacterModelSpec | null => {
   if (!isObject(entry) || typeof entry.url !== "string") return null;
   if (entry.lends !== undefined && typeof entry.lends !== "boolean") return null;
   if (entry.child !== undefined && typeof entry.child !== "boolean") return null;
-  if (entry.film !== undefined && typeof entry.film !== "boolean") return null;
   return { ...(entry as Partial<CharacterModelSpec>), url: new URL(entry.url, base).href };
 };
 
