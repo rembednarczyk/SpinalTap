@@ -67,7 +67,7 @@ describe("the tiles of the neons' mist", () => {
     camera.rotation.y = Math.PI / 2;
     camera.fov = 1;
     scene.activeCamera = camera;
-    camera.computeWorldMatrix(true);
+    camera.computeWorldMatrix();
     drawn();
     expect(facade._vectors4["neonEye"]).toEqual({ x: 3, y: 2, z: -7, w: 1 });
     expect(facade._vectors4["neonPixel"]).toMatchObject({ x: 1 / 1833, y: 1 / 616 });
