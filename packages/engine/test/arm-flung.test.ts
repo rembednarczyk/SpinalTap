@@ -108,6 +108,11 @@ describe("arms at work", () => {
       return at;
     };
     const [hung, own] = [await wrists(true), await wrists(false)];
-    hung.forEach((p, i) => expect(Vector3.Distance(p, own[i]!), i % 2 ? "right" : "left").toBeLessThan(0.01));
+    // A long gun at her side is held out round her bust (ADR-0132 E8s, `stockOut`): both hands go with it, by one way and no further.
+    const out = (i: number): Vector3 => (slot === "primary" ? hung[i | 1]!.subtract(own[i | 1]!) : Vector3.Zero());
+    hung.forEach((p, i) => {
+      expect(out(i).length()).toBeLessThan(0.08);
+      expect(Vector3.Distance(p, own[i]!.add(out(i))), i % 2 ? "right" : "left").toBeLessThan(0.01);
+    });
   });
 });
