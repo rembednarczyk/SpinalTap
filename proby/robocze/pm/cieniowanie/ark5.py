@@ -37,7 +37,7 @@ tyt('Runda 4 ma Seki sprzed węższych bioder (#2262) i bruk sprzed #2256; DZIŚ
 tyt('1. UME: włosy z przodu, boku, tyłu i góry, 1,5 m')
 trzy([(0,'ume-p15','przód'),(0,'ume-b15','bok')],'rzadA',.2); trzy([(0,'ume-t15','tył'),(0,'ume-g15','góra')],'rzadA',.2)
 tyt('UME z 3 i 10 m (runda 5) oraz jakość low 1,5 m')
-rzad([(o,zbl('r5','rzadA',k,.2)) for k,o in (('ume-t30','tył 3 m'),('ume-g30','góra 3 m'),('ume-t100','tył 10 m'),('ume-b100','bok 10 m'))]+[('low tył  DZIŚ',zbl('dzis','rzadA','ume-t15',.2,q='low'))]+[(f'low {o}  R5',zbl('r5','rzadA',k,.2,q='low')) for k,o in (('ume-p15','przód'),('ume-b15','bok'),('ume-t15','tył'),('ume-g15','góra'))])
+rzad([('tył 10 m DZIŚ',zbl('dzis','rzadA','ume-t100',.2))]+[(o,zbl('r5','rzadA',k,.2)) for k,o in (('ume-t30','tył 3 m'),('ume-g30','góra 3 m'),('ume-t100','tył 10 m'),('ume-b100','bok 10 m'))]+[('low tył  DZIŚ',zbl('dzis','rzadA','ume-t15',.2,q='low'))]+[(f'low {o}  R5',zbl('r5','rzadA',k,.2,q='low')) for k,o in (('ume-p15','przód'),('ume-b15','bok'),('ume-t15','tył'),('ume-g15','góra'))])
 tyt('INNI z tyłu, 3 m, runda 5'); rzad([(o,zbl('r5','rzadA',k,.3,.18)) for k,o in (('mori-t30','Mori'),('genzo-t30','Genzo'),('hana-t30','Hana'))])
 tyt('2. SEKI: słońce, cień budynku, klinika, noc przy neonach, 1,5 m')
 trzy([('slonce','seki-p15','słońce'),('cien','seki-p15','cień')],0,.27,.36,dol=.05); trzy([('klinika','seki-p15','klinika'),('kat','seki-p15','noc')],0,.27,.36,dol=.05)

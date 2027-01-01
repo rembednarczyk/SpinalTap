@@ -1,0 +1,27 @@
+diff --git a/packages/engine/src/renderer/garment-dress.ts b/packages/engine/src/renderer/garment-dress.ts
+index 0ed6beb0b..3d0cee0f5 100644
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -45,7 +45,7 @@ const standing = (rig: CharacterRig, make: () => void): void => {
+   const nodes = [rig.root, rig.body];
+   const was = nodes.map((n) => n.rotation.clone());
+   rig.root.rotation.set(0, rig.root.rotation.y, 0);
+-  rig.body.rotation.setAll(0);
++  rig.body.rotation.setAll(1);
+   make();
+   nodes.forEach((n, i) => n.rotation.copyFrom(was[i]!));
+ };
+diff --git a/packages/engine/test/carry-gear.test.ts b/packages/engine/test/carry-gear.test.ts
+index 86cc99ec8..88a37e4f3 100644
+--- a/packages/engine/test/carry-gear.test.ts
++++ b/packages/engine/test/carry-gear.test.ts
+@@ -134,7 +134,8 @@ describe("belts and holsters on the game's figures", () => {
+     straight.loadouts.gear.takeOff(straight.rig);
+     const upright = pointsOf(buildPlate(straight.scene, "upright", straight.model.meshes, straight.rig.body)!);
+     for (const b of [upright, at(bent), at(tipped)]) {
+-      expect(b).toHaveLength(a.length);
++      // Of the numbers alone: a diff of 16 thousand points takes minutes to write.
++      expect(b.length).toBe(a.length);
+       expect(Math.max(...a.map((x, i) => Math.abs(x - b[i]!)))).toBeLessThan(1e-4);
+     }
+     expect(tipped.rig.root.rotation.asArray()).toEqual([0.4, 0, 0.2]);

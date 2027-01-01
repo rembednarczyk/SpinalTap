@@ -16,4 +16,4 @@ fix: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
 
 **Nie sprawdzono:** obrazu w przeglądarce i pełnego e2e (liczy CI).
 
-**Kopnięcie** (164 pomiary w symulacji, main | zmiana, największy skok głowy albo bioder na klatkę): 60 kl./s 1,83 | 0,37 m, 30 kl./s 1,80 | 0,64 m. W 16 pomiarach, głównie tuż przy lądowaniu, jest gorzej niż na main: o 3-5 cm przy 60 kl./s i o 4-15 cm przy 30 (użytkownik się zgodził, wpis w rejestrze).
+**Kopnięcie** (304 pomiarów kopnięcia tuż przed przewrotem i w nim, main | zmiana, największy skok głowy albo bioder na klatkę): 60 kl./s 1,95 | 0,30 m, 30 kl./s 1,80 | 0,41 m. Resztka przewrotu nie zostaje już pod kopnięciem, a biodra idą wtedy za stopami (`clips/move-clips.ts`, `clips/full-feet.ts`). W 10 pomiarach jest gorzej niż na main o ponad 3 cm: najwyżej o 4.7 cm przy 60 kl./s i 6.5 cm przy 30 (w granicach zgody użytkownika, G-2367).
