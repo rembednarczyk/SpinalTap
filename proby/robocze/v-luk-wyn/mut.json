@@ -1,0 +1,10 @@
+{"opis":"kontrola G-2375","testy":["packages/sim/test/traffic-narrows.test.ts","packages/sim/test/traffic-narrows-drive.test.ts","packages/sim/test/traffic-route-memories.test.ts"],"mutacje":[
+{"nazwa":"v1 mniejsze hamowanie przed odcinkiem","plik":"packages/sim/src/systems/traffic-yield.ts","tekst":"Math.sqrt(2 * BRAKE * narrow)","zamiana":"Math.sqrt(4 * BRAKE * narrow)","oczekiwanie":"pada"},
+{"nazwa":"v2 wrak liczony jak auto","plik":"packages/sim/src/systems/traffic-yield.ts","tekst":"isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, reach)","zamiana":"roomBeforeNarrow(self, o, reach)","oczekiwanie":"pada"},
+{"nazwa":"v3 pierwszy jadacy pyta tez inne reguly","plik":"packages/sim/src/systems/traffic-yield.ts","tekst":"if (narrow !== null) {","zamiana":"if (narrow !== null && narrow < Infinity) {","oczekiwanie":"pada"},
+{"nazwa":"v4 drobny zjazd z pasa nie wylacza","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"if (st.aside !== 0 || ot.aside !== 0) return null;","zamiana":"if (Math.abs(st.aside) > 1 || Math.abs(ot.aside) > 1) return null;","oczekiwanie":"pada"},
+{"nazwa":"v5 ostatnie miejsce zamiast najblizszego","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"room = Math.min(room ?? Infinity, ","zamiana":"room = Math.max(room ?? 0, ","oczekiwanie":"pada"},
+{"nazwa":"v6 wymiary drugiego auta pominiete w pamieci","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"`${ha.l}:${ha.w}:${hb.l}:${hb.w}`","zamiana":"`${ha.l}:${ha.w}`","oczekiwanie":"pada"},
+{"nazwa":"v7 obrys bez zapasu szerokosci","plik":"packages/sim/src/systems/traffic-body-stretches.ts","tekst":"({ w: h.w + GAP / 2, l: h.l + GAP / 2 + SAMPLE / 2 })","zamiana":"({ w: h.w, l: h.l + GAP / 2 + SAMPLE / 2 })","oczekiwanie":"pada"},
+{"nazwa":"v8 obrys bez zapasu dlugosci","plik":"packages/sim/src/systems/traffic-body-stretches.ts","tekst":"({ w: h.w + GAP / 2, l: h.l + GAP / 2 + SAMPLE / 2 })","zamiana":"({ w: h.w + GAP / 2, l: h.l })","oczekiwanie":"pada"}
+]}

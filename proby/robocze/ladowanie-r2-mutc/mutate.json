@@ -1,0 +1,58 @@
+{
+ "spec": "docs/mutacje/przewrot-ladowanie.json",
+ "ref": "HEAD",
+ "sha": "6882a43c086eb2cef1b3fdc546a5ba25a7ea4d8b",
+ "baseline": {
+  "files": 1,
+  "tests": 99,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kopiąca stopa niżej",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 18,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) her hips stay up as the boot of such a kick is off the ground, 60 frames a second: AssertionError: 0.08 s after she lands: expected 0.8143707434336336 to be greater than 0.84"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 129,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "556c22065e3b6b99"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Przewrót po twardym lądowaniu (G-2303)",
+  "mutacje": [
+   {
+    "nazwa": "kopiąca stopa niżej",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "OFF_GROUND = 1;",
+    "zamiana": "OFF_GROUND = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   }
+  ]
+ }
+}
