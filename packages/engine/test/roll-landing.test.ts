@@ -280,6 +280,20 @@ describe("the roll of a hard landing (G-2303)", () => {
     }
   });
 
+  it.each([60, 30] as const)("her hips stay up as the boot of such a kick is off the ground, %i frames a second", async (fps) => {
+    for (const at of [0.08, 0.15, 0.2]) {
+      const a = await jumps.actor(true, "seki", fps);
+      let lowest = Infinity;
+      does(a, fps, KICKS.kicks!, at, () => {
+        const t = a.rig.swing?.elapsed ?? 0;
+        if (t > 0.2 && t < 0.6) lowest = Math.min(lowest, a.hips().y);
+      });
+      expect(lowest, `${at} s after she lands`).toBeGreaterThan(0.84);
+      expect(lowest, `${at} s after she lands`).toBeLessThan(1);
+      a.leave();
+    }
+  });
+
   const dodgers = WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).flatMap((fps) => DODGES.filter(([slows]) => slows || who === "seki").map(([slows, ats]) => [who, full, fps, slows, ats] as const))));
   it.each(dodgers)("a %s, every bone shown %s, %i frames a second, slowed %s, dodges out of it: the head and the hips go over into the dodge, and are down with it", async (who, full, fps, slows, ats) => {
     for (const at of ats) {
