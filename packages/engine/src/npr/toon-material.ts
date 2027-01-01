@@ -1,4 +1,4 @@
-import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
+import type { BaseTexture, Material, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
 import { type CityLook, shownLook } from "./city-look";
 import { letClothGive } from "./cloth-dent";
 import { mayCut } from "./cut-outs";
@@ -31,7 +31,7 @@ export interface ImportedMaterialOptions {
   /** Real alpha blending (glTF BLEND), for thin layers over an opaque surface. Wins over alphaTest. */
   readonly alphaBlend?: boolean;
   readonly doubleSided?: boolean;
-  /** Stacking order of coplanar face layers (eye white < iris < highlight); 0 for the rest. */
+  /** Stacking order of coplanar face layers (eye white < iris < highlight); 0 for the rest, less than 0 behind them. */
   readonly layer?: number;
   /**
    * Garment colour (ADR-0015 E7): the texture only gives the brightness and `base` the hue,
@@ -51,6 +51,15 @@ export interface ImportedMaterialOptions {
 
 /** How far over the skin the hair of the sheet shading lies (ADR-0142), in steps of the depth buffer. */
 const HAIR_OVER = 24;
+
+type ImportedInputs = Parameters<ToonMaterials["forImported"]>;
+const importedOf = new WeakMap<object, ImportedInputs>();
+
+/** An imported material's own look in another layer of depth (`ImportedMaterialOptions.layer`); any other material as it is. */
+export const inLayer = (materials: Pick<ToonMaterials, "forImported">, material: Material | null, layer: number): Material | null => {
+  const made = material && importedOf.get(material);
+  return made ? materials.forImported(made[0], made[1], made[2], { ...made[3], layer }) : material;
+};
 
 /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
 export type MaterialDrop = (key: string, material: ShaderMaterial) => boolean;
@@ -171,6 +180,7 @@ export class ToonMaterials {
         m.zOffset = -options.layer;
         m.zOffsetUnits = -4 * options.layer;
       }
+      importedOf.set(m, [base, texture, preset, options]);
       return m;
     });
   }
