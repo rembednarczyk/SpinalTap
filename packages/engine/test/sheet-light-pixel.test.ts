@@ -21,9 +21,11 @@ interface Spot {
 }
 const paint = ({ tone = "cloth", defines = [], with: more = {}, texel, drawn }: Spot): number[] => {
   const t = SHEET_TONES[tone];
-  const own = { fill: 1, sheetLight: [...t.light], sheetShade: [...t.shade], sheetDeep: [...t.deep], sheetEdge: 0, sheetGamma: 0, sheetFilm: 0, sheetKind: [...t.kind], world: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] };
+  const own = { fill: 1, sheetLight: [...t.light], sheetShade: [...t.shade], sheetDeep: [...t.deep], sheetEdge: 0, sheetGamma: 0, sheetFilm: 0, sheetKind: [...t.kind], baseColor: [0.4, 0.4, 0.4], world: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] };
   return toonPixel({ defines: ["SHEET", ...defines], with: { ...own, ...more } as never, ...(texel ? { texel: [...texel, 1] } : {}), ...(drawn === undefined ? {} : { drawn }) }).slice(0, 3);
 };
+/** A paint's brightness as the shading draws it: the brights up, the darks down. */
+const curve = (v: number, by: number = SHEET_LOOK.contrast.by): number => v * (1 + by * (1 - v) * (v - SHEET_LOOK.contrast.at));
 /** What a spot is of another one, by channel. */
 const of = (a: readonly number[], b: readonly number[]): number[] => a.map((v, i) => Math.round((v / b[i]!) * 1000) / 1000);
 const share = (a: V3, b: V3): number[] => of([...a], [...b]);
@@ -87,31 +89,33 @@ describe("the shadows thrown", () => {
 describe("the paint", () => {
   it("in the sun's full day is the colour of the catalogue, and keeps under white in any light", () => {
     const day = { ambientColor: [0.75, 0.8, 0.9], sunColor: [1, 0.96, 0.88], fillColor: [0.2, 0.2, 0.2] };
-    const c = paint({ with: { ...day, baseColor: [0.85, 0.42, 0.42] } });
+    // Dyed over a cloth whose own brightness leaves the dye as it is (0.3 + 0.85 of it).
+    const c = paint({ defines: ["TEXTURE", "TINT"], texel: [0.8235, 0.8235, 0.8235], with: { ...day, baseColor: [0.85, 0.42, 0.42] } });
     expect(c.map((v, i) => Math.abs(v - [0.85, 0.42, 0.42][i]!) * 255).every((d) => d < 8)).toBe(true);
     expect(Math.max(...paint({ with: { ...day, ambientColor: [9, 9, 9], baseColor: [1, 1, 1] } }))).toBeLessThanOrEqual(1);
   });
 
   it("has a dark cloth lifted, none of a light one, and no hair", () => {
     const grey = (v: number, tone: SheetTone = "cloth") => { const k = SHEET_TONES[tone].kind; const [a, b] = [k, [k[0], 0]].map((sheetKind) => paint({ tone, with: { sheetKind, vNormal: [0, 0, 1], baseColor: [v, v, v] } })[1]!); return a! - b!; };
-    expect(grey(0.03)).toBeCloseTo(grey(0.01), 3);
-    expect(grey(0.03)).toBeGreaterThan(0.03);
-    expect(grey(0.14)).toBeLessThan(grey(0.03) * 0.7);
-    expect(grey(0.14)).toBeGreaterThan(0.005);
-    expect(grey(0.25)).toBe(0);
+    expect(grey(0.03)).toBeCloseTo(grey(0.04), 3);
+    expect(grey(0.03)).toBeGreaterThan(0.02);
+    expect(grey(0.17)).toBeLessThan(grey(0.03) * 0.7);
+    expect(grey(0.14)).toBeGreaterThan(0.003);
+    expect(grey(0.3)).toBe(0);
     expect(grey(0.03, "hair")).toBe(0);
   });
 
   it("of a texture is mixed as it was painted when the file is decoded from sRGB", () => {
     // The tests' texture holds 0.5; decoded that is 0.7354 of the screen's.
-    const c = (sheetGamma: number) => paint({ defines: ["TEXTURE"], with: { sheetGamma, baseColor: [1, 1, 1] } })[1]!;
-    expect(c(1) / c(0)).toBeCloseTo(0.7354 / 0.5, 2);
+    const c = (sheetGamma: number) => paint({ tone: "skin", defines: ["TEXTURE"], with: { sheetGamma, baseColor: [1, 1, 1] } })[1]!;
+    expect(c(1) / c(0)).toBeCloseTo(curve(0.7354, SHEET_LOOK.contrast.skin) / curve(0.5, SHEET_LOOK.contrast.skin), 2);
   });
 
   it("of dyed hair is half of its colour at the black roots of its file and none brighter for it; of dyed cloth it goes down to 0.3", () => {
     const dyed = (v: number, tone: SheetTone) => paint({ tone, defines: ["TEXTURE", "TINT"], texel: [v, v, v], with: { baseColor: [0.4, 0.4, 0.4], sheetKind: tone === "hair" ? [0, 0] : [0, 0.000001] } })[1]!;
-    expect(dyed(0, "hair") / dyed(0.9, "hair")).toBeCloseTo(0.5 / (0.3 + 0.85 * 0.9), 4);
-    expect(dyed(0.25, "hair") / dyed(0.9, "hair")).toBeCloseTo((0.3 + 0.85 * 0.25) / (0.3 + 0.85 * 0.9), 4);
+    const whole = curve(0.4 * (0.3 + 0.85 * 0.9));
+    expect(dyed(0, "hair") / dyed(0.9, "hair")).toBeCloseTo(curve(0.4 * 0.5) / whole, 4);
+    expect(dyed(0.25, "hair") / dyed(0.9, "hair")).toBeCloseTo(curve(0.4 * (0.3 + 0.85 * 0.25)) / whole, 4);
     expect(dyed(0, "cloth") / dyed(0.9, "cloth")).toBeCloseTo(0.3 / (0.3 + 0.85 * 0.9), 3);
   });
 
@@ -126,8 +130,42 @@ describe("the paint", () => {
     // White and skin, over 0.78 as bright, as they are; part of it in between.
     expect(back([0.8, 0.79, 0.79])).toEqual([1, 1, 1]);
     const pink = (more: number) => back([0.86 + more, 0.66 + more, 0.72 + more]);
-    expect([pink(0.02), pink(0.06)[1]! === 1]).toEqual([expect.not.arrayContaining([1, 1, 1]), true]);
+    expect(pink(0.02)[1]).toBeLessThan(1);
+    expect(pink(0.06)[1]).toBe(1);
     expect(back([0.6, 0.6, 0.6])[1]).toBeLessThan(back([0.7, 0.7, 0.7])[1]!);
+  });
+
+  /** How far apart a colour's channels are, by its greatest. */
+  const clear = (c: readonly number[]): number => (Math.max(...c) - Math.min(...c)) / Math.max(...c);
+  const NAVY = [0.08, 0.1, 0.2], PLUM = [0.5, 0.3, 0.4];
+
+  it("of cloth and hair is clearer than in the file, of skin as it is, of a dyed garment the dye's own", () => {
+    for (const tone of ["cloth", "hair"] as const) expect(clear(paint({ tone, with: { baseColor: PLUM } }))).toBeGreaterThan(clear(PLUM) * 1.2);
+    const skin = paint({ tone: "skin", with: { baseColor: PLUM, sheetLight: [1, 1, 1] } }), plain = paint({ tone: "skin", with: { baseColor: [0.4, 0.4, 0.4], sheetLight: [1, 1, 1] } });
+    expect(clear(of(skin, plain))).toBeCloseTo(clear(PLUM), 2);
+    const dyed = (c: V3) => paint({ defines: ["TEXTURE", "TINT"], texel: [0.8235, 0.8235, 0.8235], with: { baseColor: [...c] } });
+    expect(clear(of(dyed(PLUM), dyed([0.4, 0.4, 0.4])))).toBeCloseTo(clear(PLUM), 2);
+  });
+
+  it("has its brights drawn up and its darks down, skin's by less", () => {
+    const at = (v: number, tone: SheetTone) => paint({ tone, with: { baseColor: [v, v, v] } })[1]!;
+    for (const [v, tone, by] of [[0.45, "hair", SHEET_LOOK.contrast.by], [0.1, "hair", SHEET_LOOK.contrast.by], [0.6, "skin", SHEET_LOOK.contrast.skin]] as const)
+      expect(at(v, tone) / at(SHEET_LOOK.contrast.at, tone)).toBeCloseTo(curve(v, by) / SHEET_LOOK.contrast.at, 2);
+  });
+
+  it("of a navy cloth stays navy when it is lifted, in the light and in the shade", () => {
+    for (const t of [1, 0]) {
+      const c = paint({ with: { vNormal: turned(t), baseColor: NAVY } });
+      expect(clear(c)).toBeGreaterThan(0.6);
+      expect(c[2]).toBeGreaterThan(c[1]!);
+    }
+  });
+
+  it("of white keeps white in the light and a light shade, of half as bright a deep one", () => {
+    const white = (t: number, v = 0.85) => paint({ with: { vNormal: turned(t), baseColor: [v, v, v] } });
+    expect(Math.min(...of(white(1), paint({ with: { baseColor: [1, 1, 1] } })))).toBeGreaterThan(0.97);
+    expect(of(white(0), white(1))).toEqual(share(SHEET_TONES.cloth.shade.map((s) => s + (1 - s) * SHEET_LOOK.pale.shade), SHEET_TONES.cloth.light));
+    expect(of(white(0, 0.4), white(1, 0.4))).toEqual(share(SHEET_TONES.cloth.shade, SHEET_TONES.cloth.light));
   });
 
   it("takes the shade painted into the file: 80 levels move the edge by a whole turn, and under 4 there is a drawn line, whole from 14", () => {
