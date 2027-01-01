@@ -2,6 +2,7 @@ import type { Effect } from "../babylon";
 import { DUSK_LOOK } from "./dusk-look";
 import { FILM, SEEN } from "./film-curve";
 import type { NeonField } from "./neon-field";
+import { otherLightAt } from "./neon-other";
 
 /**
  * The light of the neons on the people (ADR-0143 P1d-2, `?look=neony,postacie`; off without it, and no part of `full`): read off the light in
@@ -269,9 +270,9 @@ export interface SideLight {
 }
 
 /** The second light on a figure standing at `at`, of another hue than the first. */
-export const sideLightAt = (field: Pick<NeonField, "signAt" | "otherAt">, at: Place): SideLight => {
+export const sideLightAt = (field: Pick<NeonField, "signAt" | "around">, at: Place): SideLight => {
   const y = at.y + L.read.up;
-  const o = field.otherAt(at.x, y, at.z, field.signAt(at.x, y, at.z));
+  const o = otherLightAt(field, at.x, y, at.z, field.signAt(at.x, y, at.z));
   const [r, g, b] = figureHueAt({ signAt: () => [...o.color] }, at);
   const t = Math.min(1, Math.max(0, (o.s - L.strength[0]) / (L.strength[1] - L.strength[0])));
   const s = t * t * (3 - 2 * t);

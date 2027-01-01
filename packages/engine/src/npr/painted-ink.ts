@@ -251,7 +251,7 @@ vec4 figureLine(vec3 n, float d, float alpha) {
   float near1 = 1.0 - smoothstep(${f(INK.hem.to[0])}, ${f(INK.hem.to[1])}, d);
   if (near1 > 0.0 && person > 0.5) {
     float drop = max(depthAt(vUV + vec2(o.x, 0.0)) + depthAt(vUV - vec2(o.x, 0.0)), depthAt(vUV + vec2(0.0, o.y)) + depthAt(vUV - vec2(0.0, o.y))) - 2.0 * d;
-    crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * near1 * smoothstep(0.12, 0.22, dot(sceneAt(vUV), vec3(0.299, 0.587, 0.114))));
+    crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(0.03, 0.05, drop)) * near1 * smoothstep(0.12, 0.22, dot(sceneAt(vUV), vec3(0.299, 0.587, 0.114))));
   }
 #endif
   return vec4(max(outline, crease), outline, behind, person);

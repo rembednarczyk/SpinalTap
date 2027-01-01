@@ -162,6 +162,7 @@ void main(void) {
 #endif
 #ifdef LINING
   // A one-piece's cut-out panels, lined: opaque cloth where the file shows bare skin.
+  if (texel.a < ${CUT_EDGE}) raw = lining;
   if (texel.a < ${CUT_EDGE}) texel = vec4(lining, 1.0);
 #endif
 #ifdef ALPHATEST

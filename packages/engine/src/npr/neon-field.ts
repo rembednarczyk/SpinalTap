@@ -69,8 +69,6 @@ export const NEON_FIELD = {
     blush: [0.95, 0.4, 0.44],
   },
   white: [0.5, 0.38, 0.95],
-  /** How far apart two hues are, of a grey-free colour's three channels, for the second light on a figure to be another one's. */
-  unlike: 0.7,
   /** A map's boards hang high and are weak: on the street this power of their light, or none of it would come three metres off the wall. */
   low: 0.7,
   /** Over the street the light on it is taken (m). */
@@ -142,22 +140,6 @@ interface Job {
   readonly street: Float32Array;
   next: number;
 }
-
-type Rgb = readonly [number, number, number];
-
-/** A second light at a place (`NeonField.otherAt`). */
-export interface OtherLight {
-  readonly color: Rgb;
-  readonly x: number;
-  readonly z: number;
-  readonly s: number;
-}
-
-/** A colour's hue, grey taken out of it and its brightest channel 1; null for one too grey to have a hue. */
-const clearHue = (c: Rgb): Rgb | null => {
-  const [low, top] = [Math.min(...c), Math.max(...c)];
-  return top <= 0 || (top - low) / top < 0.5 ? null : [(c[0] - low) / (top - low), (c[1] - low) / (top - low), (c[2] - low) / (top - low)];
-};
 
 export class NeonField {
   readonly step: number;
@@ -492,24 +474,8 @@ export class NeonField {
     return out;
   }
 
-  /** The light at a place of the sources whose hue is clear and unlike `than` (linear): its colour, the way to it over the ground and how strong it is. */
-  otherAt(x: number, y: number, z: number, than: Rgb): OtherLight {
-    const main = clearHue(than);
-    const out = { color: [0, 0, 0] as [number, number, number], x: 0, z: 0, s: 0 };
-    this.around(x, y, z, (s, light, dx, dz) => {
-      const hue = clearHue(s.color);
-      if (!hue || (main && Math.hypot(hue[0] - main[0], hue[1] - main[1], hue[2] - main[2]) < F.unlike)) return;
-      const d = Math.hypot(dx, dz) || 1;
-      for (const c of [0, 1, 2] as const) out.color[c] += s.color[c] * light ** 3;
-      out.x += (dx / d) * light;
-      out.z += (dz / d) * light;
-      out.s += light;
-    });
-    return out;
-  }
-
   /** Every source that lights a place, no building in its way: how strong it is there and the way to it. */
-  private around(x: number, y: number, z: number, each: (s: NeonSource, light: number, dx: number, dz: number) => void): void {
+  around(x: number, y: number, z: number, each: (s: NeonSource, light: number, dx: number, dz: number) => void): void {
     const [bx, bz] = [Math.floor(x / F.block), Math.floor(z / F.block)];
     for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz - 1; k <= bz + 1; k++) {
       for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {
