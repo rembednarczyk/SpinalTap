@@ -260,13 +260,13 @@ describe("the mist's uniform and the steam", () => {
   const made = (lite = false) => {
     const neon = new ToonNeon({ getEngine: () => ({}) } as unknown as Scene, true, lite);
     let v = { x: 0, y: 0, z: 0, w: 0 };
-    neon.apply({ options: { defines: [NEON_AIR], samplers: [NEON_AIR_SAMPLER] }, setVector4: (name: string, to: typeof v) => (expect(["neonAir", "neonSteam"]).toContain(name), name === "neonAir" && (v = to)) } as unknown as ShaderMaterial);
+    neon.apply({ options: { defines: [NEON_AIR], samplers: [NEON_AIR_SAMPLER] }, setVector4: (name: string, to: typeof v) => (expect(name).toBe("neonAir"), (v = to)) } as unknown as ShaderMaterial);
     let ms = 0;
     return { neon, now: () => v, frame: (dt: number, x: number, street: number, slice = 1e9) => neon.update(dt, { x, z: 8 }, street, slice, () => ms++) };
   };
 
-  it("says how many readings, on a phone three, and how much night there is", () => {
-    expect([made().now().y, made(true).now().y]).toEqual([8, 3]);
+  it("says how many readings, on a phone the half, and how much night there is", () => {
+    expect([made().now().y, made(true).now().y]).toEqual([8, 4]);
     const { neon, now, frame } = made();
     frame(0.1, 0, 0);
     expect(now().z).toBe(1);
@@ -308,7 +308,7 @@ describe("the mist's uniform and the steam", () => {
     const { neon } = made();
     const set: string[] = [];
     const apply = (defines: string[]) => (set.splice(0), neon.apply({ options: { defines, samplers: [] }, setVector4: (name: string) => set.push(name) } as unknown as ShaderMaterial), [...set]);
-    expect([apply([NEON]), apply([NEON_AIR]), apply([NEON, NEON_AIR]), apply([])]).toEqual([["neonAt"], ["neonAir", "neonSteam"], ["neonAt", "neonAir", "neonSteam"], []]);
+    expect([apply([NEON]), apply([NEON_AIR]), apply([NEON, NEON_AIR]), apply([])]).toEqual([["neonAt"], ["neonAir"], ["neonAt", "neonAir"], []]);
     new ToonNeon({} as Scene, false, false).apply(null as never);
   });
 

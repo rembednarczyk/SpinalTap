@@ -56,6 +56,7 @@ export const enWorld = {
   "metro.refusal.notAtKiosk": "Tickets are sold only at the kiosk.",
   "metro.refusal.sameStation": "You're at this station.",
   "metro.refusal.funds": "Not enough zlotys for a ticket.",
+  "metro.refusal.map": "The map at that station did not load. Try again.",
   // The line map at the kiosk and the metro layer of the maps (ADR-0071).
   "metro.layer": "Metro",
   "metro.layer.toggle": "Metro line on the map",

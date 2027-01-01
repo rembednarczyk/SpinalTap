@@ -2,6 +2,7 @@
 
     python3 -I tools/garments/garment_extract.py SOURCE.vrm OUT.glb --recipe tools/garments/garments.json --id jacket-techwear
     python3 -I tools/garments/garment_extract.py --hem Y IN.glb OUT.glb
+    python3 -I tools/garments/garment_extract.py --vents IN.glb OUT.glb --recipe tools/garments/garments.json --id jacket-techwear
 
 The recipe (`garments.json`) names the source file by its sha256, the materials whose primitives
 make the garment and, where the garment shares a material with other parts (an exported model
@@ -24,7 +25,17 @@ with merged materials), the UV rectangles of its triangles. The result:
   the hem stays one welded line; its position, normal and UV are interpolated along the edge, its
   weights are the edge ends' blended per bone, the four largest kept and normalised. Unused
   vertices go, the others keep their order; the root node's `extras` gain `"hem"`. `--hem`
-  shortens an already extracted GLB the same way.
+  shortens an already extracted GLB the same way;
+- with `"vents": [[x0, y0, x1, y1], ...]` in the recipe (pixels of the atlas, x1 and y1 outside),
+  the row of pixels right over each rectangle goes on down through it, opaque. A long coat's
+  texture is cut out (alpha) for the vent in its back; cut at the hips, the jacket kept the vent's
+  top as a notch in its hem, and the trousers showed in it (ADR-0132 E8s). `--vents` closes those
+  of an already extracted GLB the same way, with the two below;
+- with `"plain"`, rectangles as those, each is painted over, from the row over it to the row under
+  it: a patch on a sleeve was a dark lozenge in the gang's one green;
+- with `"lining"`, rectangles as those, the triangles whose middle lies in one (UV) go, and the
+  vertices only they used: the lining lay within 2 cm under the shell, which is drawn from both
+  sides, and where the two were pushed off the body alike it came through in specks (ADR-0132 E8s).
 
 The source is untrusted data: it is only parsed (JSON and binary buffers), never executed. The
 output is the same bytes for the same source and recipe.
@@ -432,14 +443,85 @@ def hem(data, y):
     return glb_bytes(js, binary)
 
 
+def written(js, blobs):
+    """The GLB of the JSON with its buffer views made of `blobs` anew."""
+    js['bufferViews'], binary = layout(blobs)
+    js['buffers'] = [{'byteLength': len(binary)}]
+    return glb_bytes(js, binary)
+
+
+def views_of(g):
+    return [g.bin[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']] for v in g.json['bufferViews']]
+
+
+def painted(data, rects, paint):
+    """The bytes of a garment GLB with `paint` done to its atlas for each rectangle."""
+    g = Glb(data)
+    img = np.array(g.image(0).convert('RGBA'))
+    for rect in rects:
+        paint(img, *rect)
+    png = io.BytesIO()
+    Image.fromarray(img).save(png, 'PNG', optimize=True)
+    blobs = views_of(g)
+    blobs[g.json['images'][0]['bufferView']] = png.getvalue()
+    return written(g.json, blobs)
+
+
+def close_vents(data, rects):
+    """The bytes of a garment GLB with the cloth over each rectangle of its atlas going on down through it."""
+    def paint(img, x0, y0, x1, y1):
+        img[y0:y1, x0:x1, :3] = img[y0 - 1, x0:x1, :3]
+        img[y0:y1, x0:x1, 3] = 255
+    return painted(data, rects, paint)
+
+
+def plain(data, rects):
+    """The bytes of a garment GLB with each rectangle of its atlas evened out between the row over it and the row under it."""
+    def paint(img, x0, y0, x1, y1):
+        over, under = img[y0 - 1, x0:x1].astype(float), img[y1, x0:x1].astype(float)
+        k = (np.arange(1, y1 - y0 + 1) / (y1 - y0 + 1))[:, None, None]
+        img[y0:y1, x0:x1] = np.rint(over + (under - over) * k)
+    return painted(data, rects, paint)
+
+
+def without_lining(data, rects):
+    """The bytes of a garment GLB without the triangles whose middle lies in one of the atlas' rectangles."""
+    g = Glb(data)
+    js = g.json
+    tri = g.accessor(5).reshape(-1, 3).astype(int)
+    mid = g.accessor(2)[tri].mean(1) * g.image(0).size
+    gone = np.zeros(len(tri), bool)
+    for x0, y0, x1, y1 in rects:
+        gone |= (mid[:, 0] >= x0) & (mid[:, 0] < x1) & (mid[:, 1] >= y0) & (mid[:, 1] < y1)
+    kept, tri = np.unique(tri[~gone], return_inverse=True)
+    blobs = views_of(g)
+    for i in range(5):
+        v = g.accessor(i)[kept]
+        blobs[i] = v.tobytes()
+        js['accessors'][i]['count'] = len(kept)
+        if 'min' in js['accessors'][i]:
+            js['accessors'][i].update(min=v.min(0).tolist(), max=v.max(0).tolist())
+    blobs[5] = tri.reshape(-1).astype(g.accessor(5).dtype).tobytes()
+    js['accessors'][5]['count'] = tri.size
+    return written(js, blobs)
+
+
+def cleaned(data, recipe):
+    """An extracted garment with what its recipe says of its atlas done."""
+    for key, do in (('vents', close_vents), ('plain', plain), ('lining', without_lining)):
+        data = do(data, recipe[key]) if recipe.get(key) else data
+    return data
+
+
 def extract(data, recipe, size=512):
-    """The garment GLB's bytes from a source file's bytes and its recipe (cut at its `hem`, if any)."""
+    """The garment GLB's bytes from a source file's bytes and its recipe (cut at its `hem` and its atlas `cleaned`, if it says so)."""
     sha = hashlib.sha256(data).hexdigest()
     if recipe.get('sha256') and recipe['sha256'] != sha:
         raise ValueError(f"source sha256 {sha}, the recipe expects {recipe['sha256']}")
     glb = Glb(data)
     out = encode(recipe, *build(glb, recipe, size), sha)
-    return hem(out, recipe['hem']) if recipe.get('hem') is not None else out
+    out = hem(out, recipe['hem']) if recipe.get('hem') is not None else out
+    return cleaned(out, recipe)
 
 
 def main(argv):
@@ -452,12 +534,14 @@ def main(argv):
         print(__doc__)
         return 2
     else:
-        src, dst = args[0], args[1]
+        vents = args[0] == '--vents'
+        src, dst = args[1:3] if vents else args[:2]
         recipes = json.load(open(args[args.index('--recipe') + 1], encoding='utf-8'))['garments']
         rid = args[args.index('--id') + 1]
         recipe = next(r for r in recipes if r['id'] == rid)
         size = int(args[args.index('--size') + 1]) if '--size' in args else 512
-        out = extract(open(src, 'rb').read(), recipe, size)
+        data = open(src, 'rb').read()
+        out = cleaned(data, recipe) if vents else extract(data, recipe, size)
     with open(dst, 'wb') as f:
         f.write(out)
     g = Glb(out)

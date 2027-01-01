@@ -1,14 +1,15 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, MeshClass, Scene, Skeleton, TransformNode, Vector3, VertexBuffer, VertexData } from "../src/babylon";
+import { type AbstractMesh, Matrix, Scene, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
+import { COAT_OUTLINE_WIDTH } from "../src/npr/outline";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
 import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
-import { buildPlate } from "../src/renderer/model-apron";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+import { plateOver } from "../src/renderer/plate-geometry";
 import { readModelFile, serveModels } from "./game-models";
 import { weightsOf } from "./weights-of";
 
@@ -47,6 +48,13 @@ const skinned = (m: AbstractMesh): Vector3[] => {
   return out;
 };
 
+/** How a bone turns what hangs on it from its place at rest, in the world. */
+const turnOf = (m: AbstractMesh, name: RegExp): Matrix => {
+  const at = m.skeleton!.bones.find((b) => name.test(b.name))!.getIndex();
+  const world = m.computeWorldMatrix(true);
+  return Matrix.Invert(world).multiply(Matrix.FromArray(m.skeleton!.getTransformMatrices(m), at * 16)).multiply(world);
+};
+
 /** A triangle of the vest in the character's frame: across (u), up (v) and out from the vest's middle (d). */
 type Tri = readonly (readonly [number, number, number])[];
 
@@ -80,11 +88,12 @@ const piercing = (scene: Scene, id: EntityId, views: CharacterViews): { count: n
   const vest = scene.getMeshByName(`e${id}-vest-plate`)!;
   const body = views.rigOf(id)!.body;
   body.computeWorldMatrix(true);
-  const fwd = body.getDirection(Vector3.Forward());
+  const vp = skinned(vest);
+  // Ahead of the chest, which turns against the hips as she walks: the straps' upright edges are no face of the vest.
+  const fwd = Vector3.TransformNormal(body.getDirection(Vector3.Forward()), turnOf(vest, /upperchest/i));
   fwd.y = 0;
   fwd.normalize();
   const right = Vector3.Cross(Vector3.Up(), fwd).normalize();
-  const vp = skinned(vest);
   const centre = vp.reduce((a, p) => a.addInPlace(p), Vector3.Zero()).scaleInPlace(1 / vp.length);
   const at = (p: Vector3): [number, number, number] => [Vector3.Dot(p.subtract(centre), right), p.y, Vector3.Dot(p.subtract(centre), fwd)];
   const sides: Tri[][] = [[], []];
@@ -164,6 +173,8 @@ describe("the ballistic vest on a model (G-870)", () => {
         expect(Math.min(...p.covered), `e${id} ${name}: front and back`).toBeGreaterThan(100);
       }
     }
+    // Its line is as thin as a jacket's: its edges stand out by themselves (ADR-0132 E8s).
+    for (const [id] of who) expect(scene.getMeshByName(`e${id}-vest-plate`)!.outlineWidth, `e${id}`).toBe(COAT_OUTLINE_WIDTH);
     // Skinned with the model, not hung on a bone.
     for (const [id] of who) expect(scene.getMeshByName(`e${id}-vest-plate`)!.skeleton, `e${id}`).not.toBeNull();
   });
@@ -190,23 +201,39 @@ describe("the ballistic vest on a model (G-870)", () => {
     }
   });
 
-  it("takes over the shoulders the cloth that faces in at the neck only while it faces up 0.4 or more", () => {
-    // A strip of cloth on the shoulder of a 1.7 m figure, its normals to the centre line, `up` of them upwards.
-    const straps = (up: number): number => {
-      const scene = new Scene(new NullEngine());
-      const cloth = new MeshClass("cloth", scene);
-      const strip = [0.055, 1.36, -0.02, 0.065, 1.36, -0.02, 0.06, 1.36, 0.02];
-      const data = new VertexData();
-      // The figure's height and centre line come from every vertex: feet, crown, and the strip's mirror image.
-      data.positions = [...strip, ...strip.map((v, i) => (i % 3 === 0 ? -v : v)), 0, 0, 0, 0, 1.7, 0];
-      data.normals = Array.from({ length: 8 }, () => [-Math.sqrt(1 - up * up), up, 0]).flat();
-      data.indices = [0, 1, 2];
-      data.applyToMesh(cloth);
-      cloth.skeleton = new Skeleton("bones", "bones", scene);
-      cloth.metadata = { toonSource: { source: { part: "torso" } } };
-      return buildPlate(scene, "plate", [cloth], new TransformNode("body", scene))?.getTotalIndices() ?? 0;
+  it("lies on a top of its own shape, whatever hangs out of it, or is none where the top has a hole", () => {
+    /** A barrel of a top, 24 sides, from the hips to the neck, its middle row `out` further ahead. */
+    const top = (out: number, from = 0.85) => {
+      const [positions, indices]: [number[], number[]] = [[], []];
+      const rows = [from, 1.05, 1.1, 1.15, 1.26, 1.31];
+      rows.forEach((y, j) => {
+        const r = y > 1.3 ? 0.05 : 0.12;
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * 2 * Math.PI;
+          positions.push(r * Math.sin(a), y, r * Math.cos(a) + (j === 2 && i === 0 ? out : 0));
+          if (j > 0) indices.push((j - 1) * 24 + i, j * 24 + i, j * 24 + ((i + 1) % 24), (j - 1) * 24 + i, j * 24 + ((i + 1) % 24), (j - 1) * 24 + ((i + 1) % 24));
+        }
+      });
+      return { positions, indices, bones: () => [[3, 0.5], [4, 0.5]] as const };
     };
-    expect([straps(0.3), straps(0.39)]).toEqual([0, 0]);
-    expect([straps(0.41), straps(0.9)].every((n) => n > 0)).toBe(true);
+    const points = (p: readonly number[]) => Array.from({ length: p.length / 3 }, (_, i) => p.slice(i * 3, i * 3 + 3) as [number, number, number]);
+    const plain = plateOver(top(0))!;
+    const folded = points(plateOver(top(0.01))!.positions);
+    // The hem is one straight line, and the plate stands ahead of a fold.
+    expect(Math.min(...points(plain.positions).map(([, y]) => y))).toBeCloseTo(0.9625, 3);
+    expect(Math.max(...folded.map(([, , z]) => z))).toBeGreaterThan(0.13 + 0.01);
+    for (let i = 0; i < plain.shares.length; i += 4) expect(plain.shares.slice(i, i + 4).reduce((s, w) => s + w)).toBeCloseTo(1, 6);
+    expect(plateOver(top(0, 1))).toBeNull();
+    // Graphite cloth, its darker binding, the webbing and its stitches: four of one grey, told apart.
+    const tones = new Set(plain.colours.filter((_, i) => i % 4 === 0).map((r) => Math.round(r * 255)));
+    expect([0x30, 0x1e, 0x12, 0x0a].filter((tone) => !tones.has(tone))).toEqual([]);
+    // The walls of a side band go 6 mm into the cloth: no gap under its edge, and none of them through to the skin.
+    const band = points(plain.positions).filter(([x, y, z]) => Math.abs(z) < 0.05 && Math.abs(x) > 0.09 && y > 0.98 && y < 1.08);
+    const deep = 0.12 - Math.min(...band.map(([x, , z]) => Math.hypot(x, z)));
+    expect(deep).toBeGreaterThan(0.005);
+    expect(deep).toBeLessThan(0.008);
+    // The boards follow the chest to their own sides, 10 cm from the middle.
+    const side = points(plain.positions).filter(([x, y, z]) => z > 0.05 && Math.abs(x) > 0.085 && Math.abs(x) < 0.1 && y > 1 && y < 1.15);
+    expect(Math.max(...side.map(([, , z]) => z))).toBeLessThan(0.115);
   });
 });

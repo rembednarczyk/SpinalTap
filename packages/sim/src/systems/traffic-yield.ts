@@ -282,7 +282,8 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     const fwd = dx * pose.tx + dz * pose.tz;
     const lat = dx * pose.tz - dz * pose.tx;
     if (!b.player && Math.abs(fwd) < st.half.l + b.body.radius + NEAR_MOVE && Math.abs(lat) < st.half.w + b.body.radius + NEAR_MOVE) out.near.push(b);
-    if (fwd < -st.half.l - BODY || fwd > far) continue;
+    // One behind its rear face it drives away from: a walker pressed against it there, going its way, held it for good (G-2325).
+    if (fwd < -st.half.l || fwd > far) continue;
     // Beside its way it is read within its reach as before ADR-0133 P2a, not its reaction's way on (G-1850): there it held a
     // vehicle off the middle of its lane for that much longer, the player still far ahead of it.
     if (b.player && fwd <= reach && Math.abs(lat) < st.half.w + BODY + PASS_ROOM + SIDE_MARGIN) out.beside = lat;

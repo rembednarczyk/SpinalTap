@@ -7,6 +7,7 @@ import { LEVEL_GAP, firingPosition, levelSearch, routeAcrossLevels } from "../..
 import { type Detour, SAME_FLOOR, chaseDetour, detourStep, followDetour, cutOffNear, planDetour, straightWalk } from "./steering";
 import { CHASE_DRIFT, lentChase, planChase } from "./chase-plan";
 import { deckLanding } from "./deck-landing";
+import { roundCars } from "./round-cars";
 import type { Ganger } from "./ganger-perception";
 import type { WalkPlan, WalkProgress } from "../../world/components";
 
@@ -98,6 +99,9 @@ export class GangerWalk {
   homeward = false;
   /** The point the last walk this step stepped towards (a step of the way to `goal`); fresh whenever `walking`. */
   private toward = { x: 0, z: 0 };
+
+  /** The goal the near window leads to round the walls, where the step to go this time is one of that way (`head`). */
+  private led: Vec3 | null = null;
 
   constructor(private readonly at: GangerBinding) {}
 
@@ -207,7 +211,9 @@ export class GangerWalk {
       if (p) return p;
     }
     if (!this.unsticking() && straightWalk(ctx.world, from, goal)) return goal;
-    return detourStep(ctx.world, from, goal);
+    const step = detourStep(ctx.world, from, goal);
+    if (step) this.led = goal;
+    return step;
   }
 
   /**
@@ -345,9 +351,12 @@ export class GangerWalk {
     self.velocity = { x: (dx / d) * speed, y: 0, z: (dz / d) * speed };
   }
 
-  private moveTowards(x: number, z: number, sidestep = true): void {
-    const self = this.at.self;
-    if (!self) return;
+  private moveTowards(goalX: number, goalZ: number, sidestep = true): void {
+    const { ctx, self } = this.at;
+    if (!ctx || !self) return;
+    // Round the cars that stand on the way, which the steering's solids have not (G-2323); with no way by them, at them as ever.
+    const { x, z } = roundCars(ctx, self.position, { x: goalX, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };
+    this.led = null;
     const dx = x - self.position.x;
     const dz = z - self.position.z;
     const d = Math.hypot(dx, dz);
