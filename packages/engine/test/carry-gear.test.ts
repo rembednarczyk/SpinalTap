@@ -26,8 +26,8 @@ const armed = (weapons: Partial<Weapons>, garments: AppearanceDescriptor["garmen
 const HEBI = { torso: GARMENT_CATALOG.hebi_jacket.look, legs: GARMENT_CATALOG.cargo_pants.look };
 const VEST: AppearanceDescriptor["garments"] = { torso: { tint: "vest", attachments: [{ point: "chest", mesh: "vest-plate" }] } };
 
-/** A cast file dressed as the game does it; `bent`: its body leans as the file comes. */
-const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, lite = false } = {}) => {
+/** A cast file dressed as the game does it; `bent`: its body leans as the file comes, `tipped`: all of it does. */
+const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, tipped = false, lite = false } = {}) => {
   vi.stubGlobal("fetch", (url: string) => {
     const path = url.replace(/^\.\//, "");
     const b = read(new URL(`../../app/public/${path.startsWith("garments/") ? path : `models/${path}`}`, import.meta.url));
@@ -43,6 +43,9 @@ const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, lite 
   const legs = model.meshes.find((m) => toonSourceOf(m)?.source.part === "legs") as Mesh;
   const bare = { vertices: legs.getTotalVertices(), indices: legs.getTotalIndices(), subMeshes: legs.subMeshes.length, geometry: legs.geometry };
   rig.body.rotation.x = bent;
+  if (tipped) rig.root.rotation.set(0.4, 0, 0.2);
+  // As the frame before left them.
+  for (const n of [rig.root, ...rig.root.getChildTransformNodes(false)]) n.computeWorldMatrix(true);
   loadouts.set(rig, look, "c");
   loadouts.setModel(rig, { retarget, meshes: model.meshes });
   await loadouts.dress.settled();
@@ -123,10 +126,13 @@ describe("belts and holsters on the game's figures", () => {
   it("the vest and the strap over it are the same on a figure that bent over as its file came", async () => {
     const at = (d: Dressed) => Array.from((d.clothes.find((m: AbstractMesh) => /vest/.test(m.name)) as Mesh).getVerticesData(VertexBuffer.PositionKind)!);
     const look = armed({ primary: "rifle" }, VEST);
-    const [straight, bent] = [await dress("ganger.vrm", look), await dress("ganger.vrm", look, { bent: 0.5 })];
-    const [a, b] = [at(straight), at(bent)];
-    expect(b).toHaveLength(a.length);
-    expect(Math.max(...a.map((x, i) => Math.abs(x - b[i]!)))).toBeLessThan(1e-4);
+    const [straight, bent, tipped] = [await dress("ganger.vrm", look), await dress("ganger.vrm", look, { bent: 0.5 }), await dress("ganger.vrm", look, { bent: 0.5, tipped: true })];
+    const a = at(straight);
+    for (const b of [at(bent), at(tipped)]) {
+      expect(b).toHaveLength(a.length);
+      expect(Math.max(...a.map((x, i) => Math.abs(x - b[i]!)))).toBeLessThan(1e-4);
+    }
+    expect(tipped.rig.root.rotation.asArray()).toEqual([0.4, 0, 0.2]);
     // It bends over still.
     expect(bent.rig.body.rotation.x).toBe(0.5);
     expect(strapsOf(bent).least).toBeGreaterThan(0.002);
@@ -144,6 +150,24 @@ describe("belts and holsters on the game's figures", () => {
     expect(armedOne.jacket.map((z) => z + 0)).toEqual([0]);
     expect(armedOne.under.length).toBeGreaterThan(0);
     expect(armedOne.under.every((z) => z === 3)).toBe(true);
+  });
+
+  it("the jacket already on goes back under the straps of a weapon that comes, and forward when it goes", async () => {
+    const d = await dress("ganger.vrm", armed({}, HEBI));
+    const depths = () => [/^c-jacket-techwear$/, /jacket-techwear-rest$/].map((name) => [...new Set(d.scene.meshes.filter((m) => name.test(m.name)).map((m) => m.material!.zOffset + 0))]);
+    const change = async (look: AppearanceDescriptor) => { d.loadouts.set(d.rig, look, "c"); await new Promise((r) => setTimeout(r, 0)); return depths(); };
+    expect(depths()).toEqual([[-2], [0]]);
+    expect(await change(armed({ primary: "smg" }, HEBI))).toEqual([[0], [3]]);
+    expect(await change(armed({}, HEBI))).toEqual([[-2], [0]]);
+  });
+
+  it("the trousers of a figure that goes are the file's again, for the next in them", async () => {
+    for (const go of [(d: Dressed) => d.loadouts.setModel(d.rig, null), (d: Dressed) => d.loadouts.dispose(d.rig)]) {
+      const d = await dress("seki.vrm", armed({ secondary: "pistol" }));
+      expect(d.legs.geometry).not.toBe(d.bare.geometry);
+      go(d);
+      expect(d.legs.geometry).toBe(d.bare.geometry);
+    }
   });
 
   it("at the wheel the sheath is off and the belt stays, and it comes back after", async () => {
