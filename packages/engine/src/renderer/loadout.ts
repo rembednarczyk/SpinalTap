@@ -5,6 +5,7 @@ import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 import { CarryGear } from "./carry-gear";
 import type { CharacterRig } from "./characters";
+import type { DrawnWeapon } from "./draw-reach";
 import { FACTION_COLORS } from "./faction-colors";
 import { GarmentAssets, isSkinnedGarment } from "./garment-assets";
 import { GarmentDresser } from "./garment-dress";
@@ -21,7 +22,7 @@ import { Stowage } from "./stowage";
 import { dressWeapon } from "./weapon-dress";
 
 /** The node's world matrix now, its parents' first: the rig moved this frame, before the scene renders. */
-const freshWorld = (node: TransformNode) => {
+export const freshWorld = (node: TransformNode) => {
   const chain: TransformNode[] = [];
   for (let n: TransformNode | null = node; n; n = n.parent instanceof TransformNode ? n.parent : null) chain.unshift(n);
   for (const n of chain) n.computeWorldMatrix(true);
@@ -243,7 +244,23 @@ export class Loadouts {
       if (!m) continue;
       m.node.rotationQuaternion = turn ? (m.node.rotationQuaternion ?? new Quaternion()).copyFrom(turn) : null;
       if (!turn) m.node.rotation.x = wrist;
+      // In the middle of the fist but on its way there (`draw-reach.ts`).
+      m.node.position.setAll(0);
     }
+  }
+
+  /** The weapon under way between its place and the hand of a dressed figure (ADR-0132 E14j); null where the hand is not to go for it. */
+  drawnOf(rig: CharacterRig): DrawnWeapon | null {
+    const s = this.states.get(rig);
+    const fist = s?.model?.fist;
+    if (!s || !fist || s.seated) return null;
+    const { active, melee } = s.look.weapons;
+    const { mounted } = s;
+    const stowed = mounted[active === "secondary" ? "hip" : active === "melee" ? "stowedMelee" : "back"];
+    const held = rig.grip ? mounted.long : mounted.model;
+    if (!stowed || !held) return null;
+    const way = active === "secondary" ? "hip" : active === "primary" ? "back" : melee === "blade" ? "shoulder" : "belt";
+    return { way, stowed: stowed.node, held: held.node, grip: rig.grip, fist: fist.position };
   }
 
   /**

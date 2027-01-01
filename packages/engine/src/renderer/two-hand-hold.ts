@@ -170,7 +170,7 @@ export interface HandFrame {
 const gunRight = (pose: GunPose): Vector3 => Vector3.Cross(pose.top, pose.barrel);
 
 /** Right hand on the grip: the gun's frame, the fingers turned down and to the left by the grip's angles. */
-const rightHand = (pose: GunPose, g: TwoHandGrip): HandFrame => {
+export const rightHand = (pose: GunPose, g: TwoHandGrip): HandFrame => {
   const side = gunRight(pose);
   const f1 = pose.barrel.scale(Math.cos(g.yaw)).subtract(side.scale(Math.sin(g.yaw)));
   const x = side.scale(Math.cos(g.yaw)).add(pose.barrel.scale(Math.sin(g.yaw)));
@@ -231,7 +231,7 @@ export const solveArm = (shoulder: Vector3, upper: number, fore: number, target:
 };
 
 /** The wrist that puts the hand's centre, shifted `side` (−1 right, +1 left) towards its palm, on `centre`. */
-const wristFor = (centre: Vector3, hand: HandFrame, palm: Vector3, side: number): Vector3 =>
+export const wristFor = (centre: Vector3, hand: HandFrame, palm: Vector3, side: number): Vector3 =>
   centre
     .subtract(hand.x.scale(side * PALM_SIDE + (side < 0 ? palm.x : -palm.x)))
     .subtract(hand.y.scale(palm.y))
@@ -273,6 +273,18 @@ export const twoHandTargets = (g: TwoHandGrip, reach: ArmReach, aim: number, til
 };
 
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
+
+/** The left arm to the fore-end of a gun on its way up (`draw-reach.ts`), `w` of the way, its shoulder and the chest it hangs from where they are now. */
+export const leftArmTo = (rig: CharacterRig, pose: GunPose, g: TwoHandGrip, shoulder: Vector3, chest: Quaternion, w: number): void => {
+  const reach = rig.reach ?? rigReach(rig);
+  const hand = leftHand(pose);
+  const s = solveArm(shoulder, reach.upper, reach.fore, wristFor(gunPoint(pose, g, g.fore), hand, reach.palm, 1), POLE_L, hand);
+  const arm = Quaternion.Inverse(chest).multiply(Quaternion.FromEulerAngles(s.arm.x, s.arm.y, s.arm.z)).toEulerAngles();
+  applyArm(rig.armL, rig.elbowL, rig.wristL, { ...s, arm }, w);
+};
+
+/** How far the left arm is the gun's over a draw of a dressed figure: it comes as the gun does, past the half; before that the gun is on the back. */
+export const leftJoins = (rig: CharacterRig): number => (rig.reach ? smoothstep(Math.min(1, Math.max(0, (rig.drawn - 0.7) / 0.3))) : 1);
 
 /** How far the body turns into the bladed stance: with the aim, once the gun is in both hands. */
 export const bladeOf = (rig: CharacterRig, w: number): number => (BLADE.hip + (BLADE.aimed - BLADE.hip) * smoothstep(Math.min(1, Math.max(0, rig.aim)))) * w;

@@ -14,6 +14,8 @@ import { CharacterDeaths } from "./character-deaths";
 import { CharacterKit } from "./character-kit";
 import { withinDrawDistance } from "./character-lod";
 import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
+import { layInFist, reachForWeapon, reachesForWeapon } from "./draw-reach";
+import { freshWorld } from "./loadout";
 import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, clearCutArms, hangBag, keepOffBody, reachOthers } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
@@ -435,9 +437,24 @@ export class CharacterViews implements FxActors {
     this.dropped.update(dt, eye);
     this.fallen.update(dt, eye);
     this.models.update(dt, clock);
-    for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
+    for (const v of this.views.values()) {
+      if (!v.rig.root.isEnabled(false)) continue;
+      this.kit.loadouts.update(v.rig);
+      if (reachesForWeapon(v.rig, dt)) this.reach(v.rig);
+    }
     for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
     for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);
+  }
+
+  /** The hand on its way to the weapon and with it (ADR-0132 E14j), and the model after it. */
+  private reach(rig: CharacterRig): void {
+    const model = this.models.of(rig)?.retarget;
+    const weapon = model && this.kit.loadouts.drawnOf(rig);
+    const arms = weapon && model.armsNow(freshWorld);
+    if (!arms) return;
+    reachForWeapon(rig, weapon, arms, freshWorld);
+    model.update(0);
+    layInFist(rig, weapon, freshWorld);
   }
 
   /** Hides the player's body in first person. */

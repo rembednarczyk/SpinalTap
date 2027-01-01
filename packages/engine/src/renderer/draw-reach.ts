@@ -1,0 +1,271 @@
+import { type Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
+import { setTurn } from "./arm-clear";
+import type { CharacterRig } from "./character-rig";
+import { DRAW_CLIPS, type DrawKnot } from "./clips/draw-clips.generated";
+import type { TwoHandGrip } from "./two-hand-grip";
+import { type GunPose, type HandFrame, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
+
+/*
+ * The right hand goes to a weapon where it hangs on this figure and brings it up (ADR-0132 E14j). The way is the
+ * clips' (`draw-clips.generated.ts`), its end is the grip itself: read off the figure as it stands this frame, in
+ * its clothes and its stride. All of it is a function of `rig.drawn`, so putting away is the same way back, and
+ * turning round half way goes on from where the hand is.
+ */
+
+/** Which clip has the way to a weapon, by where it hangs. */
+export type DrawWay = keyof typeof DRAW_CLIPS;
+
+/** What the hand goes for: the weapon's holder where it hangs and in the hand, both the grip at the origin, the barrel along -Y, the top along +Z. */
+export interface DrawnWeapon {
+  readonly way: DrawWay;
+  readonly stowed: TransformNode;
+  readonly held: TransformNode;
+  /** A long gun's grip; null for one held in the fist alone. */
+  readonly grip: TwoHandGrip | null;
+  /** The middle of the fist in the hand's frame, where a one-handed weapon's grip sits. */
+  readonly fist: Vector3;
+}
+
+/** The model's arms now, in the rig body's frame (`HumanoidRetarget.armsNow`). */
+export interface ArmsNow {
+  readonly shoulderR: Vector3;
+  readonly elbowR: Vector3;
+  readonly wristR: Vector3;
+  readonly shoulderL: Vector3;
+  readonly upper: number;
+  readonly fore: number;
+  readonly palm: Vector3;
+}
+
+/** The hand is on the grip from so much before the half of the draw, where the weapon changes its place, to so much after it. */
+const ON_GRIP = 0.03;
+/** The share of the way there over which the hand goes from the pose it had over to the clip's way. */
+const OFF_POSE = 0.45;
+/** From this share of the way up on, it goes over to the pose the weapon is held in. */
+const INTO_POSE = 0.3;
+/** The left hand comes to the fore-end from this share of the way up on. */
+const LEFT_FROM = 0.45;
+/** A hand turns against its forearm by so much: bent, and rolled about it (radians). What the grip asks over that, the weapon turns in the fist. */
+const WRIST = { bend: 1.05, roll: 1.4 } as const;
+/** An elbow folds no further than this (the least angle between the two, radians). */
+const ELBOW_LEAST = (35 * Math.PI) / 180;
+/** An arm taken by something else leaves the way, or comes back to it, so fast (shares per second). */
+const LETS_GO = 9;
+/** A handle stands so far from along the forearm towards the thumb in a fist that closes on it (radians). */
+const HANDLE_TURN = 1.35;
+
+/**
+ * The way the barrel and the top go between the place a weapon hangs and the pose it is held in (right, up, ahead):
+ * out of the holster along it, a long gun past the right side muzzle down, a blade over the right shoulder, its tip round behind.
+ */
+const TURNS: Readonly<Record<DrawWay, readonly (readonly [barrel: Vec, top: Vec])[]>> = {
+  hip: [[[0.1, -0.9, 0.3], [0.1, 0.3, 0.95]]],
+  back: [[[0.35, -0.92, 0.15], [0.6, 0.2, 0.75]]],
+  shoulder: [[[0.1, -0.5, -0.85], [0.3, -0.85, 0.45]], [[0.45, 0.75, -0.5], [-0.1, -0.5, -0.85]]],
+  belt: [[[-0.25, -0.6, 0.75], [0, 0.75, 0.6]]],
+};
+type Vec = readonly [number, number, number];
+
+const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
+const smooth = (t: number): number => {
+  const c = clamp01(t);
+  return c * c * (3 - 2 * c);
+};
+const v3 = (a: Vec): Vector3 => new Vector3(a[0], a[1], a[2]);
+
+/** The wrist and the elbow of a clip `t` of the way, in metres from the shoulder; `ahead` -1: the same way before the body instead of behind it. */
+const knotAt = (knots: readonly DrawKnot[], t: number, long: number, ahead: 1 | -1): { wrist: Vector3; elbow: Vector3 } => {
+  const at = clamp01(t) * (knots.length - 1);
+  const i = Math.min(knots.length - 2, Math.floor(at));
+  const k = [-1, 0, 1, 2].map((n) => knots[Math.min(knots.length - 1, Math.max(0, i + n))]!);
+  const f = at - i;
+  const [f2, f3] = [f * f, f * f * f];
+  // Catmull-Rom: no corner at a knot.
+  const w = [(-f3 + 2 * f2 - f) / 2, (3 * f3 - 5 * f2 + 2) / 2, (-3 * f3 + 4 * f2 + f) / 2, (f3 - f2) / 2];
+  const axis = (n: number): number => k.reduce((sum, knot, j) => sum + knot[n]! * w[j]!, 0) * long;
+  return { wrist: new Vector3(axis(0), axis(1), ahead * axis(2)), elbow: new Vector3(axis(3), axis(4), ahead * axis(5)) };
+};
+
+const frameOf = (q: Quaternion): HandFrame => ({
+  x: new Vector3(1, 0, 0).applyRotationQuaternion(q),
+  y: new Vector3(0, 1, 0).applyRotationQuaternion(q),
+  z: new Vector3(0, 0, 1).applyRotationQuaternion(q),
+});
+const turnOf = ({ x, y, z }: HandFrame): Quaternion => Quaternion.RotationQuaternionFromAxis(x, y, z);
+
+/** The mount's turn with the barrel and, as near as it goes, the top those ways. */
+const mountTurn = ([barrel, top]: readonly [Vec, Vec]): Quaternion => {
+  const y = v3(barrel).normalize().negate();
+  const z = v3(top);
+  z.subtractInPlace(y.scale(Vector3.Dot(z, y))).normalize();
+  return turnOf({ x: Vector3.Cross(y, z), y, z });
+};
+const VIA = Object.fromEntries(Object.entries(TURNS).map(([way, turns]) => [way, turns.map(mountTurn)])) as unknown as Record<DrawWay, readonly Quaternion[]>;
+
+/** From the first turn to the last past the ones between, as a Bezier curve goes. */
+const alongTurns = (turns: readonly Quaternion[], t: number): Quaternion => {
+  let now = [...turns];
+  while (now.length > 1) now = now.slice(1).map((q, i) => Quaternion.Slerp(now[i]!, q, t));
+  return now[0]!;
+};
+
+/** A hand's turn against its forearm no further than a wrist goes (`WRIST`). */
+const withinWrist = (q: Quaternion): Quaternion => {
+  const n = Math.hypot(q.y, q.w);
+  const sign = q.w < 0 ? -1 : 1;
+  const roll = n < 1e-6 ? Quaternion.Identity() : new Quaternion(0, (sign * q.y) / n, 0, (sign * q.w) / n);
+  const bend = q.multiply(Quaternion.Inverse(roll));
+  const less = (turn: Quaternion, most: number): Quaternion => {
+    const angle = 2 * Math.acos(Math.min(1, Math.abs(turn.w)));
+    return angle <= most ? turn : Quaternion.Slerp(Quaternion.Identity(), turn, most / angle);
+  };
+  return less(bend, WRIST.bend).multiply(less(roll, WRIST.roll));
+};
+
+const poseOf = (origin: Vector3, turn: Quaternion): GunPose => {
+  const { y, z } = frameOf(turn);
+  return { origin, barrel: y.negate(), top: z };
+};
+
+/** The hand that holds a weapon turned so, its fingers the way `fingers` points where the weapon leaves it that freedom. */
+const handOn = (w: DrawnWeapon, turn: Quaternion, fingers: Vector3): Quaternion => {
+  const pose = poseOf(Vector3.Zero(), turn);
+  if (w.grip) return turnOf(rightHand(pose, w.grip));
+  if (w.way === "hip") return turn;
+  // A handle: the thumb towards the tip, the fingers round it any way.
+  const along = pose.barrel;
+  const across = fingers.subtract(along.scale(Vector3.Dot(fingers, along)));
+  if (across.lengthSquared() < 1e-6) return turn;
+  across.normalize();
+  const tip = Quaternion.RotationAxis(Vector3.Right(), -(Math.PI / 2 - HANDLE_TURN));
+  return turnOf({ x: Vector3.Cross(across.negate(), along), y: across.negate(), z: along }).multiply(tip);
+};
+
+/** The wrist for the middle of the fist on `centre`. */
+const wristOn = (w: DrawnWeapon, arms: ArmsNow, centre: Vector3, hand: Quaternion): Vector3 =>
+  w.grip ? wristFor(centre, frameOf(hand), arms.palm, -1) : centre.subtract(w.fist.applyRotationQuaternion(hand));
+
+/** Where the hand closes on a weapon whose holder is there. */
+const centreOf = (w: DrawnWeapon, origin: Vector3, turn: Quaternion): Vector3 => (w.grip ? gunPoint(poseOf(origin, turn), w.grip, w.grip.fist) : origin);
+
+interface Shown {
+  /** How far the arm is on the way (1) and not something else's (0). */
+  share: number;
+}
+const states = new WeakMap<CharacterRig, Shown>();
+
+/** Nothing else has the arm. */
+const armFree = (rig: CharacterRig): boolean =>
+  rig.dying === null && !rig.swing && !rig.fists && rig.roll === null && !rig.ladderOut && rig.climbBlend < 0.02 && rig.knockout <= 0 && rig.stagger <= 0;
+
+/** Where a node is in the body's frame, and how it is turned. */
+const placeOf = (node: TransformNode, toBody: Matrix, fresh: (n: TransformNode) => Matrix): { at: Vector3; turn: Quaternion } => {
+  const m = fresh(node).multiply(toBody);
+  const axis = (v: Vector3): Vector3 => Vector3.TransformNormal(v, m).normalize();
+  const y = axis(Vector3.Up());
+  const z = axis(new Vector3(0, 0, 1));
+  return { at: m.getTranslation(), turn: turnOf({ x: Vector3.Cross(y, z), y, z }) };
+};
+
+const readTurn = (n: TransformNode): Quaternion => n.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z);
+
+/** Whether this frame needs the way; it also lets an arm go that something took. */
+export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
+  let s = states.get(rig);
+  const under = rig.drawn > 0 && rig.drawn < 1;
+  if (!under) {
+    states.delete(rig);
+    return false;
+  }
+  const to = armFree(rig) ? 1 : 0;
+  if (!s) states.set(rig, (s = { share: to }));
+  s.share += Math.sign(to - s.share) * Math.min(Math.abs(to - s.share), dt * LETS_GO);
+  return s.share > 0;
+};
+
+/**
+ * Turns the right arm (a long gun's left one too) for this frame of a draw and puts the weapon in the hand where the
+ * hand has it. Call after the model follows the rig and the weapons are in their places; the model is to follow the rig again after it.
+ */
+export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow, fresh: (n: TransformNode) => Matrix): void => {
+  const share = states.get(rig)?.share ?? 0;
+  const toBody = fresh(rig.body).clone().invert();
+  const [stowed, ready] = [placeOf(w.stowed, toBody, fresh), placeOf(w.held, toBody, fresh)];
+  const clip = DRAW_CLIPS[w.way];
+  const ahead = w.way === "belt" ? -1 : 1;
+  const long = arms.upper + arms.fore;
+  const chest = rig.chest?.rotationQuaternion ?? Quaternion.Identity();
+  const joints = [readTurn(rig.armR), readTurn(rig.elbowR), readTurn(rig.wristR)] as const;
+  const handNow = chest.multiply(joints[0]).multiply(joints[1]).multiply(joints[2]);
+
+  const going = rig.drawn < 0.5;
+  const t = smooth(going ? rig.drawn / (0.5 - ON_GRIP) : (rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
+  const linear = going ? clamp01(rig.drawn / (0.5 - ON_GRIP)) : clamp01((rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
+  // How far it is the pose's, before and after the way: 0 on it.
+  const pose = going ? 1 - smooth(linear / OFF_POSE) : smooth((linear - INTO_POSE) / (1 - INTO_POSE));
+  const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], t);
+  const grip = centreOf(w, stowed.at, stowed.turn);
+  const { wrist, elbow } = knotAt(going ? clip.reach : clip.carry, t, long, ahead);
+  const end = knotAt(going ? clip.reach : clip.carry, going ? 1 : 0, long, ahead).wrist;
+  const held = going ? smooth(t) : 1 - smooth(t);
+  const pole = Vector3.Lerp(elbow, arms.elbowR.subtract(arms.shoulderR), pose);
+
+  let fingers = wrist.subtract(elbow).normalize();
+  let hand = handNow;
+  let at = arms.wristR;
+  let solved = null as ReturnType<typeof solveArm> | null;
+  // The wrist's limits go by the forearm, which goes by the hand: twice more and it settles.
+  for (let i = 0; i < 3; i++) {
+    const wanted = Quaternion.Slerp(handOn(w, turn, fingers), handNow, pose);
+    if (solved) {
+      const fore = Quaternion.FromEulerAngles(solved.arm.x, solved.arm.y, solved.arm.z).multiply(Quaternion.RotationAxis(Vector3.Right(), solved.elbow));
+      hand = fore.multiply(withinWrist(Quaternion.Inverse(fore).multiply(wanted)));
+    } else hand = wanted;
+    const onGrip = wristOn(w, arms, grip, hand).subtract(arms.shoulderR);
+    const way = wrist.add(onGrip.subtract(end).scale(held));
+    at = Vector3.Lerp(way, arms.wristR.subtract(arms.shoulderR), pose);
+    const least = Math.sqrt(arms.upper ** 2 + arms.fore ** 2 - 2 * arms.upper * arms.fore * Math.cos(ELBOW_LEAST));
+    if (at.length() < least) at = at.normalizeToNew().scale(least);
+    if (at.length() > long * 0.995) at = at.normalizeToNew().scale(long * 0.995);
+    solved = solveArm(Vector3.Zero(), arms.upper, arms.fore, at, pole, frameOf(hand));
+    fingers = at.subtract(elbowOf(solved, arms)).normalize();
+  }
+  const s = solved!;
+  const upper = Quaternion.Inverse(chest).multiply(Quaternion.FromEulerAngles(s.arm.x, s.arm.y, s.arm.z));
+  const solvedJoints = [upper, Quaternion.RotationAxis(Vector3.Right(), s.elbow), s.wrist] as const;
+  [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => setTurn(n, Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share)));
+  if (going) return;
+
+  // The weapon as the way has it, in the fist; what the arm lacks to the grip it makes up on the way.
+  const fist = at.add(arms.shoulderR).add(centreInHand(w, arms, hand));
+  const left = grip.subtract(fist).scale(held);
+  const origin = fist.add(left).subtract(centreOf(w, Vector3.Zero(), turn));
+  const [origin1, turn1] = [Vector3.Lerp(ready.at, origin, share), Quaternion.Slerp(ready.turn, turn, share)];
+  drawnPlaces.set(rig, { origin: origin1, turn: turn1 });
+  if (w.grip) {
+    rig.gunHold.position.copyFrom(origin1);
+    rig.gunHold.rotationQuaternion = turn1;
+    const lw = smooth((linear - LEFT_FROM) / (1 - LEFT_FROM)) * share;
+    if (lw > 0 && !rig.leftHold) leftArmTo(rig, poseOf(origin1, turn1), w.grip, arms.shoulderL, chest, lw);
+  }
+};
+
+const elbowOf = (s: ReturnType<typeof solveArm>, arms: ArmsNow): Vector3 => new Vector3(0, -arms.upper, 0).applyRotationQuaternion(Quaternion.FromEulerAngles(s.arm.x, s.arm.y, s.arm.z));
+
+/** The middle of the fist from the wrist, for a hand turned so. */
+const centreInHand = (w: DrawnWeapon, arms: ArmsNow, hand: Quaternion): Vector3 => wristOn(w, arms, Vector3.Zero(), hand).negate();
+
+/** Where the way has a weapon held in the fist, in the body's frame, until `layInFist` has put it there. */
+const drawnPlaces = new WeakMap<CharacterRig, { origin: Vector3; turn: Quaternion }>();
+
+/** Puts a weapon held in the fist where its way has it, once the model's hand is where the rig's is. */
+export const layInFist = (rig: CharacterRig, w: DrawnWeapon, fresh: (n: TransformNode) => Matrix): void => {
+  const place = drawnPlaces.get(rig);
+  drawnPlaces.delete(rig);
+  const parent = w.held.parent;
+  if (!place || w.grip || rig.drawn < 0.5 || !(parent && "getWorldMatrix" in parent)) return;
+  const fist = placeOf(parent as TransformNode, fresh(rig.body).clone().invert(), fresh);
+  const back = Quaternion.Inverse(fist.turn);
+  w.held.rotationQuaternion = back.multiply(place.turn);
+  w.held.position.copyFrom(place.origin.subtract(fist.at).applyRotationQuaternion(back));
+};

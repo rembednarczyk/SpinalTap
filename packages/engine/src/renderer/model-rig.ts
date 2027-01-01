@@ -13,6 +13,7 @@ import { FullBones } from "./full-bones";
 import { type FileSoles, type Sole, type Soles, withBlade } from "./soles";
 import { SpineBend } from "./spine-bend";
 import { toesUp } from "./toes-up";
+import type { ArmsNow } from "./draw-reach";
 import type { ArmReach } from "./two-hand-grip";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
@@ -323,6 +324,17 @@ export class HumanoidRetarget {
     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm.slice(0, -1), offset: Vector3.Zero() });
     this.update(0);
     return true;
+  }
+
+  /** The arms as the last `update` has them, in the rig body's frame; null without a right hand. */
+  armsNow(fresh: (n: TransformNode) => Matrix): ArmsNow | null {
+    const [left, right] = this.shoulders;
+    const elbow = this.rightHand?.parent;
+    if (!left || !right || !this.rightHand || !elbow || !this.armReach) return null;
+    const toBody = fresh(this.rig.body).clone().invert();
+    const at = (n: TransformNode) => Vector3.TransformCoordinates(fresh(n).getTranslation(), toBody);
+    const { upper, fore, palm } = this.reach;
+    return { shoulderR: at(right), elbowR: at(elbow as TransformNode), wristR: at(this.rightHand), shoulderL: at(left), upper, fore, palm };
   }
 
   /** The model's shoulders and arm lengths in the rig body's frame, for a hold the rig solves for them (G-282). */

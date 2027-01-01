@@ -11,6 +11,7 @@ const REPO = resolve(import.meta.dirname, "../../..");
 const NOT_BAKED: Readonly<Record<string, string>> = {
   "packages/engine/src/renderer/clips/body-clips.generated.ts": "tools/animations/src/import.ts",
   "packages/engine/src/renderer/clips/full-clips.generated.ts": "tools/animations/src/import.ts",
+  "packages/engine/src/renderer/clips/draw-clips.generated.ts": "tools/animations/src/draw_clips.py",
   "packages/engine/src/renderer/clips/finger-clips.generated.ts": "tools/animations/src/import.ts",
   "packages/engine/src/renderer/clips/leg-clips.generated.ts": "tools/animations/src/import.ts",
   "packages/engine/src/renderer/clips/lying-lift.generated.ts": "LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts",
