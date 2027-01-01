@@ -1,0 +1,565 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-fbruk2-mut.json",
+ "ref": "HEAD",
+ "sha": "8712a2d861ee74fbbe4a1f9c35c410ae074dc4d6",
+ "baseline": {
+  "files": 11,
+  "tests": 210,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "karpie nad szybą",
+   "file": "packages/engine/src/npr/wet-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 156,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > the aquarium the street sees is all that lies in the face of one of its three windows, the carp too, and of what stands between them or before them only what is turquoise: AssertionError: expected [ 1, 1, 1, 1 ] to deeply equal [ +0, 1, 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "5706a4ead538dc1e"
+  },
+  {
+   "name": "para bez pochylenia",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 156,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/deptak-mist.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/deptak-mist.test.ts > the steam out of the manholes is as wide as 7% of its height at the foot and 39% at the top, leans over and ends at both: AssertionError: expected [ 0.0002009000321506743, …(2) ] to deeply equal [ NumberCloseTo 0 (5 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "a0058f0f680e4f76"
+  },
+  {
+   "name": "mgła blisko nieczytana za daleko",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 140,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/wet-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-light.test.ts > the mist of the wet look is 0.76 as thick where little light is and puffs up by 3.4 of it, 0.26 at the most: AssertionError: 0.002: expected 0.10210223774207396 to be close to 0.10506070891378967, received difference is 0.0029584711717157153, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "530891e41312ae29"
+  },
+  {
+   "name": "bursztyn końca także na telefonie",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 52,
+    "unfinished": 40,
+    "failedFiles": [
+     "packages/engine/test/wet-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-light.test.ts > the mist of the wet look is on a phone 35% of that and leans to violet: a little less green, more blue: AssertionError: 0.02: expected [ 0.20750556988135638, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "8eba2fee2dff4089"
+  },
+  {
+   "name": "bursztyn końca bez wysokości",
+   "file": "packages/engine/src/npr/neon-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 210,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "d506a95f5dc9f135"
+  },
+  {
+   "name": "smugi środka także w dzień",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 85,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the middle of the street, which mirrors but dark walls has them only where they outshine what is mirrored, at night and with the grid: AssertionError: expected [ 0.6535576357946596, …(2) ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "1ab26b5705c0fe74"
+  },
+  {
+   "name": "odbicie kamienia z góry 0,08 na 0,05",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 138,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors 80% of the panes' light in the bands and the film the pass has, as far as the neons' light is known: AssertionError: -4,0,2 0: expected [ 0.11904368168443111, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "fef6aea68bad5921"
+  },
+  {
+   "name": "odbicie wody z góry 0,19 na 0,12",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 77,
+    "unfinished": 45,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the street of a phone mirrors 80% of the panes' light in the bands and the film the pass has, as far as the neons' light is known: AssertionError: -4,0,2 1: expected [ 0.11787042993650552, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "7c4892c4f65bed80"
+  },
+  {
+   "name": "rozciągnięcie z daleka 0,095 na 0,03",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 61,
+    "unfinished": 41,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the picture that was accepted is mirrored pixel by pixel on high: AssertionError: 0.051000000000000004 0.14: 0.030495647244398523, 0.03019: expected 0.010124122040361757 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "ebb4497217cffc0e"
+  },
+  {
+   "name": "neonSteam bez uniformu w materiale",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 210,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ],
+   "key": "bc039f127dcefe07"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator F2",
+  "mutacje": [
+   {
+    "nazwa": "karpie nad szybą",
+    "plik": "packages/engine/src/npr/wet-pond.ts",
+    "tekst": " * step(abs(at.y - ${middle(y)}), ${half(y)}) * step(abs(at.z - ${f(z)}), 0.3)",
+    "zamiana": " * step(abs(at.z - ${f(z)}), 0.3)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "para bez pochylenia",
+    "plik": "packages/engine/src/npr/neon-air.ts",
+    "tekst": " - y * y * 0.5) /",
+    "zamiana": ") /",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mgła blisko nieczytana za daleko",
+    "plik": "packages/engine/src/npr/neon-air.ts",
+    "tekst": "if (0.5 * (from + to) > ${f(A.near[0])}) {",
+    "zamiana": "if (0.5 * (from + to) > ${f(A.near[1])}) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bursztyn końca także na telefonie",
+    "plik": "packages/engine/src/npr/neon-air.ts",
+    "tekst": "      if (neonAir.y > ${f(A.steps.full - 0.5)}) {\n        float end",
+    "zamiana": "      if (neonAir.y > 0.5) {\n        float end",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bursztyn końca bez wysokości",
+    "plik": "packages/engine/src/npr/neon-air.ts",
+    "tekst": " * (1.0 - smoothstep(${A.end.high.map(f).join(\", \")}, high));\n        l.rgb",
+    "zamiana": ";\n        l.rgb",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "smugi środka także w dzień",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "vec3 air = wetGrid(p, r) * sky.a;",
+    "zamiana": "vec3 air = wetGrid(p, r);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odbicie kamienia z góry 0,08 na 0,05",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "stone: [0.08, 0.6]",
+    "zamiana": "stone: [0.05, 0.62]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odbicie wody z góry 0,19 na 0,12",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "water: [0.19, 0.78]",
+    "zamiana": "water: [0.12, 0.85]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rozciągnięcie z daleka 0,095 na 0,03",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "more: 0.095",
+    "zamiana": "more: 0.03",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   },
+   {
+    "nazwa": "neonSteam bez uniformu w materiale",
+    "plik": "packages/engine/src/npr/toon-material-factory.ts",
+    "tekst": "  \"neonSteam\",\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-street.test.ts"
+    ]
+   }
+  ]
+ }
+}
