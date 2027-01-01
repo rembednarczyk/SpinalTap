@@ -1,0 +1,1 @@
+Strażnik idzie wokół kolejki stojących aut bez zawracania i bez przycięć, wróg wręcz dochodzi do Seki stojącej w szparze przy aucie, a załoga radiowozu wysiada po stronie bez płotu (G-2344, G-2343, G-2345).
