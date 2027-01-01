@@ -6685,6 +6685,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 1.01, 19:00: kopnięcie i mocny cios kończą przewrót jak unik (c11963c74): 304 kopnięcia i 128 kopnięć z trafieniem najwyżej 0,2 cm gorzej niż main. Zostaje mocny cios: stopa w pojedynczych chwilach do 15 cm w ziemi (main do 10), oraz kopnięcie zaczęte jeszcze w locie (0,30 m na klatkę przy 60 kl./s, main do 1,95).
 - Trzecia kontrola #2260 (01.01): kopnięcie zaczęte w locie ok. 0,26 s przed ziemią, z dalszym biegiem, rzuca ciałem 0,69 i 0,77 m przy 60 kl./s (main 0,57 i 0,63). Próba bez warunku rig.swing.air w strikeOutOfLanding: 0,69 na 0,27 m. Mocny cios w pierwszych 0,07 s po lądowaniu: do 0,19 m na klatkę przy 60 kl./s, w sondzie klipów do 10 cm gorzej niż main. W symulacji występuje przy trzymanym przycisku ataku (start 0 i 0,03 s po lądowaniu) i jest tam najwyżej 0,2 cm gorszy niż main. Mocny cios zaczęty w locie tuż przed lądowaniem (trzymany przycisk) z puszczeniem biegu zastępuje przewrót: do 0,17 m na klatkę (main 0,49), stopa chwilami do 15 cm w ziemi (main 14).
 - 01.01, 22:10: f29d2a434 (#2260): cios i kopnięcie zaczęte w locie zastępują przewrót. Kopnięcie 0,03-0,27 s przed ziemią do 0,25 m na klatkę (main 1,94), przy 30 kl./s 0,31 m (1,80). Kontrola w toku.
+- Kontrola #2260: brak testu, że zwykły cios pięścią (bez rig.swing.move) nie kończy przewrotu po lądowaniu; mutacja „każdy cios” w strikeOutOfLanding przechodzi roll-landing.test.ts. Mocny cios z lotu wpuszcza stopę w ziemię do 13 cm w symulacji (main 5).
 
 ### G-2368 Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony, noga nie sięga celu
 - Ważność: S3 · Zasięg: kopnięcie Seki w sprincie, widok z trzeciej osoby
@@ -6717,6 +6718,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 01.01: poprawione razem z G-2368 (gałąź feat/kopniecie-sprint): mocny cios z przytrzymania ustępuje przewrotowi uniku, skok ciała 1,90 m → 0,19 m przy 60 kl./s (1,78 → 0,28 przy 30). Kopnięcia gra w przewrocie nie zaczyna: atak daje tam zwykły cios. Zostaje pytanie o regułę: mocny cios zaczęty na początku przewrotu trafia, choć ręki nie widać.
 - Kontrola #2260: unik w trakcie kopnięcia po przewrocie ma do 2,11 m na klatkę przy 30 kl./s i 1,23 m przy 60 (main 2,12 i 1,39). Zmierzyć ponownie na gałęzi feat/kopniecie-sprint.
 - Kontrola #2260 (01.01): unik 0,19 s po kopnięciu zaczętym 0,68 s po lądowaniu daje 0,31 m na klatkę przy 60 kl./s (main 0,21), jeden przypadek. Kopnięcie postaci z bronią palną i zamachem 0,3 s rzuca ciałem do 1,63 m; dziś nieosiągalne, bo NPC ma zamach 0,45 s (npcWindup).
+- Kontrola #2260 (sonda klipów): unik w trakcie mocnego ciosu po twardym lądowaniu daje do 2,04 m na klatkę przy 60 kl./s (main do tej pory 2,34). Gra nie zaczyna uniku przed końcem ciosu (canRoll), więc gracz tego nie zobaczy; zmierzyć ponownie, gdyby ta reguła się zmieniła.
 
 ### G-2372 Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
 - Ważność: S4 · Zasięg: członkowie gangu w kurtce z kilkoma sztukami broni, Seki w kurtce Hebi
