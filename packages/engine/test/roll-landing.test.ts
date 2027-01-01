@@ -109,16 +109,16 @@ const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void):
   return { low, far };
 };
 
-/** From the landing to the soonest the simulation lets her dodge out of its roll, fast enough again, and on to that roll's end (s). */
-const DODGES = [0.4, 0.5, 0.6, 0.67, 0.75, 0.88];
+/** When she may dodge out of it (s), only the player does: slowed by a hard landing once she is fast enough again, and from too low for that at once. */
+const DODGES = [[true, [0.4, 0.5, 0.6, 0.67, 0.75, 0.88]], [false, [0.03, 0.1, 0.2, 0.3, 0.35, 0.38]]] as const;
 /** The most the head and the hips go in a frame of it (m), at 60 and at 30 frames a second. */
 const OVER = { seki: { 60: 0.14, 30: 0.265 }, ganger: THROWN.ganger, policeman: THROWN.policeman } as const;
-/** One of them lands on the run and dodges `at` seconds after it, as fast in every step as the simulation has her go: the deepest joint and the most the hips or the head go in a frame of the dodge (m). */
-const dodges = (a: Actor, fps: number, at: number): { low: number; far: number } => {
+/** One of them lands on the run, slowed or not, and dodges `at` seconds after it, as fast in every step as the simulation has her go: the deepest joint and the most the hips or the head go in a frame of the dodge (m). */
+const dodges = (a: Actor, fps: number, at: number, slows: boolean): { low: number; far: number } => {
   const speed = 3.5;
   a.go(0.4, () => ({ speed }));
   a.go(0.55, (t) => ({ speed, air: -GRAVITY * t }));
-  a.go(at, (t) => ({ speed: landed({ name: "", speed, fall: 0, slows: true }, t, STEP) }));
+  a.go(at, (t) => ({ speed: landed({ name: "", speed, fall: 0, slows }, t, STEP) }));
   let [low, far] = [0, 0];
   for (let k = 0; k < 1.1 * fps; k++) {
     const t = k / fps;
@@ -222,10 +222,11 @@ describe("the roll of a hard landing (G-2303)", () => {
     }
   });
 
-  it.each(WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).map((fps) => [who, full, fps] as const))))("a %s, every bone shown %s, %i frames a second, dodges out of it: the head and the hips go over into the dodge, and are down with it", async (who, full, fps) => {
-    for (const at of DODGES) {
+  const dodgers = WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).flatMap((fps) => DODGES.filter(([slows]) => slows || who === "seki").map(([slows, ats]) => [who, full, fps, slows, ats] as const))));
+  it.each(dodgers)("a %s, every bone shown %s, %i frames a second, slowed %s, dodges out of it: the head and the hips go over into the dodge, and are down with it", async (who, full, fps, slows, ats) => {
+    for (const at of ats) {
       const a = await jumps.actor(full, who, fps);
-      const { low, far } = dodges(a, fps, at);
+      const { low, far } = dodges(a, fps, at, slows);
       expect(far, `${at} s after it lands`).toBeLessThan(OVER[who][fps]);
       if (full) expect(low, `${at} s after it lands`).toBeGreaterThan(-0.05);
       a.leave();
@@ -234,7 +235,7 @@ describe("the roll of a hard landing (G-2303)", () => {
 
   it("such a dodge is posed late in the middle and in time at its ends, and the next one in time all through", async () => {
     const a = await jumps.actor(true, "seki", 60);
-    dodges(a, 60, 0.5);
+    dodges(a, 60, 0.5, true);
     const late = (t: number): number => {
       a.step({ speed: 3.3, crouch: 1, moves: { roll: t } });
       return t - a.rig.roll!;
@@ -244,7 +245,7 @@ describe("the roll of a hard landing (G-2303)", () => {
     a.go(0.55, (t) => ({ speed: 3.5, air: -GRAVITY * t }));
     a.go(0.5, () => ({ speed: 3.5 }));
     expect(late(0)).toBeCloseTo(0);
-    expect(late(0.45)).toBeGreaterThan(0.08);
+    expect(late(0.45)).toBeGreaterThan(0.09);
     expect(late(0.88)).toBeLessThan(0.01);
     a.leave();
   });

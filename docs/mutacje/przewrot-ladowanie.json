@@ -18,6 +18,18 @@
     {"nazwa": "cios tylko przy skoku", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "!landsInRoll(rig) && ((edge && !stopped) || (longer && !running))", "zamiana": "(edge && !stopped && !landsInRoll(rig)) || (longer && !running)"},
     {"nazwa": "dłuższą drogą", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "return by.w < 0 ? by.scaleInPlace(-1) : by;", "zamiana": "return by;"},
     {"nazwa": "głowa niżej", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "const HEAD = 0.045;", "zamiana": "const HEAD = 0.0225;"},
-    {"nazwa": "głowa wyżej", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "const HEAD = 0.045;", "zamiana": "const HEAD = 0.135;"}
+    {"nazwa": "głowa wyżej", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "const HEAD = 0.045;", "zamiana": "const HEAD = 0.135;"},
+    {"nazwa": "unik nie przechodzi spokojnie", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "    calmOver(rig, DODGE_IN);\n", "zamiana": ""},
+    {"nazwa": "unik na przewrocie", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "    states.get(rig)!.landed = null;\n", "zamiana": ""},
+    {"nazwa": "unik w przewrocie dalej liczony jako lądowanie", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "    setLandingRoll(rig, null);\n    dodging", "zamiana": "    dodging"},
+    {"nazwa": "każdy następny unik spóźniony", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "if (roll === null) dodging.delete(rig);", "zamiana": "if (roll === null) void rig;"},
+    {"nazwa": "unik w swoim tempie", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "    dodging.add(rig);\n", "zamiana": ""},
+    {"nazwa": "unik: przejście wolniej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "DODGE_IN = 8.4", "zamiana": "DODGE_IN = 4.2"},
+    {"nazwa": "unik: przejście szybciej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "DODGE_IN = 8.4", "zamiana": "DODGE_IN = 25.2"},
+    {"nazwa": "unik: mniej spóźniony", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "LATE = 0.11", "zamiana": "LATE = 0.055"},
+    {"nazwa": "unik: bardziej spóźniony", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "LATE = 0.11", "zamiana": "LATE = 0.33"},
+    {"nazwa": "skok prędkości w uniku zaczyna przejście od nowa", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "return rig.roll !== null && calmLeft(rig) > 0 ? \"on\" : \"now\"", "zamiana": "return \"now\""},
+    {"nazwa": "skok prędkości przechodzi spokojnie także poza unikiem", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "rig.roll !== null && calmLeft(rig) > 0 ? \"on\"", "zamiana": "calmLeft(rig) > 0 ? \"on\""},
+    {"nazwa": "skok prędkości w każdym uniku", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "rig.roll !== null && calmLeft(rig) > 0 ? \"on\"", "zamiana": "rig.roll !== null ? \"on\""}
   ]
 }

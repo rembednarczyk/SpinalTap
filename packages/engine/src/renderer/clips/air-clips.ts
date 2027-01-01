@@ -46,7 +46,7 @@ const states = new WeakMap<CharacterRig, AirState>();
 /** The fastest the head and the hips go over out of a landing's roll into a dodge (m/s): up from the ground and round before the dodge's clip has them head down again. */
 const DODGE_IN = 8.4;
 /** The same dodge's clip is this late (s) half way through it, in time at both its ends: at its own pace it was head down with the figure not over into it yet, and threw the head by 0.4 m. */
-const LATE = 0.1;
+const LATE = 0.11;
 /** Those in a dodge out of a landing's roll. */
 const dodging = new WeakSet<CharacterRig>();
 
