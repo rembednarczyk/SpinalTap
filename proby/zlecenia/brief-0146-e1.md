@@ -1,5 +1,5 @@
 # ADR-0146 etap 1: próba generatora dźwięków, gra bez zmian
-S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md (wiążą). ADR: docs/adr/0146-generator-dzwiekow.md na gałęzi rejestr-1374 (`git show origin/rejestr-1374:docs/adr/0146-generator-dzwiekow.md`). Pełny research: S/dzwieki/r.json (`.found[]`, `.checks[]`, `.critic`), czytaj tylko tematy „pojazdy”, „bron-i-uderzenia”, „technika-przegladarki”. Worktree `dzwieki-e1`, gałąź feat/adr0146-e1-proba z main 165fdeaf8 (#2259 już jest).
+S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md (wiążą). ADR: docs/adr/0146-generator-dzwiekow.md na gałęzi rejestr-1374 (`git show origin/rejestr-1374:docs/adr/0146-generator-dzwiekow.md`). Pełny research: S/dzwieki/r.json (`.found[]`, `.checks[]`, `.critic`), czytaj tylko tematy „pojazdy”, „bron-i-uderzenia”, „technika-przegladarki”. Worktree `dzwieki-e1`, gałąź feat/adr0146-e1-proba z main f9304ab1d (#2258 i #2259 już są).
 
 ## Polecenie użytkownika (1.01)
 Generator ma znać budowę samochodu i silnika i z niej robić dźwięk; podobnie broń, uderzenia i wszystkie dźwięki gry. Etap 1 sprawdza, czy to brzmi dobrze. Gra nie zmienia ani jednego dźwięku.
@@ -28,5 +28,5 @@ Generator ma znać budowę samochodu i silnika i z niej robić dźwięk; podobni
 ## Uwagi
 - Bez changeloga dla gracza (gra bez zmian). Nowa paczka tools: wiersz w pnpm-workspace.yaml i `tools/dzwieki: {}` w pnpm-lock.yaml ręcznie; skrypt root z `--help` i `pnpm -s narzedzia --zapisz`.
 - Nagrań nie wysyłaj do żadnej zewnętrznej usługi.
-- Kolizje: #2258 (packages/app audio, cues.ts), #2259 (package.json, narzedzia.md). Nie dotykaj cues.ts ani manifestu.
+- Kolizje: nikt inny nie pracuje teraz w audio; package.json i narzedzia.md mogą zmienić się na main. Nie dotykaj cues.ts ani manifestu.
 - Oddaj: pliki mp3 w S/dzwieki/proba/, raport do 1500 znaków, commity bez pusha.
