@@ -10,25 +10,26 @@ export const SHEET_MAP = "SHEET_MAP";
 /** The mesh has its colours on the vertices, skin and cloth on one material: the tone is told from the colour. */
 export const SHEET_VERTEX_TONE = "SHEET_VERTEX_TONE";
 
-export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma"] as const;
+export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetKind"] as const;
 export const SHEET_SAMPLER = "sheetSampler";
 
 type Rgb = readonly [number, number, number];
 
-/** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes. */
+/** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes; `kind`: 1 on skin, and how much a dark paint is lifted. */
 export interface SheetPaint {
   readonly light: Rgb;
   readonly shade: Rgb;
   readonly deep: Rgb;
   readonly edge: number;
+  readonly kind: readonly [number, number];
 }
 
 /** The shades by what a material paints: a warm red under skin, a cool blue under cloth, a dim violet in the hair, hardly any on an eye. */
 export const SHEET_TONES = {
-  skin: { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1 },
-  cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1 },
-  hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1 },
-  eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0 },
+  skin: { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1, kind: [1, 0] },
+  cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1, kind: [0, 0.07] },
+  hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1, kind: [0, 0] },
+  eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0, kind: [0, 0] },
 } as const satisfies Record<string, SheetPaint>;
 
 export type SheetTone = keyof typeof SHEET_TONES;

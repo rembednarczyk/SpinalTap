@@ -82,6 +82,8 @@ export const INK = {
   face: [0.005, 0.04],
   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
   figure: [40, 75],
+  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), and to how far off. */
+  hem: { drop: [0.004, 0.006], to: [2.5, 4] },
   /** What the haze takes of a line's strength where it is thickest. */
   haze: 0.7,
 } as const;
@@ -243,7 +245,16 @@ vec4 figureLine(vec3 n, float d, float alpha) {
     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
   }
   float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
-  return vec4(max(outline, smoothstep(lineParams.z, lineParams.z * 1.6, nEdge)), outline, behind, person);
+  float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);
+#ifdef SHEET_INK
+  // A sleeve's end over the arm, a few millimetres of depth: the turn of its hem, a pixel wide, came out as a row of dots. Not on what is dark: the locks of black hair.
+  float near1 = 1.0 - smoothstep(${f(INK.hem.to[0])}, ${f(INK.hem.to[1])}, d);
+  if (near1 > 0.0 && person > 0.5) {
+    float drop = max(depthAt(vUV + vec2(o.x, 0.0)) + depthAt(vUV - vec2(o.x, 0.0)), depthAt(vUV + vec2(0.0, o.y)) + depthAt(vUV - vec2(0.0, o.y))) - 2.0 * d;
+    crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * near1 * smoothstep(0.12, 0.22, dot(sceneAt(vUV), vec3(0.299, 0.587, 0.114))));
+  }
+#endif
+  return vec4(max(outline, crease), outline, behind, person);
 }
 
 /** How much of a character's outline is lit: before the dark, not before a shop window, and from some way off. */

@@ -16,6 +16,7 @@ import { markSolid } from "../npr/cut-outs";
 import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
 import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
+import { fringeShades } from "./fringe-shade";
 import { type SourceMaterial, readSourceMaterial } from "./source-material";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
@@ -168,6 +169,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
   const dropped: AbstractMesh[] = [];
   const read = new Set<BaseTexture>();
   let nextDataId = 0;
+  const shades = materials.sheet ? fringeShades(container) : null;
   const lining = container.meshes.map((m) => (m.material ? readSourceMaterial(m.material).lining : null)).find((l) => l !== null);
   for (const mesh of container.meshes) {
     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
@@ -175,7 +177,8 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
     // The loader marks a mesh with COLOR_0 as blended by it: `kaito.vrm` drew after everything solid and
     // without its depth, so its front hair and irises lay behind the face and no ink was drawn (G-2006).
     if (!vertexColors) mesh.hasVertexAlpha = false;
-    const own = readSourceMaterial(mesh.material);
+    const file = readSourceMaterial(mesh.material);
+    const own = file.shade ? file : { ...file, shade: shades?.get(mesh) ?? null };
     const source = lining && own.part === "skin" ? { ...own, leggings: leggingsOn(mesh, lining, true) } : own;
     replaced.add(mesh.material);
     if (source.hidden) {
@@ -219,6 +222,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
   for (const old of replaced) (old as { dispose?: (a?: boolean, b?: boolean) => void }).dispose?.(false, false);
   container.materials.length = 0;
   releaseUnreadTextures(container, read);
+  if (shades) container.textures.push(...shades.values());
 };
 
 /**

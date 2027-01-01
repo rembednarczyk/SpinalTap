@@ -5,7 +5,7 @@ import { dentedFragment } from "./cloth-dent";
 import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
-import { FIGURE_NEON, FIGURE_NEON_CROWD, FIGURE_NEON_UNIFORMS } from "./figure-neon";
+import { FIGURE_NEON, FIGURE_NEON_CROWD, FIGURE_NEON_SIDE_UNIFORMS, FIGURE_NEON_UNIFORMS } from "./figure-neon";
 import { KOI_GLOW } from "./koi-glow";
 import { POND_CLOCK } from "./koi-pond";
 import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
@@ -129,7 +129,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     { vertexSource: TOON_VERTEX, fragmentSource: dentedFragment(TOON_FRAGMENT) },
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
-      uniforms: [...UNIFORMS, ...(look.rooms && p.city === "facade" ? [POND_CLOCK] : []), ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : []), ...(sheet ? SHEET_UNIFORMS : [])],
+      uniforms: [...UNIFORMS, ...(look.rooms && p.city === "facade" ? [POND_CLOCK] : []), ...(figured(p, look) ? [...FIGURE_NEON_UNIFORMS, ...(sheet ? FIGURE_NEON_SIDE_UNIFORMS : [])] : []), ...(sheet ? SHEET_UNIFORMS : [])],
       samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : []), ...(shade ? [SHEET_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
@@ -180,6 +180,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     m.setColor3("sheetShade", Color3.FromArray(tone.shade));
     m.setColor3("sheetDeep", Color3.FromArray(tone.deep));
     m.setFloat("sheetEdge", tone.edge);
+    m.setVector2("sheetKind", { x: tone.kind[0], y: tone.kind[1] });
     m.setFloat("sheetGamma", texture && !texture.gammaSpace ? 1 : 0);
     if (shade) m.setTexture(SHEET_SAMPLER, shade);
   }

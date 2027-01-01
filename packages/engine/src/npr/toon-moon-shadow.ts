@@ -1,9 +1,12 @@
+/** The figures' own shadow on the sheet shading begins this much further behind what casts it, in the map's depth: a head's or a tie's on the chest under it fell in crumbs. */
+const OWN_BIAS = "0.0012";
+
 /** The moon's cast shadow in the toon shader (`toon-shader.ts`): reads the two depth maps of `shadow-maps.ts`. */
 export const MOON_SHADOW_GLSL = /* glsl */ `#ifdef SHEET
 #define MOONLIT vec2
 /** The two maps apart (ADR-0142): x the city's shadow, y the characters' own. */
 vec2 shadowTap(vec2 uv, float d) {
-  return vec2(step(d, texture2D(shadowSampler, uv).r), step(d, texture2D(shadowMovingSampler, uv).r));
+  return vec2(step(d, texture2D(shadowSampler, uv).r), step(d - ${OWN_BIAS}, texture2D(shadowMovingSampler, uv).r));
 }
 bool shadowEdge(vec2 x) { return (x.x > 0.0 && x.x < 4.0) || (x.y > 0.0 && x.y < 4.0); }
 #else

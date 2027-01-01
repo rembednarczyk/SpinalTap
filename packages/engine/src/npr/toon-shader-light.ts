@@ -17,7 +17,13 @@ export const SHEET_LOOK = {
   map: 80,
   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
   exposure: 2.6,
-  white: { sky: 0.4, lamp: 0.1 },
+  white: { sky: 0.4, lamp: 0.1, skin: 0.85 },
+  /** A dark cloth is lifted by its `kind`, all of it up to the one brightness and none from the other on: a black one has a shade to see. */
+  dark: [0.04, 0.24],
+  /** From which turn to the sun on a figure's own shadow counts. */
+  own: 0.1,
+  /** The wet street's light under an umbrella: its share of the district's tint on the wedges turned one way and the other. */
+  under: [0.3, 0.15],
   /** In the sun's full day the sky is white: a garment is the colour the catalogue gives it. How white, and at which light of the sky that begins and is whole. */
   day: { white: 0.95, from: 1.15, to: 1.55 },
   /** The share of the characters' fill, and of the sun left in a building's shadow. */
@@ -25,8 +31,8 @@ export const SHEET_LOOK = {
   shaded: 0.36,
   /** What a building's shadow takes of the light, in the sun's full day. */
   city: 0.2,
-  /** A lamp's light on the side turned from it, on the side to it, and where that begins; how far from its middle a point is still the figure's (m). */
-  lamp: { round: 0.3, to: 0.7, from: 0.2, body: 1.2 },
+  /** A lamp's light on a figure, the same all round it: the shade is the key's alone, or a second and weaker one fell across the face. How far from its middle a point is still the figure's (m). */
+  lamp: { round: 0.68, body: 1.2 },
   /** The light from behind, across from the key: how strong. */
   back: 0.8,
 } as const;
@@ -46,6 +52,10 @@ uniform vec3 sheetDeep;
 uniform float sheetEdge;
 /** 1 when the texture comes decoded from sRGB: the paint is mixed and shown as it was painted. */
 uniform float sheetGamma;
+/** x: 1 on skin, y: how much a dark paint is lifted. */
+uniform vec2 sheetKind;
+/** How much of skin a point is (the crowd's by its colour). */
+float sheetSkin = 0.0;
 #ifndef INSTANCES
 /** Its place in the world is the figure's. */
 uniform mat4 world;
@@ -88,7 +98,8 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
   vec2 thrown = moonShadow();
   // Read by the leaves' light (\`leaf-light.ts\`), whose code the crowd's material has too.
   float moonCast = min(thrown.x, thrown.y);
-  float moon = smoothstep(${f(S.edge.shade)} - soft, ${f(S.edge.shade)} + soft, turn) * mix(1.0, thrown.y, smoothstep(0.0, 0.2, dot(n, sun)));
+  float own = max(0.012, fwidth(dot(n, sun)) * 0.7);
+  float moon = smoothstep(${f(S.edge.shade)} - soft, ${f(S.edge.shade)} + soft, turn) * mix(1.0, thrown.y, smoothstep(-own, own, dot(n, sun) - ${f(S.own)}));
   float deep = smoothstep(${f(S.edge.deep)} - soft, ${f(S.edge.deep)} + soft, -turn) * (1.0 - moon);
   vec3 lit = ambientColor + sunColor * mix(${f(S.shaded)}, 1.0, thrown.x) + fillColor * fill * ${f(S.fill)};
   float skyLit = max(lit.r, max(lit.g, lit.b));
@@ -128,7 +139,7 @@ export const LIGHT_LAMPS_GLSL = /* glsl */ `  vec3 lampSeen = vWorldPos;
     att *= step(pointClipY[i].x, vWorldPos.y) * step(vWorldPos.y, pointClipY[i].y);
     float ndl = max(dot(n, l), 0.0);
 #ifdef SHEET
-    lit += pointColor[i].rgb * pointColor[i].a * att * (${f(S.lamp.round)} + ${f(S.lamp.to)} * smoothstep(${f(S.lamp.from)}, ${f(S.lamp.from + 0.04)}, ndl));
+    lit += pointColor[i].rgb * pointColor[i].a * att * ${f(S.lamp.round)};
 #elif defined(DUSK)
     lit += pointColor[i].rgb * pointColor[i].a * (fill > 0.0 ? band(ndl * att * 1.8) : band(duskPool(ndl * att * 1.8)) * lamp);
 #else
@@ -158,17 +169,26 @@ export const LIGHT_FLASH_GLSL = /* glsl */ `  if (flashLight.w > 0.0) {
 export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
   // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
   float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
-  lit = mix(lit / peak, vec3(1.0), mix(${f(S.white.lamp)}, mix(${f(S.white.sky)}, ${f(S.day.white)}, smoothstep(${f(S.day.from)}, ${f(S.day.to)}, skyLit)), min(1.0, skyLit / peak))) * (1.0 - exp(-${f(S.exposure)} * peak));
-  lit *= 1.0 - ${f(S.city)} * (1.0 - thrown.x) * max(sunColor.r, sunColor.b);
-  vec3 toned = sheetLight, shaded = sheetShade, darkest = sheetDeep;
+  sheetSkin = sheetKind.x;
 #ifdef SHEET_VERTEX_TONE
   // Skin and cloth on one material: skin is what is painted warm, not dark and not too clear.
   float warm = smoothstep(0.05, 0.09, albedo.r - albedo.g) * smoothstep(0.02, 0.05, albedo.g - albedo.b) * smoothstep(0.3, 0.38, albedo.r) * (1.0 - smoothstep(0.55, 0.65, 1.0 - albedo.b / max(albedo.r, 0.01)));
+  sheetSkin = warm;
+#endif
+  albedo += sheetKind.y * (1.0 - sheetSkin) * (1.0 - smoothstep(${pair(S.dark)}, dot(albedo, vec3(0.299, 0.587, 0.114)))) * vec3(0.94, 1.0, 1.12);
+  lit = mix(lit / peak, vec3(1.0), mix(${f(S.white.lamp)}, max(sheetSkin * ${f(S.white.skin)}, mix(${f(S.white.sky)}, ${f(S.day.white)}, smoothstep(${f(S.day.from)}, ${f(S.day.to)}, skyLit))), min(1.0, skyLit / peak))) * (1.0 - exp(-${f(S.exposure)} * peak));
+  lit *= 1.0 - ${f(S.city)} * (1.0 - thrown.x) * max(sunColor.r, sunColor.b);
+  vec3 toned = sheetLight, shaded = sheetShade, darkest = sheetDeep;
+#ifdef SHEET_VERTEX_TONE
   toned = mix(toned, ${vec(SHEET_TONES.skin.light)}, warm);
   shaded = mix(shaded, ${vec(SHEET_TONES.skin.shade)}, warm);
   darkest = mix(darkest, ${vec(SHEET_TONES.skin.deep)}, warm);
 #endif
   vec3 paint = albedo * mix(mix(shaded, darkest, deep), toned, moon);
+#if defined(SHEET_VERTEX_TONE) && defined(DUSK)
+  // Under an umbrella: black without the street's light from below.
+  spec += mix(rimColor, rimTint.rgb, rimTint.a) * mix(${f(S.under[0])}, ${f(S.under[1])}, step(0.0, dot(n, sideWay))) * smoothstep(0.72, 0.8, -n.y) * (1.0 - sheetSkin) * duskNow.x;
+#endif
 #else
   // Shadow side takes a cool tint instead of just getting darker (cel paint convention).
   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
