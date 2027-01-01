@@ -109,7 +109,7 @@ Serwer, nie telefon: silnik z osobnymi cylindrami 1,1% rdzenia (4 cylindry) do 3
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Przyjęcie |
 |---|---|---|---|---|
 | 0 | koszt dzisiejszego dźwięku na telefonie: gra z dźwiękiem i bez, jazda i walka | S | telefon użytkownika | liczby w „Limity” |
-| 1 | próba, gra bez zmian. Zderzenie 5, 20, 60, 200 kJ: dziś, z samej budowy, z resztą z nagrania. Silnik, ta sama jazda 20 s: dzisiejsza pętla, pętla z pełnym zakresem, model z budowy; czwarta wersja z korektorem tylko, gdy znajdzie się nagranie CC0 przez cały zakres obrotów; R4, R6 i V8. Wentylator i dron z samej budowy | M | #2259 | zapłon zgodny z N·n/120 do 1%; energia podnosi głośność i jasność; użytkownik dostaje pliki „przed i po” i ślepe pary |
+| 1 | **w main (#2263, 01.01), odsłuch trwa:** próba, gra bez zmian. Zderzenie 5, 20, 60, 200 kJ: dziś, z samej budowy, z resztą z nagrania. Silnik, ta sama jazda 20 s: dzisiejsza pętla, pętla z pełnym zakresem, model z budowy; czwarta wersja z korektorem tylko, gdy znajdzie się nagranie CC0 przez cały zakres obrotów; R4, R6 i V8. Wentylator i dron z samej budowy | M | #2259 | zapłon zgodny z N·n/120 do 1%; energia podnosi głośność i jasność; użytkownik dostaje pliki „przed i po” i ślepe pary |
 | 2 | warsztat dźwięków: strona z kartą rzeczy, suwakami, odsłuchem obok nagrania i zapisem presetu | M | 1 | użytkownik bez agenta zmienia R4 na V8 i zapisuje; `pnpm dzwieki` daje te same próbki |
 | 3a | nagrywanie sceny gry do pliku (`pnpm dzwieki nagraj <scena>`) | S | nic | dwa nagrania tej samej sceny zgodne do 0,1 dB |
 | 3b | `play(cue, event?)`, `WeaponId` i tłumik w zdarzeniu strzału, spis wszystkich dźwięków z testem | M | nic | bez `event` jak dziś; złoty hash bez zmian |

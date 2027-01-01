@@ -248,7 +248,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 251 | po umówionych | 0099 W9 | pokoje, które pamiętają: klinika i Koi, 3 PR-y | S, S, M | W8; trzeci PR po H1 K4 i H6 | engine/ui/tools |
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
 | 264 | luźne | 0146 0 | koszt dzisiejszego dźwięku na telefonie | S | telefon użytkownika | engine/ui/tools |
-| 265 | luźne | 0146 1 | próba: zderzenie, silnik i wentylator z budowy, gra bez zmian, nagrania „przed i po” | M | #2259 | engine/ui/tools |
+| 265 | zrobione | 0146 1 | próba: zderzenie, silnik i wentylator z budowy, gra bez zmian, nagrania „przed i po” (#2263, 01.01; odsłuch użytkownika trwa) | M | #2259 | engine/ui/tools |
 | 266 | po próbie | 0146 2 | warsztat dźwięków dla użytkownika | M | 0146 1 | engine/ui/tools |
 | 267 | po próbie | 0146 3a, 3b, 3c | nagrywanie sceny; port zna zdarzenie i spis wszystkich dźwięków; odległość, tłumik, zwolnienie czasu | S, M, M | nic | engine/ui/tools |
 | 268 | po próbie | 0146 4, 5, 6, 7 | dzisiejsza cisza: potrącenie, kula w ścianę, trolejbus i metro, hovercary i drony | S, M, M, M | 0146 1, 3b | engine/ui/tools |
