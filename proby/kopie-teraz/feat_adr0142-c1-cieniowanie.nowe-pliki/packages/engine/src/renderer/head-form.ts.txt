@@ -17,7 +17,7 @@ const HEAD = {
   /** Under the chin the neck's own normals come back within so much of the head's half height. */
   chin: [1.12, 0.95],
   /** How much of the hair's normals is the egg's, and how much bigger the hair's own egg is. */
-  hair: { share: 0.85, over: 1.15 },
+  hair: { share: 1, over: 1.15 },
 } as const;
 
 type V3 = readonly [number, number, number];

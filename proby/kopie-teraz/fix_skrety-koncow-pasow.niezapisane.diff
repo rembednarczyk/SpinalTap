@@ -1,0 +1,38 @@
+diff --git a/packages/sim/test/traffic-turns-made.test.ts b/packages/sim/test/traffic-turns-made.test.ts
+index 5396cda4d..e17c43f67 100644
+--- a/packages/sim/test/traffic-turns-made.test.ts
++++ b/packages/sim/test/traffic-turns-made.test.ts
+@@ -142,10 +142,17 @@ describe("a lane's end turned into the lane it meets (G-2288)", () => {
+   it("a lane whose way on starts at its end runs straight on into it, no turn of it", () => {
+     const r = turned(side(), lane("on", [[0, 0], [0, 80]]));
+     expect(r.then).toEqual({ route: 1, s: expect.closeTo(6, 6) });
+-    expect(r.turns).toBeUndefined();
++    expect("turns" in r).toBe(false);
+     expect(r.arcs).toHaveLength(1);
+   });
+ 
++  it.each([
++    [7.5, true],
++    [8.5, false],
++  ])("a lane going its way %f m beside it, 8 m at most: merged into %s", (off, yes) => {
++    expect(turned(side(), lane("beside", [[off, -60], [off, 80]])).then !== undefined).toBe(yes);
++  });
++
+   it("a turn round at a dead end still comes back to its start by its own end", () => {
+     const loop = lane("loop", [[-4, 0], [-4, -40], [0, -40], [0, 0]]);
+     const r = turned(loop, east(8));
+diff --git a/packages/sim/test/traffic-turns-out.test.ts b/packages/sim/test/traffic-turns-out.test.ts
+index 085a00e4c..be19cee46 100644
+--- a/packages/sim/test/traffic-turns-out.test.ts
++++ b/packages/sim/test/traffic-turns-out.test.ts
+@@ -169,6 +169,10 @@ describe("who turns out of its lane's end, and who goes first (G-2288)", () => {
+     const [out, along] = [at(1, RIGHT.from, turn - 1, 2), at(2, on.route, on.s - 20, 8)];
+     expect(goesFirst(out, 4, along, 15)).toBe(false);
+     expect(goesFirst(along, 15, out, 4)).toBe(true);
++    // Read where they meet, not where it is: 5 m before its turn it gives way for there already.
++    const comes = at(1, RIGHT.from, turn - 5, 2);
++    expect(goesFirst(comes, 5, along, 15)).toBe(false);
++    expect(goesFirst(along, 15, comes, 5)).toBe(true);
+     const stands = at(1, RIGHT.from, turn + 1, 0);
+     expect(goesFirst(stands, 0.9, along, 15)).toBe(false);
+     expect(goesFirst(along, 15, stands, 0.9)).toBe(true);
