@@ -11,7 +11,7 @@ import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-moti
 import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
 import { clearFull, dipFull } from "./clips/full-pose";
 import { limpOf } from "./clips/leg-pose";
-import { bladeOf, holdLongGun, holdWeight, leftJoins } from "./two-hand-hold";
+import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
 
 const DEATH_FALL = 0.65;
 const DEATH_LINGER = 5.5;
@@ -327,7 +327,7 @@ const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat):
   const w = holdWeight(rig);
   if (w <= 0) pointPistol(rig);
   if (w > 0) {
-    const left = rig.leftHold ? 0 : w * leftJoins(rig);
+    const left = rig.leftHold ? 0 : w;
     holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
     closeHand(rig, 0, 0.6, left);
   }

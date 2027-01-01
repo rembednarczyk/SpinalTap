@@ -3,7 +3,7 @@ import { setTurn } from "./arm-clear";
 import type { CharacterRig } from "./character-rig";
 import { DRAW_CLIPS, type DrawKnot } from "./clips/draw-clips.generated";
 import type { TwoHandGrip } from "./two-hand-grip";
-import { type GunPose, type HandFrame, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
+import { type GunPose, type HandFrame, freeLeftArm, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
 
 /*
  * The right hand goes to a weapon where it hangs on this figure and brings it up (ADR-0132 E14j). The way is the
@@ -43,6 +43,8 @@ const ON_GRIP = 0.03;
 const STEADY = 0.35;
 /** The left hand comes to the fore-end from this share of the way up on. */
 const LEFT_FROM = 0.45;
+/** Changing weapons, the hand turns from the one's place to the other's this far into a draw, and is on the other's way after so long (s). */
+const [NEXT_FROM, SWITCH] = [0.34, 0.1];
 /** A hand turns against its forearm by so much: bent, and rolled about it (radians). What the grip asks over that, the weapon turns in the fist. */
 const WRIST = { bend: 1.05, roll: 1.4 } as const;
 /** An elbow folds no further than this (the least angle between the two, radians). */
@@ -172,6 +174,9 @@ const centreOf = (w: DrawnWeapon, origin: Vector3, turn: Quaternion): Vector3 =>
 interface Shown {
   /** How far the arm is on the way (1) and not something else's (0). */
   share: number;
+  /** The arm where another weapon took over, and how much of that still shows. */
+  from?: readonly Quaternion[];
+  fades: number;
 }
 const states = new WeakMap<CharacterRig, Shown>();
 
@@ -199,9 +204,23 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
     return false;
   }
   const to = armFree(rig) ? 1 : 0;
-  if (!s) states.set(rig, (s = { share: to }));
+  if (!s) states.set(rig, (s = { share: to, fades: 0 }));
   s.share += Math.sign(to - s.share) * Math.min(Math.abs(to - s.share), dt * LETS_GO);
+  s.fades = Math.max(0, s.fades - dt / SWITCH);
   return s.share > 0;
+};
+
+/** The weapon in hand may go back to its place now for another: the arm is its own and has the time. */
+export const putsAwayFirst = (rig: CharacterRig): boolean => armFree(rig) && rig.drawTarget && !rig.snapDraw && !rig.handsBusy && rig.drawn >= 0.5;
+
+/** The one put away is in its place and the hand off it, or something has cut that short: now the other. */
+export const mayTakeNext = (rig: CharacterRig): boolean => rig.drawn <= NEXT_FROM || rig.aimHold > 0 || rig.snapDraw === true || !rig.drawTarget || !armFree(rig);
+
+/** Call as the other weapon becomes the active one: the hand goes on from where it is. */
+export const takeNext = (rig: CharacterRig): void => {
+  rig.putsAway = false;
+  const s = states.get(rig);
+  if (s) [s.from, s.fades] = [[rig.armR, rig.elbowR, rig.wristR].map(readTurn), 1];
 };
 
 /**
@@ -209,7 +228,8 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
  * hand has it. Call after the model follows the rig and the weapons are in their places; the model is to follow the rig again after it.
  */
 export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow, fresh: (n: TransformNode) => Matrix): void => {
-  const share = states.get(rig)?.share ?? 0;
+  const state = states.get(rig);
+  const share = state?.share ?? 0;
   const toBody = fresh(rig.body).clone().invert();
   const [stowed, ready] = [placeOf(w.stowed, toBody, fresh), placeOf(w.held, toBody, fresh)];
   const clip = DRAW_CLIPS[w.way];
@@ -260,7 +280,11 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
   const s = solved!;
   const upper = Quaternion.Inverse(chest).multiply(Quaternion.FromEulerAngles(s.arm.x, s.arm.y, s.arm.z));
   const solvedJoints = [upper, Quaternion.RotationAxis(Vector3.Right(), s.elbow), s.wrist] as const;
-  [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => setTurn(n, Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share)));
+  [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => {
+    const q = Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share);
+    setTurn(n, state?.from && state.fades > 0 ? Quaternion.Slerp(q, state.from[i]!, smooth(state.fades)) : q);
+  });
+  if (w.grip && !rig.leftHold) freeLeftArm(rig);
   if (going) return;
 
   // The weapon as the way has it, in the fist; what the arm lacks to the grip it makes up on the way.

@@ -249,6 +249,13 @@ export class Loadouts {
     }
   }
 
+  /** The look asks for another weapon in hand than the one there, and both have their places on a dressed figure. */
+  changesWeapon(rig: CharacterRig, look: AppearanceDescriptor): boolean {
+    const s = this.states.get(rig);
+    const [now, next] = [s?.look.weapons, look.weapons];
+    return !!s && this.drawnOf(rig) !== null && now!.active !== next.active && now![next.active] !== null && now![next.active] === next[next.active] && next[now!.active] === now![now!.active];
+  }
+
   /** The weapon under way between its place and the hand of a dressed figure (ADR-0132 E14j); null where the hand is not to go for it. */
   drawnOf(rig: CharacterRig): DrawnWeapon | null {
     const s = this.states.get(rig);

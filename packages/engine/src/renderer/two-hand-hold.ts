@@ -283,8 +283,20 @@ export const leftArmTo = (rig: CharacterRig, pose: GunPose, g: TwoHandGrip, shou
   applyArm(rig.armL, rig.elbowL, rig.wristL, { ...s, arm }, w);
 };
 
-/** How far the left arm is the gun's over a draw of a dressed figure: it comes as the gun does, past the half; before that the gun is on the back. */
-export const leftJoins = (rig: CharacterRig): number => (rig.reach ? smoothstep(Math.min(1, Math.max(0, (rig.drawn - 0.7) / 0.3))) : 1);
+/** The left arm as it was without the gun this frame, and how far the hold took it (`holdLongGun`). */
+const leftFree = new WeakMap<CharacterRig, { readonly turns: readonly [Quaternion, Quaternion, Quaternion]; readonly w: number }>();
+const turnNow = (n: Joint): Quaternion => n.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z);
+
+/** Lets the left arm go from a gun that is still on the back or on its way from there, back to what it did. */
+export const freeLeftArm = (rig: CharacterRig): void => {
+  const was = leftFree.get(rig);
+  if (!was || was.w <= 0) return;
+  for (const [i, n] of [rig.armL, rig.elbowL, rig.wristL].entries()) {
+    const q = Quaternion.Slerp(turnNow(n), was.turns[i]!, was.w);
+    if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q);
+    else n.rotation.copyFrom(q.toEulerAngles());
+  }
+};
 
 /** How far the body turns into the bladed stance: with the aim, once the gun is in both hands. */
 export const bladeOf = (rig: CharacterRig, w: number): number => (BLADE.hip + (BLADE.aimed - BLADE.hip) * smoothstep(Math.min(1, Math.max(0, rig.aim)))) * w;
@@ -306,6 +318,7 @@ export const holdLongGun = (rig: CharacterRig, g: TwoHandGrip, tilt: number, w: 
   const y = t.pose.barrel.negate();
   hold.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(y, t.pose.top), y, t.pose.top);
   applyArm(rig.armR, rig.elbowR, rig.wristR, solveArm(reach.shoulderR, reach.upper, reach.fore, t.right.wrist, POLE_R, t.right.hand), w);
+  leftFree.set(rig, { turns: [turnNow(rig.armL), turnNow(rig.elbowL), turnNow(rig.wristL)], w: leftW });
   if (leftW > 0) applyArm(rig.armL, rig.elbowL, rig.wristL, solveArm(reach.shoulderL, reach.upper, reach.fore, t.left.wrist, POLE_L, t.left.hand), leftW);
 };
 
