@@ -88,8 +88,6 @@ export interface CharacterViewsDeps {
   readonly rungs?: (x: number, y: number, z: number) => LadderRungs | null;
   /** Walls round a lying body (G-458): it is turned on the ground until it is clear of them. */
   readonly wall?: WallProbe;
-  /** Plainer belts and holsters (`QualityTier.liteGear`). */
-  readonly lite?: boolean;
   /** Character model files in memory at once (`QualityTier.modelFiles`, ADR-0076 stage 4b). */
   readonly modelFiles?: number;
   /** Metres within which a loose sheet moves as cloth (`QualityTier.sheetReach`, ADR-0132 E3f). */
@@ -420,7 +418,6 @@ export class CharacterViews implements FxActors {
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);
-      this.kit.loadouts.sitAtWheel(v.rig, t.car?.act === "drive" || t.car?.act === "horn");
       // Struck by a car (ADR-0118 stage 2): the ragdoll led by the throw's track, over the clip.
       this.ragdolls.follow(v.rig, t, dt);
       roomFor(this.models, v.rig, t, dt);
