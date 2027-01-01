@@ -1,87 +1,77 @@
-diff --git a/tools/blender/characters/seki/bob.py b/tools/blender/characters/seki/bob.py
-index ed2e3614d..4906a715c 100644
---- a/tools/blender/characters/seki/bob.py
-+++ b/tools/blender/characters/seki/bob.py
-@@ -51,7 +51,7 @@ def hull(turn, y):
- CHEEK = PchipInterpolator([1.330, 1.350, 1.380, 1.410, 1.440, 1.470, 1.490, 1.510, 1.530], [.0850, .0865, .0900, .0950, .1000, .1055, .1125, .1190, .1240])
- EDGE = 42.  # the angle of that edge
- # Behind, the last centimetres roll in to the nape: by the angle from the face, the height where they begin, how far down and how far in they go.
--ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0539, .0290), 125: (1.4320, .0594, .0400), 145: (1.4370, .0640, .0460), 165: (1.4380, .0622, .0470), 180: (1.4380, .0588, .0470)}
-+ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0600, .0290), 125: (1.4320, .0654, .0400), 145: (1.4370, .0662, .0460), 165: (1.4380, .0622, .0470), 180: (1.4380, .0588, .0470)}
- _roll = [PchipInterpolator(list(ROLL), v) for v in zip(*ROLL.values())]
- HOLLOW = .012  # so near the ear's rim the shell has no inside (metres); further off the far side is seen from within when the mass behind goes up
- FRONT_OF_EAR = 83.4  # the angle of the curtain's back edge at the ear
-diff --git a/tools/blender/characters/seki/facework.py b/tools/blender/characters/seki/facework.py
-index 09b52a450..cb08bf6b7 100644
---- a/tools/blender/characters/seki/facework.py
-+++ b/tools/blender/characters/seki/facework.py
-@@ -115,6 +115,9 @@ HOLLOW = (.28, .74), (.46, .735), (.58, .64), (.60, .50), (.52, .39), (.38, .33)
- EAR_SHADE, HOLLOW_SHADE, FOLD_INK = (.87, .78, .75), (.68, .55, .52), '#8d5246'
+diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
+index 806ff1653..082417a54 100644
+--- a/packages/engine/src/renderer/garment-assets.ts
++++ b/packages/engine/src/renderer/garment-assets.ts
+@@ -5,7 +5,7 @@ import { garmentRoom, hasDents, wornOf } from "./cloth-room";
+ import { filedOf } from "./filed-mesh";
+ import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
+ import { BodyGrid, type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
+-import { byOpening, openingOf, tuckedIn } from "./garment-opening";
++import { byOpening, collarsUnder, openingOf, tuckedIn } from "./garment-opening";
+ import { loadUnboxed } from "./model-bounds";
+ import { roomToMove } from "./pose-room";
+ import { knownFigure } from "./upper-fit";
+@@ -354,8 +354,10 @@ export class GarmentAssets {
+       } else {
+         const shows = byOpening(fit.opening, positions);
+         const onLegs = (v: number): boolean => overLegs(fit.legs, positions, v);
++        const garment = fit.garment.positions;
++        const collar = collarsUnder(positions, indices, garment.reduce((top, y, i) => (i % 3 === 1 ? Math.max(top, y) : top), -Infinity), covered);
+         left = {
+-          indices: uncoveredTriangles(indices, (v) => covered(v) && !shows(v)),
++          indices: uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))),
+           at: tuckedIn(positions, normals, indices, (v) => covered(v) && !onLegs(v)),
+           // The jacket keeps off the cloth as it hangs; the arm pressing that in too brought the trousers out through its hem.
+           firm: (v) => covered(v) || onLegs(v),
+diff --git a/packages/engine/src/renderer/garment-opening.ts b/packages/engine/src/renderer/garment-opening.ts
+index 584d83dc4..93d6500c9 100644
+--- a/packages/engine/src/renderer/garment-opening.ts
++++ b/packages/engine/src/renderer/garment-opening.ts
+@@ -6,7 +6,7 @@
+  */
  
+ /** How far in under the flaps the cloth goes on from their edge (m), ... */
+-const UNDER = 0.05;
++const UNDER = 0.07;
+ /** ... and how much it is drawn in where the jacket is over it (m). */
+ const TUCK = 0.006;
+ /** An edge of the jacket is the opening's when it rises at least so much of its length; the hem's goes round. */
+@@ -18,6 +18,11 @@ const LEVEL = 0.02;
+ /** ... and of these one so much further out (m) is a layer's under the edge. */
+ const LAYER = 0.01;
  
-+BEHIND_LINE = .0013  # how wide the line on the ear's back edge is
++/** A loose piece of the cloth that lies all within so much (m) of the garment's top is a collar. */
++const COLLAR = 0.085;
++/** ... and goes whole when more of its points than this are under the garment: what stood out of it was shreds round the neck. */
++const HIDDEN = 0.3;
 +
+ type Points = ArrayLike<number>;
+ 
+ /** Per vertex a number of its place: vertices the file split at one place count as one. */
+@@ -62,6 +67,26 @@ export const openingOf = (at: Points, indices: ArrayLike<number>, arm: (v: numbe
+   return Float32Array.from(last.flatMap(({ e }) => out.slice(e * 6, e * 6 + 6)));
+ };
+ 
++/** The vertices of the collars that go whole under a garment whose top is at the height `top`. */
++export const collarsUnder = (at: Points, indices: ArrayLike<number>, top: number, covered: (v: number) => boolean): ReadonlySet<number> => {
++  const place = placesOf(at);
++  const first = place.map((_, p) => p);
++  const pieceOf = (p: number): number => {
++    while (first[p] !== p) p = first[p] = first[first[p]!]!;
++    return p;
++  };
++  for (let t = 0; t + 2 < indices.length; t += 3) for (const k of [1, 2]) first[pieceOf(place[indices[t + k]!]!)] = pieceOf(place[indices[t]!]!);
++  const pieces = new Map<number, number[]>();
++  for (const v of new Set(Array.from(indices))) {
++    const piece = pieceOf(place[v]!);
++    const own = pieces.get(piece);
++    if (own) own.push(v);
++    else pieces.set(piece, [v]);
++  }
++  const collars = [...pieces.values()].filter((own) => own.every((v) => at[v * 3 + 1]! > top - COLLAR) && own.filter(covered).length > HIDDEN * own.length);
++  return new Set(collars.flat());
++};
 +
- def ears(face):
-     """[(its points, its triangles)] of the two ears, loose pieces of the face."""
-     kind = pieces(face)
-@@ -144,6 +147,10 @@ def drawn_ears(face, c):
-         z, y = z * (back - front) * 1000, y * (high - low) * 1000
-         c.lay(on_ear & line(z, y, mm(FOLD), 1.7), rgb(FOLD_INK))
-         c.lay(on_ear & line(z, y, mm(HOLLOW[1:-1]), .9), rgb(FOLD_INK), .7)
-+        # Where it stands off the hair behind it a line of its own: from behind it was a bare light slit in the dark hair.
-+        levels = np.linspace(low, high, 15)
-+        edge = [max(q[np.abs(q[:, 1] - v) < .004][:, 2], default=-1) for v in levels]
-+        c.lay(near & own[c.triangle] & (c.p[:, 2] > np.interp(c.p[:, 1], levels, edge) - BEHIND_LINE), rgb(FOLD_INK))
- 
- 
- def rounded_ears(face):
-diff --git a/tools/blender/characters/seki/hairdo.py b/tools/blender/characters/seki/hairdo.py
-index f4e83de99..d6ad5775f 100644
---- a/tools/blender/characters/seki/hairdo.py
-+++ b/tools/blender/characters/seki/hairdo.py
-@@ -94,12 +94,12 @@ def line(im, across, y, at, low, high, wide, colour):
- # The hair's chains: the angle from the face, the heights of their joints, (stiffness, drag) of the hinge and of the joint under it, radius of what they hit things with.
- # Behind, the last ten centimetres are one mass that swings from a hinge in the middle of the head; by the ears and before them it gives less.
- CHAINS = {54: ((1.425, 1.390, 1.345), (1.05, .26), (2.0, .36), .016), 92: ((1.408, 1.385, 1.350), (.78, .24), (1.6, .32), .010), 122: ((1.466, 1.405, 1.376), (1.05, .45), (4.2, .45), .012),
--          152: ((1.478, 1.405, 1.384), (1.15, .45), (4.4, .45), .012), 180: ((1.478, 1.405, 1.384), (.72, .45), (2.8, .45), .012)}
-+          152: ((1.478, 1.405, 1.384), (1.20, .45), (4.5, .45), .012), 180: ((1.478, 1.405, 1.384), (.80, .45), (3.1, .45), .012)}
- HANGS = .006  # how deep under the shell the joints lie
- # Behind they lie deep in the head, before the nape: a mass that turns about such a hinge goes up as it goes back, and bares the neck. How far from the middle.
- DEEP_IN = {122: (.020, .062, .074), 152: (.017, .065, .079), 180: (.017, .065, .079)}
- # How far each of them may turn from rest, the hinge and the joint under it (degrees): back at a run, the middle further than its sides, so that the lower edge is an arc; and in to the nape when she stops.
--BACK, IN = {122: (27, 32), 152: (22, 27), 180: (28, 33)}, (5, 13)
-+BACK, IN = {122: (27, 32), 152: (21, 25), 180: (24.5, 26)}, (5, 13)
- # There each comes to lie on a ball that rides with the head; before the nape two more stand beside the one, each so far off the middle: round one alone the mass slid off to the ear.
- BALL, GROOVE = .300, .130
- GIVES = dict.fromkeys(BACK, ((.072, .058), (.054, .023)))  # and over how much above each hinge and under it the hair gives way to it
-@@ -159,7 +159,7 @@ def weights(turn, level, chains, joints, head):
-     k = np.searchsorted(at, turn % 360) % len(at)
-     before, side = (k - 1) % len(at), np.abs((turn + 180) % 360 - 180)
-     share = smooth(((turn - at[before]) % 360) / np.maximum((at[k] - at[before]) % 360, 1e-6), .10, .90)  # each chain carries a strand of its own
--    ear = smooth(side, 105, 93)  # the whole corner under the ear goes with the mass behind, as one piece
-+    ear = smooth(side, 112, 90)  # the corner under the ear goes with the mass behind, and its rise runs out over more than three centimetres
-     share = np.where((side > 92) & (side < 122), np.where(turn > 0, 1 - ear, ear), share)
-     for which, much in ((before, 1 - share), (k, share)):
-         for c, (angle, bones, heights) in enumerate(order):
-@@ -268,7 +268,7 @@ def hairline(figure):
-     c.done()
- 
- 
--HAIRLINE = 1.4115
-+HAIRLINE = 1.4080
- 
- 
- def under(figure):
-@@ -319,9 +319,9 @@ def grown(figure, held=()):
- 
- 
- def dull(shell):
--    """The normals of its inside. Behind the ears they all look back out of the head: bared at a run it is one even dark, without the light the game lays on what turns from the eye."""
-+    """The normals of its inside. From the lock before the ear on they all look back out of the head: bared at a run it is one even dark, without the light the game lays on what turns from the eye."""
-     n = unit(shell.lit * [1, 0, 1]) * .45 + [0, -.15, 1]
--    return unit(shell.lit + (unit(n) - shell.lit) * smooth(np.abs(shell.turn), 88, 112)[:, None])
-+    return unit(shell.lit + (unit(n) - shell.lit) * smooth(np.abs(shell.turn), 50, 66)[:, None])
- 
- 
- def turned(shell):
+ /** Whether a vertex of the cloth is near enough to the opening to stay drawn. */
+ export const byOpening = (opening: Float32Array, at: Points): ((v: number) => boolean) => (v) => {
+   for (let e = 0; e < opening.length; e += 6) {
