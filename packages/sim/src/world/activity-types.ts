@@ -106,6 +106,8 @@ export interface VanPass {
   side: 1 | -1;
   /** Wedged, it goes the other way along or round the van than it went. */
   turned: boolean;
+  /** Wedged on its way round the van, it keeps close by it. */
+  close: boolean;
   /** Where it was on its route, or went back to, as it came to the van (m round it). */
   readonly from: number;
   /** Where its route goes on past a van that stands for the player (m round it), and which way round the van it goes there. */

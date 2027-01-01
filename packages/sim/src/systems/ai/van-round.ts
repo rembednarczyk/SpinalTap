@@ -55,9 +55,9 @@ export const clearWay = (b: Block, p: ByVan, q: ByVan, room: number): boolean =>
   return a >= z;
 };
 
-/** The shorter way round the block from `p` to `q`, past its corners `room` off it. */
-export const shorterWay = (b: Block, p: ByVan, q: ByVan, room: number): Way => {
-  const corner = (i: number): ByVan => ({ fwd: i % 4 === 0 || i % 4 === 3 ? b[0] + room : -b[2] - room, lat: i % 4 < 2 ? b[1] + room : -b[3] - room });
+/** The shorter way round the block from `p` to `q`, past its corners. */
+export const shorterWay = (b: Block, p: ByVan, q: ByVan): Way => {
+  const corner = (i: number): ByVan => ({ fwd: i % 4 === 0 || i % 4 === 3 ? b[0] : -b[2], lat: i % 4 < 2 ? b[1] : -b[3] });
   const [from, to] = [sideOf(b, p), sideOf(b, q)];
   // Corner `i` lies between side `i` and the next.
   const length = (way: Way): number => {

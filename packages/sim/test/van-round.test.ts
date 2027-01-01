@@ -67,20 +67,20 @@ describe("the way round the block", () => {
 
   it("is the shorter one of the two, past the corners between", () => {
     // From the right side to the left one: round the nearer end.
-    expect(shorterWay(B, at(2, 2), at(2, -2.5), 0.8)).toBe(-1);
-    expect(shorterWay(B, at(-1, 2), at(-1, -2.5), 0.8)).toBe(1);
-    expect(shorterWay(B, at(2, -2.5), at(2, 2), 0.8)).toBe(1);
-    expect(shorterWay(B, at(-1, -2.5), at(-1, 2), 0.8)).toBe(-1);
+    expect(shorterWay(B, at(2, 2), at(2, -2.5))).toBe(-1);
+    expect(shorterWay(B, at(-1, 2), at(-1, -2.5))).toBe(1);
+    expect(shorterWay(B, at(2, -2.5), at(2, 2))).toBe(1);
+    expect(shorterWay(B, at(-1, -2.5), at(-1, 2))).toBe(-1);
     // Right at the middle of its length (its front at 3, its rear at -2) the two are as long.
-    expect(shorterWay(B, at(0.55, 2), at(0.55, -2.5), 0.8)).toBe(-1);
-    expect(shorterWay(B, at(0.45, 2), at(0.45, -2.5), 0.8)).toBe(1);
+    expect(shorterWay(B, at(0.55, 2), at(0.55, -2.5))).toBe(-1);
+    expect(shorterWay(B, at(0.45, 2), at(0.45, -2.5))).toBe(1);
     // From before it to behind it: on the nearer side.
-    expect(shorterWay(B, at(4, 0.5), at(-3, 0.5), 0.8)).toBe(1);
-    expect(shorterWay(B, at(4, -1), at(-3, -1), 0.8)).toBe(-1);
-    expect(shorterWay(B, at(-3, 0.5), at(4, 0.5), 0.8)).toBe(-1);
+    expect(shorterWay(B, at(4, 0.5), at(-3, 0.5))).toBe(1);
+    expect(shorterWay(B, at(4, -1), at(-3, -1))).toBe(-1);
+    expect(shorterWay(B, at(-3, 0.5), at(4, 0.5))).toBe(-1);
     // To the next side: past the corner between.
-    expect(shorterWay(B, at(4, 0), at(0, 2), 0.8)).toBe(1);
-    expect(shorterWay(B, at(4, 0), at(0, -2.5), 0.8)).toBe(-1);
+    expect(shorterWay(B, at(4, 0), at(0, 2))).toBe(1);
+    expect(shorterWay(B, at(4, 0), at(0, -2.5))).toBe(-1);
   });
 
   it("steps along the side it is on, and off it as asked, the other way round the other way", () => {

@@ -191,11 +191,11 @@ describe("a walker by a delivery van that stands for the player (G-2306)", () =>
   });
 
   it("goes round her as well, where she is before its nose", () => {
-    const end = (fwd: number, lat: number): number => {
+    const end = (fwd: number, lat: number, dir: 1 | -1 = 1): number => {
       her = spot(fwd, lat);
-      const { w, go } = beside(0, 1, 1, stands);
+      const { w, go } = beside(0, 1, dir, stands);
       go();
-      const on = lane(w).by!.to! - AT;
+      const on = (lane(w).by!.to! - AT) * dir;
       her = undefined;
       return on;
     };
@@ -204,6 +204,8 @@ describe("a walker by a delivery van that stands for the player (G-2306)", () =>
     expect(end(VAN.l + 1.2, 0)).toBeGreaterThanOrEqual(VAN.l + 1.2 + 0.38 + ROOM - 1e-6);
     expect(end(VAN.l + 1.98, 0)).toBeGreaterThan(VAN.l + 1.98 + ROOM);
     expect(end(VAN.l + 2.02, 0)).toBe(alone);
+    // Walking the other way, she is behind it.
+    expect(end(VAN.l + 1.2, 0, -1)).toBeCloseTo(alone, 6);
   });
 
   it("across its route it goes round the nearer end, past her where that is before her, and keeps the way it took as she walks about", () => {
@@ -266,11 +268,33 @@ describe("a walker by a delivery van that stands for the player (G-2306)", () =>
     seconds = 0;
   });
 
-  it("wedged there too it goes the other way round it", () => {
-    const w = walker(1, 1.4);
-    step(w, stands);
-    expect(after(w, 1.4, stands).along).toBeGreaterThan(0.9);
-    expect(after(w, 0.2, stands).along).toBeLessThan(-0.9);
+  it("wedged there too it keeps close by the van past what is in its way, then goes the other way round, and close by that way", () => {
+    for (const side of [1, -1]) {
+      const way = (w: Walker, s: number) => {
+        const { along, right } = after(w, s, stands);
+        return [Math.sign(Math.round(along * 10)) + 0, Math.sign(Math.round(right * side * 10)) + 0];
+      };
+      // Out at the edge of the room it goes by the van with.
+      const w = walker(0, side * 1.4);
+      step(w, stands);
+      w.position = spot(0, side * (FREE + 0.02));
+      expect(way(w, 1.4)).toEqual([1, 0]);
+      expect(way(w, 0.3)).toEqual([1, -1]);
+      expect(way(w, 1.6)).toEqual([-1, 0]);
+      expect(way(w, 1.6)).toEqual([-1, -1]);
+      expect(way(w, 1.6)).toEqual([1, 0]);
+    }
+  });
+
+  it("close by the van it keeps between five and ten centimetres off it", () => {
+    const off = (d: number): number => {
+      const w = walker(0, VAN.w + 0.4);
+      step(w, stands);
+      w.passerby.lane.by!.close = true;
+      w.position = spot(0, VAN.w + 0.35 + d);
+      return Number(step(w, stands)!.right.toFixed(2));
+    };
+    expect([0.04, 0.06, 0.09, 0.11].map(off)).toEqual([0.62, 0, 0, -0.62]);
   });
 });
 

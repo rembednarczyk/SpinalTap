@@ -52,17 +52,11 @@ const touches = (v: Van, self: Walker): boolean => {
 /** Where a walker is on its route, or goes back to (m round it): by the clock, as `walkLane` reads it. */
 const placeOn = (ctx: SimContext, { rejoin, phase, dir, speed, shift }: LaneWalk): number => rejoin ?? phase + dir * speed * realSeconds(ctx.state.domain.clock) + shift;
 
-/**
- * The first place of a walker's route on from `from` where it is past the block: on from where it comes to it, within
- * `AHEAD`; `from` itself on a route clear of it.
- */
-const pastBlock = (g: LaneGeom, w: LaneWalk, v: Van, b: Block, from: number, ahead: number): number => {
-  const clear = (s: number): boolean => offBlock(b, placeBy(v, rejoinPoint(g, w, from + s * w.dir, 0))) >= ROOM;
-  let s = 0;
-  while (s < ahead && clear(s)) s += STRIDE;
-  if (s >= ahead && clear(s)) return from;
-  while (s < g.length && !clear(s)) s += STRIDE;
-  return from + s * w.dir;
+/** The first place of a walker's route on from `from` with the block behind it: clear of it there, and for `AHEAD` on. */
+const pastBlock = (g: LaneGeom, w: LaneWalk, v: Van, b: Block, from: number): number => {
+  let past = 0;
+  for (let s = 0; s <= past + AHEAD && s < g.length; s += STRIDE) if (offBlock(b, placeBy(v, rejoinPoint(g, w, from + s * w.dir, 0))) < ROOM) past = s + STRIDE;
+  return from + past * w.dir;
 };
 
 /**
@@ -76,25 +70,24 @@ const walkRound = (ctx: SimContext, self: Walker, van: Van, by: VanPass): boolea
   const g = laneGeom(lane);
   const b = blockOf(van, ctx.world.with("player").first?.position, LEFT, BODY);
   const at = placeBy(van, self.position);
-  by.to = pastBlock(g, w, van, b, by.to ?? by.from, by.to === undefined ? AHEAD : 0);
+  by.to = pastBlock(g, w, van, b, by.to ?? by.from);
   const to = placeBy(van, rejoinPoint(g, w, by.to, 0));
   if (clearWay(b, at, to, (self.body?.radius ?? BODY) + TOUCH + SPARE)) return false;
-  by.way ??= shorterWay(b, at, to, ROOM);
-  const go = stepRound(b, at, by.turned ? (-by.way as Way) : by.way, offBlock(b, at) < ROOM ? BACK : 0);
+  by.way ??= shorterWay(b, at, to);
+  const [off, r] = [offBlock(b, at), self.body?.radius ?? BODY];
+  const [near, far] = by.close ? [r + SPARE, r + TOUCH] : [ROOM, Infinity];
+  const go = stepRound(b, at, by.turned ? (-by.way as Way) : by.way, off < near ? BACK : off > far ? -BACK : 0);
   walk(self, at, go.fwd, go.lat);
   return true;
 };
 
-/**
- * Counts how long the walker has not got on. Once wedged it goes the other way along the van, and wedged so too it tries
- * from the start again to the other side of it, in reach only before the van's nose (`makeWayForVan`).
- */
-const watchWedge = (by: VanPass, p: Vec3, dt: number): void => {
+/** Counts how long the walker has not got on: has it just been wedged for `WEDGED`? */
+const wedged = (by: VanPass, p: Vec3, dt: number): boolean => {
   if (Math.hypot(p.x - by.x, p.z - by.z) > HERE) [by.x, by.z, by.held] = [p.x, p.z, 0];
   else by.held += dt;
-  if (by.held <= WEDGED) return;
-  if (by.turned) by.side = by.side === 1 ? -1 : 1;
-  [by.held, by.turned] = [0, !by.turned];
+  if (by.held <= WEDGED) return false;
+  by.held = 0;
+  return true;
 };
 
 /** Sets a walker going at its own pace, `fwd` along the van to `lat` across it. */
@@ -132,14 +125,15 @@ export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolea
   const at = placeBy(van, self.position);
   const { l, w: half } = van.vehicle.half;
   w.van = van.id;
-  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, from: placeOn(ctx, w) });
+  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, close: false, from: placeOn(ctx, w) });
   const stands = van.vehicle.blocked > STANDS && van.vehicle.v === 0;
   if (stands ? !walkRound(ctx, self, van, by) : at.fwd < -l - BODY || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {
     leave(self);
     return false;
   }
   if (stands) {
-    watchWedge(by, self.position, dt);
+    // Something by the van in its way: first close by the van past it, then round the other way.
+    if (wedged(by, self.position, dt)) [by.turned, by.close] = [by.turned !== by.close, !by.close];
     return true;
   }
   // Beside the van it is on the side it is on: the other is in reach only before its nose.
@@ -149,7 +143,11 @@ export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolea
     self.yaw = Math.atan2(-at.tz * by.side, at.tx * by.side);
     return true;
   }
-  watchWedge(by, self.position, dt);
+  if (wedged(by, self.position, dt)) {
+    // The other way along the van, and wedged so too from the start again to the other side of it, in reach only before its nose.
+    if (by.turned) by.side = by.side === 1 ? -1 : 1;
+    by.turned = !by.turned;
+  }
   walk(self, at, by.turned ? BACK : -BACK, by.side);
   return true;
 };

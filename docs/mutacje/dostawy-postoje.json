@@ -122,15 +122,15 @@
     {
       "nazwa": "blisko bryły nie odsuwa się",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "< ROOM ? BACK : 0",
-      "zamiana": "< ROOM ? 0 : 0",
+      "tekst": "off < near ? BACK : off > far",
+      "zamiana": "off < near ? 0 : off > far",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "odsuwa się też z miejscem",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "< ROOM ? BACK : 0",
-      "zamiana": "< ROOM ? BACK : BACK",
+      "tekst": "off > far ? -BACK : 0",
+      "zamiana": "off > far ? -BACK : BACK",
       "oczekiwanie": "pada"
     },
     {
@@ -138,13 +138,6 @@
       "plik": "packages/sim/src/systems/ai/van-way.ts",
       "tekst": "by.to ?? by.from",
       "zamiana": "by.to ?? placeOn(ctx, w)",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "nie szuka auta dalej na trasie",
-      "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "by.to === undefined ? AHEAD : 0",
-      "zamiana": "0",
       "oczekiwanie": "pada"
     },
     {
@@ -187,6 +180,20 @@
       "plik": "packages/sim/src/systems/ai/van-round.ts",
       "tekst": "length(1) <= length(-1) ? 1 : -1",
       "zamiana": "1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wciśnięty nie trzyma się auta",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "[by.turned !== by.close, !by.close]",
+      "zamiana": "[!by.turned, false]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przy aucie nie przysuwa się",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "off > far ? -BACK : 0",
+      "zamiana": "off > far ? 0 : 0",
       "oczekiwanie": "pada"
     }
   ]
