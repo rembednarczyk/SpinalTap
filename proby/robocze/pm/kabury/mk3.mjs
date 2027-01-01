@@ -3,8 +3,14 @@ const f=new URL("shots.json",import.meta.url); const S=JSON.parse(readFileSync(f
 const J = (tint, mesh) => ({ torso: { tint, attachments: [{ point: "chest", mesh }] } });
 const A = (primary, secondary, melee, active, garments = {}) => ({ weapons: { primary, secondary, melee, active }, garments, implants: [] });
 const hebi = { ...J("jacket-hebi", "jacket-techwear"), legs: { tint: "cargo" } };
+const seed=(name)=>{let h=0x811c9dc5;for(const c of name)h=Math.imul(h^c.charCodeAt(0),0x01000193);h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return((h^(h>>>16))>>>0)/4294967296;};
+const PRE=process.argv[2]??"npc-"; const IDS=[0,1,2,3,4].map(k=>{for(let i=1000;;i++)if(Math.floor(seed(PRE+i)*5)===k)return i;}); console.log(IDS,PRE,Math.floor(seed(PRE+262580162)*5));
 const e={ kind:"enemy", preset:"ganger", enforcer:true, look:735142254 };
 const fig=(look,yaw,i,n,o={})=>({view:e,look,yaw,drawn:true,at:[((n-1)/2-i)*.85,0,0],...o});
 const pmY=[1.57,2.3,2.9,-1.57,0.4,-0.8];
-S.straz={figs:pmY.map((y,i)=>fig(A("smg",null,null,"primary",hebi),y,i,6)),from:[0,1.35,6.2],to:[0,1.05,0],fov:.2,w:1800,h:560,steps:150};
+S.straz={figs:pmY.map((y,i)=>fig(A("smg",null,null,"primary",hebi),y,i,6,i?{id:1000+i}:{id:262580162})),from:[0,1.35,6.2],to:[0,1.05,0],fov:.2,w:1800,h:560,steps:150};
+const five=(look)=>({figs:[0,1,2,3,4].map(i=>fig(look,1.57,i,5,{id:IDS[i]})),from:[0,1.35,6.2],to:[0,1.05,0],fov:.2,w:1800,h:640,steps:150});
+S.idle5=five(A("smg",null,null,"primary",hebi)); S.idle5b={...five(A(null,"pistol","baton","secondary",hebi))}; S.idle5b.figs=S.idle5b.figs.map(x=>({...x,drawn:false}));
+const gra=(k,o)=>{S[k]={figs:[fig(A("smg",null,null,"primary",hebi),o.yaw??-1.57,0,1,{id:262580162,...o})],from:[0,1.35,6.2],to:[0,1.2,0],fov:.13,w:900,h:900,steps:o.steps??5};};
+gra("s1",{silent:true,yaw:-1.0});gra("s2",{silent:true,yaw:-1.57});gra("s3",{silent:true,yaw:-2.35});gra("s4",{silent:true,yaw:3.14});S.lup={...S.s3,to:[-.25,1.15,0],fov:.035};gra("t1",{silent:true,steps:1});gra("t5",{silent:true,steps:5});gra("t150",{silent:true,steps:150});gra("t5d",{steps:5});gra("t600",{silent:true,steps:600});
 writeFileSync(f,JSON.stringify(S));

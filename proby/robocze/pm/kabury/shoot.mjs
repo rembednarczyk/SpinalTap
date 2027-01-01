@@ -27,6 +27,6 @@ try {
   const seen = new Set(); pg.on("console", (m) => { if (m.type() === "error" && !seen.has(m.text())) { seen.add(m.text()); if (seen.size < 8) console.log("con:", m.text().slice(0, 300)); } });
   pg.on("pageerror", (e) => console.log("ERR", e.message.slice(0, 400)));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/${process.env.QS ?? ""}`); await pg.waitForFunction(() => window.kab, null, { timeout: 90000 });
-  const shots = JSON.parse(readFileSync(shotsFile));
-  for (const [n, s] of Object.entries(shots)) { if (names.length && !names.includes(n)) continue; const t = Date.now(); const u = await pg.evaluate((q) => window.kab.shot(q), s); writeFileSync(join(out, `${n}.png`), Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); console.log(n, Date.now() - t, "ms", JSON.stringify(await pg.evaluate(() => window.kab.stats()))); if (process.env.MIARA) for (const m of await pg.evaluate(() => window.kab.measure())) console.log("  ", JSON.stringify(m)); }
+  if (process.env.ALL) await pg.evaluate(() => { globalThis.__ALL = 1; }); const shots = JSON.parse(readFileSync(shotsFile));
+  for (const [n, s] of Object.entries(shots)) { if (names.length && !names.includes(n)) continue; const t = Date.now(); const u = await pg.evaluate((q) => window.kab.shot(q), s); writeFileSync(join(out, `${n}.png`), Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); console.log(n, Date.now() - t, "ms", JSON.stringify(await pg.evaluate(() => window.kab.stats()))); if (process.env.MIARA) for (const m of await pg.evaluate(() => window.kab.measure())) console.log("  ", JSON.stringify(m)); if (process.env.ALL) for (const m of await pg.evaluate(() => globalThis.__HITS)) console.log("   H", m); }
 } finally { await br.close(); srv.close(); }

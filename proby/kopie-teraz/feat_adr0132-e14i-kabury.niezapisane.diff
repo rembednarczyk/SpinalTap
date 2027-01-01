@@ -1,0 +1,147 @@
+diff --git a/packages/engine/src/renderer/carry-fit.ts b/packages/engine/src/renderer/carry-fit.ts
+index 0f66b36bb..8dc1458f5 100644
+--- a/packages/engine/src/renderer/carry-fit.ts
++++ b/packages/engine/src/renderer/carry-fit.ts
+@@ -155,6 +155,7 @@ const hipBelt = (shape: CarryShape, surface: CarrySurface, f: CarryFigure, detai
+   const belt = layLoop(own, surface, { origin: middle, across: UP, width: BELT.width, pieces: f.coat ? detail.overCoat : detail.pieces, edges: detail.edges, bridge: f.coat });
+   if (!belt) return null;
+   buckle(own, placeOn(belt, (p) => p.out.z - Math.abs(p.at.x - middle.x + 0.012) * 2), BELT.width);
++  own.giveWith(surface);
+   append(shape, own);
+   surface.add(own.points, own.faces);
+   return { middle, z: (Math.min(...belt.map((p) => p.at.z)) + Math.max(...belt.map((p) => p.at.z))) / 2 };
+@@ -209,6 +210,7 @@ const shoulderStrap = (surface: CarrySurface, f: CarryFigure, side: 1 | -1, deta
+   const strap = layLoop(own, surface, { origin: middle, across, width: STRAP.width, pieces: detail.pieces, edges: detail.edges });
+   if (!strap) return null;
+   buckle(own, placeOn(strap, (p) => p.out.z - Math.abs(p.at.y - (middle.y + 0.07)) * 4), STRAP.width, 0.04);
++  own.giveWith(surface);
+   return { own, down, middle, side };
+ };
+ 
+@@ -218,6 +220,7 @@ const append = (to: CarryShape, from: CarryShape): void => {
+   to.out.push(...from.out);
+   to.on.push(...from.on);
+   to.stuff.push(...from.stuff);
++  to.room.push(...from.room);
+   for (const [a, b, c] of from.faces) to.faces.push([a + n, b + n, c + n]);
+ };
+ 
+diff --git a/packages/engine/src/renderer/carry-gear.ts b/packages/engine/src/renderer/carry-gear.ts
+index 887d170a1..39c4e79ff 100644
+--- a/packages/engine/src/renderer/carry-gear.ts
++++ b/packages/engine/src/renderer/carry-gear.ts
+@@ -1,5 +1,6 @@
+ import type { AppearanceDescriptor } from "@seki/core";
+ import { type AbstractMesh, GeometryClass, Matrix, type Mesh, MeshClass, Quaternion, type Scene, type TransformNode, Vector3, VertexBuffer, SubMesh } from "../babylon";
++import { DENT_FLAG, DENT_SCALE } from "../npr/cloth-dent";
+ import { normaliseBoneName } from "./bone-names";
+ import { type CarryFigure, type CarryKit, type Carried, type Hung, kitOf, layCarry } from "./carry-fit";
+ import type { Stuff } from "./carry-shapes";
+@@ -98,7 +99,7 @@ const geometryWith = (scene: Scene, host: Mesh, { shape }: Carried, toMesh: Matr
+     [VertexBuffer.NormalKind]: (i, k) => out[i]!.asArray()[k]!,
+     [VertexBuffer.UVKind]: (i, k) => places[shape.stuff[i]!][k as 0 | 1],
+     [VertexBuffer.MatricesIndicesKind]: (i, k) => shares[i]![k]![0]!,
+-    [VertexBuffer.MatricesWeightsKind]: (i, k) => shares[i]![k]![1]!,
++    [VertexBuffer.MatricesWeightsKind]: (i, k) => shares[i]![k]![1]! * (shape.room[i]! > 0 ? DENT_FLAG + DENT_SCALE * shape.room[i]! : 1),
+     [VertexBuffer.ColorKind]: () => 1,
+   };
+   const geometry = new GeometryClass(`${host.name}-carry`, scene);
+diff --git a/packages/engine/src/renderer/carry-shapes.ts b/packages/engine/src/renderer/carry-shapes.ts
+index af89803e9..bc795373f 100644
+--- a/packages/engine/src/renderer/carry-shapes.ts
++++ b/packages/engine/src/renderer/carry-shapes.ts
+@@ -11,6 +11,8 @@ export class CarryShape {
+   readonly out: Vector3[] = [];
+   readonly on: Shares[] = [];
+   readonly stuff: Stuff[] = [];
++  /** How far each point gives way under the wearer's arm, as the clothes do (m); a stiff thing not at all. */
++  readonly room: number[] = [];
+   readonly faces: (readonly [number, number, number])[] = [];
+ 
+   /** A flat face of corners in a row, facing `out`. */
+@@ -21,13 +23,19 @@ export class CarryShape {
+       this.out.push(out);
+       this.on.push(on[i] ?? on[0]!);
+       this.stuff.push(stuff);
++      this.room.push(0);
+     });
+     for (let i = 2; i < corners.length; i++) this.faces.push([from, from + i - 1, from + i]);
+   }
+ 
++  /** All of it so far gives way under an arm with the clothes it lies on: a sleeve pressed in there went through a strap that stayed. */
++  giveWith(under: CarrySurface): void {
++    this.at.forEach((p, i) => { this.room[i] = under.roomAt(p); });
++  }
++
+   /** The points so far, for what comes over them. */
+   get points(): SurfacePoint[] {
+-    return this.at.map((at, i) => ({ at, on: this.on[i]!, outer: true }));
++    return this.at.map((at, i) => ({ at, on: this.on[i]!, outer: true, room: this.room[i]! }));
+   }
+ }
+ 
+diff --git a/packages/engine/src/renderer/carry-surface.ts b/packages/engine/src/renderer/carry-surface.ts
+index b4088115d..1ce245b84 100644
+--- a/packages/engine/src/renderer/carry-surface.ts
++++ b/packages/engine/src/renderer/carry-surface.ts
+@@ -1,5 +1,5 @@
+ import { type AbstractMesh, type Matrix, Vector3, VertexBuffer } from "../babylon";
+-import { plainWeights } from "../npr/cloth-dent";
++import { DENT_FLAG, DENT_SCALE, plainWeights } from "../npr/cloth-dent";
+ import { normaliseBoneName } from "./bone-names";
+ 
+ /**
+@@ -15,6 +15,8 @@ export interface SurfacePoint {
+   readonly on: Shares;
+   /** Of a garment worn over the model's own clothes, or of what was laid over it. */
+   readonly outer: boolean;
++  /** How far it may give way under the wearer's arm (m, `npr/cloth-dent.ts`). */
++  readonly room: number;
+ }
+ 
+ /** Where a line from outside comes to the clothes: how far along it, the bones there. */
+@@ -37,6 +39,12 @@ export const mixed = (parts: readonly (readonly [Shares, number])[]): Shares =>
+   return new Map(four.map(([bone, w]) => [bone, w / all]));
+ };
+ 
++/** The room of a vertex, as the weights of the clothes carry it. */
++const roomIn = (raw: ArrayLike<number>, v: number): number => {
++  const sum = raw[v * 4]! + raw[v * 4 + 1]! + raw[v * 4 + 2]! + raw[v * 4 + 3]!;
++  return sum >= DENT_FLAG - 0.5 ? (sum - DENT_FLAG) / DENT_SCALE : 0;
++};
++
+ export class CarrySurface {
+   private readonly points: SurfacePoint[] = [];
+   private readonly triangles: Face[] = [];
+@@ -56,7 +64,7 @@ export class CarrySurface {
+       if (known !== undefined) return known;
+       const on = mixed([0, 1, 2, 3].map((k) => [new Map([[bones[v * 4 + k]!, 1]]), weights[v * 4 + k]!] as const));
+       const off = [...on].reduce((n, [bone, w]) => n + (aside[bone] ? w : 0), 0);
+-      const own = off > 0.5 ? null : this.points.push({ at: Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), toBody), on, outer }) - 1;
++      const own = off > 0.5 ? null : this.points.push({ at: Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), toBody), on, outer, room: roomIn(raw, v) }) - 1;
+       taken.set(v, own);
+       return own;
+     };
+@@ -84,7 +92,7 @@ export class CarrySurface {
+         if (di < 0 === dj < 0) continue;
+         const s = di / (di - dj);
+         const [a, b] = [this.points[i]!, this.points[j]!];
+-        out.push({ at: Vector3.Lerp(a.at, b.at, s), on: mixed([[a.on, 1 - s], [b.on, s]]), outer: a.outer });
++        out.push({ at: Vector3.Lerp(a.at, b.at, s), on: mixed([[a.on, 1 - s], [b.on, s]]), outer: a.outer, room: a.room + (b.room - a.room) * s });
+       }
+     return out;
+   }
+@@ -118,6 +126,13 @@ export class CarrySurface {
+     return { far: best.far, on: mixed([[a.on, 1 - best.u - best.v], [b.on, best.u], [c.on, best.v]]), outer: a.outer };
+   }
+ 
++  /** How far the clothes at `at` give way under an arm: of their points round it, the nearer the more. */
++  roomAt(at: Vector3): number {
++    const near = this.points.map((p) => ({ room: p.room, d: Vector3.DistanceSquared(p.at, at) })).sort((a, b) => a.d - b.d).slice(0, 4);
++    const by = near.map(({ d }) => 1 / (d + 1e-6));
++    return near.reduce((sum, { room }, i) => sum + room * by[i]!, 0) / (by.reduce((a, b) => a + b, 0) || 1);
++  }
++
+   /** Points of the clothes, and the middles of their triangles, within a box given by `inside`. */
+   within(inside: (p: Vector3) => boolean): Vector3[] {
+     const out = this.points.filter((p) => inside(p.at)).map((p) => p.at);

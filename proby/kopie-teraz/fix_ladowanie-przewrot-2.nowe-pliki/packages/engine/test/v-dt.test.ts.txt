@@ -1,0 +1,37 @@
+import { afterAll, beforeAll, it } from "vitest";
+// @ts-expect-error node
+import { appendFileSync } from "node:fs";
+import { ROLL_DISTANCE, ROLL_TIME, rollPathAt } from "../../sim/src/world/roll";
+import { WHOSE, bodyJumps } from "./body-jumps";
+declare const process: any;
+const out = (s: string): void => appendFileSync(process.env.OUTP, s + "\n");
+const jumps = bodyJumps();
+beforeAll(jumps.open, 60_000);
+afterAll(jumps.close);
+const ATS = (process.env.ATS ?? "0.0167,0.033,0.05,0.067,0.083,0.1,0.117,0.133,0.167,0.2,0.233,0.267,0.3,0.333,0.367,0.4,0.433,0.5,0.6,0.667,0.733,0.8,0.867").split(",").map(Number);
+it("dt", async () => {
+  for (const who of (process.env.WHOS ?? "seki").split(",") as (typeof WHOSE)[number][]) for (const full of process.env.FULL ? [process.env.FULL === "true"] : [true, false]) for (const fps of process.env.FPS ? [Number(process.env.FPS)] : [60, 30]) for (const speed of (process.env.V ?? "3.5,5").split(",").map(Number)) {
+    const r: string[] = []; let deep = 0;
+    for (const at of ATS) {
+      const a = await jumps.actor(full, who, fps);
+      a.go(0.4, () => ({ speed }));
+      a.go(0.4, (t) => ({ speed, air: -20 * t }));
+      const n = Math.max(1, Math.round(at * fps));
+      a.step({ speed });
+      let far = 0, low = 0, farT = 0;
+      for (let k = 1; k < n; k++) { far = Math.max(far, a.step({ speed })); low = Math.min(low, a.low()); }
+      const pre = far;
+      for (let k = 0; k < 1.2 * fps; k++) {
+        const t = k / fps; const rolls = t < ROLL_TIME - 1e-6;
+        const d = a.step(rolls ? { speed: ROLL_DISTANCE * (rollPathAt(t + 1 / 60) - rollPathAt(t)) * 60, crouch: Math.min(1, t / 0.12), moves: { roll: t } } as any : { speed, crouch: Math.max(0, 1 - (t - ROLL_TIME) / 0.22) });
+        if (d > far) { far = d; farT = t; }
+        low = Math.min(low, a.low());
+        if (process.env.TR) out(`   ${t.toFixed(3)} d ${d.toFixed(3)} roll ${a.rig.roll?.toFixed(3)} hips ${a.hips().y.toFixed(2)} ${a.hips().z.toFixed(2)} head ${a.head().y.toFixed(2)} ${a.head().z.toFixed(2)} ${(globalThis as any).W?.(a.rig) ?? ""}`);
+      }
+      void pre; void farT;
+      r.push(`${far.toFixed(2)}`); deep = Math.min(deep, low);
+      a.leave();
+    }
+    out(`${who} ${full ? "pelny" : "dawny"} ${fps} v${speed}: ${r.join(" ")} | dol ${deep.toFixed(2)}`);
+  }
+}, 800_000);

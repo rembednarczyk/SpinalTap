@@ -1,0 +1,478 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/obchodzenie/r2/reszta.json",
+ "ref": "HEAD",
+ "sha": "ff7c83340b9cadf6a979c27d655f63cad2c90368",
+ "baseline": {
+  "files": 1,
+  "tests": 15,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "65a",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at 0.5 rad: AssertionError: -1, -0.03: expected { x: -1.2245521608806198, …(1) } to deeply equal { x: NumberCloseTo{…}, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "a307f0acd4a2e5f4"
+  },
+  {
+   "name": "65b",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: 0.09999999999999987, z: 3.25 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "f7186a6c27877ead"
+  },
+  {
+   "name": "65c",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: 0.030000000000000027, z: 3.25 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "f70ef936069b2a4e"
+  },
+  {
+   "name": "67",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: 0.09999999999999987, z: 3.25 } to deeply equal { x: NumberCloseTo 0 (2 digits), …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "f1a55eb1627c479e"
+  },
+  {
+   "name": "68",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at 0 rad: AssertionError: -1, -0.03: expected { x: -1.45, z: 0.10000000000000009 } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "f38686b0ce423bab"
+  },
+  {
+   "name": "69a",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at 0 rad: AssertionError: expected { x: 1.45, z: 2.75 } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "17d829f3eddcff17"
+  },
+  {
+   "name": "70a",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at 0 rad: AssertionError: expected { x: 1.45, z: 2.75 } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "7a45bfece8fe12f4"
+  },
+  {
+   "name": "70b",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at 0 rad: AssertionError: -1, -0.03: expected { x: -1.45, z: 0.10000000000000009 } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "acae2b299ef55401"
+  },
+  {
+   "name": "70c",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at 0 rad: AssertionError: -1, 0.03: expected { x: -1.45, z: 0.10000000000000009 } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "6879703093bfd0e2"
+  },
+  {
+   "name": "134",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at 0 rad: AssertionError: expected { x: 1.45, z: 2.75 } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "7ff5ee3d503f129c"
+  },
+  {
+   "name": "142",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "d7a7dfb01473515f"
+  },
+  {
+   "name": "144",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected [ false, 3.207743931896666 ] to deeply equal [ true, NumberCloseTo 3.25 (2 digits) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "c41288fc339dd283"
+  },
+  {
+   "name": "237",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes by the steering's step from each corner, and with a car on all of them to the step from where he is: AssertionError: expected { x: +0, z: 10 } to deeply equal { x: 1.6, y: +0, z: 12 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "58d442f904156cd9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "r2 reszta",
+  "mutacje": [
+   {
+    "nazwa": "65a",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "z: -tx * k }",
+    "zamiana": "z: tx * k }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "65b",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "({ x: tx * k, z: tz * k })",
+    "zamiana": "({ x: tx * k, z: -tz * k })",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "65c",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "({ x: tz * k, z",
+    "zamiana": "({ x: 0, z",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "67",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "out: right(side)",
+    "zamiana": "out: right(1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "68",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "return Math.abs(a) > hx",
+    "zamiana": "return hx > 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "69a",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "off: place(side * w, b)",
+    "zamiana": "off: place(0, b)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "70a",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "off: place(a, tip * l)",
+    "zamiana": "off: place(a, 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "70b",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "at: place(k * hx, b)",
+    "zamiana": "at: place(k * hx, 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "70c",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "out: ahead(tip)",
+    "zamiana": "out: ahead(1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "134",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "|| fits(all, by.off)) return",
+    "zamiana": "|| apart(goal, goal) > 1) return",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "142",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "if (!fits(all, p)) continue;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "144",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "room(goal) && ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "237",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "if (to === last && open(from, last))",
+    "zamiana": "if (open(from, last))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   }
+  ]
+ }
+}
