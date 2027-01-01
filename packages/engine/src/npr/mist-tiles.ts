@@ -28,7 +28,7 @@ uniform vec4 neonEye;
 uniform vec4 neonPixel;
 /** Whether the tiles are of this picture: the wet street's probe has an eye of its own, and the first frames have none. */
 bool mistIsTiled() {
-  return neonEye.w > 0.5 && all(equal(cameraPosition, neonEye.xyz));
+  return neonEye.w > 0.5 && distance(cameraPosition, neonEye.xyz) < 0.001;
 }
 /** The mist before a place \`dist\` metres off in this pixel, linear. */
 vec3 mistTiled(float dist) {

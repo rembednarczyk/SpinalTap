@@ -19,7 +19,7 @@ const read: number[][] = [];
 const texture = (_: Value, at: Value): Value => (read.push([...(at as number[])]), [...held(at as number[])]);
 const program = glslProgram(NEON_AIR_GLSL, [NEON, "MAP_GROUND", "FACADE", NEON_AIR], { texture, texture2D: texture });
 const call = (name: string, args: readonly Value[], globals: Record<string, Value> = {}): number[] =>
-  program.call(name, args, { neonMist: 0, neonOnStreet: 0, neonAir: [0, 8, 1, 1000], cameraPosition: [0, 0, 0], neonBehind: [1, 1, 1], streetDrawn: 1, ...globals }).value as number[];
+  program.call(name, args, { neonMist: 0, neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], neonOnStreet: 0, neonAir: [0, 8, 1, 1000], cameraPosition: [0, 0, 0], neonBehind: [1, 1, 1], streetDrawn: 1, ...globals }).value as number[];
 
 const WHITE: Rgb = [1, 1, 1];
 const PINK: Rgb = [1, 0.05, 0.25];
@@ -295,6 +295,7 @@ describe("a pixel of the street", () => {
 });
 
 describe("the mist before a pixel", () => {
+  // Without tiles: the pixel reads the grid on its own way (`mist-tiles.ts`).
   const FAR = { vWorldPos: [0, 1, 0], cameraPosition: [0, 1, 90], neonAir: [0, 8, 1, 96], duskNow: [1, 0, 0, 0] };
   const mist = (): number[] => by(PINK, 0.2);
   const pixel = (defines: readonly string[], w: Record<string, unknown> = {}): number[] => toonPixel({ defines, with: { ...FAR, ...w } as never, mist }).slice(0, 3);
