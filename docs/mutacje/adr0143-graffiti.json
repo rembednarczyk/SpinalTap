@@ -1,0 +1,579 @@
+{
+ "opis": "graffiti Lublina 2077 od nowa (ADR-0143 P3i)",
+ "testy": [
+  "packages/core/test/decals.test.ts",
+  "packages/engine/test/wall-graffiti.test.ts",
+  "packages/engine/test/decal-models.test.ts",
+  "tools/osm-import/test/graffiti-hand.test.ts",
+  "tools/osm-import/test/graffiti-plan.test.ts",
+  "tools/osm-import/test/graffiti-view.test.ts",
+  "tools/osm-import/test/props-decals-rules.test.ts",
+  "tools/osm-import/test/decal-walls.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "graffiti na domach z rejestru",
+   "plik": "tools/osm-import/src/props-decals.ts",
+   "tekst": " || REGISTERED.has(w.osm.split(\"/\")[0]!)",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wątpliwe domy z rejestru malowane",
+   "plik": "tools/osm-import/src/props-decals.ts",
+   "tekst": "...loadRegister().houses, ...loadRegister().doubtful",
+   "zamiana": "...loadRegister().houses",
+   "testy": [
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "malunek pod frontem sklepu",
+   "plik": "tools/osm-import/src/props-decals.ts",
+   "tekst": "w.fronts?.some(",
+   "zamiana": "[].some(",
+   "testy": [
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "malunek na gzymsie",
+   "plik": "tools/osm-import/src/props-decals.ts",
+   "tekst": ".map((s) => clearOfTrims(w, s))",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "plakat zasłania słowo",
+   "plik": "tools/osm-import/src/graffiti-layers.ts",
+   "tekst": "? WORD_COVER : COVERS[1]);\nconst",
+   "zamiana": "? COVERS[1] : COVERS[1]);\nconst",
+   "testy": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zasłonięcie słowa nieliczone z innymi",
+   "plik": "tools/osm-import/src/graffiti-layers.ts",
+   "tekst": " || (kindOf(q.design) === \"throwup\" && coveredBy(q, young.filter((p) => OPAQUE.has(kindOf(p.design)))) > WORD_COVER)",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana z lat bez przerwy",
+   "plik": "tools/osm-import/src/graffiti-layers.ts",
+   "tekst": "i % 2 === 1 && s.u1 - wide > 1.8 ? wide : close",
+   "zamiana": "close",
+   "testy": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana z lat w równym rzędzie",
+   "plik": "tools/osm-import/src/graffiti-layers.ts",
+   "tekst": "ups.find((up) => off(up) >= ROW.high) ?? ups.reduce((m, up) => (off(up) > off(m) ? up : m))",
+   "zamiana": "ups[0]!",
+   "testy": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karp za latarnią",
+   "plik": "tools/osm-import/src/graffiti-plan.ts",
+   "tekst": "if (byWay && MURAL.near.some(([d, t]) => s.hidden(r, d, t) > 0)) return [];",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "karp nie sięga dwóch odcinków muru",
+   "plik": "tools/osm-import/src/graffiti-plan.ts",
+   "tekst": "(byWay ? [...walls, ...pairs] : walls)",
+   "zamiana": "walls",
+   "testy": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nazwy nie przy trasie",
+   "plik": "tools/osm-import/src/graffiti-plan.ts",
+   "tekst": "fits.sort((a, b) => off(a.s) - off(b.s) ||",
+   "zamiana": "fits.sort((a, b) =>",
+   "testy": [
+    "tools/osm-import/test/graffiti-plan.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "na innym malunku dowolna puszka",
+   "plik": "tools/osm-import/src/graffiti-paint.ts",
+   "tekst": "if (kind === \"tag\" && over)",
+   "zamiana": "if (false)",
+   "testy": [
+    "tools/osm-import/test/graffiti-hand.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ciemna puszka na ciemnym tynku",
+   "plik": "tools/osm-import/src/graffiti-paint.ts",
+   "tekst": "(l < light) === light > DARK_FROM && ",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-hand.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sąsiedni dom się nie liczy",
+   "plik": "tools/osm-import/src/graffiti-paint.ts",
+   "tekst": "    row.push({ at, front: s.front, width, mid: midOf(done, s) });\n",
+   "zamiana": "    if (row.length > 99) row.push({ at, front: s.front, width, mid: midOf(done, s) });\n",
+   "testy": [
+    "tools/osm-import/test/graffiti-hand.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "świeży tag bez rytmu",
+   "plik": "tools/osm-import/src/graffiti-paint.ts",
+   "tekst": "!(fresh && BIG.has(kind))",
+   "zamiana": "!fresh",
+   "testy": [
+    "tools/osm-import/test/graffiti-hand.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pozy słów pod zamalowaniem",
+   "plik": "tools/osm-import/src/graffiti-paint.ts",
+   "tekst": "UNDER_PATCH[name] ?? ",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-hand.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płot nie zasłania",
+   "plik": "tools/osm-import/src/graffiti-clear.ts",
+   "tekst": "c.barriers ?? []",
+   "zamiana": "[]",
+   "testy": [
+    "tools/osm-import/test/graffiti-view.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "malunek bez miejsca w atlasie",
+   "plik": "packages/engine/src/renderer/mapcity/decal-models.ts",
+   "tekst": "if (p.prop === \"graffiti\") sink.uvs.splice",
+   "zamiana": "if (false) sink.uvs.splice",
+   "testy": [
+    "packages/engine/test/decal-models.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "warstwa w tej samej płaszczyźnie",
+   "plik": "packages/engine/src/renderer/mapcity/decal-paint.ts",
+   "tekst": "COAT * (g.layer ?? 0)",
+   "zamiana": "COAT * 0",
+   "testy": [
+    "packages/engine/test/decal-models.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mural bez reflektora",
+   "plik": "packages/engine/src/renderer/mapcity/decal-paint.ts",
+   "tekst": "kind === \"mural\" ? 0.5 : ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/decal-models.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "materiał bez tekstury",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "if (p.graffiti && this.folder)",
+   "zamiana": "if (false && this.folder)",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon z dużym atlasem",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "graffitiTexture(this.scene, this.folder, this.mirrorsItself,",
+   "zamiana": "graffitiTexture(this.scene, this.folder, false,",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "materiał bez kodu graffiti",
+   "plik": "packages/engine/src/npr/toon-material-factory.ts",
+   "tekst": "[\"UV1\", GRAFFITI]",
+   "zamiana": "[\"UV1\"]",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przed plikiem coś narysowane",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "if (p.graffiti) m.setTexture(GRAFFITI_SAMPLER, noMural(this.scene));",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "shader bez farby",
+   "plik": "packages/engine/src/npr/wall-mural.ts",
+   "tekst": "${GRAFFITI_PAINT_GLSL}#ifdef FACADE",
+   "zamiana": "#ifdef FACADE",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "shader bez światła farby",
+   "plik": "packages/engine/src/npr/wall-mural.ts",
+   "tekst": "${GRAFFITI_AIR_GLSL}`",
+   "zamiana": "`",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby dzień w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "day: 0.295",
+   "zamiana": "day: 0.1475",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby dzień w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "day: 0.295",
+   "zamiana": "day: 0.885",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby noc w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "night: 0.5",
+   "zamiana": "night: 0.25",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby noc w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "night: 0.5",
+   "zamiana": "night: 1.5",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby mural w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "mural: 0.74",
+   "zamiana": "mural: 0.37",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby mural w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "mural: 0.74",
+   "zamiana": "mural: 2.22",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby kiedy gaśnie w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "gone: 1.6",
+   "zamiana": "gone: 0.8",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby kiedy gaśnie w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "gone: 1.6",
+   "zamiana": "gone: 4.8",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby blask w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "glow: 0.37",
+   "zamiana": "glow: 0.185",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby blask w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "glow: 0.37",
+   "zamiana": "glow: 1.11",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby wyblakłe w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "faded: 0.42",
+   "zamiana": "faded: 0.21",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby wyblakłe w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "faded: 0.42",
+   "zamiana": "faded: 1.26",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby własny kolor w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "keep: 0.6",
+   "zamiana": "keep: 0.3",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby własny kolor w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "keep: 0.6",
+   "zamiana": "keep: 0.81",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby krycie w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "whole: 0.74",
+   "zamiana": "whole: 0.37",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło farby krycie w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "whole: 0.74",
+   "zamiana": "whole: 0.999",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odpryski w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "chipped: [0.235, 0.115]",
+   "zamiana": "chipped: [0.12, 0.115]",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odpryski w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "chipped: [0.235, 0.115]",
+   "zamiana": "chipped: [0.4, 0.115]",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odpryski starego w dół",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "chipped: [0.235, 0.115]",
+   "zamiana": "chipped: [0.235, 0.05]",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odpryski starego w górę",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "chipped: [0.235, 0.115]",
+   "zamiana": "chipped: [0.235, 0.3]",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blask w dzień",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "${f(SPRAY.glow)} * dark)",
+   "zamiana": "${f(SPRAY.glow)})",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "puszka z obróconym kolorem",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "if (can > 7.5) paint",
+   "zamiana": "if (false) paint",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dom wyższy w grze bez nadbudowy",
+   "plik": "tools/osm-import/src/decal-walls.ts",
+   "tekst": "top: f.top + (f.b.rise ?? 0)",
+   "zamiana": "top: f.top",
+   "testy": [
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znaki Hebi bez jej ludzi",
+   "plik": "tools/osm-import/src/decal-walls.ts",
+   "tekst": "TERRITORIES[g.territory].faction === \"hebi\"",
+   "zamiana": "TERRITORIES[g.territory].faction !== \"hebi\"",
+   "testy": [
+    "tools/osm-import/test/decal-walls.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg farby jak brzeg bryły",
+   "plik": "packages/engine/src/npr/wall-graffiti.ts",
+   "tekst": "PAINT_FROM = GRAFFITI_ATLAS.left / 2",
+   "zamiana": "PAINT_FROM = 0.5",
+   "testy": [
+    "packages/engine/test/wall-graffiti.test.ts",
+    "packages/engine/test/graffiti-uv.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "teren kościelny nie liczy się",
+   "plik": "tools/osm-import/src/church-land.ts",
+   "tekst": "> CHURCH_SHARE;",
+   "zamiana": "> 2;",
+   "testy": [
+    "tools/osm-import/test/church-land.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klasztor nie jest terenem kościelnym",
+   "plik": "tools/osm-import/src/church-land.ts",
+   "tekst": " || t.amenity === \"monastery\"",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/church-land.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mur przed ścianą nie zasłania",
+   "plik": "tools/osm-import/src/graffiti-clear.ts",
+   "tekst": "if (!MASONRY.has(f.kind)) continue;",
+   "zamiana": "continue;",
+   "testy": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "siatka zasłania jak mur",
+   "plik": "tools/osm-import/src/graffiti-clear.ts",
+   "tekst": "if (!MASONRY.has(f.kind)) continue;",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "niski murek zasłania",
+   "plik": "tools/osm-import/src/graffiti-clear.ts",
+   "tekst": "b.top > lift && ",
+   "zamiana": "",
+   "testy": [
+    "tools/osm-import/test/graffiti-view.test.ts",
+    "tools/osm-import/test/props-decals-rules.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
