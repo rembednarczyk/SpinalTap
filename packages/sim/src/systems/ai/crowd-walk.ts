@@ -97,7 +97,7 @@ const walkBack = (ctx: SimContext, self: Walker, dt: number, back: Vec3): void =
 };
 
 /** The point of the route a walker heads back to (`w.rejoin`), on its own side of the line. */
-const rejoinPoint = (g: ReturnType<typeof laneGeom>, w: LaneWalk, rejoin: number, y: number): Vec3 => {
+export const rejoinPoint = (g: ReturnType<typeof laneGeom>, w: LaneWalk, rejoin: number, y: number): Vec3 => {
   const p = lanePoint(g, rejoin);
   const off = LANE_HALF_GAP * w.dir;
   return { x: p.x - p.tz * off, y, z: p.z + p.tx * off };
