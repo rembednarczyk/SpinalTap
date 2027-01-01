@@ -6,9 +6,9 @@ import type { VrmSprings } from "./vrm-meta";
 const SECONDARY = /(^|-)(j_sec_|hairjoint)/i;
 
 export interface SpringSettings {
-  /** Pull back towards the bind direction: speed (m/s) gained in every 1/60 s. */
+  /** Pull back towards the bind direction: speed (m/s) gained in every 1/60 s where the swing is `steady`, else per second. */
   readonly stiffness: number;
-  /** 0..1 share of velocity lost in every 1/60 s. */
+  /** 0..1 share of velocity lost in every 1/60 s (`steady`), else in every step. */
   readonly drag: number;
   /** Pull along world down, as `stiffness`. */
   readonly gravity: number;
@@ -68,6 +68,11 @@ export interface SpringOptions {
   readonly settings?: SpringSettings;
   /** Hair and cloth swing, the body does not: the file's body chains stay in their rest pose (G-2005). */
   readonly stillBody?: boolean;
+  /**
+   * The same swing at 30 and at 144 frames (ADR-0132 E8s): Seki's, whose whole hair stands on it. Everybody else's hair
+   * and skirts keep the step of their own till the fixed one comes for all (E5).
+   */
+  readonly steady?: boolean;
 }
 
 /** VRoid's spring roots of the body itself, not of its hair or cloth; every female file has them. */
@@ -140,11 +145,14 @@ export class SpringBones {
   /** Length of the step before (seconds): the tails' last move was made in it. */
   private lastStep = 0;
 
-  private constructor(private readonly root: TransformNode) {}
+  private constructor(
+    private readonly root: TransformNode,
+    private readonly steady: boolean,
+  ) {}
 
   /** Null when the model has no secondary bones. */
   static create(root: TransformNode, options: SpringOptions = {}): SpringBones | null {
-    const self = new SpringBones(root);
+    const self = new SpringBones(root, options.steady ?? false);
     const base = options.settings ?? DEFAULT_SPRING;
     const nodes = root.getDescendants(false) as TransformNode[];
     const named = new Map(nodes.map((n) => [n.name, n]));
@@ -234,8 +242,8 @@ export class SpringBones {
       j.tail.addInPlace(carried);
       j.prevTail.addInPlace(carried);
     }
-    // The same swing at 30 and at 144 frames: the last move is taken as a speed, and the shares lost and gained as those of the step's own length.
-    const pace = this.lastStep > 0 ? step / this.lastStep : 1;
+    // Steady: the last move is taken as a speed, and the shares lost and gained as those of the step's own length.
+    const pace = this.steady && this.lastStep > 0 ? step / this.lastStep : 1;
     this.lastStep = step;
     for (const j of this.joints) {
       const parent = j.link.up ? this.rotationIn(j.link.up) : UPRIGHT;
@@ -245,13 +253,13 @@ export class SpringBones {
       Vector3.TransformCoordinatesToRef(j.tail, this.toModel, tail);
       Vector3.TransformCoordinatesToRef(j.prevTail, this.toModel, prev);
       // A teleport (respawn, load) would fling the hair across the map: re-prime instead.
-      if (Vector3.Distance(tail, head) > Math.max(j.length * 4, LEFT_BEHIND)) {
+      if (Vector3.Distance(tail, head) > Math.max(j.length * 4, this.steady ? LEFT_BEHIND : 0)) {
         this.prime();
         return;
       }
       const k = j.settings;
-      const kept = (1 - k.drag) ** (step * RATE);
-      const gained = k.drag > 0 ? ((1 - kept) / k.drag) * step : step * step * RATE;
+      const kept = this.steady ? (1 - k.drag) ** (step * RATE) : 1 - k.drag;
+      const gained = !this.steady ? step : k.drag > 0 ? ((1 - kept) / k.drag) * step : step * step * RATE;
       addScaled(next.copyFrom(tail), tail.subtractToRef(prev, off), kept * pace);
       addScaled(next, rest, k.stiffness * gained);
       addScaled(next, gravity, k.gravity * gained);
@@ -269,7 +277,7 @@ export class SpringBones {
       j.prevTail = j.tail;
       j.tail = Vector3.TransformCoordinatesToRef(end, this.fromModel, was);
       // Hair that comes to lie on the neck or the back stays there; with the push for its speed it sprang off, the further the longer the step.
-      if (touched && !j.cloth) j.prevTail.copyFrom(j.tail);
+      if (touched && this.steady && !j.cloth) j.prevTail.copyFrom(j.tail);
       // Turn the joint from its bind direction to the solved one, in the parent's frame.
       dir.applyRotationQuaternionToRef(Quaternion.InverseToRef(parent, inverse), dir);
       j.axis.applyRotationQuaternionToRef(j.bind, bindDir);

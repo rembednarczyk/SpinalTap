@@ -402,7 +402,7 @@ export class CharacterModels {
     const fit = Number.isFinite(ratio) && ratio > 0 ? Math.min(1.25, Math.max(0.8, ratio)) : 1;
     const worn = dressVariant(this.deps, `${at.name}-v`, model.meshes, { retarget, body: rig.root, fit, rig, model, url: at.url }, at.wearing.look, at.donors);
     for (const m of drawnMeshes(model.meshes)) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
-    const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
+    const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, steady: at.who === "heroine", colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = SheetChains.allOf(model.root, model.sheets, model.prefix);
     const tissue = TissueBones.create(model.root, model.tissue, { prefix: model.prefix, stillBody: at.stillBody });
