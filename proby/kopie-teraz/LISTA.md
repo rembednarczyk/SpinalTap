@@ -2,5 +2,4 @@
 - feat/adr0142-c1-cieniowanie: 357a91d0a687f45e078483bd5c1b83031c0bdbfd, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - fix/ladowanie-przewrot-2: b17402ef26ed9984ff6c96c1532530f5d238de93, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
 - fix/obchodzenie-aut: 4bdb3edb8ee856d02e242f53dc2a3463cb55191a, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
-- fix/dzwiek-piesci: ba7fafe5152c169bcbb2802f1a8660863dde9b27, worktree piesci, odtworzenie: git fetch <plik> fix/dzwiek-piesci:fix/dzwiek-piesci
-- feat/narzedzie-sluch: e3ee9a9949c9702432d4ee5ff8ac647f1ae9e66f, worktree sluch, odtworzenie: git fetch <plik> feat/narzedzie-sluch:feat/narzedzie-sluch
+- fix/dzwiek-piesci: a963f8599e947945563ec690309df938d0c607a5, worktree piesci, odtworzenie: git fetch <plik> fix/dzwiek-piesci:fix/dzwiek-piesci

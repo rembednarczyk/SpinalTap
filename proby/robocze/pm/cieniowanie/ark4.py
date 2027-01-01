@@ -18,6 +18,10 @@ def tyt(t):
     A=Image.new('RGB',(W,40),(60,30,80)); ImageDraw.Draw(A).text((10,8),t,font=F(19),fill='white'); bl.append(A)
 def zbl(j,sc,k,pol,wys=None,gdzie='twarz',q='high',nowa=False):
     p=f'{K6 if nowa else K}/{j}-{q}-{sc}-{k}.png'
+    # Kaito i ganger na maszynach GitHuba patrzyli w ziemię; ich kadry i braki są z tej maszyny (ta sama wersja gry).
+    if q=='high' and not nowa:
+        for L in ({'dzis':['r4/wd'],'r3':['r4/w3','r4/r3'],'r4':['r4/w4']}[j]):
+            if os.path.exists(f'{L}/{sc}-{k}.png') and (not os.path.exists(p) or 'kaito' in k or 'ganger' in k): p=f'{L}/{sc}-{k}.png'; break
     try: Kl,us,m=glowa(p)
     except Exception as e: brak.append(p); return None
     s=m['mpx']; wys=wys or pol

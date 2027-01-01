@@ -1,5 +1,5 @@
 # ADR-0146 etap 1: próba generatora dźwięków, gra bez zmian
-S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md (wiążą). ADR: docs/adr/0146-generator-dzwiekow.md na gałęzi rejestr-1374 (`git show origin/rejestr-1374:docs/adr/0146-generator-dzwiekow.md`). Pełny research: S/dzwieki/r.json (`.found[]`, `.checks[]`, `.critic`), czytaj tylko tematy „pojazdy”, „bron-i-uderzenia”, „technika-przegladarki”. Worktree `dzwieki-e1`, gałąź feat/adr0146-e1-proba z main po #2259.
+S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md (wiążą). ADR: docs/adr/0146-generator-dzwiekow.md na gałęzi rejestr-1374 (`git show origin/rejestr-1374:docs/adr/0146-generator-dzwiekow.md`). Pełny research: S/dzwieki/r.json (`.found[]`, `.checks[]`, `.critic`), czytaj tylko tematy „pojazdy”, „bron-i-uderzenia”, „technika-przegladarki”. Worktree `dzwieki-e1`, gałąź feat/adr0146-e1-proba z main 165fdeaf8 (#2259 już jest).
 
 ## Polecenie użytkownika (1.01)
 Generator ma znać budowę samochodu i silnika i z niej robić dźwięk; podobnie broń, uderzenia i wszystkie dźwięki gry. Etap 1 sprawdza, czy to brzmi dobrze. Gra nie zmienia ani jednego dźwięku.
