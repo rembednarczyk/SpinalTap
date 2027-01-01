@@ -23,7 +23,7 @@ Przy sprzeczności punktu 1 z miarą szyi (1,2) wygrywa kształt: próg 1,0 w bi
 5. Lista z wejścia Moriego: S/brief-0132-e7.md, „Dopisane 29.12”. `pnpm test:related` nie wybiera wszystkiego, CI policzy resztę.
 6. Migawki NPR i e2e, które pokazują Seki: nowe, obejrzane przed commitem.
 7. Pamięć: suma modeli do 300 MiB, plik do 2 MiB, do 20 000 trójkątów; liczba wywołań na Rynku nie rośnie.
-8. **Kwestie Moriego:** obecna mówi „dwa porty na karku”, a model ma trzy pary, płytę krtani i czujniki. Tekst PL i EN poda orkiestrator po zgodzie użytkownika (S/seki-kwestie.md). Dopóki pliku nie ma, nie zmieniaj ink i wypisz to w raporcie.
+8. **Kwestie Moriego:** zgoda użytkownika jest (1.01). Tekst PL i EN i miejsce: S/seki-kwestie.md, wpisz w domknięciu dosłownie.
 
 ## Kolizje
 Gałąź cien2 (cieniowanie postaci, ADR-0142) zmienia `engine/src/npr/toon-*` i maski cienia postaci: nie ruszaj tych plików, a jeśli model wymaga maski według nowego cieniowania, opisz to. #2246 (graffiti): kafle, decals. #2244: police.
