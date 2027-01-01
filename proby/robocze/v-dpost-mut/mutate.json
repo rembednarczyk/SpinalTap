@@ -1,0 +1,175 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-dpost-mut.json",
+ "ref": "HEAD",
+ "sha": "f331205f7627111acb83c862a272f41dcda83845",
+ "baseline": {
+  "files": 3,
+  "tests": 32,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ruch nie zeruje czasu klina",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker wedged between a delivery van and a wall (G-2307) is not wedged while it gets on, a foot or so in that time: AssertionError: expected 0.6173949065130317 to be less than -0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "d6afcb40255cf9d8"
+  },
+  {
+   "name": "po zmianie kierunku czas klina biegnie dalej",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker wedged between a delivery van and a wall (G-2307) goes aside and back at first, on past the van's nose once it has not got on for a second and a half, and back again after as long: AssertionError: expected -1.028991510855053 to be greater than 0.9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "934b515404f72665"
+  },
+  {
+   "name": "kierunek liczony co krok",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "01e217d0c8270dab"
+  },
+  {
+   "name": "wrak tez zatrzymuje ludzi",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 30,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a walker in a delivery van's way only from a delivery van on its floor that drives on: no street car, no wreck, none a deck below: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "9394dbe9d47207f1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja dostawy-postoje",
+  "mutacje": [
+   {
+    "nazwa": "ruch nie zeruje czasu klina",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "[by.x, by.z, by.held] = [p.x, p.z, 0];",
+    "zamiana": "[by.x, by.z] = [p.x, p.z];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "po zmianie kierunku czas klina biegnie dalej",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "[by.held, by.turned] = [0, !by.turned];",
+    "zamiana": "by.turned = !by.turned;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kierunek liczony co krok",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "const { side } = by;",
+    "zamiana": "(by as { on: number }).on = wayAlong(ctx, self, at.tx, at.tz);\n  const { side } = by;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wrak tez zatrzymuje ludzi",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": " && e.vehicle.damage < 1",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   }
+  ]
+ }
+}

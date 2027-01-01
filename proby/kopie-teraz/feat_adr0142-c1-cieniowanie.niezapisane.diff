@@ -208,10 +208,10 @@ index 899dbec28..e444b44b8 100644
    }
  }
 diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
-index 7dd7ca2b0..d4febe900 100644
+index 7dd7ca2b0..277a8f5bb 100644
 --- a/packages/engine/src/npr/outline.ts
 +++ b/packages/engine/src/npr/outline.ts
-@@ -23,16 +23,24 @@ const COAT_OUTLINE_WIDTH = 0.003;
+@@ -23,17 +23,27 @@ const COAT_OUTLINE_WIDTH = 0.003;
  /** The drawn line of a character in the sheet shading (ADR-0142): a pixel at three metres, whole where the screen's own line goes out in dashes. */
  export const SHEET_OUTLINE_WIDTH = 0.003;
  
@@ -225,6 +225,8 @@ index 7dd7ca2b0..d4febe900 100644
  
  /** Cloth is a closed shape though VRoid marks it two-sided and cut out: on the sheet it has its line, which only cards (hair) go without. */
  const isCloth = (d: Drawn): boolean => (d?.toonSource?.source?.tone === "cloth" || isWorn(d?.toonSource?.preset ?? "")) && !d?.toonSource?.source?.alphaBlend;
++/** A pair of glasses is a line itself: with one round it, it was a black blot from three metres. */
++const isGlass = (d: Drawn): boolean => d?.toonSource?.source?.tone === "eye" && !isWorn(d.toonSource.preset);
 +/** The locks; not the brows and the lashes, whose tone is the hair's. */
 +const isHair = (d: Drawn): boolean => d?.toonSource?.source?.part === "hair";
  
@@ -233,11 +235,13 @@ index 7dd7ca2b0..d4febe900 100644
      const data = m.metadata as Drawn;
      if (m.getTotalVertices() === 0) continue;
      if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
+-    else if (enabled && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
 +    else if (enabled && width === SHEET_OUTLINE_WIDTH && isHair(data)) applyOutline(m, SHEET_HAIR_WIDTH);
-     else if (enabled && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
++    else if (enabled && (width !== SHEET_OUTLINE_WIDTH || !isGlass(data)) && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
    }
  };
-@@ -45,9 +53,10 @@ export const drawSheetLinesBehind = (scene: Scene): void => {
+ 
+@@ -45,9 +55,10 @@ export const drawSheetLinesBehind = (scene: Scene): void => {
    const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
    lines.render = (subMesh, batch, useOverlay, pass) => {
      const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial();
@@ -251,10 +255,10 @@ index 7dd7ca2b0..d4febe900 100644
      engine.setState(material.backFaceCulling, 0, false, clockwise, material.cullBackFaces);
    };
 diff --git a/packages/engine/src/npr/painted-ink.ts b/packages/engine/src/npr/painted-ink.ts
-index 9dc54b57b..e16bdc4e5 100644
+index 9dc54b57b..caea1f5fd 100644
 --- a/packages/engine/src/npr/painted-ink.ts
 +++ b/packages/engine/src/npr/painted-ink.ts
-@@ -82,8 +82,8 @@ export const INK = {
+@@ -82,8 +82,10 @@ export const INK = {
    face: [0.005, 0.04],
    /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
    figure: [40, 75],
@@ -262,10 +266,12 @@ index 9dc54b57b..e16bdc4e5 100644
 -  hem: { drop: [0.004, 0.006], to: [2.5, 4] },
 +  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are. */
 +  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2] },
++  /** What a line within a character's skin loses on the sheet shading, and from how far off (m). */
++  bare: { less: 0.6, from: [2, 2.8] },
    /** What the haze takes of a line's strength where it is thickest. */
    haze: 0.7,
  } as const;
-@@ -247,11 +247,17 @@ vec4 figureLine(vec3 n, float d, float alpha) {
+@@ -247,12 +249,23 @@ vec4 figureLine(vec3 n, float d, float alpha) {
    float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
    float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);
  #ifdef SHEET_INK
@@ -284,8 +290,14 @@ index 9dc54b57b..e16bdc4e5 100644
 +      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(0.03, 0.05, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(${f(INK.hem.unlike[0])}, ${f(INK.hem.unlike[1])}, length(a - b)));
 +    }
    }
++#endif
++#ifdef SHEET_INK
++  // Skin from afar: a face a few pixels high has its eyes and its mouth, a turn of its planes is a stain there.
++  vec3 own = sceneAt(vUV);
++  crease *= 1.0 - ${f(INK.bare.less)} * person * smoothstep(${f(INK.bare.from[0])}, ${f(INK.bare.from[1])}, d) * smoothstep(0.03, 0.08, own.r - own.g) * smoothstep(0.0, 0.03, own.g - own.b);
  #endif
    return vec4(max(outline, crease), outline, behind, person);
+ }
 diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
 index caf9a583f..3762280ed 100644
 --- a/packages/engine/src/npr/sheet-tones.ts
@@ -322,15 +334,21 @@ index 16dcea6c8..a19e75239 100644
  
    apply(m: ShaderMaterial): void {
 diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
-index 6d6d85cad..3e90b821b 100644
+index 6d6d85cad..9b0110c1f 100644
 --- a/packages/engine/src/npr/toon-shader-light.ts
 +++ b/packages/engine/src/npr/toon-shader-light.ts
-@@ -12,7 +12,7 @@ export const SHEET_LOOK = {
+@@ -8,11 +8,11 @@ import { SHEET_TONES } from "./sheet-tones";
+ /** The numbers of the sheet shading (ADR-0142). */
+ export const SHEET_LOOK = {
+   /** Where the key stands, round the figure: towards the eye, to the sun's side of it, and up. */
+-  key: { eye: 0.64, side: 0.6, up: 0.5 },
++  key: { eye: 0.64, side: 0.6, up: 0.42 },
    /** The sun crossing the line of sight takes the key over from one side to the other within so much of its way: no jump as the camera turns. */
    turn: 0.08,
-   /** The two hard edges: the turn to the key under which a surface is in the shade, and away from it past which in the deep one. */
+-  /** The two hard edges: the turn to the key under which a surface is in the shade, and away from it past which in the deep one. */
 -  edge: { shade: 0.12, deep: 0.62 },
-+  edge: { shade: 0.14, deep: 0.62 },
++  /** The two hard edges: the turn to the key under which a surface is in the shade (skin and hair later: a third of a face, not half), and away from it past which in the deep one. */
++  edge: { shade: 0.36, skin: 0.1, deep: 0.62 },
    /** How many of the shade map's 255 levels over or under 128 move the edge by a whole turn. */
    map: 80,
    /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
@@ -356,7 +374,18 @@ index 6d6d85cad..3e90b821b 100644
  #ifdef SHEET_MAP
    turn += (texture2D(sheetSampler, vUV).r * 255.0 - 128.0) / ${f(S.map)};
  #endif
-@@ -169,7 +174,7 @@ export const LIGHT_FLASH_GLSL = /* glsl */ `  if (flashLight.w > 0.0) {
+@@ -98,8 +103,9 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
+   vec2 thrown = moonShadow();
+   // Read by the leaves' light (\`leaf-light.ts\`), whose code the crowd's material has too.
+   float moonCast = min(thrown.x, thrown.y);
++  float shadeAt = sheetKind.y > 0.0 ? ${f(S.edge.shade)} : ${f(S.edge.skin)};
+   float own = max(0.012, fwidth(dot(n, sun)) * 0.7);
+-  float moon = smoothstep(${f(S.edge.shade)} - soft, ${f(S.edge.shade)} + soft, turn) * mix(1.0, thrown.y, smoothstep(-own, own, dot(n, sun) - ${f(S.own)}));
++  float moon = smoothstep(shadeAt - soft, shadeAt + soft, turn) * mix(1.0, thrown.y, smoothstep(-own, own, dot(n, sun) - ${f(S.own)}));
+   float deep = smoothstep(${f(S.edge.deep)} - soft, ${f(S.edge.deep)} + soft, -turn) * (1.0 - moon);
+   vec3 lit = ambientColor + sunColor * mix(${f(S.shaded)}, 1.0, thrown.x) + fillColor * fill * ${f(S.fill)};
+   float skyLit = max(lit.r, max(lit.g, lit.b));
+@@ -169,7 +175,7 @@ export const LIGHT_FLASH_GLSL = /* glsl */ `  if (flashLight.w > 0.0) {
  export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
    // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
    float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
@@ -365,18 +394,6 @@ index 6d6d85cad..3e90b821b 100644
  #ifdef SHEET_VERTEX_TONE
    // Skin and cloth on one material: skin is what is painted warm, not dark and not too clear.
    float warm = smoothstep(0.05, 0.09, albedo.r - albedo.g) * smoothstep(0.02, 0.05, albedo.g - albedo.b) * smoothstep(0.3, 0.38, albedo.r) * (1.0 - smoothstep(0.55, 0.65, 1.0 - albedo.b / max(albedo.r, 0.01)));
-@@ -209,6 +214,11 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
-   back *= 1.0 - duskNow.x;
- #endif
-   color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
-+  // The white of an eye is white, whatever its file's shine makes of it.
-+  if (sheetKind.x < -0.5) {
-+    float top = max(color.r, max(color.g, color.b));
-+    color = mix(color, max(color, vec3(top * 0.85)), smoothstep(0.55, 0.7, top) * step(color.r, color.g));
-+  }
- #ifdef DUSK
-   color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)));
- #endif
 diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
 index 17bebeff3..05288d8a1 100644
 --- a/packages/engine/src/renderer/model-library.ts
