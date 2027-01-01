@@ -151,8 +151,10 @@ describe("the hunt's next car for one with its crew dead (G-2007)", () => {
     };
     looking(61 / 60);
     expect(units().filter((u) => u !== dead)).toHaveLength(CHASE_UNITS[level]);
-    // It stands there abandoned past its call's 10 s and its crew's wait, while she looks at it.
-    looking(20);
+    // It stands there abandoned past its call's 10 s and its crew's wait, while she looks at it: 3 s on from when it would go back.
+    for (let s = 0; s < 20 && dead.stage !== "return"; s++) looking(1);
+    expect(dead.stage).toBe("return");
+    looking(3);
     expect(units()).toContain(dead);
     const now = carOf(sim, dead.id)!.position;
     expect(Math.hypot(now.x - at.x, now.z - at.z)).toBeLessThan(0.5);

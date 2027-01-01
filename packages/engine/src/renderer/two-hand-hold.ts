@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "../babylon";
 import { aimTurnOf } from "./aim-point";
+import type { BodyRoom } from "./body-room";
 import { recoilBack } from "./clips/recoil";
 import type { CharacterRig } from "./character-rig";
 import type { ArmReach, GunPoint, TwoHandGrip } from "./two-hand-grip";
@@ -131,6 +132,33 @@ export const longGunPose = (g: TwoHandGrip, reach: ArmReach, aim: number, tilt: 
   return { origin, barrel, top };
 };
 
+/** From the butt on: how much of the stock lies along the chest, and how far its middle keeps from the clothes there (m). */
+const [STOCK, STOCK_ROOM] = [0.15, 0.016];
+/** How far under the middle of the butt its heel is (m). */
+const HEEL = 0.06;
+/** The furthest a chest sends the gun out (m), found in so many halvings. */
+const [STOCK_OUT, HALVINGS] = [0.08, 8];
+/** The way it is held out: aside, up and ahead, round the bust, so that the left arm still reaches the fore-end. */
+const STOCK_WAY = new Vector3(0.8, 0.45, 0.4);
+/** It goes back to its place late on the way to the shoulder: the bust is under it until then. */
+const OUT_TILL = 4;
+const way = new Float64Array(3);
+
+/** How far off its place (`STOCK_WAY`) a gun not aimed is held for its stock to lie clear of this figure's chest and clothes (m): not at all on a flat one. */
+export const stockOut = (pose: GunPose, g: TwoHandGrip, { shoulderR, upper }: ArmReach, room: BodyRoom): number => {
+  const size = room.arm.upper / upper;
+  const stock = [[0, -HEEL], [0, 0], [STOCK / 3, 0], [(STOCK * 2) / 3, 0], [STOCK, 0]].map(([x, y]) => gunPoint(pose, g, { x: g.butt.x + x!, y: g.butt.y + y! }));
+  const clear = (off: number): boolean => stock.every((at) => room.distance((at.x + off * STOCK_WAY.x) * size, (shoulderR.y - at.y - off * STOCK_WAY.y) * size, (at.z + off * STOCK_WAY.z - shoulderR.z) * size, way) >= STOCK_ROOM);
+  if (clear(0)) return 0;
+  let [low, off] = [0, STOCK_OUT];
+  for (let i = 0; i < HALVINGS; i++) {
+    const mid = (low + off) / 2;
+    if (clear(mid)) off = mid;
+    else low = mid;
+  }
+  return off;
+};
+
 /** Hand axes in the body: +X towards the right of the hand's back, -Y wrist to fingers, +Z the thumb. */
 export interface HandFrame {
   readonly x: Vector3;
@@ -232,8 +260,9 @@ const leftHandAt = (pose: GunPose, g: TwoHandGrip, reach: ArmReach, reload: numb
   return Vector3.Lerp(mag, pouch, smoothstep((reload - 0.35) / 0.65));
 };
 
-export const twoHandTargets = (g: TwoHandGrip, reach: ArmReach, aim: number, tilt: number, blade: number, out = 1, reload = 0, turn: Quaternion | null = null, back = 0): TwoHandTargets => {
+export const twoHandTargets = (g: TwoHandGrip, reach: ArmReach, aim: number, tilt: number, blade: number, out = 1, reload = 0, turn: Quaternion | null = null, back = 0, room: BodyRoom | null = null): TwoHandTargets => {
   const pose = longGunPose(g, reach, aim, tilt, blade, out, turn, back);
+  if (room && aim < 1) pose.origin.addInPlace(STOCK_WAY.scale(stockOut(pose, g, reach, room) * (1 - aim ** OUT_TILL)));
   const right = rightHand(pose, g);
   const left = leftHand(pose);
   return {
@@ -258,7 +287,7 @@ export const bladeOf = (rig: CharacterRig, w: number): number => (BLADE.hip + (B
  */
 export const holdLongGun = (rig: CharacterRig, g: TwoHandGrip, tilt: number, w: number, leftW: number, reload = 0): void => {
   const reach = rig.reach ?? rigReach(rig);
-  const t = twoHandTargets(g, reach, smoothstep(Math.min(1, Math.max(0, rig.aim))), tilt, bladeOf(rig, w), carried(rig), reload, aimTurnOf(rig), recoilBack(rig));
+  const t = twoHandTargets(g, reach, smoothstep(Math.min(1, Math.max(0, rig.aim))), tilt, bladeOf(rig, w), carried(rig), reload, aimTurnOf(rig), recoilBack(rig), rig.armsOut?.room);
   const hold = rig.gunHold;
   hold.position.copyFrom(t.pose.origin);
   // The mount's frame: barrel along -Y, top along +Z.
