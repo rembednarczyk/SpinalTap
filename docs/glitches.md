@@ -6522,6 +6522,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezione przy G-2305-2307 (1.01), jest też na main: lookAhead w traffic-yield.ts:276 (fwd < -st.half.l - BODY) i ten sam próg w systems/ai/van-way.ts liczą człowieka dotykającego tylnego zderzaka jako stojącego na drodze.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (traffic-yield, ai/van-way)
+- Kontrola #2249 (1.01): to samo na Grodzkiej d/0 s 60, ziarno 42, Seki z boku albo za autem: trzech przechodniów przy tyle auta przez 64-90 s, auto pełznie.
 
 ### G-2326 Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o niego
 - Ważność: S3 · Zasięg: (598; 380), razem z (1098; 266) z G-1638: 20 najechań w 123 przebiegach z G-2288, wcześniej 13
@@ -6564,6 +6565,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kurator, przegląd #2250 (1.01): łuk warto poszerzyć.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (content/traffic-merges)
+
+### G-2333 Hebi z Grodzkiej po pościgu nie wraca na miejsce i znów zatrzymuje dostawę
+- Ważność: S4 · Zasięg: hebi-grodzka-bridge-2, 0,9-2,1 m obok miejsca po 150 s; dostawa stoi ok. 57 s na s 105-108
+- Opis: Kontrola #2249 (1.01), tak samo na main: HoldPosition uznaje powrót już 0,3 m od miejsca (POST_ARRIVE), a zapas po G-2305 ma 0,2 m. Propozycja: miejsce ok. 0,5 m bliżej środka i test z okręgiem 0,3 m.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (content/territory-groups, systems/ai)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
