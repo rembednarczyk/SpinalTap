@@ -11,7 +11,7 @@ Glitche w naprawie i w PR (10):
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2303 · S4 · w naprawie · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
-- G-2317 · S4 · w PR #2257 · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
+- G-2317 · S2 · w PR #2257 · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
 - G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
 - G-2323 · S4 · w PR · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
@@ -1072,7 +1072,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2314 · S4 · zgłoszone · packages/sim · Przechodzień ruszający ze stopni tuż przy krawędzi pomostu Zamkowej czasem staj…
 - G-2315 · S4 · zgłoszone · packages/engine · Schody do Sądu Okręgowego kończą się przy ścianie bez narysowanego wejścia
 - G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
-- G-2317 · S4 · w PR #2257 · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
+- G-2317 · S2 · w PR #2257 · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
 - G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
 - G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30

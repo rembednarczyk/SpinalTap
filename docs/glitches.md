@@ -6421,7 +6421,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 
 ### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- Ważność: S4 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
+- Ważność: S2 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
 - Opis: Kontrola #2246, tak samo na main: chunk nabrzeze-0-0: its tile is not loaded, streets read (map tile 9_0), także po 30 s ponawiania. Najpierw sprawdzić, czy trafia na to gracz (metro, wczytanie zapisu, szybka jazda); jeśli tak, ważność rośnie.
 - Status: w PR #2257; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
