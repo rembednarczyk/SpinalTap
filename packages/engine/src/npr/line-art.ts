@@ -149,8 +149,8 @@ void main(void) {
 export const shadeDefines = (on: boolean): string => (on ? "#define SHADED" : "");
 
 /** All of the line art's defines: the contact shade and the normals' encoding. */
-const lineDefines = (shade: boolean, encoded: boolean, painted: boolean): string =>
-  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : ""].filter((d) => d).join("\n");
+const lineDefines = (shade: boolean, encoded: boolean, painted: boolean, sheet: boolean): string =>
+  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : "", sheet ? "#define SHEET_INK" : ""].filter((d) => d).join("\n");
 
 export interface LineArtOptions {
   /** Line weight at 720p; scaled with the render height. */
@@ -164,6 +164,8 @@ export interface LineArtOptions {
   readonly contactShade?: ContactShade | null;
   /** The painted ink of the trial look (ADR-0143) and the light that colours it; today's line when absent. */
   readonly painted?: InkLight | null;
+  /** The characters are in the sheet shading (ADR-0142): their hems have a line of their own. */
+  readonly sheet?: boolean;
 }
 
 /**
@@ -185,6 +187,7 @@ export class LineArt {
   enabled = true;
   /** The painted ink of the trial look, null with today's line. */
   private readonly painted: PaintedInk | null;
+  private readonly sheet: boolean;
 
   constructor(
     scene: Scene,
@@ -213,6 +216,7 @@ export class LineArt {
     const engine = scene.getEngine();
     const painted = options.painted ? new PaintedInk(camera, options.painted) : null;
     this.painted = painted;
+    this.sheet = options.sheet === true;
     const stepOf = (height: number): number => Math.max(1, (thickness * height) / 720);
     const reach = painted ? new InkReachPass(scene, camera, gbuffer, { encodedNormals: encoded, halfDepth: halfDepth(lite ? formats : {}, caps), step: stepOf }) : null;
     // In front of the line art on the camera, so it is built first.
@@ -229,7 +233,7 @@ export class LineArt {
       undefined,
       undefined,
       undefined,
-      lineDefines(this.shadeOn, encoded, painted !== null),
+      lineDefines(this.shadeOn, encoded, painted !== null, this.sheet),
     );
     this.postProcess.onApply = (effect) => {
       const w = engine.getRenderWidth();
@@ -276,7 +280,7 @@ export class LineArt {
       pass.colourSource.samples = 1;
       pass.detach(this.camera);
     }
-    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null));
+    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null, this.sheet));
   }
 
   /** Keeps a mesh out of the line pass (glow sprites, rain, VFX). */

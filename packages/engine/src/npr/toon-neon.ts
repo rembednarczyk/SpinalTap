@@ -73,10 +73,12 @@ export class ToonNeon {
     lite: boolean,
     private readonly wet = false,
     figures = false,
+    /** The figures take a second light, of another hue (the sheet shading, ADR-0142). */
+    sides = false,
   ) {
     this.air = { x: 0, y: lite ? NEON_AIR_LOOK.steps.lite : NEON_AIR_LOOK.steps.full, z: 0, w: 0 };
     this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z), wet) : null;
-    this.figures = this.field && figures ? new FigureNeon(this.field, () => this.night, ({ x, y, z }) => this.solids(x, z, x, z).some(({ ring, top }) => y < top && within(ring, x, z))) : null;
+    this.figures = this.field && figures ? new FigureNeon(this.field, () => this.night, ({ x, y, z }) => this.solids(x, z, x, z).some(({ ring, top }) => y < top && within(ring, x, z)), sides, () => scene.activeCamera?.globalPosition ?? null) : null;
   }
 
   apply(m: ShaderMaterial): void {
