@@ -77,9 +77,9 @@ describe("the models a start loads (ADR-0076 stage 4a)", () => {
     expect(start!.files).toEqual(["base-female.vrm", "civilian.vrm", "ganger.vrm", "kaito.vrm", "mori.vrm", "ripperdoc.vrm", "seki.vrm"]);
     expect(start!.files).not.toContain("kurosawa.vrm");
     const all = manifestFiles(GAME).map((s) => nameOf(s.url));
-    // Before: every file of the manifest (42.5 MiB); now all but Kurosawa's (36.5 MiB).
+    // Before: every file of the manifest (39.1 MiB since Seki's from the generator, ADR-0132 E8s; 42.5 before); now all but Kurosawa's.
     expect(bytesOf(start!.files)).toBe(bytesOf(all) - bytesOf(["kurosawa.vrm"]));
-    expect(bytesOf(all) / MIB).toBeGreaterThan(42);
+    expect(bytesOf(all) / MIB).toBeGreaterThan(39);
     // Kurosawa's file, only a named one wears, neither comes with the start nor in the background.
     expect(render.background).toEqual([]);
   });

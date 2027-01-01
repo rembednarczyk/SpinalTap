@@ -7,7 +7,7 @@ import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterKit } from "../src/renderer/character-kit";
 import { buildHeroine } from "../src/renderer/characters";
-import { type CharacterModelManifest, ModelLibrary } from "../src/renderer/model-library";
+import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
 import { allWeaponUrls } from "./weapon-files";
 import { weaponHands } from "../src/renderer/fpp-hand-poses";
@@ -18,7 +18,7 @@ import { viewmodelPose } from "../src/camera/viewmodel-poses";
 /**
  * Seki's own forearms and hands in first person (user's wish of 13.11): from her model file once
  * it is in, hidden in TPP, the procedural forearm without the model; the right hand holds the
- * weapon's grip whatever the viewmodel does, and the arms cost one mesh of under 5000 triangles.
+ * weapon's grip whatever the viewmodel does, and the arms cost two meshes of under 5000 triangles.
  */
 
 const manifest = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
@@ -86,7 +86,7 @@ const inFrame = (node: TransformNode, point: Vector3): Vector3 => {
 };
 
 describe("FPP hands from Seki's model (13.11)", () => {
-  it("shows her forearms and hands in FPP once her file is in, instead of the procedural forearm, at one mesh under 5000 triangles", async () => {
+  it("shows her forearms and hands in FPP once her file is in, instead of the procedural forearm, her bare hands and her sleeves, under 5000 triangles", async () => {
     const { kit, rig, settle, props, library, fetched } = setup();
     // The start has loaded her file behind the loading screen (`startFiles`).
     await library.preload(heroine);
@@ -97,7 +97,7 @@ describe("FPP hands from Seki's model (13.11)", () => {
     kit.setViewArms(heroine);
     await ready(kit, settle);
     const arms = kit.hands.drawn;
-    expect(arms).toHaveLength(1);
+    expect(arms.map((m) => toonSourceOf(m)!.source.part).sort()).toEqual(["skin", "torso"]);
     expect(triangles(arms)).toBeGreaterThan(1500);
     expect(triangles(arms)).toBeLessThan(5000);
     expect(arms.every((m) => m.isEnabled() && m.skeleton !== null)).toBe(true);
@@ -117,7 +117,7 @@ describe("FPP hands from Seki's model (13.11)", () => {
     expect(kit.hands.drawn).toHaveLength(0);
     camera.setMode("FPP");
     settle();
-    expect(kit.hands.drawn).toHaveLength(1);
+    expect(kit.hands.drawn).toHaveLength(2);
   });
 
   it("never fetches her file itself: until the start has loaded it, the procedural forearm stays", async () => {
@@ -352,11 +352,11 @@ describe("FPP hands from Seki's model (13.11)", () => {
       // it stood up beside the slide). Behind, the fist no deeper than 13 mm.
       const gun = trianglesIn(mount.getChildMeshes(false), mount);
       expect(gun.length).toBeGreaterThan(1000);
-      const skinOf = (bones: RegExp) => skinVertices(kit.hands.drawn[0]!, mount, (n) => bones.test(n));
+      const skinOf = (bones: RegExp) => skinVertices(kit.hands.drawn.find((m) => toonSourceOf(m)!.source.part === "skin")!, mount, (n) => bones.test(n));
       const deepest = (points: readonly Vector3[]) => Math.max(...points.map((p) => depthInside(gun, p)));
       const hand = skinOf(/_R_(Hand|Index\d|Middle\d|Ring\d|Little\d)$/);
       const thumb = skinOf(/_R_Thumb\d$/);
-      expect(hand.length).toBeGreaterThan(500);
+      expect(hand.length).toBeGreaterThan(300);
       const ahead = deepest(hand.filter((p) => p.z > 0));
       expect(ahead, `${when}: the hand ${(ahead * 1000).toFixed(1)} mm inside the gun ahead of the grip`).toBeLessThan(0.0025);
       const behind = deepest([...hand, ...thumb].filter((p) => p.z <= 0));
@@ -415,7 +415,7 @@ describe("FPP hands from Seki's model (13.11)", () => {
       const gun = trianglesIn(mount.getChildMeshes(false), mount);
       for (const side of ["R", "L"] as const) {
         for (const finger of ["Index", "Middle", "Ring", "Little"]) {
-          const skin = skinVertices(kit.hands.drawn[0]!, mount, (n) => new RegExp(`_${side}_${finger}\\d$`).test(n));
+          const skin = skinVertices(kit.hands.drawn.find((m) => toonSourceOf(m)!.source.part === "skin")!, mount, (n) => new RegExp(`_${side}_${finger}\\d$`).test(n));
           expect(skin.length).toBeGreaterThan(20);
           const depth = Math.max(...skin.map((p) => depthInside(gun, p)));
           expect(depth, `${look} aim ${aim}: ${side} ${finger} ${(depth * 1000).toFixed(1)} mm inside the gun`).toBeLessThan(0.002);

@@ -379,8 +379,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const turn = !swung && !begun && s.asked === null ? switched(rig, s, speed, low) : null;
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
-  /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
-  const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity);
+  /** What is under way calmly stays so whatever is switched meanwhile, but a blow. */
+  const calm = begun || swung ? Infinity : Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity);
   s.asked = null;
   s.calm = Infinity;
   const stopped = stopsNow(rig, speed, feet, low);
@@ -418,7 +418,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
       const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
       const down = begun && speed < STANDS && feet > 0.99;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => Quaternion.Inverse(own.turns[i]!).multiplyInPlace(q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => Quaternion.Inverse(own.turns[i]!).multiplyInPlace(q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
       layShown(rig, s.nodes, s.own);
     }
   }

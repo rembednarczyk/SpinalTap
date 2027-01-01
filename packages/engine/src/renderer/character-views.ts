@@ -276,7 +276,6 @@ export class CharacterViews implements FxActors {
       this.deaths.follow(v.rig, t);
       return true;
     }
-    this.ragdolls.catchPose(v.rig, was, t);
     applyTransform(v.rig, t, v.lift);
     if (t.dead && !was.dead) {
       // Knocked out first: no weapon falls (G-918, ADR-0119 E3), its bag took it or it keeps it; none lies only drawn.
