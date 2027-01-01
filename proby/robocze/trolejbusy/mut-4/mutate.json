@@ -1,0 +1,556 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/trolejbusy/mut.json",
+ "ref": "HEAD",
+ "sha": "6e77ab52fb5cadd26d9698d0cbd3ee57c416056a",
+ "baseline": {
+  "files": 5,
+  "tests": 73,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "TURN_RADIUS ×0,5",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 73,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/sim/test/traffic-turns-made.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-turns-made.test.ts > a lane's end turned into the lane it meets (G-2288) a lane 3 m off is too near for a turn of 4 m from the end itself: it starts that much before it: AssertionError: expected +0 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "6fa2d2a52b7e3781",
+   "auto": {
+    "constant": "TURN_RADIUS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "TURN_SWERVE ×0,5",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 28,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/sim/test/traffic-turns-made.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-turns-made.test.ts > a lane's end turned into the lane it meets (G-2288) a side street at 35 degrees to north, the lane 3 m before its end: turned into true: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "3089e335c2976cc7",
+   "auto": {
+    "constant": "TURN_SWERVE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MIN_TROLLEY ×0,5",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/trolley-ends.test.ts > the trolleybuses' lines that ended in the cars' lanes none of the lines ends with a trolleybus's front in another street's car lane, the network going on there or not: AssertionError: expected [ Array(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "62336ca65127528d",
+   "auto": {
+    "constant": "MIN_TROLLEY",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "STANDS ×0,5",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker by a delivery van that stands for the player (G-2306) walks on along it the way its route goes, once the van has stood so for four seconds: AssertionError: expected { along: 1.1999999999999997, …(1) } to deeply equal { along: +0, right: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "6464d046667d8441",
+   "auto": {
+    "constant": "STANDS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "traffic-merges.ts:62 warunek",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 50,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/sim/test/traffic-turns-made.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-turns-made.test.ts > a lane's end turned into the lane it meets (G-2288) turns right into it where it comes in, its own lane as it was: AssertionError: expected [ [ 56, 70.13802716223219 ] ] to deeply equal [ [ 60, 70.13802716223219 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "65ff145ca2914b4f"
+  },
+  {
+   "name": "traffic-merges.ts:125 warunek",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/trolley-ends.test.ts > the trolleybuses' lines that ended in the cars' lanes none of the lines ends with a trolleybus's front in another street's car lane, the network going on there or not: AssertionError: expected [ …(2) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "78754a03ba2fc1ac"
+  },
+  {
+   "name": "traffic-net.ts:251 warunek 2",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/sim/test/trolley-ends.test.ts > (file): Maximum call stack size exceeded"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "d2c61011205ae1fa"
+  },
+  {
+   "name": "traffic-net.ts:253 argument",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/sim/test/trolley-ends.test.ts > (file): Maximum call stack size exceeded"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "c69a76bf6c62fea1"
+  },
+  {
+   "name": "traffic-net.ts:256 warunek 2",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/trolley-ends.test.ts > the trolleybuses' lines that ended in the cars' lanes Aleja Tysiąclecia's turns right into Lubartowska's northbound one, no tighter than a 12 m bus turns (G-2326): TypeError: Cannot read properties of undefined (reading 'then')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "cac750279971328f"
+  },
+  {
+   "name": "van-way.ts:47 warunek 2",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker by a delivery van that stands for the player (G-2306) walks on along it the way its route goes, once the van has stood so for four seconds: AssertionError: expected { along: 1.1999999999999997, …(1) } to deeply equal { along: +0, right: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "adf8c877723f3245"
+  },
+  {
+   "name": "van-way.ts:134 warunek 2",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 29,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker by a delivery van that stands for the player (G-2306) walks on along it the way its route goes, once the van has stood so for four seconds: AssertionError: expected +0 to be close to 1.2, received difference is 1.2, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/van-people.test.ts",
+    "packages/sim/test/van-wedge.test.ts"
+   ],
+   "key": "3c7e4406dca060c0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "trolejbusy: linie dalej i tyl auta",
+  "mutacje": [
+   {
+    "nazwa": "TURN_RADIUS ×0,5",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "const TURN_RADIUS = 4;",
+    "zamiana": "const TURN_RADIUS = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "auto": {
+     "constant": "TURN_RADIUS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "TURN_SWERVE ×0,5",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "const TURN_SWERVE = 0.1;",
+    "zamiana": "const TURN_SWERVE = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "auto": {
+     "constant": "TURN_SWERVE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "MIN_TROLLEY ×0,5",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "const MIN_TROLLEY = 150;",
+    "zamiana": "const MIN_TROLLEY = 75;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "auto": {
+     "constant": "MIN_TROLLEY",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "STANDS ×0,5",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "const STANDS = 4;",
+    "zamiana": "const STANDS = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "auto": {
+     "constant": "STANDS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "traffic-merges.ts:62 warunek",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "r.use === \"trolley\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-merges.ts:62 r.use === \"trolley\" → true",
+     "symbol": "turnArc"
+    }
+   },
+   {
+    "nazwa": "traffic-merges.ts:125 warunek",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "    if (out[i]!.then) continue;",
+    "zamiana": "    if (true) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-merges.ts:125 out[i]!.then → true",
+     "symbol": "ontoLanes"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:251 warunek 2",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "meets(p, q.points[q.points.length - 1]!)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:251 meets(p, q.points[q.points.length - 1]!) → true",
+     "symbol": "lineAlong"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:253 argument",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "    return k < 0 || out < 0 ? null : pts.slice(k, out + 1);",
+    "zamiana": "    return k < 0 || out < 0 ? null : pts.slice(0, out + 1);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:253 k → 0",
+     "symbol": "lineAlong"
+    }
+   },
+   {
+    "nazwa": "traffic-net.ts:256 warunek 2",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "len < MIN_TROLLEY",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-net.ts:256 len < MIN_TROLLEY → false",
+     "symbol": "lineAlong"
+    }
+   },
+   {
+    "nazwa": "van-way.ts:47 warunek 2",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "v.v === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-way.ts:47 v.v === 0 → true",
+     "symbol": "standing"
+    }
+   },
+   {
+    "nazwa": "van-way.ts:134 warunek 2",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "  if (stands ? !walkRound(ctx, self, van, by) : at.fwd < -l || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {",
+    "zamiana": "  if (false ? !walkRound(ctx, self, van, by) : at.fwd < -l || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-way.ts:134 stands → false",
+     "symbol": "makeWayForVan"
+    }
+   }
+  ]
+ }
+}

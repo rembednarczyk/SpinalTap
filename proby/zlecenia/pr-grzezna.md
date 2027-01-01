@@ -1,18 +1,18 @@
 **Dla gracza.** Strażnicy z radiowozu obchodzą stojące na drodze auta i stają obok ściany, zamiast na nią napierać. Przechodnie przy Alchemii nie stają już na murku wykopu, ścianie hali i siedziskach schodów.
 
 **Co się zmienia.**
-- G-2323: marsz po rogach stojących aut (`round-cars.ts`).
-- G-2318: miejsce strażnika do 2 m od ściany, z drogą w obie strony; bez niej zostaje przy drzwiach.
-- G-2322: drogi załogi liczone po 2000 pól siatki na krok, zanim wysiądzie (`near-ahead.ts`). Wynik szukania ten sam.
-- G-2316: wykop P-2, hala i rabaty placu liczą się jak inne bloki gry; dwa ręczne tory targu skrócone.
-- G-2324: graf pasów i układanie zaparkowanych aut szybciej, wynik bez zmian.
+- G-2323: marsz po rogach stojących aut, z krokiem nawigacji liczonym z każdego rogu (`round-cars.ts`).
+- G-2318: miejsce strażnika na gruncie, do 3 m od posterunku, z drogą w obie strony i z dala od drugiego strażnika; bez niego zostaje przy drzwiach. Stałe nawigacji nie zależą już od kolejności importów.
+- G-2322: drogi załogi liczone po 2000 pól siatki na krok, zanim wysiądzie (`near-ahead.ts`).
+- G-2316: wykop P-2, hala i rabaty placu liczą się jak inne bloki gry; dwa tory targu skrócone.
+- G-2324: graf pasów szybciej, wynik bez zmian.
 
-**Dowód.** 19 pełnych wezwań: 0 grzęźnięć, na main 1 (S/grzezna/out/po-*.jsonl, przed-*.jsonl). Marsz załogi, 306 miejsc na trzech ziarnach: grzęźnięcia 31 przed, 3 po (out/mars-przed.txt, mars-po.txt). Postoje tłumu ponad 2 s na czterech torach: 12 przed, 1 po (S/grzezna/out/gz-tlum.json, tlum-po). Testy: `round-cars`, `police-crew-post`, `near-ahead`, `police-turn-held`, `crowd-alchemia-lanes`, `lane-graph-arcs-once`.
+**Dowód.** Marsz załogi, 525 miejsc na 7 ziarnach: wezwania z grzęźnięciem 54 na main, 11 po (S/grzezna/out/mars-przed.txt, mars-r2.txt, r2-seria.txt). Testy: `round-cars`, `police-crew-post`, `nav-load-order`, `near-ahead`, `police-turn-held`, `crowd-alchemia-lanes`, `lane-graph-arcs-once`; `police-block`, `flight-chase`, `police-abandoned` i `baked-terrain` znów zielone.
 
-**Złote ślady.** 11 w `police-unit-golden` zmienia nowa droga załogi; na main przechodzą. Wartości: S/grzezna/slady.txt, do wpisania ręcznie. Pozostałe stoją.
+**Złote ślady.** 11 w `police-unit-golden` zmienia nowa droga załogi. Wartości: S/grzezna/slady.txt, do wpisania ręcznie.
 
-**Nie sprawdzono.** Czasu kroku na wolnej maszynie, podglądu w grze.
+**Nie sprawdzono.** Podglądu w grze. Cel 20 ms na krok nie jest spełniony: gdy dojazd ma 6 m, szukanie zostaje w jednym kroku.
 
-**Zostaje.** Ławka przy (624; 30) z G-2316, trzy grzęźnięcia w marszu przy bardzo krótkim dojeździe, G-2314 nieruszone.
+**Zostaje.** Strażnik, którego drzwi wypadają w płocie (trasy 30 i 82, ziarno 7), może nie dojść. Ławka przy (624; 30) z G-2316, G-2314 nieruszone.
 
-Naprawia: G-2318, G-2322, G-2323, G-2324. Częściowo: G-2316.
+Naprawia: G-2318, G-2323, G-2324. Częściowo: G-2316, G-2322.

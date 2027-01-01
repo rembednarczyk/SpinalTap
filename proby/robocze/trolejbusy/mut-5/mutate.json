@@ -1,0 +1,91 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/trolejbusy/mut2.json",
+ "ref": "HEAD",
+ "sha": "6e77ab52fb5cadd26d9698d0cbd3ee57c416056a",
+ "baseline": {
+  "files": 3,
+  "tests": 40,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "deepInMap bez x",
+   "file": "packages/sim/src/content/traffic-junctions.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 21,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts"
+   ],
+   "key": "1c93808415af870d"
+  },
+  {
+   "name": "dalej niz patrzy",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > what a delivery van reads before it is nobody past how far it looks, 4 m before its nose as it stands: AssertionError: expected 2.101691591708674 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "902c51c0d532a12a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "trolejbusy: przezywajace po dopisaniu testow",
+  "mutacje": [
+   {
+    "nazwa": "deepInMap bez x",
+    "plik": "packages/sim/src/content/traffic-junctions.ts",
+    "tekst": "deepInMap(p.x, p.z));",
+    "zamiana": "deepInMap(0, p.z));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-tiles.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dalej niz patrzy",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "|| fwd > far) continue;",
+    "zamiana": ") continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts"
+    ]
+   }
+  ]
+ }
+}

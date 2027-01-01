@@ -1,0 +1,4 @@
+{"opis":"trolejbusy: przezywajace po dopisaniu testow","mutacje":[
+{"nazwa":"deepInMap bez x","plik":"packages/sim/src/content/traffic-junctions.ts","tekst":"deepInMap(p.x, p.z));","zamiana":"deepInMap(0, p.z));","testy":["packages/sim/test/traffic-tiles.test.ts","packages/sim/test/traffic-junctions.test.ts"]},
+{"nazwa":"dalej niz patrzy","plik":"packages/sim/src/systems/traffic-yield.ts","tekst":"|| fwd > far) continue;","zamiana":") continue;","testy":["packages/sim/test/van-people.test.ts"]}
+]}

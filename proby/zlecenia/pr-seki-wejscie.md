@@ -12,6 +12,6 @@ Zapis bez zmian (schemat 70), złoty hash bez zmian.
 
 **Dowód.** Testy progów z obu stron: `garment-opening.test.ts`, `garment-assets.test.ts`, `chest-stock.test.ts`, `seki-trousers.test.ts`. Mutacje: `docs/mutacje/adr0132-e8s-wejscie.json`. <WYNIK MUTACJI I BRAMEK DO WPISANIA>
 
-**Limity testów rąk** są jak na main: ubranie Seki wgniata się pod ręką w każdej pozie. Czerwone zostają dwa przypadki `arm-limp` (utykanie 2,45 i 2,65 m/s): lewa dłoń 60 i 62 mm od spodni przy limicie 57.
+**Limity testów rąk** są jak na main: ubranie Seki wgniata się pod ręką w każdej pozie. Czerwone zostają dwa przypadki `arm-limp` (utykanie 2,45 i 2,65 m/s): lewa dłoń 61 i 64 mm od spodni przy limicie 57.
 
 **Nie sprawdzono.** Prawdziwy telefon; gangerzy w Hebi w grze przed i po; czarne kropki na rękawach Hebi zostają.
