@@ -6598,6 +6598,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
 
+### G-2349 Łatki na rękawie kurtki Hebi: żółte pola rozpadają się na kilka drobnych
+- Ważność: S4 · Zasięg: rysunek
+- Opis: Kontrola nowej Seki (#2254): na rękawie kurtki Hebi jedna większa żółta łata jest w kilku małych kawałkach. Na main wada w innym układzie. Do obejrzenia przy warstwach ubrań (ADR-0132 E14).
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
+### G-2350 Kurtka Hebi w sprincie ma czarne kropki i kreskę pod pachą
+- Ważność: S4 · Zasięg: rysunek
+- Opis: Kontrola nowej Seki (#2254): w biegu pod ramieniem kurtki Hebi linia rysunku rozpada się na kropki i krótką kreskę.
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
+### G-2351 Mori przy budzeniu zagłębia się 67,7 mm w ziemi
+- Ważność: S4 · Zasięg: rysunek
+- Opis: Zmierzone w kontroli #2254, tak samo na main. Test rise-skin dopuszcza 50 mm i nie obejmuje tej sceny.
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
+### G-2352 Testy nowej Seki: luki po wejściu modelu
+- Ważność: S4 · Zasięg: testy
+- Opis: Kontrola #2254: WORN_ROWS bez testu, GARMENT_LIFT 9,5 wobec 8 bez różnicy w testach, zapas GIVES.still bez testu, model-holes.ts:16 ma wzorce materiałów dawnej Seki (w nowym pliku jest Eye_Mech).
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
