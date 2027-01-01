@@ -1,0 +1,37 @@
+// @ts-expect-error probe
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { Matrix, Vector3 } from "../src/babylon";
+import { gunShape, insideGun, onGun, skinnedBody } from "./body-geometry";
+import { BODY, LONG, POINTS, arm, cast, heldGun, palmOf, pose } from "./two-hand-cast";
+const G = globalThis as unknown as Record<string, number>;
+it("p", async () => {
+  const out: string[] = [];
+  for (const who of ["heroine", "ganger"] as const) {
+    const c = await cast(who);
+    const r = c.rig.reach!;
+    out.push(`${who} sh ${r.shoulderR.asArray().map((x) => x.toFixed(3))} arm ${(r.upper + r.fore).toFixed(3)}`);
+    pose(c, 0);
+    const b = skinnedBody(c.meshes!, /body|face/i, BODY);
+    const inv = Matrix.Invert(c.rig.root.computeWorldMatrix(true));
+    const at = b.map((v) => ({ b: v.bone, p: Vector3.TransformCoordinates(v.at, inv) }));
+    const sh = Vector3.TransformCoordinates(c.bone("R_UpperArm").getAbsolutePosition(), inv);
+    for (let d = 0; d < 0.45; d += 0.05) out.push(`  -${d.toFixed(2)}: ` + [[0, 0.05], [0.05, 0.1], [0.1, 0.15], [0.15, 0.22]].map(([a, e]) => Math.max(...at.filter((v) => !/Arm/.test(v.b) && v.p.y < sh.y - d + 0.025 && v.p.y > sh.y - d - 0.025 && v.p.x >= a! && v.p.x < e!).map((v) => v.p.z - sh.z)).toFixed(3)).join(" "));
+    for (const kind of LONG) {
+      await arm(c, kind);
+      for (const pz of who === "ganger" ? [0] : [0, 0.02, 0.03, 0.04, 0.05, 0.06]) {
+        G.PZ = pz;
+        out.push(`${kind} +${pz} ` + [[0, 0], [1, 0], [1, 1], [0, 1]].map(([aim, cr]) => {
+          pose(c, aim!, cr!);
+          const gun = gunShape(heldGun(c, kind)!);
+          const i = Matrix.Invert(gun.world);
+          const ins = skinnedBody(c.meshes!, /body|face/i, BODY).filter((v) => insideGun(gun, v.at, i, 0.004));
+          const P = POINTS[kind];
+          return `a${aim}c${cr}: ${ins.length} ${[...new Set(ins.map((v) => v.bone.slice(6)))].join("/")} L${Vector3.Distance(palmOf(c, "L"), onGun(gun, ...P.fore)).toFixed(3)} R${Vector3.Distance(palmOf(c, "R"), onGun(gun, ...P.grip)).toFixed(3)}`;
+        }).join(" | "));
+      }
+      G.PZ = 0;
+    }
+  }
+  writeFileSync("/root/wzor-seki/wejscie/prace/zz.txt", out.join("\n"));
+}, 300000);

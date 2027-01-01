@@ -1,11 +1,62 @@
+diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
+index f234bca98..b323c48f0 100644
+--- a/packages/engine/src/renderer/arm-room.ts
++++ b/packages/engine/src/renderer/arm-room.ts
+@@ -304,22 +304,22 @@ const gather = (meshes: readonly AbstractMesh[], by: ArmBones, { joints: [l, r],
+ /** glTF's figures face +Z with their left at +X, VRM 0.x's the other way about. */
+ const aheadOf = (l: ArmJoints, r: ArmJoints): number => Math.sign(l.upper.x - r.upper.x);
+ 
+-const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean): ArmsOut => {
++const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean, under: number): ArmsOut => {
+   const [l, r] = joints;
+   const ahead = aheadOf(l, r);
+   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
+   const half = Math.abs(l.upper.x - r.upper.x) / 2;
+-  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead), bare);
++  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead), bare, under);
+   return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
+ };
+ 
+-/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. `bare`: the meshes are the body alone. */
+-export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones, bare = false): ArmsOut | null => {
++/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. `bare`: the meshes are the body alone, or its clothes, `under` (m) which it is. */
++export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones, bare = false, under = 0): ArmsOut | null => {
+   const joints = jointsOf(meshes, by);
+   if (!joints) return null;
+   const read: Read = { joints, wrist: wristOf(meshes, by), widths: new Widths(), columns: new BodyColumns(), arms: [[], [], [], []] };
+   gather(meshes, by, read);
+-  return armsOutOf(read, bare);
++  return armsOutOf(read, bare, under);
+ };
+ 
+ /** By the file's own room: what its figures hold their arms out for in the garments of each name. */
+diff --git a/packages/engine/src/renderer/body-room.ts b/packages/engine/src/renderer/body-room.ts
+index d9e76f6e9..c65da861a 100644
+--- a/packages/engine/src/renderer/body-room.ts
++++ b/packages/engine/src/renderer/body-room.ts
+@@ -67,9 +67,9 @@ export class BodyRoom {
+   /** What of the forearm is looked up, from the elbow. */
+   readonly foreSpots: readonly (ArmSpot & { readonly thick: number })[];
+ 
+-  /** `bare`: the body alone, whose hips are no skirt. */
+-  static of(columns: BodyColumns, arm: ArmShape, bare = false): BodyRoom {
+-    const distances = columns.distances();
++  /** `bare`: the body alone, whose hips are no skirt; `under`: how far inside what was read it is (m). */
++  static of(columns: BodyColumns, arm: ArmShape, bare = false, under = 0): BodyRoom {
++    const distances = columns.distances().map((d) => d + under);
+     if (bare) return new BodyRoom(distances, arm, 0, 0);
+     const wrist = arm.upper + arm.fore.down;
+     const wider = columns.width(wrist) - columns.width(arm.upper);
 diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
-index 801e3f817..41f8c0760 100644
+index 801e3f817..622176ec9 100644
 --- a/packages/engine/src/renderer/upper-fit.ts
 +++ b/packages/engine/src/renderer/upper-fit.ts
-@@ -186,6 +186,12 @@ const bodies = new WeakMap<object, BareFigure>();
+@@ -186,6 +186,14 @@ const bodies = new WeakMap<object, BareFigure>();
  /** The body of a model whose clothes are ready to give way already (`readFigure`); null for any other. */
  export const knownFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => bodies.get((meshes.find((m) => toonSourceOf(m)?.source.part === "skin") as Mesh | undefined)?.geometry ?? {}) ?? null;
  
++/** How far inside her clothes a figure without skin under them is (m). */
++const CLOTH = 0.015;
 +/** Whether a bone moves any vertex the mesh draws. */
 +const carries = (m: AbstractMesh, bone: number): boolean => {
 +  const [at, w] = [m.getVerticesData("matricesIndices"), m.getVerticesData("matricesWeights")];
@@ -15,14 +66,14 @@ index 801e3f817..41f8c0760 100644
  /** Reads the file's body once and makes its clothes ready to give way to the arms; null where it has no body to read. */
  export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => {
    const own = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
-@@ -193,7 +199,9 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
+@@ -193,7 +201,9 @@ export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null =
    if (!file) return null;
    const known = bodies.get(file);
    if (known) return known;
 -  const room = readArmsOut(own, { armBoneOf, isHeadBone }, true)?.room;
 +  // The generator's Seki has no skin under her clothes (ADR-0132 E8s): her body there is what they are (the tries of it: PROBA).
 +  const whole = own.some((m) => m.skeleton?.bones.some((b, i) => /Hips$/.test(b.name) && carries(m, i)));
-+  const room = readArmsOut(whole ? own : meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")), { armBoneOf, isHeadBone }, true)?.room;
++  const room = (whole ? readArmsOut(own, { armBoneOf, isHeadBone }, true) : readArmsOut(meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")), { armBoneOf, isHeadBone }, true, (globalThis as unknown as { process: { env: Record<string, string> } }).process.env.SLACK ? Number((globalThis as unknown as { process: { env: Record<string, string> } }).process.env.SLACK) : CLOTH))?.room;
    if (!room) return null;
    keepFiled(meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")));
    const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };

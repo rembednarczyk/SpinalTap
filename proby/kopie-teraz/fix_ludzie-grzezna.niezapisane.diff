@@ -1,0 +1,280 @@
+diff --git a/packages/sim/src/content/lane-graph-make.ts b/packages/sim/src/content/lane-graph-make.ts
+index 35052fdc0..f0827af43 100644
+--- a/packages/sim/src/content/lane-graph-make.ts
++++ b/packages/sim/src/content/lane-graph-make.ts
+@@ -109,7 +109,7 @@ const meetings = (a: TrafficRoute, b: TrafficRoute, as: Samples, bs: Samples): {
+ /** Is (x, z) clear of the parked cars (`clearOfParked`)? Told, not imported: the cars are laid off the lanes of the net this is made for. */
+ export type OffParked = (x: number, z: number, room: number) => boolean;
+ 
+-type Turn = { readonly s: number; readonly t: number; readonly arc: Pt[]; readonly length: number };
++export type Turn = { readonly s: number; readonly t: number; readonly arc: Pt[]; readonly length: number };
+ 
+ /**
+  * The arcs from route `a` at `s` back into route `b` at `t` on by the cuts of `pairs`, the least cut first: those that drive forwards,
+@@ -130,7 +130,7 @@ function* arcsOf(a: TrafficRoute, s: number, b: TrafficRoute, t: number, pairs:
+ }
+ 
+ /** The first of a meeting's `arcs` `room` m at least from the map's solids and the parked cars (G-2163, G-2168), by the room asked. */
+-const firstClear = (arcs: Generator<Turn>, offParked: OffParked): ((room: number) => Turn | null) => {
++export const firstClear = (arcs: Generator<Turn>, offParked: OffParked): ((room: number) => Turn | null) => {
+   const found: Turn[] = [];
+   return (room) => {
+     for (let i = 0; ; i++) {
+diff --git a/packages/sim/src/systems/police-stages.ts b/packages/sim/src/systems/police-stages.ts
+index 65bd3a5d1..c1dd10216 100644
+--- a/packages/sim/src/systems/police-stages.ts
++++ b/packages/sim/src/systems/police-stages.ts
+@@ -9,7 +9,7 @@ import { backUp, heldAtTurn, sweepClear, turnShort, turnsBack } from "../world/p
+ import { overForParked, parkedAhead } from "../world/police-parked";
+ import { gapRound, goRound, mayRound } from "../world/police-round";
+ import { oneCall, rowPlace } from "../world/police-row";
+-import { CREW_WAIT, crewIn, crewOut, crewWalk, crewWays, stepCrewActs } from "../world/police-crew";
++import { CREW_WAIT, crewAhead, crewIn, crewOut, crewWalk, crewWays, stepCrewActs } from "../world/police-crew";
+ import { deserted } from "../world/police-seats";
+ import { paceOf } from "../world/police-siren";
+ import { PARKED_INPUT, type PoliceStage, type PoliceUnit } from "../world/police-unit";
+@@ -131,6 +131,9 @@ const ON_FOOT = 60;
+ const walksThere = (ctx: SimContext, u: PoliceUnit, body: UnitCar): boolean =>
+   crewWays(ctx, u, body).every(([door, post]) => walkLength(ctx.world, door, post) <= ON_FOOT && walkLength(ctx.world, post, door) <= ON_FOOT);
+ 
++/** How long before it may be asked for the way of its crew on foot is made ahead (s): some 700 000 cells, where the two ways there and back take up to 500 000. */
++const SEARCH_AHEAD = 1;
++
+ /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
+ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: UnitCar | null, dt: number): boolean => {
+   // Its end: its way's, or its place in the line of cars parked by it. It brakes for its place behind one still driving
+@@ -189,7 +192,11 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Unit
+   // In her sight turning round is not standing; out of it that too soon gives up its body, and it gets on without one.
+   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap && (hunt || u.unseen > 0 || !turnsBack(car, u.path, u.along)) ? u.stuck + dt : 0;
+   // With no way on where it turns back its crew walks the rest, where they get there and back (G-2290).
+-  if (!hunt && u.stage === "respond" && heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)) return true;
++  if (!hunt && u.stage === "respond") {
++    // The search of their ways is made over the second before, not in one step (G-2322).
++    if (heldAtTurn(u.path, u.along, u.stuck + SEARCH_AHEAD, SEARCH_AHEAD)) crewAhead(ctx, u, body);
++    if (heldAtTurn(u.path, u.along, u.stuck, dt) && walksThere(ctx, u, body)) return true;
++  }
+   u.unseen = watched(ctx, player, car.pos) ? 0 : u.unseen + dt;
+   if (u.stuck > STUCK_AFTER && u.unseen > UNSEEN_AFTER) {
+     giveUpBody(ctx, u, body);
+@@ -272,6 +279,7 @@ const standing =
+     crewToHer(ctx, player, u, body);
+     stepCrewActs(ctx, u, body, dt);
+     crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));
++    if (body) crewAhead(ctx, u, body);
+     const ready = aboard(ctx, s, parked);
+     if (u.left <= 0 && ready) STAGES[u.stage].done(ctx, player, u, here);
+   };
+diff --git a/packages/sim/src/world/police-crew.ts b/packages/sim/src/world/police-crew.ts
+index 9e448b4dd..f83e4ae25 100644
+--- a/packages/sim/src/world/police-crew.ts
++++ b/packages/sim/src/world/police-crew.ts
+@@ -5,6 +5,7 @@ import type { SimContext } from "./context";
+ import { STEP_HEIGHT } from "../systems/step";
+ import { walkLength } from "../systems/ai/steering";
+ import { NEAR_WINDOW, outsideWindow } from "../systems/ai/nav-field";
++import { type Way, aStep, nearAhead } from "../systems/ai/near-ahead";
+ import { aboveGround } from "./ground";
+ import { CREW_SIZE, crewInside, seatNow, seatsOut, takeWheel } from "./police-seats";
+ import type { PoliceDispatch, PoliceUnit } from "./police-unit";
+@@ -80,26 +81,39 @@ const ROUND = 12;
+ /** How often one with no way to his post, standing by his door, looks for one again (steps). */
+ const LOOK_AGAIN = 30;
+ 
+-/** Does he get on foot from `door` to `p`? Past the window of the steering it is not known, and he sets out. */
+-const reaches = (ctx: SimContext, door: Vec3, p: Vec3): boolean => outsideWindow(NEAR_WINDOW, door, p) || walkLength(ctx.world, door, p) < Infinity;
++/** Does he get on foot from `from` to `to`? Past the window of the steering it is not known, and he sets out. */
++const reaches = (ctx: SimContext, from: Vec3, to: Vec3): boolean => outsideWindow(NEAR_WINDOW, from, to) || walkLength(ctx.world, from, to) < Infinity;
+ 
+ /**
+- * The post itself where a body has room between the solids there and he gets to it from `door`, else the nearest place by it
+- * of which both hold, on the car's side of equals (G-2318): with the post by a wall, or in it, he walked at it with the wall
+- * across his way, ever slower along it. With none he stays by his `door`.
++ * The post itself where a body has room between the solids there and he gets to it from `door` and back, else the nearest
++ * place by it of which both hold, on the car's side of equals (G-2318): with the post by a wall, or in it, he walked at it with
++ * the wall across his way, ever slower along it. With none he stays by his `door`. Each way is told before it is searched
++ * (`crewAhead`), the one back first: one field, the door's, tells it of them all.
+  */
+-const roomBy = (ctx: SimContext, door: Vec3, post: Vec3): Vec3 => {
++function* roomSteps(ctx: SimContext, door: Vec3, post: Vec3): Generator<Way, Vec3> {
+   const { walls, parked } = solidGaps(ctx, post, OFF_POST + 1, ctx.streamer.ground.heightAt(post.x, post.z, post.y + STEP_HEIGHT));
+   const gaps = [...walls, ...parked];
+-  const good = (p: Vec3): boolean => fits(gaps, p) && reaches(ctx, door, p);
+-  if (good(post)) return post;
+-  for (let r = OFF_STEP; r <= OFF_POST; r += OFF_STEP) {
+-    const ring = Array.from({ length: ROUND }, (_, k): Vec3 => ({ x: post.x + r * Math.sin((2 * Math.PI * k) / ROUND), y: post.y, z: post.z + r * Math.cos((2 * Math.PI * k) / ROUND) }));
+-    const best = ring.sort((p, q) => flat(p, door) - flat(q, door)).find(good);
+-    if (best) return best;
++  for (let r = 0; r <= OFF_POST; r += OFF_STEP) {
++    const ring = Array.from({ length: r === 0 ? 1 : ROUND }, (_, k): Vec3 => ({ x: post.x + r * Math.sin((2 * Math.PI * k) / ROUND), y: post.y, z: post.z + r * Math.cos((2 * Math.PI * k) / ROUND) }));
++    for (const p of ring.sort((p, q) => flat(p, door) - flat(q, door))) {
++      if (!fits(gaps, p)) continue;
++      yield [p, door];
++      if (!reaches(ctx, p, door)) continue;
++      yield [door, p];
++      if (reaches(ctx, door, p)) return p;
++    }
+   }
+   return door;
++}
++
++/** The place such a search ends with, at once. */
++const found = (steps: Generator<Way, Vec3>): Vec3 => {
++  for (;;) {
++    const s = steps.next();
++    if (s.done) return s.value;
++  }
+ };
++const roomBy = (ctx: SimContext, door: Vec3, post: Vec3): Vec3 => found(roomSteps(ctx, door, post));
+ 
+ /** The door of seat `i` of the car parked at `car`, on the ground. */
+ const doorOnGround = (ctx: SimContext, car: Parked, i: number, y: number): Vec3 => {
+@@ -107,8 +121,16 @@ const doorOnGround = (ctx: SimContext, car: Parked, i: number, y: number): Vec3
+   return { ...d, y: y - aboveGround(ctx.world, { ...d, y }) };
+ };
+ 
+-/** The way on foot of each of the crew in `car`, as it stands: from where he gets out by his door to his post at the call's place, both on the ground. */
+-export const crewWays = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] => {
++/** The place by `post` he goes to from `door` (`roomSteps`), or the post with no way to it: the car drives on for a nearer one. */
++function* placeSteps(ctx: SimContext, door: Vec3, post: Vec3): Generator<Way, Vec3> {
++  yield [door, post];
++  if (!reaches(ctx, door, post)) return post;
++  const place = yield* roomSteps(ctx, door, post);
++  return place === door ? post : place;
++}
++
++/** Where each of the crew in `car`, as it stands, gets out by his door and where his post at the call's place is, both on the ground. */
++const doorsAndPosts = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] => {
+   const onGround = (p: Vec3): Vec3 => ({ ...p, y: p.y - aboveGround(ctx.world, p) });
+   return crewInside(u).map((i) => {
+     const out = exitSpot(car.car, i === 1);
+@@ -116,6 +138,28 @@ export const crewWays = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3]
+   });
+ };
+ 
++/** The way on foot of each of the crew in `car`, as it stands: from where he gets out by his door to his place by the call's. */
++export const crewWays = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] => doorsAndPosts(ctx, u, car).map(([door, post]) => [door, found(placeSteps(ctx, door, post))]);
++
++/**
++ * Makes ahead a step's slice of what the crew's ways on foot take (`near-ahead.ts`, G-2322): of `crewWays` while the car stands on its
++ * way, of their places while it is parked with them in it, and of their ways back to its doors while they are out.
++ */
++export const crewAhead = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
++  const spend = aStep();
++  const ahead = (steps: Generator<Way, Vec3>): boolean => {
++    for (let s = steps.next(); !s.done; s = steps.next()) if (!nearAhead(ctx.world, s.value, spend)) return false;
++    return true;
++  };
++  const parked = { ...car.position, yaw: car.yaw };
++  if (u.stage === "respond") doorsAndPosts(ctx, u, car).every(([door, post]) => ahead(placeSteps(ctx, door, post)));
++  else if (u.stage === "arrive") crewInside(u).every((i) => ahead(roomSteps(ctx, doorOnGround(ctx, parked, i, car.position.y), postOf(car.position, u.call.at, i))));
++  else if (u.stage === "engage") {
++    const seats = seatsOut(u);
++    members(ctx, u).every((e, i) => !standing(e) || nearAhead(ctx.world, [e.position, doorHome(ctx, u, car, doorSpot(car.car, seats[i] === 1))], spend));
++  }
++};
++
+ /** The crew of `u` in the world, in its order (null for one gone). */
+ const members = (ctx: SimContext, u: PoliceUnit): (Entity | null)[] => {
+   const all = ctx.world.with("security").entities;
+@@ -167,6 +211,12 @@ const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat
+   return car ? doorSpot(car.car, i === 1) : doorOf(parked, i);
+ };
+ 
++/** His `door` as the place he heads for: on a slope the level of the call's place is another floor by it: he walked straight back, up to the first wall (G-2290). */
++const doorHome = (ctx: SimContext, u: PoliceUnit, car: Car | null, door: Flat): Vec3 => {
++  const apart = Math.abs(aboveGround(ctx.world, { x: door.x, y: u.call.at.y, z: door.z }));
++  return { x: door.x, y: car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y, z: door.z };
++};
++
+ /**
+  * Each of the crew on its feet and out of its clip heads for its goal (`goalOf`): its post, or its
+  * door to get back in by; the guards' walk goes round the walls and round the cars standing there, its own among them
+@@ -184,10 +234,7 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
+       if (flat(e.ai.home, to) <= OFF_POST + 1e-6 || (ctx.tick % LOOK_AGAIN !== 0 && flat(e.ai.home, doorOf(parked, seats[i]!)) < IN_REACH)) return;
+       to = roomBy(ctx, doorOnGround(ctx, parked, seats[i]!, e.position.y), { ...to, y: u.call.at.y });
+     }
+-    // On a slope the level of the call's place is another floor by its door: it walked straight back, up to the first wall (G-2290).
+-    const apart = u.stage === "remount" ? Math.abs(aboveGround(ctx.world, { x: to.x, y: u.call.at.y, z: to.z })) : 0;
+-    const y = car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y;
+-    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y, z: to.z } };
++    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: u.stage === "remount" ? doorHome(ctx, u, car, to) : { x: to.x, y: u.call.at.y, z: to.z } };
+   });
+ };
+ 
+diff --git a/packages/sim/test/lane-graph-arcs-once.test.ts b/packages/sim/test/lane-graph-arcs-once.test.ts
+index a7529b531..9de218604 100644
+--- a/packages/sim/test/lane-graph-arcs-once.test.ts
++++ b/packages/sim/test/lane-graph-arcs-once.test.ts
+@@ -1,18 +1,12 @@
+-import { beforeEach, describe, expect, it, vi } from "vitest";
+-import type * as Junctions from "../src/content/traffic-junctions";
+-import { makeLaneGraph } from "../src/content/lane-graph-make";
+-import { LINE_ROOM } from "../src/content/lane-room";
++import { describe, expect, it } from "vitest";
++import { type Turn, firstClear, makeLaneGraph } from "../src/content/lane-graph-make";
++import { HALF_CAR, LINE_ROOM } from "../src/content/lane-room";
+ import { TRAFFIC_ROUTES } from "../src/content/traffic";
+ 
+ /*
+  * The arcs of the patrol cars' graph are each made once a meeting of two routes (G-2324): asked again for less room, or
+  * with none free of the parked cars, the same arcs were made and laid on the carriageway up to three times over.
+  */
+-const asked: string[] = [];
+-vi.mock("../src/content/traffic-junctions", async (load) => {
+-  const real = await load<typeof Junctions>();
+-  return { ...real, bezier: (...a: Parameters<typeof real.bezier>) => (asked.push(JSON.stringify(a)), real.bezier(...a)) };
+-});
+ 
+ /** Two streets of the city that turn into each other: the first pair the graph links. */
+ const pair = (() => {
+@@ -23,23 +17,37 @@ const pair = (() => {
+   return [from, to].map((i) => ({ ...TRAFFIC_ROUTES[i]!, then: undefined })) as unknown as typeof TRAFFIC_ROUTES;
+ })();
+ 
+-describe("the arcs of the patrol cars' graph", () => {
+-  beforeEach(() => void (asked.length = 0));
++const arcsOf = (g: ReturnType<typeof makeLaneGraph>) => g.out.flat().filter((e) => e.arc);
+ 
+-  it("are made once each, with a parked car by every one of them too", () => {
+-    const rooms = new Set<number>();
+-    const g = makeLaneGraph(pair, (_x, _z, room) => (rooms.add(room), room === 0));
+-    // Asked for room for a car by, for half a car, and for none: three times the same arcs.
+-    expect(rooms.size).toBe(3);
+-    expect(g.out.flat().some((e) => e.arc)).toBe(false);
+-    expect(asked.length).toBeGreaterThan(20);
+-    expect(asked.length).toBe(new Set(asked).size);
++/** Three arcs on lane 0's carriageway, and how many of them have been made. */
++const three = () => {
++  const made = { n: 0 };
++  const arcs = (function* (): Generator<Turn> {
++    for (const s of [1, 2, 3]) yield (made.n++, { s, t: 0, arc: TRAFFIC_ROUTES[0]!.points.slice(0, 2), length: 4 });
++  })();
++  return { made, arcs };
++};
++
++describe("the arcs of the patrol cars' graph", () => {
++  it("are made once each, however often they are asked for, and no more of them than it takes", () => {
++    const { made, arcs } = three();
++    const probed: number[] = [];
++    // By the cars: none free with room for a car by, the first with half a car's.
++    const of = firstClear(arcs, (_x, _z, room) => (probed.push(room), room < LINE_ROOM));
++    expect(of(HALF_CAR)?.s).toBe(1);
++    expect(made.n).toBe(1);
++    expect(of(LINE_ROOM)).toBeNull();
++    expect(made.n).toBe(3);
++    expect([of(LINE_ROOM), of(HALF_CAR)?.s, of(0)?.s]).toEqual([null, 1, 1]);
++    expect(made.n).toBe(3);
++    expect(new Set(probed)).toEqual(new Set([HALF_CAR, LINE_ROOM, 0]));
+   });
+ 
+-  it("are laid by a parked car with half a car.s room where there is no more", () => {
+-    const wide = makeLaneGraph(pair, () => true).out.flat().filter((e) => e.arc);
+-    const tight = makeLaneGraph(pair, (_x, _z, room) => room < LINE_ROOM).out.flat().filter((e) => e.arc);
++  it("are laid by a parked car with half a car's room where there is no more, and by one with none at all nowhere", () => {
++    const wide = arcsOf(makeLaneGraph(pair, () => true));
++    const tight = arcsOf(makeLaneGraph(pair, (_x, _z, room) => room < LINE_ROOM));
+     expect(wide.length).toBeGreaterThan(0);
+     expect(tight.length).toBeGreaterThanOrEqual(wide.length);
++    expect(arcsOf(makeLaneGraph(pair, (_x, _z, room) => room === 0))).toEqual([]);
+   });
+ });
