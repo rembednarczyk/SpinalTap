@@ -1,0 +1,12 @@
+# Zlecenie: wróg nie pcha auta zamiast walczyć, a radiowóz nie stoi bez końca przy zastawionych drzwiach (G-2365, G-2366)
+S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md. Worktree /home/user/SpinalTap/.claude/worktrees/obejscie, gałąź fix/obejscie-aut-2 od origin/main (877fcef25). Praca LEKKA: na maszynie biegną dwie ciężkie, więc dłuższe przebiegi przez /home/user/bin/seki-heavy z `timeout` w środku, skrypt pomiaru ok. 1 min, bez przeglądarki. Pełne wpisy: `grep -n -A6 "### G-236[56]" /home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/glitches.md`.
+
+**G-2365.** `packages/sim/src/systems/ai/round-cars.ts`: gdy choć jeden wylot szpary jest wolny, ale nie ma do niego drogi, lista miejsc czekania jest pusta i wróg do 12 s idzie w karoserię. Kierunek: gdy ways jest niepuste, a drogi nie ma, policzyć ją drugi raz z miejscami czekania (stand). Drugi wariant: na granicy 0,7 m przy skręconych autach wypychanie cofa wroga na wylot i ten pcha zderzak 9-10 s. Dołóż test ze słupem w szparze (mutacje beside[0] i pominięte fitsPast w squeezeAt dziś przeżywają).
+Cel: sześć scen z wpisu (trasa/auta/ziarno 36/6/47, 77/5/47, 77/8/59, 91/5/17, 91/3/59, 77/4/31): cios albo postój przy wylocie, najwyżej 200 kroków pchania auta. W 192 scenach kontroli #2261 (sondy i wyniki: S/v-obch2-out, S/obchodzenie/r2) ciosów nie mniej niż dziś (141), a pchania dłuższego niż 200 kroków najwyżej w 2.
+
+**G-2366.** Strażnik w ostatnich krokach do drzwi jest wypychany przez obcy wóz 0,7-0,9 m od boku, a radiowóz zostaje w remount na zawsze, bo `CREW_WAIT` (packages/sim/src/world/police-*.ts) nie obejmuje zaczętego wsiadania. Cel: sześć scen z wpisu: załoga wsiada innymi drzwiami (police-doors.ts) albo odjeżdża najpóźniej po CREW_WAIT; zwykłe wsiadanie bez zmian.
+
+**Bez zmian:** koszt kroku w korku 4 i 6 aut (dziś średnio 1,6 ms) najwyżej +5%; stan zapisu i schemat; zasięg i obrażenia ciosów; zachowanie, gdy obok nie ma aut.
+**Kolizje:** gałęzie fix/luk-chmielnej i fix/rondo-pierwszenstwo zmieniają systems/traffic-*.ts i złote ślady ruchu. Nie ruszaj traffic-*.ts.
+Złote ślady (police-unit-golden, traffic-golden, determinism-cars): lista scen i przyczyna w S/obejscie/slady.txt, nie wpisujesz ich. Uruchom też police-block, police-abandoned, flight-chase, round-cars, strike-between-cars, police-crew-fence, vehicle-exit-prompt. Nowy test najwyżej 10 s w CI.
+**Oddaj:** osobny commit na każdy glitch, bez pusha, test padający bez zmiany, lista mutacji docs/mutacje/g-2365.json, S/pr-obejscie.md do 1500 znaków, changelog.d, raport do 1500 znaków.

@@ -1,1 +1,2 @@
 2267|/home/user/SpinalTap/.claude/worktrees/luk
+2268|/home/user/SpinalTap/.claude/worktrees/kop-sprint

@@ -20,4 +20,6 @@ W chwili ciosu stopa jest co najmniej 0,86 m przed biodrami (dziś zwykle 0,1-0,
 ## Nie sprawdzono
 Gry w przeglądarce, telefonu, dźwięku.
 
+Po scaleniu z #2260: test bioder w `roll-landing.test.ts` liczy je teraz tylko, gdy but jest w powietrzu (0,2-0,48 s). Później Seki schodzi z wybicia i ugina kolana do 0,79-0,82 m, tak samo jak w zwykłym kopnięciu w sprincie (0,83 m). Bez `freeHips` test dalej pada (0,2 m).
+
 Mutacje: wszystkie 15 z listy i 34 z 40 automatycznych wykryte; pozostałe 6 to miejsca bez wpływu na kopnięcie albo sprzed tej zmiany.
