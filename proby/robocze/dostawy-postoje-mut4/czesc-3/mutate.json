@@ -1,0 +1,418 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4098cbc1357c27ef1feaa331bbe7033f2047a05a",
+ "baseline": {
+  "files": 4,
+  "tests": 45,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "klin liczony krócej",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker wedged between a delivery van and a wall (G-2307) goes aside and back at first, on past the van's nose once it has not got on for a second and a half, and back again after as long: AssertionError: expected 0.6173949065130317 to be less than -0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "b3b51f7f3632db6f"
+  },
+  {
+   "name": "stan klina zostaje po aucie",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker wedged between a delivery van and a wall (G-2307) waiting out of its way it is not wedged however long, and by the next van it starts anew: AssertionError: expected { x: 140.03088889835004, …(5) } to be undefined"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "f0538a0818522b57"
+  },
+  {
+   "name": "miejsce na trasie z chwili ruszenia, nie z przyjścia",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker by a delivery van that stands for the player (G-2306) goes on from where the clock had it, or from where it goes back to, as it came to the van, however long it waited there: AssertionError: expected 72 to be 4 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "237affef52db08dd"
+  },
+  {
+   "name": "TOUCH ×0,5",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts",
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a walker in a delivery van's way steps aside from the van it touches, on its own side, back along it too; one a hand off it walks on: AssertionError: expected false to be true // Object.is equality",
+     "packages/sim/test/van-wedge.test.ts > a walker by a delivery van that stands for the player (G-2306) is done with the van once the way to its route past it is clear, and goes back to the route there, not behind it: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "8a6a457fcff5f03f",
+   "auto": {
+    "constant": "TOUCH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "van-round.ts:30 warunek",
+   "file": "packages/sim/src/systems/ai/van-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/sim/test/van-round.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-round.test.ts > the block of a van and the player before it reaches past her where she is near before it, and aside only where she stands out: AssertionError: expected [ 2.5, 1, 2.5, 1 ] to deeply equal [ 2.91, 1, 2.5, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "d95603f424f5f83d"
+  },
+  {
+   "name": "van-round.ts:66 warunek",
+   "file": "packages/sim/src/systems/ai/van-round.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 43,
+    "unfinished": 36,
+    "failedFiles": [
+     "packages/sim/test/van-round.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-round.test.ts > the way round the block is the shorter one of the two, past the corners between: AssertionError: expected 1 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "38a488bb8e264435"
+  },
+  {
+   "name": "van-way.ts:64 argument",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker by a delivery van that stands for the player (G-2306) is done with the van once the way to its route past it is clear, and goes back to the route there, not behind it: AssertionError: expected { along: 5.551115123125783e-17, …(1) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "2c8f59bc90a45463"
+  },
+  {
+   "name": "van-way.ts:82 argument",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "f60df723e25c2fa4"
+  },
+  {
+   "name": "van-way.ts:137 warunek",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker wedged between a delivery van and a wall (G-2307) waiting out of its way it is not wedged however long, and by the next van it starts anew: AssertionError: expected { along: -0.6173949065130317, …(1) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "63ee57b64b69c650"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2305, G-2306, G-2307: postoje aut dostawczych",
+  "mutacje": [
+   {
+    "nazwa": "klin liczony krócej",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "[1.5, 0.3]",
+    "zamiana": "[0.75, 0.3]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stan klina zostaje po aucie",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "  delete w.by;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce na trasie z chwili ruszenia, nie z przyjścia",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "by.to ?? by.from",
+    "zamiana": "by.to ?? placeOn(ctx, w)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TOUCH ×0,5",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "const TOUCH = 0.1;",
+    "zamiana": "const TOUCH = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "auto": {
+     "constant": "TOUCH",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "van-round.ts:30 warunek",
+    "plik": "packages/sim/src/systems/ai/van-round.ts",
+    "tekst": "  const { fwd, lat } = her ? placeBy(v, her) : { fwd: 0, lat: 0 };",
+    "zamiana": "  const { fwd, lat } = false ? placeBy(v, her) : { fwd: 0, lat: 0 };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-round.ts:30 her → false",
+     "symbol": "blockOf"
+    }
+   },
+   {
+    "nazwa": "van-round.ts:66 warunek",
+    "plik": "packages/sim/src/systems/ai/van-round.ts",
+    "tekst": "way === 1",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-round.ts:66 way === 1 → true",
+     "symbol": "shorterWay"
+    }
+   },
+   {
+    "nazwa": "van-way.ts:64 argument",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "  while (s < g.length && !clear(s)) s += STRIDE;",
+    "zamiana": "  while (s < g.length && !clear(0)) s += STRIDE;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-way.ts:64 s → 0",
+     "symbol": "pastBlock"
+    }
+   },
+   {
+    "nazwa": "van-way.ts:82 argument",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "  by.way ??= shorterWay(b, at, to, ROOM);",
+    "zamiana": "  by.way ??= shorterWay(b, at, to, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-way.ts:82 ROOM → 0",
+     "symbol": "walkRound"
+    }
+   },
+   {
+    "nazwa": "van-way.ts:137 warunek",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "  if (stands ? !walkRound(ctx, self, van, by) : at.fwd < -l - BODY || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {",
+    "zamiana": "  if (true ? !walkRound(ctx, self, van, by) : at.fwd < -l - BODY || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-posts.test.ts",
+     "packages/sim/test/van-round.test.ts",
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/van-way.ts:137 stands → true",
+     "symbol": "makeWayForVan"
+    }
+   }
+  ]
+ }
+}

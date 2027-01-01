@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; rm -f $S/v-skrety-wez[34]-*.txt
+for d in przed po; do (cd $S/v-skrety-$d; export LISTA=$S/v-skrety-lista.json VITEST_MAX_WORKERS=1; WYNIK=$S/v-skrety-wez4-$d.txt timeout 300 pnpm exec vitest run packages/sim/test/zz-v-wez4.test.ts >/dev/null 2>&1; BOK=9 WYNIK=$S/v-skrety-wez3-$d.txt timeout 800 pnpm exec vitest run packages/sim/test/zz-v-wez3.test.ts > $S/v-skrety-wez3-$d.log 2>&1; echo "wez3 $d $?" >> $S/v-skrety-l.kod) & done; wait
