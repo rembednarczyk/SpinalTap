@@ -1,5 +1,6 @@
 import type { MeleeMove } from "@seki/core";
 import type { Vector3 } from "../babylon";
+import { hopOf } from "../renderer/clips/move-clips";
 import { moveOf, swingEnd, swingPhase } from "../renderer/melee-timing";
 import { type FistsInView, PARRY_VIEW, fistsInView } from "./view-fists";
 import { type LegInView, kickInView } from "./view-kick";
@@ -39,6 +40,9 @@ const smooth = (t: number): number => t * t * (3 - 2 * t);
 
 const STILL: ViewOffset = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0 };
 
+/** A kick cut short (a blow taken), the eye comes down from its hop this fast (m/s). */
+const DOWN = 2;
+
 /**
  * The FPP melee viewmodel's own state: the eased guard and the swing under way. Split off the
  * camera rig (ADR-0031), which asks it once a frame for the guard share and the swing's offset.
@@ -53,6 +57,9 @@ export class ViewMelee {
   private swing: { strike: number; windup: number; recovery: number; elapsed: number; move?: MeleeMove; air?: boolean } | null = null;
   /** Seconds since the bare fists parried a blow (ADR-0125 etap 3b), null when none is being shown. */
   private parried: number | null = null;
+
+  /** How far up (m) her kick at a sprint has the eye, as it has the figure (G-2368). */
+  up = 0;
 
   /** Plays the swing, timed like the simulation's (ADR-0019); `move` a blow outside the combo (ADR-0125 4b2a). */
   start(strike: number, windup: number, recovery: number, move?: MeleeMove): void {
@@ -78,7 +85,9 @@ export class ViewMelee {
     const want = this.held && guardHeld > 0.5 && !this.swing ? 1 : 0;
     this.guard += (want - this.guard) * Math.min(1, dt * (want > this.guard ? 16 : 8));
     if (this.parried !== null) this.parried = this.parried + dt < PARRY_VIEW[2] && this.fists ? this.parried + dt : null;
-    return { guard: smooth(this.guard), offset: this.advance(dt) };
+    const offset = this.advance(dt);
+    this.up = Math.max(this.swing ? hopOf({ ...this.swing, own: true }) : 0, this.swing ? 0 : this.up - DOWN * dt);
+    return { guard: smooth(this.guard), offset };
   }
 
   private advance(dt: number): ViewOffset {

@@ -1,6 +1,6 @@
 import type { GarmentMeshId } from "@seki/core";
 import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
-import { type ToonMaterials, inLayer } from "../npr/toon-material";
+import type { ToonMaterials } from "../npr/toon-material";
 import { garmentRoom, hasDents, wornOf } from "./cloth-room";
 import { filedOf } from "./filed-mesh";
 import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
@@ -74,11 +74,6 @@ const OVER_LEGS = 0.035;
 
 /** Depth bias of the garment's material over the body (ADR-0086, second layer against clipping). */
 const GARMENT_LAYER = 2;
-/**
- * Under straps (ADR-0132 E14i) the garment has none, and the cloth under it goes back instead: the bias grows with how
- * steep a fold is to the eye and with the distance, and a fold came through a strap 8 mm over it.
- */
-const STRAPPED = { garment: 0, under: -3 } as const;
 
 const translationOf = (inverseBind: Matrix): [number, number, number] => {
   const t = Matrix.Invert(inverseBind).getTranslation();
@@ -264,7 +259,7 @@ export class GarmentAssets {
    * Null when the model has no VRoid top on a skeleton to follow. At once: awaiting the file in
    * here would leave a gap for the model to change in (G-2141).
    */
-  wear(id: SkinnedGarmentId, template: GarmentTemplate, meshes: readonly AbstractMesh[], name: string, tint: string | null, strapped = false): WornGarment | null {
+  wear(id: SkinnedGarmentId, template: GarmentTemplate, meshes: readonly AbstractMesh[], name: string, tint: string | null): WornGarment | null {
     const anchor = meshes.find((m) => m.skeleton && toonSourceOf(m)?.source.part === "skin" && m.getTotalVertices() > 0 && /body/i.test(m.name));
     if (!anchor?.skeleton || anchor.isDisposed()) return null;
     const fit = this.fitFor(id, template, meshes, anchor);
@@ -288,7 +283,7 @@ export class GarmentAssets {
     mesh.isPickable = false;
     mesh.metadata = { garmentAsset: id };
     roomToMove(mesh);
-    this.paint(mesh, template, tint, strapped);
+    this.paint(mesh, template, tint);
     const covers: readonly string[] = GARMENT_ASSETS[id].covers;
     const hidden = meshes.filter((m) => {
       const kind = coverKindOf(m);
@@ -299,9 +294,7 @@ export class GarmentAssets {
       return left && clothRemainder(this.scene, m, left, `${m.name}-${id}-rest`);
     });
     for (const m of hidden) m.setEnabled(false);
-    const worn = { id, mesh, hidden, rest };
-    this.follow(worn, strapped);
-    return worn;
+    return { id, mesh, hidden, rest };
   }
 
   /** The new meshes a worn garment brings: itself and the uncovered rest of the cloth under it. */
@@ -310,19 +303,17 @@ export class GarmentAssets {
   }
 
   /** The rest of each covered cloth takes its cloth's material again (a garment tint recolours the top). */
-  follow(worn: WornGarment, strapped = false): void {
+  follow(worn: WornGarment): void {
     worn.rest.forEach((r, i) => {
-      if (!r) return;
-      const own = worn.hidden[i]!.material;
-      const material = strapped ? inLayer(this.materials, own, STRAPPED.under) : own;
-      if (r.material !== material) r.material = material;
+      const m = worn.hidden[i]!;
+      if (r && r.material !== m.material) r.material = m.material;
     });
   }
 
-  /** Paints the garment again, e.g. with another tint (null: its own colours); `strapped`: belts go over it. */
-  paint(mesh: Mesh, template: GarmentTemplate, tint: string | null, strapped = false): void {
+  /** Paints the garment again, e.g. with another tint (null: its own colours). */
+  paint(mesh: Mesh, template: GarmentTemplate, tint: string | null): void {
     const base = tint ?? template.source.base;
-    mesh.material = this.materials.forImported(base, template.texture, "importedCharacter", { ...template.source, layer: strapped ? STRAPPED.garment : GARMENT_LAYER, tint: tint !== null });
+    mesh.material = this.materials.forImported(base, template.texture, "importedCharacter", { ...template.source, layer: GARMENT_LAYER, tint: tint !== null });
   }
 
   /** Takes the garment off: the hidden cloth shows again. */

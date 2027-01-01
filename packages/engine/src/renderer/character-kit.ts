@@ -19,8 +19,6 @@ export interface CharacterKitDeps {
   readonly camera: CameraRig;
   readonly cameraTarget: () => EntityId | null;
   readonly library: ModelLibrary;
-  /** Plainer belts and holsters, for the low quality. */
-  readonly lite?: boolean;
 }
 
 /**
@@ -48,7 +46,7 @@ export class CharacterKit {
     this.loadouts = new Loadouts(deps.scene, deps.materials, this.weapons, (meshes) => {
       fadeWithFigure(meshes);
       for (const m of meshes) deps.shadow.addCaster(m);
-    }, undefined, deps.lite);
+    });
   }
 
   heldOf(id: EntityId): WeaponLook | null {

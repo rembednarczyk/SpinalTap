@@ -9,31 +9,32 @@ import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
 import { UPRIGHT, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
 import { offToes } from "../toes-up";
 import { footUnder, standOn } from "./ground";
+import { freeHips } from "./full-pose";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
+import { outOfLanding } from "./roll-at";
+import { rollWeight } from "./roll-clips";
 import { endTaunt } from "./taunt-clip";
 
 /*
  * The blows outside the combo and the sidestep dodge from Mixamo clips (ADR-0125 4b2a). The heavy
- * blow of a held button is the uppercut that ends “Knee Jabs To Uppercut”; a kick is “Flying Kick”
- * off the ground, her knee driven in at a sprint “Knee Kick Lead”, and an NPC's from where it stands
- * “Roundhouse Kick”. Each is cut to its blow (`tools/animations/manifest.json`), strikes along +Z in
+ * blow of a held button is the uppercut that ends “Knee Jabs To Uppercut”; her kick is “Flying Kick”,
+ * off the ground and at a sprint alike (the user's choice of 1.01.2027, G-2368), and an NPC's from
+ * where it stands “Roundhouse Kick”. Each is cut to its blow (`tools/animations/manifest.json`), strikes along +Z in
  * its file and is timed for the limb to be furthest out when the simulation lands it. A kick has
  * the legs, so it plays on whoever kicks, a gunner whose magazine ran dry too: its arms keep the gun.
  */
 
-export type MoveClipId = "uppercut" | "kickKnee" | "kickRound" | "kickFlying";
+export type MoveClipId = "uppercut" | "kickRound" | "kickFlying";
 
 /** The clip of a move: `own` the player's (she kicks at a sprint), `air` begun off the ground. */
 export const moveClipOf = (move: MeleeMove, own: boolean, air: boolean): MoveClipId => {
   if (move === "heavy") return "uppercut";
-  if (air) return "kickFlying";
-  return own ? "kickKnee" : "kickRound";
+  return own || air ? "kickFlying" : "kickRound";
 };
 
 /** A leg joint of a frame in the figure's frame, the hips' shift with it (leg lengths). */
 const legAt = (f: BodyFrame, joint: number): Vector3 => new Vector3(f.legs[joint * 3]!, f.legs[joint * 3 + 1]!, f.legs[joint * 3 + 2]!).addInPlace(f.hips);
-const KNEE_L = 1;
 const ANKLE_L = 2;
 
 /** The right fist of a frame against its shoulder (each of the arm's bones 1 long), in the figure's frame. */
@@ -43,7 +44,7 @@ const rightFist = (id: MoveClipId, t: number): Vector3 => {
   return dir(9).addInPlace(dir(12));
 };
 
-/** How far out ahead the striking limb is `t` seconds into its clip: the left knee, the left foot, the right fist on its way up (after it, it only comes back to the guard). */
+/** How far out ahead the striking limb is `t` seconds into its clip: the left foot, the right fist on its way up (after it, it only comes back to the guard). */
 const strikeOut = (id: MoveClipId, t: number): number => {
   if (id === "uppercut") {
     const fist = rightFist(id, t);
@@ -53,13 +54,12 @@ const strikeOut = (id: MoveClipId, t: number): number => {
   const at = fightFrame(BODY_CLIPS[id], t, false, 0);
   // The flying kick's own way ahead is not played (`poseMove`): the leg alone tells.
   const f = id === "kickFlying" ? { ...at, hips: Vector3.Zero() } : at;
-  return legAt(f, id === "kickKnee" ? KNEE_L : ANKLE_L).z;
+  return legAt(f, ANKLE_L).z;
 };
 
 /** Seconds into each clip where its blow lands: the limb furthest out. */
 export const MOVE_IMPACT: Readonly<Record<MoveClipId, number>> = {
   uppercut: mostAt(BODY_CLIPS.uppercut, (t) => strikeOut("uppercut", t)),
-  kickKnee: mostAt(BODY_CLIPS.kickKnee, (t) => strikeOut("kickKnee", t)),
   kickRound: mostAt(BODY_CLIPS.kickRound, (t) => strikeOut("kickRound", t)),
   kickFlying: mostAt(BODY_CLIPS.kickFlying, (t) => strikeOut("kickFlying", t)),
 };
@@ -118,9 +118,21 @@ export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recove
   return ease * (id === "kickFlying" ? Math.max(air, 1 - smooth((elapsed - windup) / AIR_OUT)) : 1 - air);
 };
 
+/** Her kick at a sprint pushes off the ground, for the eye alone: this long after it begins, down again this long after the blow (s), so high (m). */
+const HOP = { from: 0.06, after: 0.24, high: 0.16 } as const;
+/** How far up that has her `elapsed` seconds into the kick (0..1), the most as the blow lands. */
+export const hopAt = (elapsed: number, windup: number): number => {
+  const k = (elapsed - HOP.from) / (windup + HOP.after - HOP.from);
+  return k > 0 && k < 1 ? 4 * k * (1 - k) : 0;
+};
+/** The same in metres of a swing: none of one begun off the ground, whose jump is the simulation's. */
+export const hopOf = (sw: { readonly move?: MeleeMove; readonly own?: boolean; readonly air?: boolean; readonly elapsed: number; readonly windup: number } | null): number =>
+  sw?.move === "kick" && sw.own && !sw.air ? HOP.high * hopAt(sw.elapsed, sw.windup) : 0;
+
+/** None in a dodge's roll, whose clip has all of her: a kick begun in one comes as she comes up (G-2371). */
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
-  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high)) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));
 };
 
 /**
@@ -132,13 +144,13 @@ const plant = (rig: CharacterRig, before: number, w: number, still: number): voi
   rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, before) * (1 - w)) * still;
 };
 
-/** How much of the clip's lean a kick on the run keeps: driven in from a stand it leans far back, as nobody who runs on does. */
+/** How much of the clip's lean an NPC's kick on the run keeps: kicked from a stand it leans far back, as nobody who runs on does. */
 const RUN_LEAN = 0.35;
 
 /**
  * The heavy blow or the kick under way, over the stance (`poseFists`) or a gunner's pose. `still` is
- * 1 standing and 0 on the move, `down` how far down the crouch has the hips. Kicking on the run
- * only the kicking leg is the clip's: the other runs on under her. Returns the hips' sideways shift.
+ * 1 standing and 0 on the move, `down` how far down the crouch has the hips. An NPC
+ * kicking on the run has only the kicking leg of the clip: the other runs on under it. Returns the hips' sideways shift.
  */
 export const poseMove = (rig: CharacterRig, still: number, down: number): number => {
   const sw = rig.swing;
@@ -164,8 +176,10 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
+  if ((flying && !sw.air) || outOfLanding.has(sw)) freeHips(rig, w);
   offToes(rig, w * (flying ? 1 : still));
   if (!flying) plant(rig, under, w, still);
+  rig.body.position.y += hopOf(sw) * (1 - rig.airBlend);
   return x;
 };
 
