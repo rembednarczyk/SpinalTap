@@ -50,7 +50,7 @@ export interface Carried {
 const BELT = { up: -0.035, overCoat: 0.045, width: 0.036, pieces: 26 } as const;
 const STRAP = { width: 0.034, pieces: 24, shoulder: 0.8, hip: 0.07 } as const;
 /** The middle of what hangs on a strap is this far down it from the strap's own middle: clear of the head (m). */
-const LOWER = { blade: 0.07, long: 0.07 } as const;
+const LOWER = { blade: 0.12, long: 0.12 } as const;
 /** Half the thickness of each thing that lies on the body, its case with it (m). */
 const THICK = { pistol: 0.021, baton: 0.024, blade: 0.019, long: 0.026 } as const;
 /** Between the clothes and what lies on them (m). */
