@@ -23,10 +23,12 @@ Układ „Ostatniego kursu” bez zmian: fioletowa kurtka z pomarańczową podsz
 | barki z rękawami, 25 % | 26,8–27,7 | 24,6 | +9–13 % |
 | kurtka z boku, 32 % | 13,8 | 12,2 | +13 % |
 | talia, 37 % | 17,1 | 16,3 | +5 % |
-| biodra, 46 % | 20,8 | 21,1 | runda 6 (31.12): podkreślone pośladki |
+| biodra, 46 % | 20,8 | 21,1 | runda 6 (31.12): podkreślone pośladki; 1.01 dopasowane do obrysu, zob. niżej |
 | udo, 62 % | 8,9 | 7,8 | +14 % |
 | łydka z nogawką, 78 % | 7,6 | 6,5 | +17 % |
 | but z boku, 95 % | 10,5 | 8,8 | +19 % |
+
+**Biodra (użytkownik, 1.01):** „spróbuj sam zmniejszyć Seki pośladki, a w zasadzie dopasować ją do grafiki referencyjnej. Zostaw wyakcentowane kształty”. Mierzone z boku od linii udo–lędźwie: wzór 4,3 cm, było 7,1, jest 5,1 razem z grubością spodni; pod pośladkiem, na 0,76 m: wzór 1,3 cm, było 3,1, jest 1,5. Szerokość bioder na 0,84 m z 36,9 na 34,9 cm (wzór 33). Liczby są w `shape.py` (`SEAT`, `UNDER`, `HIPS`).
 
 Głowa z włosami ma podobną wielkość (różnica do 7 %). **Runda 8 (użytkownik, 31.12):** biust mniejszy niż w rundzie 6, wysunięcie ok. 1 cm. **Runda 6 (użytkownik, 31.12):** wydatniejszy biust i podkreślone pośladki w granicach z 22.12, a wszczep szyi ma być zintegrowany z ciałem, bez nagłego ucięcia; pozostałe wszczepy bez zmian. Sylwetka jest bardziej wysportowana: szersze barki, mocniejsza szyja i ramiona, więcej materiału w nogawkach. Pomiar z grafiki 1344 × 756, dokładność ok. 0,3 punktu.
 
