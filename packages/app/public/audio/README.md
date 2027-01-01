@@ -40,6 +40,8 @@ Poziomy broni (21.11): wzmocnienia strzałów i dźwięków obsługi broni liczy
 | parking-sensors | jeroenabel (Freesound) | CC0 (strona Freesound) | https://freesound.org/people/jeroenabel/sounds/178422/ | podgląd HQ 128 kb/s (pobrane 22.11) |
 | Rain (loopable) | Ylmir | CC0 (strona OGA) | https://opengameart.org/content/rain-loopable | `Rain OGG.zip` |
 | RPG Sound Pack (50 RPG sound effects) | Kenney | CC0 (license.txt w paczce) | https://opengameart.org/content/50-rpg-sound-effects | `RPGsounds_Kenney.zip` (pobrane 18.11) |
+| 37 hits/punches | Independent.nu (wgrane przez qubodup) | CC0 (strona OGA) | https://opengameart.org/content/37-hitspunches | `independent_nu_ljudbank-hits_and_punches.7z` (pobrane 1.01.2027) |
+| Swishes Sound Pack | artisticdude | CC0 (strona OGA) | https://opengameart.org/content/swishes-sound-pack | `swishes.zip` (pobrane 1.01.2027) |
 | Alarm | ezduzziteh | CC0 (strona OGA) | https://opengameart.org/content/alarm-1 | `alarm_2.ogg` (pobrane 18.11) |
 | Sirens and Alarm Noise | aquinn | CC0 (strona OGA) | https://opengameart.org/content/sirens-and-alarm-noise | `siren.mp3` (pobrane 18.11) |
 
@@ -98,6 +100,9 @@ Poziomy broni (21.11): wzmocnienia strzałów i dźwięków obsługi broni liczy
 | `shotgun-rack-000.ogg` | Shotgun Reload Sound Effects, `Rack.mp3` (od 0,60 s do 1,06 s, mono, normalizacja do -14 LUFS, wyciszenie ostatnich 0,06 s): czółenko w tył i w przód | `shotgun-pump` (przeładowanie po ostatnim naboju) |
 | `impact-melee-000.ogg` | RPG Sound Pack, `chop.ogg` | `impact-melee` (uderzenie broni białej) |
 | `swing-000.ogg`, `swing-001.ogg` | RPG Sound Pack, `knifeSlice.ogg`, `knifeSlice2.ogg` | `swing` (zamach) |
+| `punch-body-000.ogg`, `punch-body-001.ogg`, `punch-body-002.ogg`, `punch-body-003.ogg` | 37 hits/punches, `hit12`, `hit14`, `hit17`, `hit18` (od uderzenia, po 0,32 s, mono, najgłośniejsze 50 ms na -12 dB RMS, wyciszenie ostatnich 0,06 s) | `impact-fist` (pięść albo kopniak w ciało) |
+| `punch-guard-000.ogg` | 37 hits/punches, `hit32` (od uderzenia, 0,26 s, mono, filtr dolnoprzepustowy 2,2 kHz, poziom jak wyżej) | `block-fist` (cios na gardzie, gdy jedna ze stron ma gołe pięści) |
+| `swing-fist-000.ogg`, `swing-fist-001.ogg`, `swing-fist-002.ogg` | Swishes Sound Pack, `swish-4`, `swish-6`, `swish-9` (mono, najgłośniejsze 50 ms na -13 dB RMS) | `swing-fist` (zamach pięścią i kopniak) |
 | `block-000.ogg` | RPG Sound Pack, `metalPot3.ogg` (pierwsze 0,3 s) | `block` (cios na gardzie) |
 | `parry-000.ogg` | RPG Sound Pack, `metalPot3.ogg` (pierwsze 0,6 s) | `parry` (z syntezą dźwięczenia) |
 | `jump-cloth-000.ogg`, `jump-cloth-001.ogg` | RPG Sound Pack, `cloth1.ogg`, `cloth3.ogg` | `jump` (wybicie) |

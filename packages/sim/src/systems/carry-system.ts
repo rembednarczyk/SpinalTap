@@ -8,7 +8,7 @@ import { solidIndexOf } from "../world/solid-index";
 import { type Collider, circleTouches, colliderTop, overCollider } from "../world/solids";
 import { type Stowage, stowageNear } from "../world/stowage";
 import { freeHands } from "../world/on-foot";
-import { STEP_HEIGHT } from "./movement-system";
+import { STEP_HEIGHT } from "./step";
 
 /** How close a body has to lie to be picked up, metres between the centres on the ground (ADR-0065). */
 export const CARRY_REACH = 1.6;

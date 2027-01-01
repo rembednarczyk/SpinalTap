@@ -3,7 +3,7 @@ import type { World } from "miniplex";
 import type { Entity } from "../../world/components";
 import { groundOf, heightApart } from "../../world/ground";
 import { collidersOf } from "../../world/solids";
-import { STEP_HEIGHT } from "../movement-system";
+import { STEP_HEIGHT } from "../step";
 import { type Detour, type Field, WIDE_WINDOW, fieldFor, fieldSteps, memoOf, outsideWindow, windowAt } from "./nav-field";
 import { type Slices, finish, rasterWork } from "./nav-raster";
 import { SAME_FLOOR, deckReach, floorOf } from "./straight-walk";
