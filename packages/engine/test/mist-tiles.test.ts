@@ -41,6 +41,10 @@ describe("a pixel's mist out of the tiles", () => {
     expect(at(900, 300, 400)[0]).toBeGreaterThan(2 * at(900, 300, 2)[0]!);
   });
 
+  it("has every number of it written as the card takes it, a whole one too", () => {
+    expect(mistTilesGlsl(2)).toContain("return l * l * 2.0;");
+  });
+
   it("is of this eye alone, and only once the tiles are drawn", () => {
     const tiled = (eye: Value, camera: Value): Value => program.call("mistIsTiled", [], { neonEye: eye, cameraPosition: camera }).value;
     expect([tiled([1, 2, 3, 1], [1, 2, 3]), tiled([1, 2, 3, 0], [1, 2, 3]), tiled([1, 2, 3, 1], [1, -1.7, 3])]).toEqual([true, false, false]);
