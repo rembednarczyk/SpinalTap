@@ -386,7 +386,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
   /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
-  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS);
+  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS || rig.stagger > 0);
   const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);
   s.asked = null;
   s.calm = Infinity;
