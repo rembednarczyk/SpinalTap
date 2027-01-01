@@ -36,7 +36,7 @@ export interface SheetPaint {
   readonly kind: readonly [number, number];
 }
 
-const SKIN = { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1, kind: [1, 0] } as const satisfies SheetPaint;
+const SKIN = { light: [1.1, 1, 1.01], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1, kind: [1, 0] } as const satisfies SheetPaint;
 const EYE = { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0, kind: [-1, 0] } as const satisfies SheetPaint;
 
 /** The shades by what a material paints: a warm red under skin, a cool blue under cloth, a dim violet in the hair, hardly any on an eye. */
@@ -46,7 +46,7 @@ export const SHEET_TONES = {
   face: { ...SKIN, kind: [1, -1] },
   /** Between the lips: the line they close in, over a third as bright as the skin. */
   mouth: { light: [0.6, 0.48, 0.48], shade: [0.54, 0.42, 0.43], deep: [0.5, 0.4, 0.4], edge: 0, kind: [-1, 0] },
-  cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1, kind: [0, 0.07] },
+  cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1, kind: [0, 0.04] },
   hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1, kind: [0, 0] },
   eye: EYE,
   /** What is worn before the eyes: an eye's shades, and a frame that stays a line from afar (`outline.ts`). */

@@ -52,6 +52,12 @@ export interface ImportedMaterialOptions {
 /** How far over the skin the hair of the sheet shading lies (ADR-0142), in steps of the depth buffer. */
 const HAIR_OVER = 24;
 
+/** How a surface of a character (`fill`) is shaded on the sheet (ADR-0142); null for the rest and without the sheet shading. */
+const sheetOf = (on: boolean, preset: PresetName, { tone = null, shade = null, film = false }: Pick<ImportedMaterialOptions, "tone" | "shade" | "film"> = {}): ToonMaterialSpec["sheet"] => {
+  const p: ToonPreset = PRESETS[preset];
+  return on && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade, film } : null;
+};
+
 type ImportedInputs = Parameters<ToonMaterials["forImported"]>;
 const importedOf = new WeakMap<object, ImportedInputs>();
 
@@ -142,7 +148,7 @@ export class ToonMaterials {
       const paint = city && (this.cityLook.paint || (this.cityLook.facades && p.city === "facade")) ? [[PAINT_SAMPLER, (this.patterns ??= wallTexture(this.scene, this.folder, WALL_FILES.paint))] as const] : [];
       // The wear of the fronts of 2077 (P3a-3): one material has it, so its texture is made with it.
       const wear = this.cityLook.facades && p.city === "facade" ? [[WEAR_SAMPLER, wallTexture(this.scene, this.folder, this.mirrorsItself ? WALL_FILES.wearLow : WALL_FILES.wear)] as const, [MURAL_SAMPLER, noMural(this.scene)] as const] : [];
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, sheet: this.sheetOf(preset), mirrorsItself: this.mirrorsItself });
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint, ...wear] : null, look: this.cityLook, sheet: sheetOf(this.sheet, preset), mirrorsItself: this.mirrorsItself });
       if (city) this.detailed.add(m);
       if (p.graffiti) m.setTexture(GRAFFITI_SAMPLER, noMural(this.scene));
       if (p.graffiti && this.folder) graffitiTexture(this.scene, this.folder, this.mirrorsItself, (tex) => m.setTexture(GRAFFITI_SAMPLER, tex));
@@ -151,11 +157,6 @@ export class ToonMaterials {
     });
   }
 
-  /** How a surface of a character (`fill`) is shaded on the sheet; null for the rest and without the sheet shading. */
-  private sheetOf(preset: PresetName, { tone = null, shade = null, film = false }: Pick<ImportedMaterialOptions, "tone" | "shade" | "film"> = {}): ToonMaterialSpec["sheet"] {
-    const p: ToonPreset = PRESETS[preset];
-    return this.sheet && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade, film } : null;
-  }
 
   /**
    * Toon material for an imported mesh: base colour (and optional texture) from the source
@@ -167,7 +168,7 @@ export class ToonMaterials {
     const leggings = texture !== null ? (options.leggings ?? null) : null;
     const cut = !blend && !lining && options.alphaTest === true && texture !== null && mayCut(texture);
     const tint = options.tint === true && texture !== null;
-    const sheet = this.sheetOf(preset, options);
+    const sheet = sheetOf(this.sheet, preset, options);
     const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}${sheet ? `:${sheet.tone}${sheet.film ? ":film" : ""}` : ""}`;
     return this.cached(key, () => {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;

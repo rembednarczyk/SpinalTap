@@ -18,10 +18,17 @@ export const SHEET_LOOK = {
   /** How many of the shade map's 255 levels over or under 128 move the edge by a whole turn. */
   map: 80,
   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
-  exposure: 2.6,
+  exposure: 5,
   white: { sky: 0.4, lamp: 0.1, skin: 0.85 },
-  /** A dark cloth is lifted by its `kind`, all of it up to the one brightness and none from the other on: a black one has a shade to see. */
+  /** A dark cloth is lifted by its `kind`, all of it up to the one brightness and none from the other on: a black one has a shade to see. Lifted in its own colour, `grey` of it in none: navy stays navy. */
   dark: [0.04, 0.24],
+  grey: 0.3,
+  /** The paint's colour drawn apart from its grey: on cloth and hair, and on skin. */
+  vivid: { cloth: 1.55, skin: 1 },
+  /** Its brights drawn up and its darks down, about the one brightness: how much. */
+  contrast: { at: 0.3, by: 1.7, skin: 0.5 },
+  /** What is painted white keeps a light shade, from which brightness that begins and is whole, and what share of the way to white its shade goes. */
+  pale: { at: [0.55, 0.8], shade: 0.5, white: 0.14 },
   /** The least of its colour that dyed hair has at its roots. */
   roots: 0.5,
   /** From which turn to the sun on a figure's own shadow counts. */
@@ -199,7 +206,17 @@ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
   float warm = smoothstep(0.05, 0.09, albedo.r - albedo.g) * smoothstep(0.02, 0.05, albedo.g - albedo.b) * smoothstep(0.3, 0.38, albedo.r) * (1.0 - smoothstep(0.55, 0.65, 1.0 - albedo.b / max(albedo.r, 0.01)));
   sheetSkin = warm;
 #endif
-  albedo += sheetKind.y * (1.0 - sheetSkin) * (1.0 - smoothstep(${pair(S.dark)}, dot(albedo, vec3(0.299, 0.587, 0.114)))) * vec3(0.94, 1.0, 1.12);
+  float seen = dot(albedo, vec3(0.299, 0.587, 0.114));
+  float drawn = 1.0;
+#ifdef TINT
+  // A dyed garment keeps the colour the catalogue gives it.
+  drawn = sheetKind.y > 0.0 ? 0.0 : 1.0;
+#endif
+  albedo *= 1.0 + drawn * mix(${f(S.contrast.by)}, ${f(S.contrast.skin)}, sheetSkin) * (1.0 - seen) * (seen - ${f(S.contrast.at)});
+  seen = dot(albedo, vec3(0.299, 0.587, 0.114));
+  float pale = smoothstep(${pair(S.pale.at)}, seen) * (1.0 - sheetSkin);
+  albedo = clamp(mix(vec3(seen), albedo, sheetKind.x < 0.0 || drawn < 0.5 ? 1.0 : mix(mix(${f(S.vivid.cloth)}, 1.0, pale), ${f(S.vivid.skin)}, sheetSkin)) * (1.0 + drawn * pale * ${f(S.pale.white)}), 0.0, 1.0);
+  albedo += sheetKind.y * (1.0 - sheetSkin) * (1.0 - smoothstep(${pair(S.dark)}, seen)) * mix(albedo / max(seen, 0.01), vec3(0.94, 1.0, 1.12), ${f(S.grey)});
   lit = mix(lit / peak, vec3(1.0), mix(${f(S.white.lamp)}, max(sheetSkin * ${f(S.white.skin)}, mix(${f(S.white.sky)}, ${f(S.day.white)}, smoothstep(${f(S.day.from)}, ${f(S.day.to)}, skyLit))), min(1.0, skyLit / peak))) * (1.0 - exp(-${f(S.exposure)} * peak));
   lit *= 1.0 - ${f(S.city)} * (1.0 - thrown.x) * max(sunColor.r, sunColor.b);
   vec3 toned = sheetLight, shaded = sheetShade, darkest = sheetDeep;
@@ -208,6 +225,8 @@ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
   shaded = mix(shaded, ${vec(SHEET_TONES.skin.shade)}, warm);
   darkest = mix(darkest, ${vec(SHEET_TONES.skin.deep)}, warm);
 #endif
+  shaded = mix(shaded, vec3(1.0), pale * ${f(S.pale.shade)});
+  darkest = mix(darkest, vec3(1.0), pale * ${f(S.pale.shade)});
   vec3 paint = albedo * mix(mix(shaded, darkest, deep), toned, moon);
 #ifdef SHEET_MAP
   // A drawn line is as dark in the light as in the shade: the map's own low value has it shaded already.
