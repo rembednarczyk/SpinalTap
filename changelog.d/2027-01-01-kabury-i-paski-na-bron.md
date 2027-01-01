@@ -1,0 +1,1 @@
+Schowana broń wisi na postaciach w kaburach i na paskach: pistolet w kaburze na pasie, pałka w pętli, ostrze w pochwie, broń długa na pasie nośnym. Mają je Seki, strażnicy i gangi; gdy broń jest w ręce, kabura zostaje pusta (ADR-0132 E14i).

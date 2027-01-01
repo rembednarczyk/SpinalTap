@@ -27,6 +27,16 @@
     {"nazwa": "unik: przejście szybciej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "DODGE_IN = 8.4", "zamiana": "DODGE_IN = 25.2"},
     {"nazwa": "unik: mniej spóźniony", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "LATE = 0.11", "zamiana": "LATE = 0.055"},
     {"nazwa": "unik: bardziej spóźniony", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "LATE = 0.11", "zamiana": "LATE = 0.33"},
-    {"nazwa": "skok prędkości w uniku zaczyna przejście od nowa", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "return rig.roll !== null ? \"on\" : \"now\"", "zamiana": "return \"now\""}
+    {"nazwa": "skok prędkości w uniku zaczyna przejście od nowa", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "return rig.roll !== null ? \"on\" : \"now\"", "zamiana": "return \"now\""},
+    {"nazwa": "kopnięcie nie przechodzi spokojnie", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "  calmOver(rig, KICK_IN);\n", "zamiana": "", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+    {"nazwa": "przewrót trwa pod kopnięciem", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "  calmOver(rig, KICK_IN);\n  states.get(rig)!.landed = null;\n", "zamiana": "  calmOver(rig, KICK_IN);\n", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+    {"nazwa": "biodra za kopiącą stopą", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "  outOfLanding.add(rig.swing);\n", "zamiana": "", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+    {"nazwa": "zwolniona druga stopa", "plik": "packages/engine/src/renderer/clips/move-clips.ts", "tekst": "liftFoot(rig, 0, w)", "zamiana": "liftFoot(rig, 1, w)", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+    {"nazwa": "kopnięcie: przejście wolniej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "KICK_IN = 7.2", "zamiana": "KICK_IN = 3.6", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+    {"nazwa": "kopnięcie: przejście szybciej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "KICK_IN = 7.2", "zamiana": "KICK_IN = 21.6", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+    {"nazwa": "kopiąca stopa niżej", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 0.25;", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+    {"nazwa": "kopiąca stopa: połowa", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 0.5;", "testy": ["packages/engine/test/roll-landing.test.ts"], "oczekiwanie": "przechodzi"},
+    {"nazwa": "kopiąca stopa wyżej", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 3;", "testy": ["packages/engine/test/roll-landing.test.ts"], "oczekiwanie": "przechodzi"},
+    { "nazwa": "cios z lotu zostaje na przewrocie", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "if (!rig.swing?.move || landingRollAt", "zamiana": "if (!rig.swing?.move || rig.swing.air || landingRollAt" }
   ]
 }

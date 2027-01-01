@@ -6,10 +6,11 @@ import { wearArmsOut } from "./arm-room";
 import type { CharacterRig } from "./characters";
 import { ADD_ONS } from "./garment-addons";
 import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./garment-assets";
-import { GarmentWear } from "./garment-wear";
+import { type Belts, GarmentWear } from "./garment-wear";
 import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
 import type { VariantHat } from "./model-dress";
+import { toonSourceOf } from "./model-library";
 import { type AnchorBone, armBoneOf, isHeadBone } from "./model-rig";
 import { wearOver } from "./upper-fit";
 
@@ -36,6 +37,19 @@ interface Attached {
  * procedural rig's head and body or the model's bones, the shells of the model's own cloth
  * (the vest, G-870) and the skinned garment assets on the model's skeleton (ADR-0086).
  */
+/**
+ * Does `make` with the figure standing straight: a vest is cut to her height and to what is ahead of her in the world, so a
+ * file that came while she bent over got its vest askew, and the strap over it went into it (ADR-0132 E14i).
+ */
+const standing = (rig: CharacterRig, make: () => void): void => {
+  const nodes = [rig.root, rig.body];
+  const was = nodes.map((n) => n.rotation.clone());
+  rig.root.rotation.set(0, rig.root.rotation.y, 0);
+  rig.body.rotation.setAll(0);
+  make();
+  nodes.forEach((n, i) => n.rotation.copyFrom(was[i]!));
+};
+
 export class GarmentDresser {
   private readonly attached = new Map<CharacterRig, Attached[]>();
   /** The meshes of the models dressed over the rigs. */
@@ -51,14 +65,16 @@ export class GarmentDresser {
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
     assets: GarmentAssets,
     tintOf: (key: PaletteKey) => string | null,
+    private readonly belts: Belts<CharacterRig> = { off: () => undefined, on: () => undefined },
   ) {
     this.hair = new HairUnderHats(scene);
-    this.wear = new GarmentWear(assets, tintOf, onMeshes, (rig) => this.clearOf(rig as CharacterRig));
+    this.wear = new GarmentWear(assets, tintOf, onMeshes, { off: (rig) => this.belts.off(rig as CharacterRig), on: (rig) => this.clearOf(rig as CharacterRig) });
   }
 
   /** Builds the character's garments again for its look, on the model while one is dressed. */
   dress(rig: CharacterRig, name: string, look: AppearanceDescriptor, model: GarmentModel | null): void {
-    this.attach(rig, name, look, model);
+    this.belts.off(rig);
+    standing(rig, () => this.attach(rig, name, look, model));
     this.wear.sync(rig, name, look, model?.meshes ?? null);
     if (model) this.bodies.set(rig, model.meshes);
     else this.bodies.delete(rig);
@@ -67,6 +83,18 @@ export class GarmentDresser {
 
   /** The arms hang clear of what is worn now (G-2098). */
   private clearOf(rig: CharacterRig): void {
+    this.armsClearOf(rig);
+    this.belts.on(rig);
+  }
+
+  /** What a belt goes over: the model's own clothes and skin that show, and the garments on it. */
+  clothesOf(rig: CharacterRig): AbstractMesh[] {
+    const own = (this.bodies.get(rig) ?? []).filter((m) => m.isEnabled(false) && ["skin", "torso", "legs", "tie"].includes(toonSourceOf(m)?.source.part ?? ""));
+    const shells = (this.attached.get(rig) ?? []).map((a) => a.mesh).filter((m) => m.skeleton);
+    return [...own, ...shells, ...this.wear.meshesOf(rig)];
+  }
+
+  private armsClearOf(rig: CharacterRig): void {
     const meshes = this.bodies.get(rig);
     if (!meshes) return;
     const shells = (this.attached.get(rig) ?? []).filter((a) => a.mesh.skeleton);
