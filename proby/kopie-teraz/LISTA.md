@@ -3,6 +3,6 @@
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
 - feat/kopniecie-sprint: 3114ba91786db9940ca729fae21d1662138c1040, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/ladowanie-przewrot-2: 7c65f63842f60ff1ddcb2de001b02a92adc7ee06, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- fix/luk-chmielnej: a8a34474a719bf21414369eed68fdd0c2bb57457, worktree luk, odtworzenie: git fetch <plik> fix/luk-chmielnej:fix/luk-chmielnej
+- fix/luk-chmielnej: b12bdd16873966ee84f09535ffca44c29198dcc3, worktree luk, odtworzenie: git fetch <plik> fix/luk-chmielnej:fix/luk-chmielnej
 - perf/neony-lzej: 1ff46db1509cfd52444930f53bfc574d6f0474c6, worktree neony-koszt, odtworzenie: git fetch <plik> perf/neony-lzej:perf/neony-lzej
 - fix/rondo-pierwszenstwo: 23f2008f3105cbb3b40787af57f6f355939658b2, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

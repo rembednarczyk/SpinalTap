@@ -2,9 +2,9 @@
 import { createServer } from "node:http"; import { mkdirSync, writeFileSync } from "node:fs"; import { dirname } from "node:path";
 const R = "/home/user/SpinalTap/.claude/worktrees/cien-kolor";
 const { openGame, setHour } = await import(R + "/tools/zdjecia/src/game.ts"); const { swapTexts, setAsleep } = await import(R + "/tools/zdjecia/src/podmiana.ts"); const { openTextReader, readSources } = await import(R + "/tools/zdjecia/src/teksty.ts");
-let g = null, key = "", hour = null, reader = null, texts = null;
+let g = null, key = "", hour = null, readers = {}, texts = null;
 const { createServer: vite } = await import(R + "/node_modules/vite/dist/node/index.js");
-const czytaj = async () => { reader ??= await vite({ root: R, configFile: false, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null, ws: false }, optimizeDeps: { noDiscovery: true } });
+const czytaj = async (root = R) => { const reader = readers[root] ??= await vite({ root, configFile: false, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null, ws: false }, optimizeDeps: { noDiscovery: true } });
   reader.moduleGraph.invalidateAll(); await reader.ssrLoadModule("/tools/osm-import/src/tiles-install.ts");
   const T = await reader.ssrLoadModule("/packages/engine/src/npr/toon-shader.ts"), D = await reader.ssrLoadModule("/packages/engine/src/npr/cloth-dent.ts"), A = await reader.ssrLoadModule("/packages/engine/src/npr/line-art.ts");
   return new Map([["TOON_VERTEX", T.TOON_VERTEX], ["TOON_FRAGMENT", D.dentedFragment(T.TOON_FRAGMENT)], ["LINE_ART_FRAGMENT", A.LINE_ART_FRAGMENT]]); };
@@ -68,7 +68,7 @@ const zlec = async (o, say) => {
   const t = Date.now(), sek = () => ((Date.now() - t) / 1000).toFixed(0) + " s";
   if (o.eval && g) { await setAsleep(g.page, false); say(JSON.stringify(await g.page.evaluate(o.eval))); return setAsleep(g.page, true); }
   const k = JSON.stringify([o.dist, o.par, o.rozmiar ?? [1280, 720]]);
-  if (k !== key && o.scena) { if (g) await g.stop(); g = null; key = ""; texts = o.shader ? await czytaj() : null; g = await openGame(o.dist, o.par, o.godzina, o.rozmiar ?? [1280, 720], say); key = k; hour = o.godzina; say("start " + sek()); }
+  if (k !== key && o.scena) { if (g) await g.stop(); g = null; key = ""; texts = o.shader ? await czytaj(R.replace("cien-kolor", "cien2")) : null; g = await openGame(o.dist, o.par, o.godzina, o.rozmiar ?? [1280, 720], say); key = k; hour = o.godzina; say("start " + sek()); }
   else await setAsleep(g.page, false);
   if (o.shader && texts) { const nowe = await czytaj(), pary = [...nowe].filter(([n, v]) => texts.has(n) && texts.get(n) !== v).map(([name, to]) => ({ name, from: texts.get(name), to })); if (pary.length) { const r = await swapTexts(g.page, pary); say(`podmiana ${r.programs} programów ${r.errors.join("\n")} ${sek()}`); if (r.errors.length) return; texts = nowe; } }
   if (hour !== o.godzina) { await setHour(g.page, o.godzina); hour = o.godzina; await g.page.evaluate(() => { window.__stand = null; }); }

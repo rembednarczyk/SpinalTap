@@ -1,0 +1,155 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Quaternion, type TransformNode } from "../src/babylon";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { calmLeft } from "../src/renderer/clips/cut-blow";
+import { ROLL_DISTANCE, ROLL_TIME, rollPathAt } from "../../sim/src/world/roll";
+import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
+
+/*
+ * A hard landing on the run rolls as the dodge does, no deeper in the ground and no faster (G-2303): taken for steps, it had
+ * the head of a ganger 0.45 m under it, and the run's torso came over it upside down and threw the head aside by 0.34 m.
+ * Nor does anything done in it throw them: the last of what was cut for it, still there upside down, went round the other
+ * way and took the head 0.3 to 0.8 m in a frame.
+ */
+
+const jumps = bodyJumps();
+beforeAll(jumps.open, 20_000);
+afterAll(jumps.close);
+
+const GRAVITY = 20;
+/** The simulation's slow steps after a hard landing: how long (s) and how slow. */
+const [SLOW, SLOWED] = [0.35, 0.4];
+/** They begin in its step after the landing's, which a frame shows with it or, as a rule, after it (s). */
+const STEP = 1 / 60;
+interface Drop {
+  readonly name: string;
+  readonly speed: number;
+  readonly fall: number;
+  readonly slows?: boolean;
+  readonly with?: Told;
+  /** So long (s) the toes of one who comes down crouched touch first, rolling or not. */
+  readonly toes?: number;
+}
+const DROPS: readonly Drop[] = [
+  { name: "on the run", speed: 3.5, fall: 0.55, slows: true },
+  { name: "sprinting", speed: 5, fall: 0.45, slows: true },
+  { name: "from too low to slow her", speed: 5, fall: 0.45 },
+  { name: "crouch held", speed: 3.5, fall: 0.55, slows: true, with: { crouch: 1 }, toes: 0.1 },
+];
+
+/** How fast it goes `t` seconds after it lands, slowed `after` seconds into it. */
+const landed = ({ speed, slows }: Drop, t: number, after: number): number => (slows && t > after - 1e-6 && t < SLOW ? speed * SLOWED : speed);
+
+/** One of them runs, falls and lands, its slow steps from `after` seconds on: the deepest joint, the most the hips or the head go in a frame past the landing's own, and the most the hips go up in one of the first 0.1 s (m). */
+const land = (a: Actor, fps: number, drop: Drop, after: number, each?: () => void): { low: number; far: number; up: number } => {
+  const { speed, fall, with: more } = drop;
+  a.go(0.4, () => ({ speed }));
+  a.go(fall, (t) => ({ speed, air: -GRAVITY * t, ...more }));
+  let [low, far, up, hips] = [0, 0, 0, 0];
+  for (let k = 0; k < Math.round(1.3 * fps); k++) {
+    const gone = a.step({ speed: landed(drop, k / fps, after), ...more });
+    if (k > 0) far = Math.max(far, gone);
+    if (k > 0 && k / fps < 0.1) up = Math.max(up, a.hips().y - hips);
+    hips = a.hips().y;
+    if (k > 0) each?.();
+    if (after === 0 || k / fps >= (drop.toes ?? 0)) low = Math.min(low, a.low());
+  }
+  return { low, far, up };
+};
+/** The most the head and the hips go in a frame (m), 60, 30 and 120 a second: of one slowed, and of one who runs on. */
+const MOST = { seki: [[0.14, 0.27, 0.08], [0.165, 0.31, 0.09]], ganger: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]], policeman: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]] } as const;
+
+/** What may be done in it, from `at` seconds on: let go of the run, crouched, turned back, struck or kicked, been hit, or two of them at once. */
+interface Deed {
+  readonly stands?: true;
+  readonly crouch?: 1;
+  readonly back?: true;
+  readonly blow?: true;
+  readonly kick?: true;
+  readonly heavy?: true;
+  readonly hit?: true;
+}
+const DEEDS: Readonly<Record<string, Deed>> = {
+  "lets go": { stands: true },
+  "lets go and crouches": { stands: true, crouch: 1 },
+  "turns back": { back: true },
+  strikes: { blow: true },
+  "strikes and lets go": { blow: true, stands: true },
+  "is hit": { hit: true },
+  "is hit and lets go": { hit: true, stands: true },
+};
+/** Her jab (`items/catalog.ts`) and a hit's stagger (s). */
+const JAB = { strike: 0, windup: 0.12, recovery: 0.22 };
+const STAGGER = 0.35;
+/** A blow on the sprint is a kick (`items/catalog.ts`): its windup is long, and it has the body but some frames into it. */
+const KICK = { strike: 0, windup: 0.3, recovery: 0.65 };
+/** Her heavy blow with the fists. */
+const HEAVY = { strike: 0, windup: 0.45, recovery: 0.7 };
+/** The most the head and the hips go in a frame then (m): she comes out of the roll into it. */
+const KICKED = { 60: 0.26, 30: 0.42 } as const;
+const KICKS: Readonly<Record<string, Deed>> = { kicks: { kick: true }, "kicks and lets go": { kick: true, stands: true } };
+/** Seconds the simulation takes to have her down in her crouch. */
+const DOWN = 0.22;
+const AT = [0.03, 0.05, 0.07, 0.1];
+/** The most the head and the hips go in a frame then (m), at 60 and 30 a second: no more than in a landing nothing is done in. A man's are further from the ground. */
+const THROWN = { seki: { 60: 0.135, 30: 0.26 }, ganger: { 60: 0.155, 30: 0.3 }, policeman: { 60: 0.155, 30: 0.3 } } as const;
+
+/** One of them lands on the run, slowed a step later, and does it: the deepest joint and the most the hips or the head go in a frame past the landing's own (m). */
+const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void): { low: number; far: number } => {
+  const speed = deed.kick ? 5 : 3.5;
+  if (deed.blow || deed.kick || deed.heavy) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+  a.go(0.4, () => ({ speed }));
+  a.go(0.55, (t) => ({ speed, air: -GRAVITY * t }));
+  let [low, far, done] = [0, 0, false];
+  for (let k = 0; k < fps; k++) {
+    const t = k / fps;
+    const now = t > at - 1e-6;
+    if (now && !done) {
+      if (deed.blow) startSwing(a.rig, JAB.strike, JAB.windup, JAB.recovery, { own: true });
+      if (deed.kick) startSwing(a.rig, KICK.strike, KICK.windup, KICK.recovery, { own: true, move: "kick" });
+      if (deed.heavy) startSwing(a.rig, HEAVY.strike, HEAVY.windup, HEAVY.recovery, { own: true, move: "heavy" });
+      if (deed.hit) startStagger(a.rig, STAGGER);
+      done = true;
+    }
+    const goes = now && deed.stands ? 0 : landed({ name: "", speed, fall: 0, slows: true }, t, STEP);
+    if (now && deed.back) a.at.z -= (2 * goes) / fps;
+    const gone = a.step({ speed: goes, ...(now && deed.crouch ? { crouch: Math.min(1, (t - at) / DOWN) } : {}) });
+    if (k > 0) far = Math.max(far, gone);
+    low = Math.min(low, a.low());
+    each?.();
+  }
+  return { low, far };
+};
+
+/** When she may dodge out of it (s), only the player does: slowed by a hard landing once she is fast enough again, and from too low for that at once. */
+const DODGES = [[true, [0.4, 0.5, 0.6, 0.67, 0.75, 0.88]], [false, [0.03, 0.1, 0.2, 0.3, 0.35, 0.38]]] as const;
+/** The most the head and the hips go in a frame of it (m), at 60 and at 30 frames a second. */
+const OVER = { seki: { 60: 0.14, 30: 0.265 }, ganger: THROWN.ganger, policeman: THROWN.policeman } as const;
+/** One of them lands on the run, slowed or not, and dodges `at` seconds after it, as fast in every step as the simulation has her go: the deepest joint and the most the hips or the head go in a frame of the dodge (m). */
+const dodges = (a: Actor, fps: number, at: number, slows: boolean): { low: number; far: number } => {
+  const speed = 3.5;
+  a.go(0.4, () => ({ speed }));
+  a.go(0.55, (t) => ({ speed, air: -GRAVITY * t }));
+  a.go(at, (t) => ({ speed: landed({ name: "", speed, fall: 0, slows }, t, STEP) }));
+  let [low, far] = [0, 0];
+  for (let k = 0; k < 1.1 * fps; k++) {
+    const t = k / fps;
+    const rolls = t < ROLL_TIME - 1e-6;
+    const goes = ROLL_DISTANCE * (rollPathAt(t + STEP) - rollPathAt(t)) / STEP;
+    far = Math.max(far, a.step(rolls ? { speed: goes, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed, crouch: Math.max(0, 1 - (t - ROLL_TIME) / DOWN) }));
+    low = Math.min(low, a.low());
+  }
+  return { low, far };
+};
+
+describe("probe", () => { it("p", async () => {
+  const out: string[] = [];
+  for (const fps of [60, 30] as const) for (const at of [0.02, 0.08, 0.15, 0.2, 0.28, 0.35, 0.4]) {
+    const a = await jumps.actor(true, "seki", fps);
+    let lo = 9; let was = 0; let drop = 0; let at2 = 0;
+    const r = does(a, fps, KICKS.kicks!, at, () => { const sw = a.rig.swing; const y = a.hips().y; if (sw?.move && sw.elapsed > 0.2 && sw.elapsed < 0.6) { if (y < lo) { lo = y; at2 = sw.elapsed; } } was = y; drop = was; });
+    out.push(`P ${process.env.OG} ${fps} ${at} far ${r.far.toFixed(4)} low ${r.low.toFixed(4)} hips ${lo.toFixed(4)} @${at2.toFixed(3)}`); void drop;
+    a.leave();
+  }
+  (await import("node:fs")).appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/ladowanie-r2-probe.txt", out.join("\n") + "\n");
+}, 120000); });

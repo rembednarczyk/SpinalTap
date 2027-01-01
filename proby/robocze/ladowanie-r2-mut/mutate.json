@@ -1,0 +1,146 @@
+{
+ "spec": "docs/mutacje/przewrot-ladowanie.json",
+ "ref": "HEAD",
+ "sha": "7c65f63842f60ff1ddcb2de001b02a92adc7ee06",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "kopnięcie: przejście wolniej",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 97,
+    "unfinished": 18,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) such a kick and a heavy blow have all of her as they land, 60 frames a second: the roll is gone by then: AssertionError: 0.3 s windup, 0.2 s after she lands: expected 0.41792412186942907 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 130,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "8168fb8b356018e7"
+  },
+  {
+   "name": "kopnięcie: przejście szybciej",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 97,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks in it, 60 frames a second: nothing throws her head or her hips: AssertionError: kicks 0.25 s after she lands: expected 0.29208902622949845 to be less than 0.26"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 123,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "b69f479aad2add33"
+  },
+  {
+   "name": "kopiąca stopa niżej",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 170,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "e8e65d2b57407370"
+  },
+  {
+   "name": "kopiąca stopa wyżej",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 170,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "48e6341ac4e23115"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Przewrót po twardym lądowaniu (G-2303)",
+  "mutacje": [
+   {
+    "nazwa": "kopnięcie: przejście wolniej",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "KICK_IN = 7.2",
+    "zamiana": "KICK_IN = 3.6",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kopnięcie: przejście szybciej",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "KICK_IN = 7.2",
+    "zamiana": "KICK_IN = 21.6",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kopiąca stopa niżej",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "OFF_GROUND = 1;",
+    "zamiana": "OFF_GROUND = 0.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kopiąca stopa wyżej",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "OFF_GROUND = 1;",
+    "zamiana": "OFF_GROUND = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   }
+  ]
+ }
+}

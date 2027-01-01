@@ -1,0 +1,45 @@
+{
+ "spec": "docs/mutacje/przewrot-ladowanie.json",
+ "ref": "HEAD",
+ "sha": "7c65f63842f60ff1ddcb2de001b02a92adc7ee06",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "kopiąca stopa niżej",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 97,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 161,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "556c22065e3b6b99"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Przewrót po twardym lądowaniu (G-2303)",
+  "mutacje": [
+   {
+    "nazwa": "kopiąca stopa niżej",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "OFF_GROUND = 1;",
+    "zamiana": "OFF_GROUND = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   }
+  ]
+ }
+}
