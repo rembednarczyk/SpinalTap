@@ -23,6 +23,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm podglad:postac`: Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
 - `pnpm ocena:slepa`: Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
 - `pnpm podglad`: Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
+- `pnpm sluch`: Co słychać w nagraniach gry: opis z modelu CLAP i etykiety z modelu AST, lokalnie, bez wysyłania plików.
 - `pnpm zdjecia`: Zdjęcia gry z listy: z kamer wizji, z własnych kamer, przed i po zmianie, na maszynach GitHuba albo na tej (ADR-0143, decyzja 26.12).
 - `pnpm flora`: Generator flory (ADR-0143, P3g): z przepisów na drzewa, krzewy, żywopłoty i opadłe liście robi kształty, które gra rysuje swoją korą i swoimi liśćmi.
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
@@ -226,6 +227,20 @@ Wejście: pliki na dysku tego worktree, także przed commitem; kadry po nazwie: 
   albo lista jak w pnpm zdjecia (docs/agenci-kroki/zdjecia.md). Zmiana poza tekstem shaderów sama buduje grę i startuje ją od nowa.
 Wyjście: <out>/<kadr>.png (domyślnie reports/podglad/zdjecia) i linie mówiące, co zrobiono: podmiana, nowy start z powodem, czasy.
 Kody: 0 wszystkie zdjęcia są, 1 shader albo gra się nie buduje lub zdjęcia brakuje, 2 zły argument.
+```
+
+## pnpm sluch
+
+```text
+Co słychać w nagraniach gry: opis z modelu CLAP i etykiety z modelu AST, lokalnie, bez wysyłania plików.
+
+Użycie: pnpm sluch <plik.ogg | początek nazwy> ... [--opis "english words"] ...
+Wejście: pliki audio albo początki nazw z packages/app/public/audio (np. punch-body); --opis dodaje własny opis po angielsku.
+Wyjście: na nagranie trzy najbliższe opisy CLAP w procentach i cztery etykiety AST w procentach.
+  Próba na 23 dźwiękach gry (1.01.2027): CLAP trafia od razu 17, w pierwszej trójce 19; krótkie stuki (krok, szkło, młotek) myli.
+  Model nie ocenia, czy dźwięk brzmi dobrze: to zostaje dla człowieka.
+Kody: 0 gotowe, 2 brak pliku albo złe wywołanie, 3 brak modeli w /opt/sluch (instaluje je skrypt startowy środowiska).
+Przykład: pnpm sluch swing punch-body --opis "a wooden bat hitting a body"
 ```
 
 ## pnpm zdjecia

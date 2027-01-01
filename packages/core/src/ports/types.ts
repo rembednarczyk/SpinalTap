@@ -655,6 +655,8 @@ export type AudioCue =
   | "shotgun-pump"
   // A melee blow landing: the knock under the hit's punch (user notes of 18.11).
   | "impact-melee"
+  // ... of a bare fist or a kick: on a body, not a blade's chop.
+  | "impact-fist"
   | "weapon-switch"
   // A weapon drawn, switched to or out of its holster (user notes of 21.11): one per kind, its own handling.
   | "draw-pistol"
@@ -671,7 +673,9 @@ export type AudioCue =
   | "repair"
   // Melee (ADR-0019).
   | "swing"
+  | "swing-fist"
   | "block"
+  | "block-fist"
   | "parry"
   // Jumps, landings and ladders (ADR-0021).
   | "jump"
