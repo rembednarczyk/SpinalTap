@@ -2,7 +2,7 @@ import { type Vec3, bodySpec } from "@seki/core";
 import { BODY_RADIUS } from "../../content/walker-size";
 import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
-import { type Gap, type P2, carGap, fits, fitsPiece, floorOf, solidGaps } from "../../world/vehicle/beside-car";
+import { type Gap, type P2, carGap, fits, fitsPiece, floorOf, offBy, solidGaps } from "../../world/vehicle/beside-car";
 import { aboveGround } from "../../world/ground";
 import { BODY } from "../../world/factory";
 import type { CarState } from "../../world/vehicle/state";
@@ -82,7 +82,7 @@ const standingNear = (ctx: SimContext, from: Vec3, to: P2): Standing[] => {
 const fitsPast = (gaps: readonly Gap[], a: P2, b: P2, goal: P2): boolean => {
   const [mid, reach] = [{ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, apart(a, b) / 2 + BODY_RADIUS];
   const last = b.x === goal.x && b.z === goal.z;
-  return gaps.every((g) => g(mid) >= reach || fitsPiece(g, a, b, (last && g(b)) || BODY_RADIUS));
+  return gaps.every((g) => offBy(g, mid, reach) || fitsPiece(g, a, b, (last && g(b)) || BODY_RADIUS));
 };
 
 /** Where the walk leads on from a place, and how far it is from there on (m). */

@@ -143,10 +143,17 @@ export const waysAhead = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   doorsAndPosts(ctx, u, car).every(([door, post]) => ahead(ctx, placeSteps(ctx, door, post), spend));
 };
 
+/** With all of its crew's ways made, a unit looks for a new one this often (steps): a door moves no more, and a guard on another floor is seldom (G-2344). */
+const WAYS_AGAIN = 15;
+/** The step each unit looks again at; only of what is made ahead, so a loaded game goes the same without it. */
+const made = new WeakMap<PoliceUnit, number>();
+
 /** The same of the ways of those out back to its doors: round the cars standing there too, where he leaves a straight one. */
 export const doorsAhead = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
+  if (ctx.tick < (made.get(u) ?? 0)) return;
   const [seats, spend] = [seatsOut(u), aStep()];
-  members(ctx, u).every((e, i) => !standing(e) || nearAhead(ctx.world, [e.position, doorHome(ctx, u, car, inBy(car, doorNow(ctx, car, seats[i]!)))], spend, true));
+  const all = members(ctx, u).every((e, i) => !standing(e) || nearAhead(ctx.world, [e.position, doorHome(ctx, u, car, inBy(car, doorNow(ctx, car, seats[i]!)))], spend, true));
+  if (all) made.set(u, ctx.tick + WAYS_AGAIN);
 };
 
 /** The crew of `u` in the world, in its order (null for one gone). */
