@@ -7,7 +7,7 @@ import { BODY } from "../factory";
 import { solidIndexOf } from "../solid-index";
 import { closestXZ, collidersOf } from "../solids";
 import { driveModeOf } from "./drive-mode";
-import { approachPath, doorSpot, goesThrough, leastAlong } from "./door-approach";
+import { approachPath, comesWithin, doorSpot, goesThrough, leastAlong } from "./door-approach";
 import { type V3, attitude, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import { worldGround } from "./world-car";
@@ -83,8 +83,10 @@ export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
   gaps.every((g) => g(p) >= (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH);
 
 /** Her body fits all the way `from` -> `to`, as at its end (`fits`): room past something thin is no way there (G-2172). */
-export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean =>
-  gaps.every((g) => leastAlong(g, from, to) >= Math.min(BODY_RADIUS, g(from)) - TOUCH);
+export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean => gaps.every((g) => fitsPiece(g, from, to));
+
+/** The same past one gap. */
+export const fitsPiece = (g: Gap, from: P2, to: P2): boolean => !comesWithin(g, from, to, Math.min(BODY_RADIUS, g(from)) - TOUCH);
 
 /** The step a gap's slope is read over (m). */
 const SLOPE = 1e-4;
