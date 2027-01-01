@@ -80,7 +80,7 @@
     {
       "nazwa": "stan klina zostaje po aucie",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "      delete w.by;\n",
+      "tekst": "  delete w.by;\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
