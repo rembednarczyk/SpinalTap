@@ -1,0 +1,20 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { World } from "miniplex";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { halfSize, lanePose } from "../src/world/traffic";
+import { lookAhead } from "../src/systems/traffic-yield";
+import { entriesOf, onEntry, roundsOf } from "../src/systems/traffic-round-entries";
+it("p", () => {
+  const out: string[] = []; const ctx = { world: new World() } as any;
+  const at = (id: number, route: number, s: number, v: number): any => { const p = lanePose(TRAFFIC_ROUTES[route]!, s); return { id, position: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, velocity: { x: 0, y: 0, z: 0 }, vehicle: { route, index: 0, guest: false, half: halfSize(TRAFFIC_ROUTES[route]!.use === "trolley" ? "trolleybus" : "sedan"), s, v, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null } }; };
+  const look = (a: any, b: any) => lookAhead(ctx, a, new Map([[a.id, a], [b.id, b]]), lanePose(TRAFFIC_ROUTES[a.vehicle.route]!, a.vehicle.s)).allowed;
+  TRAFFIC_ROUTES.forEach((r, i) => { for (const e of entriesOf(i)) for (const [b] of e.by) for (let s = e.from + 0.5; s < e.to; s += 1) for (const [x, y] of roundsOf(b)) for (let q = x + 1; q < y; q += 1) {
+    const A = at(1, i, s, 3), B = at(2, b, q, 3); if (onEntry(b, q)) continue;
+    const st = A.vehicle, pose = lanePose(r, s), ox = Math.sin(B.yaw), oz = Math.cos(B.yaw); const det = ox * pose.tz - pose.tx * oz; const along = ox * pose.tx + oz * pose.tz; if (along >= 0.7 || along <= -0.7) continue;
+    const dx = B.position.x - pose.x, dz = B.position.z - pose.z; const mine = (ox * dz - dx * oz) / det, theirs = (pose.tx * dz - pose.tz * dx) / det; const clear = B.vehicle.half.l + st.half.w + 0.5;
+    if (mine - st.half.l < 0.5 || mine > 25 || theirs < clear || theirs > 25 || theirs > mine - 0.6) continue;
+    const slow = look(A, B); B.vehicle.v = 12; const fast = look(A, B);
+    out.push(`${i} ${r.street} s${(s - e.from).toFixed(1)} b${b} q${q.toFixed(1)} mine ${mine.toFixed(1)} theirs ${theirs.toFixed(1)} clear ${clear.toFixed(1)} slow ${slow.toFixed(2)} fast ${fast.toFixed(2)}`); } });
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/rondo/cross.txt", out.join("\n"));
+}, 200000);

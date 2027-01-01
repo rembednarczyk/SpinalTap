@@ -1,0 +1,132 @@
+diff --git a/packages/engine/src/renderer/clips/move-clips.ts b/packages/engine/src/renderer/clips/move-clips.ts
+index 2c10bce21..2dc02a7c8 100644
+--- a/packages/engine/src/renderer/clips/move-clips.ts
++++ b/packages/engine/src/renderer/clips/move-clips.ts
+@@ -28,7 +28,7 @@ export type MoveClipId = "uppercut" | "kickKnee" | "kickRound" | "kickFlying";
+ export const moveClipOf = (move: MeleeMove, own: boolean, air: boolean): MoveClipId => {
+   if (move === "heavy") return "uppercut";
+   if (air) return "kickFlying";
+-  return own ? "kickKnee" : "kickRound";
++  return own ? ((globalThis as { kop?: number }).kop ? "kickFlying" : "kickKnee") : "kickRound";
+ };
+ 
+ /** A leg joint of a frame in the figure's frame, the hips' shift with it (leg lengths). */
+@@ -118,9 +118,15 @@ export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recove
+   return ease * (id === "kickFlying" ? Math.max(air, 1 - smooth((elapsed - windup) / AIR_OUT)) : 1 - air);
+ };
+ 
++/** Off the ground at a sprint, for the eye alone: from this long after she pushes off to this long after the blow (s), and how high (m). */
++const HOP = { from: 0.06, after: 0.24, high: 0.25 } as const;
++const hopAt = (sw: Swing): number => {
++  const k = (sw.elapsed - HOP.from) / (sw.windup + HOP.after - HOP.from);
++  return k > 0 && k < 1 ? 4 * k * (1 - k) : 0;
++};
+ const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
+   if (rig.dying !== null) return 0;
+-  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
++  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, id === "kickFlying" && !sw.air ? hopAt(sw) : 0)) * (1 - rig.climbBlend) * (1 - rig.knockout);
+ };
+ 
+ /**
+@@ -166,6 +172,7 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
+   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
+   offToes(rig, w * (flying ? 1 : still));
+   if (!flying) plant(rig, under, w, still);
++  else if (!sw.air && (globalThis as { kop?: number }).kop === 2) rig.body.position.y += HOP.high * hopAt(sw);
+   return x;
+ };
+ 
+diff --git a/packages/engine/src/renderer/screen-fx.ts b/packages/engine/src/renderer/screen-fx.ts
+index dd131257d..5f1bd8d51 100644
+--- a/packages/engine/src/renderer/screen-fx.ts
++++ b/packages/engine/src/renderer/screen-fx.ts
+@@ -279,7 +279,7 @@ export class ScreenFx {
+         if (own) camera.startReload(effect.duration, effect.perRound);
+         return;
+       case "melee":
+-        if (rig) startSwing(rig, effect.strike, effect.windup, effect.recovery, { ...(effect.move ? { move: effect.move } : {}), own });
++        if (rig) startSwing(rig, effect.strike, effect.windup, effect.recovery, { ...(effect.move ? { move: effect.move } : {}), own: own || (globalThis as { kop?: number }).kop !== undefined });
+         if (own) camera.startSwing(effect.strike, effect.windup, effect.recovery, effect.move);
+         return;
+       case "stagger":
+diff --git a/tools/character-preview/src/film-shots.ts b/tools/character-preview/src/film-shots.ts
+index eb2a6f292..625031e52 100644
+--- a/tools/character-preview/src/film-shots.ts
++++ b/tools/character-preview/src/film-shots.ts
+@@ -12,6 +12,9 @@ export interface FilmShot {
+   readonly seconds: number;
+   /** What he does, each from its second on; before the first he stands. */
+   readonly doing: readonly { readonly from: number; readonly stance: Stance; readonly turn?: { readonly by: number; readonly in: number }; readonly jump?: true }[];
++  /** Seconds at which she kicks, and how (trial). */
++  readonly kicks?: readonly number[];
++  readonly kop?: number;
+   /** The way he faces (radians): 0 to the camera. */
+   readonly yaw: number;
+   /** A box under him where he sits. */
+@@ -84,6 +87,12 @@ const taken = (moves: typeof MOVES, sides: readonly (readonly [string, number])[
+  * stands before him at his side, where a movement reaches forward. */
+ export const clothShots = (): FilmShot[] => [...taken(MOVES, SIDES), ...taken(MOVES.filter((m) => m.gait).map((m) => ({ ...m, seconds: 3 })), BEHIND)];
+ 
++/** A kick at a sprint and off the ground (trial). */
++export const kickShots = (): FilmShot[] => ([["dziś", 0], ["jak w skoku, po ziemi", 1], ["jak w skoku, z wybiciem", 2]] as const).flatMap(([how, kop]) =>
++  ([["z boku", Math.PI / 2, 3.6], ["ze skosa", Math.PI * 0.22, 3.6]] as const).map(([side, yaw, far]): FilmShot => ({
++    name: `${how}, ${side}`, width: 560, height: 640, camera: { from: [0, 1.25, far], to: [0, 1.0, 0], fov: 0.72 }, before: 2, seconds: 2.4, doing: [{ from: -9, stance: { speed: 7 } }], yaw, seat: false, kicks: [0.5], kop,
++  })));
++
+ /** Whole figures, the camera at the height of the chest, for soft tissue (ADR-0132 E3d): from `far` metres, as large as the game's own lens shows them. */
+ const whole = (name: string, far: number, yaw: number, seconds: number, doing: FilmShot["doing"]): FilmShot => ({
+   name, width: 424, height: 640, camera: { from: [0, 1.25, far], to: [0, far > 5 ? 1.05 : 0.98, 0], fov: far > 5 ? 0.42 : 0.8 }, before: 2, seconds, doing, yaw, seat: false,
+diff --git a/tools/character-preview/src/film.ts b/tools/character-preview/src/film.ts
+index 813b18833..7ea56c7a8 100644
+--- a/tools/character-preview/src/film.ts
++++ b/tools/character-preview/src/film.ts
+@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
+ import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+ import { join, resolve } from "node:path";
+ import { parseArgs } from "node:util";
+-import { bodyShots, clothShots } from "./film-shots.ts";
++import { bodyShots, clothShots, kickShots } from "./film-shots.ts";
+ import { runPreview } from "./run.ts";
+ import { builtPage } from "./site.ts";
+ 
+@@ -25,7 +25,7 @@ if (!values.out || !values.klatki || positionals.length === 0) {
+   process.exit(2);
+ }
+ const files = positionals.map((p) => p.split("=") as [string, string?]);
+-const shots = values.zestaw === "cialo" ? bodyShots() : clothShots();
++const shots = values.zestaw === "kopniecie" ? kickShots() : values.zestaw === "cialo" ? bodyShots() : clothShots();
+ const heights = (values.siedzisko ?? "").split(",").map(Number);
+ const folder = resolve(values.klatki);
+ const dirOf = (n: number, f: number): string => join(folder, `${String(n).padStart(2, "0")}-${f}`);
+diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
+index 8b93c8f5b..129f30dc0 100644
+--- a/tools/character-preview/src/page/main.ts
++++ b/tools/character-preview/src/page/main.ts
+@@ -234,6 +234,7 @@ const preview = {
+     canvas.style.width = `${shot.width}px`;
+     canvas.style.height = `${shot.height}px`;
+     stage.engine.setSize(shot.width, shot.height);
++    if (shot.kop !== undefined) (globalThis as { kop?: number }).kop = shot.kop;
+     if (from === 0) {
+       light(1);
+       renderer.despawn(BOX, "unloaded");
+@@ -241,6 +242,11 @@ const preview = {
+       const [x, y, z] = seatAt(shot.yaw, height);
+       if (shot.seat) renderer.spawn(BOX, { kind: "block", size: { ...SEAT.size, y: height }, material: "concrete" }, { position: { x, y, z }, yaw: shot.yaw, pitch: 0, speed: 0 });
+       await place({ [who]: doingAt(shot, -shot.before) }, CALM);
++      if (shot.kicks) {
++        // Bare fists, as she runs unarmed: they come up with the blow (trial).
++        renderer.setAppearance(ids.get(who)!, { weapons: { primary: null, secondary: null, melee: null, active: "melee" }, garments: {}, implants: [] });
++        renderer.playEffect({ kind: "weapon", entityId: ids.get(who)!, drawn: true, instant: true });
++      }
+       aim(shot.camera);
+       walk(shot.before * 30);
+       stage.scene.render();
+@@ -249,6 +255,7 @@ const preview = {
+     const out: string[] = [];
+     for (let i = from; i < from + count; i++) {
+       const stance = doingAt(shot, i / 30);
++      if (shot.kicks?.some((t) => Math.round(t * 30) === i)) renderer.playEffect({ kind: "melee", entityId: ids.get(who)!, strike: 0, windup: 0.3, recovery: 0.65, move: "kick" });
+       renderer.updateTransform(ids.get(who)!, standing(stance));
+       // The stool the engine brings stands where the hips would be without a clip.
+       renderer.setActivity(ids.get(who)!, stance.activity ?? null, { seat: "scene" });

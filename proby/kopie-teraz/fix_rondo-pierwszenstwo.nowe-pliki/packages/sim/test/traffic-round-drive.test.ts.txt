@@ -1,0 +1,15 @@
+import { expect, it } from "vitest";
+import { driving, readAt } from "./traffic-drive";
+
+/**
+ * The morning rush at Rondo Dmowskiego goes round (G-2327): on this seed a trolleybus with its nose on the roundabout's lane,
+ * the car beside it and one going round waited for each other from the tenth second to the end of the minute, one of them 50 s.
+ * The minute in thirds, each on with the run of the one before it (G-1816).
+ */
+const at = readAt((seed) => driving(seed, 1098, 266), [20, 40, 60]);
+
+it.each([20, 40, 60])("nobody drives into another on it, nor stands 40 s, in the first %i s", (seconds) => {
+  const { collisions, longest } = at(11, seconds);
+  expect(collisions).toBe(0);
+  expect(longest).toBeLessThan(40);
+});

@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/rondo
+VITEST_MAX_WORKERS=2 timeout 600 pnpm exec vitest run packages/sim/test/traffic-round-drive.test.ts packages/sim/test/traffic-rounds.test.ts packages/sim/test/traffic-landing-behind.test.ts packages/sim/test/trolley-stop-after-turn.test.ts --reporter=verbose > /tmp/claude-0/s/999399459739/scratchpad/rondo/t1.log 2>&1; echo "kod $?" >> /tmp/claude-0/s/999399459739/scratchpad/rondo/t1.log

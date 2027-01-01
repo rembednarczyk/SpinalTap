@@ -1,8 +1,17 @@
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 2b2891b80..6e8563fb5 100644
+index 2b2891b80..5ef56ed6b 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -359,11 +359,12 @@ export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: bo
+@@ -39,6 +39,8 @@ const HEAD_CALM = 1.2;
+ const CALM_FADE = 0.2;
+ /** Stopped or struck in a landing's roll, the head and the hips go over into it no faster than this (m/s): a little faster than the roll has them go. */
+ const ROLL_IN = 7.2;
++/** A kick that has the body out of a landing's roll takes the head or the hips further in a frame than this (m/s): then they go over into it once more. */
++const THROWN = 12;
+ /** How much of what has given way may come back in a frame, tried one after the other. */
+ const BACK = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+ /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
+@@ -359,11 +361,12 @@ export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: bo
  /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
  const GAIT = 1;
  /** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that), or behind a cover for its legs' sake only (its arms bring up a gun as fast as they do, G-2120). */
@@ -12,12 +21,12 @@ index 2b2891b80..6e8563fb5 100644
    if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return "now";
    // Once its clip is in, a landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
 -  if (inLandingRoll(rig) && !landsInRoll(rig)) return null;
-+  // But a kick begun as it lands takes the body out of it some frames after it has gone over to that: the head went 28 cm aside in one.
-+  if (inLandingRoll(rig) && !landsInRoll(rig)) return rig.swing?.move === "kick" && !s.cut ? "thrown" : null;
++  // But a kick begun just after it takes the body out of it some frames after it has gone over to that: the head went 28 cm in one.
++  if (inLandingRoll(rig) && !landsInRoll(rig)) return rig.swing?.move === "kick" && !rig.swing.air && !s.cut ? "thrown" : null;
    // A dodge goes by fits and starts, and what it came out of goes on giving way through them: begun again at each, it was there still as she went head down (G-2303).
    if (Math.abs(speed - s.speed) > GAIT) return rig.roll !== null ? "on" : "now";
    const sw = rig.swing;
-@@ -403,7 +404,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+@@ -403,7 +406,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
    const fade = swung || begun || edge ? FADE : s.asked;
    /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
    // So is whatever stops or strikes in a landing's roll, or hits her as she goes down into it (G-2303).
@@ -26,7 +35,7 @@ index 2b2891b80..6e8563fb5 100644
    const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);
    s.asked = null;
    s.calm = Infinity;
-@@ -415,7 +416,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+@@ -415,7 +418,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
    const strikes = swings && gait && sw.elapsed < sw.windup + FOLLOW;
    // A crouched opponent stopped for the blow is down on his feet at once: half way out of the walk his ankles stood 2 to 4 cm too high.
    const squat = begun && low && !sw.own && speed < STANDS && s.speed >= STANDS;
@@ -35,20 +44,11 @@ index 2b2891b80..6e8563fb5 100644
      // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
      const short = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
      const longer = begun && !short && sw.windup <= BLOW + FADE + 1e-6;
-@@ -431,6 +432,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+@@ -431,6 +434,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
      /** A run's legs go as far in a frame by themselves, and as a blow begins so do its arms. */
      const strides = (i: number): boolean => (arms ? !isArm(i) : turn === "legs" ? isArm(i) : begun && speed >= STANDS && i > HEAD);
      const jumps = (): boolean => {
-+      if (turn === "thrown") return HEAD_HIPS.some((i) => apart(now!, shown, i) > ROLL_IN * dt);
++      if (turn === "thrown") return HEAD_HIPS.some((i) => apart(now!, shown, i) > THROWN * dt);
        for (let i = 0; i < JOINTS + 2; i++) if (!strides(i) && apart(now!, shown, i) > FASTEST * dt) return true;
        return false;
      };
-@@ -443,7 +445,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
-       const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
-       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
-       const down = begun && speed < STANDS && feet > 0.99;
--      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
-+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : turn === "thrown" && sw!.elapsed < sw!.windup ? Math.max(sw!.windup - sw!.elapsed, dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
-       layShown(rig, s.nodes, s.own);
-     }
-   }
