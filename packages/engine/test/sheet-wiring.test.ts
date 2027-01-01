@@ -1,11 +1,12 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { RawTexture, Scene } from "../src/babylon";
+import { TODAY_LOOK } from "../src/npr/city-look";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { PAINTED_INK } from "../src/npr/painted-ink";
 import { SHEET_MAP, SHEET_SAMPLER } from "../src/npr/sheet-tones";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { MAX_POINT_LIGHTS, SHEET_GLSL } from "../src/npr/toon-shader-light";
+import * as light from "../src/npr/toon-shader-light";
 import { CrowdViews } from "../src/renderer/crowd-views";
 import { nullRenderer } from "./fixtures/null-renderer";
 
@@ -36,9 +37,22 @@ describe("the materials of the sheet", () => {
     const [bare, painted] = [null, texture()].map((t) => sheet.forImported("#ffffff", t, "importedCharacter", { tone: "face", shade: texture() }).options);
     expect([bare!, painted!].map((o) => [o.defines.includes(SHEET_MAP), o.samplers.includes(SHEET_SAMPLER)])).toEqual([[false, false], [true, true]]);
   });
-  it("are written for the card with a point in every number of a colour, and take eight lamps", () => {
-    for (const [colour] of SHEET_GLSL.matchAll(/vec3\([\d., ]+\)/g)) for (const n of colour.slice(5, -1).split(",")) expect(n, colour).toContain(".");
-    expect(MAX_POINT_LIGHTS).toBe(8);
+  it("are written for the card with a point in every number of a light, and take eight lamps", () => {
+    // A whole number is for a count or a place in a list alone: as a light's it does not compile.
+    for (const line of Object.values(light).filter((v) => typeof v === "string" && v.includes(";")).flatMap((v) => (v as string).replace(/\/\*[^]*?\*\//g, "").split("\n"))) {
+      const code = line.replace(/\/\/.*|^\s*#.*|\bint\b[^;]*;|\bi < \d+|\[[^\]]*\]/g, "");
+      expect(code.match(/(?<![\w.]|e[-+])\d+(?![\w.])/), line).toBeNull();
+    }
+    expect(light.MAX_POINT_LIGHTS).toBe(8);
+  });
+});
+
+describe("the second light in the sheet", () => {
+  it("is looked for under a roof where the figure stands", () => {
+    const m = new ToonMaterials(new Scene(new NullEngine()), NIGHT_RIG, null, { ...TODAY_LOOK, neons: true, figures: true }, true, true), asked: number[][] = [];
+    m.neon.solids = (...box) => (asked.push(box), []);
+    m.neon.figures!.follow({}, { x: -7, y: 0, z: 3 }, 0);
+    expect(asked).toContainEqual([-7, 3, -7, 3]);
   });
 });
 

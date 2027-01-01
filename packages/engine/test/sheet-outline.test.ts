@@ -1,7 +1,7 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it, vi } from "vitest";
 import { FreeCamera, type Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from "../src/babylon";
-import { SHEET_GLASS_WIDTH, SHEET_HAIR_WIDTH, SHEET_OUTLINE_WIDTH, drawSheetLinesBehind, glassWidth, stepsBehind } from "../src/npr/outline";
+import { IMPORTED_OUTLINE_WIDTH, SHEET_GLASS_WIDTH, SHEET_HAIR_WIDTH, SHEET_OUTLINE_WIDTH, drawSheetLinesBehind, glassWidth, stepsBehind } from "../src/npr/outline";
 
 import { ToonMaterials } from "../src/npr/toon-material";
 
@@ -23,8 +23,8 @@ describe("the line round a pair of glasses", () => {
 });
 
 describe("the widths", () => {
-  it("are 3 mm round the body, 3.5 round the hair and 2.5 at most round glasses", () => {
-    expect([SHEET_OUTLINE_WIDTH, SHEET_HAIR_WIDTH, SHEET_GLASS_WIDTH]).toEqual([0.003, 0.0035, 0.0025]);
+  it("are 3 mm round the body, 3.5 round the hair and 2.5 at most round glasses, and 6 in today's shading", () => {
+    expect([IMPORTED_OUTLINE_WIDTH, SHEET_OUTLINE_WIDTH, SHEET_HAIR_WIDTH, SHEET_GLASS_WIDTH]).toEqual([0.006, 0.003, 0.0035, 0.0025]);
   });
   it("are drawn behind only in the sheet shading: today's renderer of lines stays as it is", () => {
     const drawnBy = (sheet: boolean) => { const scene = new Scene(new NullEngine()), own = scene.getOutlineRenderer().render; new ToonMaterials(scene, undefined, null, undefined, true, sheet); return scene.getOutlineRenderer().render === own; };
