@@ -6336,12 +6336,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-turn, police-round)
 
-### G-2291 Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje przy ścianie
-- Ważność: S3 · Zasięg: wezwania calls 30 20, ziarna 7001 i 7103; ściana przy (293; 126), postój przy (283; 132)
-- Opis: Druga kontrola #2230 (31.12): wóz trze o ścianę 0,5-1,0 kJ, stoi z pełnym gazem i rusza dopiero po przestawieniu; dojazd 62,2 i 71,5 s (przed #2230 52,5 i 61,3 s, 0,8-1,5 kJ). Przyczyna istniała przed #2230.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (world/police-driver, police-turn)
-
 ### G-2292 Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
 - Ważność: S4 · Zasięg: Sachiko i Kiku w biegu z pełnym ruchem, do 18 m od kamery
 - Opis: Po #2232 udo nie wychodzi już przodem spódnicy, ale tkanina odsuwa się od nóg na całym obwodzie i w połowie kroku wygląda jak napompowana. Przy okazji: przez 2 klatki goleń wstającej Ume i Sachiko przecina przód spódnicy, a długa spódnica pojawia się nagle ok. 40. klatki wstawania. Kierunek: tył i boki bliżej nóg, przód zostaje. Film: S/ruch/obsada-kontrola/film-dla-uzytkownika.mp4.

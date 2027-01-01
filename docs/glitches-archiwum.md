@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2291 Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje przy ścianie
+- Ważność: S3 · Zasięg: wezwania calls 30 20, ziarna 7001 i 7103; ściana przy (293; 126), postój przy (283; 132)
+- Opis: Druga kontrola #2230 (31.12): wóz trze o ścianę 0,5-1,0 kJ, stoi z pełnym gazem i rusza dopiero po przestawieniu; dojazd 62,2 i 71,5 s (przed #2230 52,5 i 61,3 s, 0,8-1,5 kJ). Przyczyna istniała przed #2230.
+- Status: naprawione (1.01, 2244 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-driver, police-turn)
+
 ### G-2310 Tłum omija ścianę kliniki szerzej niż inne ściany
 - Ważność: S4 · Zasięg: Krakowskie Przedmieście 7, w67499277
 - Opis: Pomiar: przechodnie trzymają się 32 cm dalej od tej ściany niż od sąsiednich. Podejrzana bryła portalu szersza od rysunku.
