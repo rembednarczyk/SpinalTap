@@ -265,6 +265,14 @@ describe("a pixel of the street", () => {
     for (const neonAt of [[232, 12, -60, 1], [32, 12, -60, 0]]) expect(pixel({ with: { neonAt }, light })).toEqual(without().map((v) => near(v, 2)));
   });
 
+  it("reads nothing there either", () => {
+    for (const [w, reads] of [[{ selfLit: 0.5 }, 0], [{ selfLit: 0.51 }, 1], [{ neonAt: [143, 12, -60, 1] }, 1], [{ neonAt: [145, 12, -60, 1] }, 0], [{ neonAt: [32, 12, -60, 0] }, 0]] as const) {
+      at.length = 0;
+      pixel({ with: w });
+      expect(at, JSON.stringify(w)).toHaveLength(reads);
+    }
+  });
+
   it("keeps the slabs' joints dark in the light, as they are drawn", () => {
     // On the same slab, in the joint and off it: the neons draw it stronger than the day does, in a light as between them.
     const joint = { vUV: [0.005, 0.5] };
@@ -312,6 +320,19 @@ describe("the mist before a pixel", () => {
     // The fog is under it: with all of the wall gone in it there is as much of the mist.
     const [foggy, fog] = [pixel([DUSK, NEON_AIR, ...more], { fogDensity: 1 }), pixel([DUSK, ...more], { fogDensity: 1 })];
     foggy.forEach((c, i) => expect(c ** 2.2 - fog[i]! ** 2.2).toBeCloseTo(haze[i]!, 5));
+  });
+
+  it("reads the grid on the way by night alone, and not where the tiles are of this eye", () => {
+    let reads = 0;
+    const seen = (w: Record<string, unknown>): number => {
+      reads = 0;
+      toonPixel({ defines: [DUSK, NEON_AIR], with: { ...FAR, ...w } as never, mist: () => (reads++, mist()) });
+      return reads;
+    };
+    expect([seen({}), seen({ neonAir: [0, 8, 0.01, 96] }), seen({ neonAir: [0, 8, 0, 96] })]).toEqual([6, 6, 0]);
+    expect([seen({ neonEye: [0, 1, 90, 1] }), seen({ neonEye: [0, 1, 90, 0] }), seen({ neonEye: [0, 1, 80, 1] })]).toEqual([0, 6, 6]);
+    // By day the picture is that without the mist, to the last digit.
+    expect(pixel([DUSK, NEON_AIR], { neonAir: [0, 8, 0, 96] })).toEqual(pixel([DUSK]));
   });
 
   it("is over a wall whole, and over a dark pane its own little share in the wall's colour", () => {

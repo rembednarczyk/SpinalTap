@@ -350,6 +350,18 @@ describe("the light in a pixel of a wall", () => {
     expect(at).toEqual([[0, near(1 / 40, 6), near(0.42 / 256, 6)]]);
   });
 
+  it("is not read by day, nor where none of it is known, and there the wall is as with a light it does not know", () => {
+    const unknown = { neonAt: [200, 12, 0, 1] };
+    for (const [w, reads] of [[{ selfLit: 0.5, duskNow: [0, 0, 0, 0] }, 0], [{ selfLit: 0.51 }, 1], [unknown, 0], [{ neonAt: [0, 12, 0, 0] }, 0], [{ neonAt: [111, 12, 0, 1] }, 1], [{ neonAt: [113, 12, 0, 1] }, 0]] as const) {
+      at.length = 0;
+      pixel(w, [0.4, 0.1, 0.2, 0.4]);
+      expect(at, JSON.stringify(w)).toHaveLength(reads);
+    }
+    // Barely known it is almost the same: nothing jumps where the reading stops.
+    const edge = pixel({ neonAt: [111.9, 12, 0, 1] }, [0.4, 0.1, 0.2, 0.4]);
+    expect(pixel(unknown)).toEqual(edge.map((c) => near(c, 3)));
+  });
+
   it("lights it by night, and by day and on a roof leaves it as it is without the neons", () => {
     const lamp = [0.4, 0.1, 0.2, 0.4];
     expect(seenOf(pixel({}, lamp).slice(0, 3))).toBeGreaterThan(1.3 * seenOf(pixel().slice(0, 3)));
