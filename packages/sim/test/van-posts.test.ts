@@ -4,6 +4,7 @@ import { SCHEDULES } from "../src/content/schedules";
 import { GAME_ACTORS } from "../src/content/street-props";
 import { DELIVERY_HOURS } from "../src/content/traffic-net";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { scheduledPose } from "../src/world/schedule";
 import { halfSize, lanePose } from "../src/world/traffic";
 
 /*
@@ -29,18 +30,16 @@ const heldOn = (p: At): string[] =>
     return [];
   });
 
-const minutesOf = (hour: number): number => hour * 60;
-/** Where the characters stand at some time of the deliveries: the ends of their day's stops; a patrol's loop is walked, not stood at. */
-const stops = Object.entries(SCHEDULES).flatMap(([key, def]) =>
-  [def, ...(def.variants ?? []).map((v) => v.plan)].flatMap((plan) =>
-    plan.stops.flatMap((s, i) => {
-      const next = plan.stops[(i + 1) % plan.stops.length]!.at;
-      const [from, to] = [minutesOf(DELIVERY_HOURS.from), minutesOf(DELIVERY_HOURS.to)];
-      const on = next > s.at ? s.at < to && next > from : s.at < to || next > from;
-      return on && !s.loop ? [{ key: `${key}: ${s.label}`, at: s.path.at(-1)! as At }] : [];
-    }),
-  ),
-);
+/** Where the characters stand at some time of the deliveries, come to a stop of their day; one on its way walks out of a van's. */
+const stops = Object.entries(SCHEDULES).flatMap(([key, def]) => {
+  const at = new Map<string, At>();
+  for (const plan of [def, ...(def.variants ?? []).map((v) => v.plan)])
+    for (let m = DELIVERY_HOURS.from * 60; m < DELIVERY_HOURS.to * 60; m += 5) {
+      const { arrived, position } = scheduledPose(plan, { seconds: m * 60 });
+      if (arrived) at.set(`${position.x}, ${position.z}`, position);
+    }
+  return [...at.values()].map((p) => ({ key, at: p }));
+});
 
 describe("the posts beside the delivery vans' lines (G-2305)", () => {
   it("none of the game's people stands where a van would wait for them", () => {
