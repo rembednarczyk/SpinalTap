@@ -1,0 +1,165 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "eb7a65172347496b55de405d491df4e32985db83",
+ "baseline": {
+  "files": 4,
+  "tests": 133,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dłoń w ruchu w dół",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 61,
+    "unfinished": 29,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03254894763392675 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "819148143e9ba245"
+  },
+  {
+   "name": "przy chorej nodze w górę",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/arm-jog.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-jog.test.ts > limping seki: the arms stand off the body no further than they have to: AssertionError: expected 0.04026373053835803 to be less than 0.036"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "5cd3fa024eea3ee5"
+  },
+  {
+   "name": "zajęte ręce też wciskają",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 58,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/arm-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-room.test.ts > the free arms clear the body and the clothes (G-2011) the figure of id 27 seki (seki.vrm, the pistol drawn) doing `idle`: the hands and the forearms clear of the body, and not far off: AssertionError: a forearm: e1-m-Body_primitive1 into e1-m-Body_primitive3: expected 0.012601381257778026 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/arm-room.test.ts"
+   ],
+   "key": "17061d57ead3966c"
+  },
+  {
+   "name": "podniesienie przy wstawaniu schodzi później",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 6,
+    "failedFiles": [
+     "tools/animations/test/wysokosci.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/animations/test/wysokosci.test.ts > wstawanie-powalony: lets go of the ground as the original does, and does not go back down: AssertionError: expected -1.124793291091919 to be greater than -1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "86ac37a2b42f727e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "dłoń w ruchu w dół",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "moving: 0.004",
+    "zamiana": "moving: 0.002",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-jog.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przy chorej nodze w górę",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "bad: 2 }",
+    "zamiana": "bad: 6 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-jog.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zajęte ręce też wciskają",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "noSkirt && !rig.doing?.length ?",
+    "zamiana": "noSkirt ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podniesienie przy wstawaniu schodzi później",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "rising: 0.36",
+    "zamiana": "rising: 0.55",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/wysokosci.test.ts"
+    ]
+   }
+  ]
+ }
+}

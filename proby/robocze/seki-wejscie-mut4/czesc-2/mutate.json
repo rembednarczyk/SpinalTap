@@ -1,0 +1,163 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "eb7a65172347496b55de405d491df4e32985db83",
+ "baseline": {
+  "files": 5,
+  "tests": 166,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dłoń w staniu w górę",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 129,
+    "unfinished": 57,
+    "failedFiles": [
+     "packages/engine/test/arm-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-room.test.ts > the free arms clear the body and the clothes (G-2011) seki (seki.vrm, the pistol drawn) at 0 m/s: the hands in nothing over a stride, the forearms in no more than the cloth gives, and not far off: AssertionError: a hand: e1-m-Body_primitive1 into e1-m-Body_primitive3: expected 0.018232820387443338 to be less than 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ],
+   "key": "f39a89615f309566"
+  },
+  {
+   "name": "przy chorej nodze w dół",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "ea3878d78cd4f73d"
+  },
+  {
+   "name": "szerokie spodnie przy chorej nodze w górę",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/arm-jog.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-jog.test.ts > limping seki: the arms stand off the body no further than they have to: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive3, frame 36: expected 0.016032864679829086 to be less than 0.006"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "56214a36cfe3fea8"
+  },
+  {
+   "name": "ubranie ustępuje w przewrocie",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/seki-trousers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seki-trousers.test.ts > her clothes give way to her arms in every pose, in a jacket too, another's to a gait's clip alone, and hers to none as she rolls or falls dead: AssertionError: roll: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/seki-trousers.test.ts"
+   ],
+   "key": "72deeb2fa241b937"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "dłoń w staniu w górę",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "still: 0.012",
+    "zamiana": "still: 0.036",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-rest.test.ts",
+     "packages/engine/test/arm-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przy chorej nodze w dół",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "bad: 2 }",
+    "zamiana": "bad: 1 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-jog.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szerokie spodnie przy chorej nodze w górę",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "wide: 0.01 }",
+    "zamiana": "wide: 0.03 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-jog.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ubranie ustępuje w przewrocie",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": " && rig.roll === null ? 1",
+    "zamiana": " ? 1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/seki-trousers.test.ts"
+    ]
+   }
+  ]
+ }
+}

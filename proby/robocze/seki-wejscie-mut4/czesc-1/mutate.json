@@ -1,0 +1,204 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "eb7a65172347496b55de405d491df4e32985db83",
+ "baseline": {
+  "files": 5,
+  "tests": 138,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dłoń w staniu w dół",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 71,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki standing: both hands by the clothes, the upper arms down: AssertionError: expected 11.17284888427622 to be less than 11"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ],
+   "key": "97e4e4c3f6a0d737"
+  },
+  {
+   "name": "dłoń w ruchu w górę",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 61,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/arm-jog.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-jog.test.ts > limping seki: the arms stand off the body no further than they have to: AssertionError: expected 0.04154615933339295 to be less than 0.036"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "53d151c1a60cece2"
+  },
+  {
+   "name": "szerokie spodnie przy chorej nodze w dół",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/arm-jog.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-jog.test.ts > limping seki: the arms stand off the body no further than they have to: AssertionError: expected 0.03889417307597945 to be less than 0.036"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "b581236141fa4f60"
+  },
+  {
+   "name": "ubranie ustępuje tylko klipowi chodu",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/seki-trousers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seki-trousers.test.ts > her clothes give way to her arms in every pose, in a jacket too, another's to a gait's clip alone, and hers to none as she rolls or falls dead: AssertionError: expected [ +0, +0 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/seki-trousers.test.ts"
+   ],
+   "key": "62b3d58dcee426ca"
+  },
+  {
+   "name": "próg rysowania na kości 0,5 w dół",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 36,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/seki-trousers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seki-trousers.test.ts > cloth is a skirt's from half of its weight on the skirt's bones, not by a touch of it: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "27c09413ae337e25"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "dłoń w staniu w dół",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "still: 0.012",
+    "zamiana": "still: 0.006",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dłoń w ruchu w górę",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "moving: 0.004",
+    "zamiana": "moving: 0.012",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-jog.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szerokie spodnie przy chorej nodze w dół",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "wide: 0.01 }",
+    "zamiana": "wide: 0.005 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-jog.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ubranie ustępuje tylko klipowi chodu",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "rig.gives && rig.dying === null && rig.roll === null ? 1 : turned",
+    "zamiana": "turned",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/seki-trousers.test.ts"
+    ]
+   },
+   {
+    "nazwa": "próg rysowania na kości 0,5 w dół",
+    "plik": "packages/engine/src/renderer/arm-room.ts",
+    "tekst": "w[v * 4 + k]! > 0.5",
+    "zamiana": "w[v * 4 + k]! > 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   }
+  ]
+ }
+}
