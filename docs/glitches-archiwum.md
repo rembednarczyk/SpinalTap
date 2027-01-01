@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2346 Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego okna tuż po wczytaniu
+- Ważność: S4 · Zasięg: packages/app/src/city-cost*.ts, pace.ts
+- Opis: 1.01, telefon użytkownika: gra „uruchomiła się ponownie” osiem razy, a ekran nie mówił, że tak ma być (części wyglądu są wkompilowane, lookPage). Pierwsze okno ma tempo 6,68 zamiast ok. 1,6, więc „procesora po korekcie na tempo 109,4” nic nie znaczy. Naprawa: napis „wczytam stronę jeszcze N razy” i tempo mierzone po uspokojeniu, baza korekty z mediany.
+- Status: naprawione (1.01, 2265 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
 ### G-2345 Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
 - Ważność: S4 · Zasięg: trasy 30 i 82, ziarno 7; jeden z dwóch zostaje 12-13 m od wezwania
 - Opis: Autor i kontrola #2253 (1.01). crewOut nie sprawdza, czy miejsce przy drzwiach jest wolne.

@@ -6560,12 +6560,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: trolejbus po skręcie staje na przystanku nowej ulicy
 
-### G-2346 Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego okna tuż po wczytaniu
-- Ważność: S4 · Zasięg: packages/app/src/city-cost*.ts, pace.ts
-- Opis: 1.01, telefon użytkownika: gra „uruchomiła się ponownie” osiem razy, a ekran nie mówił, że tak ma być (części wyglądu są wkompilowane, lookPage). Pierwsze okno ma tempo 6,68 zamiast ok. 1,6, więc „procesora po korekcie na tempo 109,4” nic nie znaczy. Naprawa: napis „wczytam stronę jeszcze N razy” i tempo mierzone po uspokojeniu, baza korekty z mediany.
-- Status: zgłoszone
-- Pakiet właściciela: packages/app
-
 ### G-2347 Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą kafle mapy
 - Ważność: S3 · Zasięg: ok. x = 739, kafle 9_0, 9_1, 10_0, 10_1
 - Opis: Kontrola #2257, tak samo przed zmianą: ekran z nazwami kafli i ponowieniem pojawia się dopiero po 4 nieudanych próbach; połączenie bez bajtu odpada po 30 s, więc ok. 2 minut obraz stoi bez komunikatu. Naprawa: napis o wczytywaniu mapy po ok. 1 s stania i wcześniejsze pobieranie w kierunku jazdy.
