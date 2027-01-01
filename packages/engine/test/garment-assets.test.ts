@@ -211,6 +211,34 @@ describe("garment assets (ADR-0086)", () => {
     expect(seen.in).toBeGreaterThan(203);
   });
 
+  it("seki.vrm: no arm presses in the sweatshirt and the trousers under the jacket over her legs, where the jacket gives way for them, and out of it they still give", async () => {
+    const { scene, model } = await dress("seki.vrm", HEBI, (meshes) => { readFigure(meshes); new DentRows(clothSkeletons(meshes), [0, 0]); });
+    const legs = Float32Array.from(model.meshes.filter((m) => toonSourceOf(m)?.source.part === "legs").flatMap((m) => [...m.getVerticesData(VertexBuffer.PositionKind)!]));
+    const grid = new BodyGrid({ positions: legs, normals: legs });
+    /** How many points of the cloths an arm presses in, and how many of them all there are: over the legs, and elsewhere. */
+    const giving = (meshes: readonly AbstractMesh[]) => {
+      const seen = { over: 0, overAll: 0, off: 0, offAll: 0 };
+      for (const m of meshes) {
+        const [p, w] = [m.getVerticesData(VertexBuffer.PositionKind)!, m.getVerticesData(VertexBuffer.MatricesWeightsKind)!];
+        for (let v = 0; v < p.length / 3; v++) {
+          const [x, y, z] = [p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!];
+          const over = grid.any(x, y, z, (q) => Math.hypot(legs[q * 3]! - x, legs[q * 3 + 1]! - y, legs[q * 3 + 2]! - z) < 0.025);
+          const gives = w[v * 4]! + w[v * 4 + 1]! + w[v * 4 + 2]! + w[v * 4 + 3]! > 2.005;
+          seen[over ? "overAll" : "offAll"]++;
+          if (gives) seen[over ? "over" : "off"]++;
+        }
+      }
+      return seen;
+    };
+    const [whole, left] = [giving(tops(model.meshes)), giving(tops(model.meshes).map((m) => scene.getMeshByName(`${m.name}-jacket-techwear-rest`)!))];
+    expect(whole.over).toBe(whole.overAll);
+    expect(left.overAll).toBeGreaterThan(100);
+    expect(left.over).toBe(0);
+    // With what the jacket covers elsewhere giving way too: 691.
+    expect(left.off).toBeGreaterThan(300);
+    expect(left.off).toBeLessThan(570);
+  });
+
   it("ganger.vrm: hides the skin of the arms and the torso under the jacket, draws the hands, the neck and the legs", async () => {
     const { scene, model, jacket } = await dress("ganger.vrm", HEBI);
     const body = model.meshes.find((m) => m.name === "c-Body_primitive0")!;

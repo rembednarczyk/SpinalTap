@@ -10,16 +10,17 @@ const flat = (points: readonly P[]): Float32Array => Float32Array.from(points.fl
 const BIND: readonly P[] = [[0, 1, 0], [0.1, 1, 0]];
 const NAMES = ["J_Bip_L_UpperArm", "J_Bip_C_Chest"];
 
-/** The share of the arm in each point of a row 5 cm apart and `off` behind the back, over skin which has `skin` of it there. */
-const armAt = (skin: readonly number[], { off = 0.01, weights = true, joints = true } = {}): number[] => {
+/** The share of the arm in each point of a row 5 cm apart and `off` from the back, or from the chest (`front`), over skin which has `skin` of it there. */
+const armAt = (skin: readonly number[], { off = 0.01, weights = true, joints = true, front = false } = {}): number[] => {
+  const out = front ? -1 : 1;
   const columns = skin.map((_, i) => i * 0.05);
   const strip = (z: number): P[] => columns.map((x): P => [x, 1, z]);
   const of = (share: (i: number) => number): Float32Array => Float32Array.from(columns.flatMap((_, i) => [share(i), 1 - share(i), 0, 0]));
   const bones = Float32Array.from(columns.flatMap(() => [0, 1, 0, 0]));
-  const points = strip(off);
+  const points = strip(off * out);
   const jacket: GarmentGeometry = {
     positions: flat(points),
-    normals: flat(points.map(() => [0, 0, 1])),
+    normals: flat(points.map(() => [0, 0, out])),
     uvs: new Float32Array(points.length * 2),
     indices: Uint32Array.from(columns.slice(1).flatMap((_, i) => [i, i + 1, i + 1])),
     joints: bones,
@@ -28,7 +29,7 @@ const armAt = (skin: readonly number[], { off = 0.01, weights = true, joints = t
     bind: BIND,
     parents: [-1, -1],
   };
-  const body: BodySurface = { positions: flat(strip(0)), normals: flat(points.map(() => [0, 0, 1])), ...(joints && { joints: bones }), ...(weights && { weights: of((i) => skin[i]!) }) };
+  const body: BodySurface = { positions: flat(strip(0)), normals: flat(points.map(() => [0, 0, out])), ...(joints && { joints: bones }), ...(weights && { weights: of((i) => skin[i]!) }) };
   const fitted = fitGarment(jacket, { names: NAMES, bind: BIND }, body);
   // A point may keep the two bones in either place.
   return columns.map((_, i) => [0, 1, 2, 3].reduce((sum, k) => sum + (fitted.joints[i * 4 + k] === 0 ? fitted.weights[i * 4 + k]! : 0), 0));
@@ -53,6 +54,10 @@ describe("the weights a garment takes from the skin of the back", () => {
     // 4 cm off it follows the skin in part: a fold that hangs is not evened out.
     const at = armAt([1, 1, 0, 0], { off: 0.04 });
     expect(at[1]).toBeCloseTo(at[0]!, 5);
+  });
+
+  it("stay the skin's in front, where evened out they let it show beside the armpit", () => {
+    expect(armAt([1, 1, 0, 0], { front: true })).toEqual([1, 1, 0, 0]);
   });
 
   it("stay the garment's own on a body whose file tells no bones", () => {

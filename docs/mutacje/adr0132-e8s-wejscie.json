@@ -389,7 +389,7 @@
   {
    "nazwa": "ubranie ustępuje tylko klipowi chodu",
    "plik": "packages/engine/src/renderer/upper-fit.ts",
-   "tekst": "rig.gives && rig.dying === null && rig.roll === null ? 1 : turned",
+   "tekst": "loose.has(rig) && rig.dying === null && rig.roll === null ? 1 : turned",
    "zamiana": "turned",
    "testy": [
     "packages/engine/test/seki-trousers.test.ts"
@@ -407,8 +407,8 @@
   {
    "nazwa": "podniesienie przy wstawaniu schodzi później",
    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
-   "tekst": "rising: 0.36",
-   "zamiana": "rising: 0.55",
+   "tekst": "heroine: 0.36",
+   "zamiana": "heroine: 0.55",
    "testy": [
     "tools/animations/test/wysokosci.test.ts"
    ]
@@ -560,8 +560,8 @@
   {
    "nazwa": "podniesienie leżącej schodzi zawsze jak przy wstawaniu",
    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
-   "tekst": "RISING.includes(way) ? LOW.rising : LOW.up",
-   "zamiana": "LOW.rising",
+   "tekst": "RISING.includes(way) ? on.risen : LOW.up",
+   "zamiana": "on.risen",
    "testy": [
     "packages/engine/test/lying-lift.test.ts"
    ]
@@ -582,6 +582,88 @@
    "zamiana": "const pace = this.lastStep > 0",
    "testy": [
     "packages/engine/test/spring-bones-same.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podniesienie przy wstawaniu Seki schodzi wcześniej",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "tekst": "heroine: 0.36",
+   "zamiana": "heroine: 0.3",
+   "testy": [
+    "packages/engine/test/lying-lift.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podniesienie przy wstawaniu Seki schodzi później, test próby",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "tekst": "heroine: 0.36",
+   "zamiana": "heroine: 0.45",
+   "testy": [
+    "packages/engine/test/lying-lift.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cała obsada wstaje jak Seki",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "tekst": "RISEN[who] ?? LOW.up",
+   "zamiana": "RISEN.heroine!",
+   "testy": [
+    "packages/engine/test/lying-lift.test.ts",
+    "packages/engine/test/cast-moves.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Seki zbudzona wstaje jak inni",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "tekst": "[\"woken\", \"knocked\"];\n\nconst worn",
+   "zamiana": "[\"knocked\"];\n\nconst worn",
+   "testy": [
+    "packages/engine/test/lying-lift.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wagi kurtki wyrównane także z przodu",
+   "plik": "packages/engine/src/renderer/garment-fit.ts",
+   "tekst": "if (f === 1 && body.normals[b * 3 + 2]! > 0) whole.add(v);",
+   "zamiana": "if (f === 1) whole.add(v);",
+   "testy": [
+    "packages/engine/test/garment-weights.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ręka wciska spodnie i bluzę pod kurtką",
+   "plik": "packages/engine/src/renderer/garment-assets.ts",
+   "tekst": "firm: (v) => covered(v) || onLegs(v)",
+   "zamiana": "firm: () => false",
+   "testy": [
+    "packages/engine/test/garment-assets.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ręka wciska bluzę zakrytą kurtką",
+   "plik": "packages/engine/src/renderer/garment-assets.ts",
+   "tekst": "firm: (v) => covered(v) || onLegs(v)",
+   "zamiana": "firm: onLegs",
+   "testy": [
+    "packages/engine/test/garment-assets.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zdjęty model zostawia ustępujące ubranie",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": "  loose.delete(rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/upper-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ustępujące ubranie nie zna włożonej kurtki",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": "if (loose.has(rig)) loose.set(rig, fit);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/seki-trousers.test.ts"
    ]
   }
  ]
