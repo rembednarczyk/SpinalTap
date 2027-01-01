@@ -1,0 +1,544 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "610136e7cdfb5d0cb5db3a3329f0e04f6692a9d5",
+ "baseline": {
+  "files": 5,
+  "tests": 89,
+  "unfinished": 0,
+  "failedFiles": [
+   "packages/engine/test/arm-close.test.ts"
+  ],
+  "note": "",
+  "result": "pada",
+  "loadOnly": false,
+  "failed": [
+   "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03276281007486776 to be less than 0.031",
+   "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki standing: both hands by the clothes, the upper arms down: AssertionError: expected 12.376621077669698 to be less than 11"
+  ]
+ },
+ "rows": [
+  {
+   "name": "HIPS x0.5",
+   "file": "packages/engine/src/renderer/garment-opening.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-opening.test.ts > the cloth by the opening stays 5 cm in under a flap, and 7 cm over the hips: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "6e317663f3476029"
+  },
+  {
+   "name": "LEVEL x0.5",
+   "file": "packages/engine/src/renderer/garment-opening.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-opening.test.ts > the edges of a jacket's open front are the outermost layer's, of edges at one height on one side: AssertionError: expected [ 2, 2 ] to deeply equal [ 1, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "92f358088a86a280"
+  },
+  {
+   "name": "kołnierz nie chowa się pod kurtką",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "794ff05ec73c0c4d"
+  },
+  {
+   "name": "fałdy spodni w drugą stronę",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 63,
+    "unfinished": 60,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/seki-trousers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive2, frame 26: expected 0.0007901184322085453 to be less than 0.0005",
+     "packages/engine/test/seki-trousers.test.ts > the arms keep 6 mm further off her clothes than they are, for the folds, and no more in a jacket, whose hem stands off as a skirt: AssertionError: 0: expected -0.006000000983476639 to be close to 0.006, received difference is 0.012000000983476639, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "27b7d9e88fe43097"
+  },
+  {
+   "name": "FOLDS ×3",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "e1d095733c58615b",
+   "auto": {
+    "constant": "FOLDS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "OFF_WORN ×3",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "953678bb7e2d1dc8",
+   "auto": {
+    "constant": "OFF_WORN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "GARMENT_LIFT ×3",
+   "file": "packages/engine/src/renderer/garment-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "fece2224264cb5be",
+   "auto": {
+    "constant": "GARMENT_LIFT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "BEVEL ×3",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "adfc98f0d7170d50",
+   "auto": {
+    "constant": "BEVEL",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LOW ×3",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "5d65cb479787e1db",
+   "auto": {
+    "constant": "LOW",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "fpp-hands.ts:225 wywołanie",
+   "file": "packages/engine/src/renderer/fpp-hands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "ffd55ec438409780"
+  },
+  {
+   "name": "garment-fit.ts:199 warunek",
+   "file": "packages/engine/src/renderer/garment-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "8733c879b16ff204"
+  },
+  {
+   "name": "model-apron.ts:72 wywołanie",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "d37794f89143e771"
+  },
+  {
+   "name": "pose-room.ts:106 wywołanie",
+   "file": "packages/engine/src/renderer/pose-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "097a724dad0fde9a"
+  },
+  {
+   "name": "main.ts:53 wywołanie",
+   "file": "tools/character-preview/src/page/main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "533ea2d437abe133"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "HIPS x0.5",
+    "plik": "packages/engine/src/renderer/garment-opening.ts",
+    "tekst": "const HIPS = 0.15;",
+    "zamiana": "const HIPS = 0.0750;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ]
+   },
+   {
+    "nazwa": "LEVEL x0.5",
+    "plik": "packages/engine/src/renderer/garment-opening.ts",
+    "tekst": "const LEVEL = 0.02;",
+    "zamiana": "const LEVEL = 0.0100;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kołnierz nie chowa się pod kurtką",
+    "plik": "packages/engine/src/renderer/garment-assets.ts",
+    "tekst": "collar.has(v) || (covered(v) && !shows(v))",
+    "zamiana": "covered(v) && !shows(v)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts"
+    ]
+   },
+   {
+    "nazwa": "fałdy spodni w drugą stronę",
+    "plik": "packages/engine/src/renderer/arm-room.ts",
+    "tekst": "trousers && !bare ? -FOLDS : under",
+    "zamiana": "trousers && !bare ? FOLDS : under",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/arm-close.test.ts"
+    ]
+   },
+   {
+    "nazwa": "FOLDS ×3",
+    "plik": "packages/engine/src/renderer/arm-room.ts",
+    "tekst": "const FOLDS = 0.006;",
+    "zamiana": "const FOLDS = 0.018;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "FOLDS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "OFF_WORN ×3",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "const OFF_WORN = 0.008;",
+    "zamiana": "const OFF_WORN = 0.024;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF_WORN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "GARMENT_LIFT ×3",
+    "plik": "packages/engine/src/renderer/garment-fit.ts",
+    "tekst": "const GARMENT_LIFT = 0.0095;",
+    "zamiana": "const GARMENT_LIFT = 0.0285;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "GARMENT_LIFT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "BEVEL ×3",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "const BEVEL = 0.0025;",
+    "zamiana": "const BEVEL = 0.0075;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "BEVEL",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "LOW ×3",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "const LOW = 0.92;",
+    "zamiana": "const LOW = 2.76;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "LOW",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "fpp-hands.ts:225 wywołanie",
+    "plik": "packages/engine/src/renderer/fpp-hands.ts",
+    "tekst": "      hand.scaling.setAll(Math.min(1, (GRIP_PALM * VIEW_ARMS_SCALE) / Vector3.Distance(at(hand), at(knuckle))));\n      refresh();\n      const chain: TransformNode[] = [];",
+    "zamiana": "      hand.scaling.setAll(Math.min(1, (GRIP_PALM * VIEW_ARMS_SCALE) / Vector3.Distance(at(hand), at(knuckle))));\n      ;\n      const chain: TransformNode[] = [];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/fpp-hands.ts:225 refresh(); → (usunięte)",
+     "symbol": "FppHands"
+    }
+   },
+   {
+    "nazwa": "garment-fit.ts:199 warunek",
+    "plik": "packages/engine/src/renderer/garment-fit.ts",
+    "tekst": "    if (body.joints && body.weights) evenWeights(g, joints, weights, transferWeights(positions, joints, weights, grid, body));",
+    "zamiana": "    if (true && body.weights) evenWeights(g, joints, weights, transferWeights(positions, joints, weights, grid, body));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-fit.ts:199 body.joints → true",
+     "symbol": "fitGarment"
+    }
+   },
+   {
+    "nazwa": "model-apron.ts:72 wywołanie",
+    "plik": "packages/engine/src/renderer/model-apron.ts",
+    "tekst": "read.add(buffer);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-apron.ts:72 read.add(buffer); → (usunięte)",
+     "symbol": "frameOf"
+    }
+   },
+   {
+    "nazwa": "pose-room.ts:106 wywołanie",
+    "plik": "packages/engine/src/renderer/pose-room.ts",
+    "tekst": "on.set(mesh, of.has(\"hair\") ? \"mane\" : \"body\");",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/pose-room.ts:106 on.set(mesh, of.has(\"hair\") ? \"mane\" : \"body\"); → (usunięte)",
+     "symbol": "shareBodyBox"
+    }
+   },
+   {
+    "nazwa": "main.ts:53 wywołanie",
+    "plik": "tools/character-preview/src/page/main.ts",
+    "tekst": "renderer.spawn(FLOOR, { kind: \"block\", size: { x: 80, y: 0.2, z: 80 }, material: \"asphalt\" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/page/main.ts:53 renderer.spawn(FLOOR, { kind: \"block\", size: { x: 80, y: 0.2, z: 80 },… → (usunięte)",
+     "symbol": "layFloor"
+    }
+   }
+  ]
+ }
+}

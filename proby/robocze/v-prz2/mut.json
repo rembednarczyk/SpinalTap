@@ -1,0 +1,52 @@
+{
+ "opis": "kontrola r2",
+ "testy": [
+  "packages/engine/test/roll-landing.test.ts",
+  "packages/engine/test/roll-blow.test.ts",
+  "packages/engine/test/roll-cut.test.ts",
+  "packages/engine/test/roll-clips.test.ts",
+  "packages/engine/test/roll-arms.test.ts",
+  "packages/engine/test/roll-end.test.ts",
+  "packages/engine/test/full-motion-cuts.test.ts",
+  "packages/engine/test/stop-steps.test.ts",
+  "packages/sim/test/takedown-roll.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "czas w lądowaniu",
+   "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+   "tekst": "const t = rollAt(rig) ?? (last",
+   "zamiana": "const t = rig.roll ?? (last"
+  },
+  {
+   "nazwa": "biodra za stopami w lądowaniu",
+   "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+   "tekst": "rollAt(rig) !== null || calmLeft(rig) > 0",
+   "zamiana": "rig.roll !== null || calmLeft(rig) > 0"
+  },
+  {
+   "nazwa": "głowa nad ziemią tylko w uniku",
+   "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+   "tekst": "!body || rollAt(rig) === null",
+   "zamiana": "!body || rig.roll === null"
+  },
+  {
+   "nazwa": "jeden łokieć",
+   "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+   "tekst": "Math.min(...SIDES.map((side) => handAt(rig, side, shoulderJoint(rig, body, side)).elbow.y))",
+   "zamiana": "handAt(rig, SIDES[0]!, shoulderJoint(rig, body, SIDES[0]!)).elbow.y"
+  },
+  {
+   "nazwa": "lądowanie z chodu jak przewrót",
+   "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+   "tekst": "setLandingRoll(rig, s.roll && s.landed",
+   "zamiana": "setLandingRoll(rig, s.landed"
+  },
+  {
+   "nazwa": "ogłuszenie krócej",
+   "plik": "packages/sim/src/systems/takedown-system.ts",
+   "tekst": "(player.melee?.stagger ?? 0) > 0",
+   "zamiana": "(player.melee?.stagger ?? 0) > 0.03"
+  }
+ ]
+}

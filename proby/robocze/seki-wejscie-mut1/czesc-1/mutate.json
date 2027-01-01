@@ -1,0 +1,535 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "610136e7cdfb5d0cb5db3a3329f0e04f6692a9d5",
+ "baseline": {
+  "files": 3,
+  "tests": 42,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "UNDER x0.5",
+   "file": "packages/engine/src/renderer/garment-opening.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-opening.test.ts > the cloth by the opening stays 5 cm in under a flap, and 7 cm over the hips: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "90446c225b5fc82f"
+  },
+  {
+   "name": "RISES x0.5",
+   "file": "packages/engine/src/renderer/garment-opening.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-opening.test.ts > the edges of a jacket's open front are where the cloth ends and goes up, in front, and none where two triangles meet or the hem goes round: AssertionError: expected 0.05000000074505806 to be close to 0.35, received difference is 0.2999999992549419, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "cca33ef95cf56168"
+  },
+  {
+   "name": "COLLAR x0.5",
+   "file": "packages/engine/src/renderer/garment-opening.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-opening.test.ts > a collar under a jacket goes whole when it lies within 8.5 cm of the jacket's top and more than three tenths of it are under: AssertionError: expected [ +0, +0 ] to deeply equal [ 10, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "ef71c1c5e4086264"
+  },
+  {
+   "name": "naramiennik: unoszenie w dół",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 33,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/vest-plate-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vest-plate-model.test.ts > the ballistic vest on a model (G-870) is a plate carrier of the model's own top, over the bust and the cloth at rest, aiming, running and crouched: AssertionError: e1 rest: 2 through, up to 5.4 cm: expected 2 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "25b899535268e363"
+  },
+  {
+   "name": "FIGURE_HEIGHT ×3",
+   "file": "packages/engine/src/camera/body-fade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "5fd2feda0284e48f",
+   "auto": {
+    "constant": "FIGURE_HEIGHT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "OFF_SKIN ×3",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "52a92570c6f0182b",
+   "auto": {
+    "constant": "OFF_SKIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "GRIP_PALM ×3",
+   "file": "packages/engine/src/renderer/fpp-hands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "1252b9787406b56e",
+   "auto": {
+    "constant": "GRIP_PALM",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "TORN ×3",
+   "file": "packages/engine/src/renderer/garment-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "b21d3f889921c59a",
+   "auto": {
+    "constant": "TORN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "COLS ×3",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "65749e91c177ec82",
+   "auto": {
+    "constant": "COLS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "cloth-room.ts:181 warunek",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "db0c3ad11f8f9d7e"
+  },
+  {
+   "name": "garment-dress.ts:160 warunek",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "3ceacd0abe962414"
+  },
+  {
+   "name": "loadout.ts:436 argument",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "200a391ab0a22caa"
+  },
+  {
+   "name": "plate-geometry.ts:43 argument",
+   "file": "packages/engine/src/renderer/plate-geometry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "41b545cfe625292a"
+  },
+  {
+   "name": "spring-bones.ts:256 warunek",
+   "file": "packages/engine/src/renderer/spring-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts"
+   ],
+   "key": "5e05a485a5848ee7"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "UNDER x0.5",
+    "plik": "packages/engine/src/renderer/garment-opening.ts",
+    "tekst": "const UNDER = 0.05;",
+    "zamiana": "const UNDER = 0.0250;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ]
+   },
+   {
+    "nazwa": "RISES x0.5",
+    "plik": "packages/engine/src/renderer/garment-opening.ts",
+    "tekst": "const RISES = 0.7;",
+    "zamiana": "const RISES = 0.3500;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ]
+   },
+   {
+    "nazwa": "COLLAR x0.5",
+    "plik": "packages/engine/src/renderer/garment-opening.ts",
+    "tekst": "const COLLAR = 0.085;",
+    "zamiana": "const COLLAR = 0.0425;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ]
+   },
+   {
+    "nazwa": "naramiennik: unoszenie w dół",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "const STRAP = { half: 0.02, ends: 0.08, top: 0.12, from: 1.19, lift: 0.0245 } as const;",
+    "zamiana": "const STRAP = { half: 0.02, ends: 0.08, top: 0.12, from: 1.19, lift: 0.012 } as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "FIGURE_HEIGHT ×3",
+    "plik": "packages/engine/src/camera/body-fade.ts",
+    "tekst": "const FIGURE_HEIGHT = 1.65;",
+    "zamiana": "const FIGURE_HEIGHT = 4.95;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "FIGURE_HEIGHT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "OFF_SKIN ×3",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "const OFF_SKIN = 0.005;",
+    "zamiana": "const OFF_SKIN = 0.015;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF_SKIN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "GRIP_PALM ×3",
+    "plik": "packages/engine/src/renderer/fpp-hands.ts",
+    "tekst": "const GRIP_PALM = 0.0668;",
+    "zamiana": "const GRIP_PALM = 0.2004;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "GRIP_PALM",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "TORN ×3",
+    "plik": "packages/engine/src/renderer/garment-fit.ts",
+    "tekst": "const TORN = 0.4;",
+    "zamiana": "const TORN = 1.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "TORN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "COLS ×3",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "const COLS = 13;",
+    "zamiana": "const COLS = 39;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "auto": {
+     "constant": "COLS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:181 warunek",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "m.skeleton === skeleton",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:181 m.skeleton === skeleton → true",
+     "symbol": "wornOf"
+    }
+   },
+   {
+    "nazwa": "garment-dress.ts:160 warunek",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "        mesh.material = this.materials.get(shell ? \"charVertexColor\" : spec.preset);",
+    "zamiana": "        mesh.material = this.materials.get(true ? \"charVertexColor\" : spec.preset);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-dress.ts:160 shell → true",
+     "symbol": "GarmentDresser"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:436 argument",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "!!head",
+    "zamiana": "!head",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:436 !!head → !head",
+     "symbol": "Loadouts"
+    }
+   },
+   {
+    "nazwa": "plate-geometry.ts:43 argument",
+    "plik": "packages/engine/src/renderer/plate-geometry.ts",
+    "tekst": "0x302f30",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/plate-geometry.ts:43 0x302f30 → 0",
+     "symbol": "BASE"
+    }
+   },
+   {
+    "nazwa": "spring-bones.ts:256 warunek",
+    "plik": "packages/engine/src/renderer/spring-bones.ts",
+    "tekst": "Vector3.Distance(tail, head) > Math.max(j.length * 4, this.steady ? LEFT_BEHIND : 0)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/spring-bones.ts:256 Vector3.Distance(tail, head) > Math.max(j.length * 4, this.steady ? LE… → true",
+     "symbol": "SpringBones"
+    }
+   }
+  ]
+ }
+}
