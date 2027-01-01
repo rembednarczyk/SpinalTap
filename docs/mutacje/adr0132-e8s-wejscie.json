@@ -24,7 +24,9 @@
   "packages/engine/test/model-bounds-parts.test.ts",
   "packages/engine/test/arm-body.test.ts",
   "packages/engine/test/model-donors.test.ts",
-  "packages/engine/test/upper-fit.test.ts"
+  "packages/engine/test/upper-fit.test.ts",
+  "packages/engine/test/lying-lift.test.ts",
+  "packages/engine/test/spring-bones-same.test.ts"
  ],
  "mutacje": [
   {
@@ -354,8 +356,7 @@
    "tekst": "moving: 0.004",
    "zamiana": "moving: 0.012",
    "testy": [
-    "packages/engine/test/arm-close.test.ts",
-    "packages/engine/test/arm-jog.test.ts"
+    "packages/engine/test/arm-load.test.ts"
    ]
   },
   {
@@ -554,6 +555,33 @@
    "zamiana": "readArmsOut(dressed,",
    "testy": [
     "packages/engine/test/upper-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podniesienie leżącej schodzi zawsze jak przy wstawaniu",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "tekst": "RISING.includes(way) ? LOW.rising : LOW.up",
+   "zamiana": "LOW.rising",
+   "testy": [
+    "packages/engine/test/lying-lift.test.ts"
+   ]
+  },
+  {
+   "nazwa": "materiał dodatku jak powłoki",
+   "plik": "packages/engine/src/renderer/garment-dress.ts",
+   "tekst": "shell ? \"charVertexColor\" : spec.preset",
+   "zamiana": "\"charVertexColor\"",
+   "testy": [
+    "packages/engine/test/loadout.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dawny krok włosów z tempem",
+   "plik": "packages/engine/src/renderer/spring-bones.ts",
+   "tekst": "const pace = this.steady && this.lastStep > 0",
+   "zamiana": "const pace = this.lastStep > 0",
+   "testy": [
+    "packages/engine/test/spring-bones-same.test.ts"
    ]
   }
  ]
