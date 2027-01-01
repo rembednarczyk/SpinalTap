@@ -100,7 +100,7 @@ const game = ({ at }: ReturnType<typeof page>, card: number | (() => number), pe
   const stage = { engine, pacer, glow: { render: () => {} }, scene: { meshes: [], onBeforeRenderObservable: before, onAfterRenderObservable: after, postProcessManager: { _finalizeFrame: () => {} } } };
   const host = {
     params: { run: "card", off: [] }, quality: "high", stage, session, loop,
-    renderer: { characters: still, crowd: still, drones: still, vehicles: { update: () => {} }, shadow: {}, lineArt: null },
+    renderer: { characters: still, crowd: still, drones: still, vehicles: { update: () => {} }, shadow: {}, lineArt: null, materials: { neon: { misty: true } } },
     debug: { step: () => {}, citySettled: () => true, modelsLoading: () => 0 },
     probe: { sample: () => ({ drawCalls: 364, activeTriangles: 5_190_000 }) },
     ui: { getState: () => ({ settings: { locale: "pl" } }) },
@@ -170,6 +170,7 @@ describe("the run of the full look's parts on its pages", () => {
     let shown: string[] = [];
     let line: string[] = [];
     let took = 0;
+    const told: (string | undefined)[] = [];
     while (next !== null && pages.length < 20) {
       const href: string = next;
       next = null;
@@ -179,7 +180,7 @@ describe("the run of the full look's parts on its pages", () => {
       vi.stubGlobal("location", { href, replace: (to: string) => void (next = to) });
       const { cost, look } = bootParams(new URL(href).search);
       const panel = () => document.querySelector<HTMLElement>('[data-testid="city-cost"]');
-      const works = () => 20 + (look?.rooms ? 2 : 0) + (look?.dusk ? 3 : 0) + (look?.neons ? 4 : 0) + (look?.wet ? 5 : 0) + (panel()?.textContent?.includes("bez kreski") ? 0 : 12);
+      const works = () => 20 + (look?.rooms ? 2 : 0) + (look?.dusk ? 3 : 0) + (look?.neons ? 4 : 0) + (look?.wet ? 5 : 0) + (panel()?.textContent?.includes("bez kreski") ? 0 : 12) - (panel()?.textContent?.includes("bez mgły") ? 1.5 : 0);
       const { host, draw } = game(p, works);
       await startCityCost({ ...host, params: cost } as CityCostHost);
       if (next !== null) continue;
@@ -188,23 +189,27 @@ describe("the run of the full look's parts on its pages", () => {
         await p.turn();
         draw();
         await Promise.resolve();
+        const text = panel()!.querySelector("pre")!.textContent!.split("\n");
+        if (text[0]!.startsWith("Nie ruszaj")) told[pages.length - 1] = text[3];
       }
       pace.ms += slower;
       took += p.at.now;
       shown = panel()!.querySelector("pre")!.textContent!.split("\n");
       line = panel()!.dataset.line!.split(" | ");
     }
-    return { pages, shown, line, took };
+    return { pages, shown, line, took, told };
   };
 
   it("measures the ink without a loading, then a page a look, and tells what each part costs", async () => {
-    const { pages, shown, line, took } = await runPages("?koszt=moc");
+    const { pages, shown, line, took, told } = await runPages("?koszt=moc");
     const dry = "kreska,okna,wieze,mrok,neony";
-    expect(pages).toEqual(["0 full", "3 kreska,wieze,mrok,neony,mokro", "4 full", `5 ${dry}`, "6 kreska,okna,wieze,neony", `7 ${dry}`, "8 kreska,okna,wieze,mrok", `9 ${dry}`, "10 full"]);
-    expect(shown[1]).toBe("W pełnej mocy kosztują: kreska 12.0 ms, mokra ulica 5.0 (5.0 / 5.0 / 5.0), światło neonów 4.0, mrok 3.0, okna 2.0 (szum 1.6); neony i mrok liczone bez mokrej ulicy.");
-    expect(shown[2]).toBe(`tempo pętli przed oknami: ${POWER_RUN.map(() => "2.00").join(" / ")}`);
+    expect(pages).toEqual(["0 full", "5 kreska,wieze,mrok,neony,mokro", "6 full", `7 ${dry}`, "8 kreska,okna,wieze,neony", `9 ${dry}`, "10 kreska,okna,wieze,mrok", `11 ${dry}`, "12 full"]);
+    // What was said on the first page before its windows were over, and on the last one.
+    expect([told[0], told.at(-1)]).toEqual(["Strona wczyta się sama jeszcze tyle razy: 8. Tak ma być.", undefined]);
+    expect(shown[1]).toBe("W pełnej mocy kosztują: kreska 12.0 ms, mokra ulica 5.0 (5.0 / 5.0 / 5.0), światło neonów 4.0 (sama mgła 1.5), mrok 3.0, okna 2.0 (szum 1.6); neony i mrok liczone bez mokrej ulicy.");
+    expect(shown[2]).toBe(`tempo pętli przy oknach: ${POWER_RUN.map(() => "2.00").join(" / ")}`);
     expect(line.slice(-2)).toEqual(shown.slice(1, 3));
-    expect(line[1]).toMatch(/^baza ×4 46\.0 /);
+    expect(line[1]).toMatch(/^baza ×5 46\.0 /);
     // The short windows of the card's run, each phase half a second over at most.
     expect(took).toBeGreaterThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure));
     expect(took).toBeLessThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure + 2 * 520));
@@ -212,13 +217,13 @@ describe("the run of the full look's parts on its pages", () => {
 
   it("warns at the top of a phone that slows down on the way", async () => {
     const { shown } = await runPages("?koszt=moc&look=full,elewacje", 0.05);
-    expect(shown[2]).toBe("tempo pętli przed oknami: 2.00 / 2.00 / 2.00 / 2.05 / 2.10 / 2.15 / 2.20 / 2.25 / 2.30 / 2.35 / 2.40");
+    expect(shown[2]).toBe("tempo pętli przy oknach: 2.00 / 2.00 / 2.00 / 2.00 / 2.00 / 2.05 / 2.10 / 2.15 / 2.20 / 2.25 / 2.30 / 2.35 / 2.40");
     expect(shown[3]).toMatch(/^Uwaga: telefon zwolnił w trakcie o 20%/);
   });
 
   it("begins again where the windows before a page are not kept, those of the looks' run too", async () => {
-    sessionStorage.setItem("seki-koszt", JSON.stringify({ windows: Array(7).fill({}), long: [], count: 0 }));
-    const { pages } = await runPages("?koszt=moc&krok=9&look=full");
+    sessionStorage.setItem("seki-koszt", JSON.stringify({ windows: Array(9).fill({}), long: [], count: 0 }));
+    const { pages } = await runPages("?koszt=moc&krok=11&look=full");
     expect([pages[0], pages.length]).toEqual(["0 full", 9]);
   });
 });
