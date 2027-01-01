@@ -218,12 +218,17 @@ export const NEON_PAINT_GLSL = {
 `,
 } as const;
 
-/** After the light of the shop fronts, before the brush's shade: the wall without its panes; a roof has none of it. */
+/** After the light of the shop fronts, before the brush's shade: the wall without its panes; a roof has none of it, and by day nothing has. */
 export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
-  if (abs(n.y) < 0.5) {
+  if (abs(n.y) < 0.5 && neonNight > 0.0) {
     float known = neonKnown(vWorldPos) * neonNight;
-    vec4 l = neonAround(vWorldPos + n * ${f(L.off)});
-    vec3 wall = neonWall(color, min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), l, known);
+    // Past the light that is known there is none to read, and the wall is as it was.
+    vec4 l = vec4(0.0);
+    vec3 wall = color;
+    if (known > 0.0) {
+      l = neonAround(vWorldPos + n * ${f(L.off)});
+      wall = neonWall(color, min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), l, known);
+    }
     vec3 house = neonHouse(wall, neonHue, l, floor(fract(vUV2.y) * 256.0) / 256.0, neonStucco(vUV, vUV2, n, dist), known, neonNight);
 #ifdef DUSK
     // A monument stands in its floodlight: its own colour and brightness, and the light by a sign over them (P1b).

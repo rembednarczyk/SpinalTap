@@ -52,7 +52,7 @@ export interface ImportedMaterialOptions {
 /** How far over the skin the hair of the sheet shading lies (ADR-0142), in steps of the depth buffer. */
 const HAIR_OVER = 24;
 
-/** How a surface of a character (`fill`) is shaded on the sheet (ADR-0142); null for the rest and without the sheet shading. */
+/** How a surface of a character (`fill`) is shaded on the sheet; null for the rest and without the sheet shading. */
 const sheetOf = (on: boolean, preset: PresetName, { tone = null, shade = null, film = false }: Pick<ImportedMaterialOptions, "tone" | "shade" | "film"> = {}): ToonMaterialSpec["sheet"] => {
   const p: ToonPreset = PRESETS[preset];
   return on && p.fill ? { tone: isWorn(preset) ? "cloth" : (tone ?? presetTone(preset)), shade, film } : null;
@@ -156,7 +156,6 @@ export class ToonMaterials {
       return m;
     });
   }
-
 
   /**
    * Toon material for an imported mesh: base colour (and optional texture) from the source
