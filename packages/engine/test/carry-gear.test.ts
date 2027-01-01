@@ -12,6 +12,7 @@ import { buildCivilian, buildHeroine } from "../src/renderer/characters";
 import { Loadouts } from "../src/renderer/loadout";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import { HumanoidRetarget } from "../src/renderer/model-rig";
+import { buildPlate } from "../src/renderer/plate-carrier";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
 
 /* Belts, holsters and slings on the game's own figures (ADR-0132 E14i), measured on their clothes at rest. */
@@ -124,11 +125,15 @@ describe("belts and holsters on the game's figures", () => {
   });
 
   it("the vest and the strap over it are the same on a figure that bent over as its file came", async () => {
-    const at = (d: Dressed) => Array.from((d.clothes.find((m: AbstractMesh) => /vest/.test(m.name)) as Mesh).getVerticesData(VertexBuffer.PositionKind)!);
+    const pointsOf = (m: Mesh) => Array.from(m.getVerticesData(VertexBuffer.PositionKind)!);
+    const at = (d: Dressed) => pointsOf(d.clothes.find((m: AbstractMesh) => /vest/.test(m.name)) as Mesh);
     const look = armed({ primary: "rifle" }, VEST);
     const [straight, bent, tipped] = [await dress("ganger.vrm", look), await dress("ganger.vrm", look, { bent: 0.5 }), await dress("ganger.vrm", look, { bent: 0.5, tipped: true })];
     const a = at(straight);
-    for (const b of [at(bent), at(tipped)]) {
+    // As cut on a figure standing upright, its trousers the file's.
+    straight.loadouts.gear.takeOff(straight.rig);
+    const upright = pointsOf(buildPlate(straight.scene, "upright", straight.model.meshes, straight.rig.body)!);
+    for (const b of [upright, at(bent), at(tipped)]) {
       expect(b).toHaveLength(a.length);
       expect(Math.max(...a.map((x, i) => Math.abs(x - b[i]!)))).toBeLessThan(1e-4);
     }
