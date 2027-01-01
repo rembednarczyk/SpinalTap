@@ -123,7 +123,8 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
   for (;;) {
     let best = -1;
     for (let i = 0; i < corners.length; i++) if (!done[i] && cost[i]! < Infinity && (best < 0 || cost[i]! < cost[best]!)) best = i;
-    if (best < 0 || cost[best]! >= length) return way;
+    // With a car on the steering's step from every corner too, the way to the step from here at least.
+    if (best < 0 || cost[best]! >= length) return way ?? (goal && roundCars(ctx, from, to));
     done[best] = true;
     const p = corners[best]!;
     const on = onward(p);

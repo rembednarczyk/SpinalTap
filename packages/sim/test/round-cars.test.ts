@@ -69,6 +69,19 @@ describe("the walk round the cars standing on the way", () => {
     expect(near).toBeGreaterThan(BODY_RADIUS - 1e-3);
   });
 
+  it("goes by the steering's step from each corner, and with a car on all of them to the step from where he is", () => {
+    // The gate behind the car is open: its corner's own step counts, not the one from here, which the car's side shuts.
+    const gate = (...more: Partial<Entity>[]) => ctxWith(car(0, 5), wall(-30, -1.6, 11, 11.5), wall(1.6, 30, 11, 11.5), ...more);
+    const [from, goal, shut] = [at(0.1, 0), { ...at(0, 20) }, { x: 1.2, z: 6 }];
+    expect(roundCars(gate(), from, shut)!.z).toBeLessThan(3);
+    const first = roundCars(gate(), from, shut, goal)!;
+    expect([Math.abs(first.x), first.z]).toEqual([expect.closeTo(1.45, 6), expect.closeTo(2.25, 6)]);
+    const before = { x: 1.5, z: 9.1 };
+    expect(roundCars(gate(car(0, 11.9)), from, goal)).toBeNull();
+    expect(roundCars(gate(car(0, 11.9)), from, before, goal)).toEqual(roundCars(gate(car(0, 11.9)), from, before));
+    expect(roundCars(gate(car(0, 11.9)), from, before, goal)).not.toBeNull();
+  });
+
   it("gets to the nearest place by a car that stands on his goal, and stays there", () => {
     const { p } = walk(ctxWith(car(0, 6)), { x: 0.3, z: 0 }, { x: 0.5, z: 5 });
     expect(off(p, { x: 0, z: 6 })).toBeGreaterThan(BODY_RADIUS);
