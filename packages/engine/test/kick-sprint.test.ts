@@ -15,7 +15,8 @@ afterAll(jumps.close);
 const SPEED = 7;
 const [WINDUP, RECOVERY] = [0.3, 0.65];
 type Actor = Awaited<ReturnType<typeof jumps.actor>>;
-const boots = (a: Actor) => a.rig.root.getChildTransformNodes(false, (n) => /J_Bip_._Foot/.test(n.name)).map((n) => worldOf(n));
+/** Her feet where her hips are told: from her own place. */
+const boots = (a: Actor) => a.rig.root.getChildTransformNodes(false, (n) => /J_Bip_._Foot/.test(n.name)).map((n) => worldOf(n).subtract(a.at));
 /** She sprints, kicks, and `cut` has her at `at` seconds into it: how far the head or the hips go in a frame at the most, how high the hips come over where they were, the deepest joint. */
 const kicks = async (fps: number, cut?: { readonly at: number; readonly by: (a: Actor, t: number) => object }, blow?: (a: Actor) => void) => {
   const a = await jumps.actor(true, "seki", fps);
@@ -64,13 +65,13 @@ describe("her kick at a sprint (G-2368)", () => {
   });
 
   /** Her head and hips, frame by frame, `told` how she moves; she kicks in frame `at`. */
-  const goes = async (frames: number, told: (t: number) => { readonly speed: number }, at = -1) => {
+  const goes = async (frames: number, told: (t: number) => { readonly speed: number }, at = -1, move: "kick" | "heavy" = "kick") => {
     const a = await jumps.actor(true, "seki", 60);
     Object.assign(a.rig, { melee: true, aiming: true, fists: true });
     a.go(0.9, () => ({ speed: SPEED }));
     const [hips, far]: number[][] = [[], []];
     for (let k = 1; k <= frames; k++) {
-      if (k === at) startSwing(a.rig, 0, WINDUP, RECOVERY, { own: true, move: "kick" });
+      if (k === at) startSwing(a.rig, 0, WINDUP, RECOVERY, { own: true, move });
       far!.push(a.step(told(k / 60)));
       hips!.push(a.hips().y);
     }
@@ -78,6 +79,26 @@ describe("her kick at a sprint (G-2368)", () => {
     return { hips: hips!, far: Math.max(...far!) };
   };
   const roll = (t: number) => (t < 0.88 ? { speed: 3.3, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed: SPEED });
+
+  it.each([6, 14, 24])("a heavy blow begun in frame %i of a dodge's roll waits for her to come up, and does not throw her (G-2371)", async (at) => {
+    expect((await goes(90, roll, at, "heavy")).far).toBeLessThan(0.3);
+  });
+
+  it("her boot stays out while she is off the ground, and comes back only as she lands", async () => {
+    const a = await jumps.actor(true, "seki", 60);
+    Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+    a.go(0.9, () => ({ speed: SPEED }));
+    startSwing(a.rig, 0, WINDUP, RECOVERY, { own: true, move: "kick" });
+    const out: number[] = [];
+    for (let k = 1; k <= 36; k++) {
+      a.step({ speed: SPEED });
+      out.push(Math.max(...boots(a).map((f) => f.z)) - a.hips().z);
+    }
+    a.leave();
+    // From just before the blow to a tenth and a half after it; under her again as she runs on.
+    for (let k = 14; k <= 27; k++) expect(out[k - 1], `frame ${k}`).toBeGreaterThan(0.65);
+    expect(Math.min(...out.slice(32))).toBeLessThan(0.1);
+  });
 
   it("begun in a dodge's roll it waits for her to come up: the roll's clip has all of her (G-2371)", async () => {
     const [late, early, rolled] = [await goes(90, roll, 21), await goes(90, roll, 5), await goes(90, roll)];

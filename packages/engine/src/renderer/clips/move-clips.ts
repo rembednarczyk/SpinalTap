@@ -129,7 +129,7 @@ export const hopAt = (elapsed: number, windup: number): number => {
 export const hopOf = (sw: { readonly move?: MeleeMove; readonly own?: boolean; readonly air?: boolean; readonly elapsed: number; readonly windup: number } | null): number =>
   sw?.move === "kick" && sw.own && !sw.air ? HOP.high * hopAt(sw.elapsed, sw.windup) : 0;
 
-/** None in a dodge's roll, whose clip has all of her: a kick begun in one comes as she comes up (G-2371). */
+/** None in a dodge's roll, whose clip has all of her: a heavy blow begun in one comes as she comes up (G-2371); the simulation begins no kick in it. */
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
   return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high)) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));
