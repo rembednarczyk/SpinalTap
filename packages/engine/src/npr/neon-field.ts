@@ -467,22 +467,14 @@ export class NeonField {
   /** The colour of the light at a place by its sources, linear, the strongest sign's over the fronts' and the lamps' as on the street: the grid only knows their mix. */
   signAt(x: number, y: number, z: number): [number, number, number] {
     const out: [number, number, number] = [0, 0, 0];
-    this.around(x, y, z, (s, light) => {
-      const f = light ** 3 * F.wet.tell[s.by ?? "neon"];
-      for (const c of [0, 1, 2] as const) out[c] += s.color[c] * f;
-    });
-    return out;
-  }
-
-  /** Every source that lights a place, no building in its way: how strong it is there and the way to it. */
-  around(x: number, y: number, z: number, each: (s: NeonSource, light: number, dx: number, dz: number) => void): void {
     const [bx, bz] = [Math.floor(x / F.block), Math.floor(z / F.block)];
     for (let i = bx - 1; i <= bx + 1; i++) for (let k = bz - 1; k <= bz + 1; k++) {
       for (const { list } of this.given.get(blockKey(i, k))?.values() ?? []) for (const s of list) {
         const [dx, dz] = [s.x - x, s.z - z];
-        const light = this.through(s, dx, s.y - y, dz, Math.hypot(dx, dz), []);
-        if (light > 0) each(s, light, dx, dz);
+        const f = this.through(s, dx, s.y - y, dz, Math.hypot(dx, dz), []) ** 3 * F.wet.tell[s.by ?? "neon"];
+        if (f > 0) for (const c of [0, 1, 2] as const) out[c] += s.color[c] * f;
       }
     }
+    return out;
   }
 }

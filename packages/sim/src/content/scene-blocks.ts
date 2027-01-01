@@ -16,33 +16,29 @@ import { SCENE_BLOCKS } from "./scene-blocks.generated";
 export const BURIED = 0.3;
 
 /**
- * A block's footprint: its box along the world's axes, or, when its solid is given by prisms (a turned table, G-1527),
- * the box around their corners, since the view's size is the unturned model's and left a turned table's corners out.
- * A box around the corners, not the turned shape, as the crowd measures its gap to a box (`crowd.ts`).
+ * A block's footprints: its box along the world's axes, or, when its solid is given by prisms, a box round each of them.
+ * Round the corners of a turned table's prism (G-1527), since the view's size is the unturned model's and left them out;
+ * not the turned shape, as the crowd measures its gap to a box (`crowd.ts`). One box a prism and not one round them all:
+ * the clinic's front wall carries its portal's two pedestals, half a metre wide each, and one box held the crowd 32 cm
+ * off the whole wall (G-2310).
  */
-const footprintOf = (p: StaticProp): Rect | null => {
-  if (p.view.kind !== "block") return null;
+const footprintsOf = (p: StaticProp): Rect[] => {
+  if (p.view.kind !== "block") return [];
   const { x, z } = p.center;
-  const corners = p.prisms?.flatMap((q) => q.points);
-  if (!corners?.length) return { minX: x - p.view.size.x / 2, maxX: x + p.view.size.x / 2, minZ: z - p.view.size.z / 2, maxZ: z + p.view.size.z / 2 };
-  const xs = corners.map((c) => x + c.x);
-  const zs = corners.map((c) => z + c.z);
-  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  if (!p.prisms?.length) return [{ minX: x - p.view.size.x / 2, maxX: x + p.view.size.x / 2, minZ: z - p.view.size.z / 2, maxZ: z + p.view.size.z / 2 }];
+  return p.prisms.map((q) => {
+    const xs = q.points.map((c) => x + c.x);
+    const zs = q.points.map((c) => z + c.z);
+    return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  });
 };
 
 /** A scene's blocks on the surface (its top no more than `BURIED` under the ground), by their footprints: what the furniture keeps clear of. */
 export const surfaceBlocks = (props: readonly StaticProp[]): Rect[] =>
-  props.flatMap((p) => {
-    const r = footprintOf(p);
-    return r && p.view.kind === "block" && p.center.y + p.view.size.y / 2 >= groundY(p.center.x, p.center.z) - BURIED ? [r] : [];
-  });
+  props.flatMap((p) => (p.view.kind === "block" && p.center.y + p.view.size.y / 2 >= groundY(p.center.x, p.center.z) - BURIED ? footprintsOf(p) : []));
 
 /** A scene's solid blocks by their footprints: what the crowd's routes keep off. */
-export const solidBlocks = (props: readonly StaticProp[]): Rect[] =>
-  props.flatMap((p) => {
-    const r = footprintOf(p);
-    return r && p.solid ? [r] : [];
-  });
+export const solidBlocks = (props: readonly StaticProp[]): Rect[] => props.flatMap((p) => (p.solid ? footprintsOf(p) : []));
 
 /** The scenes whose solid blocks the crowd keeps off (`crowd.ts`): M0 and the Old Town's; W-3 streams in a chunk of its own, Alchemia's market keeps its own room. */
 export const CROWD_BLOCK_SCENES: ReadonlySet<string> = new Set(["M0", "kanal"]);
