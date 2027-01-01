@@ -1,0 +1,334 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "1e0691c8525a770d633cd67c5166b6f5e96c67ea",
+ "baseline": {
+  "files": 4,
+  "tests": 34,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "STOP_FADE ×3",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ],
+   "key": "384754812112345a",
+   "auto": {
+    "constant": "STOP_FADE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "EASE ×3",
+   "file": "packages/engine/src/renderer/clips/upper-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ],
+   "key": "5d8a742ae3e628f0",
+   "auto": {
+    "constant": "EASE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "air-clips.ts:87 argument",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/roll-blow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-blow.test.ts > every bone shown true her baton's second out of a roll cut short: neither the head nor the hips jump: AssertionError: 0.3 s in, 0 frames after, 30 frames a second: expected 0.25105061674401236 to be less than 0.25"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ],
+   "key": "55a7f7ebfdf75003"
+  },
+  {
+   "name": "full-lean.ts:212 warunek",
+   "file": "packages/engine/src/renderer/clips/full-lean.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ],
+   "key": "eb066f967aecfe53"
+  },
+  {
+   "name": "pose-rig.ts:168 wywołanie",
+   "file": "packages/engine/src/renderer/ragdoll/pose-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/struck-cover.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/struck-cover.test.ts > every bone shown true a seki struck in a cover goes into the throw as one struck standing: AssertionError: low, 60 frames a second: expected 0.4572184733943404 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ],
+   "key": "d99a1c0da132a769"
+  },
+  {
+   "name": "pose-rig.ts:178 wywołanie",
+   "file": "packages/engine/src/renderer/ragdoll/pose-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/struck-cover.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/struck-cover.test.ts > every bone shown true a seki struck in a cover goes into the throw as one struck standing: AssertionError: low, 60 frames a second: expected 0.5010764584064746 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ],
+   "key": "c282db52b547ee9e"
+  },
+  {
+   "name": "ragdolls.ts:159 wywołanie",
+   "file": "packages/engine/src/renderer/ragdoll/ragdolls.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 28,
+    "unfinished": 27,
+    "failedFiles": [
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/struck-ragdoll.test.ts > the struck's hips on the simulation's track (ADR-0118 stage 2) carried, flying and sliding, the rig's hips are where the track has them: AssertionError: 12 m/s: expected 1.6987249276260652 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ],
+   "key": "866bc4d538f36ef0"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Przewrót na styku z chwytem, lądowaniem, ciosem i potrąceniem (G-2300 do G-2303)",
+  "mutacje": [
+   {
+    "nazwa": "STOP_FADE ×3",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const STOP_FADE = 0.3;",
+    "zamiana": "const STOP_FADE = 0.9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "auto": {
+     "constant": "STOP_FADE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "EASE ×3",
+    "plik": "packages/engine/src/renderer/clips/upper-clips.ts",
+    "tekst": "const EASE = 4;",
+    "zamiana": "const EASE = 12;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "auto": {
+     "constant": "EASE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:87 argument",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  return roll === null ? rollCrouch(under, rollAt(rig)) : under;",
+    "zamiana": "  return roll === null ? rollCrouch(0, rollAt(rig)) : under;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:87 under → 0",
+     "symbol": "stepRolls"
+    }
+   },
+   {
+    "nazwa": "full-lean.ts:212 warunek",
+    "plik": "packages/engine/src/renderer/clips/full-lean.ts",
+    "tekst": "inLandingRoll(rig)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-lean.ts:212 inLandingRoll(rig) → true",
+     "symbol": "plantFull"
+    }
+   },
+   {
+    "nazwa": "pose-rig.ts:168 wywołanie",
+    "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts",
+    "tekst": "easeFrom(rig, from, 0);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/ragdoll/pose-rig.ts:168 easeFrom(rig, from, 0); → (usunięte)",
+     "symbol": "offOf"
+    }
+   },
+   {
+    "nazwa": "pose-rig.ts:178 wywołanie",
+    "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts",
+    "tekst": "rig.body.position.addInPlace(hips.subtractInPlace(hipsOf(rig)).applyRotationQuaternionInPlace(Quaternion.Inverse(rotationOf(rig.root))));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/ragdoll/pose-rig.ts:178 rig.body.position.addInPlace(hips.subtractInPlace(hipsOf(rig)).applyRo… → (usunięte)",
+     "symbol": "layOff"
+    }
+   },
+   {
+    "nazwa": "ragdolls.ts:159 wywołanie",
+    "plik": "packages/engine/src/renderer/ragdoll/ragdolls.ts",
+    "tekst": "  private show(rig: CharacterRig, e: Entry): void {\n    lay(rig, e.rd);\n    if (e.rd.t >= CAUGHT) return;",
+    "zamiana": "  private show(rig: CharacterRig, e: Entry): void {\n    ;\n    if (e.rd.t >= CAUGHT) return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/struck-ragdoll.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/ragdoll/ragdolls.ts:159 lay(rig, e.rd); → (usunięte)",
+     "symbol": "Ragdolls"
+    }
+   }
+  ]
+ }
+}

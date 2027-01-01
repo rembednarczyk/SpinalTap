@@ -1,77 +1,118 @@
-diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
-index 806ff1653..082417a54 100644
---- a/packages/engine/src/renderer/garment-assets.ts
-+++ b/packages/engine/src/renderer/garment-assets.ts
-@@ -5,7 +5,7 @@ import { garmentRoom, hasDents, wornOf } from "./cloth-room";
- import { filedOf } from "./filed-mesh";
- import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
- import { BodyGrid, type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
--import { byOpening, openingOf, tuckedIn } from "./garment-opening";
-+import { byOpening, collarsUnder, openingOf, tuckedIn } from "./garment-opening";
- import { loadUnboxed } from "./model-bounds";
- import { roomToMove } from "./pose-room";
- import { knownFigure } from "./upper-fit";
-@@ -354,8 +354,10 @@ export class GarmentAssets {
-       } else {
-         const shows = byOpening(fit.opening, positions);
-         const onLegs = (v: number): boolean => overLegs(fit.legs, positions, v);
-+        const garment = fit.garment.positions;
-+        const collar = collarsUnder(positions, indices, garment.reduce((top, y, i) => (i % 3 === 1 ? Math.max(top, y) : top), -Infinity), covered);
-         left = {
--          indices: uncoveredTriangles(indices, (v) => covered(v) && !shows(v)),
-+          indices: uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))),
-           at: tuckedIn(positions, normals, indices, (v) => covered(v) && !onLegs(v)),
-           // The jacket keeps off the cloth as it hangs; the arm pressing that in too brought the trousers out through its hem.
-           firm: (v) => covered(v) || onLegs(v),
-diff --git a/packages/engine/src/renderer/garment-opening.ts b/packages/engine/src/renderer/garment-opening.ts
-index 584d83dc4..93d6500c9 100644
---- a/packages/engine/src/renderer/garment-opening.ts
-+++ b/packages/engine/src/renderer/garment-opening.ts
-@@ -6,7 +6,7 @@
-  */
+diff --git a/packages/engine/src/renderer/spring-bones.ts b/packages/engine/src/renderer/spring-bones.ts
+index 7cad56a51..97cc5bf66 100644
+--- a/packages/engine/src/renderer/spring-bones.ts
++++ b/packages/engine/src/renderer/spring-bones.ts
+@@ -6,11 +6,11 @@ import type { VrmSprings } from "./vrm-meta";
+ const SECONDARY = /(^|-)(j_sec_|hairjoint)/i;
  
- /** How far in under the flaps the cloth goes on from their edge (m), ... */
--const UNDER = 0.05;
-+const UNDER = 0.07;
- /** ... and how much it is drawn in where the jacket is over it (m). */
- const TUCK = 0.006;
- /** An edge of the jacket is the opening's when it rises at least so much of its length; the hem's goes round. */
-@@ -18,6 +18,11 @@ const LEVEL = 0.02;
- /** ... and of these one so much further out (m) is a layer's under the edge. */
- const LAYER = 0.01;
+ export interface SpringSettings {
+-  /** Pull back towards the bind direction: speed (m/s) gained in every 1/60 s. */
++  /** Pull back towards the bind direction, per second. */
+   readonly stiffness: number;
+-  /** 0..1 share of velocity lost in every 1/60 s. */
++  /** 0..1 share of velocity lost per step. */
+   readonly drag: number;
+-  /** Pull along world down, as `stiffness`. */
++  /** Pull along world down, per second. */
+   readonly gravity: number;
+   /**
+    * 0..1 share of the character's own movement the tails follow outright. Pure world-space
+@@ -108,11 +108,6 @@ const isWithin = (node: TransformNode, tops: ReadonlySet<TransformNode>): boolea
+ const rotationTo = (node: TransformNode, out: Quaternion): Quaternion =>
+   node.rotationQuaternion ? out.copyFrom(node.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(node.rotation.x, node.rotation.y, node.rotation.z, out);
  
-+/** A loose piece of the cloth that lies all within so much (m) of the garment's top is a collar. */
-+const COLLAR = 0.085;
-+/** ... and goes whole when more of its points than this are under the garment: what stood out of it was shreds round the neck. */
-+const HIDDEN = 0.3;
-+
- type Points = ArrayLike<number>;
+-/** The files' stiffness and drag are per frame, as the VRM's own example at 60 a second takes them; at other rates they are worked out from it. */
+-const RATE = 60;
+-/** A tail this far behind its joint (metres), or four of its lengths if that is more, was left by a teleport and not by a sprint. */
+-const LEFT_BEHIND = 0.3;
+-
+ const UPRIGHT = Quaternion.Identity();
+ const [own, inverse, turn] = [new Quaternion(), new Quaternion(), new Quaternion()];
+ const [head, rest, tail, prev, next, dir, axis, end, off, bindDir] = Array.from({ length: 10 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
+@@ -137,8 +132,6 @@ export class SpringBones {
+   private readonly centres: Centre[] = [];
+   private readonly lastRoot = new Vector3();
+   private primed = false;
+-  /** Length of the step before (seconds): the tails' last move was made in it. */
+-  private lastStep = 0;
  
- /** Per vertex a number of its place: vertices the file split at one place count as one. */
-@@ -62,6 +67,26 @@ export const openingOf = (at: Points, indices: ArrayLike<number>, arm: (v: numbe
-   return Float32Array.from(last.flatMap(({ e }) => out.slice(e * 6, e * 6 + 6)));
- };
+   private constructor(private readonly root: TransformNode) {}
  
-+/** The vertices of the collars that go whole under a garment whose top is at the height `top`. */
-+export const collarsUnder = (at: Points, indices: ArrayLike<number>, top: number, covered: (v: number) => boolean): ReadonlySet<number> => {
-+  const place = placesOf(at);
-+  const first = place.map((_, p) => p);
-+  const pieceOf = (p: number): number => {
-+    while (first[p] !== p) p = first[p] = first[first[p]!]!;
-+    return p;
-+  };
-+  for (let t = 0; t + 2 < indices.length; t += 3) for (const k of [1, 2]) first[pieceOf(place[indices[t + k]!]!)] = pieceOf(place[indices[t]!]!);
-+  const pieces = new Map<number, number[]>();
-+  for (const v of new Set(Array.from(indices))) {
-+    const piece = pieceOf(place[v]!);
-+    const own = pieces.get(piece);
-+    if (own) own.push(v);
-+    else pieces.set(piece, [v]);
-+  }
-+  const collars = [...pieces.values()].filter((own) => own.every((v) => at[v * 3 + 1]! > top - COLLAR) && own.filter(covered).length > HIDDEN * own.length);
-+  return new Set(collars.flat());
-+};
-+
- /** Whether a vertex of the cloth is near enough to the opening to stay drawn. */
- export const byOpening = (opening: Float32Array, at: Points): ((v: number) => boolean) => (v) => {
-   for (let e = 0; e < opening.length; e += 6) {
+@@ -234,9 +227,6 @@ export class SpringBones {
+       j.tail.addInPlace(carried);
+       j.prevTail.addInPlace(carried);
+     }
+-    // The same swing at 30 and at 144 frames: the last move is taken as a speed, and the shares lost and gained as those of the step's own length.
+-    const pace = this.lastStep > 0 ? step / this.lastStep : 1;
+-    this.lastStep = step;
+     for (const j of this.joints) {
+       const parent = j.link.up ? this.rotationIn(j.link.up) : UPRIGHT;
+       this.positionTo(j.link, head);
+@@ -245,16 +235,14 @@ export class SpringBones {
+       Vector3.TransformCoordinatesToRef(j.tail, this.toModel, tail);
+       Vector3.TransformCoordinatesToRef(j.prevTail, this.toModel, prev);
+       // A teleport (respawn, load) would fling the hair across the map: re-prime instead.
+-      if (Vector3.Distance(tail, head) > Math.max(j.length * 4, LEFT_BEHIND)) {
++      if (Vector3.Distance(tail, head) > j.length * 4) {
+         this.prime();
+         return;
+       }
+       const k = j.settings;
+-      const kept = (1 - k.drag) ** (step * RATE);
+-      const gained = k.drag > 0 ? ((1 - kept) / k.drag) * step : step * step * RATE;
+-      addScaled(next.copyFrom(tail), tail.subtractToRef(prev, off), kept * pace);
+-      addScaled(next, rest, k.stiffness * gained);
+-      addScaled(next, gravity, k.gravity * gained);
++      addScaled(next.copyFrom(tail), tail.subtractToRef(prev, off), 1 - k.drag);
++      addScaled(next, rest, k.stiffness * step);
++      addScaled(next, gravity, k.gravity * step);
+       next.subtractToRef(head, dir).normalize();
+       const swing = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(dir, rest))));
+       if (swing > k.maxAngle) {
+@@ -262,14 +250,12 @@ export class SpringBones {
+         Vector3.CrossToRef(rest, dir, axis);
+         if (axis.lengthSquared() > 1e-10) rest.applyRotationQuaternionToRef(Quaternion.RotationAxisToRef(axis.normalize(), k.maxAngle, turn), dir);
+       }
+-      const touched = this.collide(j);
++      this.collide(j);
+       dir.normalize();
+       addScaled(end.copyFrom(head), dir, j.length);
+       const was = j.prevTail;
+       j.prevTail = j.tail;
+       j.tail = Vector3.TransformCoordinatesToRef(end, this.fromModel, was);
+-      // Hair that comes to lie on the neck or the back stays there; with the push for its speed it sprang off, the further the longer the step.
+-      if (touched && !j.cloth) j.prevTail.copyFrom(j.tail);
+       // Turn the joint from its bind direction to the solved one, in the parent's frame.
+       dir.applyRotationQuaternionToRef(Quaternion.InverseToRef(parent, inverse), dir);
+       j.axis.applyRotationQuaternionToRef(j.bind, bindDir);
+@@ -299,7 +285,6 @@ export class SpringBones {
+       j.hits = j.candidates.filter((c) => Vector3.Distance(tip, this.centreAt(c.centre)) >= c.radius + j.radius);
+     }
+     this.lastRoot.copyFrom(this.root.getAbsolutePosition());
+-    this.lastStep = 0;
+     this.primed = true;
+   }
+ 
+@@ -311,10 +296,9 @@ export class SpringBones {
+     return c.at;
+   }
+ 
+-  /** Turns `dir` so that the joint's tail comes out of what it may hit; true when it hit something. */
+-  private collide({ hits, length, radius }: Joint): boolean {
++  /** Turns `dir` so that the joint's tail comes out of what it may hit. */
++  private collide({ hits, length, radius }: Joint): void {
+     let moved = true;
+-    let touched = false;
+     for (const c of hits) {
+       const centre = this.centreAt(c.centre);
+       if (moved) {
+@@ -332,9 +316,7 @@ export class SpringBones {
+       const by = reach / d;
+       dir.set(centre.x + x * by - head.x, centre.y + y * by - head.y, centre.z + z * by - head.z);
+       moved = true;
+-      touched = true;
+     }
+-    return touched;
+   }
+ 
+   /** The bone's way to the root, for its joints and colliders to share; null for the root. */
