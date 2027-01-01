@@ -44,10 +44,20 @@ describe("the egg of a head", () => {
 
 describe("the neck of a head in the body's own skin", () => {
   it("is turned to the front from 10 cm under the head's lowest point to 11 over it, 13 cm to a side", () => {
-    const one = (x: number, y: number, ahead = -1) => Array.from(neckNormals([x, y, 0], [1, 0, 0], 1.35, ahead));
+    const one = (x: number, y: number, ahead = -1) => Array.from(neckNormals([x, y, 0], [0], [1, 0, 0], 1.35, ahead));
     for (const [x, y] of [[0.12, 1.26], [-0.12, 1.45]] as const) expect(one(x, y)[2]).toBeCloseTo(-1 / Math.hypot(1, 0.3), 6);
     expect(one(0, 1.3, 1)[2]).toBeGreaterThan(0.9);
     for (const [x, y] of [[0, 1.24], [0, 1.47], [0.14, 1.35], [-0.14, 1.35]] as const) expect(one(x, y)).toEqual([1, 0, 0]);
+  });
+  it("is so on its front half alone: the nape has its own normals again 2 cm behind its middle, and what no face uses counts for nothing", () => {
+    const z = [-0.08, 0, 0.01, 0.019, 0.021, 0.08, 5];
+    const n = neckNormals(z.flatMap((v) => [0, 1.35, v]), [0, 1, 2, 3, 4, 5], z.flatMap(() => [1, 0, 0]), 1.35, -1);
+    const ahead = z.map((_, i) => -n[3 * i + 2]!);
+    expect([ahead[0], ahead[1]]).toEqual([expect.closeTo(1 / Math.hypot(1, 0.3), 6), expect.closeTo(1 / Math.hypot(1, 0.3), 6)]);
+    expect(ahead[2]).toBeGreaterThan(0.5);
+    expect(ahead[2]).toBeLessThan(0.9);
+    expect(ahead[3]).toBeGreaterThan(0.01);
+    expect(ahead.slice(4).map(Math.abs)).toEqual([0, 0, 0]);
   });
 });
 

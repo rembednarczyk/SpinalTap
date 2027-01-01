@@ -10,6 +10,13 @@
   "packages/engine/test/sheet-neon-pixel.test.ts",
   "packages/engine/test/sheet-ink.test.ts",
   "packages/engine/test/crowd.test.ts",
+  "packages/engine/test/sheet-wiring.test.ts",
+  "packages/engine/test/figure-neon.test.ts",
+  "packages/engine/test/figure-neon-wiring.test.ts",
+  "packages/engine/test/neon-wiring.test.ts",
+  "packages/engine/test/koi-pond.test.ts",
+  "packages/engine/test/hair-under.test.ts",
+  "packages/engine/test/moon-shadow-figures.test.ts",
   "packages/engine/test/moon-shadow-cache.test.ts",
   "packages/app/test/model-manifest.test.ts",
   "packages/app/test/game-renderer.test.ts",
@@ -453,6 +460,24 @@
    "plik": "packages/engine/src/npr/shadow-maps.ts",
    "tekst": "if (this.apart) {",
    "zamiana": "if (false) {"
+  },
+  {
+   "nazwa": "kark od środka szyi w dół",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "own: 0.3, back: 0.02 }",
+   "zamiana": "own: 0.3, back: 0.006 }"
+  },
+  {
+   "nazwa": "kark od środka szyi w górę",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "own: 0.3, back: 0.02 }",
+   "zamiana": "own: 0.3, back: 0.06 }"
+  },
+  {
+   "nazwa": "kark jak przód szyi",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "/ back + 1)), [x, y, z]",
+   "zamiana": "/ back + 99)), [x, y, z]"
   },
   {
    "nazwa": "szyja od dołu w dół",

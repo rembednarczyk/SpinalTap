@@ -22,6 +22,8 @@ describe("the other light at a place", () => {
     expect(otherLightAt(signs([PINK, 0, 3, 0.9]), 0, 0, 0, GREY).s).toBe(0.9);
     const clear = (low: number) => otherLightAt(signs([[low, 1, 1], 0, 3, 1] as const), 0, 0, 0, PINK).s;
     expect([clear(0.48), clear(0.52)]).toEqual([1, 0]);
+    // A sign that is out has no hue either.
+    expect(otherLightAt(signs([[0, 0, 0], 0, 3, 1] as const), 0, 0, 0, PINK).s).toBe(0);
   });
   it("is unlike from 0.7 apart on", () => {
     // From pure red a green of so much is as far.
@@ -37,6 +39,13 @@ describe("the second light on a figure", () => {
     const [from, to] = FIGURE_NEON_LOOK.strength;
     expect([top(sideLightAt(field(from - 0.01), ORIGIN)), top(sideLightAt(field(to + 0.01), ORIGIN))]).toEqual([0, expect.closeTo(1, 5)]);
     expect(top(sideLightAt(field((from + to) / 2), ORIGIN))).toBeCloseTo(0.5, 5);
+  });
+
+  it("is read where the figure stands, at its chest", () => {
+    const asked: number[][] = [];
+    const f = { signAt: (...at: number[]) => (asked.push(at), [...PINK]), around: (...at: unknown[]) => void asked.push(at.slice(0, 3) as number[]) } as unknown as Pick<NeonField, "signAt" | "around">;
+    sideLightAt(f, { x: 7, y: 2, z: -3 });
+    expect(asked).toEqual([[7, 2 + FIGURE_NEON_LOOK.read.up, -3], [7, 2 + FIGURE_NEON_LOOK.read.up, -3]]);
   });
 
   const scene = (eye: { x: number; z: number }, sides = true) => {

@@ -18,8 +18,8 @@ const HEAD = {
   chin: [1.12, 0.95],
   /** How much of the hair's normals is the egg's, and how much bigger the hair's own egg is. */
   hair: { share: 1, over: 1.15 },
-  /** The neck of a head in the body's own skin, by the lowest point of that head (from, to) and off the middle (m), and how much of its normals is its own. */
-  neck: { from: -0.1, to: 0.11, wide: 0.13, own: 0.3 },
+  /** The neck of a head in the body's own skin, by the lowest point of that head (from, to) and off the middle (m), how much of its normals is its own, and how far behind its middle they are all its own again (m). */
+  neck: { from: -0.1, to: 0.11, wide: 0.13, own: 0.3, back: 0.02 },
   /** How long the normals of a loose sheet on a pair of glasses are. */
   sheet: 0.01,
 } as const;
@@ -95,15 +95,18 @@ export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, o
 
 /**
  * The normals of a neck turned to the front (`ahead` along z), `low`: the lowest point of its head. Between the plates of an implant the signs' light lay on it in strips;
- * turned so, it has none from the front and one patch from the side.
+ * turned so, it has none from the front and one patch from the side. The nape, behind the middle of what `faces` use there, keeps its own: turned away from who looks at it, it was all shade.
  */
-export const neckNormals = (at: ArrayLike<number>, own: ArrayLike<number>, low: number, ahead: number): Float32Array => {
-  const out = Float32Array.from(own), { from, to, wide, own: share } = HEAD.neck;
-  for (let o = 0; o + 2 < at.length; o += 3) {
-    if (at[o + 1]! < low + from || at[o + 1]! > low + to || Math.abs(at[o]!) > wide) continue;
-    const n = unit(own[o]! * share, own[o + 1]! * share, ahead);
-    for (const k of [0, 1, 2] as const) out[o + k] = n[k];
-  }
+export const neckNormals = (at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, low: number, ahead: number): Float32Array => {
+  const out = Float32Array.from(own), { from, to, wide, own: share, back } = HEAD.neck;
+  const neck: number[] = [];
+  each(at, faces, (x, y, _, i) => void (y >= low + from && y <= low + to && Math.abs(x) <= wide && neck.push(i)));
+  const depth = neck.map((i) => ahead * at[3 * i + 2]!), middle = (Math.min(...depth) + Math.max(...depth)) / 2;
+  neck.forEach((i, k) => {
+    const turned = Math.min(1, Math.max(0, (depth[k]! - middle) / back + 1)), [x, y, z] = [own[3 * i]!, own[3 * i + 1]!, own[3 * i + 2]!];
+    const front = unit(x * share, y * share, ahead), mix = (a: number, b: number): number => a + (b - a) * turned;
+    out.set(unit(mix(x, front[0]), mix(y, front[1]), mix(z, front[2])), 3 * i);
+  });
   return out;
 };
 
@@ -140,7 +143,7 @@ export const roundHeads = (container: AssetContainer): void => {
   if (hair.length > 0 && head.length > 0) {
     let low = Infinity;
     for (const m of head) each(data(m).at, data(m).faces, (_, y) => (low = Math.min(low, y)));
-    for (const m of body) give(m, (own) => neckNormals(data(m).at, own, low, mean(head) > mean(hair) ? 1 : -1));
+    for (const m of body) give(m, (own) => neckNormals(data(m).at, data(m).faces, own, low, mean(head) > mean(hair) ? 1 : -1));
   }
   if (face.length === 0 || hair.length === 0) return;
   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);

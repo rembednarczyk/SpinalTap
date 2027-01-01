@@ -65,7 +65,7 @@ describe("the cast in the sheet shading", () => {
     expect([...widths.get("eye")!, ...widths.get("mouth")!]).toEqual([0, 0]);
   });
 
-  it("has its hair over the skin in depth, brows in their own layer, and the heroine's neck turned to the front", async () => {
+  it("has its hair over the skin in depth, brows in their own layer, and the heroine's neck turned to the front but for its nape", async () => {
     const all = await cast();
     for (const m of all.flat()) {
       const { part, tone, layer } = toonSourceOf(m)!.source;
@@ -74,9 +74,13 @@ describe("the cast in the sheet shading", () => {
       else if (tone !== "hair") expect(m.material!.zOffsetUnits).toBe(0);
     }
     const neck = all[0]!.filter((m) => toneOf(m) === "skin").map((m) => ({ at: m.getVerticesData(VertexBuffer.PositionKind)!, n: m.getVerticesData(VertexBuffer.NormalKind)!, used: new Set(m.getIndices()!) }));
-    const front = neck.flatMap(({ at, n, used }) => [...used].filter((i) => Math.abs(at[3 * i]!) < 0.06 && at[3 * i + 1]! > 1.3 && at[3 * i + 1]! < 1.38).map((i) => n[3 * i + 2]!));
+    const facing = (on: (z: number) => boolean) => neck.flatMap(({ at, n, used }) => [...used].filter((i) => Math.abs(at[3 * i]!) < 0.06 && at[3 * i + 1]! > 1.3 && at[3 * i + 1]! < 1.38 && on(at[3 * i + 2]!)).map((i) => n[3 * i + 2]!));
+    const [front, nape] = [facing((z) => z < 0), facing((z) => z > 0.045)];
     expect(front.length).toBeGreaterThan(20);
     expect(Math.max(...front)).toBeLessThan(-0.9);
+    // The nape is seen from behind, and turned to the front it was all shade.
+    expect(nape.length).toBeGreaterThan(10);
+    expect(Math.min(...nape)).toBeGreaterThan(0);
   });
 
   it("is lit by an egg for a head: the hair's normals are of one length and turn with its place, and a face has the shade of its fringe", async () => {
