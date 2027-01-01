@@ -142,6 +142,17 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
     camera.cameraMotion = true;
   });
 
+  it("behind her shoulder the camera does not go up with it", () => {
+    camera.setMode("TPP");
+    step(STANDING, 2);
+    const { y } = camera.camera.position;
+    camera.startSwing(2, WINDUP, RECOVERY, "kick");
+    step(STANDING, WINDUP);
+    expect(camera.camera.position.y).toBeCloseTo(y, 3);
+    camera.setMode("FPP");
+    step(STANDING, 2);
+  });
+
   it("a blow taken in the hop, the eye comes down 2 m a second, not at once", () => {
     step();
     const { y } = camera.camera.position;
