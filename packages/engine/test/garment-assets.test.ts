@@ -164,7 +164,13 @@ describe("garment assets (ADR-0086)", () => {
     expect(facesOut(MeshBuilder.CreateBox("box", { size: 1 }, scene))).toBe(1);
     const rests = scene.meshes.filter((m) => m.name.endsWith("-jacket-techwear-rest")) as Mesh[];
     expect(rests.length).toBeGreaterThan(1);
-    for (const m of [...rests, ...tops(model.meshes)] as Mesh[]) expect(facesOut(m), m.name).toBeGreaterThan(0.99);
+    for (const m of tops(model.meshes) as Mesh[]) expect(facesOut(m), m.name).toBeGreaterThan(0.99);
+    // What is left of a cloth is a part of it: the few turned triangles in its folds weigh more there, but none is added.
+    const turned = (m: Mesh): number => Math.round((1 - facesOut(m)) * (m.getIndices()!.length / 3));
+    for (const m of rests) {
+      expect(turned(m), m.name).toBeLessThanOrEqual(turned(scene.getMeshByName(m.name.replace("-jacket-techwear-rest", "")) as Mesh));
+      expect(facesOut(m), m.name).toBeGreaterThan(0.97);
+    }
   });
 
   it.each(["seki.vrm", "ganger.vrm"])("%s: the jacket is lit from its outer side, as what is worn beside it (G-2012)", async (file) => {
