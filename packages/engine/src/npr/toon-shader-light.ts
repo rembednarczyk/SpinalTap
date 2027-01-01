@@ -27,7 +27,7 @@ export const SHEET_LOOK = {
   vivid: { cloth: 1.55, skin: 1 },
   /** Its brights drawn up and its darks down, about the one brightness: how much. */
   contrast: { at: 0.3, by: 1.7, skin: 0.5 },
-  /** What is painted white keeps a light shade, from which brightness that begins and is whole, and what share of the way to white its shade goes. */
+  /** What is painted white keeps a light shade: from which brightness that begins and is whole (`at`), what share of the way to white its shade goes (`shade`), and how much brighter the paint itself gets (`white`; more would wash out the folds of an apron in the sun). */
   pale: { at: [0.55, 0.8], shade: 0.5, white: 0.05 },
   /** The least of its colour that dyed hair has at its roots. */
   roots: 0.5,

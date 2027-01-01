@@ -20,7 +20,7 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 5. **Rodzaj powierzchni** (skóra, ubranie, włosy, oko) pochodzi z danych modelu ustalanych przy wczytaniu; nieznany materiał dostaje ton ubrania i ostrzeżenie w teście obsady. Tłum ma skórę i ubranie na jednym materiale, więc bierze ton z koloru wierzchołka.
 6. **Mapa cienia twarzy** to kanał R `occlusionTexture` w pliku postaci. Robi ją generator (ADR-0132 E3); brak mapy jest poprawny.
 7. **Granice:** bez zmian w `core`, `sim`, zapisie i złotym haszu.
-8. **Kolor nie szarzeje** (użytkownik, 01.01.2027: „nie podoba mi się jedynie to wyszarzenie kolorów”): farba włosów i ubrań jest nasycona o 55% mocniej, a jej jasności rozsunięte wokół 0,3 (skóra słabiej, bez nasycania); biel zostaje biała i ma jaśniejszy cień; ciemne ubranie rozjaśnia się we własnym kolorze zamiast w szarym. Ubranie barwione zostaje przy kolorze z katalogu. Liczby: `SHEET_LOOK` w `toon-shader-light.ts`.
+8. **Kolor nie szarzeje** (użytkownik, 01.01.2027: „nie podoba mi się jedynie to wyszarzenie kolorów”): farba włosów i ubrań jest nasycona o 55% mocniej, a jej jasności rozsunięte wokół 0,3 (skóra słabiej, bez nasycania); biel zostaje biała i ma jaśniejszy cień; ciemne ubranie rozjaśnia się we własnym kolorze zamiast w szarym. Ubranie barwione zostaje przy kolorze z katalogu. W pełnym słońcu kanał czerwony jasnej skóry może dojść do 255 (światło skóry 1,1), pozostałe dwa zostają niżej. Liczby: `SHEET_LOOK` w `toon-shader-light.ts` i `SHEET_TONES` w `sheet-tones.ts`; każdej pilnuje test z liczbą wpisaną na stałe (`sheet-colour-pixel.test.ts`).
 
 ## Do poprawienia względem próby
 | Wada | Pomiar z próby | Cel (propozycja) |

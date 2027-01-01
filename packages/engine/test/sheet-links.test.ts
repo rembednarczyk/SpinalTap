@@ -5,13 +5,14 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { type BaseTexture, FreeCamera, LoadAssetContainerAsync, MeshBuilder, RawTexture, Scene, type ShaderMaterial, Vector3, loadGltfPlugin } from "../src/babylon";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { NIGHT_RIG } from "../src/npr/lighting";
-import { SHEET_MAP } from "../src/npr/sheet-tones";
+import { SHEET, SHEET_MAP } from "../src/npr/sheet-tones";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CrowdViews } from "../src/renderer/crowd-views";
 import { convertModelMaterials } from "../src/renderer/model-library";
+import { PreviewStage } from "../src/renderer/preview-stage";
 import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
 
-/** Who hands what to whom in the sheet shading (ADR-0142 C4, G-2379): the second neon to a figure and to the crowd, the eye it is seen from, and the maps of shade of a file. */
+/** Who hands what to whom in the sheet shading (ADR-0142 C4, G-2379): the second neon to a figure and to the crowd, the eye it is seen from, the shading to the heroine in the menu, and the maps of shade of a file. */
 
 const SIGNS = [
   { x: 2, y: 1.5, z: 0, color: [1, 0.1, 0.5], power: 9, reach: 9 },
@@ -55,6 +56,19 @@ describe("the second neon", () => {
     neon.crowd.bind({ setArray4: (name: string, v: number[]) => void (given[name] = [...v]) } as never);
     expect(Math.abs(given.crowdNeonSide![0]!)).toBe(1);
     expect(Math.max(...given.crowdNeonSide!.slice(1, 4))).toBeGreaterThan(0.3);
+  });
+});
+
+describe("the heroine in the menu", () => {
+  it("is shaded as she is in the game, at either setting (G-2378)", () => {
+    const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) } as unknown as HTMLCanvasElement;
+    const shaded = (sheetShading?: boolean) => {
+      const preview = new PreviewStage(new NullEngine(), canvas, { sheetShading });
+      preview.warm();
+      const scene = (preview as unknown as { scene: Scene }).scene;
+      return scene.materials.map((m) => (m as ShaderMaterial).options?.defines.includes(SHEET) ?? false).some(Boolean);
+    };
+    expect([shaded(), shaded(true), shaded(false)]).toEqual([true, true, false]);
   });
 });
 
