@@ -77,7 +77,7 @@ index eb2a6f292..625031e52 100644
  const whole = (name: string, far: number, yaw: number, seconds: number, doing: FilmShot["doing"]): FilmShot => ({
    name, width: 424, height: 640, camera: { from: [0, 1.25, far], to: [0, far > 5 ? 1.05 : 0.98, 0], fov: far > 5 ? 0.42 : 0.8 }, before: 2, seconds, doing, yaw, seat: false,
 diff --git a/tools/character-preview/src/film.ts b/tools/character-preview/src/film.ts
-index 813b18833..7ea56c7a8 100644
+index 813b18833..ba2acb07a 100644
 --- a/tools/character-preview/src/film.ts
 +++ b/tools/character-preview/src/film.ts
 @@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
@@ -98,6 +98,23 @@ index 813b18833..7ea56c7a8 100644
  const heights = (values.siedzisko ?? "").split(",").map(Number);
  const folder = resolve(values.klatki);
  const dirOf = (n: number, f: number): string => join(folder, `${String(n).padStart(2, "0")}-${f}`);
+@@ -38,14 +38,14 @@ for (const f of chosen(values.pliki, files)) {
+   for (const n of asked) mkdirSync(dirOf(n, f), { recursive: true });
+   const out = await runPreview({
+     page: await builtPage(),
+-    figures: { badany: { path: resolve(files[f]![0]), spec: {} } },
++    figures: { [values.zestaw === "kopniecie" ? "seki" : "badany"]: { path: resolve(files[f]![0]), spec: {} } },
+     pictures: [],
+     reports: [],
+     shading: "gra",
+     quality: values.jakosc,
+     captions: false,
+     ktx2: null,
+-    film: { who: "badany", shots: asked.map((n) => (heights[f] ? { ...shots[n]!, seatHeight: heights[f] } : shots[n]!)), frame: (k, i, jpeg) => writeFileSync(join(dirOf(asked[k]!, f), `${String(i).padStart(4, "0")}.jpg`), jpeg) },
++    film: { who: values.zestaw === "kopniecie" ? "seki" : "badany", shots: asked.map((n) => (heights[f] ? { ...shots[n]!, seatHeight: heights[f] } : shots[n]!)), frame: (k, i, jpeg) => writeFileSync(join(dirOf(asked[k]!, f), `${String(i).padStart(4, "0")}.jpg`), jpeg) },
+   });
+   for (const line of [...out.refused, ...out.warnings]) console.error(line);
+   console.log(asked.map((n) => `${files[f]![1] ?? f}, ${n} ${shots[n]!.name}: ${out.seconds[shots[n]!.name]} s`).join("\n"));
 diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
 index 8b93c8f5b..129f30dc0 100644
 --- a/tools/character-preview/src/page/main.ts

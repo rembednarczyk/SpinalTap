@@ -1,0 +1,1 @@
+R=/tmp/claude-0/s/999399459739/scratchpad/rondo; cd $1; cp $R/syrena.test.ts packages/sim/test/zz-rondo-syrena.test.ts; ZIARNA=${3:-1,2,3,4,5,6,7,8,9,10} WYNIK=$R/$2.txt VITEST_MAX_WORKERS=1 timeout 800 pnpm exec vitest run packages/sim/test/zz-rondo-syrena.test.ts > $R/$2.log 2>&1; rm packages/sim/test/zz-rondo-syrena.test.ts
