@@ -97,7 +97,9 @@ describe("a walk's field made ahead", () => {
     make([HERE, goals[0]!], 1);
     make([HERE, goals[KEPT]!], 1);
     const [kept, dropped] = [make([HERE, goals[0]!]).steps, make([HERE, goals[1]!]).steps];
-    expect(kept).toBeLessThan(dropped);
+    const whole = make([HERE, { ...goals[KEPT]!, z: goals[KEPT]!.z - 1 }]).steps;
+    expect(whole - kept).toBeGreaterThan(2);
+    expect(whole - dropped).toBeLessThan(2);
   });
 });
 

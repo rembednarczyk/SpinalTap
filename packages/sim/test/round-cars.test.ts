@@ -82,6 +82,8 @@ describe("the walk round the cars standing on the way", () => {
     expect(p.z).toBeGreaterThan(11.9);
     expect(roundCars(ctxWith(car(0, 6), right), at(0.6, 0), { x: 0.6, z: 12 })!.x).toBeLessThan(0);
     expect(roundCars(ctxWith(car(0, 6), right, wall(-2, -1.6, -2, 14)), at(0.6, 0), { x: 0.6, z: 12 })).toBeNull();
+    // A metre and a quarter between the car and the wall is enough.
+    expect(roundCars(ctxWith(car(0, 6), right, wall(-2.6, -2.25, -2, 14)), at(0.6, 0), { x: 0.6, z: 12 })).not.toBeNull();
   });
 
   it("goes round one who stands by the car, not round one alone nor one it walks up to", () => {
