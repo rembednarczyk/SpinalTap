@@ -36,10 +36,11 @@ const fill = (a: readonly [number, number], b: readonly [number, number], c: rea
   const range = (i: 0 | 1, n: number): [number, number] => [Math.max(0, Math.floor(Math.min(a[i], b[i], c[i]) - 0.5)), Math.min(n - 1, Math.ceil(Math.max(a[i], b[i], c[i]) - 0.5))];
   const [x0, x1] = range(0, wide);
   const [y0, y1] = range(1, high);
+  const ax = a[0], ay = a[1], bx = b[0] - ax, by = b[1] - ay, cx = c[0] - ax, cy = c[1] - ay;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const [u, v] = [x + 0.5, y + 0.5];
-    const q = ((u - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (v - a[1])) / area;
-    const r = ((b[0] - a[0]) * (v - a[1]) - (u - a[0]) * (b[1] - a[1])) / area;
+    const u = x + 0.5 - ax, v = y + 0.5 - ay;
+    const q = (u * cy - cx * v) / area;
+    const r = (bx * v - u * by) / area;
     if (q >= -0.01 && r >= -0.01 && q + r <= 1.01) each(y * wide + x, 1 - q - r, q, r);
   }
 };
@@ -72,7 +73,7 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
     fill(s[0]!, s[1]!, s[2]!, wide, high, (o, a, b, e) => (depth[o] = Math.max(depth[o]!, a * d[0]! + b * d[1]! + e * d[2]!)));
   }
   const hidden = (x: number, u: number, d: number): number => {
-    const [i, j] = [Math.round((x - x0) / FRINGE.cell - 0.5), Math.round((u - u0) / FRINGE.cell - 0.5)];
+    const i = Math.round((x - x0) / FRINGE.cell - 0.5), j = Math.round((u - u0) / FRINGE.cell - 0.5);
     let n = 0;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
       if (i + a >= 0 && i + a < wide && j + b >= 0 && j + b < high && depth[(j + b) * wide + i + a]! > d + FRINGE.skip) n++;
@@ -83,10 +84,13 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
     const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!];
     if (Math.max(...i.map((v) => at[3 * v + 1]!)) < from) continue;
     const s = i.map((v) => [uv[2 * v]! * size, uv[2 * v + 1]! * size] as const);
+    const k0 = 3 * i[0]!, k1 = 3 * i[1]!, k2 = 3 * i[2]!;
+    // No list made for a texel: there are a quarter of a million, and a file may come in the middle of a game.
     fill(s[0]!, s[1]!, s[2]!, size, size, (o, a, b, e) => {
-      const of = (k: number): number => a * at[3 * i[0]! + k]! + b * at[3 * i[1]! + k]! + e * at[3 * i[2]! + k]!;
-      const [x, y, z] = [of(0), of(1), of(2)];
-      if (y >= from) out[o] = Math.round(128 - (128 - FRINGE.shade) * hidden(x, up(y, z), near(y, z)));
+      const y = a * at[k0 + 1]! + b * at[k1 + 1]! + e * at[k2 + 1]!;
+      if (y < from) return;
+      const x = a * at[k0]! + b * at[k1]! + e * at[k2]!, z = a * at[k0 + 2]! + b * at[k1 + 2]! + e * at[k2 + 2]!;
+      out[o] = Math.round(128 - (128 - FRINGE.shade) * hidden(x, up(y, z), near(y, z)));
     });
   }
   return out;

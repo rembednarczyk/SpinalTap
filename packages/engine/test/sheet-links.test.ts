@@ -87,7 +87,7 @@ describe("the maps of shade", () => {
       container.materials.push(file);
       container.textures.push(albedo, shade);
       convertModelMaterials(container, new ToonMaterials(scene, NIGHT_RIG, null, undefined, true, sheet), "importedCharacter");
-      const made = mesh.material as unknown as ShaderMaterial & { _textures: Record<string, BaseTexture> };
+      const made = mesh.material as unknown as { options: ShaderMaterial["options"]; _textures: Record<string, BaseTexture> };
       return { kept: [albedo, shade].map((t) => container.textures.includes(t) && scene.textures.includes(t)), map: made.options.defines.includes(SHEET_MAP), read: made._textures.sheetSampler === shade };
     };
     expect(converted(true)).toEqual({ kept: [true, true], map: true, read: true });
