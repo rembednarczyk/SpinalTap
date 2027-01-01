@@ -33,7 +33,8 @@ def kadr(j,q,sc,k,c):
     except Exception: brak.append(os.path.basename(p)); return None
 def trzy(lista,sc,*a,v=V,**kw): rzad([(f'{o}  {NZ[j]}',zbl(j,s or sc,k,*a,**kw)) for s,k,o in lista for j in v])
 tyt('ADR-0142, RUNDA 5: cieniowanie postaci za ?shading=sheet. DZIŚ | RUNDA 4 | RUNDA 5, high, chyba że podpisano low')
-tyt('Runda 4 ma Seki sprzed węższych bioder (#2262) i bruk sprzed #2256; DZIŚ i RUNDA 5 to ta sama wersja gry')
+tyt('Runda 4 ma Seki sprzed węższych bioder (#2262) i bruk sprzed #2256; DZIŚ i RUNDA 5 to ta sama wersja gry.')
+tyt('Kaito i ganger z przodu: DZIŚ i RUNDA 4 wzięte z arkusza rundy 4')
 tyt('1. UME: włosy z przodu, boku, tyłu i góry, 1,5 m')
 trzy([(0,'ume-p15','przód'),(0,'ume-b15','bok')],'rzadA',.2); trzy([(0,'ume-t15','tył'),(0,'ume-g15','góra')],'rzadA',.2)
 tyt('UME z 3 i 10 m (runda 5) oraz jakość low 1,5 m')

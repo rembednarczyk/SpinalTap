@@ -1,6 +1,6 @@
 - feat/adr0142-c1-cieniowanie: 5cea42cf3e7bea60e26f108526fb8a14881af6c5, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
-- feat/adr0132-e14i-kabury: 65e097a04029f4180d4c0a3d1239ba504311dcee, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
+- feat/adr0132-e14i-kabury: 35c76959ffd4072e430a1ea83bdfebc36d796096, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - feat/kopniecie-sprint: 54de6dc8bc599fdb2dd3287194a53eb1803be546, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/ladowanie-przewrot-2: 0f5c7a06ce36d7fcf320def20d96d35c541b776b, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- fix/rondo-pierwszenstwo: 73ad57899363781dc89acaf041482cc1c12bd806, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo
+- fix/rondo-pierwszenstwo: c72a971e587d036a44cd378c6df5365382f3318e, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

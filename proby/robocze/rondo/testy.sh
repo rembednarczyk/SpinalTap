@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/rondo
+VITEST_MAX_WORKERS=2 timeout 1200 pnpm exec vitest run $(ls packages/sim/test/traffic-*.test.ts packages/sim/test/trolley-*.test.ts packages/sim/test/van-*.test.ts packages/sim/test/police-siren.test.ts packages/sim/test/police-patrol.test.ts packages/sim/test/vehicle-traffic-*.test.ts packages/sim/test/lane-room.test.ts | grep -v traffic-golden) > /tmp/claude-0/s/999399459739/scratchpad/rondo/testy.log 2>&1; echo "kod $?" >> /tmp/claude-0/s/999399459739/scratchpad/rondo/testy.log
