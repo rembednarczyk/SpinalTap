@@ -117,7 +117,7 @@ export const fitsPiece = (g: Gap, from: P2, to: P2, near = BODY_RADIUS): boolean
 const SLOPE = 1e-4;
 
 /** `p` moved off each of `gaps` nearer than its `near`, straight away from it; null where that leaves her too near another. */
-const offThem = (gaps: readonly Gap[], near: readonly number[], p: P2): P2 | null => {
+export const offThem = (gaps: readonly Gap[], near: readonly number[], p: P2): P2 | null => {
   let q = p;
   for (const [k, g] of gaps.entries()) {
     const short = near[k]! - g(q);
