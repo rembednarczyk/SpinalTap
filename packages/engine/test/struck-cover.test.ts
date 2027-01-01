@@ -56,10 +56,15 @@ describe("the way into the throw", () => {
   /** The throw the other way: along +X, off her side. */
   const ASIDE: Plan = { ...PLAN, track: PLAN.track.map(({ t, at }) => ({ t, at: { x: at.z, y: at.y, z: at.x } })), rest: { ...PLAN.rest, at: { ...PLAN.rest.at, x: PLAN.rest.at.z, z: PLAN.rest.at.x } } };
 
-  it.each([["ahead", PLAN], ["aside", ASIDE]] as const)("thrown %s before the first frame of it is shown, the body goes along with it", async (_, plan) => {
+  /** The same throw from `by` metres off along both axes. */
+  const from = (p: Plan, by: number): Plan => ({ ...p, track: p.track.map(({ t, at }) => ({ t, at: { x: at.x + by, y: at.y, z: at.z + by } })), rest: { ...p.rest, at: { x: p.rest.at.x + by, y: p.rest.at.y, z: p.rest.at.z + by } } });
+
+  it.each([["ahead", PLAN], ["aside", ASIDE]] as const)("thrown %s before the first frame of it is shown, the body goes along with it, wherever it stood", async (_, plan) => {
     for (const fps of [60, 30]) {
       const a = await waits(true, "seki", fps, behind(true), 0);
-      expect(a.thrown(plan, 1 / fps), `${fps} frames a second`).toBeLessThan(0.05);
+      a.at.set(3, 0, 3);
+      a.go(0.2, () => behind(true));
+      expect(a.thrown(from(plan, 3), 1 / fps), `${fps} frames a second`).toBeLessThan(0.05);
       a.leave();
     }
   });

@@ -174,7 +174,7 @@ export class Ragdolls {
   /** A ragdoll for `rig`'s throw now, the newest; struck again, it starts where `was` (the earlier throw's) was shown. */
   private start(rig: CharacterRig, t: Transform, was?: Entry): Entry {
     const pose = was ? (was.shown ?? was.rd.p.pos) : undefined;
-    const entry: Entry = { came: (!was && this.caught.get(rig)) || null, off: null, low: 0, rd: ragdollOf(rig, t.struck!, t.yaw, this.world, pose), from: null, since: 0, turn: 0, shown: null };
+    const entry: Entry = { came: this.caught.get(rig) ?? null, off: null, low: 0, rd: ragdollOf(rig, t.struck!, t.yaw, this.world, pose), from: null, since: 0, turn: 0, shown: null };
     this.caught.delete(rig);
     this.bodies.delete(rig);
     this.bodies.set(rig, entry);
