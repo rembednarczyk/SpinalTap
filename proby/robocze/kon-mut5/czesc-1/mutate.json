@@ -1,0 +1,198 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8b34fec1b74f59460d409aa57da74b5f271e84c3",
+ "baseline": {
+  "files": 4,
+  "tests": 60,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dłoń w ruchu w górę",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > a jacket put on in the game (G-2098) `seki_jacket`: her own arms make room for it, and come back when it is off: AssertionError: fore e1-m-Body_primitive1 into e1-m-Body_primitive3, frame 21: expected 0.00792823022390331 to be less than 0.0055"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "a0d6ca0526fc101c"
+  },
+  {
+   "name": "optyka jak na figurze z części",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts shows optics and arm implants on the rig, then on the model's head and forearm: AssertionError: expected 0.013593750000000002 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "e2e387fccd74a2ac"
+  },
+  {
+   "name": "podniesienie leżącej schodzi zawsze jak przy wstawaniu",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/lying-lift.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-lift.test.ts > a lying figure's lift comes on from a little over half of her standing hips down, and as she rises goes before she bows her head (ADR-0132 E8s): AssertionError: expected +0 to be close to -3, received difference is 3, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/lying-lift.test.ts"
+   ],
+   "key": "a49676fb42c8223e"
+  },
+  {
+   "name": "materiał dodatku jak powłoki",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts puts garment add-ons on the rig's head and body while undressed: AssertionError: expected ShaderMaterial{ …(108) } not to be ShaderMaterial{ …(108) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "a65c94ed43802805"
+  },
+  {
+   "name": "dawny krok włosów z tempem",
+   "file": "packages/engine/src/renderer/spring-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/spring-bones-same.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/spring-bones-same.test.ts > SpringBones: shared collider centres give the old turns (ADR-0079 E3b) to the bit over 300 steps, through a teleport and with spheres on the plait itself: AssertionError: expected 3 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/spring-bones-same.test.ts"
+   ],
+   "key": "febe643283ad4833"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "dłoń w ruchu w górę",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "moving: 0.004",
+    "zamiana": "moving: 0.012",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-load.test.ts"
+    ]
+   },
+   {
+    "nazwa": "optyka jak na figurze z części",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "!!head, head ?",
+    "zamiana": "!head, head ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podniesienie leżącej schodzi zawsze jak przy wstawaniu",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "RISING.includes(way) ? LOW.rising : LOW.up",
+    "zamiana": "LOW.rising",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lying-lift.test.ts"
+    ]
+   },
+   {
+    "nazwa": "materiał dodatku jak powłoki",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "shell ? \"charVertexColor\" : spec.preset",
+    "zamiana": "\"charVertexColor\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dawny krok włosów z tempem",
+    "plik": "packages/engine/src/renderer/spring-bones.ts",
+    "tekst": "const pace = this.steady && this.lastStep > 0",
+    "zamiana": "const pace = this.lastStep > 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/spring-bones-same.test.ts"
+    ]
+   }
+  ]
+ }
+}

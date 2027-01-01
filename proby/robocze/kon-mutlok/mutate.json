@@ -1,0 +1,186 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/kon-mutlok.json",
+ "ref": "HEAD",
+ "sha": "9c178a78ed498f872c5f7dddac8b040390d93368",
+ "baseline": {
+  "files": 5,
+  "tests": 180,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "włosy dawne z tempem",
+   "file": "packages/engine/src/renderer/spring-bones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/spring-bones-same.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/spring-bones-same.test.ts > SpringBones: shared collider centres give the old turns (ADR-0079 E3b) to the bit over 300 steps, through a teleport and with spheres on the plait itself: AssertionError: expected 3 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/spring-bones-same.test.ts"
+   ],
+   "key": "febe643283ad4833"
+  },
+  {
+   "name": "każde wstawanie od 0,36",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 58,
+   "tests": [
+    "tools/animations/test/wysokosci.test.ts"
+   ],
+   "key": "8e3ab5f55e9660ea"
+  },
+  {
+   "name": "ruch arm-clip-gaits",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 39,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/arm-clip-gaits.test.ts"
+   ],
+   "key": "1ebe3c1e3815ad47"
+  },
+  {
+   "name": "ruch arm-clip",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 81,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 57,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts"
+   ],
+   "key": "af085766d56bf6d8"
+  },
+  {
+   "name": "ruch arm-load",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 41,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > a jacket put on in the game (G-2098) `seki_jacket`: her own arms make room for it, and come back when it is off: AssertionError: fore e1-m-Body_primitive1 into e1-m-Body_primitive3, frame 21: expected 0.00792823022390331 to be less than 0.0055"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ],
+   "key": "a0d6ca0526fc101c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "lokalnie",
+  "mutacje": [
+   {
+    "nazwa": "włosy dawne z tempem",
+    "plik": "packages/engine/src/renderer/spring-bones.ts",
+    "tekst": "const pace = this.steady && this.lastStep > 0",
+    "zamiana": "const pace = this.lastStep > 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/spring-bones-same.test.ts"
+    ]
+   },
+   {
+    "nazwa": "każde wstawanie od 0,36",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "RISING.includes(way) ? LOW.rising : LOW.up",
+    "zamiana": "LOW.rising",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/animations/test/wysokosci.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ruch arm-clip-gaits",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "moving: 0.004",
+    "zamiana": "moving: 0.012",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-clip-gaits.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ruch arm-clip",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "moving: 0.004",
+    "zamiana": "moving: 0.012",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-clip.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ruch arm-load",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+    "tekst": "moving: 0.004",
+    "zamiana": "moving: 0.012",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/arm-load.test.ts"
+    ]
+   }
+  ]
+ }
+}

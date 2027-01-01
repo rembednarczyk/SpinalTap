@@ -1,0 +1,361 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v2-g-mut.json",
+ "ref": "HEAD",
+ "sha": "b772e1b34b963b1c298fe4c426dcb609f9ea00b4",
+ "baseline": {
+  "files": 5,
+  "tests": 44,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2323: chod nie pyta o auta",
+   "file": "packages/sim/src/systems/ai/ganger-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 19,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew.test.ts > the crew of Tessen's patrol car on a call (ADR-0116 stage 5b) two guards get out by their doors, stand by the place while it is secured, keep an eye on her, and get back in (median of seeds 9, 17, 404): AssertionError: expected 4.170495135077383 to be less than 1.5",
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) held up there for 13 s, no longer, it still drives all the way to its call, its crew at the place: AssertionError: expected -1 to be greater than 45.78333333333333"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "9cb37fbaed7cda6a"
+  },
+  {
+   "name": "G-2323: bez celu dalszej drogi",
+   "file": "packages/sim/src/systems/ai/ganger-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-post.test.ts > the crew's posts by a wall are where a body has room: both stand by the place on route 24 (185.93 to 222.78, 8.24 beside it, 0 up), and walk at no wall: AssertionError: expected 3.1 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "9c42bdbabb35de77"
+  },
+  {
+   "name": "led nie czyszczone",
+   "file": "packages/sim/src/systems/ai/ganger-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "66f22d5e5c08ec8a"
+  },
+  {
+   "name": "G-2318: wysiadajacy idzie na sam posterunek",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 15,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-post.test.ts > the crew's posts by a wall are where a body has room: both stand by the place on route 54 (44.24 to 30.68, 9.81 beside it, 0 up), and walk at no wall: AssertionError: expected 3.1 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "13d41095a78c0f40"
+  },
+  {
+   "name": "drugi straznik nie liczony przy wysiadaniu",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 28,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-post.test.ts > the crew's posts by a wall are where a body has room: both stand by the place on route 22 (71.95 to 47.67, 6.81 beside it, 0 up), and walk at no wall: AssertionError: expected 3.0999999999999996 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "150911039066a39e"
+  },
+  {
+   "name": "ponowne szukanie bez drugiego",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "dda3e7ba92022890"
+  },
+  {
+   "name": "G-2322: nic nie liczone wczesniej",
+   "file": "packages/sim/src/systems/ai/near-ahead.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 28,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) by her standing by it at (-304, -226) its crew gets out and walks 56 m to its call: AssertionError: expected 205355 to be less than 30000"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "6591b7226297ce08"
+  },
+  {
+   "name": "miejsce bez drogi tam",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 44,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-post.test.ts > the crew's posts by a wall are where a body has room: both stand by the place on route 22 (71.95 to 47.67, 6.81 beside it, 0 up), and walk at no wall: AssertionError: expected 3.1 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts"
+   ],
+   "key": "0ba35fb13cb8dfbe"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator runda 2",
+  "mutacje": [
+   {
+    "nazwa": "G-2323: chod nie pyta o auta",
+    "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+    "tekst": "const { x, z } = roundCars(ctx, self.position, { x: goalX, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };",
+    "zamiana": "const { x, z } = (roundCars, { x: goalX, z: goalZ });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2323: bez celu dalszej drogi",
+    "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+    "tekst": "{ x: goalX, z: goalZ }, this.led)",
+    "zamiana": "{ x: goalX, z: goalZ }, null)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "led nie czyszczone",
+    "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+    "tekst": "    this.led = null;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2318: wysiadajacy idzie na sam posterunek",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "home: roomBy(ctx, doorOnGround(ctx, { ...car.position, yaw: car.yaw }, i, car.position.y), postOf(car.position, u.call.at, i), homesOf(ctx, u)) };",
+    "zamiana": "home: onGround(ctx, postOf(car.position, u.call.at, i)) };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drugi straznik nie liczony przy wysiadaniu",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "postOf(car.position, u.call.at, i), homesOf(ctx, u)) };",
+    "zamiana": "postOf(car.position, u.call.at, i), []) };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ponowne szukanie bez drugiego",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "{ ...goal, y: u.call.at.y }, homesOf(ctx, u, e));",
+    "zamiana": "{ ...goal, y: u.call.at.y }, []);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2322: nic nie liczone wczesniej",
+    "plik": "packages/sim/src/systems/ai/near-ahead.ts",
+    "tekst": "  const { built } = memoOf(world, NEAR_WINDOW);\n",
+    "zamiana": "  const { built } = memoOf(world, NEAR_WINDOW);\n  if (built) return true;\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miejsce bez drogi tam",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "      if (reaches(ctx, door, p)) return p;",
+    "zamiana": "      return p;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts"
+    ]
+   }
+  ]
+ }
+}
