@@ -62,4 +62,18 @@ describe("her kick at a sprint (G-2368)", () => {
     expect(far).toBeLessThan(most);
     expect(low).toBeGreaterThan(-0.03);
   });
+
+  it("begun in a dodge's roll it waits for her to come up: the roll's clip has all of her (G-2371)", async () => {
+    const a = await jumps.actor(true, "seki", 60);
+    Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+    a.go(0.9, () => ({ speed: SPEED }));
+    let far = 0;
+    for (let k = 1; k <= 90; k++) {
+      const t = k / 60;
+      if (k === 21) startSwing(a.rig, 0, WINDUP, RECOVERY, { own: true, move: "kick" });
+      far = Math.max(far, a.step(t < 0.88 ? { speed: 3.3, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed: SPEED }));
+    }
+    a.leave();
+    expect(far).toBeLessThan(0.2);
+  });
 });

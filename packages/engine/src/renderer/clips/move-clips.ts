@@ -13,6 +13,7 @@ import { freeHips } from "./full-pose";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
 import { outOfLanding } from "./roll-at";
+import { rollWeight } from "./roll-clips";
 import { endTaunt } from "./taunt-clip";
 
 /*
@@ -128,9 +129,10 @@ export const hopAt = (elapsed: number, windup: number): number => {
 export const hopOf = (sw: { readonly move?: MeleeMove; readonly own?: boolean; readonly air?: boolean; readonly elapsed: number; readonly windup: number } | null): number =>
   sw?.move === "kick" && sw.own && !sw.air ? HOP.high * hopAt(sw.elapsed, sw.windup) : 0;
 
+/** None in a dodge's roll, whose clip has all of her: a kick begun in one comes as she comes up (G-2371). */
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
-  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high)) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high)) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));
 };
 
 /**
@@ -177,7 +179,7 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   if ((flying && !sw.air) || outOfLanding.has(sw)) freeHips(rig, w);
   offToes(rig, w * (flying ? 1 : still));
   if (!flying) plant(rig, under, w, still);
-  rig.body.position.y += hopOf(sw) * (1 - rig.airBlend);
+  rig.body.position.y += hopOf(sw) * (1 - rig.airBlend) * (1 - rollWeight(rig.roll, rig.full));
   return x;
 };
 

@@ -107,6 +107,26 @@
    ]
   },
   {
+   "nazwa": "kopnięcie nie ustępuje przewrotowi",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "(1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));",
+   "zamiana": "(1 - rig.knockout);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/kick-sprint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wybicie zostaje w przewrocie",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "hopOf(sw) * (1 - rig.airBlend) * (1 - rollWeight(rig.roll, rig.full))",
+   "zamiana": "hopOf(sw) * (1 - rig.airBlend)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/kick-sprint.test.ts"
+   ]
+  },
+  {
    "nazwa": "oko nie idzie w górę",
    "plik": "packages/engine/src/camera/camera-rig.ts",
    "tekst": " + this.meleeView.up * own;",
