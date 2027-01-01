@@ -49,6 +49,16 @@ describe("the crew's posts by a wall", () => {
   });
 });
 
+describe("a call's place past the steering's window", () => {
+  it("is where the crew sets out for, though no way to it is known yet", () => {
+    const sim = crewAt(24, 26, 82, 7);
+    expect(until(sim, () => crewOf(sim).length === 2, 30)).toBe(true);
+    const [car, at] = [carOf(sim)!.position, unitOf(sim)!.call.at];
+    expect(Math.hypot(car.x - at.x, car.z - at.z)).toBeGreaterThan(50);
+    for (const g of crewOf(sim)) expect(Math.hypot(g.ai!.home.x - at.x, g.ai!.home.z - at.z)).toBeLessThan(2.9);
+  });
+});
+
 /** A call with a block `half` m each way round its place put there as the car parks: the guards' farthest from it, of where they are headed and of their doors. */
 const blocked = (half: number) => {
   const sim = called(1);
