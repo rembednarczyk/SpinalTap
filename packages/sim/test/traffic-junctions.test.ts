@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, trafficLanes, trafficRoutes } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, projectOn, trafficLanes, trafficRoutes } from "../src/content/traffic";
 import { deptakMouthRoutes, ontoRings } from "../src/content/traffic-deptak";
 import { laneDrops } from "../src/content/traffic-drops";
+import { ownEnd, slice } from "../src/content/traffic-lane";
 import { ontoLanes } from "../src/content/traffic-merges";
 import { alchemiaRampRoutes } from "../src/content/traffic-ramp";
 import { JUNCTION_REACH, deepInMap, joinAtJunctions, junctionJoins } from "../src/content/traffic-junctions";
@@ -118,8 +119,9 @@ describe("turns at junctions (ADR-0055)", () => {
     const lost = TRAFFIC_LANES.find((r) => r.street === "Furmańska" && Math.hypot(end(r).x - 632.3, end(r).z - 252) < 4 && Math.hypot(r.points[0]![0] - 625.7, r.points[0]![1] - 160) < 4)!;
     expect(joinOf(lost)).toBeUndefined();
     const stuck = TRAFFIC_ROUTES.find((r) => r.id === lost.id)!;
-    expect(stuck.length).toBeLessThan(lost.length);
-    const e = end(stuck);
+    // Since G-2288 it turns left across there from its own end, held short as before.
+    expect(ownEnd(stuck)).toBeLessThan(lost.length);
+    const e = pointAt(stuck.points, ownEnd(stuck));
     for (const j of joins) for (const [x, z] of j.arc) expect(Math.hypot(x - e.x, z - e.z)).toBeGreaterThanOrEqual(5);
   });
 
@@ -176,12 +178,21 @@ describe("turns at junctions (ADR-0055)", () => {
     expect(again).toEqual(JUNCTION_ROUTES);
     expect(laneDrops(deptakMouthRoutes(again, TRAFFIC_LANES))).toEqual(CITY_ROUTES);
     // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-1008)
-    // and the lanes merged into another street's (G-1597): those run on from their own end along their merge's arc.
+    // and the lanes merged into another street's or turning into it (G-1597, G-2288): those run on along their arc.
     expect(TRAFFIC_ROUTES).toEqual(ontoLanes(ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)])));
     const merged = (i: number) => TRAFFIC_ROUTES[i]!.then !== undefined && TRAFFIC_ROUTES[TRAFFIC_ROUTES[i]!.then!.route]!.ring !== true;
     const kept = (rs: readonly TrafficRoute[]) => rs.filter((_, i) => !merged(i));
     expect(kept(TRAFFIC_ROUTES.slice(0, CITY_ROUTES.length)).map(withoutLink)).toEqual(kept(CITY_ROUTES));
-    for (const [i, r] of CITY_ROUTES.entries()) if (merged(i)) expect(TRAFFIC_ROUTES[i]!.points.slice(0, r.points.length)).toEqual(r.points);
+    for (const [i, r] of CITY_ROUTES.entries()) {
+      if (!merged(i)) continue;
+      // Its own way up to where its arc begins: its end, or where a turn starts short of it (G-2288).
+      const own = slice(TRAFFIC_ROUTES[i]!.points, 0, ownEnd(TRAFFIC_ROUTES[i]!));
+      expect(own.slice(0, -1), r.id).toEqual(r.points.slice(0, own.length - 1));
+      const [x, z] = own.at(-1)!;
+      const at = projectOn(r.points, x, z);
+      expect(at.d, r.id).toBeLessThan(0.01);
+      expect(r.length - at.s, r.id).toBeLessThanOrEqual(6.01);
+    }
     expect(junctionJoins(TRAFFIC_LANES)).toEqual(junctionJoins(TRAFFIC_LANES));
   });
 
