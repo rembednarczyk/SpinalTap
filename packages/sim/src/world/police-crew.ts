@@ -2,14 +2,16 @@ import { type CarPose, type Vec3, bodySpec } from "@seki/core";
 import type { Entity } from "./components";
 import type { CrewAct } from "./components/police";
 import type { SimContext } from "./context";
+import { STEP_HEIGHT } from "../systems/step";
 import { aboveGround } from "./ground";
 import { CREW_SIZE, crewInside, seatNow, seatsOut, takeWheel } from "./police-seats";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
 import { enemyScalingIn } from "./enemy-scaling";
 import { incapacitated } from "./takedown";
+import { fits, solidGaps } from "./vehicle/beside-car";
 import { doorTarget, onTheWay, seatInWorld, startAct, stepAct } from "./vehicle/car-act";
-import { doorFacing, doorSpot, exitSpot, nextRound, stepApproach } from "./vehicle/door-approach";
+import { doorFacing, doorSpot, exitSpot, stepApproach } from "./vehicle/door-approach";
 import { driveModeOf } from "./vehicle/drive-mode";
 import { attitude } from "./vehicle/frame";
 import type { CarState } from "./vehicle/state";
@@ -68,12 +70,37 @@ const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
   return { x: at.x - (dz / l) * side, y: at.y, z: at.z + (dx / l) * side };
 };
 
+/** How far off his post one stands at most where a wall or a post of the street's leaves his body no room on it (m), and the steps it is looked for by. */
+const OFF_POST = 2;
+const OFF_STEP = 0.25;
+const ROUND = 12;
+
+/**
+ * The post itself where a body has room between the solids there, else the nearest place by it that has, on the car's side of
+ * equals (G-2318): with the post by a wall, or in it, he walked at it with the wall across his way, ever slower along it.
+ */
+const roomBy = (ctx: SimContext, car: Flat, post: Vec3): Vec3 => {
+  const { walls, parked } = solidGaps(ctx, post, OFF_POST + 1, ctx.streamer.ground.heightAt(post.x, post.z, post.y + STEP_HEIGHT));
+  const gaps = [...walls, ...parked];
+  if (fits(gaps, post)) return post;
+  for (let r = OFF_STEP; r <= OFF_POST; r += OFF_STEP) {
+    let best: Vec3 | null = null;
+    for (let k = 0; k < ROUND; k++) {
+      const a = (2 * Math.PI * k) / ROUND;
+      const p = { x: post.x + r * Math.sin(a), y: post.y, z: post.z + r * Math.cos(a) };
+      if (fits(gaps, p) && (!best || flat(p, car) < flat(best, car))) best = p;
+    }
+    if (best) return best;
+  }
+  return post;
+};
+
 /** The way on foot of each of the crew in `car`, as it stands: from where he gets out by his door to his post at the call's place, both on the ground. */
 export const crewWays = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] => {
   const onGround = (p: Vec3): Vec3 => ({ ...p, y: p.y - aboveGround(ctx.world, p) });
   return crewInside(u).map((i) => {
     const out = exitSpot(car.car, i === 1);
-    return [onGround({ x: car.position.x + out.x, y: car.position.y, z: car.position.z + out.z }), onGround(postOf(car.position, u.call.at, i))];
+    return [onGround({ x: car.position.x + out.x, y: car.position.y, z: car.position.z + out.z }), onGround(roomBy(ctx, car.position, postOf(car.position, u.call.at, i)))];
   });
 };
 
@@ -111,7 +138,7 @@ export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
     const out = exitSpot(car.car, right);
     watch.sent += 1;
     const g = reinforcementEntity(ctx.streamer.takeId(), watch.sent, ctx.tick, "tessen_guard", { x: car.position.x + out.x, y, z: car.position.z + out.z }, enemyScalingIn(ctx));
-    if (g.ai) g.ai = { ...g.ai, home: postOf(car.position, u.call.at, i) };
+    if (g.ai) g.ai = { ...g.ai, home: roomBy(ctx, car.position, postOf(car.position, u.call.at, i)) };
     g.yaw = car.yaw;
     ctx.world.add(g);
     const key = securityKey(g.security!);
@@ -123,15 +150,15 @@ export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
 };
 
 /** Where the man of seat `i` heads for now: his post by the place, or at `remount` his own door, whoever else is back in, late or dead (G-1294). */
-const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat => {
-  if (u.stage !== "remount") return postOf(parked, u.call.at, i);
+const goalOf = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat => {
+  if (u.stage !== "remount") return roomBy(ctx, parked, postOf(parked, u.call.at, i));
   return car ? doorSpot(car.car, i === 1) : doorOf(parked, i);
 };
 
 /**
  * Each of the crew on its feet and out of its clip heads for its goal (`goalOf`): its post, or its
- * door to get back in by. The guards' walk goes round walls, not round a car: with the car's body
- * across its way it goes round the box's corners first (`nextRound`, as she does to her door). One its car `kept` by it
+ * door to get back in by; the guards' walk goes round the walls and round the cars standing there, its own among them
+ * (`round-cars.ts`, G-2323). One its car `kept` by it
  * (`keepsCrew`) and not fighting drops any lead it had: the guards' AI walks to a lead before its post (G-1837).
  */
 export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, kept = false): void => {
@@ -139,8 +166,7 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
   members(ctx, u).forEach((e, i) => {
     if (!standing(e) || !e.ai || u.acts.some((a) => a.key === u.crew[i])) return;
     if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
-    const goal = goalOf(u, car, parked, seats[i]!);
-    const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
+    const to = goalOf(ctx, u, car, parked, seats[i]!);
     // On a slope the level of the call's place is another floor by its door: it walked straight back, up to the first wall (G-2290).
     const apart = u.stage === "remount" ? Math.abs(aboveGround(ctx.world, { x: to.x, y: u.call.at.y, z: to.z })) : 0;
     const y = car && apart > OTHER_FLOOR ? car.position.y : u.call.at.y;
@@ -160,7 +186,7 @@ export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: 
     const [key, seat] = [keys[i]!, seats[i]!];
     if (u.acts.some((a) => a.key === key)) return;
     if (!standing(e) || !e.ai) return seatNow(u, key, "gone");
-    if (!able(ctx, e) || flat(e.position, goalOf(u, car, parked, seat)) > IN_REACH) {
+    if (!able(ctx, e) || flat(e.position, goalOf(ctx, u, car, parked, seat)) > IN_REACH) {
       if (waited) seatNow(u, key, "gone");
     } else if (!car) {
       ctx.world.remove(e);
