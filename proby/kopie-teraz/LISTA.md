@@ -1,4 +1,4 @@
-- feat/adr0142-c4-wlaczenie: f09d151417df02ab0953880f399722ce3e3a5f51, worktree cien-c4, odtworzenie: git fetch <plik> feat/adr0142-c4-wlaczenie:feat/adr0142-c4-wlaczenie
+- feat/adr0142-c4-wlaczenie: dfe3d5fb40e2b966e14b671dc580ac9f40f177ce, worktree cien-c4, odtworzenie: git fetch <plik> feat/adr0142-c4-wlaczenie:feat/adr0142-c4-wlaczenie
 - feat/adr0132-e14j-dobycie: 340f2a622faef0a4d430fab16ad67658969179ac, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
 - feat/kopniecie-sprint: c6443138c50cc1ea3a6a926d0c67bff27d74edc1, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/ladowanie-przewrot-2: 61200549450570efb2f84b8c3cd477c2e22eb53d, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2

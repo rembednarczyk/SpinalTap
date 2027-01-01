@@ -20,6 +20,44 @@ index ffa17c318..1513c72bd 100644
      holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
      closeHand(rig, 0, 0.6, left);
    }
+diff --git a/packages/engine/src/renderer/character-kit.ts b/packages/engine/src/renderer/character-kit.ts
+index 3a6778f67..838c9a0f0 100644
+--- a/packages/engine/src/renderer/character-kit.ts
++++ b/packages/engine/src/renderer/character-kit.ts
+@@ -1,4 +1,6 @@
+ import type { AppearanceDescriptor, EntityId, WeaponLook } from "@seki/core";
++import { WeaponHands } from "./weapon-hands";
++import type { HumanoidRetarget } from "./model-rig";
+ import { type AbstractMesh, type Scene, TransformNode } from "../babylon";
+ import type { CameraRig } from "../camera/camera-rig";
+ import { fadeWithFigure } from "../npr/body-dither";
+@@ -32,6 +34,7 @@ export class CharacterKit {
+   private readonly weapons: WeaponMounts;
+   /** Weapons and garment add-ons per character, from `setAppearance`. */
+   readonly loadouts: Loadouts;
++  readonly hands: WeaponHands;
+   private readonly held = new Map<EntityId, WeaponLook | null>();
+   /** The rig armed per character, so the one the camera takes can be told its hand is empty. */
+   private readonly rigs = new Map<EntityId, CharacterRig>();
+@@ -46,11 +49,18 @@ export class CharacterKit {
+     this.view = new ViewWeapon(this.weapons, deps.camera);
+     this.hands = new FppHands(deps.scene, deps.library, deps.camera);
+     this.loadouts = new Loadouts(deps.scene, deps.materials, this.weapons, (meshes) => {
++    this.hands = new WeaponHands(this.loadouts);
+       fadeWithFigure(meshes);
+       for (const m of meshes) deps.shadow.addCaster(m);
+     }, undefined, deps.lite);
+   }
+ 
++  /** Weapons where they are this frame, and the hand on its way to one (ADR-0132 E14j); after the model followed the rig. */
++  carry(rig: CharacterRig, model: HumanoidRetarget | undefined, dt: number): void {
++    this.loadouts.update(rig);
++    this.hands.reach(rig, model, dt);
++  }
++
+   heldOf(id: EntityId): WeaponLook | null {
+     return this.held.get(id) ?? null;
+   }
 diff --git a/packages/engine/src/renderer/character-poses.ts b/packages/engine/src/renderer/character-poses.ts
 index a9d96ed99..3a68967b9 100644
 --- a/packages/engine/src/renderer/character-poses.ts
@@ -47,51 +85,60 @@ index a77e04c3c..143c87ccb 100644
    handsBusy: boolean;
    /** Seki with no weapon in the active slot (the prologue, before Kaito's pistol): nothing to draw, the arm hangs free. */
 diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
-index 58960e58d..5ded89625 100644
+index 58960e58d..bc839ef00 100644
 --- a/packages/engine/src/renderer/character-views.ts
 +++ b/packages/engine/src/renderer/character-views.ts
-@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
+@@ -14,8 +14,6 @@ import { CharacterDeaths } from "./character-deaths";
  import { CharacterKit } from "./character-kit";
  import { withinDrawDistance } from "./character-lod";
  import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
 -import { layInFist, reachForWeapon, reachesForWeapon } from "./draw-reach";
-+import { layInFist, mayTakeNext, putsAwayFirst, reachForWeapon, reachesForWeapon, takeNext } from "./draw-reach";
- import { freshWorld } from "./loadout";
+-import { freshWorld } from "./loadout";
  import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, clearCutArms, hangBag, keepOffBody, reachOthers } from "./characters";
  import { markEnforcer } from "./enforcer-mark";
-@@ -53,6 +53,8 @@ interface CharacterView {
-   readonly scan: ScanClass | null;
-   /** Height of the sidewalk it stands on, eased (ADR-0041). */
-   lift: number;
-+  /** The look with another weapon in hand, once the one there is put away. */
-+  next?: AppearanceDescriptor | undefined;
- }
- 
- const builderOf = (view: CharacterDescriptor) =>
-@@ -367,6 +369,12 @@ export class CharacterViews implements FxActors {
+ import { easeLift, groundLift } from "./ground-lift";
+@@ -367,6 +365,8 @@ export class CharacterViews implements FxActors {
          applyTransform(v.rig, t, v.lift);
        }
        const kept = this.deaths.holds(v.rig);
-+      if (v.next && (kept || mayTakeNext(v.rig))) {
-+        const next = v.next;
-+        v.next = undefined;
-+        takeNext(v.rig);
-+        this.kit.arm(id, v.rig, v.name, next);
-+      }
++      const look = this.kit.hands.take(v.rig, kept || !v.rig.root.isEnabled(false));
++      if (look) this.kit.arm(id, v.rig, v.name, look);
        if (id !== followed) {
          const near = withinDrawDistance(v.rig.root.position, eye);
          // A carried body is hidden with its carrier in first person.
-@@ -482,6 +490,13 @@ export class CharacterViews implements FxActors {
+@@ -437,26 +437,11 @@ export class CharacterViews implements FxActors {
+     this.dropped.update(dt, eye);
+     this.fallen.update(dt, eye);
+     this.models.update(dt, clock);
+-    for (const v of this.views.values()) {
+-      if (!v.rig.root.isEnabled(false)) continue;
+-      this.kit.loadouts.update(v.rig);
+-      if (reachesForWeapon(v.rig, dt)) this.reach(v.rig);
+-    }
++    for (const { rig } of this.views.values()) if (rig.root.isEnabled(false)) this.kit.carry(rig, this.models.of(rig)?.retarget, dt);
+     for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
+     for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);
+   }
+ 
+-  /** The hand on its way to the weapon and with it (ADR-0132 E14j), and the model after it. */
+-  private reach(rig: CharacterRig): void {
+-    const model = this.models.of(rig)?.retarget;
+-    const weapon = model && this.kit.loadouts.drawnOf(rig);
+-    const arms = weapon && model.armsNow(freshWorld);
+-    if (!arms) return;
+-    reachForWeapon(rig, weapon, arms, freshWorld);
+-    model.update(0);
+-    layInFist(rig, weapon, freshWorld);
+-  }
+-
+   /** Hides the player's body in first person. */
+   setBodyVisible(id: EntityId, visible: boolean): void {
+     const v = this.views.get(id);
+@@ -482,6 +467,7 @@ export class CharacterViews implements FxActors {
    setAppearance(id: EntityId, appearance: AppearanceDescriptor): void {
      const v = this.views.get(id);
      if (!v || !v.rig.aiming) return;
-+    v.next = undefined;
-+    v.rig.putsAway = false;
-+    if (v.rig.root.isEnabled(false) && !v.transform.dead && this.kit.loadouts.changesWeapon(v.rig, appearance) && putsAwayFirst(v.rig)) {
-+      v.next = appearance;
-+      v.rig.putsAway = true;
-+      return;
-+    }
++    if (this.kit.hands.waits(v.rig, appearance, v.rig.root.isEnabled(false) && !v.transform.dead)) return;
      this.kit.arm(id, v.rig, v.name, appearance);
      // Made dead (a load, a chunk back): no weapon in the dead hand, it lies beside the body.
      if (v.transform.dead) layWeapon(v.rig, this.deaths.corpses.of(v.rig), this.kit, this.dropped);
