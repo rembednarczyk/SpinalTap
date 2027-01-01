@@ -14,10 +14,6 @@ const OFF_SKIN = 0.005;
 const OFF_LEGS = 0.012;
 /** ... and what is worn over them all further than either. */
 const OFF_CLOTHES = 0.016;
-/** ... and off those as they are, where they have no skin under them to be pressed in to (Seki from the generator, her belt). */
-const OFF_WORN = 0.008;
-/** ... looked for so far (m) up and down too: a belt lies between two rows of a jacket's points. */
-const WORN_ROWS = [-0.03, -0.015, 0, 0.015, 0.03] as const;
 /** A vertex with more of its weight than this on an arm is a sleeve's and does not give way. */
 const SLEEVE = 0.3;
 /** ... and with more than this on a leg it is a trouser leg's, not a skirt's. */
@@ -174,23 +170,10 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin, tucke
 /** Whether what is worn on the skeleton may give way: it has the arms' rows after its bones (`DentRows`). */
 export const hasDents = (skeleton: Skeleton): boolean => skeleton.bones.some((b) => b.name === DENTS[0]);
 
-/** Everything the file's figure is made of but her hair, told as the skin is: what a garment put on over it meets first. */
-export const wornOf = (meshes: readonly AbstractMesh[], skeleton: Skeleton): Skin => {
-  const worn = new Skin();
-  for (const m of meshes) {
-    const s = m.skeleton === skeleton && toonSourceOf(m)?.source.part !== "hair" ? read(m) : null;
-    if (s) worn.add(s);
-  }
-  return worn;
-};
-
-/**
- * The weights of a garment put on over a file's clothes (a jacket), with its room over them (G-2098): pressed in, it stays off what the clothes under it are pressed in to, and off those
- * themselves (`under`): a figure without skin under her clothes had the arm press it in through her belt and trousers in a walk (ADR-0132 E8s). Its hem goes by the legs and is no trouser leg for that.
- */
-export const garmentRoom = (garment: Skinned, skeleton: Skeleton, skin: Skin, under: Skin): Float32Array => {
+/** The weights of a garment put on over a file's clothes (a jacket), with its room over them (G-2098): pressed in, it stays off what the clothes under it are pressed in to. Its hem goes by the legs and is no trouser leg for that. */
+export const garmentRoom = (garment: Skinned, skeleton: Skeleton, skin: Skin): Float32Array => {
   const middle = middleOf(skeleton);
-  return giving(garment, skeleton, Infinity, (x, y, z) => OFF_SKIN + Math.min(skin.roomAt(x, y, z, middle) - OFF_CLOTHES, ...WORN_ROWS.map((up) => under.roomAt(x, y + up, z, middle) - OFF_WORN)));
+  return giving(garment, skeleton, Infinity, (x, y, z) => skin.roomAt(x, y, z, middle) + OFF_SKIN - OFF_CLOTHES);
 };
 
 /** How thick the forearm is with its sleeve, from the line of the elbow and the wrist (m): most of its points are within it. `meshes`: the file's, or a garment's put on over them (`worn`). */

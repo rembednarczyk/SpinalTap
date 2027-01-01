@@ -1,10 +1,10 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Quaternion, Scene, TransformNode, Vector3 } from "../src/babylon";
+import { Quaternion, Scene, TransformNode } from "../src/babylon";
 import { SpringBones } from "../src/renderer/spring-bones";
 
 /** glTF-like root (mirror + 180°) with a head and a two-joint hair strand hanging down. */
-const strand = (length = 0.1) => {
+const strand = () => {
   const scene = new Scene(new NullEngine());
   const root = new TransformNode("__root__", scene);
   root.rotationQuaternion = new Quaternion(0, 1, 0, 0);
@@ -18,9 +18,9 @@ const strand = (length = 0.1) => {
   };
   const head = node("J_Bip_C_Head", root, 1.5);
   const a = node("HairJoint-a", head, 0);
-  const b = node("HairJoint-b", a, -length);
-  node("HairJoint-c", b, -length);
-  return { root, head, a, b };
+  const b = node("HairJoint-b", a, -0.1);
+  node("HairJoint-c", b, -0.1);
+  return { root, a, b };
 };
 
 const angle = (q: Quaternion | null): number => 2 * Math.acos(Math.min(1, Math.abs(q?.w ?? 1)));
@@ -112,70 +112,5 @@ describe("SpringBones", () => {
   it("ignores models without secondary bones", () => {
     const scene = new Scene(new NullEngine());
     expect(SpringBones.create(new TransformNode("prop", scene))).toBeNull();
-  });
-});
-
-/** Seki's hair (ADR-0132 E8s): the swing is the same whatever the frames, everybody else's keeps the old step. */
-describe("SpringBones, steady", () => {
-  const LOOSE = { stiffness: 0.4, drag: 0.15, gravity: 0.15, follow: 0.75, maxAngle: 1.1 };
-  /** How far (radians) the strand trails at every tenth of a second of a run at 4 m/s and of the stand after it, at so many frames a second. */
-  const swing = (fps: number, steady: boolean): number[] => {
-    const { root, a } = strand();
-    const springs = SpringBones.create(root, { steady, settings: LOOSE })!;
-    springs.update(1 / fps);
-    return Array.from({ length: 10 }, (_, tenth) => {
-      for (let i = 0; i < fps / 10; i++) {
-        root.position.x += tenth < 5 ? 4 / fps : 0;
-        springs.update(1 / fps);
-      }
-      return angle(a.rotationQuaternion);
-    });
-  };
-  /** The furthest two swings are apart. */
-  const apart = (a: readonly number[], b: readonly number[]): number => Math.max(...a.map((v, i) => Math.abs(v - b[i]!)));
-
-  it("swings the same at 30 and at 120 frames as at 60, where the old step does not", () => {
-    const at60 = swing(60, true);
-    expect(Math.max(...at60)).toBeGreaterThan(0.45);
-    expect(apart(swing(30, true), at60)).toBeLessThan(0.08);
-    expect(apart(swing(120, true), at60)).toBeLessThan(0.06);
-    expect(apart(swing(30, false), at60)).toBeGreaterThan(0.18);
-    // At 60 frames nothing is hit here, and the two are one.
-    expect(apart(swing(60, false), at60)).toBeLessThan(1e-9);
-  });
-
-  it("comes to lie on what it hits and does not spring off it", () => {
-    /** The furthest the strand swings back from a ball beside it, moved into it and left there, in radians. */
-    const back = (steady: boolean): number => {
-      const { root, head, a } = strand();
-      const ball = { node: head, offset: new Vector3(0.06, -0.1, 0), radius: 0.04 };
-      const springs = SpringBones.create(root, { colliders: [ball], steady, settings: { ...LOOSE, follow: 0 } })!;
-      springs.update(1 / 30);
-      let most = 0;
-      for (let i = 0; i < 14; i++) {
-        root.position.x += i < 3 ? 0.03 : 0;
-        springs.update(1 / 30);
-        most = Math.max(most, -2 * Math.asin(a.rotationQuaternion!.z));
-      }
-      return most;
-    };
-    expect(back(true)).toBeLessThan(0.06);
-    expect(back(false)).toBeGreaterThan(0.3);
-  });
-
-  it.each([
-    ["a short tail 29 cm behind is left by a sprint", 0.04, 0.29, true, true],
-    ["one 31 cm behind by a teleport", 0.04, 0.31, true, false],
-    ["a long one within four of its lengths by a sprint", 0.1, 0.38, true, true],
-    ["a long one beyond them by a teleport", 0.1, 0.41, true, false],
-    ["a short one four lengths behind by a teleport in the old step", 0.04, 0.2, false, false],
-  ])("%s", (_, length, moved, steady, swings) => {
-    const { root, a } = strand(length);
-    const springs = SpringBones.create(root, { steady, settings: { ...LOOSE, follow: 0 } })!;
-    springs.update(1 / 30);
-    root.position.x += moved;
-    springs.update(1 / 30);
-    if (swings) expect(angle(a.rotationQuaternion)).toBeGreaterThan(0.5);
-    else expect(angle(a.rotationQuaternion)).toBeLessThan(1e-3);
   });
 });

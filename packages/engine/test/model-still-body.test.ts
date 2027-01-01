@@ -8,7 +8,6 @@ import type { CharacterModels } from "../src/renderer/character-models";
 import { CharacterViews } from "../src/renderer/character-views";
 import { hasStillBody, modelChoiceOf, resolveModel } from "../src/renderer/model-cast";
 import type { CharacterModelManifest, CharacterModelSpec } from "../src/renderer/model-library";
-import { SpringBones } from "../src/renderer/spring-bones";
 import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
 
 /**
@@ -99,12 +98,5 @@ describe("the characters whose body stays still (G-2005)", () => {
       expect(mei, url).toBeGreaterThan(0.005);
       disposeModelScenes();
     }
-  });
-
-  it("only Seki's hair swings by the clock, everybody else's by the frame as before (ADR-0132 E8s)", { timeout: 60_000 }, async () => {
-    const made = vi.spyOn(SpringBones, "create");
-    await swayOf(GAME, [{ kind: "heroine" }, cast("hana"), cast("mei")], BODY);
-    expect(made.mock.calls.map(([root, options]) => [root.name.split("-")[0], options!.steady]).sort()).toEqual([["e1", true], ["e2", false], ["e3", false]]);
-    made.mockRestore();
   });
 });

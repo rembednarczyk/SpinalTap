@@ -46,7 +46,7 @@ describe("Seki's textures in the game and in the menu (G-2041)", () => {
     const first = game.library.texturesOf(SEKI);
     if (later) await first;
     const [a, b] = await Promise.all([first, menu.library.texturesOf(SEKI)]);
-    expect(a.length).toBeGreaterThan(4);
+    expect(a.length).toBeGreaterThan(5);
     expect(same(inCard(b), inCard(a))).toBe(true);
     expect(new Set(inCard(a)).size).toBe(a.length);
     expect(card().length).toBe(a.length);
