@@ -1,0 +1,126 @@
+diff --git a/docs/mutacje/obchodzenie-aut.json b/docs/mutacje/obchodzenie-aut.json
+index 4f30cc8c3..9d628b1f1 100644
+--- a/docs/mutacje/obchodzenie-aut.json
++++ b/docs/mutacje/obchodzenie-aut.json
+@@ -92,6 +92,107 @@
+       "testy": [
+         "packages/sim/test/police-crew-fence.test.ts"
+       ]
++    },
++    {
++      "nazwa": "narożnik na gruncie także z wyższego piętra",
++      "plik": "packages/sim/src/systems/ai/round-cars.ts",
++      "tekst": "Math.abs(aboveGround(ctx.world, from)) < STEP_HEIGHT",
++      "zamiana": "true",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/round-cars.test.ts"
++      ]
++    },
++    {
++      "nazwa": "drogi do drzwi robione naprzód dla jednych drzwi",
++      "plik": "packages/sim/src/world/police-crew.ts",
++      "tekst": "inBy(car, doorNow(ctx, car, seats[i]!))",
++      "zamiana": "inBy(car, doorNow(ctx, car, 0))",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-fence.test.ts"
++      ]
++    },
++    {
++      "nazwa": "drogi do drzwi szukane co krok",
++      "plik": "packages/sim/src/world/police-crew.ts",
++      "tekst": "  if (all) made.set(u, ctx.tick + WAYS_AGAIN);\n",
++      "zamiana": "",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-fence.test.ts"
++      ]
++    },
++    {
++      "nazwa": "drzwi w klipie bez odsunięcia",
++      "plik": "packages/sim/src/world/police-doors.ts",
++      "tekst": "=== 1) ? 0 : BEHIND",
++      "zamiana": "=== 1) ? 0 : 0",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-fence.test.ts"
++      ]
++    },
++    {
++      "nazwa": "klip wysiadania z fotela po drugiej stronie",
++      "plik": "packages/sim/src/world/police-crew.ts",
++      "tekst": "seatInWorld(car.car, a.right), behind",
++      "zamiana": "seatInWorld(car.car, !a.right), behind",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-fence.test.ts"
++      ]
++    },
++    {
++      "nazwa": "ściana odrzucana po pudełku za blisko",
++      "plik": "packages/sim/src/world/vehicle/beside-car.ts",
++      "tekst": "if (dx * dx + dz * dz > d * d) return true;",
++      "zamiana": "if (dx * dx + dz * dz > d * d * 0.25) return true;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/round-cars.test.ts",
++        "packages/sim/test/police-crew-fence.test.ts"
++      ]
++    },
++    {
++      "nazwa": "miejsce załogi najwyżej 1,5 m od posterunku",
++      "plik": "packages/sim/src/world/police-crew.ts",
++      "tekst": "const OFF_POST = 3;",
++      "zamiana": "const OFF_POST = 1.5;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-post.test.ts"
++      ]
++    },
++    {
++      "nazwa": "miejsce załogi do 9 m od posterunku",
++      "plik": "packages/sim/src/world/police-crew.ts",
++      "tekst": "const OFF_POST = 3;",
++      "zamiana": "const OFF_POST = 9;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-post.test.ts"
++      ]
++    },
++    {
++      "nazwa": "droga od drzwi szukana co 15 kroków",
++      "plik": "packages/sim/src/world/police-crew.ts",
++      "tekst": "const LOOK_AGAIN = 30;",
++      "zamiana": "const LOOK_AGAIN = 15;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-post.test.ts"
++      ]
++    },
++    {
++      "nazwa": "droga od drzwi szukana co 90 kroków",
++      "plik": "packages/sim/src/world/police-crew.ts",
++      "tekst": "const LOOK_AGAIN = 30;",
++      "zamiana": "const LOOK_AGAIN = 90;",
++      "oczekiwanie": "pada",
++      "testy": [
++        "packages/sim/test/police-crew-post.test.ts"
++      ]
+     }
+   ]
+ }
+diff --git a/packages/sim/src/systems/ai/round-cars.ts b/packages/sim/src/systems/ai/round-cars.ts
+index 3d633bac6..18087710c 100644
+--- a/packages/sim/src/systems/ai/round-cars.ts
++++ b/packages/sim/src/systems/ai/round-cars.ts
+@@ -131,7 +131,8 @@ const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b:
+     done[piece.at] = true;
+     if (!onward && p === last) return piece.first ?? last;
+     const on = onward?.(p);
+-    if (on && open(p, on.to)) {
++    // No way by it is shorter than straight to where it leads on from.
++    if (on && apart(from, on.to) + on.rest < length && open(p, on.to)) {
+       // Past the corner already he goes on to where it leads, not back to it.
+       const past = open(from, on.to);
+       const l = (past ? apart(from, on.to) : piece.cost + apart(p, on.to)) + on.rest;
