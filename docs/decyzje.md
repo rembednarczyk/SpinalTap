@@ -960,3 +960,5 @@ Użytkownik obejrzał film z dobywaniem broni i dograł do Dysku „Rifle Put Aw
 **Przewrót po lądowaniu (użytkownik, 1.01.2027):** zgoda („Tak”) na wejście #2260 po jednej wąskiej kontroli kopnięcia i zielonych testach. Kopnięcie tuż przy lądowaniu może być gorsze niż na main o 3-5 cm na klatkę przy 60 kl./s i o 4-15 cm przy 30 kl./s (G-2367).
 
 **Kopnięcie w sprincie (użytkownik, 1.01.2027):** „może dla kopnięcia w sprincie również damy to kopnięcie co w skoku? Będzie chyba nawet dynamiczniej”, po filmie z wersją z lekkim wybiciem: „Tak, wprowadź kopnięcie ze skoku także w sprincie”. Dotyczy widoku z boku i z oczu (G-2368). Wybicie jest tylko w obrazie, zasięg i trafienie liczy symulacja jak dotąd.
+
+**Cieniowanie postaci, kolory i włączenie (użytkownik, 1.01.2027):** po rundzie 5: „W cieniowaniu nie podoba mi się jedynie to wyszarzenie kolorów - czy można coś z tym zrobić?”. Po arkuszu z żywszymi kolorami i pytaniu, czy z nimi włączyć nowe cieniowanie w grze po kontroli i testach: „Tak, cieniowanie odpowiada”. Etap C4 ADR-0142 rusza po scaleniu #2266, stary wygląd zostaje pod przełącznikiem.
