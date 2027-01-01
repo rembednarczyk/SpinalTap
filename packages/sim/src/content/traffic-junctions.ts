@@ -149,7 +149,8 @@ export const arcBetween = (a: Pick<TrafficRoute, "points" | "length">, b: Pick<T
 export const junctionJoins = (routes: readonly TrafficRoute[]): Join[] => {
   const ends = routes.map((r) => pointAt(r.points, r.length));
   const starts = routes.map((r) => pointAt(r.points, 0));
-  const joinable = (r: TrafficRoute, p: Heading & { x: number; z: number }) => r.use !== "deliveries" && deepInMap(p.x, p.z);
+  // A trolleybus line by the map's edge too: Rondo Dmowskiego's goes on into Lwowska 4 m from it, and held on its end there it stood on the roundabout (G-1638).
+  const joinable = (r: TrafficRoute, p: Heading & { x: number; z: number }) => r.use === "trolley" || (r.use !== "deliveries" && deepInMap(p.x, p.z));
   const openEnd = routes.map((r, i) => joinable(r, ends[i]!));
   const openStart = routes.map((r, i) => joinable(r, starts[i]!));
   const pairs: { from: number; to: number; way: Way; d: number }[] = [];
