@@ -54,6 +54,7 @@ export const plWorld = {
   "metro.refusal.notAtKiosk": "Bilet kupisz tylko przy kiosku.",
   "metro.refusal.sameStation": "Jesteś na tej stacji.",
   "metro.refusal.funds": "Za mało złotych na bilet.",
+  "metro.refusal.map": "Mapa przy tej stacji się nie wczytała. Spróbuj jeszcze raz.",
   // Mapa linii w kiosku i warstwa metra na mapach (ADR-0071).
   "metro.layer": "Metro",
   "metro.layer.toggle": "Linia metra na mapie",

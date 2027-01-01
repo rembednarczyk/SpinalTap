@@ -3,12 +3,11 @@ import { BODY_RADIUS } from "../../content/walker-size";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { STEP_HEIGHT } from "../../systems/step";
-import type { Aabb } from "../collision";
 import { BODY } from "../factory";
 import { solidIndexOf } from "../solid-index";
 import { closestXZ, collidersOf } from "../solids";
 import { driveModeOf } from "./drive-mode";
-import { approachPath, comesWithin, doorSpot, goesThrough, leastAlong } from "./door-approach";
+import { approachPath, doorSpot, goesThrough, leastAlong } from "./door-approach";
 import { type V3, attitude, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import { worldGround } from "./world-car";
@@ -21,18 +20,8 @@ import { worldGround } from "./world-car";
  */
 
 export type P2 = { x: number; z: number };
-/** How far a point is from the footprint of something standing there (m, 0 inside it); of a solid of the city's, with the box round it. */
-export type Gap = ((p: P2) => number) & { box?: Aabb };
-
-/** Is `p` at least `d` m off `g`: by the box round it where that is far enough, as of most of a street's walls (G-2344). */
-export const offBy = (g: Gap, p: P2, d: number): boolean => {
-  const b = g.box;
-  if (b) {
-    const [dx, dz] = [Math.max(0, b.min.x - p.x, p.x - b.max.x), Math.max(0, b.min.z - p.z, p.z - b.max.z)];
-    if (dx * dx + dz * dz > d * d) return true;
-  }
-  return g(p) >= d;
-};
+/** How far a point is from the footprint of something standing there (m, 0 inside it). */
+export type Gap = (p: P2) => number;
 
 /** Rounding let through where a body stands against something (m). */
 const TOUCH = 1e-6;
@@ -61,12 +50,10 @@ export const solidGaps = (ctx: SimContext, at: P2, reach: number, y: number): { 
       if (b.max.y <= y + STEP_HEIGHT || b.min.y >= y + BODY.height) continue;
       if (b.max.x < at.x - reach || b.min.x > at.x + reach || b.max.z < at.z - reach || b.min.z > at.z + reach) continue;
       const near = { x: 0, z: 0 };
-      const gap: Gap = (p) => {
+      (e.parkedCar ? parked : walls).push((p) => {
         closestXZ(c, p.x, p.z, near);
         return Math.hypot(p.x - near.x, p.z - near.z);
-      };
-      gap.box = b;
-      (e.parkedCar ? parked : walls).push(gap);
+      });
     }
   }
   return { walls, parked };
@@ -93,25 +80,11 @@ export const gapsNear = (ctx: SimContext, at: P2, reach: number, y: number, self
 
 /** Her body fits at `p` among `gaps`; where she is already closer to one of them at `now`, no closer than that. */
 export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
-  gaps.every((g) => offBy(g, p, (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH));
+  gaps.every((g) => g(p) >= (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH);
 
 /** Her body fits all the way `from` -> `to`, as at its end (`fits`): room past something thin is no way there (G-2172). */
-export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean => gaps.every((g) => fitsPiece(g, from, to));
-
-/** The part of a way from `p` on by `d` between `lo` and `hi`, in shares of it: where it goes in and where out. */
-const enters = (p: number, d: number, lo: number, hi: number): number => (d === 0 ? (p < lo || p > hi ? Infinity : -Infinity) : Math.min((lo - p) / d, (hi - p) / d));
-const leaves = (p: number, d: number, lo: number, hi: number): number => (d === 0 ? Infinity : Math.max((lo - p) / d, (hi - p) / d));
-
-/** Does the way a -> b stay out of the box with `d` m round it: no need to ask how far off what is in it (G-2344)? */
-export const passesBy = ({ min, max }: Aabb, a: P2, b: P2, d: number): boolean => {
-  const [dx, dz] = [b.x - a.x, b.z - a.z];
-  const [x0, x1, z0, z1] = [min.x - d, max.x + d, min.z - d, max.z + d];
-  return Math.max(0, enters(a.x, dx, x0, x1), enters(a.z, dz, z0, z1)) > Math.min(1, leaves(a.x, dx, x0, x1), leaves(a.z, dz, z0, z1));
-};
-
-/** The same past one gap, or with `near` no nearer than that (m). */
-export const fitsPiece = (g: Gap, from: P2, to: P2, near = BODY_RADIUS): boolean =>
-  (!!g.box && passesBy(g.box, from, to, BODY_RADIUS)) || !comesWithin(g, from, to, Math.min(BODY_RADIUS, near, g(from)) - TOUCH);
+export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean =>
+  gaps.every((g) => leastAlong(g, from, to) >= Math.min(BODY_RADIUS, g(from)) - TOUCH);
 
 /** The step a gap's slope is read over (m). */
 const SLOPE = 1e-4;
