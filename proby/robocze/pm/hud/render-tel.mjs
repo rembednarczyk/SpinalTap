@@ -1,0 +1,10 @@
+import pw from "/opt/node-tools/node_modules/playwright/index.js"; import { readFileSync } from "node:fs";
+const src = readFileSync("plansze.mjs", "utf8"); const R = readFileSync("render.mjs", "utf8").match(/const R = "(.*?)"/)[1];
+const f = (w, s) => `@font-face{font-family:Rajdhani;font-weight:${w};src:url(data:font/woff2;base64,${readFileSync(`${R}rajdhani-${s}-${w}-normal.woff2`).toString("base64")})${s === "latin-ext" ? ";unicode-range:U+0100-02FF" : ""}}`;
+const css = [600, 700].flatMap((w) => [f(w, "latin-ext"), f(w, "latin")]).join("");
+const T = JSON.parse(readFileSync("sceny-tel.json")); const b = await pw.chromium.launch(); const p = await b.newPage({ viewport: { width: 1800, height: 810 } });
+await p.setContent(`<style>${css}body{margin:0;background:#000}</style><div id=r style="position:relative;width:1800px;height:810px;overflow:hidden"></div><span style="font:600 9px Rajdhani">ą</span><span style="font:700 9px Rajdhani">a</span>`); await p.addScriptTag({ path: "hud.js" });
+for (const [sc, W] of Object.entries(T)) { const bg = `data:image/png;base64,${readFileSync(`tel/${sc}.png`).toString("base64")}`;
+  for (const w of process.argv[2] ? [...process.argv[2]] : ["A", "B", "C", "D"]) { await p.evaluate(async ([w, sc, W, bg]) => { await document.fonts.ready; const r = document.getElementById("r"); r.innerHTML = `<img src="${bg}" style="width:1800px;height:810px;position:absolute">` + telefon(w, sc, W); await r.querySelector("img").decode(); }, [w, sc, W, bg]); await p.screenshot({ path: `out/tel-${w}-${sc}.png` }); } }
+await p.evaluate(async ([bg, m]) => { const r = document.getElementById("r"); r.innerHTML = `<img src="${bg}" style="width:1800px;height:810px;position:absolute">` + zadanieTel(m); await r.querySelector("img").decode(); await new Promise((q) => setTimeout(q, 400)); }, [`data:image/png;base64,${readFileSync("tel/auto.png").toString("base64")}`, `data:image/png;base64,${readFileSync("tlo/mapa-dzis.png").toString("base64")}`]); await p.screenshot({ path: "out/tel-zadanie.png" });
+await b.close();

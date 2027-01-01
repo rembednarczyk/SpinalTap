@@ -1,6 +1,5 @@
-- feat/adr0142-c4-wlaczenie: 08c600b6c06e6e6695544c3d34f76afbc7939b84, worktree cien-c4, odtworzenie: git fetch <plik> feat/adr0142-c4-wlaczenie:feat/adr0142-c4-wlaczenie
+- feat/adr0142-c4-wlaczenie: a8e2be35864209086a00d0143585d09e8623d1db, worktree cien-c4, odtworzenie: git fetch <plik> feat/adr0142-c4-wlaczenie:feat/adr0142-c4-wlaczenie
 - feat/adr0132-e14j-dobycie: 1b04c41fdea55a8cfa52fcfe39923e41b92552ae, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
-- feat/kopniecie-sprint: c6443138c50cc1ea3a6a926d0c67bff27d74edc1, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
-- fix/ladowanie-przewrot-2: 61200549450570efb2f84b8c3cd477c2e22eb53d, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
+- feat/kopniecie-sprint: 7c33574b4584353f0fa16bb116bfee9dede3214d, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/luk-chmielnej: 4a7d3776611974a05729bac13e56b7a18dd665ce, worktree luk, odtworzenie: git fetch <plik> fix/luk-chmielnej:fix/luk-chmielnej
 - fix/rondo-pierwszenstwo: 23f2008f3105cbb3b40787af57f6f355939658b2, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

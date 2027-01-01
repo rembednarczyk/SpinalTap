@@ -9,8 +9,8 @@ fix: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
 - puszczenie i kucnięcie: 1,71 | 0,12 m; 1,82 | 0,25 m
 - unik: 0,91 | 0,13 m; 0,76 | 0,27 m
 - kopnięcie (304 pomiary): 1,95 | 0,30 m; 1,80 | 0,40 m
-- mocny cios zaczęty w locie tuż przed lądowaniem: 0,49 | 0,17 m; 0,48 | 0,13 m
-- kopnięcie zaczęte w locie tuż przed lądowaniem: 1,94 | 0,25 m; 1,80 | 0,31 m
+- mocny cios zaczęty w locie przed lądowaniem: 0,49 | 0,17 m; 0,48 | 0,13 m (w drugiej sondzie, 0,01-0,5 s przed ziemią, po zmianie do 0,19 m przy 60 kl./s)
+- kopnięcie zaczęte w locie przed lądowaniem: 1,94 | 0,28 m; 1,83 | 0,33 m
 
 `roll-landing.test.ts` na main pada. Pilnuje też, że kopnięcie i mocny cios w chwili trafienia nie mają już resztek przewrotu.
 
@@ -19,6 +19,6 @@ fix: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
 - policjant w dawnym ruchu (`?ruch=dawny`), trafiony 0,4 s po lądowaniu: 0,17 m (main 0,14)
 - przy mocnym ciosie stopa chwilami wchodzi w ziemię do 19 cm (main do 14), G-2367
 - mocny cios w pierwszych 0,07 s po lądowaniu: do 0,19 m przy 60 kl./s, w pojedynczych chwilach do 10 cm gorzej niż main, G-2367
-- unik w trakcie kopnięcia albo mocnego ciosu po przewrocie: do 1,36 m przy 60 kl./s i 2,11 m przy 30 (main 1,39 i 2,12), G-2371
+- unik w trakcie kopnięcia albo mocnego ciosu po lądowaniu, tylko w sondzie klipów (gra nie zaczyna uniku przed końcem ciosu): do 2,04 m przy 60 kl./s i 2,11 m przy 30 (main 2,34 i 2,16), a przy mocnym ciosie w pojedynczych chwilach do 1,1 m gorzej niż main, G-2371
 
 **Nie sprawdzono:** obrazu w przeglądarce; pełne e2e liczy CI.
