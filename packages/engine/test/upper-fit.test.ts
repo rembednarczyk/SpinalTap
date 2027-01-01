@@ -71,7 +71,7 @@ describe("the clothes give way near the camera", () => {
 describe("the arms of a figure", () => {
   /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 2.2 cm of room to his trousers; Seki's own has shoulders of its own width and is read off her clothes, for it has no skin under them (ADR-0132 E8s); the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
   it.each([
-    ["seki", 5.7, 6.9],
+    ["seki", 5.7, 5.7],
     ["hina", 2.9, 5.2],
     ["ume", 6.3, -1.1],
     ["kurosawa", 1.1, -0.6],

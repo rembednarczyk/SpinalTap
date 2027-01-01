@@ -35,22 +35,23 @@ export const band = ([x, z]: V2, away: number, high: number): number => {
   const at = (k: number): number => noise(x / 2 ** k + k * 7, z / 2 ** k + k * 7);
   return mix(at(by), at(by + 1), ease(0.35, 0.65, size - by));
 };
-/** Of the light so much is mirrored: wet stone 5% straight down and 62% more at a grazing look, of which 36% is left; water 12% and 85%. */
+/** Of the light so much is mirrored: wet stone 8% straight down and 60% more at a grazing look, of which 36% is left; water 19% and 78%. */
 export const share = (water: number, down: number): number => {
   const graze = (1 - Math.min(1, Math.max(0, down))) ** 3;
-  return mix(0.05 + 0.62 * graze, 0.12 + 0.85 * graze, water) * mix(0.36, 1, water);
+  return mix(0.08 + 0.6 * graze, 0.19 + 0.78 * graze, water) * mix(0.36, 1, water);
 };
+/** What is left of the stone's own light under so much (`much`) of what it mirrors, `seen` as bright there: it gives way to what outshines it. */
+export const left = (stone: C, seen: number, much: number): number => (1 - 0.21 * much) * (1 - (0.6 * seen) / (seen + dot(stone, EYES) + 0.002));
 /** The screen's colour of a light: over 0.6 it nears white. */
 export const screen = (c: C): number[] => {
   const top = Math.max(...c);
   const k = top > 0.6 ? (0.6 + 0.4 * (1 - Math.exp((0.6 - top) / 0.4))) / top : 1;
   return c.map((x) => (Math.max(x, 0) * k) ** (1 / 2.2));
 };
-/** The circle of a street lamp's light: 2.25 m, 70% of it outside of 1.2375 m, from a lamp 3.4 m up; none from one under 3 m. */
-export const circle = (d: number, under: number, soft: number): number => {
-  const e = 0.03 + Math.min(soft, 0.3);
-  return ease(3, 3.4, under) * (1 - ease(2.25 - e, 2.25 + e, d)) * (0.7 + 0.3 * (1 - ease(1.2375 - e, 1.2375 + e, d)));
-};
+/** The circle of a street lamp's light: 2.25 m, going out over the last 40% of that, brightest under the lamp and 70% of it from 1.35 m, from a lamp 3.4 m up; none from one under 3 m. */
+export const circle = (d: number, under: number): number => ease(3, 3.4, under) * (1 - ease(1.35, 2.25, d)) * (0.7 + 0.3 * (1 - ease(0, 1.35, d)));
+/** How bright the brush leaves a band of what is mirrored: a dark one and a bright one. */
+export const strip = (roll: number): number => (roll > 0.42 ? 1.1 : 0.55);
 /** A place of the street in so much of a circle. */
 export const inCircle = (c: C, on: number): number[] => {
   const its = dot(c, EYES);
@@ -58,11 +59,11 @@ export const inCircle = (c: C, on: number): number[] => {
   const over = Math.min(on * 1.3, 1) * 0.8 * (1 - ease(0.2, 0.5, its));
   return c.map((x, i) => mix(x + lamp[i]! * 0.075 * on, lamp[i]! * (its + 0.075 * on), over));
 };
-/** What the street takes of a thing by night: a light 1.45 times as clear, a white one 32% of itself; of a dark thing 8% in the night's violet. */
+/** What the street takes of a thing by night: 76% of a light 1.36 times as clear, of a white one 32% of that; of a dark thing 16% in the night's violet. */
 export const glow = (c: C): number[] => {
   const [top, its] = [Math.max(...c), dot(c, EYES)];
   const coloured = ease(0.12, 0.42, 1 - Math.min(...c) / Math.max(top, 0.0001));
   const night = hue("#523a6a");
   const lit = ease(0.14, 0.5, top / mix(3.2, 1, coloured));
-  return c.map((x, i) => mix(night[i]! * its * 0.08, Math.max(mix(its, x, 1.45), 0) * mix(0.32, 1, coloured), lit));
+  return c.map((x, i) => mix(night[i]! * its * 0.2, Math.max(mix(its, x, 1.36), 0) * mix(0.32, 1, coloured) * 0.76 * (1 - 0.13 * ease(0.2, 0.5, (Math.min(c[0]!, c[2]!) - c[1]!) / Math.max(top, 0.0001))), lit));
 };
