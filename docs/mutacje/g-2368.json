@@ -1,6 +1,10 @@
 {
  "opis": "G-2368: kopnięcie ze skoku także w sprincie, z wybiciem tylko w obrazie.",
- "testy": [],
+ "testy": [
+  "packages/engine/test/kick-sprint.test.ts",
+  "packages/engine/test/move-clips.test.ts",
+  "packages/engine/test/fpp-kick.test.ts"
+ ],
  "mutacje": [
   {
    "nazwa": "kopnięcie w sprincie jak gangera",
