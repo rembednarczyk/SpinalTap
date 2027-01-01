@@ -6695,6 +6695,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: w podanych scenach skok głowy i bioder do 0,20 m na klatkę przy 60 kl./s i 0,35 m przy 30, staw najwyżej 3 cm pod ziemią
 
+### G-2368 Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony, noga nie sięga celu
+- Ważność: S3 · Zasięg: kopnięcie Seki w sprincie, widok z trzeciej osoby
+- Opis: Zgłoszenie użytkownika 1.01. W move-clips.ts z klipu kickKnee gra w biegu sama lewa noga, prawa biegnie dalej swoim cyklem, a tułów ma 35% pochylenia klipu (RUN_LEAN), więc w chwili ciosu (0,3 s) postać wisi w siadzie z oboma kolanami w górze. Zasięg w symulacji to 1,9 m, kolano tyle nie sięga. Kierunek z próby na gałęzi feat/kopniecie-sprint: kickFlying także w sprincie (obie nogi, tułów i ramiona z klipu) i wybicie 0,25 m tylko w obrazie, od 0,06 s do 0,24 s po ciosie; ten sam klip w widoku z pierwszej osoby (view-kick.ts), kickKnee wychodzi z gry. Film dla użytkownika przed wejściem.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: w sprincie poza ciosu to kickFlying w obu widokach, stopa kopiąca w chwili ciosu co najmniej 0,8 m przed biodrami, skok głowy i bioder w klatce nie większy niż w kopnięciu ze skoku, po ciosie stopy wracają na ziemię
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
