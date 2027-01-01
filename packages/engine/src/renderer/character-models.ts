@@ -19,7 +19,7 @@ import { wearSoles } from "./soles";
 import { mayFull, noFull } from "./full-reach";
 import { SheetChains } from "./sheet-chains";
 import { SkirtSides } from "./skirt-sides";
-import { fitUpper, giveChest, givesAt, pressCloth, readFigure } from "./upper-fit";
+import { fitUpper, giveChest, givesAt, pressCloth, readFigure, unfitUpper } from "./upper-fit";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 import { TissueBones } from "./tissue-bones";
 
@@ -294,8 +294,7 @@ export class CharacterModels {
     this.dressed.delete(rig);
     rig.reach = null;
     delete rig.hips;
-    delete rig.upper;
-    delete rig.gives;
+    unfitUpper(rig);
     rig.chest?.dispose();
     delete rig.chest;
     delete rig.headY;

@@ -11,7 +11,7 @@ import { buildVest } from "../src/renderer/model-apron";
 import { buildPlate } from "../src/renderer/plate-carrier";
 import type { ModelVariant } from "../src/renderer/model-variant";
 import { toonSourceOf } from "../src/renderer/model-library";
-import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
+import { fitUpper, givesAlways, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
 import { startSwing } from "../src/renderer/characters";
 import type { DentArm } from "../src/renderer/upper-rig";
 import { EXTRA, fullShown } from "../src/renderer/clips/full-pose";
@@ -289,13 +289,14 @@ describe("the arms of a figure", () => {
     scene.leave(d);
   });
 
-  it("go back with the model: the rig has no chest of its own and nothing of the fit", async () => {
-    const d = await scene.dressed("mei");
+  it.each(["mei", "seki"])("go back with %s's model: the rig has no chest of its own and nothing of the fit", async (who) => {
+    const d = await scene.dressed(who);
     const models = modelsOf();
     const { chest } = d.rig;
     expect(chest && d.rig.upper).toBeTruthy();
+    expect(givesAlways(d.rig)).toBe(who === "seki" ? d.rig.upper : undefined);
     models.release(d.rig);
-    expect([d.rig.chest, d.rig.upper, chest!.isDisposed()]).toEqual([undefined, undefined, true]);
+    expect([d.rig.chest, d.rig.upper, givesAlways(d.rig), chest!.isDisposed()]).toEqual([undefined, undefined, undefined, true]);
     scene.leave(d);
   });
 });

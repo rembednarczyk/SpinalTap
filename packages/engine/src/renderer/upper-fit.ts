@@ -226,6 +226,16 @@ interface PutOn {
   readonly shells: readonly Mesh[];
 }
 
+const loose = new WeakMap<CharacterRig, UpperFit>();
+/** What a rig keeps (`rig.upper`) where its clothes give way to whatever has the arms, not to a gait's clip alone: wide ones with no skin under them (Seki's, ADR-0132 E8s). */
+export const givesAlways = (rig: CharacterRig): UpperFit | undefined => loose.get(rig);
+
+/** The model is off the rig. */
+export const unfitUpper = (rig: CharacterRig): void => {
+  delete rig.upper;
+  loose.delete(rig);
+};
+
 /** Holds the arms of the model just put on out for its body, and has its clothes give way to them. */
 export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skirt, shells }: PutOn): void => {
   const { spine } = retarget;
@@ -248,7 +258,7 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
     out: straps ? { walk: out.walk, run: out.run + (retarget.masculine ? 0 : STRAPS) } : out,
     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
   };
-  if (bare.clad) rig.gives = rig.upper;
+  if (bare.clad) loose.set(rig, rig.upper);
 };
 
 /** A garment put on over the file's clothes, or taken off (G-2098): its sleeves are thicker, the clothes give way to them, and the arms are held out for as much more. */
@@ -259,7 +269,7 @@ export const wearOver = (rig: CharacterRig, garments: readonly AbstractMesh[]): 
   const pad = fore - own.cloth.fore;
   const wears = (fit: UpperFit): void => {
     rig.upper = fit;
-    if (rig.gives) rig.gives = fit;
+    if (loose.has(rig)) loose.set(rig, fit);
   };
   if (pad <= 0) return wears(own);
   // Told from the turns it has: they may have been worked out by another gait's clip than the figure goes by now (`rig.masculine`).
@@ -309,13 +319,13 @@ const FADES = 0.25;
 export const givesAt = (off: number, reach: number): number => (reach <= 0 ? 0 : Math.max(0, Math.min(1, (reach - off) / (reach * FADES))));
 
 const pressed = new WeakMap<CharacterRig, number>();
-/** The clothes give way to the arms of a gait's clip as they are now, those of `rig.gives` to any but a falling one's, `gives` of the way (`givesAt`), and are told of a kick. */
+/** The clothes give way to the arms of a gait's clip as they are now, those of `givesAlways` to any but a falling one's, `gives` of the way (`givesAt`), and are told of a kick. */
 export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives: number): void => {
-  const fit = rig.upper ?? rig.gives;
+  const fit = rig.upper ?? loose.get(rig);
   if (!fit || !rig.reach) return;
   const turned = upperShown(rig);
   const { bare: room, spine, look, cloth } = fit;
-  const w = (rig.gives && rig.dying === null && rig.roll === null ? 1 : turned) * gives;
+  const w = (loose.has(rig) && rig.dying === null && rig.roll === null ? 1 : turned) * gives;
   const kicked = rig.swing?.move === "kick" ? npcBlowEase(rig.swing.elapsed, rig.swing.windup, rig.swing.recovery) : 0;
   const written = Math.max(turned, kicked, w);
   const arm = (points: readonly [Float32Array, Float32Array], size: number): [DentArm, DentArm] => [

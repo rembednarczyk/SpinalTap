@@ -7,7 +7,7 @@ import type { CharacterModels } from "../src/renderer/character-models";
 import type { CharacterRig } from "../src/renderer/character-rig";
 import { type HumanoidRetarget, armBoneOf, isHeadBone } from "../src/renderer/model-rig";
 import { toonSourceOf } from "../src/renderer/model-library";
-import { pressCloth } from "../src/renderer/upper-fit";
+import { givesAlways, pressCloth } from "../src/renderer/upper-fit";
 import { type Doing, armScene } from "./arm-scene";
 
 /* Seki in wide trousers on the skeleton of a figure in a skirt (ADR-0132 E8s): her arms hang as beside trousers, not out past a skirt. */
@@ -68,8 +68,8 @@ it("her clothes give way to her arms in every pose, in a jacket too, another's t
   }
   scene.leave(mei);
   scene.stage.views.setAppearance(seki.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] });
-  for (let i = 0; i < 400 && !seki.rig.gives!.under; i++) await new Promise((ok) => setTimeout(ok, 0));
-  expect(seki.rig.gives).toBe(seki.rig.upper);
+  for (let i = 0; i < 400 && !givesAlways(seki.rig)!.under; i++) await new Promise((ok) => setTimeout(ok, 0));
+  expect(givesAlways(seki.rig)).toBe(seki.rig.upper);
   scene.go(seki, {}, 40);
   expect(pressed(seki)).toBe(1);
   for (const key of ["roll", "dying"] as const) {

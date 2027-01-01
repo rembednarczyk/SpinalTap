@@ -1,6 +1,7 @@
 import type { ActivityId, EntityId, Transform } from "@seki/core";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
+import { givesAlways } from "../src/renderer/upper-fit";
 import { ArmClearance, type Reading, fresh } from "./arm-clearance";
 import { pressedIn } from "./dented";
 import { STAND, fingerStage } from "./finger-measure";
@@ -68,7 +69,7 @@ export const worldOf = (n: TransformNode, done = new Set<TransformNode>()): Vect
 export const armScene = (fullMotion = true) => {
   const stage = fingerStage(() => 999 as EntityId, undefined, 0, undefined, fullMotion);
   let [x, z, yaw] = [0, 0, 0];
-  /** A figure as it is drawn now: where its clothes give way in every pose (`rig.gives`), with the dents. */
+  /** A figure as it is drawn now: where its clothes give way in every pose (`givesAlways`), with the dents. */
   const look = (id: EntityId) => {
     const rig = stage.views.rigOf(id)!;
     const own = new Set<unknown>(rig.meshes);
@@ -81,7 +82,7 @@ export const armScene = (fullMotion = true) => {
     const bone = (name: string): TransformNode => stage.scene.transformNodes.find((n) => under(n) && n.name === hips.name.replace("C_Hips", name))!;
     const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`), knuckle: bone(`${s}_Middle1`) }));
     const legs = (["L", "R"] as const).map((s) => [bone(`${s}_UpperLeg`), bone(`${s}_LowerLeg`), bone(`${s}_Foot`)]);
-    return { id, rig, legs, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", ""), undefined, rig.gives && pressedIn) };
+    return { id, rig, legs, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", ""), undefined, givesAlways(rig) && pressedIn) };
   };
 
   /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. `fights`: as an enemy, only those kick. */
