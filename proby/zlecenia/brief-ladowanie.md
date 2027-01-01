@@ -1,0 +1,8 @@
+# Zlecenie: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
+S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md. Worktree /home/user/SpinalTap/.claude/worktrees/ladowanie, gałąź fix/ladowanie-przewrot-2 od origin/main; zmiana G-2303 jest już przywrócona jednym commitem (revert reverta 6b2313616). Praca LEKKA, `packages/engine`.
+**Zgoda użytkownika 1.01:** ramiona w przewrocie po lądowaniu mogą ustawiać się jak na filmie S/przewrot-film/film.mp4 (Seki do 29°, ganger do 47°, łokieć i nadgarstek do 37° w sprincie). Nie odchodź od tego dalej: to granica, sprawdź ją na końcu tą samą miarą.
+1. **Jedyny błąd do naprawy:** puszczenie ruchu albo kucnięcie 0,03-0,07 s po twardym lądowaniu rzuca głowę albo biodra o 0,33-0,53 m w jednej klatce. Miejsce: `clips/cut-blow.ts` `switched()` i warunek `only` z `landsInRoll`, `COMES = 0.12` w `clips/roll-at.ts`. Przejście zaczęte w lądowaniu ma się skończyć, zanim klip weźmie ciało. Sonda gotowa: S/v-prz2/v-stop.test.ts. Cel: nie więcej niż 0,15 m na klatkę przy 60 kl./s i 0,25 m przy 30, i nigdzie gorzej niż na main.
+2. Do `roll-landing.test.ts` dopisz puszczenie i kucnięcie po 0,03, 0,05, 0,07 i 0,1 s, także zwrot, cios, trafienie, przy 30 i 60 kl./s, dla Seki, gangera i policjanta. Kolejność jak w grze: symulacja zwalnia Seki dopiero krok PO lądowaniu.
+3. #2252 jest na main: `roll-blow`, `roll-cut`, `struck-cover`, `takedown-roll` mają zostać zielone bez zmian.
+**Kolizje:** #2254 (nowa Seki) zmienia `renderer/{arm-room,cloth-room,pose-room,upper-rig,spring-bones}.ts` i `clips/lying-lift.ts`: nie ruszaj.
+**Oddaj:** commity bez pusha, mutacje (S/mutacje-ci.md; lista docs/mutacje/przewrot-ladowanie.json), S/pr-ladowanie.md, changelog.d, raport do 1500 znaków z liczbami main | zmiana.

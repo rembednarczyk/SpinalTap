@@ -1,5 +1,5 @@
 ## Co się zmienia
-- **„Zacznij w W-3” na ekranie nowej gry znowu działa (G-2317).** Przycisk kończył się komunikatem „Nie udało się zapisać”: zapis startowy powstaje na ekranie tytułowym i czytał wysokość gruntu na nabrzeżu, zanim wczytały się jego kafle. Teraz nie czyta mapy wcale, a na kafle czeka wczytanie, za ekranem ładowania, z ponowieniem. Zapis jest co do znaku taki sam jak nad całym miastem.
+- **„Zacznij w W-3” na ekranie nowej gry znowu działa (G-2317).** Przycisk kończył się komunikatem „Zapis nieudany”: zapis startowy powstaje na ekranie tytułowym i czytał wysokość gruntu na nabrzeżu, zanim wczytały się jego kafle. Teraz nie czyta mapy wcale, a na kafle czeka wczytanie, za ekranem ładowania, z ponowieniem. Zapis jest co do znaku taki sam jak nad całym miastem.
 - **Kiosk metra mówi, że mapa przy stacji się nie wczytała.** Dotąd był sam dźwięk odmowy. Nowy tekst do zgody: „Mapa przy tej stacji się nie wczytała. Spróbuj jeszcze raz.” / “The map at that station did not load. Try again.”
 - `__seki.teleport` w miejsce bez kafli przesuwa Seki od razu, gra stoi do ich przyjścia i dopiero wtedy stawia ją na gruncie. Dotąd rzucał błąd i nikt o kafle nie prosił.
 

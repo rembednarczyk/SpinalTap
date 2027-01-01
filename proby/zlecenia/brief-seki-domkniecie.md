@@ -24,3 +24,10 @@ Commity małe, bez pusha (push robi orkiestrator). Przerwij przed granicą konte
 - `tools/blender/test/character-card.test.ts`: karty postaci cytują kwestie, które ta zmiana przesunęła albo zmieniła (`chars/mori/karta.json`: m3-echo.ink:101 nowy tekst, :102 jest teraz w linii 103, i inne `linia`). Popraw cytaty i numery linii w kartach na dzisiejszy tekst; treści kwestii nie ruszaj;
 - `test_the_housing_is_darker_than_lit_skin_by_12_to_15` widoczny w tym samym logu: sprawdź, czy to osobny błąd, czy komunikat testu z celowo zepsutą kartą;
 - e2e `models.spec.ts:145` (Rynek z ludźmi, migawka): nowy obraz z artefaktu, obejrzeć przed wpisaniem. Pozostałe migawki przeszły.
+
+## Zgoda użytkownika i CI drugiej wersji (orkiestrator, 1.01 ok. 10:40)
+- Użytkownik ZGODZIŁ SIĘ na: `arm-limp` Seki, lewa dłoń 60,5 i 64,3 mm (wpisz granice 0,062 i 0,066 w `NEAR.seki.left[0..1]`, pozostałe bez zmian, powód w commicie: „zgoda użytkownika 1.01”), dłonie z karabinem do 8 cm dalej w `arm-flung`, oraz zmiany w `garment-assets`, `fpp-hands`, `model-textures`. Na żaden inny limit zgody nie ma.
+- CI dla 1acb98695, czerwone poza `arm-limp`:
+  - `god-measures`: `CharacterRig` ma 71 pól przy zapadce 70. Nowe pole dołącz do istniejącej grupy albo trzymaj w WeakMap obok; zapadki nie podnoś.
+  - `cast-moves.test.ts` „mori, woken”: zmienił się ruch Moriego przy wstawaniu, choć zmiana dotyczy Seki. Najpierw przyczyna: wspólny kod (`arm-room`, `cloth-room`, `pose-room`) nie ma zmieniać Moriego bez powodu. Zapis na nowo tylko wtedy, gdy zmiana jest zamierzona i obejrzana.
+- Miary, na które zgody NIE ma, a kontrola je znalazła: `hair-under` (hełm 0,871 zamiast 0,902), `model-holes` (limit 60 s), `model-start` (39 MiB zamiast 42), pomiar rąk po wgnieceniu ubrania i pomijanie przedramienia we własnym rękawie. Dla każdej napisz w raporcie jednym zdaniem, czy jest luźniejsza niż main i czy da się wrócić do wartości z main; wróć, gdzie się da. Limit czasu 60 s skróć podziałem testu.
