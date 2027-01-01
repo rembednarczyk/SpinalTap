@@ -1,0 +1,485 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d92a77cde0efdc7bbeafa9ba3a4833cc579ca4d5",
+ "baseline": {
+  "files": 11,
+  "tests": 207,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "oko kafli nigdy gotowe",
+   "file": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 150,
+    "unfinished": 52,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-pass.test.ts > the tiles of the neons' mist are nobody's till they are drawn, then the camera's: its place, its way, its lens and a pixel of its picture: AssertionError: expected { x: 3, y: 2, z: -7, w: +0 } to deeply equal { x: 3, y: 2, z: -7, w: 1 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "befdca7638871bdc"
+  },
+  {
+   "name": "kafel bez pierwiastka",
+   "file": "packages/engine/src/npr/mist-tiles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 35,
+    "unfinished": 34,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-picture.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-picture.test.ts > the picture with the tiles of the mist is that of the mist read on each pixel's way, on a computer: AssertionError: expected 0.1294871794871795 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "ef129d89e4cf222d"
+  },
+  {
+   "name": "kafle rysowane także w dzień",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 90,
+    "unfinished": 80,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-pass.test.ts > the tiles of the neons' mist are drawn by night alone, and not while the cost trial has the mist out: AssertionError: expected [ [ true, 1 ], [ true, 0.01 ], …(3) ] to deeply equal [ [ true, 1 ], [ true, 0.01 ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "eb379844fa6d032d"
+  },
+  {
+   "name": "city-cost-power.ts:42 warunek",
+   "file": "packages/app/src/city-cost-power.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 207,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-power.test.ts > what the parts cost holds the dusk and the neons against the look without the wet street, the rest against the whole: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-start.test.ts > the run of the full look's parts on its pages measures the ink without a loading, then a page a look, and tells what each part costs: AssertionError: expected 'W pełnej mocy kosztują: kreska 12.0 m…' to be 'W pełnej mocy kosztują: kreska 12.0 m…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "a4d6d58a9bb91615"
+  },
+  {
+   "name": "city-cost.ts:245 argument",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 207,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the full look's parts on its pages measures the ink without a loading, then a page a look, and tells what each part costs: AssertionError: expected [ Array(2) ] to deeply equal [ Array(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "5cb9873222c53c54"
+  },
+  {
+   "name": "mist-tiles-pass.ts:37 wywołanie",
+   "file": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 90,
+    "unfinished": 81,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-pass.test.ts > the tiles of the neons' mist are not for the scene's other targets, as the wet street's probe, whose pixels are not the picture's: AssertionError: expected [ +0, +0 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "02309dccab49bc83"
+  },
+  {
+   "name": "mist-tiles-pass.ts:47 argument",
+   "file": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 90,
+    "unfinished": 82,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-pass.test.ts > the tiles of the neons' mist are nobody's till they are drawn, then the camera's: its place, its way, its lens and a pixel of its picture: AssertionError: expected { x: +0, y: 2, z: -7, w: 1 } to deeply equal { x: 3, y: 2, z: -7, w: 1 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "7684d6d40efeaffd"
+  },
+  {
+   "name": "toon-neon.ts:107 argument",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 90,
+    "unfinished": 84,
+    "failedFiles": [
+     "packages/engine/test/mist-tiles-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/mist-tiles-pass.test.ts > the tiles of the neons' mist are the wet look's own where the city has it: AssertionError: expected [ false, true ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/mist-tiles.test.ts",
+    "packages/engine/test/mist-tiles-pass.test.ts",
+    "packages/engine/test/mist-tiles-picture.test.ts",
+    "packages/engine/test/neon-air.test.ts",
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost-power.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "key": "006b30fcb409744d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Mgła neonów w kaflach przed okiem, wczesne wyjścia światła neonów i okno mgły w ?koszt=moc (ADR-0079): każde podłączenie i każda granica ma test",
+  "mutacje": [
+   {
+    "nazwa": "oko kafli nigdy gotowe",
+    "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+    "tekst": "z: at.z, w: 1 }",
+    "zamiana": "z: at.z, w: 0 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kafel bez pierwiastka",
+    "plik": "packages/engine/src/npr/mist-tiles.ts",
+    "tekst": "vec4(sqrt(neonScatter(",
+    "zamiana": "vec4((neonScatter(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kafle rysowane także w dzień",
+    "plik": "packages/engine/src/npr/toon-neon.ts",
+    "tekst": "draw(air.z > 0)",
+    "zamiana": "draw(true)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "city-cost-power.ts:42 warunek",
+    "plik": "packages/app/src/city-cost-power.ts",
+    "tekst": "known.length === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/app/src/city-cost-power.ts:42 known.length === 0 → true",
+     "symbol": "powerRows"
+    }
+   },
+   {
+    "nazwa": "city-cost.ts:245 argument",
+    "plik": "packages/app/src/city-cost.ts",
+    "tekst": "run.leftOfAll(now, between)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/app/src/city-cost.ts:245 run.leftOfAll(now, between) → 0",
+     "symbol": "showRun"
+    }
+   },
+   {
+    "nazwa": "mist-tiles-pass.ts:37 wywołanie",
+    "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+    "tekst": "scene.onAfterRenderTargetsRenderObservable.add(() => void (eye.w = drawn));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/mist-tiles-pass.ts:37 scene.onAfterRenderTargetsRenderObservable.add(() => void (eye.w = dra… → (usunięte)",
+     "symbol": "MistTilesPass"
+    }
+   },
+   {
+    "nazwa": "mist-tiles-pass.ts:47 argument",
+    "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+    "tekst": "at.x",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/mist-tiles-pass.ts:47 at.x → 0",
+     "symbol": "MistTilesPass"
+    }
+   },
+   {
+    "nazwa": "toon-neon.ts:107 argument",
+    "plik": "packages/engine/src/npr/toon-neon.ts",
+    "tekst": "this.wet",
+    "zamiana": "!this.wet",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/mist-tiles.test.ts",
+     "packages/engine/test/mist-tiles-pass.test.ts",
+     "packages/engine/test/mist-tiles-picture.test.ts",
+     "packages/engine/test/neon-air.test.ts",
+     "packages/engine/test/neon-look.test.ts",
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/city-cost.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/city-cost-work.test.ts",
+     "packages/app/test/city-cost-power.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/toon-neon.ts:107 this.wet → !this.wet",
+     "symbol": "ToonNeon"
+    }
+   }
+  ]
+ }
+}

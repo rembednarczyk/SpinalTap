@@ -1,0 +1,57 @@
+// @ts-nocheck
+import { appendFileSync } from "node:fs";
+import { afterAll, beforeAll, it } from "vitest";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import { worldOf } from "./arm-scene";
+import { bodyJumps } from "./body-jumps";
+const jumps = bodyJumps();
+beforeAll(jumps.open, 90_000);
+afterAll(jumps.close);
+const G = 20, buf = [], out = (s) => buf.push(s);
+const SW = { kick: [0, .3, .65, { move: "kick", own: true }], npckick: [0, .45, .65, { move: "kick", own: false }], jab: [0, .12, .22, { own: true }], heavy: [0, .45, .7, { move: "heavy", own: true }] };
+const go = (rig, d) => { if (d === "hit") startStagger(rig, .35); else startSwing(rig, ...SW[d]); };
+const one = async (sc, n) => {
+  const a = await jumps.actor(sc.full ?? true, sc.who, sc.fps), F = sc.fps, v = sc.v;
+  Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+  const feet = a.rig.root.getDescendants(false).filter((q) => /J_Bip_._(Foot|ToeBase)/.test(q.name));
+  const foot = () => Math.min(...feet.map((q) => worldOf(q).y)) - a.at.y;
+  for (let k = 1; k <= Math.round(.4 * F); k++) a.step({ speed: v });
+  if (sc.fall) for (let k = 1; k <= Math.round(sc.fall * F); k++) a.step({ speed: v, air: -G * k / F });
+  const slow = sc.fall >= .7 ? .6 : .35, hard = sc.fall >= .5;
+  let done = false, cutDone = false, far = 0, farT = 0, low = 0, far2 = 0, low2 = 0, body2 = 0, landed2 = null, body = 0;
+  const cutAt = sc.cut ? sc.at + sc.after : Infinity, UP = 7.5, AIR = .85;
+  for (let k = 0; k < Math.round((sc.cut ? 3.2 : 1.9) * F); k++) {
+    const t = k / F;
+    if (!done && t > sc.at - 1e-6) { go(a.rig, sc.deed); done = true; }
+    const isCut = t > cutAt - 1e-6, c = t - cutAt;
+    if (isCut && !cutDone) { cutDone = true; if (sc.cut === "hit" || sc.cut === "jab" || sc.cut === "kick") go(a.rig, sc.cut); }
+    const let_ = sc.rel !== null && t > sc.at + sc.rel - 1e-6;
+    let told = { speed: sc.mode === "stand" || let_ ? 0 : hard && t > 1 / 60 - 1e-6 && t < slow ? v * .4 : v };
+    if (isCut && sc.cut === "jump" && c < AIR) told = { speed: v, air: UP - G * (c + 1 / F) };
+    else if (isCut && sc.cut === "jump") told = { speed: v };
+    if (isCut && sc.cut === "dodge" && c < .88) told = { speed: 3.3, crouch: Math.min(1, c / .12), moves: { roll: c } };
+    // Po kazdym innym przerwaniu drugi twardy upadek bez kopniecia.
+    if (sc.cut && sc.cut !== "jump" && t > 1.5 && t <= 2.05) told = { speed: v, air: -G * (t - 1.5) };
+    if (sc.cut && sc.cut !== "jump" && t > 2.05) told = { speed: v };
+    const second = sc.cut && (sc.cut === "jump" ? c >= AIR : t > 2.05);
+    const g = a.step(told), lf = foot(), lb = a.low();
+    if (second) { if (landed2 === null) landed2 = t; else far2 = Math.max(far2, g); low2 = Math.min(low2, lf); body2 = Math.min(body2, lb); }
+    else if (k > 0) { if (g > far) { far = g; farT = t; } low = Math.min(low, lf); body = Math.min(body, lb); }
+  }
+  out([sc.set, sc.who, sc.full === false ? "dawny" : "pelny", F, sc.mode ?? "roll", sc.deed, `v${v}`, `f${sc.fall}`, `t${sc.at}`, `p${sc.rel}`, sc.cut ? `${sc.cut}+${sc.after}` : "-", far.toFixed(3), farT.toFixed(2), low.toFixed(3), body.toFixed(3), far2.toFixed(3), low2.toFixed(3), body2.toFixed(3)].join("|"));
+  a.leave();
+};
+const list = [];
+for (const fps of [60, 30]) {
+  for (const fall of [.48, .68]) for (const at of [.035, .07, .095, .115, .19, .24, .3, .36, .41, .49, .6, .7]) for (const rel of [null, .03, .15]) list.push({ set: "K", who: "seki", fps, v: 4.7, fall, deed: "kick", at, rel });
+  for (const at of [.035, .08, .2, .4]) list.push({ set: "K", who: "seki", full: false, fps, v: 4.7, fall: .58, deed: "kick", at, rel: .03 });
+  for (const deed of ["kick", "npckick"]) for (const at of [.06, .095, .18, .29, .45]) for (const rel of [null, .03]) list.push({ set: "G", who: "ganger", fps, v: 4.7, fall: .58, deed, at, rel });
+  for (const cut of ["hit", "jab", "kick", "dodge", "jump"]) for (const at of [.04, .09, .2, .33]) for (const after of [.12, .31]) list.push({ set: "I", who: "seki", fps, v: 4.7, fall: .58, deed: "kick", at, rel: null, cut, after });
+  for (const at of [.04, .09, .2, .33, .5]) for (const rel of [null, .05]) list.push({ set: "H", who: "seki", fps, v: 4.7, fall: .58, deed: "heavy", at, rel });
+  for (const [mode, fall] of [["run", 0], ["stand", 0], ["soft", .27]]) for (const deed of ["kick", "heavy", "npckick"]) for (const at of [.07, .4]) for (const rel of [null, .05]) list.push({ set: "D", who: deed === "npckick" ? "ganger" : "seki", fps, v: 4.7, fall, deed, at, rel, mode });
+}
+it("sonda", async () => {
+  const [i, n] = process.env.SH.split("/").map(Number);
+  for (const s of list.filter((q) => !process.env.SET || q.set === process.env.SET).filter((_, k) => k % n === i)) await one(s);
+  appendFileSync(process.env.OUTP, buf.join("\n") + "\n");
+}, 1_500_000);

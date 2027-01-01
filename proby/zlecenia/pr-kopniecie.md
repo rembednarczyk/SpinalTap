@@ -1,0 +1,17 @@
+## Co się zmienia dla gracza
+W sprincie Seki kopie tak samo jak w skoku: wybija się lekko z ziemi i wyrzuca prostą nogę na wysokość bioder (decyzja użytkownika z 1.01, G-2368). Dotąd podciągała oba kolana i wisiała w siadzie. Zmiana jest w widoku z boku i z oczu. Wybicie jest tylko w obrazie: trafienie, zasięg i ruch liczy symulacja jak dotąd.
+
+## Jak
+- `clips/move-clips.ts`: kopnięcie gracza gra zawsze „Flying Kick”; w sprincie dochodzi wybicie 16 cm, najwyżej w chwili ciosu, na ziemi 0,24 s po nim (`hopOf`). Klip kolana wypadł z manifestu i z tabel.
+- `clips/full-pose.ts`, `full-feet.ts`: poza może prowadzić biodra sama (`freeHips`). Dotąd stopy z klipu biegu ściągały je w dół i zabierały wybicie.
+- `clips/air-clips.ts`: przerwane w wybiciu (trafienie, unik) ciało schodzi płynnie.
+- `camera/view-kick.ts`, `view-melee.ts`, `camera-rig.ts`: ta sama noga z oczu, oko idzie w górę o 16 cm; przy wyłączonym ruchu kamery nie.
+
+## Pomiar (`sprint/por.py`, 92 sytuacje na modelu Seki)
+W chwili ciosu stopa jest co najmniej 0,83 m przed biodrami (dziś zwykle 0,2-0,3). Największy skok głowy albo bioder na klatkę przy 60 kl./s, dziś | teraz: bieg dalej 4,6 | 9,4 cm, zatrzymanie 11 | 8 cm, unik 14 | 11 cm, trafienie 9 | 15 cm, skok 31 | 24 cm. Żaden staw nie wchodzi w ziemię.
+
+## Dowód
+`kick-sprint.test.ts` (model Seki), `move-clips.test.ts`, `fpp-kick.test.ts`, `melee-moves-picture.test.ts` (droga z symulacji). Mutacje: `docs/mutacje/g-2368.json`.
+
+## Nie sprawdzono
+Telefonu.

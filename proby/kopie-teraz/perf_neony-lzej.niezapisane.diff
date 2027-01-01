@@ -1,5 +1,5 @@
 diff --git a/docs/adr/0079-urzadzenie-docelowe-i-apk.md b/docs/adr/0079-urzadzenie-docelowe-i-apk.md
-index 2bc688e65..8060b1e31 100644
+index 2bc688e65..68d982fd0 100644
 --- a/docs/adr/0079-urzadzenie-docelowe-i-apk.md
 +++ b/docs/adr/0079-urzadzenie-docelowe-i-apk.md
 @@ -252,9 +252,17 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
@@ -11,10 +11,10 @@ index 2bc688e65..8060b1e31 100644
  - **Mokra ulica** (`wet-mirror-pass.ts`) to 3,5–8,2 odczytu na piksel obrazu, czyli kilka razy mniej niż kreska. Do zdjęcia są tylko światło siatki tam, gdzie promień trafił w obraz (6 → 1–2 odczytów), i głębokość poza ulicą: razem 0,3–0,5 odczytu na piksel. Nie weszło, bo z tego samego powodu co wyżej ruszało 768–1687 pikseli odbicia.
  
 +**Lżejsza mgła neonów (1.01, po ósmym pomiarze: światło neonów 8,2 ms z 48,7; zysk na telefonie niezmierzony).** Mgła była największą częścią: pętla z ośmioma krokami (`low`: trzema) w każdym rysowanym fragmencie, także zasłoniętym potem.
-+- **Mgła raz na obraz** (`npr/mist-tiles.ts`, `mist-tiles-pass.ts`): kafle 96 × 32 miejsc na 32 odległości (10–96 m) w jednej płaskiej teksturze, liczone przed sceną; fragment robi z nich 2 odczyty. Wzorzec: froxel (Wronski, SIGGRAPH 2014). Same kafle kosztują na obraz mniej niż jeden odczyt siatki na piksel (1833 × 616), a na `low` ok. 0,26.
++- **Mgła raz na obraz** (`npr/mist-tiles.ts`, `mist-tiles-pass.ts`): kafle 96 × 32 miejsc na 32 odległości (10–96 m) w jednej płaskiej teksturze, liczone przed sceną; fragment robi z nich 2 odczyty. Wzorzec: froxel (Wronski, SIGGRAPH 2014). Same kafle to najwyżej 0,7 odczytu siatki na piksel obrazu 1833 × 616 na `high` i 0,26 na `low`, raz na klatkę, niewliczone niżej.
 +- **Bliżej niż 10 m mgły nie widać**, więc fragment nic tam nie liczy. W dzień mgła, ściana i ulica niczego nie czytają, a poza znanym światłem ściana i ulica nie liczą stopni.
-+- **Odczyty na piksel obrazu z nadmiarem rysowania** (noc, sucho, bez tłumu i ruchu, 1833 × 616; siatka 3D przed → kafle 2D po): @@TABELA@@ Ściany i ulica czytają światło po jednym razie na fragment, razem 1,3–2,1 na piksel, bez zmian. Nadmiar rysowania 3,9–6,3 fragmentu na piksel.
-+- **Obraz:** @@OBRAZ@@ Zwykłe filtrowanie (anizotropowe) rozciągało odczyt na sąsiednie kafle i rysowało linie na krawędziach, stąd anizotropia 1 i `textureLod`. Sonda mokrej ulicy ma miejsce kamery, ale nie jej piksele, więc idzie dawną pętlą.
++- **Odczyty na piksel obrazu z nadmiarem rysowania** (noc, sucho, bez tłumu i ruchu, 1833 × 616; siatka 3D przed → kafle 2D po): `high`: Rynek 5,0 → 2,5, Krakowskie 2,9 → 2,4, zdobienia 5,3 → 3,5, megabudynek 4,5 → 2,6. `low`: 2,1 → 2,8, 1,2 → 2,6, 1,8 → 3,3, 1,5 → 2,4, czyli odczytów jest tam więcej, ale z tekstury płaskiej zamiast przestrzennej. Działań na fragment ubywa w obu (test na procesorze, 12–90 m): `high` 231–876 → 46, `low` 57–193 → 46. Ściany i ulica czytają światło po jednym razie na fragment, razem 1,3–2,1 na piksel, bez zmian. Nadmiar rysowania 3,9–6,3 fragmentu na piksel.
++- **Obraz:** nieruchome piksele różne o co najmniej 4 z 255 wobec dawnej pętli w tej samej sesji: `high` 0,3–1,3%, `low` 0,03–0,26% (próg 2%), o co najmniej 8 najwyżej 0,15%. Zwykłe filtrowanie (anizotropowe) rozciągało odczyt na sąsiednie kafle i rysowało linie na krawędziach, stąd anizotropia 1 i `textureLod`. Sonda mokrej ulicy ma miejsce kamery, ale nie jej piksele, więc idzie dawną pętlą.
 +- **Zapis siatki przez procesor:** tylko gdy są bloki do zapisania, najwyżej 3 ms na klatkę (`NEON_SLICE`). Jeden rząd 16 bloków przychodzi co 16 m drogi; w próbie na maszynie deweloperskiej trwa 20–100 ms na `low` i 83–579 ms na `high` (4–30 świateł na blok), czyli rozkłada się na kilka do stu kilkudziesięciu klatek. Następny kandydat, nieruszony.
 +@@STARE@@
 +

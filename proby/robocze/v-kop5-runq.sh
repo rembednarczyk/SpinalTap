@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; for w in HEAD origin; do cd $S/v-kop5-$w; rm -f $S/v-kop5-q-$w.txt; for i in 0 1; do OUTP=$S/v-kop5-q-$w.txt SH=$i/2 VITEST_MAX_WORKERS=1 SEKI_COVERAGE=off timeout 840 node_modules/.bin/vitest run packages/engine/test/v-kop5-q.test.ts > $S/v-kop5-q-$w.$i.log 2>&1 & done; wait; echo KONIEC-Q $w; done
