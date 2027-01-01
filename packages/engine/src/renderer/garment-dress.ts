@@ -1,4 +1,3 @@
-import { toonSourceOf } from "./model-library";
 import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core";
 import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
 import { COAT_OUTLINE_WIDTH, IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
@@ -11,6 +10,7 @@ import { GarmentWear } from "./garment-wear";
 import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
 import type { VariantHat } from "./model-dress";
+import { toonSourceOf } from "./model-library";
 import { type AnchorBone, armBoneOf, isHeadBone } from "./model-rig";
 import { wearOver } from "./upper-fit";
 
@@ -37,6 +37,22 @@ interface Attached {
  * procedural rig's head and body or the model's bones, the shells of the model's own cloth
  * (the vest, G-870) and the skinned garment assets on the model's skeleton (ADR-0086).
  */
+/**
+ * Does `make` with the figure standing straight: a vest is cut to her height and to what is ahead of her in the world, so a
+ * file that came while she bent over got its vest askew, and the strap over it went into it (ADR-0132 E14i).
+ */
+const standing = (rig: CharacterRig, make: () => void): void => {
+  const nodes = [rig.root, rig.body];
+  const was = nodes.map((n) => n.rotation.clone());
+  const settle = () => { for (const n of [rig.root, ...rig.root.getChildTransformNodes(false)]) n.computeWorldMatrix(true); };
+  rig.root.rotation.set(0, rig.root.rotation.y, 0);
+  rig.body.rotation.setAll(0);
+  settle();
+  make();
+  nodes.forEach((n, i) => n.rotation.copyFrom(was[i]!));
+  settle();
+};
+
 export class GarmentDresser {
   private readonly attached = new Map<CharacterRig, Attached[]>();
   /** The meshes of the models dressed over the rigs. */
@@ -61,7 +77,7 @@ export class GarmentDresser {
 
   /** Builds the character's garments again for its look, on the model while one is dressed. */
   dress(rig: CharacterRig, name: string, look: AppearanceDescriptor, model: GarmentModel | null): void {
-    this.attach(rig, name, look, model);
+    standing(rig, () => this.attach(rig, name, look, model));
     this.wear.sync(rig, name, look, model?.meshes ?? null);
     if (model) this.bodies.set(rig, model.meshes);
     else this.bodies.delete(rig);

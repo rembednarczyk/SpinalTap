@@ -55,7 +55,7 @@ export interface OnStrap {
 }
 
 /** The strap's face is this far off the clothes, a jacket's that bends more in its folds the second, its edges this deep in them (m). */
-const OFF = { tight: 0.0035, folds: 0.0055 } as const;
+const OFF = { tight: 0.006, folds: 0.0055 } as const;
 const SUNK = 0.003;
 /** How far off a line looks for the clothes, and how far in from a tight band the strap gives to them (m). */
 const SEEK = 0.07;

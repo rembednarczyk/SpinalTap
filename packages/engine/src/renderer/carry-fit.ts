@@ -46,9 +46,9 @@ export interface Carried {
   readonly back: Hung | null;
 }
 
-/** The belt's middle over the joint of the hips, on a short jacket's hem (lower, it went into the fold of a raised thigh) and round a long one, and its width (m). */
-const BELT = { up: 0.015, overCoat: 0.045, width: 0.034 } as const;
-const STRAP = { width: 0.034, shoulder: 0.8, hip: 0.07 } as const;
+/** The belt's middle over the joint of the hips, on a short jacket's hem (lower, it went into the fold of a raised thigh, and the holster touched the pouch on it) and round a long one, and its width (m). */
+const BELT = { up: 0.03, overCoat: 0.045, width: 0.034 } as const;
+const STRAP = { width: 0.034, shoulder: 0.8, hip: 0.09 } as const;
 /** In how many pieces the belts and straps are made, and what of the small is left out, by the quality. */
 const FULL = { pieces: 24, overCoat: 60, edges: true, bevel: 0.005 } as const;
 const LITE = { pieces: 14, overCoat: 40, edges: false, bevel: 0 } as const;
@@ -58,15 +58,19 @@ type Detail = typeof FULL | typeof LITE;
  * (rad, m): clear of the hair; a long gun alone steeper than over a sheath. `close`: so far down its length from its
  * middle (m) is what lies the nearest: over a sheath its stock, a shotgun's its long barrel, which stood off the hip in a crouch.
  */
-const BACK = { blade: { turn: 0.66, lower: 0.11, close: 0 }, long: { turn: 0.68, lower: 0.165, close: -0.05 }, alone: { turn: 0.5, lower: 0.1, close: 0 }, shotgun: { turn: 0.5, lower: 0.05, close: 0.12 } } as const;
+const BACK = { blade: { turn: 0.66, lower: 0.11, close: 0 }, long: { turn: 0.6, lower: 0.165, close: -0.08 }, alone: { turn: 0.5, lower: 0.1, close: 0 }, shotgun: { turn: 0.5, lower: 0.03, close: 0.2 } } as const;
 /** Half the thickness of each thing that lies on the body, its case with it (m). */
-const THICK = { pistol: 0.0155, revolver: 0.0205, baton: 0.024, blade: 0.016, long: 0.026 } as const;
+const THICK = { pistol: 0.0155, revolver: 0.0205, blade: 0.016, long: 0.0225 } as const;
+/** The baton hangs behind the middle of the belt by `back`, held under its pommel in a ring, and a tab of leather as wide and high as this joins the two (m). */
+const BATON = { back: 0.03, ring: 0.027, tab: { wide: 0.03, high: 0.028 } } as const;
+/** Half the baton's thickness at a height of the hand's (m): it gets thinner to its tip, and only so much of it has to be clear of a jacket's hem. */
+const batonHalf = (y: number): number => (y > -0.07 ? 0.019 : 0.019 - ((-0.07 - y) * 0.01) / 0.34);
 /** A holster's thickness at the muzzle against its top. */
 const SLIM = 0.7;
 /** The most a thing at the hip leans from upright (rad): it hangs, whatever the jacket's cut. */
 const LEAN = 0.13;
 /** A holster's muzzle hangs so much off what is under it (rad): over a jacket, whose hem swings out with the thigh, more. */
-const CLEAR = { coat: 0.1, tight: 0.05 } as const;
+const CLEAR = { coat: 0.15, tight: 0.08 } as const;
 /** The sheath's side to the body is filled out to the clothes by up to this much (m): straight, it would stand off the small of the back. */
 const PAD = 0.03;
 /** Between the clothes and what lies on them (m). */
@@ -108,7 +112,8 @@ interface Rest {
   readonly about: Vector3;
   /** A second one, for what is broad enough to lie flat across it too. */
   readonly roll?: Vector3;
-  readonly half: number;
+  /** Half its thickness, or that at a point of the clothes. */
+  readonly half: number | ((p: Vector3) => number);
   /** What of it is to lie the nearest to the clothes, from its middle, unturned; default the middle. */
   readonly close?: Vector3;
   /** Is a point of the clothes under it. */
@@ -119,13 +124,14 @@ interface Rest {
 /** Lays it where its middle is the nearest to the clothes with no point of them in it: on two places, as a stiff thing lies. */
 const rest = (surface: CarrySurface, r: Rest): { readonly at: Vector3; readonly turn: Quaternion } => {
   const points = surface.within(r.under);
+  const thick = points.map((p) => (typeof r.half === "number" ? r.half : r.half(p)));
   let best = { far: 0, cost: Infinity, lean: Quaternion.Identity() };
   const rolls = r.roll ? [-4, -3, -2, -1, 0, 1, 2, 3, 4] : [0];
   for (let i = -8; i <= 8; i++)
     for (const k of rolls) {
       const lean = Quaternion.RotationAxis(r.about, (i / 8) * r.most).multiply(Quaternion.RotationAxis(r.roll ?? r.about, (k / 4) * r.most));
       const out = r.out.applyRotationQuaternion(lean);
-      const reach = points.reduce((n, p) => Math.max(n, Vector3.Dot(p.subtract(r.middle), out)), -Infinity) + r.half + GAP;
+      const reach = points.reduce((n, p, j) => Math.max(n, Vector3.Dot(p.subtract(r.middle), out) + thick[j]!), -Infinity) + GAP;
       const far = reach / Vector3.Dot(out, r.out);
       const cost = far + (r.close ? Vector3.Dot(r.close.applyRotationQuaternion(lean), r.out) : 0);
       if (Number.isFinite(cost) && cost < best.cost - 1e-6) best = { far, cost, lean };
@@ -197,18 +203,24 @@ const holster = (shape: CarryShape, surface: CarrySurface, kind: "pistol" | "rev
   return { at: frame, on: "hips" };
 };
 
-/** The baton's ring on the left of the belt. */
+/** The baton's ring on the left of the belt, and the tab that holds it there: a jacket's hem keeps the baton off the belt. */
 const batonRing = (shape: CarryShape, surface: CarrySurface, belt: Belt, f: CarryFigure): Hung => {
   const [ringY] = inHand("baton", -0.19, 0);
-  const at = new Vector3(0, belt.middle.y - ringY, belt.z - 0.03);
+  const at = new Vector3(0, belt.middle.y - ringY, belt.z - BATON.back);
   // The ring is what comes up to the belt; the baton hangs from it.
   const own = new Vector3(0, ringY, 0);
-  const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: THICK.baton, most: f.coat ? 0 : LEAN / 2, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.45 && Math.abs(p.z - at.z) < 0.035 });
+  const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: (p) => (Math.abs(p.y - belt.middle.y) < 0.02 ? BATON.ring : batonHalf(p.y - at.y)), most: f.coat ? 0 : LEAN / 2, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.45 && Math.abs(p.z - at.z) < 0.03 });
   const frame = placed(lie.at, lie.turn);
-  const ring = Array.from({ length: 8 }, (_, i): Flat => [Math.cos((i * Math.PI) / 4) * 0.027, Math.sin((i * Math.PI) / 4) * 0.027]);
+  const ring = Array.from({ length: 8 }, (_, i): Flat => [Math.cos((i * Math.PI) / 4) * BATON.ring, Math.sin((i * Math.PI) / 4) * BATON.ring]);
   // Round the baton's own length: the outline's depth along the hand's Y.
   const along = Matrix.FromValues(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, ringY, 0, 1);
   laySolid(shape, { outline: ring, near: -0.019, far: 0.019, bevel: 0, frame: along.multiply(frame), stuff: "leather", both: true }, f.onHips);
+  const inward = Vector3.TransformNormal(Vector3.Right(), frame);
+  const middle = Vector3.TransformCoordinates(own, frame);
+  const to = surface.hit(surface.near(middle, UP, 0.05), middle, inward, 0.15)?.far ?? 0;
+  const { wide, high } = BATON.tab;
+  const [l, h] = [BATON.ring * 0.8, to + 0.003];
+  if (h > l) laySolid(shape, { outline: [[l, ringY - high / 2], [h, ringY - high / 2], [h, ringY + high / 2], [l, ringY + high / 2]], near: -wide / 2, far: wide / 2, bevel: 0, frame, stuff: "leather", both: true }, f.onHips);
   return { at: frame, on: "hips" };
 };
 
