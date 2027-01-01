@@ -3,8 +3,10 @@ import { BODY_RADIUS } from "../../content/walker-size";
 import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
 import { type Gap, type P2, carGap, fits, fitsAlong, fitsPiece, floorOf, solidGaps } from "../../world/vehicle/beside-car";
+import { aboveGround } from "../../world/ground";
 import { BODY } from "../../world/factory";
 import type { CarState } from "../../world/vehicle/state";
+import { STEP_HEIGHT } from "../step";
 import { detourStep, straightWalk, walkLength } from "./steering";
 
 /*
@@ -82,10 +84,20 @@ const fitsPast = (gaps: readonly Gap[], a: P2, b: P2): boolean => {
 /** Where the walk leads on from a place, and how far it is from there on (m). */
 type Onward = { readonly to: P2; readonly rest: number };
 
+/**
+ * `p` at the height one at `from` has there, walking on the ground: at his own, a corner up or down the slope was in the ground or
+ * over it. The steering's step from one over it led to another floor's height, no way on from there, and he went to and
+ * fro by the cars for good (G-2344).
+ */
+const onFloor = (ctx: SimContext, from: Vec3, p: P2): Vec3 => {
+  const at = { x: p.x, y: from.y, z: p.z };
+  return Math.abs(aboveGround(ctx.world, from)) < STEP_HEIGHT ? { ...at, y: from.y - aboveGround(ctx.world, at) } : at;
+};
+
 /** From `p` the steering's own step of its way round the walls to `goal`, null where it has none. */
 const stepOn = (ctx: SimContext, p: Vec3, goal: Vec3): Onward | null => {
   const to = straightWalk(ctx.world, p, goal) ? goal : detourStep(ctx.world, p, goal);
-  return to && { to, rest: walkLength(ctx.world, { ...to, y: p.y }, goal) };
+  return to && { to, rest: walkLength(ctx.world, onFloor(ctx, p, to), goal) };
 };
 
 /** A piece of the way not looked at yet: to corner `at`, the way there `cost` m long with it, by `first` (null while still by him); `least`: as long as the whole way is at the least. */
@@ -151,8 +163,8 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
     if (!end) return null;
     if (apart(from, end) < AT_CORNER) return from;
   }
-  const open = (a: P2, b: P2): boolean => fitsPast(all, a, b) && straightWalk(ctx.world, { ...a, y: from.y }, { ...b, y: from.y });
-  const onward = end ? null : (p: P2): Onward | null => stepOn(ctx, { ...p, y: from.y }, goal!);
+  const open = (a: P2, b: P2): boolean => fitsPast(all, a, b) && straightWalk(ctx.world, onFloor(ctx, from, a), onFloor(ctx, from, b));
+  const onward = end ? null : (p: P2): Onward | null => stepOn(ctx, onFloor(ctx, from, p), goal!);
   // With a car on the steering's step from every corner too, the way to the step from here at least.
   return firstPiece(from, end ? [...corners, end] : corners, end ?? last, open, onward) ?? (goal && roundCars(ctx, from, to));
 };
