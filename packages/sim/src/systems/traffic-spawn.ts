@@ -237,16 +237,33 @@ const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, 
 };
 
 /**
- * May `v` jump back onto its timetable at `back`, driving there at `speed` (spawn-point validation, as
+ * Can every vehicle driving up to the place `self` would land at still stop short of it (G-2341)? It needs its reaction's
+ * and braking way (Gipps, art. 19 ust. 2 pkt 3 PoRD), behind one going its way less that one's braking way at `speed`, read
+ * off their bodies along its own lane, a bend's too: a trolleybus landed at its stop on Aleja Tysiąclecia 13 m before a car
+ * at 11.7 m/s, and it drove into it.
+ */
+const clearBehind = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, s: number, at: Pose, speed: number): boolean => {
+  const landed: Vehicle = { ...self, position: { ...self.position, x: at.x, z: at.z }, yaw: Math.atan2(at.tx, at.tz), vehicle: { ...self.vehicle, s, aside: 0 } };
+  for (const o of live.values()) {
+    if (o === self || o.vehicle.v <= 0) continue;
+    const ahead = Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS ? (speed * speed) / (2 * BRAKE) : 0;
+    const needs = FOLLOW_GAP + Math.max(0, stopWay(o.vehicle.v, BRAKE, reactionOf(o.vehicle)) - ahead);
+    if (bodiesMeet(o, needs, landed, 0) !== null) return false;
+  }
+  return true;
+};
+
+/**
+ * May `v` jump back onto its timetable at `back`, `s` along its lane, driving there at `speed` (spawn-point validation, as
  * `admit`)? Out of the player's sight where it leaves and where it lands, onto no other vehicle (a queue
- * held up ahead, a junction, would stack its vehicles in one place), round no body (G-951) and in no car
+ * held up ahead, a junction, would stack its vehicles in one place) nor too close before one (G-2341), round no body (G-951) and in no car
  * with physics (G-1187: it landed in her car left in its lane, and in a patrol car on a call she watched).
  * Otherwise it drives on after its timetable and tries again on the next step.
  */
-export const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle, player: Entity | null, back: Pose, speed: number): boolean => {
+export const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle, player: Entity | null, s: number, back: Pose, speed: number): boolean => {
   const st = v.vehicle;
   const radius = radiusOf(ctx, st);
-  if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back, speed) || !clearOfBodies(ctx, back, st.half, speed, reactionOf(st))) return false;
+  if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back, speed) || !clearBehind(live, v, s, back, speed) || !clearOfBodies(ctx, back, st.half, speed, reactionOf(st))) return false;
   const y = roadY(ctx, TRAFFIC_ROUTES[st.route]!, back.x, back.z);
   return clearOfCars(ctx, y, back, st.half, speed, BRAKE, STOP_GAP, SIDE_MARGIN, reactionOf(st)) && !watched(ctx, player, { x: back.x, y, z: back.z }, radius);
 };

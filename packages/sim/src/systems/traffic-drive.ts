@@ -75,7 +75,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   const before = turnBrakeWay(st.v, TURN_SPEED, BRAKE * 1.5, TURN_BRAKE);
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - before && st.s < b) === true;
   const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
-  if (back && !wreck && mayLand(ctx, live, v, player, back, Math.min(st.v, tt.v))) {
+  if (back && !wreck && mayLand(ctx, live, v, player, tt.s, back, Math.min(st.v, tt.v))) {
     st.s = tt.s;
     lag = 0;
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.
