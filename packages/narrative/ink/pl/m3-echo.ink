@@ -98,8 +98,7 @@ Biała lampa pod sufitem świeci ci prosto w oczy. Pachnie spirytusem i przypalo
 MORI: Powoli, szwy na karku jeszcze się nie zdecydowały.
 MORI: Mów do tej strony. Po drugiej słyszę już tylko to, co przepuści maszyna.
 MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.
-MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, trzy pary portów na karku, płyta na krtani, czujniki nad uszami.
-MORI: Połowę zakryją włosy. O resztę ludzie będą pytać, więc wymyśl coś lepszego niż prawda.
+MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.
 MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.
 MORI: Kaito mówi wszystkim, że dawałem ci jedną noc. Mówiłem, że nie przeżyjesz jej za darmo. On zapłacił.
 MORI: Czeka na ciebie w Neon Koi, po drugiej stronie deptaka. Drzwi otwierają się same. Nie kop ich, są droższe od ciebie.

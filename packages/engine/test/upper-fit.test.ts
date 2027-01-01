@@ -3,12 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { FreeCamera, type Mesh, MeshClass, Quaternion, Vector3, VertexBuffer } from "../src/babylon";
 import { PRESETS } from "../src/npr/presets";
 import { QUALITY_TIERS } from "../src/npr/quality";
-import { readArmsOut } from "../src/renderer/arm-room";
-import type { BodyRoom } from "../src/renderer/body-room";
-import { armBoneOf, isHeadBone } from "../src/renderer/model-rig";
 import type { CharacterModels } from "../src/renderer/character-models";
-import { buildVest } from "../src/renderer/model-apron";
-import { buildPlate } from "../src/renderer/plate-carrier";
+import { buildPlate, buildVest } from "../src/renderer/model-apron";
 import type { ModelVariant } from "../src/renderer/model-variant";
 import { toonSourceOf } from "../src/renderer/model-library";
 import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
@@ -69,9 +65,9 @@ describe("the clothes give way near the camera", () => {
 });
 
 describe("the arms of a figure", () => {
-  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 2.2 cm of room to his trousers; Seki's own has shoulders of its own width and is read off her clothes, for it has no skin under them (ADR-0132 E8s); the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
+  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 2.2 cm of room to his trousers; the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
   it.each([
-    ["seki", 5.7, 6.9],
+    ["seki", 5.2, 2.9],
     ["hina", 2.9, 5.2],
     ["ume", 6.3, -1.1],
     ["kurosawa", 1.1, -0.6],
@@ -320,24 +316,6 @@ describe("the skin under a file's clothes", () => {
     const under = d.meshes.filter((m) => toonSourceOf(m)?.source.part === "legs").reduce((sum, m) => sum + m.getTotalIndices() / 3, 0);
     expect([...left, under]).toEqual([shoulders, back, waist, belt]);
     scene.leave(d);
-  });
-});
-
-describe("the body a file's arms keep off", () => {
-  it("is its skin where it has one under the clothes, and the clothes less 12 mm where it has none; no trouser leg is a skirt (ADR-0132 E8s)", async () => {
-    const by = { armBoneOf, isHeadBone };
-    const out = new Float64Array(3);
-    const beside = (room: BodyRoom): number[] => [0.16, 0.2].flatMap((x) => [0.3, 0.45, 0.55].map((y) => room.distance(x, y, 0, out)));
-    for (const who of ["mei", "seki"] as const) {
-      const d = await scene.dressed(who);
-      const parts = (of: readonly string[]) => d.meshes.filter((m) => of.includes(toonSourceOf(m)?.source.part ?? ""));
-      const { room } = readFigure(d.meshes)!;
-      const clothes = beside(readArmsOut(parts(["skin", "torso", "legs"]), by, true, who === "seki" ? 0.012 : 0)!.room!);
-      if (who === "seki") expect(beside(room)).toEqual(clothes);
-      else beside(room).forEach((off, i) => expect(off, `${who} ${i}`).toBeGreaterThan(clothes[i]! + 0.015));
-      expect([room.flare, room.long], who).toEqual([0, 0]);
-      scene.leave(d);
-    }
   });
 });
 

@@ -7,7 +7,7 @@ i użycie komercyjne dozwolone, bez wymogu atrybucji); `ganger.vrm` (Base_Male),
 
 | Plik | Źródło | Licencja | Rola |
 |---|---|---|---|
-| `seki.vrm` | generator postaci (`tools/blender/characters/seki`, ADR-0132 E8s) na ciele i szkielecie AvatarSample_D (千駄ヶ谷渋, `chars/seki/baza.vrm`); twarz, włosy, ubranie, wszczepy i tekstury własne | VRoid Hub 1.0 | Seki; ten sam plik co `tools/blender/characters/chars/seki/seki-obraz.vrm` |
+| `seki.vrm` | AvatarSample_D (千駄ヶ谷渋) | VRoid Hub 1.0 | Seki |
 | `kaito.vrm` | Sakurada Fumiriya (桜田 史利矢) | VRoid Hub 1.0 | Kaito, fixer |
 | `ganger.vrm` | Base_Male | CC0 | gangerzy Hebi |
 | `civilian.vrm` | Sendagaya Shino (千駄ヶ谷篠) | VRoid Hub 1.0 | cywile |
@@ -26,5 +26,7 @@ bez COLOR_0 już w oryginale.
 `ktx2/`: te same pliki z teksturami bazowymi w KTX2 (UASTC) do ustawienia „Tekstury postaci: lżejsze” i `?tekstury=ktx2` (ADR-0076), na tej samej licencji co
 oryginał. Po każdej zmianie `.vrm` trzeba powtórzyć `pnpm wypiek:ktx2`: `ktx2/raport.json` ma skrót pliku źródłowego,
 a test `packages/app/test/ktx2-models.test.ts` porównuje go z plikiem.
+
+Szorty Seki pod spódnicą (`"shorts": true` w `manifest.json`) robi gra z jej własnej siatki, plik się nie zmienia.
 
 Ta obsada zostaje w MVP gry (decyzja z 27.10.2026); własne postacie mogą ją zastąpić później. Wyłączenie: `?models=off`.

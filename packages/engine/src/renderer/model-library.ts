@@ -26,6 +26,7 @@ import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
 import { readOrToday, reportTextures } from "./model-ktx2";
 import { armBoneOf, isFootBone, isHeadBone } from "./model-rig";
+import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
 import { type ArmsOut, readArmsOut } from "./arm-room";
 import { type FileSoles, readSoles } from "./soles";
@@ -67,6 +68,8 @@ export interface CharacterModelSpec {
    * body has no springs of its own (`hasStillBody`, G-2005).
    */
   readonly child?: boolean;
+  /** Shorts under the file's skirt, in its cloth (ADR-0125 4b2a); nothing on a figure in trousers. */
+  readonly shorts?: boolean;
 }
 
 /**
@@ -346,6 +349,7 @@ export class ModelLibrary {
     const entries = cloneBoxed(container, (n) => `${name}-${n}`);
     const root = entries.rootNodes[0] as TransformNode | undefined;
     if (!root) throw new Error(`Model ${spec.url} has no root node`);
+    if (spec.shorts) wearShorts(root.getChildMeshes(false), (m) => toonSourceOf(m)?.source.part ?? null, `${name}-`);
     const meshes = root.getChildMeshes(false);
     for (const m of meshes) m.isPickable = false;
     // Off by default: the hull's second pass writes inflated depth that hides clothing layered

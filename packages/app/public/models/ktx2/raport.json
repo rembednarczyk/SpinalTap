@@ -879,57 +879,156 @@
  },
  {
   "file": "seki.vrm",
-  "sha256": "4d8c11b8132b299a5bf280fe5ceb38b6e25c5a85f44392849087ae9ad7ee45e8",
+  "sha256": "a08f503ccf1c62bbb28d687a5b39fe1b99e0c8c0076f315897f0f68e11207257",
   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
-  "before": 1975952,
-  "after": 2734728,
-  "rgbaMiB": 32,
-  "blockMiB": 8,
+  "before": 7047876,
+  "after": 7006956,
+  "rgbaMiB": 33.25,
+  "blockMiB": 8.31,
   "textures": [
    {
-    "name": "F00_001_01_Body_00_SKIN",
-    "format": "uastc",
-    "width": 1536,
-    "height": 1536,
-    "png": 223125,
-    "ktx2": 326900,
-    "psnr": 62.7
-   },
-   {
-    "name": "F00_000_Hair_00_HAIR_01",
+    "name": "F00_000_FaceMouth_00",
     "format": "uastc",
     "width": 512,
     "height": 512,
-    "png": 21995,
-    "ktx2": 47186,
-    "psnr": 63.9
+    "png": 79584,
+    "ktx2": 84095,
+    "psnr": 61.5
    },
    {
-    "name": "F00_001_01_Tops_01_CLOTH",
+    "name": "F00_000_EyeWhite_00",
     "format": "uastc",
-    "width": 1536,
-    "height": 1536,
-    "png": 248938,
-    "ktx2": 549704,
-    "psnr": 58.2
+    "width": 1024,
+    "height": 512,
+    "png": 94189,
+    "ktx2": 138516,
+    "psnr": 62.5
    },
    {
-    "name": "F00_001_01_Bottoms_01_CLOTH",
+    "name": "F00_000_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 43085,
+    "ktx2": 33381,
+    "psnr": 43.5
+   },
+   {
+    "name": "F00_000_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 65522,
+    "ktx2": 39679,
+    "psnr": 38.8
+   },
+   {
+    "name": "F00_000_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 21231,
+    "ktx2": 14061,
+    "psnr": 41.7
+   },
+   {
+    "name": "F00_000_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 141319,
+    "ktx2": 81918,
+    "psnr": 42.4
+   },
+   {
+    "name": "F00_000_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 8418,
+    "ktx2": 4159,
+    "psnr": 42.3
+   },
+   {
+    "name": "F00_000_Face_00",
     "format": "uastc",
     "width": 1024,
     "height": 1024,
-    "png": 97683,
-    "ktx2": 216733,
-    "psnr": 63.7
+    "png": 459637,
+    "ktx2": 484510,
+    "psnr": 59.2
    },
    {
-    "name": "F00_B_Eye_Mech",
+    "name": "F00_001_Body_00",
     "format": "uastc",
-    "width": 1536,
-    "height": 1536,
-    "png": 158859,
-    "ktx2": 368726,
-    "psnr": 59
+    "width": 1024,
+    "height": 1024,
+    "png": 502699,
+    "ktx2": 502713,
+    "psnr": 49.6
+   },
+   {
+    "name": "F00_001_Tops_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 629122,
+    "ktx2": 533947,
+    "psnr": 53.4
+   },
+   {
+    "name": "F00_001_Accessory_01",
+    "format": "uastc",
+    "width": 256,
+    "height": 256,
+    "png": 51154,
+    "ktx2": 40304,
+    "psnr": 49.4
+   },
+   {
+    "name": "F00_001_Bottoms_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 204276,
+    "ktx2": 240419,
+    "psnr": 55
+   },
+   {
+    "name": "F00_001_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 107834,
+    "ktx2": 90795,
+    "psnr": 56.6
+   },
+   {
+    "name": "F00_000_HairBack_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 213522,
+    "ktx2": 215518,
+    "psnr": 48.7
+   },
+   {
+    "name": "F00_000_Hair_00_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 130390,
+    "ktx2": 139564,
+    "psnr": 64.1
+   },
+   {
+    "name": "F00_000_Hair_00_02",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 135284,
+    "ktx2": 202119,
+    "psnr": 58.6
    }
   ]
  }

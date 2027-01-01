@@ -224,31 +224,26 @@ interface End {
   readonly mesh: Mesh;
   readonly corners: readonly number[];
 }
-/** The open edges of a mesh, as the places of their two ends, and their corners. */
-const openEdges = (mesh: Mesh): Map<string, readonly number[]> => {
-  const p = mesh.getVerticesData("position")!;
-  const idx = mesh.getIndices()!;
-  const place = (v: number): string => [0, 1, 2].map((k) => Math.round(p[v * 3 + k]! * 1e4)).join();
-  const edges = new Map<string, { sides: number; readonly ends: readonly number[] }>();
-  for (let t = 0; t < idx.length; t += 3)
-    for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) {
-      const ends = [idx[t + a]!, idx[t + b]!];
-      const key = ends.map(place).sort().join("|");
-      const edge = edges.get(key) ?? { sides: 0, ends };
-      edge.sides++;
-      edges.set(key, edge);
-    }
-  return new Map([...edges].filter(([, e]) => e.sides === 1).map(([key, e]) => [key, e.ends]));
-};
-/** The corners where the leg is cut off her: on the edges open in it and whole on her (a hem, a boot's top and a knee pad's rim are open on her too). */
+/** The corners on the open edges: where the thigh's skin and the shorts over it end. Whole, the leg has none lower down. */
 const cutEnds = (): readonly End[] => {
   camera.startSwing(2, WINDUP, RECOVERY, "kick");
   step(STANDING, WINDUP);
   const drawn = leg().drawn;
   step(STANDING, 1);
   return drawn.map((mesh) => {
-    const whole = openEdges(mesh.getScene().getMeshByName(mesh.name.replace("vm-leg-", "")) as Mesh);
-    return { mesh, corners: [...new Set([...openEdges(mesh)].filter(([key]) => !whole.has(key)).flatMap(([, ends]) => ends))] };
+    const p = mesh.getVerticesData("position")!;
+    const idx = mesh.getIndices()!;
+    const place = (v: number): string => [0, 1, 2].map((k) => Math.round(p[v * 3 + k]! * 1e4)).join();
+    const edges = new Map<string, { sides: number; readonly ends: readonly number[] }>();
+    for (let t = 0; t < idx.length; t += 3)
+      for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) {
+        const ends = [idx[t + a]!, idx[t + b]!];
+        const key = ends.map(place).sort().join("|");
+        const edge = edges.get(key) ?? { sides: 0, ends };
+        edge.sides++;
+        edges.set(key, edge);
+      }
+    return { mesh, corners: [...new Set([...edges.values()].filter((e) => e.sides === 1).flatMap((e) => e.ends))] };
   });
 };
 

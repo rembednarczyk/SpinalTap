@@ -2,7 +2,6 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { AppearanceDescriptor } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type AbstractMesh, MeshBuilder, Scene, type Texture, type TransformNode } from "../src/babylon";
-import { OUTLINE_WIDTH } from "../src/npr/outline";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { buildHeroine, setWeaponDrawn } from "../src/renderer/characters";
 import { GARMENT_TINT, Loadouts, gunBoxesOf, rigTintOf } from "../src/renderer/loadout";
@@ -136,7 +135,6 @@ describe("Loadouts", () => {
     ]);
     expect(scene.getMeshByName("hero-visor")!.parent).toBe(rig.head);
     expect(scene.getMeshByName("hero-vest-plate")!.parent).toBe(rig.body);
-    expect(scene.getMeshByName("hero-vest-plate")!.outlineWidth).toBe(OUTLINE_WIDTH);
     // The visor's arc bulges forward, in front of the face.
     const visor = scene.getMeshByName("hero-visor")!;
     visor.refreshBoundingInfo({});
@@ -212,8 +210,6 @@ describe("Loadouts", () => {
     expect(parentOf(scene, "hero-cyberarm0")).toBe(rig.elbowR.name);
     loadouts.setModel(rig, model(scene, materials, rig).dressed);
     expect(parentOf(scene, "hero-optics-1")).toBe("hero-bone-head");
-    // Beside the model's eyes, higher in its head than in the rig's.
-    expect(scene.getMeshByName("hero-optics-1")!.position.y).toBeGreaterThan(0.05);
     // On the model they sit at the wrist turned with the forearm, not the hand (the grip of a long gun turns it).
     expect(parentOf(scene, "hero-cyberarm1")).toBe("hero-bone-forearm");
     loadouts.set(rig, look(), "hero");

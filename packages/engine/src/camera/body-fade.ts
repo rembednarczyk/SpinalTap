@@ -10,10 +10,10 @@ export const FADE_BODY_RADIUS = 0.42;
 export const FADE_MAX = 0.75;
 /**
  * Height of the player's figure the TPP camera fades when it is in the way (G-275), standing and
- * crouched: her model's top (Seki 1.65 m at scale 1.04, 1.30 m in the crouch pose; 1.85 m before
+ * crouched: her model's top (Seki 1.68 m at scale 1.04, 1.30 m in the crouch pose; 1.85 m before
  * 3.12, G-1095). `seki-eyes.test.ts` measures it on the model, as the eyes of `eyeHeightAt`.
  */
-export const FIGURE_HEIGHT = 1.65;
+export const FIGURE_HEIGHT = 1.68;
 export const FIGURE_CROUCHED = 1.3;
 
 /** The figure's height for a crouch amount (0 standing .. 1 crouched). */
