@@ -63,6 +63,16 @@ describe("a walker in a delivery van's way", () => {
     expect(step(walker(1, nose + 0.01), van())).toBe(false);
   });
 
+  it("leaves alone one behind its rear, pressed against it or not: the van drives away from it (G-2325)", () => {
+    for (const x of [0, 1, -1]) {
+      const w = walker(x, -VAN.l - 0.01);
+      expect(step(w, van())).toBe(false);
+      expect(w.passerby.lane.van).toBeUndefined();
+      expect(w.velocity).toEqual({ x: 9, y: 9, z: 9 });
+    }
+    expect(step(walker(1.2, -VAN.l + 0.01), van())).toBe(true);
+  });
+
   it("leaves alone one no van is by: its place on its route runs on", () => {
     const w = walker(touch + 0.01, 1);
     expect(step(w, van())).toBe(false);
@@ -117,8 +127,8 @@ describe("a walker in a delivery van's way", () => {
       expect(w.passerby.lane.rejoin === null).toBe(waits);
       return waits ? null : w;
     };
-    expect(at(1.8, -VAN.l - BODY + 0.01)).toBeNull();
-    expect(at(1.8, -VAN.l - BODY - 0.01)!.passerby.waypoint).toBeNull();
+    expect(at(1.8, -VAN.l + 0.01)).toBeNull();
+    expect(at(1.8, -VAN.l - 0.01)!.passerby.waypoint).toBeNull();
     expect(at(1.8, VAN.l + 1.99)).toBeNull();
     expect(at(1.8, VAN.l + 2.01)).not.toBeNull();
     expect(at(-VAN.w - 1.99, 0)).toBeNull();
@@ -179,6 +189,13 @@ describe("what a delivery van reads before it", () => {
     expect(allowed(VAN.l + BODY + 1, by, { passerby: { lane: {} } } as unknown as Partial<Entity>)).toBe(0);
     expect(allowed(VAN.l + BODY + 1, by, { player: {} } as unknown as Partial<Entity>)).toBe(0);
   });
+
+  it("is nobody behind its rear face, a walker or the player pressed against it, and anyone beside it still (G-2325)", () => {
+    for (const who of [{ passerby: { lane: {} } }, { player: {} }] as unknown as Partial<Entity>[]) {
+      for (const off of [0, by]) expect(allowed(-VAN.l - 0.01, off, who)).toBe(Infinity);
+      expect(allowed(-VAN.l + 0.01, by, who)).toBe(0);
+    }
+  });
 });
 
 describe("the places residents stand and sit at", () => {
@@ -227,12 +244,12 @@ describe("the places residents stand and sit at", () => {
 
 describe("a delivery van down the street among its people", () => {
   /** The street at 8:00, the van alone on it at `from`, driven to `to`, the player out of its way behind it: its longest stand (s), whom it ran into, its pace along the way and how far aside a walker stepped for another. */
-  const drive = (seed: number, from: number, to: number): { longest: number; hit: number; paces: [number, number][]; avoid: number } => {
+  const drive = (seed: number, from: number, to: number, street = KRAKOWSKIE): { longest: number; hit: number; paces: [number, number][]; avoid: number; seconds: number } => {
     const start = Simulation.create({ seed, crowd: "off", traffic: "off" });
     start.enqueue({ type: "wait", minutes: (hm(8) - Math.floor((start.clock.seconds % 86400) / 60) + 1440) % 1440 });
     start.step();
     const sim = Simulation.fromSnapshot(start.snapshot(null, "t", "") as SaveSnapshot, undefined, "high", "high");
-    const { r, i } = KRAKOWSKIE;
+    const { r, i } = street;
     const behind = (s: number) => {
       const p = lanePose(r, Math.max(0, s - 14));
       teleportPlayer(sim, ground(p.x, p.z), p.yaw);
@@ -266,7 +283,7 @@ describe("a delivery van down the street among its people", () => {
         if (!b.player && car.vehicle.v > 0.3 && Math.abs(dx * tx + dz * tz) < VAN.l + 0.3 && Math.abs(dx * tz - dz * tx) < VAN.w + 0.3) hit++;
       }
     }
-    return { longest, hit, paces, avoid };
+    return { longest, hit, paces, avoid, seconds: paces.length * SIM_DT };
   };
 
   it("goes on once the walker it stands for is out of its way (Krakowskie, before the clinic), and runs into nobody", () => {
@@ -274,6 +291,12 @@ describe("a delivery van down the street among its people", () => {
     expect(longest).toBeLessThan(20);
     // The others walk as ever, aside of each other.
     expect(avoid).toBeGreaterThan(0.1);
+    expect(hit).toBe(0);
+  });
+
+  it("drives away from those who walk into its rear (Grodzka): it crept 10 m in a minute and a half before them (G-2325)", () => {
+    const { seconds, hit } = drive(42, 60, 72, lanes.find(({ r }) => r.street === "Grodzka")!);
+    expect(seconds).toBeLessThan(30);
     expect(hit).toBe(0);
   });
 
