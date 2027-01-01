@@ -1,10 +1,10 @@
 import type { EntityId, Vec3 } from "@seki/core";
 import { TRAFFIC_ROWS } from "../../content/traffic";
-import type { VanPass } from "../../world/activity-types";
+import type { LaneWalk, VanPass } from "../../world/activity-types";
 import type { VehicleState } from "../../world/components";
 import type { SimContext } from "../../world/context";
-import { crowdLane } from "../../world/crowd";
-import { laneGeom, lanePoint, nearestArc } from "../../world/crowd-lanes";
+import { crowdLane, laneTarget } from "../../world/crowd";
+import { laneGeom, lanePoint } from "../../world/crowd-lanes";
 import { BODY, SIDE_MARGIN } from "../traffic-bodies";
 import { type Walker, holdLanePlace } from "./crowd-walk";
 
@@ -53,13 +53,12 @@ const touches = (v: Van, self: Walker): boolean => {
 };
 
 /** Which way along the van a walker's own route goes on: 1 past its nose, -1 past its tail. */
-const wayAlong = (self: Walker, tx: number, tz: number): 1 | -1 => {
-  const w = self.passerby.lane;
+const wayAlong = (ctx: SimContext, w: LaneWalk, tx: number, tz: number): 1 | -1 => {
   const lane = crowdLane(w.lane);
   if (!lane) return -1;
-  const g = laneGeom(lane);
-  const p = lanePoint(g, nearestArc(g, self.position.x, self.position.z));
-  return (p.tx * tx + p.tz * tz) * w.dir < 0 ? -1 : 1;
+  // Off its place by the clock or by where it goes back to: many a route comes back down the same street, as near as it went.
+  const on = w.rejoin === null ? laneTarget(lane, w, ctx.state.domain.clock) : lanePoint(laneGeom(lane), w.rejoin);
+  return (on.tx * tx + on.tz * tz) * (w.rejoin === null ? 1 : w.dir) < 0 ? -1 : 1;
 };
 
 /**
@@ -95,7 +94,7 @@ export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolea
     return false;
   }
   w.van = van.id;
-  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, on: wayAlong(self, at.tx, at.tz) });
+  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, on: wayAlong(ctx, w, at.tx, at.tz) });
   // Beside the van it is on the side it is on: the other is in reach only before its nose.
   if (at.fwd <= l) by.side = at.lat < 0 ? -1 : 1;
   const { side } = by;

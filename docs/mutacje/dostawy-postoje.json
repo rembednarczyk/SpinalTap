@@ -86,15 +86,15 @@
     {
       "nazwa": "zawsze w przód",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "* w.dir < 0 ? -1 : 1",
-      "zamiana": "* w.dir < 0 ? 1 : 1",
+      "tekst": "< 0 ? -1 : 1;\n};\n\n/**\n * Counts",
+      "zamiana": "< 0 ? 1 : 1;\n};\n\n/**\n * Counts",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "kierunek bez zwrotu trasy",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "(p.tx * tx + p.tz * tz) * w.dir",
-      "zamiana": "(p.tx * tx + p.tz * tz)",
+      "tekst": "(w.rejoin === null ? 1 : w.dir)",
+      "zamiana": "1",
       "oczekiwanie": "pada"
     },
     {
