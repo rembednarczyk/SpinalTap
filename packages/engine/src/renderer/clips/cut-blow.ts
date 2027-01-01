@@ -5,6 +5,7 @@ import { onToes, putOnToes } from "../toes-up";
 import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
+import { inLandingRoll } from "./roll-at";
 import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
@@ -343,7 +344,10 @@ const GAIT = 1;
 /** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that), or behind a cover for its legs' sake only (its arms bring up a gun as fast as they do, G-2120). */
 const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | "legs" | null => {
   // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one, a shorter one too, starts from upright (G-2074).
-  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total) || Math.abs(speed - s.speed) > GAIT) return "now";
+  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return "now";
+  // A landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
+  if (inLandingRoll(rig)) return null;
+  if (Math.abs(speed - s.speed) > GAIT) return "now";
   const sw = rig.swing;
   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);

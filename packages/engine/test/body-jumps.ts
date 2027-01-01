@@ -50,6 +50,7 @@ export const bodyJumps = () => {
     setWeaponDrawn(rig, false, true);
     const bone = (name: string): TransformNode => rig.root.getDescendants(false).find((q): q is TransformNode => q.name.endsWith(`J_Bip_${name}`))!;
     const nodes = [bone("C_Hips"), bone("C_Head")];
+    const joints = rig.root.getDescendants(false).filter((q): q is TransformNode => q.name.includes("J_Bip_"));
     const at = new Vector3();
     let was: Vector3[] = [];
     /** One frame, put `aside` metres aside before it: how far the hips or the head went in it, whichever further (m). */
@@ -69,7 +70,9 @@ export const bodyJumps = () => {
       for (let k = 1; k <= Math.round(seconds * fps); k++) far = Math.max(far, step(told(k * dt)));
       return far;
     };
-    return { rig, step, go, hips: () => was[HIPS]!, head: () => was[HEAD]!, leave: () => stage.views.despawn(id, false) };
+    /** How high the lowest joint is (m). */
+    const low = (): number => Math.min(...joints.map((n) => worldOf(n).y)) - at.y;
+    return { rig, step, go, low, hips: () => was[HIPS]!, head: () => was[HEAD]!, leave: () => stage.views.despawn(id, false) };
   };
   return { open, close, actor };
 };
