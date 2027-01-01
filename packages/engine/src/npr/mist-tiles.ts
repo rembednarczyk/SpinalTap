@@ -7,8 +7,8 @@
 export const MIST_TILES = {
   /** Places across the picture and up it in a tile, the first and the last on its very edges, and the tiles, one over another. */
   across: 96,
-  up: 64,
-  deep: 16,
+  up: 32,
+  deep: 32,
   /** The distances of the first and of the last tile (m): nearer there is no mist, further on it is the same (`NEON_AIR_LOOK`). */
   from: 10,
   to: 96,

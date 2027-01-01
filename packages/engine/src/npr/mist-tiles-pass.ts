@@ -21,6 +21,8 @@ export class MistTilesPass {
     ShaderStore.ShadersStore["sekiMistTilesFragmentShader"] = mistTilesFragment(NEON_SCATTER_GLSL, MIST_MOST);
     const t = new ProceduralTexture("neon-tiles", { width: MIST_TILES.across, height: MIST_TILES.up * MIST_TILES.deep }, "sekiMistTiles", scene, null, false);
     this.texture = t;
+    // Two pixels side by side may read two tiles: a reading drawn out from the one to the other took in all those between, a line of wrong light round every edge.
+    t.anisotropicFilteringLevel = 1;
     if (wet) t.defines = `#define ${WET_MIRROR}\n`;
     t.setTexture(NEON_AIR_SAMPLER, mist);
     // All of them now: the program is made for the names it was given before its first frame.
