@@ -56,16 +56,6 @@ export const preprocess = (glsl: string, defines: readonly string[] = []): strin
   return out.join("\n");
 };
 
-/** What a run cost: single numbers worked out (a `vec3` times a number is three), and how many times each function was called. */
-export interface Tally {
-  ops: number;
-  readonly calls: Map<string, number>;
-}
-export const tally = (): Tally => ({ ops: 0, calls: new Map() });
-/** What a built-in costs for every number it gives; 1 where it is not here. */
-const COST: Readonly<Record<string, number>> = { mix: 3, clamp: 2, mod: 4, smoothstep: 8, distance: 6, length: 6, normalize: 3, cross: 3, reflect: 4, dot: 5, float: 0, int: 0, vec2: 0, vec3: 0, vec4: 0, mat3: 0 };
-const many = (v: Value): number => (Array.isArray(v) ? v.length : 1);
-
 const vec = (v: Value): number[] => (Array.isArray(v) ? v : [Number(v)]);
 const num = (v: Value): number => (Array.isArray(v) ? (v[0] as number) : Number(v));
 const each = (f: (...x: number[]) => number) => (...args: Value[]): Value => {
@@ -120,7 +110,7 @@ class Reader {
   private readonly tokens: string[];
   private at = 0;
 
-  constructor(glsl: string, private readonly extern: Readonly<Record<string, (...args: Value[]) => Value>>, private readonly cost: Tally | null = null) {
+  constructor(glsl: string, private readonly extern: Readonly<Record<string, (...args: Value[]) => Value>>) {
     const bare = glsl.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "").replace(/^\s*(precision|uniform|varying|attribute)\b[^;]*;/gm, "");
     // `#define NAME value`: a constant by name, nothing more.
     const names = new Map(Array.from(bare.matchAll(/^\s*#define\s+(\w+)\s+(\S+)\s*$/gm), (m) => [m[1] as string, m[2] as string]));
@@ -255,7 +245,6 @@ class Reader {
         const old = env[target] as Value;
         const was = part ? part.map((i) => (old as number[])[i] as number) : old;
         let now = join ? join(was, value(env)) : value(env);
-        if (join && this.cost) this.cost.ops += many(now);
         if (part) {
           const whole = [...(old as number[])];
           part.forEach((i, k) => (whole[i] = Array.isArray(now) ? (now[k] as number) : Number(now)));
@@ -290,13 +279,7 @@ class Reader {
       const a = left;
       const b = this.binary(bind);
       // As on the card, the second side of && and || is not looked at where the first one settles it.
-      const { cost } = this;
-      const both = cost ? (x: Value, y: Value): Value => {
-        const v = run(x, y);
-        cost.ops += many(v);
-        return v;
-      } : run;
-      left = word === "&&" ? (env) => Boolean(a(env)) && Boolean(b(env)) : word === "||" ? (env) => Boolean(a(env)) || Boolean(b(env)) : (env) => both(a(env), b(env));
+      left = word === "&&" ? (env) => Boolean(a(env)) && Boolean(b(env)) : word === "||" ? (env) => Boolean(a(env)) || Boolean(b(env)) : (env) => run(a(env), b(env));
     }
     return left;
   }
@@ -349,12 +332,7 @@ class Reader {
     return (env) => {
       const values = args.map((a) => a(env));
       const own = this.functions.get(t);
-      if (this.cost) this.cost.calls.set(t, (this.cost.calls.get(t) ?? 0) + 1);
-      if (!own) {
-        const v = (this.extern[t] ?? BUILT_IN[t] ?? fail(`${t}() is not known`))(...values);
-        if (this.cost) this.cost.ops += (COST[t] ?? 1) * many(v);
-        return v;
-      }
+      if (!own) return (this.extern[t] ?? BUILT_IN[t] ?? fail(`${t}() is not known`))(...values);
       const { value, out } = invoke(own, values, root(env));
       own.params.forEach((p, i) => p.out && assign(env, names[i] as string, out[p.name] as Value));
       return value;
@@ -391,9 +369,9 @@ export interface GlslProgram {
   call(name: string, args: readonly Value[], globals?: Readonly<Record<string, Value>>): Called;
 }
 
-/** The functions of `glsl` as compiled with `defines`; what they cost is added to `cost`. */
-export const glslProgram = (glsl: string, defines: readonly string[] = [], extern: Readonly<Record<string, (...args: Value[]) => Value>> = {}, cost: Tally | null = null): GlslProgram => {
-  const { functions, variables } = new Reader(preprocess(glsl, defines), extern, cost);
+/** The functions of `glsl` as compiled with `defines`. */
+export const glslProgram = (glsl: string, defines: readonly string[] = [], extern: Readonly<Record<string, (...args: Value[]) => Value>> = {}): GlslProgram => {
+  const { functions, variables } = new Reader(preprocess(glsl, defines), extern);
   return {
     call(name, args, globals = {}) {
       const env = { ...globals } as Env;

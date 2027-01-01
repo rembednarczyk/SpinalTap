@@ -2,6 +2,7 @@ import type { Effect } from "../babylon";
 import { DUSK_LOOK } from "./dusk-look";
 import { FILM, SEEN } from "./film-curve";
 import type { NeonField } from "./neon-field";
+import { otherLightAt } from "./neon-other";
 
 /**
  * The light of the neons on the people (ADR-0143 P1d-2, `?look=neony,postacie`; off without it, and no part of `full`): read off the light in
@@ -15,6 +16,8 @@ import type { NeonField } from "./neon-field";
 export const FIGURE_NEON = "FIGURE_NEON";
 export const FIGURE_NEON_CROWD = "FIGURE_NEON_CROWD";
 export const FIGURE_NEON_UNIFORMS = ["figureNeonFrom", "figureNeonHue", "figureNeonAt", "crowdNeonAt", "crowdNeonHue"] as const;
+/** The second light, of another hue (the sheet shading, ADR-0142): the way to it round the figure (rad) and its colour times its strength. */
+export const FIGURE_NEON_SIDE_UNIFORMS = ["figureNeonSide", "crowdNeonSide"] as const;
 
 export const FIGURE_NEON_LOOK = {
   /** How high over the feet the light is read, how far round there and up from there (m). */
@@ -42,6 +45,21 @@ export const FIGURE_NEON_LOOK = {
    * `bend` tells what is broad from what is round as a head or a leg: how far its normal turns in a metre (from, to). The crowd, of boxes, has no edge, only sides: so much on them (`side`), and on its
    * faces. `gain`: how much brighter than the cloth, before what passes white is cut; its share, and that on skin and on a light cloth (`pale`).
    */
+  /**
+   * On the sheet shading (ADR-0142) skin and light cloth take the light as well, as a flat patch with a hard edge on the side to the sign: from which turn on,
+   * how much of the paint goes to the light's colour, and how bright that is against the paint; the rim is on them too, so strong (`rim`).
+   */
+  sheet: {
+    from: [0.3, 0.34], share: 0.3, bright: 1.15, rim: 0.85,
+    /** What dark skin and dark cloth get of it whatever their paint is, and the share of the patch on cloth. */
+    least: 0.14, cloth: 0.7,
+    /** The second light lies on the other side of the figure: from which turn to that side on, how much of the paint goes to it, and within so much of the way round it goes over. */
+    side: { from: 0.6, share: 0.62, turn: 0.12, cloth: 0.55, hair: 0.25 },
+    /** Hair, of cards, has its rim from a greater turn on, and whole: the cards' own turning broke it into crumbs. */
+    hair: 0.08,
+    /** The crowd's rim, whose boxes are rounded there. */
+    crowd: 0.6,
+  },
   rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 },
   /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
   clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
@@ -64,12 +82,19 @@ uniform vec4 crowdNeonAt[${L.crowd}];
 uniform vec4 crowdNeonHue[${L.crowd}];
 varying vec4 vNeonFrom;
 varying vec3 vNeonHue;
+#ifdef SHEET
+uniform vec4 crowdNeonSide[${L.crowd}];
+varying vec4 vNeonSide;
+#endif
 #endif
 `,
   main: /* glsl */ `#ifdef FIGURE_NEON_CROWD
   vNeonFrom = vec4(0.0, 1.0, 0.0, 0.0);
   vNeonHue = vec3(0.0);
   float neonNear = ${f(L.body)};
+#ifdef SHEET
+  vNeonSide = vec4(0.0);
+#endif
   for (int i = 0; i < ${L.crowd}; i++) {
     float d = length(crowdNeonAt[i].xy - wp.xz);
     if (d < neonNear) {
@@ -77,6 +102,9 @@ varying vec3 vNeonHue;
       float s = max(max(crowdNeonHue[i].r, crowdNeonHue[i].g), crowdNeonHue[i].b);
       vNeonFrom = vec4(crowdNeonAt[i].z, crowdNeonHue[i].w, crowdNeonAt[i].w, s);
       vNeonHue = crowdNeonHue[i].rgb / max(s, 0.0001);
+#ifdef SHEET
+      vNeonSide = crowdNeonSide[i];
+#endif
     }
   }
 #endif
@@ -90,12 +118,37 @@ varying vec4 vNeonFrom;
 varying vec3 vNeonHue;
 #define figureNeonFrom vNeonFrom
 #define figureNeonHue vNeonHue
+#ifdef SHEET
+varying vec4 vNeonSide;
+#define figureNeonSide vNeonSide
+#endif
 #else
+#ifdef SHEET
+uniform vec4 figureNeonSide;
+#endif
 /** The way to the neons' light round this figure, and how strong it is (0..1); its colour as the screen has it, the brightest channel 1. */
 uniform vec4 figureNeonFrom;
 uniform vec3 figureNeonHue;
 /** Where the figure stands (x, z). */
 uniform vec2 figureNeonAt;
+#endif
+#ifdef SHEET
+/** What a light of this hue makes of a colour: nearly as bright as it is, and never black. */
+vec3 figureNeonLit(vec3 color, vec3 hue) {
+  const vec3 eye = vec3(${pair(SEEN)});
+  return hue * min((dot(color, eye) * ${f(L.sheet.bright)} + ${f(L.sheet.least)}) / max(dot(hue, eye), 0.35), 1.0);
+}
+/** The second light: a flat patch down the side of the figure the first one is not on, whichever way it is seen. */
+vec3 figureNeonAside(vec3 color, vec3 n, float held) {
+  float most = max(figureNeonSide.y, max(figureNeonSide.z, figureNeonSide.w));
+  vec3 way = normalize(vec3(cameraPosition.x - vWorldPos.x, 0.0, cameraPosition.z - vWorldPos.z) + 1e-4);
+  vec3 across = vec3(way.z, 0.0, -way.x);
+  float side = dot(vec3(cos(figureNeonSide.x), 0.0, sin(figureNeonSide.x)) - figureNeonFrom.xyz, across);
+  float turn = dot(n, normalize(across * side / (abs(side) + ${f(L.sheet.side.turn)}) + way * 0.12 + vec3(0.0, 0.12, 0.0)));
+  float soft = max(0.012, fwidth(turn) * 0.7);
+  float patch1 = smoothstep(${f(L.sheet.side.from)} - soft, ${f(L.sheet.side.from)} + soft, turn);
+  return mix(color, figureNeonLit(color, figureNeonSide.yzw / max(most, 0.001)), patch1 * held * most * ${f(L.sheet.side.share)});
+}
 #endif
 /** A character's colour with the neons' light on it; cloth = without its rim, paint = its own, toEye = dot(normal, to the eye). */
 vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float dist) {
@@ -112,14 +165,33 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
   float held = 1.0 - ${f(1 - L.clear.share)} * smoothstep(${pair(L.clear.chroma)}, chroma) * smoothstep(${pair(L.clear.bright)}, most);
   float pale = smoothstep(${pair(L.plane.paint)}, dot(paint, eye));
   vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
+#ifdef SHEET
+  pale = max(pale, sheetSkin);
+  lit = mix(lit, figureNeonLit(lit, figureNeonHue), smoothstep(${pair(L.sheet.from)}, toward) * mix(${f(L.sheet.cloth)}, 1.0, pale) * held * ${f(L.sheet.share)});
+  float hair = (1.0 - sheetSkin) * step(sheetKind.y, 0.0);
+  lit = figureNeonAside(lit, n, held * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
+#endif
   float away = smoothstep(${pair(L.rim.over)}, dist);
   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
+#ifdef SHEET
+  float whole = mix(1.0, ${f(L.sheet.rim)}, pale);
+#else
   float whole = mix(1.0, ${f(L.rim.pale)}, pale);
+#endif
 #ifdef FIGURE_NEON_CROWD
+#ifdef SHEET
+  whole *= ${f(L.sheet.crowd)};
+#else
   whole *= ${f(L.rim.side)};
+#endif
 #else
   float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
   edge = mix(mix(vec2(1.0), mix(vec2(${pair(L.rim.broad.near)}), vec2(${pair(L.rim.broad.far)}), away), max(away, smoothstep(${pair(L.rim.behind)}, behind))), edge, smoothstep(${pair(L.rim.bend)}, bend));
+#ifdef SHEET
+  // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
+  edge += ${f(L.sheet.hair)} * hair;
+  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair));
+#endif
 #endif
   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
   float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
@@ -188,8 +260,30 @@ export const figureLightAt = (field: Pick<NeonField, "lightAt">, at: Place, hue:
   return { x: x / len, y: h / len, z: z / len, s: t * t * (3 - 2 * t), r, g, b };
 };
 
+/** The second light on a figure: the way to it (x, z), its colour times its strength; eased as the first is. */
+export interface SideLight {
+  x: number;
+  z: number;
+  r: number;
+  g: number;
+  b: number;
+}
+
+/** The second light on a figure standing at `at`, of another hue than the first. */
+export const sideLightAt = (field: Pick<NeonField, "signAt" | "around">, at: Place): SideLight => {
+  const y = at.y + L.read.up;
+  const o = otherLightAt(field, at.x, y, at.z, field.signAt(at.x, y, at.z));
+  const [r, g, b] = figureHueAt({ signAt: () => [...o.color] }, at);
+  const t = Math.min(1, Math.max(0, (o.s - L.strength[0]) / (L.strength[1] - L.strength[0])));
+  const s = t * t * (3 - 2 * t);
+  return { x: o.x, z: o.z, r: r * s, g: g * s, b: b * s };
+};
+
 interface Followed {
   readonly now: FigureLight;
+  /** The second light, and where it goes (the sheet shading alone). */
+  side?: SideLight;
+  aside?: SideLight;
   at: { x: number; z: number };
   /** Its colour, where it was asked for and how long ago (s). */
   hue: Hue;
@@ -214,7 +308,23 @@ export class FigureNeon {
     private readonly night: () => number,
     /** Whether a place is under a building's roof: no light of the street in a room. */
     private readonly indoors: (at: Place) => boolean,
+    /** The second light is read as well (the sheet shading). */
+    private readonly sides = false,
   ) {}
+
+  /** The second light on `who`, after `follow`; none without the sheet shading. */
+  sideOf(who: object): SideLight | null {
+    return this.lit.get(who)?.side ?? null;
+  }
+
+  private followSide(who: object, at: Place, night: number, asked: boolean, k: number): void {
+    const it = this.lit.get(who)!;
+    if (asked) it.aside = sideLightAt(this.field, at);
+    const to = it.aside ?? { x: 0, z: 1, r: 0, g: 0, b: 0 };
+    const now = (it.side ??= { ...to, r: 0, g: 0, b: 0 });
+    for (const c of ["x", "z"] as const) now[c] += (to[c] - now[c]) * k;
+    for (const c of ["r", "g", "b"] as const) now[c] += (to[c] * night - now[c]) * k;
+  }
 
   /** The light on `who`, standing at `at`, `dt` seconds after the last frame; at once in a still (0), at the first sight and after a jump. */
   follow(who: object, at: Place, dt: number): FigureLight {
@@ -231,6 +341,7 @@ export class FigureNeon {
     to.s *= night;
     if (!was) {
       this.lit.set(who, { now: to, at: { x: at.x, z: at.z }, hue, asked: { ...asked, ago: out ? 0 : Infinity } });
+      if (this.sides) this.followSide(who, at, out ? night : 0, out, 1);
       return to;
     }
     const { now } = was;
@@ -242,22 +353,24 @@ export class FigureNeon {
     for (const c of ["x", "y", "z", "r", "g", "b"] as const) now[c] += (to[c] - now[c]) * turn;
     now.s += (to.s - now.s) * k;
     if (now.s < 0.002 && to.s <= 0) now.s = 0;
+    if (this.sides) this.followSide(who, at, out ? night : 0, out && stale, k);
     return now;
   }
 
   /** The light on the figure a mesh belongs to, given to its program; none on a mesh of nobody's. */
   bind(effect: Pick<Effect, "setFloat2" | "setFloat3" | "setFloat4">, mesh: Node): void {
-    let [light, at] = [NONE, { x: 0, z: 0 }];
+    let [light, at, side]: [FigureLight, { x: number; z: number }, SideLight | undefined] = [NONE, { x: 0, z: 0 }, undefined];
     for (let n: Node | null = mesh; n; n = n.parent as Node | null) {
       const found = this.lit.get(n);
       if (!found) continue;
-      ({ now: light, at } = found);
+      ({ now: light, at, side } = found);
       break;
     }
     const len = Math.hypot(light.x, light.y, light.z) || 1;
     effect.setFloat4("figureNeonFrom", light.x / len, light.y / len, light.z / len, light.s);
     effect.setFloat3("figureNeonHue", light.r, light.g, light.b);
     effect.setFloat2("figureNeonAt", at.x, at.z);
+    if (this.sides) effect.setFloat4("figureNeonSide", side ? Math.atan2(side.z, side.x) : 0, side?.r ?? 0, side?.g ?? 0, side?.b ?? 0);
   }
 }
 
@@ -265,20 +378,23 @@ export class FigureNeon {
 export class CrowdNeon {
   readonly at = new Array<number>(4 * L.crowd).fill(0);
   readonly hue = new Array<number>(4 * L.crowd).fill(0);
-  private readonly near: { d: number; x: number; z: number; light: FigureLight }[] = [];
+  /** The second lights (the sheet shading). */
+  readonly side = new Array<number>(4 * L.crowd).fill(0);
+  private readonly near: { d: number; x: number; z: number; light: FigureLight; side: SideLight | null }[] = [];
 
   begin(): void {
     this.near.length = 0;
   }
 
   /** A resident drawn this frame, `d` from the eye (squared). */
-  add(d: number, at: Place, light: FigureLight): void {
-    if (light.s > 0) this.near.push({ d, x: at.x, z: at.z, light });
+  add(d: number, at: Place, light: FigureLight, side: SideLight | null = null): void {
+    if (light.s > 0) this.near.push({ d, x: at.x, z: at.z, light, side });
   }
 
   bind(effect: Pick<Effect, "setArray4">): void {
     effect.setArray4("crowdNeonAt", this.at);
     effect.setArray4("crowdNeonHue", this.hue);
+    if (this.near.some((n) => n.side)) effect.setArray4("crowdNeonSide", this.side);
   }
 
   end(): void {
@@ -291,6 +407,8 @@ export class CrowdNeon {
       // An empty place lies nowhere near.
       this.at.splice(o, 4, it?.x ?? 1e6, it?.z ?? 1e6, l.x / len, l.z / len);
       this.hue.splice(o, 4, l.r * l.s, l.g * l.s, l.b * l.s, l.y / len);
+      const a = it?.side;
+      this.side.splice(o, 4, a ? Math.atan2(a.z, a.x) : 0, a?.r ?? 0, a?.g ?? 0, a?.b ?? 0);
     }
   }
 }
