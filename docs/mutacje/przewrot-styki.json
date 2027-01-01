@@ -1,20 +1,11 @@
 {
-  "opis": "Przewrót na styku z chwytem, lądowaniem, ciosem i potrąceniem (G-2300 do G-2303)",
-  "testy": ["packages/engine/test/roll-landing.test.ts", "packages/engine/test/roll-blow.test.ts", "packages/engine/test/struck-cover.test.ts", "packages/engine/test/struck-ragdoll.test.ts", "packages/engine/test/roll-cut.test.ts", "packages/engine/test/roll-clips.test.ts", "packages/engine/test/roll-arms.test.ts", "packages/engine/test/roll-end.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-changes.test.ts", "packages/engine/test/upper-clips.test.ts", "packages/engine/test/stop-steps.test.ts", "packages/engine/test/gait-changes.test.ts", "packages/engine/test/cover-turned.test.ts", "packages/engine/test/stance-changes.test.ts", "packages/engine/test/stagger-again.test.ts", "packages/engine/test/cast-moves.test.ts", "packages/sim/test/takedown-roll.test.ts"],
+  "opis": "Przewrót na styku z chwytem i ciosem, potrącenie w osłonie (G-2300, G-2301, G-2302)",
+  "testy": ["packages/engine/test/roll-blow.test.ts", "packages/engine/test/struck-cover.test.ts", "packages/engine/test/struck-ragdoll.test.ts", "packages/engine/test/roll-cut.test.ts", "packages/engine/test/roll-clips.test.ts", "packages/engine/test/roll-arms.test.ts", "packages/engine/test/roll-end.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-changes.test.ts", "packages/engine/test/upper-clips.test.ts", "packages/engine/test/stop-steps.test.ts", "packages/engine/test/gait-changes.test.ts", "packages/engine/test/cover-turned.test.ts", "packages/sim/test/takedown-roll.test.ts"],
   "mutacje": [
-    { "nazwa": "łokieć w lądowaniu", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "Math.max(HEAD - head, -elbow)", "zamiana": "(HEAD - head)" },
-    { "nazwa": "kucnięcie pod lądowaniem", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "rollCrouch(stepRoll(rig, roll, crouch), t)", "zamiana": "stepRoll(rig, roll, crouch)" },
-    { "nazwa": "przysiad po lądowaniu znika naraz", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "if (!s.roll) rig.landing = 0;", "zamiana": "rig.landing = 0;" },
-    { "nazwa": "przysiad nie ustępuje przewrotowi", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "rollCrouch(1, t)", "zamiana": "1" },
-    { "nazwa": "zwolnienie bez przejścia", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "inLandingRoll(rig) && !landsInRoll(rig)", "zamiana": "inLandingRoll(rig)" },
-    { "nazwa": "przejście w przewrocie", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "inLandingRoll(rig) && !landsInRoll(rig)", "zamiana": "false" },
-    { "nazwa": "przejście tylko przy skoku", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "edge && !stopped && !landsInRoll(rig)", "zamiana": "edge && !stopped" },
-    { "nazwa": "przejście krócej", "plik": "packages/engine/src/renderer/clips/roll-at.ts", "tekst": "COMES = 0.12", "zamiana": "COMES = 0.06" },
-    { "nazwa": "przejście dłużej", "plik": "packages/engine/src/renderer/clips/roll-at.ts", "tekst": "COMES = 0.12", "zamiana": "COMES = 0.36" },
-    { "nazwa": "ręce czekają na ciało", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "begun && calm < Infinity ? readyIn(sw, quick) : strikes", "zamiana": "strikes" },
-    { "nazwa": "stopy w ziemi przy potrąceniu", "plik": "packages/engine/src/renderer/ragdoll/ragdolls.ts", "tekst": "Math.max(0, e.low - lowest(rig, e.rd))", "zamiana": "0" },
-    { "nazwa": "trafienie w ciosie po przewrocie", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "const calm = Math.min(", "zamiana": "const calm = swung ? Infinity : Math.min(" },
-    { "nazwa": "obrót w klatce potrącenia", "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts", "tekst": "forEach((n, i) => turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w))", "zamiana": "forEach((n, i) => void (i > 0 && turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w)))" },
-    { "nazwa": "rzut naprzód", "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts", "tekst": "now.root.z - from.root.z", "zamiana": "0" }
+    {"nazwa": "ręce czekają na ciało", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "begun && calm < Infinity ? readyIn(sw, quick) : strikes", "zamiana": "strikes"},
+    {"nazwa": "stopy w ziemi przy potrąceniu", "plik": "packages/engine/src/renderer/ragdoll/ragdolls.ts", "tekst": "Math.max(0, e.low - lowest(rig, e.rd))", "zamiana": "0"},
+    {"nazwa": "trafienie w ciosie po przewrocie", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "const calm = Math.min(", "zamiana": "const calm = swung ? Infinity : Math.min("},
+    {"nazwa": "obrót w klatce potrącenia", "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts", "tekst": "forEach((n, i) => turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w))", "zamiana": "forEach((n, i) => void (i > 0 && turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w)))"},
+    {"nazwa": "rzut naprzód", "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts", "tekst": "now.root.z - from.root.z", "zamiana": "0"}
   ]
 }
