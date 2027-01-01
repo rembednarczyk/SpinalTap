@@ -1,7 +1,7 @@
 import { routesLeftCheck } from "../content/traffic";
 import type { VehicleState } from "../world/components";
 import { type Vehicle, goesFirst } from "./traffic-bodies";
-import { type Sample, bodyAt, meet, meetingSamples } from "./traffic-body-stretches";
+import { type Sample, bodyAt, halfOf, meet, meetingSamples } from "./traffic-body-stretches";
 
 /**
  * The narrow places of the map (G-2375): where the bodies of two vehicles coming from opposite ways do not fit side by
@@ -34,6 +34,8 @@ const QUEUE_GAP = 2.2;
 /** Where the one waiting stops short of the place (m): the metre `cannotStop` reads it by. */
 const STOP_SHORT = 1;
 
+const NONE: readonly Narrow[] = [];
+
 const near = (p: Box, q: Box, room: number, oRoom: number): boolean =>
   p.from - q.to <= room && q.from - p.to <= room && p.oFrom - q.oTo <= oRoom && q.oFrom - p.oTo <= oRoom;
 
@@ -46,20 +48,29 @@ const join = (into: Box, q: Box): void => {
   into.most = Math.max(into.most, q.most);
 };
 
-/** The narrow places of bodies `ha` and `hb` meeting at the samples `A` and `B` of two lanes, along the first's. */
-export const narrowsOf = (A: readonly Sample[], ha: Half, B: readonly Sample[], hb: Half): readonly Narrow[] => {
-  const [pa, pb] = [bodyAt(ha), bodyAt(hb)];
-  const [room, oRoom] = [2 * ha.l + QUEUE_GAP, 2 * hb.l + QUEUE_GAP];
+/** The narrow places of bodies `pa` and `pb` (`bodyAt`) meeting at the samples `A` and `B` of two lanes, along the first's. */
+export const narrowsOf = (A: readonly Sample[], pa: Half, B: readonly Sample[], pb: Half): readonly Narrow[] => {
+  const [room, oRoom] = [2 * pa.l + QUEUE_GAP, 2 * pb.l + QUEUE_GAP];
   let boxes: Box[] = [];
+  // Bodies that touch lie no farther apart than both their half diagonals: each read against those of its cell and round it.
+  const cell = Math.hypot(pa.l, pa.w) + Math.hypot(pb.l, pb.w);
+  const grid = new Map<string, Sample[]>();
+  const cellOf = (x: number, z: number): string => `${x}:${z}`;
+  for (const q of B) {
+    const k = cellOf(Math.floor(q.x / cell), Math.floor(q.z / cell));
+    grid.set(k, [...(grid.get(k) ?? []), q]);
+  }
   for (const p of A)
-    for (const q of B) {
-      if (!meet(p, pa, q, pb)) continue;
-      const facing = p.fx * q.fx + p.fz * q.fz;
-      const one: Box = { from: p.s, to: p.s, oFrom: q.s, oTo: q.s, least: facing, most: facing };
-      const known = boxes.find((b) => near(b, one, room, oRoom));
-      if (known) join(known, one);
-      else boxes.push(one);
-    }
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++)
+        for (const q of grid.get(cellOf(Math.floor(p.x / cell) + i, Math.floor(p.z / cell) + j)) ?? []) {
+          if (!meet(p, pa, q, pb)) continue;
+          const facing = p.fx * q.fx + p.fz * q.fz;
+          const one: Box = { from: p.s, to: p.s, oFrom: q.s, oTo: q.s, least: facing, most: facing };
+          const known = boxes.find((b) => near(b, one, room, oRoom));
+          if (known) join(known, one);
+          else boxes.push(one);
+        }
   // Grown, two boxes may have come within a car of each other: joined until none is.
   for (let n = -1; n !== boxes.length; ) {
     n = boxes.length;
@@ -75,10 +86,25 @@ export const narrowsOf = (A: readonly Sample[], ha: Half, B: readonly Sample[], 
   return boxes.filter((b) => b.least <= ONCOMING && b.most < 0).map(({ from, to, oFrom, oTo }) => ({ from, to, oFrom, oTo }));
 };
 
-/** By the pair of routes: null where no bodies of theirs meet, else by the pair of bodies. */
-const known = new Map<string, Map<string, readonly Narrow[]> | null>();
+/** Two lanes' narrow places: of their samples on the widest bodies' places those of each pair of bodies, read as they first come. */
+interface Pair {
+  readonly a: readonly Sample[];
+  readonly b: readonly Sample[];
+  readonly of: Map<string, readonly Narrow[]>;
+}
+
+/** Null where the widest bodies of the two lanes share no narrow place: then no others of theirs are asked. */
+const pairOf = (ra: number, rb: number): Pair | null => {
+  if (ra === rb) return null;
+  const { a, b } = meetingSamples(ra, rb);
+  const widest = narrowsOf(a, halfOf(ra), b, halfOf(rb));
+  if (widest.length === 0) return null;
+  return { a: a.filter((p) => widest.some((n) => p.s >= n.from && p.s <= n.to)), b: b.filter((q) => widest.some((n) => q.s >= n.oFrom && q.s <= n.oTo)), of: new Map() };
+};
+
+const pairs = new Map<string, Pair | null>();
 const leftCheck = routesLeftCheck((kept) => {
-  for (const key of known.keys()) if (!key.split(":").every((r) => kept(Number(r)))) known.delete(key);
+  for (const key of pairs.keys()) if (!key.split(":").every((r) => kept(Number(r)))) pairs.delete(key);
 });
 
 /** The narrow places between the lanes of two vehicles, read once for the pair of lanes and bodies. */
@@ -86,16 +112,13 @@ export const narrowsBetween = (a: Vehicle, b: Vehicle): readonly Narrow[] => {
   leftCheck();
   const [ra, rb] = [a.vehicle.route, b.vehicle.route];
   const key = `${ra}:${rb}`;
-  let pair = known.get(key);
-  if (pair === undefined) known.set(key, (pair = ra === rb || meetingSamples(ra, rb).a.length === 0 ? null : new Map()));
-  if (pair === null) return [];
+  let pair = pairs.get(key);
+  if (pair === undefined) pairs.set(key, (pair = pairOf(ra, rb)));
+  if (pair === null) return NONE;
   const [ha, hb] = [a.vehicle.half, b.vehicle.half];
   const sizes = `${ha.l}:${ha.w}:${hb.l}:${hb.w}`;
-  let out = pair.get(sizes);
-  if (!out) {
-    const at = meetingSamples(ra, rb);
-    pair.set(sizes, (out = narrowsOf(at.a, ha, at.b, hb)));
-  }
+  let out = pair.of.get(sizes);
+  if (!out) pair.of.set(sizes, (out = narrowsOf(pair.a, bodyAt(ha), pair.b, bodyAt(hb))));
   return out;
 };
 

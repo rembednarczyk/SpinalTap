@@ -30,7 +30,7 @@ const modelsOf = (route: number): readonly VehicleModel[] => {
 };
 
 /** Half the widest and of the longest vehicle of a route, and a margin; as long as the way it covers to the samples beside it too. */
-const halfOf = (route: number): { readonly w: number; readonly l: number } => {
+export const halfOf = (route: number): { readonly w: number; readonly l: number } => {
   const ms = modelsOf(route);
   return { w: Math.max(...ms.map((m) => VEHICLE_SIZE[m].width)) / 2 + GAP / 2, l: Math.max(...ms.map((m) => VEHICLE_SIZE[m].length)) / 2 + GAP / 2 + SAMPLE / 2 };
 };
