@@ -80,7 +80,8 @@ export const drawSheetLinesBehind = (scene: Scene): void => {
     const hair = width === SHEET_HAIR_WIDTH, camera = scene.activeCamera;
     const d = camera && width !== SHEET_OUTLINE_WIDTH ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
     if (width === SHEET_GLASS_WIDTH) mesh.outlineWidth = glassWidth(d, camera ? camera.getProjectionMatrix().m[5]! : 1);
-    engine.setState(!hair, 0, false, clockwise);
+    // `false`: the near side is left out. Left unsaid it is the far one, and the skin's depth, three millimetres out, hid the hair painted a millimetre over it.
+    engine.setState(!hair, 0, false, clockwise, false);
     // The renderer sets its own offset before it draws, so one given with the state above is lost.
     const { zOffset, zOffsetUnits } = lines;
     if (width !== SHEET_OUTLINE_WIDTH) [lines.zOffset, lines.zOffsetUnits] = [0, -stepsBehind(hair ? HAIR_BEHIND : GLASS.behind, d, camera?.minZ ?? 1)];
