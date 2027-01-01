@@ -57,9 +57,9 @@ const OFF = 0.0035;
 const SUNK = 0.003;
 /** How far off a line looks for the clothes, and how far in from a tight band the strap gives to them (m). */
 const SEEK = 0.07;
-const GIVE = 0.03;
-/** The most a strap comes in or out along its length, for one. */
-const SLOPE = 0.3;
+const GIVE = 0.06;
+/** The most a strap comes in or out along its length, for one: a tight one, and a belt over a jacket's folds. */
+const SLOPE = { tight: 0.6, folds: 1 } as const;
 
 interface Place {
   at: Vector3;
@@ -119,7 +119,7 @@ const layOn = (band: Place[], under: CarrySurface, { origin, across, width, brid
   });
   for (let round = 0; round < n; round++)
     for (let i = 0; i < n; i++) {
-      const step = SLOPE * Vector3.Distance(band[i]!.at, band[(i + 1) % n]!.at);
+      const step = (bridge ? SLOPE.folds : SLOPE.tight) * Vector3.Distance(band[i]!.at, band[(i + 1) % n]!.at);
       lift[i] = Math.max(lift[i]!, lift[(i + 1) % n]! - step);
       lift[(i + 1) % n] = Math.max(lift[(i + 1) % n]!, lift[i]! - step);
     }

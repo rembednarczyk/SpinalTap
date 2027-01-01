@@ -27,8 +27,8 @@ export interface Gear {
 }
 
 /** Places of one even colour in the trousers' textures: VRoid's leather and its belt's white buckle, and the generator's cloth and steel. */
-const VROID: Readonly<Record<Stuff, readonly [number, number]>> = { strap: [0.289, 0.117], leather: [0.38, 0.2], metal: [0.475, 0.05], dark: [0.008, 0.02] };
-const GENERATED: Readonly<Record<Stuff, readonly [number, number]>> = { strap: [0.945, 0.82], leather: [0.18, 0.345], metal: [0.525, 0.56], dark: [0.945, 0.82] };
+const VROID: Readonly<Record<Stuff, readonly [number, number]>> = { strap: [0.18, 0.68], leather: [0.164, 0.492], metal: [0.475, 0.05], dark: [0.008, 0.02] };
+const GENERATED: Readonly<Record<Stuff, readonly [number, number]>> = { strap: [0.18, 0.345], leather: [0.164, 0.742], metal: [0.525, 0.56], dark: [0.945, 0.82] };
 
 /** A file's figure of VRoid has one vertex buffer for all its clothes; a part of the generator's has its own, smaller. */
 const VROID_VERTICES = 5000;

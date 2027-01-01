@@ -88,6 +88,8 @@ export interface CharacterViewsDeps {
   readonly rungs?: (x: number, y: number, z: number) => LadderRungs | null;
   /** Walls round a lying body (G-458): it is turned on the ground until it is clear of them. */
   readonly wall?: WallProbe;
+  /** Plainer belts and holsters (`QualityTier.liteGear`). */
+  readonly lite?: boolean;
   /** Character model files in memory at once (`QualityTier.modelFiles`, ADR-0076 stage 4b). */
   readonly modelFiles?: number;
   /** Metres within which a loose sheet moves as cloth (`QualityTier.sheetReach`, ADR-0132 E3f). */

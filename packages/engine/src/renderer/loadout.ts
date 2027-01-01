@@ -148,8 +148,9 @@ export class Loadouts {
     private readonly mounts: WeaponMounts,
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
     garments: GarmentAssets = new GarmentAssets(scene, materials),
+    lite = false,
   ) {
-    this.gear = new CarryGear(scene);
+    this.gear = new CarryGear(scene, lite);
     this.dress = new GarmentDresser(scene, materials, onMeshes, garments, (key) => GARMENT_TINT[key], (rig) => this.carry(rig));
   }
 

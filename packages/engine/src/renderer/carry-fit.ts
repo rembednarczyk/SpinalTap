@@ -1,6 +1,6 @@
 import type { AppearanceDescriptor } from "@seki/core";
 import { Matrix, Quaternion, Vector3 } from "../babylon";
-import { CarryShape, type OnStrap, layLoop, laySolid } from "./carry-shapes";
+import { CarryShape, type OnStrap, type Stuff, layLoop, laySolid } from "./carry-shapes";
 import type { CarrySurface, Flat, Shares } from "./carry-surface";
 import { GRIP, MELEE_HOLD, WEAPON_MODEL, type WeaponKind, isMeleeKind } from "./weapon-mount";
 
@@ -50,17 +50,19 @@ export interface Carried {
 const BELT = { up: -0.035, overCoat: 0.045, width: 0.034 } as const;
 const STRAP = { width: 0.034, shoulder: 0.8, hip: 0.07 } as const;
 /** In how many pieces the belts and straps are made, and what of the small is left out, by the quality. */
-const FULL = { pieces: 24, edges: true, bevel: 0.005 } as const;
-const LITE = { pieces: 14, edges: false, bevel: 0 } as const;
+const FULL = { pieces: 24, overCoat: 38, edges: true, bevel: 0.005 } as const;
+const LITE = { pieces: 14, overCoat: 18, edges: false, bevel: 0 } as const;
 type Detail = typeof FULL | typeof LITE;
 /** How a weapon lies on the back: turned from straight down, its middle this far down the strap's from the strap's own (rad, m): clear of the hair. */
-const BACK = { blade: { turn: 0.84, lower: 0.13 }, long: { turn: 0.78, lower: 0.15 } } as const;
+const BACK = { blade: { turn: 0.66, lower: 0.11 }, long: { turn: 0.68, lower: 0.13 } } as const;
 /** Half the thickness of each thing that lies on the body, its case with it (m). */
 const THICK = { pistol: 0.0155, revolver: 0.0205, baton: 0.024, blade: 0.016, long: 0.026 } as const;
 /** A holster's thickness at the muzzle against its top. */
 const SLIM = 0.7;
 /** The most a thing at the hip leans from upright (rad): it hangs, whatever the jacket's cut. */
 const LEAN = 0.13;
+/** The sheath's side to the body is filled out to the clothes by up to this much (m): straight, it would stand off the small of the back. */
+const PAD = 0.03;
 /** Between the clothes and what lies on them (m). */
 const GAP = 0.002;
 
@@ -150,7 +152,7 @@ const placeOn = (strap: readonly OnStrap[], score: (p: OnStrap) => number): OnSt
 const hipBelt = (shape: CarryShape, surface: CarrySurface, f: CarryFigure, detail: Detail) => {
   const middle = f.hips.add(UP.scale(f.coat ? BELT.overCoat : BELT.up));
   const own = new CarryShape();
-  const belt = layLoop(own, surface, { origin: middle, across: UP, width: BELT.width, pieces: detail.pieces, edges: detail.edges, bridge: f.coat });
+  const belt = layLoop(own, surface, { origin: middle, across: UP, width: BELT.width, pieces: f.coat ? detail.overCoat : detail.pieces, edges: detail.edges, bridge: f.coat });
   if (!belt) return null;
   buckle(own, placeOn(belt, (p) => p.out.z - Math.abs(p.at.x - middle.x + 0.012) * 2), BELT.width);
   append(shape, own);
@@ -167,7 +169,7 @@ const holster = (shape: CarryShape, surface: CarrySurface, kind: "pistol" | "rev
   const low = Math.min(...outline.map(([y]) => y));
   const half = THICK[kind];
   const at = new Vector3(0, belt.middle.y - BELT.width / 2 - top, belt.z - 0.03);
-  const own = new Vector3(0, (top + low) / 2, 0);
+  const own = new Vector3(0, top, 0);
   const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Right(), about: AHEAD, roll: UP, half, most: LEAN, under: (p) => p.x > 0.02 && p.y < at.y + top + 0.01 && p.y > at.y + low && Math.abs(p.z - at.z - 0.04) < 0.06 });
   const frame = placed(lie.at, lie.turn);
   const solid = SIDE.multiply(frame);
@@ -184,8 +186,9 @@ const holster = (shape: CarryShape, surface: CarrySurface, kind: "pistol" | "rev
 const batonRing = (shape: CarryShape, surface: CarrySurface, belt: Belt, f: CarryFigure): Hung => {
   const [ringY] = inHand("baton", -0.19, 0);
   const at = new Vector3(0, belt.middle.y - ringY, belt.z - 0.03);
-  const own = new Vector3(0, -0.17, 0);
-  const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: THICK.baton, most: LEAN, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.45 && Math.abs(p.z - at.z) < 0.035 });
+  // The ring is what comes up to the belt; the baton hangs from it.
+  const own = new Vector3(0, ringY, 0);
+  const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: THICK.baton, most: LEAN / 2, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.45 && Math.abs(p.z - at.z) < 0.035 });
   const frame = placed(lie.at, lie.turn);
   const ring = Array.from({ length: 8 }, (_, i): Flat => [Math.cos((i * Math.PI) / 4) * 0.027, Math.sin((i * Math.PI) / 4) * 0.027]);
   // Round the baton's own length: the outline's depth along the hand's Y.
@@ -218,32 +221,73 @@ const append = (to: CarryShape, from: CarryShape): void => {
   for (const [a, b, c] of from.faces) to.faces.push([a + n, b + n, c + n]);
 };
 
-/** Something long flat on the back along a strap: its frame, with the hand's -Y down the strap. */
-const onBack = (surface: CarrySurface, down: Vector3, middle: Vector3, parts: readonly (readonly Flat[])[], half: number): Matrix => {
-  const angle = Math.atan2(down.x, -down.y);
-  // The hand's thin side is along X: turned to face back, then along the strap.
-  const turn = Quaternion.RotationAxis(AHEAD, angle).multiply(Quaternion.RotationAxis(UP, Math.PI / 2));
+/** Is a flat point in the polygon, or no farther from it than `by`. */
+const inside = (polygon: readonly Flat[], [x, y]: Flat, by: number): boolean => {
+  let [odd, close] = [false, false];
+  polygon.forEach((a, i) => {
+    const b = polygon[(i + 1) % polygon.length]!;
+    if (a[1] > y !== b[1] > y && x < a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1])) odd = !odd;
+    const [ex, ey] = [b[0] - a[0], b[1] - a[1]];
+    const s = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1)));
+    close ||= Math.hypot(a[0] + ex * s - x, a[1] + ey * s - y) < by;
+  });
+  return odd || close;
+};
+
+/** Something long flat on the back, its own length `along` (from its grip's end, in the hand's Y and Z) down the way `down`, its middle over `middle`: `parts` of it lie on the clothes. */
+const onBack = (surface: CarrySurface, down: Vector3, middle: Vector3, along: Flat, parts: readonly (readonly Flat[])[], half: number): Matrix => {
+  // The hand's thin side is along X: turned to face back, then its length down the way.
+  const flat = Quaternion.RotationAxis(UP, Math.PI / 2);
+  const own = new Vector3(0, along[0], along[1]).applyRotationQuaternion(flat);
+  const turn = Quaternion.RotationAxis(AHEAD, Math.atan2(down.y, down.x) - Math.atan2(own.y, own.x)).multiply(flat);
   const wide = Vector3.Cross(AHEAD, down).normalize();
-  const boxOf = (corners: readonly Flat[]) => {
-    const [ys, zs] = [corners.map(([y]) => y), corners.map(([, z]) => z)];
-    return [Math.min(...ys), Math.max(...ys), Math.min(...zs), Math.max(...zs)] as const;
-  };
-  const boxes = parts.map(boxOf);
-  const [y0, y1, z0, z1] = boxOf(parts.flat());
-  const ownWide = new Vector3(0, 0, 1).applyRotationQuaternion(turn);
-  const side = Math.sign(Vector3.Dot(ownWide, wide)) || 1;
-  // Its middle on the strap's.
-  const at = middle.add(down.scale((y0 + y1) / 2)).subtract(wide.scale((side * (z0 + z1)) / 2));
+  const span = (k: 0 | 1) => { const all = parts.flat().map((p) => p[k]); return (Math.min(...all) + Math.max(...all)) / 2; };
+  const centre = new Vector3(0, span(0), span(1));
+  const at = middle.subtract(centre.applyRotationQuaternion(turn));
+  const back = Quaternion.Inverse(turn);
   const lie = rest(surface, {
-    turn, own: new Vector3(0, (y0 + y1) / 2, (z0 + z1) / 2), middle: new Vector3(middle.x, middle.y, 0), out: new Vector3(0, 0, -1), about: wide, roll: down, half, most: 0.3,
+    turn, own: centre, middle: new Vector3(middle.x, middle.y, 0), out: new Vector3(0, 0, -1), about: wide, roll: down, half, most: 0.3,
     under: (p) => {
       if (p.z > 0.02) return false;
-      const d = p.subtract(at);
-      const [along, over] = [-(d.x * down.x + d.y * down.y), side * (d.x * wide.x + d.y * wide.y)];
-      return boxes.some(([a, b, c, d]) => along > a - 0.01 && along < b + 0.01 && over > c - 0.01 && over < d + 0.01);
+      const q = p.subtract(at).applyRotationQuaternion(back);
+      return parts.some((part) => inside(part, [q.y, q.z], 0.01));
     },
   });
   return placed(lie.at, lie.turn);
+};
+
+/** The blade's sheath: two long sides of as many points, the near face out to the clothes under it. */
+const sheathOf = (surface: CarrySurface, outline: readonly Flat[], frame: Matrix, on: Shares): CarryShape => {
+  const shape = new CarryShape();
+  const half = 0.0115;
+  const n = outline.length;
+  const put = ([x, y]: Flat, z: number) => Vector3.TransformCoordinates(new Vector3(x, y, z), frame);
+  const out = Vector3.TransformNormal(new Vector3(0, 0, 1), frame).normalize();
+  const faces = surface.near(put([0, 0], 0), out, 0.25);
+  const gap = (p: Flat): number => {
+    const hit = surface.hit(faces, put(p, half), out.scale(-1), 0.12);
+    return hit ? hit.far - 2 * half : 0;
+  };
+  const pads = outline.map((p, i) => {
+    const mids = [outline[(i + 1) % n]!, outline[(i + n - 1) % n]!, outline[n - 1 - i]!].map(([x, y]): Flat => [(p[0] + x) / 2, (p[1] + y) / 2]);
+    return Math.max(0, Math.min(PAD, ...[p, ...mids].map((q) => gap(q) - 2 * GAP)));
+  });
+  const [front, back] = [outline.map((p) => put(p, half)), outline.map((p, i) => put(p, -half - pads[i]!))];
+  const face = (corners: readonly Vector3[], way: Vector3, stuff: Stuff) => {
+    const up = Vector3.Cross(corners[1]!.subtract(corners[0]!), corners[2]!.subtract(corners[0]!)).normalize();
+    shape.face(corners, Vector3.Dot(up, way) < 0 ? up.scale(-1) : up, stuff, [on]);
+  };
+  for (let i = 0; i + 1 < n / 2; i++) {
+    const four = [i, i + 1, n - 2 - i, n - 1 - i];
+    face(four.map((k) => front[k]!), out, "leather");
+    face(four.map((k) => back[k]!), out.scale(-1), "leather");
+  }
+  const middle = front.reduce((a, b) => a.add(b), Vector3.Zero()).scaleInPlace(1 / n);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    face([back[i]!, back[j]!, front[j]!, front[i]!], front[i]!.add(front[j]!).scaleInPlace(0.5).subtract(middle), i === n - 1 ? "dark" : "leather");
+  }
+  return shape;
 };
 
 /** Everything `kit` takes, laid on the clothes `surface` (which takes the straps in, for what comes over them): the straps, the belt, then what hangs on them. */
@@ -270,16 +314,17 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
   if (sheath) {
     const outline = SHEATH.map(([x, y]) => inHand("blade", x, y));
     // The handle over the shoulder, for the right hand.
-    const at = onBack(surface, downTo(1, BACK.blade.turn), sheath.middle.add(sheath.down.scale(BACK.blade.lower)), [[...outline, inHand("blade", -0.4, 0.054)]], THICK.blade);
-    const case_ = new CarryShape();
-    laySolid(case_, { outline, near: -0.0115, far: 0.0115, bevel: 0, frame: SIDE.multiply(at), stuff: "leather", mouth: outline.length - 1, both: true }, f.onChest);
+    const grip: Flat[] = [inHand("blade", -0.4, 0.054), inHand("blade", -0.4, 0.02), inHand("blade", -0.17, -0.02), inHand("blade", -0.17, 0.02)];
+    const [pommel, tip] = [grip[0]!, inHand("blade", 0.41, -0.01)];
+    const at = onBack(surface, downTo(1, BACK.blade.turn), sheath.middle.add(UP.scale(-BACK.blade.lower)), [tip[0] - pommel[0], tip[1] - pommel[1]], [outline, grip], THICK.blade);
+    const case_ = sheathOf(surface, outline, SIDE.multiply(at), f.onChest);
     append(shape, case_);
     surface.add(case_.points, case_.faces);
     melee = { at, on: "chest" };
   }
   if (kit.long && span && sling) {
-    const parts = span.map((box) => box.map(([x, y]) => inHand(kit.long!, x, y)));
-    back = { at: onBack(surface, downTo(-1, BACK.long.turn), sling.middle.add(sling.down.scale(BACK.long.lower)), parts, THICK.long), on: "chest" };
+    const parts = span.map(([[x0, y0], [x1, y1]]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => inHand(kit.long!, x!, y!)));
+    back = { at: onBack(surface, downTo(-1, BACK.long.turn), sling.middle.add(UP.scale(-BACK.long.lower)), [-1, 0], parts, THICK.long), on: "chest" };
   }
   const hip = handgun && belt ? holster(shape, surface, handgun, belt, f, detail) : null;
   if (kit.melee === "baton" && belt) melee = batonRing(shape, surface, belt, f);
