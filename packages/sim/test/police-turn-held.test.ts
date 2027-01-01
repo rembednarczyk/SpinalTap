@@ -122,7 +122,8 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     };
     for (const up of [-0.95, 0.95]) expect(level(up, "remount")).toBeCloseTo(up, 5);
     for (const up of [-1.05, 1.05, 6]) expect(Math.abs(level(up, "remount"))).toBeLessThan(0.3);
-    expect(level(6, "engage")).toBeCloseTo(6, 5);
+    // His place by the call's is on the ground too: 6 m up it was another floor's, and he walked straight at it, into the first wall (G-2318).
+    for (const up of [0.95, 6]) expect(Math.abs(level(up, "engage"))).toBeLessThan(0.3);
     // Back to a car off the board there is no level of its own to go by.
     expect(level(6, "remount", null)).toBeCloseTo(6, 5);
   });
