@@ -322,7 +322,7 @@ const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read, bare: boolean
 };
 
 /** The folds of wide trousers and of the sweatshirt over them swing out so far (m): the arms keep that much further off. */
-const FOLDS = 0.006;
+const FOLDS = 0.003;
 /** Whether the file has a skirt's bones and draws nothing on them: wide trousers on the skeleton of one in a skirt (Seki's, ADR-0132 E8s) widen from the waist as a skirt does, and are none. */
 const noSkirtOn = (meshes: readonly AbstractMesh[]): boolean => {
   const skirted = meshes.filter((m) => m.skeleton?.bones.some((b) => SKIRT.test(b.name)));

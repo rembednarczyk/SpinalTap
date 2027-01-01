@@ -1,7 +1,23 @@
 {
  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
  "testy": [
-  "packages/engine/test/garment-opening.test.ts"
+  "packages/engine/test/garment-opening.test.ts",
+  "packages/engine/test/garment-assets.test.ts",
+  "packages/engine/test/seki-eyes.test.ts",
+  "packages/engine/test/coat-look.test.ts",
+  "packages/engine/test/hair-under.test.ts",
+  "packages/engine/test/hats-in-view.test.ts",
+  "packages/engine/test/loadout.test.ts",
+  "packages/engine/test/fpp-hands.test.ts",
+  "packages/engine/test/vest-plate-model.test.ts",
+  "packages/engine/test/seki-trousers.test.ts",
+  "packages/engine/test/arm-flung.test.ts",
+  "packages/engine/test/arm-jog.test.ts",
+  "packages/engine/test/cloth-room.test.ts",
+  "packages/engine/test/chest-stock.test.ts",
+  "packages/engine/test/spring-bones.test.ts",
+  "packages/engine/test/model-bounds-poses.test.ts",
+  "packages/engine/test/model-coverings.test.ts"
  ],
  "mutacje": [
   {
@@ -252,8 +268,7 @@
    "zamiana": "w[v * 4 + k]! > 0",
    "testy": [
     "packages/engine/test/seki-trousers.test.ts",
-    "packages/engine/test/upper-fit.test.ts",
-    "packages/engine/test/arm-close.test.ts"
+    "packages/engine/test/upper-fit.test.ts"
    ]
   },
   {
@@ -263,8 +278,7 @@
    "zamiana": "w[v * 4 + k]! > 1.5",
    "testy": [
     "packages/engine/test/seki-trousers.test.ts",
-    "packages/engine/test/upper-fit.test.ts",
-    "packages/engine/test/arm-close.test.ts"
+    "packages/engine/test/upper-fit.test.ts"
    ]
   },
   {
@@ -274,8 +288,7 @@
    "zamiana": "trousers && !bare ? FOLDS : under",
    "testy": [
     "packages/engine/test/seki-trousers.test.ts",
-    "packages/engine/test/upper-fit.test.ts",
-    "packages/engine/test/arm-close.test.ts"
+    "packages/engine/test/upper-fit.test.ts"
    ]
   },
   {
