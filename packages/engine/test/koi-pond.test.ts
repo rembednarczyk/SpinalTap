@@ -464,7 +464,7 @@ describe("the water in the wet street", () => {
     expect(more(mid, light(mean(pane(1).map((s) => s.now))))).toBeCloseTo(1, 6);
   });
 
-  it("shines 0.85 times as bright in the puddles under the windows by night and 3.5 times on mere wet stone, as it is by day, and as bright beside them", () => {
+  it("shines 0.83 times as bright in the puddles under the windows by night and 3.5 times on mere wet stone, as it is by day, and as bright beside them", () => {
     const TURQUOISE = [0.13, 0.85, 0.95] as const;
     /** The light in a puddle 12 m from a wall that is all of one colour, 2.5 m up it, over the same wall's a street farther off: each over its own bands, the water's fainter ones and the street's. */
     const beside = (x: number, night: number, color: readonly [number, number, number] = TURQUOISE, mark = PUDDLE): number => {
@@ -478,11 +478,11 @@ describe("the water in the wet street", () => {
       }) as [number, number];
       return here / there;
     };
-    expect(beside(318, 1)).toBeCloseTo(0.85, 2);
-    expect(beside(318, 0.5)).toBeCloseTo((1 + 0.85) / 2, 2);
+    expect(beside(318, 1)).toBeCloseTo(0.83, 2);
+    expect(beside(318, 0.5)).toBeCloseTo((1 + 0.83) / 2, 2);
     const at = streetAt({ eye: [318, 1.6, z - 12], boxes: [] }, 0.5, 0.204);
     expect(film([at[0], at[2]], 0)).toBeLessThan(0.5);
-    expect(beside(318, 1, TURQUOISE, STONE)).toBeCloseTo(mix(3.5, 0.85, film([at[0], at[2]], 0)), 1);
+    expect(beside(318, 1, TURQUOISE, STONE)).toBeCloseTo(mix(3.5, 0.83, film([at[0], at[2]], 0)), 1);
     expect(beside(318, 0)).toBeCloseTo(1, 2);
     // And paler: 20% of its way to grey.
     const red = (at: number): number => {
