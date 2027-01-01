@@ -4,6 +4,9 @@ import { roundCars } from "../src/systems/ai/round-cars";
 import { BODY_RADIUS } from "../src/content/walker-size";
 import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";
+import { GroundField, bindGround } from "../src/world/ground";
+import { solidIndexOf } from "../src/world/solid-index";
+import { gridOf } from "./terrain-world";
 
 /*
  * A guard's walk round the cars that stand on his way (G-2323): the steering's rasters hold no car of the street's, and he
@@ -122,5 +125,36 @@ describe("the walk round the cars standing on the way", () => {
     const on = (y: number) => ({ ...person(1.9, 5), position: { x: 1.9, y, z: 5 } });
     expect(first(car(0, 6), on(1.7))).not.toEqual(goal);
     expect(first(car(0, 6), on(1.9))).toEqual(goal);
+  });
+
+  it("looks along few pieces of the way by a queue of six cars, with a way and with none (G-2344)", () => {
+    const six = [0, 3.2].flatMap((x) => [6, 12, 18].map((z) => car(x, z)));
+    /** The sight lines one asking takes, the dear part of a piece: each goes along the ground too. */
+    const looks = (ctx: SimContext, from: P, to: P, goal?: P): number => {
+      const { stats } = solidIndexOf(ctx.world);
+      const before = stats.queries;
+      const way = roundCars(ctx, at(from.x, from.z), to, goal ? at(goal.x, goal.z) : null);
+      expect(way === null).toBe(to.z === 30);
+      return stats.queries - before;
+    };
+    const gate = [wall(-60, 0, 24, 24.5), wall(3.2, 60, 24, 24.5)];
+    const shut = [wall(-60, 60, 26, 26.5), wall(-60, 60, -6, -5.5), wall(-20, -19.5, -6, 26.5), wall(20, 20.5, -6, 26.5)];
+    const from = { x: 1, z: 0 };
+    // Every piece between the corners asked, as before, it took 29 and 67; with no way there is none to leave out.
+    expect(looks(ctxWith(...six), from, { x: 1, z: 24 })).toBeLessThan(15);
+    expect(looks(ctxWith(...six, ...gate), from, { x: 1.6, z: 12 }, { x: 1.6, z: 28 })).toBeLessThan(50);
+    expect(looks(ctxWith(...six, ...shut), from, { x: 1, z: 30 })).toBeLessThan(40);
+  });
+
+  it("goes by the cars on a slope as on the level: the corners lie on the ground there (G-2344)", () => {
+    const [from, goal] = [{ x: 0.1, z: 0 }, { x: 0, z: 20 }];
+    const way = (rise: number) => {
+      const up = (p: P) => ({ x: p.x, y: rise * p.z, z: p.z });
+      const gate = ([[-30, -1.6], [1.6, 30]] as const).map(([x0, x1]) => ({ ...wall(x0, x1, 11, 11.5), solid: { min: { x: x0, y: -5, z: 11 }, max: { x: x1, y: 5, z: 11.5 } } as never }));
+      const ctx = ctxWith(car(0, 5, 0, 0, rise * 5), ...gate);
+      bindGround(ctx.world, new GroundField([{ bounds: { minX: -60, maxX: 60, minZ: -60, maxZ: 60 }, terrain: gridOf(-60, -60, 1, 121, 121, (_x, z) => rise * z), decks: [] }]));
+      return roundCars(ctx, up(from), { x: -1.2, z: 4 }, up(goal));
+    };
+    for (const rise of [0, 0.1, 0.15, -0.1, -0.15]) expect(way(rise), `rise ${rise}`).toEqual({ x: expect.closeTo(1.45, 6), z: expect.closeTo(2.25, 6) });
   });
 });
