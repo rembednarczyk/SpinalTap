@@ -52,6 +52,7 @@ const world = () => {
     chain: renderer.rig.camera._postProcesses.map((p) => p && `${p.name}×${p.samples}`),
     glow: stage.glow.isEnabled,
     wet: [uniform(ground, "_floats", "envStrength"), uniform(ground, "_floats", "streakCount")],
+    mist: renderer.materials.neon.misty,
     shown: stage.scene.meshes.filter((m) => meshes.includes(m as MeshClass) && m.isVisible).map((m) => m.name),
     furniture: meshes[0]!.getIndices(),
     scaling: stage.engine.getHardwareScalingLevel(),
@@ -129,6 +130,11 @@ describe("the cost trial's switches", () => {
     w.renderer.materials.wet.setLampStreaks([1, 2, 3, 4], [1, 1, 1, 1]);
     expect(w.seen().wet).toEqual([0, 0]);
     expect(without("resolution").scaling ** 2).toBeCloseTo(whole.scaling ** 2 * 2);
+  });
+
+  it("takes the mist of the neons' light out, and nothing else", () => {
+    const s = without("mist");
+    expect([whole.mist, s.mist, changed(s)]).toEqual([true, false, ["mist"]]);
   });
 
   it("lets two frames in flight in place of three, and reads one pixel after every frame", () => {
