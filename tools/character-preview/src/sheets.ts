@@ -30,8 +30,11 @@ export interface Cell {
     | { readonly from: Place; readonly to: Place; readonly fov?: number }
     /** On a face: so far from the head bone, turned by so many degrees from its front. */
     | { readonly headOf: Actor; readonly distance: number; readonly angle: number; readonly fov: number }
-    /** No perspective, from the front: `height` metres in the picture, the floor 5 cm over its lower edge. */
-    | { readonly ortho: true; readonly height: number };
+    /**
+     * No perspective: `height` metres in the picture, from the front with the floor 5 cm over its lower edge, or along the
+     * figure's own axis `from` above (his front at the bottom of the picture) or below (his front at the top).
+     */
+    | { readonly ortho: true; readonly height: number; readonly from?: "above" | "below" };
   readonly who: Partial<Readonly<Record<Actor, Stance>>>;
   /** Steps of 1/30 s before the picture: the clip's phase. */
   readonly steps: number;
@@ -102,12 +105,14 @@ const turn: Sheet = {
 const orthographic: Sheet = {
   width: 640,
   height: 1200,
-  columns: 5,
+  columns: 7,
   daylight: 1,
-  cells: ([["przód", 0], ["trzy czwarte", 45], ["bok prawy", 90], ["tył", 180], ["bok lewy", 270]] as const).map(([label, turned]) => ({
+  cells: (
+    [["przód", 0], ["trzy czwarte", 45], ["bok prawy", 90], ["tył", 180], ["bok lewy", 270], ["z góry", 0, "above"], ["z dołu", 0, "below"]] as const
+  ).map(([label, turned, from]) => ({
     label,
     // The figure turns, not the camera: the light falls the same in every view.
-    camera: { ortho: true, height: 1.85 },
+    camera: { ortho: true, height: 1.85, ...(from && { from }) },
     who: { badany: { yaw: -turned * DEG } },
     steps: 30,
     bindArms: 58,

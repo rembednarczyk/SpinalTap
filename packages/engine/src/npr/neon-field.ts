@@ -59,12 +59,10 @@ export const NEON_FIELD = {
    * the amber of the lamps and the fronts goes by `rose` over to `blush`: together they made it sand.
    */
   wet: {
-    street: { neon: 2.2, own: 1.3, venue: 11, shop: 2.4, lamp: 0.2, rod: 1.2 },
+    street: { neon: 2.2, own: 1.3, venue: 2.4, shop: 2.4, lamp: 0.2, rod: 1.2 },
     tell: { neon: 3, own: 400, venue: 1, shop: 3, lamp: 1, rod: 3 },
     warm: { street: 0.9, tell: 0.3 },
-    near: [2.4, 4.8],
-    /** The same of a venue's cyan front, whose light is the strongest: it thins out from the very wall, or the stone before it was one flat mat of turquoise. */
-    venue: [0.4, 4.6],
+    near: [2.2, 4.4],
     /** The same of a sign: a board of the map and one of the game's own. */
     board: [1.4, 3.2],
     rose: 0.85,
@@ -410,7 +408,7 @@ export class NeonField {
     if (f <= 0) return;
     if (by === "neon" || by === "rod") f **= F.low;
     // The lanterns, the rods and the lamps hang over the street; what is on a wall lights the foot of it.
-    const near = by === "own" || (by === "neon" && s.n) ? W.board : by === "venue" ? W.venue : by === "shop" ? W.near : null;
+    const near = by === "own" || (by === "neon" && s.n) ? W.board : by === "shop" || by === "venue" ? W.near : null;
     if (near) f *= Math.min(1, Math.max(0, (near[1] - flat) / (near[1] - near[0]))) ** 2;
     const pale = by === "lamp" ? F.pale : 0;
     const tell = f ** 3 * (warm ? W.warm.tell : W.tell[by]);

@@ -230,7 +230,7 @@ const HELMET = piece("helmet", "head", "helmet");
 
 /** Who wears what is made for the figure as it is dressed, and the ends of those meshes' names. */
 const CLOTHES = [
-  { cast: "seki", worn: "a techwear jacket and a helmet", torso: piece("hebi_jacket", "chest", "jacket-techwear"), made: ["jacket-techwear", "jacket-techwear-rest", "helmet", "under", "shorts"] },
+  { cast: "seki", worn: "a techwear jacket and a helmet", torso: piece("hebi_jacket", "chest", "jacket-techwear"), made: ["jacket-techwear", "jacket-techwear-rest", "helmet", "under"] },
   { cast: "seki", worn: "a ballistic vest and a helmet", torso: piece("ballistic_vest", "chest", "vest-plate"), made: ["vest-plate", "helmet", "under"] },
   { cast: "fumiko", worn: "an apron", torso: null, made: ["apron"] },
   { cast: "tomo", worn: "a vest", torso: null, made: ["vest"] },

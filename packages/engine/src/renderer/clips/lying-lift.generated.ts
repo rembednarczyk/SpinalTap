@@ -1,6 +1,6 @@
 /** Millimetres each figure of the manifest is raised lying each of `LYING_WAYS`: written by `LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts`. */
 export const LYING_LIFTS: Readonly<Record<string, readonly number[]>> = {
-  heroine: [0, 0, 0, 20, -6, 0, 0],
+  heroine: [26, 13, 34, 20, -6, 13, 29],
   ganger: [0, 13, 0, 17, -54, 0, 0],
   fixer: [0, 7, 0, 2, -87, 0, 0],
   ripperdoc: [0, 16, 0, 30, -29, 0, 6],
