@@ -131,6 +131,21 @@ describe("fists on the melee slot (ADR-0125)", () => {
     expect(new Set(blows.map((b) => b.look))).toEqual(new Set(["baton"]));
   });
 
+  it("a thug's fists on her baton ring no more than his baton on her fists", () => {
+    const sim = fistsUp(withBaton);
+    sim.enqueue({ type: "equip-item", uid: "b1" });
+    sim.step(input());
+    const p = sim.player()!;
+    expect(p.combatant!.weapon).toBe("baton");
+    const t = gangerEntity(4000, { key: "thug", position: { x: p.position.x, y: p.position.y, z: p.position.z + 1.1 }, yaw: Math.PI }, null, 10_000, p.chunk ?? "", undefined, "hebi_thug");
+    t.ai!.alerted = true;
+    sim.world.add(t);
+    const blocked = collect<{ parried: boolean; bare: boolean }>(sim, "AttackBlocked");
+    run(sim, ticks(2.5), input({ aim: true }));
+    expect(blocked.length).toBeGreaterThan(0);
+    expect(new Set(blocked.map((b) => b.bare))).toEqual(new Set([true]));
+  });
+
   it("a baton put on slot 3 while the fists are up comes straight into the hand", () => {
     // The baton in the bag, not on the slot.
     const sim = fistsUp((d) => ({ ...withBaton(d), equipment: d.equipment }));
