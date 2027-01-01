@@ -14,7 +14,7 @@ Strona narzędzia (`src/page`) uruchamia prawdziwy `BabylonRenderer` (cieniowani
 |---|---|
 | `szybki` | sześć ujęć: przód, bok, tył, chód, siedzi, twarz (domyślny) |
 | `obrot` | jedna poza co 45° |
-| `orto` | widoki referencyjne bez perspektywy: przód, trzy czwarte, boki, tył, z góry i z dołu w prostej pozie, z wysokością co 0,5 m |
+| `orto` | widoki referencyjne bez perspektywy: przód, trzy czwarte, boki i tył w prostej pozie, z wysokością co 0,5 m |
 | `pozy` | stanie, chód, bieg, kucanie, siedzenie, telefon, rozmowa, ranny chód; noc |
 | `miny` | `blink` i pięć samogłosek z bliska |
 | `glowa` | sama głowa z ośmiu stron z 1 m: linia włosów, ucho, wszczep, brzeg kołnierza |

@@ -64,18 +64,14 @@ describe("the holes in the character files' textures (ADR-0132 E0)", () => {
     expect([...cut.values()]).toContain(false);
   });
 
-  it.each(GAME_MODEL_FILES.filter(isGenerated))("%s of the generator: cut is what its file calls cut out, which has holes, and nothing is blended", { timeout: 60_000 }, async (file) => {
-    const holed = [...alphasOf(file)];
-    expect(holed.map(([name]) => name)).toEqual(file === "seki.vrm" ? ["F00_B_Eye_Mech"] : []);
-    for (const [name, low] of holed) expect(low, name).toBeLessThan(CUT_EDGE);
+  it.each(GAME_MODEL_FILES.filter(isGenerated))("%s of the generator: nothing in it is cut out or blended, so nothing is cut", async (file) => {
+    expect([...alphasOf(file)]).toEqual([]);
     serveModels();
     const scene = modelScene();
     const { meshes } = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: file }, "one");
     const drawn = meshes.filter((m) => toonSourceOf(m));
     expect(drawn.length).toBeGreaterThan(7);
-    expect(drawn.filter((m) => m.material!.needAlphaBlending()).map((m) => m.name)).toEqual([]);
-    const cut = drawn.filter((m) => m.material!.getAlphaTestTexture() !== null).map((m) => toonSourceOf(m)!.source.texture!.name.replace(/ \(Base Color\)$/, ""));
-    expect([...new Set(cut)]).toEqual(holed.map(([name]) => name));
+    expect(drawn.filter((m) => m.material!.getAlphaTestTexture() !== null || m.material!.needAlphaBlending()).map((m) => m.name)).toEqual([]);
   });
 
   it("knows a file by its name, and takes a file or a texture nobody measured for one with holes", () => {

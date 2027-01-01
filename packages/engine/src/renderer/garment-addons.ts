@@ -4,15 +4,15 @@ import type { PresetName } from "../npr/presets";
 import type { CharacterRig } from "./character-rig";
 import type { SkinnedGarmentId } from "./garment-assets";
 import type { HatShell } from "./hat-shell";
+import { buildPlate } from "./model-apron";
 import type { AnchorBone } from "./model-rig";
-import { buildPlate } from "./plate-carrier";
 
 /**
  * Garment add-ons (ADR-0015 `GarmentMeshId`): a shape, its preset, and where it sits on the
  * procedural rig (`rig`, relative to the head or the body) and on an imported model (`model`,
  * metres from the head or upper chest bone in the rig's axes, before the size fit). A garment with a
- * `shell` is made over the model's own cloth instead (skinned with it, painted by vertex colour, `plate-carrier.ts`);
- * the shape on the bone stays for a model without the cloth to follow.
+ * `shell` is made of the model's own cloth instead (skinned with it, `model-apron.ts`); the shape
+ * on the bone stays for a model without the cloth to follow.
  */
 export interface AddOn {
   readonly preset: PresetName;

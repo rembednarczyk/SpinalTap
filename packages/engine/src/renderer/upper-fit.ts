@@ -1,6 +1,6 @@
 import { type AbstractMesh, type Mesh, Quaternion, TransformNode, Vector3 } from "../babylon";
 import { outBy } from "./arm-out";
-import { clad, readArmsOut } from "./arm-room";
+import { readArmsOut } from "./arm-room";
 import { away, distanceNow, readBody } from "./body-now";
 import type { ArmSpot, BodyRoom } from "./body-room";
 import type { CharacterRig } from "./character-rig";
@@ -179,8 +179,6 @@ export interface BareFigure {
   readonly skin: Skin;
   /** How thick its forearm is with its sleeve (m). */
   readonly fore: number;
-  /** It has no skin under its clothes: they give way to its arms in every pose. */
-  readonly clad: boolean;
 }
 /** The bodies read, by their file's own skin. */
 const bodies = new WeakMap<object, BareFigure>();
@@ -188,22 +186,17 @@ const bodies = new WeakMap<object, BareFigure>();
 /** The body of a model whose clothes are ready to give way already (`readFigure`); null for any other. */
 export const knownFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => bodies.get((meshes.find((m) => toonSourceOf(m)?.source.part === "skin") as Mesh | undefined)?.geometry ?? {}) ?? null;
 
-/** How far inside her clothes a figure without skin under them is (m). */
-const CLOTH = 0.012;
 /** Reads the file's body once and makes its clothes ready to give way to the arms; null where it has no body to read. */
 export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => {
   const own = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
-  const dressed = meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? ""));
   const file = (own[0] as Mesh | undefined)?.geometry;
   if (!file) return null;
   const known = bodies.get(file);
   if (known) return known;
-  // Seki of the generator has no skin under her clothes (ADR-0132 E8s): her body there is what they are, less their own room.
-  const inside = clad(meshes, own);
-  const room = readArmsOut(inside ? dressed : own, { armBoneOf, isHeadBone }, true, inside ? CLOTH : 0)?.room;
+  const room = readArmsOut(own, { armBoneOf, isHeadBone }, true)?.room;
   if (!room) return null;
-  keepFiled(dressed);
-  const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes), clad: inside };
+  keepFiled(meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")));
+  const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
   bodies.set(file, read);
   readClothRoom(meshes, read.skin, tuckUnderTop(meshes));
   // Last: what is under a sleeve or a belt is not drawn, but it is there.
@@ -248,7 +241,6 @@ export const fitUpper = (rig: CharacterRig, { bare, meshes, retarget, look, skir
     out: straps ? { walk: out.walk, run: out.run + (retarget.masculine ? 0 : STRAPS) } : out,
     cloth: { rows: new DentRows(skeletons, middle), skirt: skirt ? new SkirtCloth(rig.root.getScene(), skirt, { ...over, top: topOf(meshes, shells) }) : null, fore: bare.fore, hand: PALM.thick },
   };
-  if (bare.clad) rig.gives = rig.upper;
 };
 
 /** A garment put on over the file's clothes, or taken off (G-2098): its sleeves are thicker, the clothes give way to them, and the arms are held out for as much more. */
@@ -257,15 +249,11 @@ export const wearOver = (rig: CharacterRig, garments: readonly AbstractMesh[]): 
   if (!own) return;
   const fore = garments.length > 0 ? foreThick(garments, true) : 0;
   const pad = fore - own.cloth.fore;
-  const wears = (fit: UpperFit): void => {
-    rig.upper = fit;
-    if (rig.gives) rig.gives = fit;
-  };
-  if (pad <= 0) return wears(own);
+  if (pad <= 0) return void (rig.upper = own);
   // Told from the turns it has: they may have been worked out by another gait's clip than the figure goes by now (`rig.masculine`).
   const [bare, wide] = [outOf(rig, own), outOf(rig, own, pad)];
   const out = { walk: own.out.walk + wide.walk - bare.walk, run: own.out.run + wide.run - bare.run };
-  wears({ ...own, out, cloth: { ...own.cloth, fore, hand: Math.max(own.cloth.hand, fore) }, under: own });
+  rig.upper = { ...own, out, cloth: { ...own.cloth, fore, hand: Math.max(own.cloth.hand, fore) }, under: own };
 };
 
 /** What the hands were kept from: how far each arm is turned out more than its one turn (radians), and how far the hand is off the body (m). */
@@ -309,15 +297,14 @@ const FADES = 0.25;
 export const givesAt = (off: number, reach: number): number => (reach <= 0 ? 0 : Math.max(0, Math.min(1, (reach - off) / (reach * FADES))));
 
 const pressed = new WeakMap<CharacterRig, number>();
-/** The clothes give way to the arms of a gait's clip as they are now, those of `rig.gives` to any but a falling one's, `gives` of the way (`givesAt`), and are told of a kick. */
+/** The clothes give way to the arms of a gait's clip as they are now, `gives` of the way (`givesAt`), and are told of a kick. */
 export const pressCloth = (rig: CharacterRig, retarget: HumanoidRetarget, gives: number): void => {
-  const fit = rig.upper ?? rig.gives;
-  if (!fit || !rig.reach) return;
+  if (!rig.upper || !rig.reach) return;
   const turned = upperShown(rig);
-  const { bare: room, spine, look, cloth } = fit;
-  const w = (rig.gives && rig.dying === null && rig.roll === null ? 1 : turned) * gives;
+  const { bare: room, spine, look, cloth } = rig.upper;
+  const w = turned * gives;
   const kicked = rig.swing?.move === "kick" ? npcBlowEase(rig.swing.elapsed, rig.swing.windup, rig.swing.recovery) : 0;
-  const written = Math.max(turned, kicked, w);
+  const written = Math.max(turned, kicked);
   const arm = (points: readonly [Float32Array, Float32Array], size: number): [DentArm, DentArm] => [
     { points: points[0], fore: cloth.fore * size, hand: cloth.hand * size },
     { points: points[1], fore: cloth.fore * size, hand: cloth.hand * size },

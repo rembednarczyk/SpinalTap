@@ -13,7 +13,6 @@ import type { VariantHat } from "./model-dress";
 import { toonSourceOf } from "./model-library";
 import type { AnchorBone, HumanoidRetarget } from "./model-rig";
 import { meleeWrist } from "./melee-poses";
-import { opticsLight } from "./optics-light";
 import { longGunInHands } from "./two-hand-hold";
 import { type GunKind, LONG_GUN, MELEE_HOLD, WEAPON_MODEL, type WeaponMounts, isGunKind, isMeleeKind, muzzleInMount } from "./weapon-mount";
 import { dressWeapon } from "./weapon-dress";
@@ -432,8 +431,16 @@ export class Loadouts {
     const shows = new Set(s.look.implants);
     const onModel = s.model;
     if (shows.has("optics")) {
-      const head = onModel?.anchors.head;
-      for (const lens of opticsLight(this.scene, s.name, head ?? rig.head, !!head, head ? onModel.fit : 1)) {
+      const head = onModel?.anchors.head ?? rig.head;
+      const fit = onModel?.anchors.head ? onModel.fit : 1;
+      // A glowing strip at the outer corner of each eye.
+      const [x, y, z] = onModel?.anchors.head ? [0.064, 0.072, 0.078] : [0.062, 0.015, 0.045];
+      for (const side of [-1, 1]) {
+        const lens = MeshBuilder.CreateBox(`${s.name}-optics${side}`, { width: 0.014, height: 0.03, depth: 0.012 }, this.scene);
+        lens.parent = head;
+        lens.position.set(side * x * fit, y * fit, z * fit);
+        lens.rotation.y = side * 0.5;
+        lens.scaling.setAll(fit);
         lens.material = this.materials.get("heroineVisor");
         s.implants.push(lens);
       }
