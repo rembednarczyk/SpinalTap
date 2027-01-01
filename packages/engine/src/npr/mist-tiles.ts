@@ -36,7 +36,7 @@ vec3 mistTiled(float dist) {
   float tile = min(floor(deep), ${f(T.deep - 2)});
   vec2 at = (clamp(gl_FragCoord.xy * neonPixel.xy, 0.0, 1.0) * vec2(${f(T.across - 1)}, ${f(T.up - 1)}) + 0.5) * vec2(${f(1 / T.across)}, ${f(1 / (T.up * T.deep))});
   at.y += tile * ${f(1 / T.deep)};
-  vec3 l = mix(texture2D(${MIST_TILES_SAMPLER}, at).rgb, texture2D(${MIST_TILES_SAMPLER}, at + vec2(0.0, ${f(1 / T.deep)})).rgb, deep - tile);
+  vec3 l = mix(textureLod(${MIST_TILES_SAMPLER}, at, 0.0).rgb, textureLod(${MIST_TILES_SAMPLER}, at + vec2(0.0, ${f(1 / T.deep)}), 0.0).rgb, deep - tile);
   return l * l * ${f(most)};
 }
 `;

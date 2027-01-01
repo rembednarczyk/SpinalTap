@@ -78,7 +78,7 @@ describe("the picture with the tiles of the mist", () => {
       const corners = [[i, k, (1 - x + i) * (1 - y + k)], [i + 1, k, (x - i) * (1 - y + k)], [i, k + 1, (1 - x + i) * (y - k)], [i + 1, k + 1, (x - i) * (y - k)]] as const;
       return [0, 1, 2, 3].map((c) => corners.reduce((s, [a, b, share]) => s + (Math.abs(share) < 1e-5 ? 0 : share * texel(a, b)[c]!), 0));
     };
-    const read = glslProgram(`uniform vec3 cameraPosition;\n${mistTilesGlsl(MIST_MOST)}`, [], { texture2D: (_, at) => flat(at) });
+    const read = glslProgram(`uniform vec3 cameraPosition;\n${mistTilesGlsl(MIST_MOST)}`, [], { textureLod: (_, at) => flat(at) });
     const way = glslProgram(`uniform vec3 cameraPosition;\n${NEON_SCATTER_GLSL}`, [WET_MIRROR], { texture: (_, at) => mist(at) });
     const seen = (l: readonly number[]): number[] => l.map((v) => 255 * (0.01 + v) ** (1 / 2.2));
     const errors: number[] = [];

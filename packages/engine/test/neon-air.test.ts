@@ -333,6 +333,16 @@ describe("the mist before a pixel", () => {
     expect([seen({ neonEye: [0, 1, 90, 1] }), seen({ neonEye: [0, 1, 90, 0] }), seen({ neonEye: [0, 1, 80, 1] })]).toEqual([0, 6, 6]);
     // By day the picture is that without the mist, to the last digit.
     expect(pixel([DUSK, NEON_AIR], { neonAir: [0, 8, 0, 96] })).toEqual(pixel([DUSK]));
+    // Nor is there any nearer than 10 m, on a phone's three readings too.
+    for (const steps of [8, 3]) {
+      const near = { cameraPosition: [0, 1, 9.99], neonAir: [0, steps, 1, 96] };
+      expect(seen(near)).toBe(0);
+      expect(pixel([DUSK, NEON_AIR], near)).toEqual(pixel([DUSK], near));
+      expect(hazeOf([0, 1, 0], [0, 1, 10])).toEqual([0, 0, 0]);
+    }
+    expect(seen({ cameraPosition: [0, 1, 11.5] })).toBe(1);
+    // A tile asked for a little further on is still dark there: nothing jumps where the mist begins.
+    expect(Math.max(...hazeOf([0, 1, 0], [0, 1, 12.9]))).toBeLessThan(0.0005);
   });
 
   it("is over a wall whole, and over a dark pane its own little share in the wall's colour", () => {
