@@ -100,15 +100,15 @@
     {
       "nazwa": "room by it read within the reach alone",
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
-      "tekst": "bodiesMeet(self, n.to - st.s, o, 0)",
-      "zamiana": "bodiesMeet(self, reach, o, 0)",
+      "tekst": "inWay(o, self, n.to)",
+      "zamiana": "inWay(o, self, st.s + reach)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "one that stands read as far as it would drive",
+      "nazwa": "room by it read with a gap round the bodies",
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
-      "tekst": "bodiesMeet(self, n.to - st.s, o, 0)",
-      "zamiana": "bodiesMeet(self, n.to - st.s, o, 6)",
+      "tekst": "meet(p, o.vehicle.half, here, v.vehicle.half)",
+      "zamiana": "meet(p, bodyAt(o.vehicle.half), here, bodyAt(v.vehicle.half))",
       "oczekiwanie": "pada"
     },
     {
@@ -142,7 +142,7 @@
     {
       "nazwa": "its own body in the other's way not read",
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
-      "tekst": "const inTheirs = mine < STOP_SHORT && bodiesMeet(o, n.oTo - ot.s, self, 0) !== null;",
+      "tekst": "const inTheirs = mine < STOP_SHORT && inWay(self, o, n.oTo);",
       "zamiana": "const inTheirs = false;",
       "oczekiwanie": "pada"
     },
@@ -249,6 +249,13 @@
       "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "roomBeforeNarrow(self, o, reach, live)",
       "zamiana": "roomBeforeNarrow(self, o, reach, new Map())",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "a body in the way behind it counts",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "p.s >= o.vehicle.s && ",
+      "zamiana": "",
       "oczekiwanie": "pada"
     }
   ]

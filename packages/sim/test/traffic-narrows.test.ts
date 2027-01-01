@@ -157,13 +157,15 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
   });
 
   it("one that stands on it, held by something else, lets by a vehicle there is room for, and holds one there is none for", () => {
-    const [place] = bend("hatchback") as readonly [Narrow];
-    const room = (s: number, v: number) => roomFor(at(1, DOWN, place.oFrom - 3, 4, "hatchback"), at(2, UP, s, v, "hatchback"), 20);
-    // Two metres in there is room by it, seven in none; driving on, it has its turn wherever it is.
-    expect([room(place.from + 2, 0), room(place.from + 7, 0)]).toEqual([null, expect.closeTo(2, 9)]);
-    expect(room(place.from + 2, 0.01)).toBeCloseTo(2, 9);
+    const place = bend("sedan")[1]!;
+    const room = (s: number, v: number) => roomFor(at(1, DOWN, place.oFrom - 3, 4, "sedan"), at(2, UP, s, v, "sedan"), 20);
+    // A metre in there is room by it, seven in none; driving on, it has its turn wherever it is.
+    expect([room(place.from + 1, 0), room(place.from + 7, 0)]).toEqual([null, expect.closeTo(2, 9)]);
+    expect(room(place.from + 1, 0.01)).toBeCloseTo(2, 9);
     // Read through the whole place, past the reach: a van standing at its far end is in the way too.
     expect(roomFor(at(1, DOWN, n.oFrom - 3, 4), at(2, UP, n.from + 1, 0), 10)).toBeCloseTo(2, 9);
+    // 14 m in the two vans drive by each other 5 cm apart: less than the gap bodies keep, and room all the same.
+    expect(roomFor(at(1, DOWN, n.oFrom - 3, 4), at(2, UP, n.from + 14.04, 0), 20)).toBeNull();
   });
 
   it("one that stands before it, held by something else, holds nobody, the nearer or not", () => {
@@ -187,9 +189,9 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
   });
 
   it("one that stands on it with room by it stays till the other, already in it or past stopping before it, has driven by", () => {
-    const [place] = bend("hatchback") as readonly [Narrow];
+    const place = bend("sedan")[1]!;
     const rooms = (s: number, v: number, from: number, oV: number): readonly (number | null)[] => {
-      const [stands, comes] = [at(1, UP, place.from + s, v, "hatchback"), at(2, DOWN, place.oFrom + from, oV, "hatchback")];
+      const [stands, comes] = [at(1, UP, place.from + s, v, "sedan"), at(2, DOWN, place.oFrom + from, oV, "sedan")];
       return [roomFor(stands, comes, 20), roomFor(comes, stands, 20)];
     };
     expect(rooms(1, 0, 0.5, 3)).toEqual([0, Infinity]);
@@ -200,13 +202,14 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect([rooms(7, 0, 0.5, 3), rooms(1, 0, 0.5, 0), rooms(1, 3, 0.5, 3)]).toEqual([[null, null], [null, null], [null, null]]);
   });
 
-  it("one whose body is already in the other's way goes first, though the other, as near, has the lower id", () => {
-    const [place] = bend("van") as readonly [Narrow];
+  it("one whose body is already in the other's way goes first, though the other, as near, has the lower id: by Plac Zamkowy", () => {
+    const [low, up] = [laneBy(734.05, 282.92), laneBy(735.31, 287.75)];
+    const place = narrowsBetween(at(1, low, 0, 0, "hatchback"), at(2, up, 0, 0))[0]!;
     const rooms = (short: number): readonly (number | null)[] => {
-      const [waits, goes] = [at(1, DOWN, place.oFrom - 0.98, 0.3, "van"), at(2, UP, place.from - short, 1.3, "van")];
+      const [waits, goes] = [at(1, low, place.from - 0.98, 0.3, "hatchback"), at(2, up, place.oFrom - short, 1.3)];
       return [roomFor(waits, goes, 20), roomFor(goes, waits, 20)];
     };
-    expect(rooms(0.1)).toEqual([0, Infinity]);
+    expect(rooms(0.05)).toEqual([0, Infinity]);
     expect(rooms(0.4)).toEqual([Infinity, 0]);
   });
 
@@ -215,7 +218,9 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     const room = (s: number, o: number, v: number) => roomFor(at(1, UP, s, 4, "sedan"), at(2, DOWN, o, v, "sedan"), 60);
     expect(room(near.from - 3, far.oFrom + 3, 4)).toBeCloseTo(far.from - near.from + 2, 9);
     // Nearer to the first than it, but standing on the second: no room by it there.
-    expect(room(near.from - 24.5, far.oFrom + 5, 0)).toBeCloseTo(far.from - near.from + 23.5, 9);
+    const o = far.oFrom + 4.5;
+    const from = near.from - (near.oFrom - o) - 2.5;
+    expect(room(from, o, 0)).toBeCloseTo(far.from - 1 - from, 9);
   });
 
   it("is read within its reach alone, and not where one stepped aside or both are on it", () => {

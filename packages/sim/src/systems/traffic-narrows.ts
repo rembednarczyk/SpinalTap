@@ -1,6 +1,6 @@
 import { routesLeftCheck } from "../content/traffic";
 import type { VehicleState } from "../world/components";
-import { type Vehicle, bodiesMeet, cannotStop, goesFirst, turnsOut } from "./traffic-bodies";
+import { type Vehicle, cannotStop, goesFirst, turnsOut } from "./traffic-bodies";
 import { type Sample, bodyAt, halfOf, meet, meetingSamples } from "./traffic-body-stretches";
 
 /**
@@ -116,19 +116,34 @@ const leftCheck = routesLeftCheck((kept) => {
   for (const key of pairs.keys()) if (!key.split(":").every((r) => kept(Number(r)))) pairs.delete(key);
 });
 
-/** The narrow places between the lanes of two vehicles, read once for the pair of lanes and bodies. */
-export const narrowsBetween = (a: Vehicle, b: Vehicle): readonly Narrow[] => {
+/** The pair of two vehicles' lanes, read once. */
+const pairAt = (a: Vehicle, b: Vehicle): Pair | null => {
   leftCheck();
   const [ra, rb] = [a.vehicle.route, b.vehicle.route];
   const key = `${ra}:${rb}`;
   let pair = pairs.get(key);
   if (pair === undefined) pairs.set(key, (pair = pairOf(ra, rb)));
+  return pair;
+};
+
+/** The narrow places between the lanes of two vehicles, read once for the pair of lanes and bodies. */
+export const narrowsBetween = (a: Vehicle, b: Vehicle): readonly Narrow[] => {
+  const pair = pairAt(a, b);
   if (pair === null) return NONE;
   const [ha, hb] = [a.vehicle.half, b.vehicle.half];
   const sizes = `${ha.l}:${ha.w}:${hb.l}:${hb.w}`;
   let out = pair.of.get(sizes);
   if (!out) pair.of.set(sizes, (out = narrowsOf(pair.a, bodyAt(ha), pair.b, bodyAt(hb))));
   return out;
+};
+
+/**
+ * Is the body of `v`, where it is, in the way of `o` driving on to `to` along its lane? The bodies alone, no gap round them:
+ * two vans drive by each other on Chmielna's bend 5 cm apart, and where no gap is left one would wait for the other for good.
+ */
+const inWay = (v: Vehicle, o: Vehicle, to: number): boolean => {
+  const here = { s: 0, x: v.position.x, z: v.position.z, fx: Math.sin(v.yaw), fz: Math.cos(v.yaw) };
+  return !!pairAt(o, v)?.a.some((p) => p.s >= o.vehicle.s && p.s <= to && meet(p, o.vehicle.half, here, v.vehicle.half));
 };
 
 /** Does another of `self`'s lane drive ahead of it, not yet past `to` along it? One coming the other way waits for it alone. */
@@ -159,8 +174,8 @@ export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number, live:
     // On the turn a lane ends in it is the junction's: one turning out gives way to the street by `lookAhead`'s rules (G-2288).
     if (turnsOut(self, n.to - st.s) || turnsOut(o, n.oTo - ot.s)) continue;
     // Is a body, where it is now, in the other's way through? Only one on the place or about to be can.
-    const inMine = theirs < STOP_SHORT && bodiesMeet(self, n.to - st.s, o, 0) !== null;
-    const inTheirs = mine < STOP_SHORT && bodiesMeet(o, n.oTo - ot.s, self, 0) !== null;
+    const inMine = theirs < STOP_SHORT && inWay(o, self, n.to);
+    const inTheirs = mine < STOP_SHORT && inWay(self, o, n.oTo);
     const [stands, oStands] = [st.v === 0, ot.v === 0];
     // Both on it or past stopping before it, one standing with room by it: it stays till the other, let in by it, is by.
     if (stands !== oStands && cannotStop(self, mine) && cannotStop(o, theirs) && !(stands ? inTheirs : inMine)) {
