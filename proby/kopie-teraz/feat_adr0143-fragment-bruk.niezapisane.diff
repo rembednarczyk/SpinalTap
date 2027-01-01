@@ -1,44 +1,59 @@
 diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
-index 87f1236d0..ac748060c 100644
+index fd1753a1e..171239f9c 100644
 --- a/packages/engine/src/npr/koi-pond.ts
 +++ b/packages/engine/src/npr/koi-pond.ts
-@@ -21,8 +21,8 @@ export const POND = {
-   past: 0.8,
+@@ -22,7 +22,7 @@ export const POND = {
    /** The bar's door between its windows, in the wall's own metres: its middle along it, its frame's half width and its frame's top. The frame has no underside, so the wall in it shows as a slit over the door: dark, not water. */
    door: { u: 10.8, half: 1.24, top: 1.76 },
--  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how many times its light its water gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour it loses, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
--  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: { stone: 3.5, water: 0.83 }, pale: 0.2, bands: { dark: 0.85, more: 0.15 }, phone: 1.9 },
-+  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; where along it its panes are, with no pier, door or lamp in them: what lies in their face is the aquarium's whatever its colour, the carp too; how many times its light it gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour its water loses and the tint of the carp on the stone, which blurs their red away, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
-+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], panes: [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]], gives: { stone: 3.5, water: 0.79 }, pale: 0.07, carp: [1.95, 0.85, 0.68], bands: { dark: 0.85, more: 0.15 }, phone: 1.65 },
+   /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; where along it its panes are, with no pier, door or lamp in them: what lies in their face is the aquarium's whatever its colour, the carp too; how many times its light it gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour its water loses and the tint of the carp on the stone, which blurs their red away, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
+-  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], panes: [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]], gives: { stone: 3.5, water: 0.79 }, pale: 0.1, carp: [1.95, 0.85, 0.68], bands: { dark: 0.85, more: 0.15 }, phone: 1.65 },
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], panes: [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]], gives: { stone: 3.5, water: 0.82 }, pale: 0.1, carp: [2.15, 0.95, 0.75], bands: { dark: 0.85, more: 0.15 }, phone: 1.65 },
  } as const;
  
  /** The seconds the fish swim by. */
-diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
-index 05cc3ab48..2e6b183d1 100644
---- a/packages/engine/src/npr/wet-mirror.ts
-+++ b/packages/engine/src/npr/wet-mirror.ts
-@@ -200,6 +200,11 @@ float pondOn(vec3 at, vec3 c) {
-   float on = step(max(off.x, off.y), 0.0) * step(abs(at.z - ${f(POND.street.z)}), 0.8);
-   return on * smoothstep(0.2, 0.6, 1.0 - c.r / max(min(c.g, c.b), 0.0001));
- }
-+/** Is at in the face of one of those windows? The carp are there, which are not turquoise; a lantern, a bench or a passer-by stands before it. */
-+float pondIn(vec3 at) {
-+  float pane = ${POND.street.panes.map(([a, b]) => `step(abs(at.x - ${f((a + b) / 2)}), ${f((b - a) / 2)})`).join(" + ")};
-+  return min(pane, 1.0) * step(${f(POND.street.y[0])}, at.y) * step(at.y, ${f(POND.street.y[1])}) * step(abs(at.z - ${f(POND.street.z)}), 0.3);
-+}
- `;
- /** A light in eight bits, up to seven times white. */
- const PACK_GLSL = /* glsl */ `
-@@ -438,8 +443,10 @@ ${grid ? "  vec3 air = wetGrid(p, r) * sky.a;" : ""}
-     // The brush's bands lie on what is seen; on the grid's soft light they would be blots with a rim.
-     vec3 seen = sum / all;
-     float pond = pondOn(p + r * hit, seen) * sky.a;
--    seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, mix(${f(POND.street.gives.stone)}, ${f(POND.street.gives.water)}, water), pond);
--    light = mix(none, seen * (mix(${f(L.bands.dark)}, ${f(POND.street.bands.dark)}, pond) + mix(${f(L.bands.more)}, ${f(POND.street.bands.more)}, pond) * step(${f(L.bands.from)}, roll)), held);
-+    // One strength for all that is in the windows: water alone made brighter left the carp as dark holes in it.
-+    float koi = max(pond, pondIn(p + r * hit) * sky.a);
-+    seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, mix(${f(POND.street.gives.stone)}, ${f(POND.street.gives.water)}, water), koi) * mix(vec3(1.0), vec3(${POND.street.carp.map(f).join(", ")}), (koi - pond) * (1.0 - water));
-+    light = mix(none, seen * (mix(${f(L.bands.dark)}, ${f(POND.street.bands.dark)}, koi) + mix(${f(L.bands.more)}, ${f(POND.street.bands.more)}, koi) * step(${f(L.bands.from)}, roll)), held);
-   }
- ${grid ? `  light = max(light, air * ${f(L.faint.more)} * smoothstep(${L.faint.past.map(f).join(", ")}, hit) * (1.0 - smoothstep(${L.faint.far.map(f).join(", ")}, away)) * smoothstep(${L.faint.from.map(f).join(", ")}, wetNoise(vec2(atan(look.y, look.x) * ${f(L.faint.many)}, away * ${f(L.faint.long)})) * (0.7 + 0.6 * roll)));
- ` : ""}  gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
+diff --git a/packages/engine/test/koi-pond.test.ts b/packages/engine/test/koi-pond.test.ts
+index b865358a0..4a434d94f 100644
+--- a/packages/engine/test/koi-pond.test.ts
++++ b/packages/engine/test/koi-pond.test.ts
+@@ -448,7 +448,7 @@ describe("the water in the wet street", () => {
+     expect(x1).toBeGreaterThan(wall.a.x - 0.3);
+     expect(x0).toBeGreaterThan(wall.a.x - POND.panes * WIDE);
+     expect(x0).toBeLessThan(wall.a.x - POND.panes * WIDE + 0.3);
+-    const [foot, head] = [base + 0.45, base + koi.f.ground - 0.79];
++    const [foot, head] = [base + 0.45, base + koi.f.ground - 0.82];
+     expect([Math.abs(y0 - foot), Math.abs(y1 - head)].every((d) => d < 0.11)).toBe(true);
+     const mid = [(x0 + x1) / 2, (y0 + y1) / 2, z];
+     for (const [i, lo, hi] of [[0, x0, x1], [1, y0, y1], [2, z - 0.8, z + 0.8]] as const)
+@@ -464,7 +464,7 @@ describe("the water in the wet street", () => {
+     expect(more(mid, light(mean(pane(1).map((s) => s.now))))).toBeCloseTo(1, 6);
+   });
+ 
+-  it("shines 0.79 times as bright in the puddles under the windows by night and 3.5 times on mere wet stone, as it is by day, and as bright beside them", () => {
++  it("shines 0.82 times as bright in the puddles under the windows by night and 3.5 times on mere wet stone, as it is by day, and as bright beside them", () => {
+     const TURQUOISE = [0.13, 0.85, 0.95] as const;
+     /** The light in a puddle 12 m from a wall that is all of one colour, 2.5 m up it, over the same wall's a street farther off: each over its own bands, the water's fainter ones and the street's. */
+     const beside = (x: number, night: number, color: readonly [number, number, number] = TURQUOISE, mark = PUDDLE, off = 0): number => {
+@@ -478,11 +478,11 @@ describe("the water in the wet street", () => {
+       }) as [number, number];
+       return here / there;
+     };
+-    expect(beside(318, 1)).toBeCloseTo(0.79, 2);
+-    expect(beside(318, 0.5)).toBeCloseTo((1 + 0.79) / 2, 2);
++    expect(beside(318, 1)).toBeCloseTo(0.82, 2);
++    expect(beside(318, 0.5)).toBeCloseTo((1 + 0.82) / 2, 2);
+     const at = streetAt({ eye: [318, 1.6, z - 12], boxes: [] }, 0.5, 0.204);
+     expect(film([at[0], at[2]], 0)).toBeLessThan(0.5);
+-    expect(beside(318, 1, TURQUOISE, STONE)).toBeCloseTo(mix(3.5, 0.79, film([at[0], at[2]], 0)), 1);
++    expect(beside(318, 1, TURQUOISE, STONE)).toBeCloseTo(mix(3.5, 0.82, film([at[0], at[2]], 0)), 1);
+     expect(beside(318, 0)).toBeCloseTo(1, 2);
+     // And paler: 10% of its way to grey.
+     const red = (at: number): number => {
+@@ -494,7 +494,7 @@ describe("the water in the wet street", () => {
+     expect([beside(328, 1), beside(307, 1)]).toEqual([1, 1].map((v) => expect.closeTo(v, 2)));
+     // The carp, which are not turquoise, as bright as the water round them, or they were dark holes in it; not the wall between the panes, nor a lantern before them.
+     const CARP = [0.6, 0.25, 0.2] as const;
+-    expect(beside(318, 1, CARP)).toBeCloseTo(0.79, 2);
++    expect(beside(318, 1, CARP)).toBeCloseTo(0.82, 2);
+     expect(beside(318, 1, CARP, STONE) / beside(318, 1, TURQUOISE, STONE)).toBeGreaterThan(0.9);
+     expect(beside(318, 0, CARP, STONE)).toBeCloseTo(1, 2);
+     expect([beside(320.5, 1, CARP, STONE), beside(315, 1, CARP, STONE), beside(318, 1, CARP, STONE, 0.5)]).toEqual([1, 1, 1].map((v) => expect.closeTo(v, 2)));
