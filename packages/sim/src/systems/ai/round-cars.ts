@@ -5,7 +5,7 @@ import type { SimContext } from "../../world/context";
 import { type Gap, type P2, carGap, fits, fitsAlong, floorOf, solidGaps } from "../../world/vehicle/beside-car";
 import { BODY } from "../../world/factory";
 import type { CarState } from "../../world/vehicle/state";
-import { straightWalk } from "./steering";
+import { detourStep, straightWalk, walkLength } from "./steering";
 
 /*
  * The walk round the cars that stand on the way (G-2323). The steering's rasters hold the static solids (ADR-0025), and a
@@ -77,13 +77,26 @@ const fitsPast = (gaps: readonly Gap[], a: P2, b: P2): boolean => {
   return fitsAlong(gaps.filter((g) => g(mid) < reach), a, b);
 };
 
+/** Where the walk leads on from a place, and how far it is from there on (m). */
+type Onward = { readonly to: P2; readonly rest: number };
+
+/** From `p` the steering's own step of its way round the walls to `goal`, null where it has none. */
+const stepOn = (ctx: SimContext, p: Vec3, goal: Vec3): Onward | null => {
+  const to = straightWalk(ctx.world, p, goal) ? goal : detourStep(ctx.world, p, goal);
+  return to && { to, rest: walkLength(ctx.world, { ...to, y: p.y }, goal) };
+};
+
 /**
  * Where one at `from` heads on his way to `to`: `to` itself with no car standing in the way, else the first corner of the way
  * round them. With `to` in a car or too near it for a body, to the corner nearest it, and there he stands. Null where
  * the cars and the walls leave no way.
+ *
+ * A step of the steering's way round the walls to a `goal` farther on is another from every place: taken from where he is for
+ * all of the way, it had him turn back at one corner for the other, and there for the first, for good (G-2318). So each
+ * corner's way on is the step from that corner, and the way is the shortest to the `goal`, wherever he stands.
  */
-export const roundCars = (ctx: SimContext, from: Vec3, to: P2): P2 | null => {
-  const cars = standingNear(ctx, from, to);
+export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null = null): P2 | null => {
+  const cars = standingNear(ctx, from, goal ?? to);
   if (cars.length === 0) return to;
   const gaps = cars.map((c) => c.gap);
   if (fitsAlong(gaps, from, to) && fits(gaps, to, from)) return to;
@@ -91,28 +104,39 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2): P2 | null => {
   const { walls, parked } = solidGaps(ctx, from, CARS_NEAR + QUEUE, from.y);
   const all = [...gaps, ...walls, ...parked];
   const corners = cars.flatMap((c) => c.corners).filter((p) => fits(all, p));
-  let goal = to;
-  if (!fits(gaps, to)) {
-    for (const p of corners) if (goal === to || apart(p, to) < apart(goal, to)) goal = p;
-    if (goal === to) return null;
-    if (apart(from, goal) < AT_CORNER) return from;
+  const last = goal ?? to;
+  let end: P2 | null = goal ? null : to;
+  if (!fits(gaps, last)) {
+    end = null;
+    for (const p of corners) if (!end || apart(p, last) < apart(end, last)) end = p;
+    if (!end) return null;
+    if (apart(from, end) < AT_CORNER) return from;
   }
   const open = (a: P2, b: P2): boolean => fitsPast(all, a, b) && straightWalk(ctx.world, { ...a, y: from.y }, { ...b, y: from.y });
-  // Dijkstra from him over the corners to the goal, the last; the way's first piece is all he needs.
-  const nodes = [...corners.filter((p) => p !== goal && apart(from, p) >= AT_CORNER), goal];
-  const cost = nodes.map((p) => (open(from, p) ? apart(from, p) : Infinity));
-  const first = nodes.map((p) => p);
-  const done = nodes.map(() => false);
+  const onward = (p: P2): Onward | null => (end ? { to: end, rest: 0 } : stepOn(ctx, { ...p, y: from.y }, goal!));
+  // Dijkstra from him over the corners; the way's first piece is all he needs. At a corner already, that is the one on from it.
+  const cost = corners.map((p) => (apart(from, p) < AT_CORNER || open(from, p) ? apart(from, p) : Infinity));
+  const first = corners.map((p): P2 | null => (apart(from, p) < AT_CORNER ? null : p));
+  const done = corners.map(() => false);
+  let [way, length]: [P2 | null, number] = [null, Infinity];
+  if (end && open(from, end)) [way, length] = [end, apart(from, end)];
   for (;;) {
     let best = -1;
-    for (let i = 0; i < nodes.length; i++) if (!done[i] && cost[i]! < Infinity && (best < 0 || cost[i]! < cost[best]!)) best = i;
-    if (best < 0) return null;
-    if (best === nodes.length - 1) return first[best]!;
+    for (let i = 0; i < corners.length; i++) if (!done[i] && cost[i]! < Infinity && (best < 0 || cost[i]! < cost[best]!)) best = i;
+    if (best < 0 || cost[best]! >= length) return way;
     done[best] = true;
-    for (let i = 0; i < nodes.length; i++) {
-      const c = cost[best]! + apart(nodes[best]!, nodes[i]!);
-      if (done[i] || c >= cost[i]! || !open(nodes[best]!, nodes[i]!)) continue;
-      [cost[i], first[i]] = [c, first[best]!];
+    const p = corners[best]!;
+    const on = onward(p);
+    if (on && open(p, on.to)) {
+      // Past the corner already he goes on to where it leads, not back to it.
+      const past = apart(from, on.to) >= AT_CORNER && open(from, on.to);
+      const l = (past ? apart(from, on.to) : cost[best]! + apart(p, on.to)) + on.rest;
+      if (l < length) [way, length] = [past ? on.to : (first[best] ?? on.to), l];
+    }
+    for (let i = 0; i < corners.length; i++) {
+      const c = cost[best]! + apart(p, corners[i]!);
+      if (done[i] || c >= cost[i]! || !open(p, corners[i]!)) continue;
+      [cost[i], first[i]] = [c, first[best] ?? corners[i]!];
     }
   }
 };

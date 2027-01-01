@@ -30,7 +30,8 @@ const walk = (ctx: SimContext, from: P, to: P, cars: P[] = [], s = 20, pace = 3.
   for (let i = 0; i < s * 60; i++) {
     const q = roundCars(ctx, at(p.x, p.z), to) ?? p;
     const d = Math.hypot(q.x - p.x, q.z - p.z);
-    const k = d < 1e-6 ? 0 : Math.min(1, pace / 60 / d);
+    // A whole step each time, past a corner as the guards' walk takes it; only on the goal itself does he stop.
+    const k = d < 1e-6 ? 0 : q.x === to.x && q.z === to.z ? Math.min(1, pace / 60 / d) : pace / 60 / d;
     p = { x: p.x + (q.x - p.x) * k, z: p.z + (q.z - p.z) * k };
     for (const c of cars) near = Math.min(near, off(p, c));
   }
@@ -46,7 +47,7 @@ describe("the walk round the cars standing on the way", () => {
     expect(near).toBeGreaterThan(BODY_RADIUS - 1e-3);
     // Close by its corner, not a body's width wide of it, and no step past the corner and back at a run.
     expect(near).toBeLessThan(0.5);
-    expect(walk(ctxWith(car(c.x, c.z)), { x: 0, z: 0 }, { x: 0, z: 20 }, [c], 5, 6.5).left).toBeLessThan(0.06);
+    for (const z of [0, 0.02, 0.04, 0.06, 0.08, 0.1]) expect(walk(ctxWith(car(c.x, c.z)), { x: 0, z }, { x: 0, z: 20 }, [c], 5, 6.5).left).toBeLessThan(0.06);
   });
 
   it("takes for one on the way a car that stands, near enough, on his floor", () => {
@@ -92,5 +93,11 @@ describe("the walk round the cars standing on the way", () => {
     expect(first(person(1.9, 5))).toEqual(goal);
     expect(first(car(0, 6), person(1.9, 5))).not.toEqual(goal);
     expect(first(car(0, 6), person(1.9, 12.3))).toEqual(goal);
+    // She is one of them; one on another floor is not.
+    const her = { ...person(1.9, 5), passerby: undefined, player: {} as never };
+    expect(first(car(0, 6), her)).not.toEqual(goal);
+    const on = (y: number) => ({ ...person(1.9, 5), position: { x: 1.9, y, z: 5 } });
+    expect(first(car(0, 6), on(1.7))).not.toEqual(goal);
+    expect(first(car(0, 6), on(1.9))).toEqual(goal);
   });
 });
