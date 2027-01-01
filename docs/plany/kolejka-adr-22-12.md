@@ -189,6 +189,9 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 258 | luźne | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` | M | E8s w grze | engine/ui/tools |
 | 263 | luźne | 0132 E14i | kabury i paski na broń na ubranych modelach (dziś broń wisi w powietrzu) | M | E8s w grze | engine/ui/tools |
 | 273 | luźne | 0132 E14j | dłoń sięga po broń przy dobyciu i chowaniu (klipy Mixamo), film przed wejściem do gry; `docs/plany/warstwy-ubran.md`, `docs/animacje-mixamo.md` | M | E14i | engine/tools |
+| 274 | luźne | 0145 5a | kucanie w ośmiu kierunkach i obrót w kucki z krokami (G-2361); film przed wejściem do gry | M | klipy na Dysku | engine/tools |
+| 275 | luźne | 0145 5b | upadki: głowa od tyłu (G-2360), strzał z boku, śmierć w kucki, razem z G-1153; film przed wejściem do gry | M | 0145 5a | engine/tools |
+| 276 | luźne | 0145 5c | nogi z długą bronią w ośmiu kierunkach, najpierw policja i strażnicy; film przed wejściem do gry | M | 0145 5a | engine/tools |
 | 259 | luźne | 0132 E14b | brakujące części stroju „Ostatni kurs” | L | E14a | engine/ui/tools |
 | 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
 | 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |

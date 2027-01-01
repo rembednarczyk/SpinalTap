@@ -12,7 +12,7 @@ Stan 01.01.2027, 111 plików:
 - `locomotion ` (7, spacja na końcu nazwy): cztery wspinaczki, `Female Locomotion Pack`, `Female Basic Locomotion Pack`, `Gestures Pack Basic`.
 - `car` (6): prowadzenie, wsiadanie, wysiadanie, klakson, potrącenie, wyciągnięcie kierowcy.
 - folder główny (16): `Action Adventure Pack (1)`, `Farming Pack`, `Male Drunk Pack`, `Male Injured Pack (1)`, telefon, tablet, palenie, trzy upadki `Death…`, `Hook Punch`, `Jumping Down`, dwa `Stand Up`.
-- Łącznik Dysku nie przenosi cudzych plików (`canMoveItemWithinDrive: false`), więc porządek w folderach robi użytkownik.
+- Łącznik Dysku nie przenosi cudzych plików (próba 01.01: zakres zgody łącznika na to nie pozwala, udostępnienie folderu tego nie zmienia), więc porządek w folderach robi użytkownik.
 - W `tools/animations/manifest.json` zostają dawne przedrostki: to nazwy katalogów w `/root/mixamo`, a nie na Dysku. `rifle/…` i `pistol/…` bierze się teraz z `weapons` na Dysku i kładzie lokalnie pod starą nazwą; `Basic Shooter Pack/…` i inne paczki to rozpakowane zipy.
 - Pliki nie trafiają do repozytorium (licencja Mixamo); do gita idą tylko tabele generowane przez `tools/animations`.
 - Kontener sesji jest tymczasowy: pliki pobiera sesja główna albo agent ogólny (narzędzia Google Drive) do `/root/mixamo/<podfolder>` i stamtąd czyta je `node tools/animations/src/import.ts <katalog>`.
@@ -133,5 +133,7 @@ Wszystkie klipy z `weapons` zmierzone w Blenderze (długość, kierunek, prędko
 | chód, bieg i sprint z długą bronią | nogi z ruchu bez broni | 8 kierunków `walk`, `run`, `sprint` | strażnicy i policja; u Seki po osobnym porównaniu na filmie |
 | obrót na stojąco z długą bronią | nogi z obrotu bez broni | `turn 90 left/right` | mały zysk |
 | skok z karabinem, ruszanie i zatrzymanie | ruch bez broni i kroki liczone | `jump up/loop/down`, `start/stop walking` | mały zysk; ruszanie trwa 1,5 s, gra reaguje od razu |
+
+Etapy wdrożenia: dobycie i chowanie ADR-0132 E14j, kucanie, upadki i nogi z długą bronią ADR-0145 5a–5c.
 
 Nadal brakuje: strzał i przeładowanie pistoletu, przeładowanie strzelby, dobycie z kabury na udzie. `toss grenade` bez użycia, bo w grze nie ma granatów.

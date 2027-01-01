@@ -6665,6 +6665,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: trafienie w głowę od tyłu: klatka piersiowa leżącego w dół, od przodu w górę
+- 01.01: w kolejce, etap ADR-0145 5b; film do zgody użytkownika przed wejściem.
 
 ### G-2361 Obrót w miejscu w kucki bez kroków
 - Ważność: S4 · Zasięg: Seki i strzelcy kucający, obrót na miejscu
@@ -6672,6 +6673,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: obrót o 90 stopni w kucki: stopa na ziemi przesuwa się najwyżej o kilka centymetrów
+- 01.01: w kolejce, etap ADR-0145 5a; film do zgody użytkownika przed wejściem.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

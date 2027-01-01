@@ -951,4 +951,4 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 ## Klipy broni i ruch dłoni do kabury (użytkownik, 1.01.2027)
 
-Użytkownik obejrzał film z dobywaniem broni i dograł do Dysku „Rifle Put Away”, „Drawing Gun” i trzy paczki z karabinami; pistolet i karabin leżą teraz w folderze `weapons`. Dał też swobodę w układaniu plików na Dysku. Ruch dłoni do kabury wchodzi do planu jako ADR-0132 E14j, film przed wejściem do gry. Przegląd klipów: `docs/animacje-mixamo.md`.
+Użytkownik obejrzał film z dobywaniem broni i dograł do Dysku „Rifle Put Away”, „Drawing Gun” i trzy paczki z karabinami; pistolet i karabin leżą teraz w folderze `weapons`. Dał też swobodę w układaniu plików na Dysku. Ruch dłoni do kabury wchodzi do planu jako ADR-0132 E14j, film przed wejściem do gry. Przegląd klipów: `docs/animacje-mixamo.md`. Podmiana kucania, upadków i nóg z długą bronią: „Tak, dopisz podmianę ruchów z tabeli do kolejki”, ADR-0145 5a–5c, każdy etap z filmem do zgody przed wejściem.
