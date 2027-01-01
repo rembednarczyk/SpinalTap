@@ -19,7 +19,7 @@ const GAP = 0.1;
 /** Grid cell the samples are sorted into (m): reckoning. */
 const CELL = 8;
 
-type Sample = { readonly s: number; readonly x: number; readonly z: number; readonly fx: number; readonly fz: number };
+export type Sample = { readonly s: number; readonly x: number; readonly z: number; readonly fx: number; readonly fz: number };
 
 /** The models of a route's vehicles, from the table's row (plain data, ADR-0115 B3c6b2). */
 const modelsOf = (route: number): readonly VehicleModel[] => {
@@ -72,8 +72,11 @@ const reach = (p: Sample, h: { w: number; l: number }, ux: number, uz: number): 
 const along = (p: Sample, hp: { w: number; l: number }, q: Sample, hq: { w: number; l: number }, ux: number, uz: number): boolean =>
   Math.abs((q.x - p.x) * ux + (q.z - p.z) * uz) < reach(p, hp, ux, uz) + reach(q, hq, ux, uz);
 
+/** A body of half sizes `h` as the samples read it: with its margin, as long as the way it covers to the samples beside it. */
+export const bodyAt = (h: { readonly w: number; readonly l: number }): { readonly w: number; readonly l: number } => ({ w: h.w + GAP / 2, l: h.l + GAP / 2 + SAMPLE / 2 });
+
 /** Do the two bodies overlap along every axis of both? Written out, no array of axes a pair: read for every pair of samples near each other (G-1651). */
-const meet = (p: Sample, hp: { w: number; l: number }, q: Sample, hq: { w: number; l: number }): boolean =>
+export const meet = (p: Sample, hp: { w: number; l: number }, q: Sample, hq: { w: number; l: number }): boolean =>
   along(p, hp, q, hq, p.fx, p.fz) && along(p, hp, q, hq, p.fz, -p.fx) && along(p, hp, q, hq, q.fx, q.fz) && along(p, hp, q, hq, q.fz, -q.fx);
 
 /** Sorted arc lengths of route `a` at which a body of it meets one of route `b` somewhere, and of `b` likewise. */
@@ -123,6 +126,16 @@ const stretches = (a: number, b: number): { readonly a: readonly number[]; reado
   stretchesOf.set(key, out);
   stretchesOf.set(`${b}:${a}`, { a: out.b, b: out.a });
   return out;
+};
+
+/** The samples of routes `a` and `b` at which the widest and longest of their vehicles meet at all (`traffic-narrows.ts`). */
+export const meetingSamples = (a: number, b: number): { readonly a: readonly Sample[]; readonly b: readonly Sample[] } => {
+  const st = stretches(a, b);
+  const of = (route: number, at: readonly number[]): readonly Sample[] => {
+    const on = new Set(at);
+    return at.length === 0 ? [] : [...samples(route).values()].flat().filter((p) => on.has(p.s)).sort((p, q) => p.s - q.s);
+  };
+  return { a: of(a, st.a), b: of(b, st.b) };
 };
 
 /** Is there an arc length of the sorted `at` within [from, to]? */

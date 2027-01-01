@@ -1,0 +1,119 @@
+import { routesLeftCheck } from "../content/traffic";
+import type { VehicleState } from "../world/components";
+import { type Vehicle, goesFirst } from "./traffic-bodies";
+import { type Sample, bodyAt, meet, meetingSamples } from "./traffic-body-stretches";
+
+/**
+ * The narrow places of the map (G-2375): where the bodies of two vehicles coming from opposite ways do not fit side by
+ * side, on a tight bend or down a narrow street, and the turns they take there. Poland marks such a place with B-31 and
+ * D-5 ("give way to oncoming traffic", `docs/prawo-drogowe.md`): one drives through the whole of it, the other waits
+ * before it. `giveWayToBody` reads only the nearest place the two bodies meet, within both stopping ways: on Chmielna's
+ * bend it moved as they came on, and the one giving way stopped in the other's way.
+ *
+ * Read off the two lanes' geometry and the two bodies once a pair, as `traffic-body-stretches.ts`, never written in by
+ * hand: the pairs of places along the two lanes at which the bodies overlap, put together into boxes (the obstacle of a
+ * coordination diagram, O'Donnell and Lozano-Pérez, "Deadlock-Free and Collision-Free Coordination of Two Robot
+ * Manipulators", 1989). Outside its box no place of one meets any of the other's.
+ */
+
+/** A narrow place: from where to where along the lane of the one, and of the other coming (m). */
+export interface Narrow {
+  readonly from: number;
+  readonly to: number;
+  readonly oFrom: number;
+  readonly oTo: number;
+}
+
+type Half = VehicleState["half"];
+type Box = { from: number; to: number; oFrom: number; oTo: number; least: number; most: number };
+
+/** Oncoming by the cosine of their headings (`lookAhead`'s own bound): somewhere in the place two meet that squarely. */
+const ONCOMING = -0.7;
+/** Left between two waiting in a queue (m), as `FOLLOW_GAP`: two places with no room for a car between them are one. */
+const QUEUE_GAP = 2.2;
+/** Where the one waiting stops short of the place (m): the metre `cannotStop` reads it by. */
+const STOP_SHORT = 1;
+
+const near = (p: Box, q: Box, room: number, oRoom: number): boolean =>
+  p.from - q.to <= room && q.from - p.to <= room && p.oFrom - q.oTo <= oRoom && q.oFrom - p.oTo <= oRoom;
+
+const join = (into: Box, q: Box): void => {
+  into.from = Math.min(into.from, q.from);
+  into.to = Math.max(into.to, q.to);
+  into.oFrom = Math.min(into.oFrom, q.oFrom);
+  into.oTo = Math.max(into.oTo, q.oTo);
+  into.least = Math.min(into.least, q.least);
+  into.most = Math.max(into.most, q.most);
+};
+
+/** The narrow places of bodies `ha` and `hb` meeting at the samples `A` and `B` of two lanes, along the first's. */
+export const narrowsOf = (A: readonly Sample[], ha: Half, B: readonly Sample[], hb: Half): readonly Narrow[] => {
+  const [pa, pb] = [bodyAt(ha), bodyAt(hb)];
+  const [room, oRoom] = [2 * ha.l + QUEUE_GAP, 2 * hb.l + QUEUE_GAP];
+  let boxes: Box[] = [];
+  for (const p of A)
+    for (const q of B) {
+      if (!meet(p, pa, q, pb)) continue;
+      const facing = p.fx * q.fx + p.fz * q.fz;
+      const one: Box = { from: p.s, to: p.s, oFrom: q.s, oTo: q.s, least: facing, most: facing };
+      const known = boxes.find((b) => near(b, one, room, oRoom));
+      if (known) join(known, one);
+      else boxes.push(one);
+    }
+  // Grown, two boxes may have come within a car of each other: joined until none is.
+  for (let n = -1; n !== boxes.length; ) {
+    n = boxes.length;
+    const kept: Box[] = [];
+    for (const b of boxes) {
+      const known = kept.find((k) => near(k, b, room, oRoom));
+      if (known) join(known, b);
+      else kept.push(b);
+    }
+    boxes = kept;
+  }
+  // Facing each other all through it: lanes that cross or merge there take turns by their own rules (`yieldAtCrossing`).
+  return boxes.filter((b) => b.least <= ONCOMING && b.most < 0).map(({ from, to, oFrom, oTo }) => ({ from, to, oFrom, oTo }));
+};
+
+/** By the pair of routes: null where no bodies of theirs meet, else by the pair of bodies. */
+const known = new Map<string, Map<string, readonly Narrow[]> | null>();
+const leftCheck = routesLeftCheck((kept) => {
+  for (const key of known.keys()) if (!key.split(":").every((r) => kept(Number(r)))) known.delete(key);
+});
+
+/** The narrow places between the lanes of two vehicles, read once for the pair of lanes and bodies. */
+export const narrowsBetween = (a: Vehicle, b: Vehicle): readonly Narrow[] => {
+  leftCheck();
+  const [ra, rb] = [a.vehicle.route, b.vehicle.route];
+  const key = `${ra}:${rb}`;
+  let pair = known.get(key);
+  if (pair === undefined) known.set(key, (pair = ra === rb || meetingSamples(ra, rb).a.length === 0 ? null : new Map()));
+  if (pair === null) return [];
+  const [ha, hb] = [a.vehicle.half, b.vehicle.half];
+  const sizes = `${ha.l}:${ha.w}:${hb.l}:${hb.w}`;
+  let out = pair.get(sizes);
+  if (!out) {
+    const at = meetingSamples(ra, rb);
+    pair.set(sizes, (out = narrowsOf(at.a, ha, at.b, hb)));
+  }
+  return out;
+};
+
+/**
+ * How far `self` may drive for `o` coming through a narrow place within `reach` ahead (m): up to just before it where
+ * `o` is on it or goes first (`goesFirst`: one that can no longer stop, the nearer, the lower id), Infinity where
+ * `self` does, so `o` waits outside it and no other rule need hold `self` for `o`. Null: none decides between them (none
+ * near, one is past it, both already on it, or one stepped aside off its lane), and the other rules do.
+ */
+export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number): number | null => {
+  const [st, ot] = [self.vehicle, o.vehicle];
+  if (st.aside !== 0 || ot.aside !== 0) return null;
+  let room: number | null = null;
+  for (const n of narrowsBetween(self, o)) {
+    const [mine, theirs] = [n.from - st.s, n.oFrom - ot.s];
+    if (mine > reach || st.s > n.to || ot.s > n.oTo) continue;
+    if (mine <= 0 && theirs <= 0) return null;
+    room = Math.min(room ?? Infinity, goesFirst(self, mine, o, theirs) ? Infinity : Math.max(0, mine - STOP_SHORT));
+  }
+  return room;
+};
