@@ -1,5 +1,6 @@
 import type { AppearanceDescriptor, PaletteKey } from "@seki/core";
 import type { AbstractMesh } from "../babylon";
+import { kitOf } from "./carry-fit";
 import { GarmentAssets, type SkinnedGarmentId, type WornGarment, isSkinnedGarment } from "./garment-assets";
 
 /** What a look asks of the skinned garments: each one with the tint of its slot's garment. */
@@ -14,6 +15,8 @@ interface Wearer {
   /** Garments whose file failed: asked for again by its clock (G-2130). */
   readonly later: Set<SkinnedGarmentId>;
   wanted: Map<SkinnedGarmentId, string | null>;
+  /** Carries weapons, in belts that go over the garments (`carry-gear.ts`). */
+  strapped: boolean;
 }
 
 /**
@@ -38,11 +41,12 @@ export class GarmentWear {
     let w = this.wearers.get(who);
     if (!w) {
       if (!meshes) return;
-      w = { meshes, worn: new Map(), coming: new Set(), later: new Set(), wanted: new Map() };
+      w = { meshes, worn: new Map(), coming: new Set(), later: new Set(), wanted: new Map(), strapped: false };
       this.wearers.set(who, w);
     }
     if (w.meshes !== meshes) this.takeOffAll(w);
     w.meshes = meshes;
+    w.strapped = kitOf(look) !== null;
     w.wanted = new Map(meshes ? skinnedGarmentsOf(look).map((g) => [g.id, g.tint ? this.tintOf(g.tint) : null] as const) : []);
     for (const [id, worn] of [...w.worn]) {
       if (w.wanted.has(id)) continue;
@@ -52,8 +56,8 @@ export class GarmentWear {
     for (const [id, tint] of w.wanted) {
       const worn = w.worn.get(id);
       if (worn) {
-        this.repaint(worn, tint);
-        this.assets.follow(worn);
+        this.repaint(worn, tint, w.strapped);
+        this.assets.follow(worn, w.strapped);
       }
       else if (meshes && !w.coming.has(id) && !this.wait(who, w, id, name)) this.bring(who, w, id, name);
     }
@@ -111,7 +115,7 @@ export class GarmentWear {
         // A character gone wants nothing (`drop`).
         if (!w.meshes || !w.wanted.has(id)) return;
         if (!template) return void this.wait(who, w, id, name);
-        const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null);
+        const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null, w.strapped);
         if (!worn) return;
         w.worn.set(id, worn);
         this.onMeshes(GarmentAssets.meshesOf(worn));
@@ -133,9 +137,9 @@ export class GarmentWear {
     return true;
   }
 
-  private repaint(worn: WornGarment, tint: string | null): void {
+  private repaint(worn: WornGarment, tint: string | null, strapped: boolean): void {
     void this.assets.template(worn.id).then((t) => {
-      if (t && !worn.mesh.isDisposed()) this.assets.paint(worn.mesh, t, tint);
+      if (t && !worn.mesh.isDisposed()) this.assets.paint(worn.mesh, t, tint, strapped);
     });
   }
 
