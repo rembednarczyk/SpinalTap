@@ -35,7 +35,8 @@ const withTicket = () => {
     },
   };
   const cues: AudioCue[] = [];
-  const session = new GameSession({ render: new FakeRender(), audio: { play: (cue) => void cues.push(cue), stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27), tiles });
+  const ui = createUiStore();
+  const session = new GameSession({ render: new FakeRender(), audio: { play: (cue) => void cues.push(cue), stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui, story: STORY_SOURCE, seed: () => 77, now: () => new Date(2026, 9, 27), tiles });
   session.newGame();
   steps(session, 1);
   const save = session.saves.snapshot();
@@ -58,7 +59,9 @@ const withTicket = () => {
     };
     return got;
   };
-  return { session, cues, held, save, buy, orders, asked: () => asked.length, arrive: async (i = 0) => (asked[i]!.resolve(), flush()), lose: async (i = 0) => (asked[i]!.reject(new Error("map tile 1_1")), flush()) };
+  /** What the kiosk's messages say. */
+  const said = () => ui.getState().toasts.filter((t) => t.title === "The kiosk refuses").map((t) => t.text);
+  return { session, cues, said, held, save, buy, orders, asked: () => asked.length, arrive: async (i = 0) => (asked[i]!.resolve(), flush()), lose: async (i = 0) => (asked[i]!.reject(new Error("map tile 1_1")), flush()) };
 };
 let g: ReturnType<typeof withTicket>;
 
@@ -83,7 +86,12 @@ describe("a metro ticket whose tiles come late (G-1993)", () => {
     await g.lose(1);
     expect(orders).toEqual(["travel-metro"]);
     expect(g.cues).toEqual(["denied"]);
+    expect(g.said().at(-1)).toBe("The map at that station did not load. Try again.");
     expect(g.held.now).toBe(0);
+    // Bought again once they come, the ticket rides.
+    g.buy();
+    await g.arrive(2);
+    expect(orders).toEqual(["travel-metro", "travel-metro"]);
   });
 
   it("an empty slot asked for meanwhile takes no ticket away: the game goes on", async () => {
@@ -105,6 +113,7 @@ describe("a metro ticket whose tiles come late (G-1993)", () => {
     g.cues.length = 0;
     await g.lose();
     expect(g.cues).toEqual([]);
+    expect(g.said()).toEqual([]);
   });
 
   it("lost after a load, it leaves the tiles held for the loaded game's own ticket", async () => {

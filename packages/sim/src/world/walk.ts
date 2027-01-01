@@ -1,4 +1,4 @@
-import { SNAP_DOWN, STEP_HEIGHT } from "../systems/movement-system";
+import { SNAP_DOWN, STEP_HEIGHT } from "../systems/step";
 import { MAX_WALK_SLOPE } from "./ground";
 
 /**
