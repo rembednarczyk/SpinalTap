@@ -13,6 +13,7 @@ M,B,Z=rd("main"),rd("baza"),rd("HEAD")
 print(len(M),len(B),len(Z))
 for s in ("ID-lekkie","ID-wolno","ID-ziemia","ID-jab","ID-sam"):
     K=[k for k in Z if k.startswith(s) and k in B]; print(s,len(K),"inne niz baza",[k for k in K if Z[k][1]!=B[k][1]])
+for k in Z: B.setdefault(k,([9]*8,""))
 K=[k for k in Z if k in M and k in B and not k.startswith("ID")]
 lim=lambda k:.05 if k.split("|")[3]=="60" else .15
 g={}
