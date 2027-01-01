@@ -98,7 +98,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (992: ID · ważność · status · pakiet · tytuł)
+## Glitche (995: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1091,6 +1091,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2327 · S3 · zgłoszone · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
 - G-2328 · S3 · zgłoszone · packages/sim (systems/traffic-yield, po… · Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim…
 - G-2329 · S4 · zgłoszone · packages/sim (systems/traffic-drive) · Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
+- G-2330 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Siedem końców pasów bez dalszej jazdy, choć droga biegnie dalej
+- G-2331 · S4 · zgłoszone · tools/osm-import · Brak wyspy na wylocie Cerkiewnej, auta jadą przez jej miejsce
+- G-2332 · S4 · zgłoszone · packages/sim (content/traffic-merges) · Skręt ze Słowikowskiego prowadzi auto krawędzią jezdni
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1365,7 +1368,7 @@ Decyzje z 7 dni do 23.12 (69):
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
 
-## Topografia (452: ID · miejsce · status)
+## Topografia (454: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1819,3 +1822,5 @@ Decyzje z 7 dni do 23.12 (69):
 - T-454 · Stare Miasto/Podwale, zygzak w888479969 (753,7; −149,5) → (768,9; −144,1), ogro… · do poprawy
 - T-455 · Podwale w40052391 przy stopie schodów w174897217, (671; −202,5) · do poprawy razem z szerokością schodów
 - T-456 · Całe miasto, graffiti ADR-0143 P3i (PR #2246), zastępuje część o graffiti w T-1… · celowe
+- T-457 · Końce pasów: Żołnierzy Niepodległej w107667221 (-123; 49), Kościuszki w17460067… · do poprawy
+- T-458 · Podzamcze, wylot Cerkiewnej na al. Tysiąclecia, wyspa w821985787 (910..918; 340… · do poprawy

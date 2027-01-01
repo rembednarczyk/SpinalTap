@@ -6547,6 +6547,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (systems/traffic-drive)
 
+### G-2330 Siedem końców pasów bez dalszej jazdy, choć droga biegnie dalej
+- Ważność: S3 · Zasięg: Żołnierzy Niepodległej (-123; 49), Kościuszki (12; -189), Niecała (84; 309), Kalinowszczyzna (2361; 431), Plac Zamkowy (740; 281), Świętoduska (349; -47) i (353; -48), 3 Maja (-94; 230)
+- Opis: Kurator, przegląd #2250 (1.01), wiersz T-457: OSM pozwala jechać dalej, gra kończy tam pas. Przy naprawie poprawić też komentarz o Placu Zamkowym w traffic-turns-on.test.ts: pas do al. Tysiąclecia biegnie 5 m obok. Kowalska i Podwale: T-394, T-049.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (content/traffic-net, traffic-merges)
+
+### G-2331 Brak wyspy na wylocie Cerkiewnej, auta jadą przez jej miejsce
+- Ważność: S4 · Zasięg: (910..918; 340..343), wyspa w821985787
+- Opis: Kurator, przegląd #2250 (1.01), wiersz T-458: import pomija area:highway=traffic_island; od #2250 auta ścinają zachodni koniec wyspy o ok. 1,5 m. Wyjazd na zachód prowadzi łącznikiem w422659195.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-2332 Skręt ze Słowikowskiego prowadzi auto krawędzią jezdni
+- Ważność: S4 · Zasięg: (878; 635), w40049369: oś 5 cm od krawędzi, ok. 0,9 m auta po nawierzchni square przez ok. 3 m; obrys do 0,4 m na chodniku: Dolna Panny Marii (338; -183), Niecała (40; 115), Żołnierzy Niepodległej (-360; 67)
+- Opis: Kurator, przegląd #2250 (1.01): łuk warto poszerzyć.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (content/traffic-merges)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
