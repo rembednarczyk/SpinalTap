@@ -1,4 +1,4 @@
 - feat/adr0142-c1-cieniowanie: 3ba0066838cda73a48900ddc678c423e1276cae7, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - fix/dostawy-postoje: b06681da05165a4aaa7cf513d6a6b2b059042128, worktree dostawy, odtworzenie: git fetch <plik> fix/dostawy-postoje:fix/dostawy-postoje
 - feat/adr0132-e8s-seki: 04fa79565974e098749628ad1149bfff727eca1a, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- fix/skrety-koncow-pasow: 6d24692d4545468a776aa6bd88f778ee08a21cdb, worktree skrety, odtworzenie: git fetch <plik> fix/skrety-koncow-pasow:fix/skrety-koncow-pasow
+- fix/skrety-koncow-pasow: 07bf00a201c14e8aac7e43da1a71e4981518bff1, worktree skrety, odtworzenie: git fetch <plik> fix/skrety-koncow-pasow:fix/skrety-koncow-pasow

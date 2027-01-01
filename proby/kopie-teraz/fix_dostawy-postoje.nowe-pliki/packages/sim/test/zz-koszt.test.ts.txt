@@ -1,0 +1,29 @@
+import { appendFileSync } from "node:fs";
+import { hm, type SaveSnapshot } from "@seki/core";
+import { it } from "vitest";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { makeWayForVan } from "../src/systems/ai/van-way";
+import { lanePose, halfSize } from "../src/world/traffic";
+import { teleportPlayer } from "./helpers";
+it("koszt", () => {
+  const base = Simulation.create({ seed: 1, crowd: "off", traffic: "off" });
+  base.enqueue({ type: "wait", minutes: (hm(8) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  base.step();
+  const sim = Simulation.fromSnapshot(base.snapshot(null, "t", "") as SaveSnapshot, undefined, "high", "high");
+  const i = TRAFFIC_ROUTES.findIndex((r) => r.id === "Krakowskie Przedmieście#krakowskie-0-0.8:d");
+  const r = TRAFFIC_ROUTES[i]!;
+  const p = lanePose(r, 100);
+  teleportPlayer(sim, ground(p.x, p.z), 0);
+  for (let k = 0; k < 600; k++) sim.step();
+  const stats = (n: number, f: (k: number) => void): string => { const t: number[] = []; for (let k = 0; k < n; k++) { const a = performance.now(); f(k); t.push((performance.now() - a) * 1000); } t.sort((a, b) => a - b); return `p10 ${t[Math.floor(n / 10)]!.toFixed(1)} us, mediana ${t[n >> 1]!.toFixed(1)} us`; };
+  const walkers = [...sim.world].filter((e) => e.passerby?.lane && e.velocity) as never[];
+  const seats = [...sim.world].filter((e) => e.passerby && !e.passerby.lane) as never[];
+  const st = { route: i, s: 100, aside: 0, half: halfSize("delivery") } as never;
+  const self = { id: 9, position: ground(p.x, p.z), vehicle: st } as never;
+  const vans = [...sim.world].filter((e) => e.vehicle).length;
+  appendFileSync(process.env.V_OUT!, [
+    `krok symulacji: ${stats(2000, () => sim.step())}`,
+    `makeWayForVan dla wszystkich ${walkers.length} idących (aut ${vans}): ${stats(3000, (k) => { for (const w of walkers) makeWayForVan({ tick: 1e6 + k, world: sim.world, state: { domain: { clock: sim.clock } } } as never, w, 0.0167); })}`,
+  ].join("\n") + "\n");
+}, 300000);
