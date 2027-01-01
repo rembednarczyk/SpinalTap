@@ -80,12 +80,14 @@ describe("the roll of a hard landing (G-2303)", () => {
         }
   });
 
-  it("landing as hard at a walk is no roll: nobody goes down to the ground for it", async () => {
+  it("landing as hard at a walk is no roll: nobody goes down to the ground for it, and the clip has the crouch of it", async () => {
     for (const who of WHOSE) {
       const a = await jumps.actor(true, who, 60);
       a.go(0.4, () => ({ speed: 1.5 }));
       a.go(0.55, (t) => ({ speed: 1.5, air: -GRAVITY * t }));
       let hips = 1;
+      a.step({ speed: 1.5 });
+      expect(a.rig.landing, `${who}: the crouch is its clip's`).toBe(0);
       a.go(1.3, () => {
         hips = Math.min(hips, a.hips().y);
         return { speed: 1.5 };
