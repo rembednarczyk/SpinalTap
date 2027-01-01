@@ -7,7 +7,8 @@ import { opticsLight } from "../src/renderer/optics-light";
 const head = (deep: boolean) => {
   const scene = new Scene(new NullEngine());
   const bone = new TransformNode("J_Bip_C_Head", scene);
-  const [anchor, lock] = ["anchor", "lock"].map((name) => Object.assign(new TransformNode(name, scene), { parent: bone })) as [TransformNode, TransformNode];
+  const [anchor, lock] = [new TransformNode("anchor", scene), new TransformNode("lock", scene)];
+  anchor.parent = lock.parent = bone;
   for (const side of ["l", "r"]) new TransformNode(`e1-optics_${side}`, scene).parent = deep ? lock : bone;
   return { scene, anchor };
 };
