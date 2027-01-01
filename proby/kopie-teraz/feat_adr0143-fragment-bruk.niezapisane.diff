@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
-index d0b266fc1..b4a860757 100644
+index d0b266fc1..168b745ac 100644
 --- a/packages/engine/src/npr/koi-pond.ts
 +++ b/packages/engine/src/npr/koi-pond.ts
 @@ -21,8 +21,8 @@ export const POND = {
@@ -9,19 +9,21 @@ index d0b266fc1..b4a860757 100644
 -  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how much of its light its water gives there and how much of its colour it loses: at full it outshone the bar. */
 -  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: 0.8, pale: 0.35 },
 +  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how much of its light its water gives there, how much of its colour it loses (at full it outshone the bar), and the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`): its panes are to be read in the stone. */
-+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: 1.1, pale: 0.2, bands: { dark: 0.74, more: 0.36 } },
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: { stone: 3.2, water: 0.72 }, pale: 0.1, bands: { dark: 0.85, more: 0.15 } },
  } as const;
  
  /** The seconds the fish swim by. */
 diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
-index e34e4f390..5771184c3 100644
+index e34e4f390..05cc3ab48 100644
 --- a/packages/engine/src/npr/wet-mirror.ts
 +++ b/packages/engine/src/npr/wet-mirror.ts
-@@ -439,7 +439,7 @@ ${grid ? "  vec3 air = wetGrid(p, r) * sky.a;" : ""}
+@@ -438,8 +438,8 @@ ${grid ? "  vec3 air = wetGrid(p, r) * sky.a;" : ""}
+     // The brush's bands lie on what is seen; on the grid's soft light they would be blots with a rim.
      vec3 seen = sum / all;
      float pond = pondOn(p + r * hit, seen) * sky.a;
-     seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, ${f(POND.street.gives)}, pond);
+-    seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, ${f(POND.street.gives)}, pond);
 -    light = mix(none, seen * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
++    seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, mix(${f(POND.street.gives.stone)}, ${f(POND.street.gives.water)}, water), pond);
 +    light = mix(none, seen * (mix(${f(L.bands.dark)}, ${f(POND.street.bands.dark)}, pond) + mix(${f(L.bands.more)}, ${f(POND.street.bands.more)}, pond) * step(${f(L.bands.from)}, roll)), held);
    }
  ${grid ? `  light = max(light, air * ${f(L.faint.more)} * smoothstep(${L.faint.past.map(f).join(", ")}, hit) * (1.0 - smoothstep(${L.faint.far.map(f).join(", ")}, away)) * smoothstep(${L.faint.from.map(f).join(", ")}, wetNoise(vec2(atan(look.y, look.x) * ${f(L.faint.many)}, away * ${f(L.faint.long)})) * (0.7 + 0.6 * roll)));

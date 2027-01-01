@@ -10,8 +10,8 @@ Zmienia się też: włosy w biegu unoszą się łagodniej, kamizelka to osobna b
 
 **Luźniejsze, do zgody:** `garment-assets` 0,97 (było 0,99), `fpp-hands` od 300 punktów i 2 siatki (500 i 1), `model-textures` ponad 4 tekstury (5), `arm-flung` do 8 cm.
 
-**Inne zmienione miary:** ręce Seki mierzone od wgniecionego ubrania; `arm-clearance` bez przedramienia we własnym luźnym rękawie (wszyscy); `hair-under` hełm 0,871 (0,902); `model-start` 39 MiB (42); `model-holes` dopuszcza wycięcia w pliku Seki, limit 60 s; `ustawienie.json` (14 ruchów) i `wiernosc.json` (7) zapisane na nowo; bez `seki-skirt` i `model-shorts`.
+**Inne zmienione miary:** ręce Seki mierzone od wgniecionego ubrania; `arm-clearance` bez przedramienia we własnym luźnym rękawie (wszyscy); `hair-under` hełm 0,871 (0,902); `model-start` 39 MiB (42); `model-holes` dopuszcza wycięcia w pliku Seki, limit czasu 60 s (20); `ustawienie.json` (14 ruchów) i `wiernosc.json` (7) zapisane na nowo; bez `seki-skirt` i `model-shorts`.
 
-**Dowód:** @@MUT@@
+**Dowód:** mutacje 60 z 60, po uwagach kontroli 30 z 31 zmienionych miejsc (53121826923), ostatnią zamyka dopisany test. Typy i lint 0. Próg wstawania dotyczy tylko Seki, `cast-moves` zielone.
 
 **Zostaje:** kropki i kreska pod pachą w kurtce Hebi w sprincie, drobniejsze żółte łatki na jej rękawie. **Nie sprawdzono:** telefon.

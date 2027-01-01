@@ -1,0 +1,9 @@
+# Zlecenie: światło neonów lżejsze na telefonie przy tym samym obrazie (ADR-0079, ADR-0143 P1d-2)
+S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md. Worktree `neony-koszt`, gałąź perf/neony-lzej od origin/main, PO scaleniu #2256 (ta sama okolica: `npr/{neon-air,wet-mirror,weather-haze}.ts`). Praca CIĘŻKA.
+**Dowód:** ósmy pomiar na telefonie (ADR-0079, 1.01): światło neonów 8,2 ms klatki z 48,7; reszta części najwyżej 3,3. Cel klatki 33 ms.
+1. **Najpierw rozłóż koszt:** ściany (`neonAround`, `neonWall`), ulica (`neonOnGround`), mgła (`neonHaze`, pętla z odczytem siatki 3D w każdym fragmencie, także zasłoniętym potem), zapis bloków siatki po stronie procesora. Policz odczyty na piksel obrazu z nadmiarem rysowania (overdraw) w kadrach Rynek, Krakowskie, zdobienia, mega, 1833 x 616, `high` i `low`.
+2. **Kandydaci:** mgła raz na piksel w osobnym przebiegu po buforze geometrii (w pół rozdzielczości z uwzględnieniem głębokości) zamiast w każdym fragmencie; wyjście z pętli, gdy siatka jest na drodze ciemna; mediump, gdzie nie zmienia obrazu; niedrogi test, zanim ściana poza zasięgiem policzy stopnie.
+3. **Obraz:** ten sam. Dopuszczalna różnica jak przy kresce (#2202): zmierz odsetek pikseli i pokaż arkuszem; powyżej 2% albo przy widocznej zmianie wraca do użytkownika.
+4. **Skąd 10 ms poza kreską:** okno „bez kreski” urosło od 29.12 z 34,7 do 44,7 ms. Porównaj odczyty i nadmiar rysowania b66f8247f z 69091fe10 (#2202) w tym samym kadrze i wskaż, która zmiana dołożyła najwięcej (okna F1, szyldy, flora z wiatrem, graffiti, pełny ruch). Sam wskaż, nie naprawiaj poza neonami.
+5. `?koszt=moc`: osobne okno dla samej mgły neonów, napis o kolejnych wczytaniach i tempo pierwszego okna (wpis w rejestrze z 1.01).
+**Oddaj:** tabela odczytów przed i po, arkusz, commity bez pusha, S/pr-neony-koszt.md, raport do 1500 znaków.

@@ -1,0 +1,308 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a5e3147f10d9d9f29604f51137c72ae2b1bea14d",
+ "baseline": {
+  "files": 26,
+  "tests": 350,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "kołnierz nie chowa się pod kurtką",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/garment-assets.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-assets.test.ts > garment assets (ADR-0086) seki.vrm: under the jacket her collar goes whole, her sweatshirt goes on in under the flaps, and its hem over the trousers is as it hangs: AssertionError: expected 601 to be less than 450"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "794ff05ec73c0c4d"
+  },
+  {
+   "name": "zwrot figury bez wyrównania długości",
+   "file": "packages/engine/src/renderer/model-apron.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/figure-frame.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-frame.test.ts > a figure's middle, height and way are read of every mesh on its skeleton once, however its body leans and wherever it went (ADR-0132 E8s): AssertionError: expected [ 0.825336, +0, +0 ] to deeply equal [ 1, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/figure-frame.test.ts"
+   ],
+   "key": "6684738d050351d7"
+  },
+  {
+   "name": "wagi kurtki wyrównane także z przodu",
+   "file": "packages/engine/src/renderer/garment-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/garment-weights.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-weights.test.ts > the weights a garment takes from the skin of the back stay the skin's in front, where evened out they let it show beside the armpit: AssertionError: expected [ 1, 0.671875, 0.328125, +0 ] to deeply equal [ 1, 1, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/garment-weights.test.ts"
+   ],
+   "key": "3244e67587cdc832"
+  },
+  {
+   "name": "lying-lift.ts:32 warunek",
+   "file": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 26,
+    "tests": 345,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/lying-lift.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lying-lift.test.ts > a lying figure's lift comes on from a little over half of its standing hips down, and as Seki rises goes before she bows her head, hers alone (ADR-0132 E8s): AssertionError: down: expected +0 to be close to -6, received difference is 6, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 63,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/garment-weights.test.ts",
+    "packages/engine/test/optics-light.test.ts",
+    "packages/engine/test/figure-frame.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/arm-body.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/lying-lift.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts"
+   ],
+   "key": "ec2e9c28ddf29858"
+  },
+  {
+   "name": "upper-fit.ts:272 warunek 2",
+   "file": "packages/engine/src/renderer/upper-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 26,
+    "tests": 243,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/seki-trousers.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/seki-trousers.test.ts > her clothes give way to her arms in every pose, in a jacket too, another's to a gait's clip alone, and hers to none as she rolls or falls dead: AssertionError: expected { bare: BodyRoom{ …(5) }, …(5) } to be { bare: BodyRoom{ …(5) }, …(6) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "packages/engine/test/garment-opening.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-eyes.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-jog.test.ts",
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/spring-bones.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/garment-weights.test.ts",
+    "packages/engine/test/optics-light.test.ts",
+    "packages/engine/test/figure-frame.test.ts",
+    "packages/engine/test/model-bounds-parts.test.ts",
+    "packages/engine/test/arm-body.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/lying-lift.test.ts",
+    "packages/engine/test/spring-bones-same.test.ts"
+   ],
+   "key": "c7ddfa8a2a0a3a11"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E8s, wejście Seki do gry: otwarcie kurtki i kołnierz pod nią, naramienniki kamizelki, spodnie na kościach spódnicy, pudełka włosów, dłonie w FPP",
+  "mutacje": [
+   {
+    "nazwa": "kołnierz nie chowa się pod kurtką",
+    "plik": "packages/engine/src/renderer/garment-assets.ts",
+    "tekst": "collar.has(v) || (covered(v) && !shows(v))",
+    "zamiana": "covered(v) && !shows(v)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zwrot figury bez wyrównania długości",
+    "plik": "packages/engine/src/renderer/model-apron.ts",
+    "tekst": "  forward.normalize();\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-frame.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wagi kurtki wyrównane także z przodu",
+    "plik": "packages/engine/src/renderer/garment-fit.ts",
+    "tekst": "if (f === 1 && body.normals[b * 3 + 2]! > 0) whole.add(v);",
+    "zamiana": "if (f === 1) whole.add(v);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-weights.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lying-lift.ts:32 warunek",
+    "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+    "tekst": "!on",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts",
+     "packages/engine/test/garment-weights.test.ts",
+     "packages/engine/test/optics-light.test.ts",
+     "packages/engine/test/figure-frame.test.ts",
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/arm-body.test.ts",
+     "packages/engine/test/model-donors.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/lying-lift.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/lying-lift.ts:32 !on → true",
+     "symbol": "raiseLying"
+    }
+   },
+   {
+    "nazwa": "upper-fit.ts:272 warunek 2",
+    "plik": "packages/engine/src/renderer/upper-fit.ts",
+    "tekst": "    if (loose.has(rig)) loose.set(rig, fit);",
+    "zamiana": "    if (false) loose.set(rig, fit);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/garment-opening.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/seki-eyes.test.ts",
+     "packages/engine/test/coat-look.test.ts",
+     "packages/engine/test/hair-under.test.ts",
+     "packages/engine/test/hats-in-view.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/fpp-hands.test.ts",
+     "packages/engine/test/vest-plate-model.test.ts",
+     "packages/engine/test/seki-trousers.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-jog.test.ts",
+     "packages/engine/test/cloth-room.test.ts",
+     "packages/engine/test/chest-stock.test.ts",
+     "packages/engine/test/spring-bones.test.ts",
+     "packages/engine/test/model-bounds-poses.test.ts",
+     "packages/engine/test/model-coverings.test.ts",
+     "packages/engine/test/garment-weights.test.ts",
+     "packages/engine/test/optics-light.test.ts",
+     "packages/engine/test/figure-frame.test.ts",
+     "packages/engine/test/model-bounds-parts.test.ts",
+     "packages/engine/test/arm-body.test.ts",
+     "packages/engine/test/model-donors.test.ts",
+     "packages/engine/test/upper-fit.test.ts",
+     "packages/engine/test/lying-lift.test.ts",
+     "packages/engine/test/spring-bones-same.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/upper-fit.ts:272 loose.has(rig) → false",
+     "symbol": "wearOver"
+    }
+   }
+  ]
+ }
+}

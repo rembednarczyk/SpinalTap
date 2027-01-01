@@ -1,3 +1,4 @@
 2253|/home/user/SpinalTap/.claude/worktrees/grzezna
 2254|/home/user/SpinalTap/.claude/worktrees/seki-gra
 2256|/home/user/SpinalTap/.claude/worktrees/bruk
+2257|/home/user/SpinalTap/.claude/worktrees/kafle
