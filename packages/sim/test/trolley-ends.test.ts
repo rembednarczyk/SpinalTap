@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { VEHICLE_SIZE } from "@seki/core";
 import { ROAD_CHAINS } from "../src/content/lublin/roads";
 import { TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, pointAt, projectOn } from "../src/content/traffic";
+import { tightest } from "../src/content/traffic-junctions";
+import { slice } from "../src/content/traffic-lane";
+import { driving } from "./traffic-drive";
 
 /**
  * The ends of the trolleybuses' lanes (G-1631). A trolleybus not in her sight drives to its lane's end
@@ -16,8 +19,8 @@ const CLEAR = VEHICLE_SIZE.sedan.width / 2 + 0.25;
 /** A line of another street within this of a lane's end goes on there along the network: the junctions join them (G-1614). */
 const GOES_ON = 16;
 /**
- * The roundabouts the lines go round (plan §6, OSM `trolley_wire=yes`): a line ending at one goes on round it. Aleja Unii
- * Lubelskiej's ends at Rondo Dmowskiego, where the network has no lane round it yet: G-1614's case, not this one.
+ * The roundabouts the lines go round (plan §6, OSM `trolley_wire=yes`): a line ending at one goes on round it. Aleja
+ * Tysiąclecia's westbound one starts at Rondo Dmowskiego, whose northern side has no wires: the lines run there on batteries.
  */
 const WIRED_RINGS = new Set(["Rondo Porucznika Henryka Cybulskiego", "Rondo Romana Dmowskiego"]);
 const goesOn = (r: TrafficRoute, x: number, z: number) =>
@@ -62,5 +65,51 @@ describe("the trolleybuses' lane ends (G-1631)", () => {
       return goesOn(r, b.x, b.z) ? [] : intoCarLanes(r, half(r, 0, -1), "back");
     });
     expect(into).toEqual([]);
+  });
+});
+
+/**
+ * Two lines ended on the lanes of a street the network goes on along, and the first trolleybus of each stood there in the cars'
+ * way for as long as she watched: 20 meetings in 123 minutes at the lanes' ends of G-2288, every one with such a trolleybus.
+ */
+describe("the trolleybuses' lines that ended in the cars' lanes", () => {
+  const line = (street: string, chain: string) => LINES.find((r) => r.street === street && chainIdsOf(r.id).includes(chain))!;
+  const TYSIACLECIA = line("Aleja Tysiąclecia", "podzamcze-0-0.11");
+  const UNII = line("Aleja Unii Lubelskiej", "podzamcze-2-0.8");
+
+  it("none of the lines ends with a trolleybus's front in another street's car lane, the network going on there or not", () => {
+    const held = LINES.filter((r) => !r.then);
+    expect(held.length).toBeGreaterThan(5);
+    expect(held.flatMap((r) => intoCarLanes(r, half(r, r.length, 1), "front"))).toEqual([]);
+  });
+
+  it("Aleja Tysiąclecia's turns right into Lubartowska's northbound one, no tighter than a 12 m bus turns (G-2326)", () => {
+    const onto = TRAFFIC_ROUTES[TYSIACLECIA.then!.route]!;
+    expect([onto.use, onto.street]).toEqual(["trolley", "Lubartowska"]);
+    const [from, to] = TYSIACLECIA.turns!.at(-1)!;
+    expect(to).toBeCloseTo(TYSIACLECIA.length, 6);
+    expect(tightest(slice(TYSIACLECIA.points, from, to))).toBeGreaterThan(8);
+    const [end, start] = [pointAt(TYSIACLECIA.points, TYSIACLECIA.length), pointAt(onto.points, TYSIACLECIA.then!.s)];
+    expect(Math.hypot(end.x - start.x, end.z - start.z)).toBeLessThan(0.01);
+    expect(end.tx * start.tx + end.tz * start.tz).toBeGreaterThan(0.99);
+  });
+
+  it("Aleja Unii Lubelskiej's goes on round Rondo Dmowskiego's eastern side into Lwowska and off the map, as OSM's wires do (G-1638)", () => {
+    expect(UNII.id.split(">").map((p) => p.split("#")[0])).toEqual(["Aleja Unii Lubelskiej", "Aleja Unii Lubelskiej", "Rondo Romana Dmowskiego", "Lwowska"]);
+    const end = pointAt(UNII.points, UNII.length);
+    const ring = ROAD_CHAINS.find((c) => c.name === "Rondo Romana Dmowskiego")!;
+    expect(end.x).toBeGreaterThan(1119.5);
+    expect(projectOn(ring.points, end.x, end.z).d).toBeGreaterThan(HALF * 2);
+    // Not on round the northern side, which has no wires.
+    expect(Math.min(...UNII.points.filter((p) => p[1] > 300).map((p) => p[0]))).toBeGreaterThan(1111);
+  });
+
+  it("carry as many trolleybuses as before, the stretches they go on along none of their own", () => {
+    expect([TYSIACLECIA.vehicles, UNII.vehicles]).toEqual([1, 2]);
+    expect(LINES.reduce((n, r) => n + r.vehicles, 0)).toBe(16);
+  });
+
+  it("none stands for a car to run into by Lubartowska in the morning rush (seed 7, 21 s in)", () => {
+    expect(driving(7, 598, 380).to(23).collisions).toBe(0);
   });
 });
