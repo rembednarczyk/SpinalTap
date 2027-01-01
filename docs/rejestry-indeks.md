@@ -5,11 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
+Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2303 · S4 · w naprawie · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2353 · S3 · w PR #2258 · packages/app, packages/engine/src/audio · Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie t…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -94,7 +95,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1002: ID · ważność · status · pakiet · tytuł)
+## Glitche (1003: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1097,6 +1098,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2350 · S4 · zgłoszone · engine · Kurtka Hebi w sprincie ma czarne kropki i kreskę pod pachą
 - G-2351 · S4 · zgłoszone · engine · Mori przy budzeniu zagłębia się 67,7 mm w ziemi
 - G-2352 · S4 · zgłoszone · engine · Testy nowej Seki: luki po wejściu modelu
+- G-2353 · S3 · w PR #2258 · packages/app, packages/engine/src/audio · Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie t…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

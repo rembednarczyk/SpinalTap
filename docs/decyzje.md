@@ -937,3 +937,7 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 - **Gałąź z kopiami `proby/generator-22-12`:** historia nadpisana 1.01, bez trzech arkuszy z miniaturami wzorów Seki.
 
 **Odbicia akwarium przy Neon Koi (użytkownik, 1.01):** „Wzmocnij odbicia akwarium przy Neon Koi”, po arkuszu wizja | przed | po porcji F2 (ADR-0143). Turkus akwarium ma znów zajmować ok. 20% kałuży przed lokalem jak w wizji (po porcji F2 było 10%), bez powrotu kropek i ostrego turkusu. Reszta porcji zostaje bez zmian.
+
+## Dźwięk walki na pięści (użytkownik, 1.01.2027)
+
+„Zmień sam dźwięk walki na pięści - póki co mają dźwięk ostrza podczas uderzeń”. Pięści i kopniaki dostają własny zamach, trafienie i cios na gardzie (G-2353, #2258). Dźwięki ostrza i pałki oraz dzwonek udanego parowania bez zmian.

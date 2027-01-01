@@ -6622,6 +6622,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (1.01), do naprawy
 - Pakiet właściciela: engine
 
+### G-2353 Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie tasaka
+- Ważność: S3 · Zasięg: każda walka wręcz bez broni, także kopnięcia i osiłki Hebi
+- Opis: Zgłoszenie użytkownika (1.01): „Zmień sam dźwięk walki na pięści - póki co mają dźwięk ostrza podczas uderzeń”. Zdarzenie MeleeStrike nie mówiło, czym zadano cios, więc dźwięk miał jeden zamach (knifeSlice) i jedno trafienie (chop) dla wszystkiego, a garda z pięści dzwoniła jak garnek.
+- Status: w PR #2258 (1.01), czeka na CI i kontrolę; wcześniej: w naprawie (1.01), gałąź fix/dzwiek-piesci
+- Pakiet właściciela: packages/app, packages/engine/src/audio
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
