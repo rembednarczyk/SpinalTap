@@ -18,10 +18,14 @@ def tyt(t,h=40):
     A=Image.new('RGB',(W,h),(60,30,80)); ImageDraw.Draw(A).text((10,8),t,font=F(17),fill='white'); bl.append(A)
 def zbl(j,sc,k,pol,wys=None,gdzie='glowa',q='high',dol=0):
     p=f'{K}/{j}-{q}-{sc}-{k}.png'
+    # Kaito i ganger na maszynach GitHuba patrzą w ziemię; ich twarze z podniesioną głową są z tej maszyny (DZIŚ i runda 4 z arkusza rundy 4).
+    L={'dzis':'r4/wd','r4':'r4/w4','r5':'r5/w5'}[j]; x=f'{L}/{sc}-g-{k.replace("-p","-")}.png'
+    if q=='high' and k in ('kaito-p13','ganger-p13','kaito-p15','ganger-p15') and os.path.exists(x): p=x
     try: Kl,us,m=glowa(p)
     except Exception as e: brak.append(os.path.basename(p)); return None
     s=m['mpx']; wys=wys or pol; cx,cy=m['W']/2,m['H']/2+dol*s
     if gdzie=='usta' and len(us): f=us[us[:,2]<=us[:,2].min()+.012]; cx,cy=f[:,0].mean(),f[:,1].mean()
+    elif gdzie=='usta': cy+=.062*s
     return Image.open(p).convert('RGB').crop((int(cx-pol*s),int(cy-wys*s),int(cx+pol*s),int(cy+wys*s)))
 def kadr(j,q,sc,k,c):
     p=f'{K}/{j}-{q}-{sc}-{k}.png'
