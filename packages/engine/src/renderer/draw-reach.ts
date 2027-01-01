@@ -50,7 +50,7 @@ const WRIST = { bend: 1.05, roll: 1.4 } as const;
 /** An elbow folds no further than this (the least angle between the two, radians). */
 const ELBOW_LEAST = (35 * Math.PI) / 180;
 /** An arm taken by something else leaves the way, or comes back to it, so fast (shares per second). */
-const LETS_GO = 9;
+const LETS_GO = 5;
 /** A handle stands so far from along the forearm towards the thumb in a fist that closes on it (radians). */
 const HANDLE_TURN = 1.35;
 
