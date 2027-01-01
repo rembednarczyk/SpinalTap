@@ -180,7 +180,7 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect(room(n.oTo - 0.01, 4)).toBeCloseTo(7, 9);
     expect(room(n.oFrom - 7.99, 0.01)).toBeCloseTo(7, 9);
     // Nobody ahead drives: past it, behind, standing, or on the other lane.
-    expect([room(n.oTo + 0.01, 4), room(n.oFrom - 8.01, 4), room(n.oTo - 10, 0), room(n.to - 10, 4, UP)]).toEqual([null, null, null, null]);
+    expect([room(n.oTo + 0.01, 4), room(n.oFrom - 8.01, 4), room(n.oTo - 10, 0), room(n.oTo - 10, 4, UP)]).toEqual([null, null, null, null]);
     // On it, with room by it, the one that stands lets the column by all the same.
     const [place] = bend("hatchback") as readonly [Narrow];
     expect(roomFor(at(2, DOWN, place.oFrom - 8, 4, "hatchback"), at(1, UP, place.from + 2, 0, "hatchback"), 20, at(3, DOWN, place.oTo - 1, 4, "hatchback"))).toBeNull();
