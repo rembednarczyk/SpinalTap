@@ -8,7 +8,7 @@ fix: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
 - puszczenie ruchu: 60 kl./s 0,48 | 0,14 m; 30 kl./s 0,51 | 0,25 m
 - puszczenie i kucnięcie: 1,71 | 0,12 m; 1,82 | 0,25 m
 - cios: 0,29 | 0,12 m; trafienie i puszczenie: 1,02 | 0,12 m
-- 152 przypadki, żaden gorszy niż na main
+- 152 przypadki, żaden gorszy niż na main o ponad 5 mm
 
 `roll-landing.test.ts` sprawdza to samo dla Seki, gangera i policjanta; na main pada. Zwykłe lądowanie ma te same pozy co wersja z filmu (różnica 0,0 mm).
 

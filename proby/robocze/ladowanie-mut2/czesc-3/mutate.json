@@ -1,0 +1,678 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "60732c2cdb9dc0277a761b81bbec5ff59f409b6d",
+ "baseline": {
+  "files": 18,
+  "tests": 458,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "głowa nad ziemią tylko w uniku",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 203,
+    "unfinished": 61,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: sprinting, 30 frames a second: expected -0.0236362616221113 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "40244f2c27600e3c"
+  },
+  {
+   "name": "szybkość przejścia ×0,5",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 238,
+    "unfinished": 51,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) nor does a bone of a seki's legs, back or shoulders swing round in a frame: AssertionError: lets go 0.1 s after it lands (degrees): expected 163.79365424708342 to be less than 25"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 52,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "e2bb689fd7bc18d4"
+  },
+  {
+   "name": "STANDS ×3",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 203,
+    "unfinished": 91,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected 0.14705919914357904 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "3810576a3b0f5df4",
+   "auto": {
+    "constant": "STANDS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "COMES ×3",
+   "file": "packages/engine/src/renderer/clips/roll-at.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 203,
+    "unfinished": 60,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a ganger with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected -0.029037364323934778 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "dc3fd453cbac96d3",
+   "auto": {
+    "constant": "COMES",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "air-clips.ts:89 argument 2",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 203,
+    "unfinished": 61,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: crouch held, 60 frames a second: expected -0.03058780034383224 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "71ee345a8f01c3ae"
+  },
+  {
+   "name": "cut-blow.ts:356 warunek",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 238,
+    "unfinished": 51,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) nor does a bone of a seki's legs, back or shoulders swing round in a frame: AssertionError: is hit and lets go 0.05 s after it lands (degrees): expected 33.78896623621978 to be less than 25"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "0fa3e9fb9349f2cb"
+  },
+  {
+   "name": "cut-blow.ts:398 warunek",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 141,
+    "unfinished": 139,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) baton 1: the head and the legs jump neither from a stand nor thrown on the run: TypeError: Cannot read properties of null (reading 'calm')",
+     "packages/engine/test/gait-changes.test.ts > stopped from any gait (G-2070) nothing: no joint jumps, no foot goes into the ground, and the figure stands within half a second: TypeError: Cannot read properties of null (reading 'calm')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "f25766d3da0836f3"
+  },
+  {
+   "name": "full-feet.ts:161 warunek 2",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 458,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 131,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "8d2aa9df38a883ee"
+  },
+  {
+   "name": "roll-at.ts:11 argument",
+   "file": "packages/engine/src/renderer/clips/roll-at.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 18,
+    "tests": 203,
+    "unfinished": 61,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected 0.16069860214891873 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/full-motion-cuts.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/upper-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-arms.test.ts",
+    "packages/engine/test/roll-end.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/struck-cover.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/stance-changes.test.ts",
+    "packages/engine/test/full-motion.test.ts",
+    "packages/engine/test/full-motion-edges.test.ts"
+   ],
+   "key": "832f6a1d8d95ec6c"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Przewrót po twardym lądowaniu (G-2303)",
+  "mutacje": [
+   {
+    "nazwa": "głowa nad ziemią tylko w uniku",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "!body || rollAt(rig) === null",
+    "zamiana": "!body || rig.roll === null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szybkość przejścia ×0,5",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const ROLL_IN = 7.2;",
+    "zamiana": "const ROLL_IN = 3.6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ]
+   },
+   {
+    "nazwa": "STANDS ×3",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const STANDS = 0.9;",
+    "zamiana": "const STANDS = 2.7;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "auto": {
+     "constant": "STANDS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "COMES ×3",
+    "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+    "tekst": "const COMES = 0.12;",
+    "zamiana": "const COMES = 0.36;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "auto": {
+     "constant": "COMES",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:89 argument 2",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  return rollCrouch(stepRoll(rig, roll, crouch), t);",
+    "zamiana": "  return rollCrouch(stepRoll(rig, 0, crouch), t);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:89 roll → 0",
+     "symbol": "stepRolls"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:356 warunek",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return \"now\";",
+    "zamiana": "  if (false || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return \"now\";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:356 rig.stagger > 0 !== s.stagger > 0 → false",
+     "symbol": "switched"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:398 warunek",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "  const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);",
+    "zamiana": "  const calm = Math.min(s.calm, true ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:398 calmLeft(rig) > 0 → true",
+     "symbol": "easeCuts"
+    }
+   },
+   {
+    "nazwa": "full-feet.ts:161 warunek 2",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "calmLeft(rig) > 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-feet.ts:161 calmLeft(rig) > 0 → false",
+     "symbol": "ownWay"
+    }
+   },
+   {
+    "nazwa": "roll-at.ts:11 argument",
+    "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+    "tekst": "export const setLandingRoll = (rig: CharacterRig, t: number | null): void => void (t === null ? landings.delete(rig) : landings.set(rig, t));",
+    "zamiana": "export const setLandingRoll = (rig: CharacterRig, t: number | null): void => void (t === null ? landings.delete(rig) : landings.set(rig, 0));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/full-motion-cuts.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/upper-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-arms.test.ts",
+     "packages/engine/test/roll-end.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/struck-cover.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-cut.test.ts",
+     "packages/engine/test/stance-changes.test.ts",
+     "packages/engine/test/full-motion.test.ts",
+     "packages/engine/test/full-motion-edges.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/roll-at.ts:11 t → 0",
+     "symbol": "setLandingRoll"
+    }
+   }
+  ]
+ }
+}

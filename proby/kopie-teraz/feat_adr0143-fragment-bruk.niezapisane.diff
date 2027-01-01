@@ -1,0 +1,73 @@
+diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
+index 60bb694d1..d8f36c1b0 100644
+--- a/packages/engine/src/npr/koi-pond.ts
++++ b/packages/engine/src/npr/koi-pond.ts
+@@ -21,8 +21,8 @@ export const POND = {
+   past: 0.8,
+   /** The bar's door between its windows, in the wall's own metres: its middle along it, its frame's half width and its frame's top. The frame has no underside, so the wall in it shows as a slit over the door: dark, not water. */
+   door: { u: 10.8, half: 1.24, top: 1.76 },
+-  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; where along it its panes are, with no pier, door or lamp in them: what lies in their face is the aquarium's whatever its colour, the carp too; how many times its light it gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour its water loses and the tint of the carp on the stone, which blurs their red away, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
+-  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], panes: [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]], gives: { stone: 3.5, water: 0.82 }, pale: 0.1, carp: [2.15, 0.95, 0.75], bands: { dark: 0.85, more: 0.15 }, phone: 1.6 },
++  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; where along it its panes are, with no pier, door or lamp in them: what lies in their face is the aquarium's whatever its colour, the carp too; how many times its light it gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour its water loses and the tint of the carp on the stone, which blurs their red away, and in the puddles, where the pale of them was grey (as bright as without it), the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and what a phone's street has of it: how many times its light, how much of its panes' width (at full they ran into one), and how many times that light from right along the wall, where the stone lost it. */
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], panes: [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]], gives: { stone: 3.5, water: 0.82 }, pale: 0.1, carp: { stone: [2.15, 0.95, 0.75], water: [1.4, 0.89, 0.78] }, bands: { dark: 0.85, more: 0.15 }, phone: { light: 1.6, wide: 0.95, side: 1.58 } },
+ } as const;
+ 
+ /** The seconds the fish swim by. */
+diff --git a/packages/engine/src/npr/wet-panes.ts b/packages/engine/src/npr/wet-panes.ts
+index e9543534d..cf4386654 100644
+--- a/packages/engine/src/npr/wet-panes.ts
++++ b/packages/engine/src/npr/wet-panes.ts
+@@ -17,6 +17,8 @@ export interface WetPane {
+   readonly nz: number;
+   readonly color: readonly [number, number, number];
+   readonly seed: number;
++  /** How many times its light a ray has of it that runs along the wall (1). */
++  readonly side?: number;
+ }
+ 
+ /** Panes a ground pixel mirrors at most. */
+@@ -52,7 +54,7 @@ vec3 wetPanes(vec3 p, vec3 r) {
+     float sx = ${SOFT.across[0]} + ${SOFT.across[1]} * t;
+     float sy = ${SOFT.up[0]} + ${SOFT.up[1]} * t;
+     float on = (1.0 - smoothstep(up.z - sx, up.z + sx, across)) * smoothstep(up.x - sy, up.x + sy, y) * (1.0 - smoothstep(up.y - sy, up.y + sy, y));
+-    sum += paneColor[i].rgb * on * mix(1.0, ${TOP.toFixed(2)}, clamp((y - up.x) / (up.y - up.x), 0.0, 1.0)) * (1.0 - 0.6 * (1.0 - smoothstep(0.02, 0.1 + 0.02 * t, across)));
++    sum += paneColor[i].rgb * mix(paneColor[i].a, 1.0, min(to, 1.0)) * on * mix(1.0, ${TOP.toFixed(2)}, clamp((y - up.x) / (up.y - up.x), 0.0, 1.0)) * (1.0 - 0.6 * (1.0 - smoothstep(0.02, 0.1 + 0.02 * t, across)));
+   }
+   return sum;
+ }
+@@ -66,6 +68,6 @@ export const applyWetPanes = (m: ShaderMaterial, picked: readonly { readonly pan
+   };
+   m.setArray4("paneAt", fill(({ pane: p }) => [p.x, p.z, p.nx, p.nz]));
+   m.setArray4("paneUp", fill(({ pane: p }) => [p.y, p.top, p.half, p.seed]));
+-  m.setArray4("paneColor", fill(({ pane: p, weight }) => [...p.color.map((c) => c * weight), 1]));
++  m.setArray4("paneColor", fill(({ pane: p, weight }) => [...p.color.map((c) => c * weight), p.side ?? 1]));
+   m.setFloat("paneCount", picked.length);
+ };
+diff --git a/packages/engine/src/npr/wet-pond.ts b/packages/engine/src/npr/wet-pond.ts
+index 7a4a6934c..3b4d55770 100644
+--- a/packages/engine/src/npr/wet-pond.ts
++++ b/packages/engine/src/npr/wet-pond.ts
+@@ -25,6 +25,6 @@ vec2 pondAt(vec3 at, vec3 c) { float on = pondOn(at, c); return vec2(on, max(on,
+ /** What the street gives of what it sees, pond = the aquarium's in it. One strength for both: the water alone made brighter left the carp as dark holes in it. */
+ vec3 pondGives(vec3 seen, vec2 pond, float water) {
+   vec3 c = mix(seen, vec3(dot(seen, vec3(${SEEN.map(f).join(", ")}))), ${f(pale)} * pond.x) * mix(1.0, mix(${f(gives.stone)}, ${f(gives.water)}, water), pond.y);
+-  return c * mix(vec3(1.0), vec3(${carp.map(f).join(", ")}), (pond.y - pond.x) * (1.0 - water));
++  return c * mix(vec3(1.0), mix(vec3(${carp.stone.map(f).join(", ")}), vec3(${carp.water.map(f).join(", ")}), water), pond.y - pond.x);
+ }
+ `;
+diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
+index fa34c3ced..7f8c86717 100644
+--- a/packages/engine/src/renderer/mapcity/neon-sources.ts
++++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
+@@ -221,7 +221,10 @@ export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): W
+     const half = 0.45 * (to - from);
+     if (half < 0.3 || f.ground < 1.6) return [];
+     const t = (0.5 * (from + to)) / w.length;
+-    return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: pondFront(f, w, from) ? (linear(light).map((c) => c * POND.street.phone) as unknown as Colour) : linear(light), seed: i % 97 }];
++    const color = linear(light);
++    const pane: WetPane = { x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color, seed: i % 97 };
++    const { light: more, wide, side } = POND.street.phone;
++    return [pondFront(f, w, from) ? { ...pane, half: half * wide, color: [color[0] * more, color[1] * more, color[2] * more], side } : pane];
+   });
+ 
+ /** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, those of the street as high as its point light and those of the wall right by it, or a lamp's one; `light` is what it has for the point lights. */

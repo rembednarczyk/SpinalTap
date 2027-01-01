@@ -14,14 +14,14 @@ c=Image.new('RGB',(4*W,(len(K)+2)*(H+T)+6*T+2*(180+T)+10),'#15131a');d=ImageDraw
 t=lambda x,y,s,k='#e8e4f0':d.text((x+8,y+4),s,font=f,fill=k)
 def wiersz(y,k,o,box=None):
     for j,(p,w) in enumerate(P):
-        t(j*W,y,f'{o}, noc, deszcz: {w}');s=q(p,k)
+        t(j*W,y,f'{o}: {w}' if box else f'{o}, noc, deszcz: {w}');s=q(p,k)
         if s:
             i=Image.open(s).convert('RGB');c.paste((i.crop(box) if box else i).resize((W,H),Image.LANCZOS),(j*W,y+T))
         else: t(j*W,y+T+160,'wzór nie ma tej kamery' if j==0 else 'nie robiono','#8a8494')
 y=0
 for k,o in K: wiersz(y,k,o);y+=H+T
-wiersz(y,'prog','Kałuża przed Neon Koi, powiększenie (próg)',(330,540,650,720));y+=H+T
-wiersz(y,'w-bok','Karpie na mokrym kamieniu, powiększenie (z boku)',(860,520,1180,700));y+=H+T
+wiersz(y,'prog','Kałuża (próg), powiększenie',(330,540,650,720));y+=H+T
+wiersz(y,'w-bok','Karpie na kamieniu, powiększenie',(860,520,1180,700));y+=H+T
 t(0,y,'Wycinek x 330-830, y 600-718 kadru próg. Cel: turkus 18-23%, p90 L 0,58-0,64, najjaśniejsze 5% w granicach 15 od wzoru, cień co najmniej 34,8%')
 for j,(p,w) in enumerate(P): t(0,y+T*(j+1),f'{w}: {m(p+"/prog.png")}'.replace('turkus','turkus L>0,35:').replace('p90','| p90 L').replace('naj5','| najjaśniejsze 5% RGB').replace('cien','| cień całego kadru L<0,12:').replace('.',','))
 y+=6*T
