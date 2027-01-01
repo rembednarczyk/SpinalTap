@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
+- Ważność: S2 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
+- Opis: Kontrola #2246, tak samo na main: chunk nabrzeze-0-0: its tile is not loaded, streets read (map tile 9_0), także po 30 s ponawiania. Najpierw sprawdzić, czy trafia na to gracz (metro, wczytanie zapisu, szybka jazda); jeśli tak, ważność rośnie.
+- Status: naprawione (1.01, 2257 scalony); wcześniej: w PR #2257; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- 1.01: gracz na to trafiał: „Zacznij w W-3” z ekranu tytułowego zawsze kończyło się „Zapis nieudany”, więc ważność S2, a nie S4. Naprawa: zapis startowy nie czyta mapy, na kafle czeka wczytanie.
+
 ### G-2323 Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
 - Ważność: S4 · Zasięg: wezwania stay 4 29 1777 40, stay 5 30 311 40, stay 5 30 1777 220
 - Opis: 3 z 19 pełnych przebiegów załogi w #2244. Drugi dochodzi, wóz odjeżdża. Podobne do G-2318.

@@ -6420,13 +6420,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (#2253); wcześniej: w PR (#2253), częściowo; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
-### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- Ważność: S2 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
-- Opis: Kontrola #2246, tak samo na main: chunk nabrzeze-0-0: its tile is not loaded, streets read (map tile 9_0), także po 30 s ponawiania. Najpierw sprawdzić, czy trafia na to gracz (metro, wczytanie zapisu, szybka jazda); jeśli tak, ważność rośnie.
-- Status: w PR #2257; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- 1.01: gracz na to trafiał: „Zacznij w W-3” z ekranu tytułowego zawsze kończyło się „Zapis nieudany”, więc ważność S2, a nie S4. Naprawa: zapis startowy nie czyta mapy, na kafle czeka wczytanie.
-
 ### G-2318 Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - Ważność: S4 · Zasięg: (−313; −204) przy wezwaniu na trasie 118 i (86,5; 308)
 - Opis: Kontrola #2244: idą z pełną prędkością, a przesuwają się coraz wolniej wzdłuż ściany i nie dochodzą na miejsce. Nawigacja pieszych, poza zmianą z #2244.
