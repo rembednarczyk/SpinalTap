@@ -37,9 +37,10 @@ describe("the trial's sounds", () => {
   const revs = { rate: 1, seconds: 0.5, rpm: [3000, 3600], torque: [300, 300] };
 
   it("are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`)", () => {
-    const hashes = Object.fromEntries(["zderzenie-5kJ-budowa", "zderzenie-20kJ-tony", "silnik-budowa", "silnik-v8", "wentylator-duzy"].map((n) => [n, hashOf(make(n, revs)).slice(0, 16)]));
+    const hashes = Object.fromEntries(["zderzenie-5kJ-budowa", "zderzenie-20kJ-tony", "silnik-budowa", "silnik-v8", "wentylator-duzy", "dron-maly"].map((n) => [n, hashOf(make(n, revs)).slice(0, 16)]));
     expect(hashes).toMatchInlineSnapshot(`
       {
+        "dron-maly": "ae0be0f38c9df85e",
         "silnik-budowa": "3634562f088d8f09",
         "silnik-v8": "e2e0d248b6f41e95",
         "wentylator-duzy": "4c3055100f8aa236",
