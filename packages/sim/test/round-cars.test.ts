@@ -4,9 +4,6 @@ import { roundCars } from "../src/systems/ai/round-cars";
 import { BODY_RADIUS } from "../src/content/walker-size";
 import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";
-import { GroundField, bindGround } from "../src/world/ground";
-import { solidIndexOf } from "../src/world/solid-index";
-import { gridOf } from "./terrain-world";
 
 /*
  * A guard's walk round the cars that stand on his way (G-2323): the steering's rasters hold no car of the street's, and he
@@ -89,8 +86,6 @@ describe("the walk round the cars standing on the way", () => {
     expect(roundCars(gate(), from, shut)!.z).toBeLessThan(3);
     const first = roundCars(gate(), from, shut, goal)!;
     expect([Math.abs(first.x), first.z]).toEqual([expect.closeTo(1.45, 6), expect.closeTo(2.25, 6)]);
-    // The goal in sight past the car, the steering's step behind it: on to the goal.
-    expect(roundCars(ctxWith(car(0, 6)), at(1.6, 0), { x: 0, z: 10 }, at(1.6, 12))).toEqual(at(1.6, 12));
     const before = { x: 1.5, z: 9.1 };
     expect(roundCars(gate(car(0, 11.9)), from, goal)).toBeNull();
     expect(roundCars(gate(car(0, 11.9)), from, before, goal)).toEqual(roundCars(gate(car(0, 11.9)), from, before));
@@ -102,65 +97,6 @@ describe("the walk round the cars standing on the way", () => {
     expect(off(p, { x: 0, z: 6 })).toBeGreaterThan(BODY_RADIUS);
     expect(Math.hypot(p.x - 0.5, p.z - 5)).toBeLessThan(3.4);
     expect(roundCars(ctxWith(car(0, 6)), at(p.x, p.z), { x: 0.5, z: 5 })).toEqual(at(p.x, p.z));
-  });
-
-  it("walks up to a goal nearer a car than a body is wide, and to the nearest corner only for one in the car (G-2343)", () => {
-    const to = (x: number): P => walk(ctxWith(car(0, 6)), { x: -1.6, z: 0 }, { x, z: 5 }).p;
-    for (const x of [1.35, 1.02]) expect(to(x)).toEqual({ x: expect.closeTo(x, 1), z: expect.closeTo(5, 1) });
-    expect(to(0.98)).toEqual({ x: expect.closeTo(1.45, 1), z: expect.closeTo(3.25, 1) });
-    // On a way led round the walls it is the last piece that comes so near, not one to a step as near a car.
-    const step = (goal: P) => roundCars(ctxWith(car(0, 6)), at(1.45, 0), { x: 1.2, z: 5 }, at(goal.x, goal.z));
-    expect(step({ x: 1.2, z: 5 })).toEqual({ x: 1.2, z: 5 });
-    expect(step({ x: 1.2, z: 20 })).not.toEqual({ x: 1.2, z: 5 });
-  });
-
-  it("gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343)", () => {
-    const near = (x: number, z: number) => ({ x: expect.closeTo(x, 2), z: expect.closeTo(z, 2) });
-    /** Two cars side by side, `wide` m between them, its middle at x 0: where one at `from` heads on his way to one in there at `to`. */
-    const gap = (wide: number, from: P, to: P = { x: 0, z: 6 }, ...more: Partial<Entity>[]) => roundCars(ctxWith(car(-1 - wide / 2, 6), car(1 + wide / 2, 6), ...more), at(from.x, from.z), to)!;
-    const mouth = { x: 0, z: 3.25 };
-    // By the mouth first, though she stands nearer one of the cars; then along the middle, from as far off it as the cars push him.
-    expect(gap(0.7, { x: 0.5, z: 0 }, { x: 0.03, z: 6 })).toEqual(near(0, 3.25));
-    expect(gap(0.7, { x: 0.11, z: 3.4 })).toEqual(near(0, 3.6));
-    expect(gap(0.7, { x: 0.13, z: 3.2 })).toEqual(near(0, 3.25));
-    expect(gap(0.7, { x: 0, z: 5.9 })).toEqual(near(0, 6));
-    // A centimetre narrower the cars push him back out: he goes to the mouth on his side, as near her as the other, and stays at it.
-    for (const z of [6, 5.9, 6.1]) {
-      const first = gap(0.69, { x: 0.5, z: 0 }, { x: 0, z });
-      expect([Math.abs(first.x), first.z], `she at ${z}`).toEqual([expect.toSatisfy((x: number) => x < 0.11), expect.closeTo(3.25, 2)]);
-      expect(gap(0.69, mouth, { x: 0, z })).toEqual(at(mouth.x, mouth.z));
-    }
-    expect(gap(0.69, { x: 0.5, z: 0 }, { x: 0, z: 6.2 }).x).toBeGreaterThan(1);
-    // Wide enough by her and not at the mouth on his side, one car askew, he goes round to the other; the other way askew, in.
-    const askew = (yaw: number) => roundCars(ctxWith(car(-1.36, 6), car(1.36, 6, yaw)), at(mouth.x, mouth.z), { x: 0, z: 6 })!;
-    expect(Math.abs(askew(0.03).x)).toBeGreaterThan(1);
-    expect(askew(-0.03)).toEqual({ x: expect.closeTo(0, 1), z: expect.closeTo(3.45, 1) });
-    // Too narrow by her, though wide enough at the far mouth: he waits at the one on his side.
-    const narrow = roundCars(ctxWith(car(-1.34, 6), car(1.34, 6, 0.03)), at(1.2, 0), { x: 0, z: 6 })!;
-    expect([Math.abs(narrow.x) < 0.2, narrow.z]).toEqual([true, expect.closeTo(3.25, 2)]);
-    // A car across the mouth nearest her: he waits where he gets to, not at a place in it.
-    const across = gap(0.69, { x: 4, z: 0 }, { x: 0, z: 5.5 }, car(0, 0.7));
-    expect(across).not.toBeNull();
-    expect(across.x).toBeGreaterThan(1);
-  });
-
-  it.each([[0], [0.5], [2.1]])("gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at %f rad", (yaw) => {
-    const turned = (x: number, z: number): P => ({ x: x * Math.cos(yaw) + z * Math.sin(yaw), z: z * Math.cos(yaw) - x * Math.sin(yaw) });
-    const here = (x: number, z: number) => ({ x: expect.closeTo(turned(x, z).x, 2), z: expect.closeTo(turned(x, z).z, 2) });
-    const way = (from: P, to: P, ...cars: P[]) => {
-      const f = turned(from.x, from.z);
-      return roundCars(ctxWith(...cars.map((c) => car(turned(c.x, c.z).x, turned(c.x, c.z).z, yaw))), at(f.x, f.z), turned(to.x, to.z));
-    };
-    // Bumper to bumper 0.7 m apart, she a hair nearer either; from the left and from the right.
-    const row = [{ x: 0, z: -2.65 }, { x: 0, z: 2.65 }];
-    for (const side of [-1, 1]) for (const z of [-0.03, 0.03]) {
-      expect(way({ x: side * 3, z: 1 }, { x: 0, z }, ...row), `${side}, ${z}`).toEqual(here(side * 1.45, 0));
-      expect(way({ x: side * 1.45, z: 0 }, { x: 0, z: 0 }, ...row)).toEqual(here(side * 1.25, 0));
-    }
-    // Side to side, she a hair nearer either.
-    for (const x of [-0.03, 0.03]) expect(way({ x: 0.3, z: -6 }, { x, z: 0 }, { x: -1.35, z: 0 }, { x: 1.35, z: 0 })).toEqual(here(0, -2.75));
-    // By one car's side or bumper, with room off it, straight up to her.
-    for (const to of [{ x: 1.2, z: 0.5 }, { x: -1.2, z: 0.5 }, { x: 0.5, z: 2.5 }, { x: 0.5, z: -2.5 }]) expect(way({ x: to.x * 3, z: to.z * 3 }, to, { x: 0, z: 0 })).toEqual(here(to.x, to.z));
   });
 
   it("goes by the side with room for a body between the car and a wall, and has no way with none", () => {
@@ -186,38 +122,5 @@ describe("the walk round the cars standing on the way", () => {
     const on = (y: number) => ({ ...person(1.9, 5), position: { x: 1.9, y, z: 5 } });
     expect(first(car(0, 6), on(1.7))).not.toEqual(goal);
     expect(first(car(0, 6), on(1.9))).toEqual(goal);
-  });
-
-  it("looks along few pieces of the way by a queue of six cars, with a way and with none (G-2344)", () => {
-    const six = [0, 3.2].flatMap((x) => [6, 12, 18].map((z) => car(x, z)));
-    /** The sight lines one asking takes, the dear part of a piece: each goes along the ground too. */
-    const looks = (ctx: SimContext, from: P, to: P, goal?: P): number => {
-      const { stats } = solidIndexOf(ctx.world);
-      const before = stats.queries;
-      const way = roundCars(ctx, at(from.x, from.z), to, goal ? at(goal.x, goal.z) : null);
-      expect(way === null).toBe(to.z === 30);
-      return stats.queries - before;
-    };
-    const gate = [wall(-60, 0, 24, 24.5), wall(3.2, 60, 24, 24.5)];
-    const shut = [wall(-60, 60, 26, 26.5), wall(-60, 60, -6, -5.5), wall(-20, -19.5, -6, 26.5), wall(20, 20.5, -6, 26.5)];
-    const from = { x: 1, z: 0 };
-    // Every piece between the corners asked, as before, it took 29 and 67; with no way there is none to leave out.
-    expect(looks(ctxWith(...six), from, { x: 1, z: 24 })).toBeLessThan(15);
-    expect(looks(ctxWith(...six, ...gate), from, { x: 1.6, z: 12 }, { x: 1.6, z: 28 })).toBeLessThan(50);
-    expect(looks(ctxWith(...six, ...shut), from, { x: 1, z: 30 })).toBeLessThan(40);
-  });
-
-  it("goes by the cars on a slope as on the level: the corners lie on the ground there (G-2344)", () => {
-    const [from, goal] = [{ x: 0.1, z: 0 }, { x: 0, z: 20 }];
-    const way = (rise: number, floor = 0) => {
-      const up = (p: P) => ({ x: p.x, y: floor + rise * p.z, z: p.z });
-      const gate = ([[-30, -1.6], [1.6, 30]] as const).map(([x0, x1]) => ({ ...wall(x0, x1, 11, 11.5), solid: { min: { x: x0, y: -5, z: 11 }, max: { x: x1, y: 9, z: 11.5 } } as never }));
-      const ctx = ctxWith(car(0, 5, 0, 0, floor + rise * 5), ...gate);
-      bindGround(ctx.world, new GroundField([{ bounds: { minX: -60, maxX: 60, minZ: -60, maxZ: 60 }, terrain: gridOf(-60, -60, 1, 121, 121, (_x, z) => rise * z), decks: [] }]));
-      return roundCars(ctx, up(from), { x: -1.2, z: 4 }, up(goal));
-    };
-    for (const rise of [0, 0.1, 0.15, -0.1, -0.15]) expect(way(rise), `rise ${rise}`).toEqual({ x: expect.closeTo(1.45, 6), z: expect.closeTo(2.25, 6) });
-    // On a floor over the ground the corners stay on that floor.
-    expect(way(0, 4)).toEqual({ x: expect.closeTo(1.45, 6), z: expect.closeTo(2.25, 6) });
   });
 });

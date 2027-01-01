@@ -7,7 +7,6 @@ import { reactionOf } from "../world/driver-profile";
 import { lanePose } from "../world/traffic";
 import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, goesFirst, turnsOut } from "./traffic-bodies";
 import { CRAWL, creepBy, safeSpeed } from "./traffic-headway";
-import { roomBeforeNarrow } from "./traffic-narrows";
 import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSide } from "./traffic-wrecks";
@@ -311,12 +310,6 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
       hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);
       out.beside ??= lat;
       if (passing) out.round = roundWreck(self, o, pose, live, WRECK_RULES);
-      continue;
-    }
-    // Coming through a narrow place: one drives through the whole of it, the other waits before it (G-2375).
-    const narrow = isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, reach);
-    if (narrow !== null) {
-      hold(out, Math.sqrt(2 * BRAKE * narrow));
       continue;
     }
     const behind = onItsWay(self, o, mine, far);
