@@ -76,6 +76,7 @@ describe("where two oncoming vehicles do not fit side by side (G-2375)", () => {
     const east = line(0, 0, 1, 0, 60);
     expect([5, 12].map((apart) => narrowsOf(swings(apart), body, east, body).length)).toEqual([1, 2]);
     expect([5, 12].map((apart) => narrowsOf(east, body, swings(apart), body).length)).toEqual([1, 2]);
+    expect([5, 12].map((apart) => narrowsOf(swings(apart).reverse(), body, [...east].reverse(), body).length)).toEqual([1, 2]);
     // Its two ends first, its middle last: two places until the middle joins them.
     const west = line(60, 1, -1, 0, 60);
     const mixed = [...east.slice(0, 12), ...east.slice(-12), ...east.slice(12, -12)];
