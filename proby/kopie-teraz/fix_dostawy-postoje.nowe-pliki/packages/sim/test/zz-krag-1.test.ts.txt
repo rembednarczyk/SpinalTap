@@ -11,7 +11,7 @@ type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 const HALF = halfSize("delivery");
 const n = (s: number) => Math.round(s / SIM_DT);
 const f = (x: number) => +x.toFixed(2);
-const [P, Q] = (process.env.P_PART ?? "0/1").split("/").map(Number) as [number, number];
+const [P, Q] = (process.env.P_PART ?? "1/2").split("/").map(Number) as [number, number];
 const HOLD = 120;
 const HER: Record<string, [number, number]> = { przed: [HALF.l + 1.2, 0], przedbok: [HALF.l + 0.9, 1], dalej: [4.5, 0] };
 const K = "Krakowskie Przedmieście#krakowskie-0-0.8:d";
@@ -19,7 +19,7 @@ const places: [string, number][] = process.env.P_PL ? JSON.parse(process.env.P_P
 const lanes = TRAFFIC_ROUTES.map((r, i) => ({ r, i })).filter(({ r }) => r.use === "deliveries");
 const TR = process.env.P_TR, ID = Number(process.env.P_ID);
 let no = 0;
-for (const seed of (process.env.P_SEEDS ?? "21,22,23").split(",").map(Number)) for (const [re, s] of places) for (const L of lanes.filter((l) => l.r.id.startsWith(re) && l.r.length > s + 15)) for (const mode of (process.env.P_MODES ?? "przed,przedbok,dalej").split(",")) {
+for (const seed of (process.env.P_SEEDS ?? "21,22,23").split(",").map(Number)) for (const [re, s] of places) for (const L of lanes.filter((l) => (re === "*" || (re.includes("#") ? l.r.id === re : l.r.id.startsWith(re))) && l.r.length > s + 15)) for (const mode of (process.env.P_MODES ?? "przed,przedbok,dalej").split(",")) {
   if (no++ % Q !== P) continue;
   it(`${L.r.id} ${s} ${mode} ${seed}`, () => {
     const { r, i } = L;
