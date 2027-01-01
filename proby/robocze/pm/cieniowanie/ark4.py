@@ -22,6 +22,7 @@ def zbl(j,sc,k,pol,wys=None,gdzie='twarz',q='high',nowa=False):
     if q=='high' and not nowa:
         for L in ({'dzis':['r4/wd'],'r3':['r4/w3','r4/r3'],'r4':['r4/w4']}[j]):
             if os.path.exists(f'{L}/{sc}-{k}.png') and (not os.path.exists(p) or 'kaito' in k or 'ganger' in k): p=f'{L}/{sc}-{k}.png'; break
+    if q=='low' and j=='r4' and os.path.exists(f'r4/wl/{sc}-{k}.png'): p=f'r4/wl/{sc}-{k}.png'
     try: Kl,us,m=glowa(p)
     except Exception as e: brak.append(p); return None
     s=m['mpx']; wys=wys or pol
@@ -31,6 +32,7 @@ def zbl(j,sc,k,pol,wys=None,gdzie='twarz',q='high',nowa=False):
         ys,xs=np.where((Kl==1)|(Kl==3)); cx,cy=m['W']/2,m['H']/2
     b=(int(cx-pol*s),int(cy-wys*s),int(cx+pol*s),int(cy+wys*s)); return Image.open(p).convert('RGB').crop(b)
 def kadr(p,c):
+    if p.endswith('dzis-high-cien-m15b.png') and not os.path.exists(p): p='r4/wd/cien-m15b.png'
     try: return Image.open(p).convert('RGB').crop(c)
     except Exception: brak.append(p); return None
 V=('dzis','r3','r4'); P5=('seki','kaito','przech','ganger','policjant')

@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; W=/home/user/SpinalTap/.claude/worktrees/ladowanie
+for r in "$@"; do rm -f $S/ladowanie-rb-$r.txt; for z in 6 6.02; do Z=$z RA=$r FULL=true TS=0.384,0.4,0.417,0.434,0.45,0.467,0.484,0.5,0.517,0.534,0.55,0.567,0.584,0.6 bash $S/ladowanie-unik.sh $W $S/ladowanie-rbx.txt; cat $S/ladowanie-rbx.txt >> $S/ladowanie-rb-$r.txt; done; done; echo > $S/ladowanie-rb.done

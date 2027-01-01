@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/clips/air-clips.ts b/packages/engine/src/renderer/clips/air-clips.ts
-index 22df7042b..08c40a074 100644
+index 22df7042b..6e34e74eb 100644
 --- a/packages/engine/src/renderer/clips/air-clips.ts
 +++ b/packages/engine/src/renderer/clips/air-clips.ts
 @@ -2,7 +2,7 @@ import { Vector3 } from "../../babylon";
@@ -24,7 +24,7 @@ index 22df7042b..08c40a074 100644
 +  if (!s?.roll || s.landed === null) return;
 +  if (roll !== null) {
 +    // The dodge rolls from the start: coming in over a roll half way round, its clip threw the head aside by up to 0.9 m (G-2303).
-+    calmOver(rig, ROLL_IN);
++    calmOver(rig, Number((globalThis as any).process.env.RA));
 +    s.landed = null;
 +    setLandingRoll(rig, null);
 +  } else if (air !== undefined && s.landed < ROLL_TIME - ROLL_OVER) calmOver(rig, ROLL_UP);
@@ -38,7 +38,7 @@ index 22df7042b..08c40a074 100644
    // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
    rig.landing = Math.min(rig.landing, rollCrouch(1, t));
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 85931cab3..d82f22d12 100644
+index 85931cab3..b4509cf59 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
 @@ -38,7 +38,7 @@ const HEAD_CALM = 1.2;
@@ -50,3 +50,76 @@ index 85931cab3..d82f22d12 100644
  /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
  const BLOW = 0.2;
  const READY = 0.75;
+@@ -356,7 +356,8 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean):
+   if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return "now";
+   // Once its clip is in, a landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
+   if (inLandingRoll(rig) && !landsInRoll(rig)) return null;
+-  if (Math.abs(speed - s.speed) > GAIT) return "now";
++  // A dodge goes by fits and starts, and what it came over calmly goes on through them: begun again at each, it was there still as she went head down.
++  if (Math.abs(speed - s.speed) > GAIT) return rig.roll !== null && calmLeft(rig) > 0 ? "on" : "now";
+   const sw = rig.swing;
+   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
+   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
+@@ -434,7 +435,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+       const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
+       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
+       const down = begun && speed < STANDS && feet > 0.99;
+-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
++      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs || (rig.roll !== null && calm < Infinity) ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
+       layShown(rig, s.nodes, s.own);
+     }
+   }
+diff --git a/packages/engine/test/roll-landing.test.ts b/packages/engine/test/roll-landing.test.ts
+index dfb8c5998..8aa212a80 100644
+--- a/packages/engine/test/roll-landing.test.ts
++++ b/packages/engine/test/roll-landing.test.ts
+@@ -1,6 +1,7 @@
+ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import { Quaternion, type TransformNode } from "../src/babylon";
+ import { startStagger, startSwing } from "../src/renderer/characters";
++import { ROLL_DISTANCE, ROLL_TIME, rollPathAt } from "../../sim/src/world/roll";
+ import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
+ 
+ /*
+@@ -108,6 +109,25 @@ const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void):
+   return { low, far };
+ };
+ 
++/** From the landing to the soonest the simulation lets her dodge out of its roll, fast enough again, and on to that roll's end (s). */
++const DODGES = [0.4, 0.43, 0.47, 0.5, 0.57, 0.63, 0.7, 0.75, 0.8, 0.88];
++/** One of them lands on the run and dodges `at` seconds after it, as fast in every step as the simulation goes: the same as `does`, from the dodge on. */
++const dodges = (a: Actor, fps: number, at: number): { low: number; far: number } => {
++  const speed = 3.5;
++  a.go(0.4, () => ({ speed }));
++  a.go(0.55, (t) => ({ speed, air: -GRAVITY * t }));
++  a.go(at, (t) => ({ speed: landed({ name: "", speed, fall: 0, slows: true }, t, STEP) }));
++  let [low, far] = [0, 0];
++  for (let k = 0; k < 1.1 * fps; k++) {
++    const t = k / fps;
++    const rolls = t < ROLL_TIME - 1e-6;
++    const goes = ROLL_DISTANCE * (rollPathAt(t + STEP) - rollPathAt(t)) / STEP;
++    far = Math.max(far, a.step(rolls ? { speed: goes, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed, crouch: Math.max(0, 1 - (t - ROLL_TIME) / DOWN) }));
++    low = Math.min(low, a.low());
++  }
++  return { low, far };
++};
++
+ describe("the roll of a hard landing (G-2303)", () => {
+   it.each(WHOSE)("a %s with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge", async (who) => {
+     for (const [i, fps] of [60, 30].entries())
+@@ -199,4 +219,15 @@ describe("the roll of a hard landing (G-2303)", () => {
+       a.leave();
+     }
+   });
++
++  it.each(WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).map((fps) => [who, full, fps] as const))))("a %s, every bone shown %s, %i frames a second, dodges out of it: the head and the hips go over into the dodge, and are down with it", async (who, full, fps) => {
++    for (const at of DODGES) {
++      const a = await jumps.actor(full, who, fps);
++      const { low, far } = dodges(a, fps, at);
++      if ((globalThis as any).process.env.PR) console.log(who, full, fps, at, far.toFixed(3), low.toFixed(3));
++      expect.soft(far, `${at} s after it lands`).toBeLessThan(THROWN[who][fps]);
++      if (full) expect.soft(low, `${at} s after it lands`).toBeGreaterThan(-0.05);
++      a.leave();
++    }
++  });
+ });
