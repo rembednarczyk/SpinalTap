@@ -6725,6 +6725,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: kopnięcie w 0,05-0,8 s uniku: głowa i biodra najwyżej 0,15 m na klatkę przy 60 kl./s i 0,3 przy 30
 
+### G-2372 Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
+- Ważność: S4 · Zasięg: członkowie gangu w kurtce z kilkoma sztukami broni, Seki w kurtce Hebi
+- Opis: Po E14i (#2264): Seki i kaito do 1196 trójkątów na high i 342 na low, ganger do 824 na high (cel 600 i 250). Przyczyna: 60 kawałków na pas ułożony na kurtce. Liczba siatek w kadrze nie rośnie. Kierunek: mniej kawałków tam, gdzie pas biegnie prosto, z nowym obejrzeniem obrazu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: każdy zestaw z kurtką: do 600 trójkątów na high i 250 na low, odstęp pasa od kurtki co najmniej 1 mm
+
+### G-2373 Pierwsze ułożenie pasów na broń zajmuje 50-150 ms w jednej klatce, a ich siatki nie są zwalniane
+- Ważność: S4 · Zasięg: pierwsze pojawienie się zestawu broni i pierwsze wsiadanie z bronią białą
+- Opis: Kontrola E14i (#2264), Node na obciążonej maszynie: 50 ms bez kurtki, 120-150 ms w kurtce, wsiadanie 68-250 ms; potem wynik jest z pamięci. Siatka -carry zostaje po zwolnieniu pliku postaci (carry-gear.ts, makeFor i takeOff), 0,13-0,16 MB na wczytanie. Kierunek: liczyć przy wczytywaniu albo w częściach, zwalniać razem z plikiem. Zmierzyć na telefonie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: ułożenie pasów nie zajmuje w jednej klatce więcej niż 8 ms w Node, a po zwolnieniu pliku nie zostaje geometria -carry
+
+### G-2374 Koszula gangera przebija rękawy kurtki Hebi jako różowe plamki
+- Ważność: S4 · Zasięg: ganger.vrm w kurtce Hebi, celowanie, bieg i kucanie
+- Opis: Błąd sprzed E14i, na main w tych samych miejscach (kontrola #2264, 5 par kadrów).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: kadry gangera w kurtce w celowaniu, biegu i kucaniu bez pikseli koszuli na rękawach
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
