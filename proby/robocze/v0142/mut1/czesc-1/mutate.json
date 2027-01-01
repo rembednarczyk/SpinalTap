@@ -1,0 +1,322 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5b155ad4ca3622657be2f8fb2c3ce63cabaae0b1",
+ "baseline": {
+  "files": 15,
+  "tests": 152,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lampa 0,68 w górę",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 152,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/toon-shader-parts.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts"
+   ],
+   "key": "78159140ff1a07a6"
+  },
+  {
+   "name": "szerokość oprawek nie wraca",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 141,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines that lie behind have the far side alone, but for the hair's, which has both, and the material's own culling is back after: AssertionError: expected [ 1, 4, 0.0017616383860617243 ] to deeply equal [ 1, 4, 0.0025 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/toon-shader-parts.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts"
+   ],
+   "key": "bf241bcb18c933f1"
+  },
+  {
+   "name": "mapa cienia zwolniona",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 152,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/toon-shader-parts.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts"
+   ],
+   "key": "3029e7fd6f7cb3d2"
+  },
+  {
+   "name": "neon bez oka kamery",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 152,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/toon-shader-parts.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts"
+   ],
+   "key": "cd333e53fd6d7acd"
+  },
+  {
+   "name": "mapa cienia z pliku nieczytana",
+   "file": "packages/engine/src/renderer/source-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 152,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/cloth-dent.test.ts",
+    "packages/engine/test/figure-neon.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/toon-shader-parts.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts"
+   ],
+   "key": "0296fa1639a43d74"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola: miejsca poza listą autora",
+  "mutacje": [
+   {
+    "nazwa": "lampa 0,68 w górę",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "round: 0.68, body",
+    "zamiana": "round: 2.04, body",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/figure-neon.test.ts",
+     "packages/engine/test/figure-neon-wiring.test.ts",
+     "packages/engine/test/toon-shader-parts.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szerokość oprawek nie wraca",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "    mesh.outlineWidth = width;\n    engine",
+    "zamiana": "    engine",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/figure-neon.test.ts",
+     "packages/engine/test/figure-neon-wiring.test.ts",
+     "packages/engine/test/toon-shader-parts.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa cienia zwolniona",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "if (source.shade && materials.sheet) read.add",
+    "zamiana": "if (false && source.shade) read.add",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/figure-neon.test.ts",
+     "packages/engine/test/figure-neon-wiring.test.ts",
+     "packages/engine/test/toon-shader-parts.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts"
+    ]
+   },
+   {
+    "nazwa": "neon bez oka kamery",
+    "plik": "packages/engine/src/npr/toon-neon.ts",
+    "tekst": "() => scene.activeCamera?.globalPosition ?? null",
+    "zamiana": "() => null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/figure-neon.test.ts",
+     "packages/engine/test/figure-neon-wiring.test.ts",
+     "packages/engine/test/toon-shader-parts.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa cienia z pliku nieczytana",
+    "plik": "packages/engine/src/renderer/source-material.ts",
+    "tekst": "shade: (m?.ambientTexture ?? null) as Texture | null",
+    "zamiana": "shade: null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/cloth-dent.test.ts",
+     "packages/engine/test/figure-neon.test.ts",
+     "packages/engine/test/figure-neon-wiring.test.ts",
+     "packages/engine/test/toon-shader-parts.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts"
+    ]
+   }
+  ]
+ }
+}

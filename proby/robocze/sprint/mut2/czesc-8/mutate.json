@@ -1,0 +1,275 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "7272b81d35e1f628f064862726e8a965cf7e6790",
+ "baseline": {
+  "files": 3,
+  "tests": 60,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "freeHips zostaje na następną klatkę",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/kick-sprint.test.ts > her kick at a sprint (G-2368) over, she runs on with her hips after her feet again: AssertionError: frame 90: expected 0.09289580583572388 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts"
+   ],
+   "key": "71153a90b9867ecd"
+  },
+  {
+   "name": "camera-rig.ts:395 działanie",
+   "file": "packages/engine/src/camera/camera-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fpp-kick.test.ts > her kick in first person (ADR-0125 4b2a) her kick at a sprint takes the eye up with her, 16 cm as the blow lands; one off the ground does not, nor with the camera's motion off: AssertionError: expected -0.15972222222222232 to be close to 0.16, received difference is 0.31972222222222235, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "f5120a703e7af446"
+  },
+  {
+   "name": "view-kick.ts:85 argument 2",
+   "file": "packages/engine/src/camera/view-kick.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "unfinished": 27,
+    "failedFiles": [
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fpp-kick.test.ts > her kick in first person (ADR-0125 4b2a) at a sprint the foot is in the frame when the blow lands, the leg away before and after: AssertionError: {X: 0.07246609777212143 Y: -0.14520323276519775 Z: 1.4622855186462402}: expected 0.42217694147253354 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "cb5b9b470e3c006b"
+  },
+  {
+   "name": "air-clips.ts:121 argument",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/kick-sprint.test.ts > her kick at a sprint (G-2368) dodging in the middle of it, 60 frames a second, she comes down out of the hop and is not thrown: AssertionError: expected 0.4726780704063866 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "eb010174e508a1be"
+  },
+  {
+   "name": "full-pose.ts:145 działanie",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/kick-sprint.test.ts > her kick at a sprint (G-2368) the boot is out before her at the height of her hips as the blow lands, both off the ground: AssertionError: expected 0.7902390956878662 to be less than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "baa0f4f634deda00"
+  },
+  {
+   "name": "move-clips.ts:130 argument",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 60,
+    "unfinished": 43,
+    "failedFiles": [
+     "packages/engine/test/fpp-kick.test.ts",
+     "packages/engine/test/move-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fpp-kick.test.ts > her kick in first person (ADR-0125 4b2a) her kick at a sprint takes the eye up with her, 16 cm as the blow lands; one off the ground does not, nor with the camera's motion off: AssertionError: expected +0 to be close to 0.16, received difference is 0.16, but expected 0.005",
+     "packages/engine/test/move-clips.test.ts > the clip of each move (ADR-0125 4b2a) at a sprint she pushes off the ground into it, for the eye alone: up as the blow lands, down 0.24 s after; not off the ground already, nor an NPC: AssertionError: expected +0 to be close to 0.16, received difference is 0.16, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "461907199c0f3e39"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2368: kopnięcie ze skoku także w sprincie, z wybiciem tylko w obrazie.",
+  "mutacje": [
+   {
+    "nazwa": "freeHips zostaje na następną klatkę",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "s.rise = s.free = 0;",
+    "zamiana": "s.rise = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ]
+   },
+   {
+    "nazwa": "camera-rig.ts:395 działanie",
+    "plik": "packages/engine/src/camera/camera-rig.ts",
+    "tekst": "    pos.y += Math.abs(Math.sin(t)) * 0.035 * bob - duck.drop + this.meleeView.up * own;",
+    "zamiana": "    pos.y -= Math.abs(Math.sin(t)) * 0.035 * bob - duck.drop + this.meleeView.up * own;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/camera/camera-rig.ts:395 += → -=",
+     "symbol": "CameraRig"
+    }
+   },
+   {
+    "nazwa": "view-kick.ts:85 argument 2",
+    "plik": "packages/engine/src/camera/view-kick.ts",
+    "tekst": "    hip = new Vector3(...LANDS).subtractInPlace(leg.thigh.along.scale(THIGH)).subtractInPlace(leg.shin.along.scale(SHIN));",
+    "zamiana": "    hip = new Vector3(...LANDS).subtractInPlace(leg.thigh.along.scale(0)).subtractInPlace(leg.shin.along.scale(SHIN));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/camera/view-kick.ts:85 THIGH → 0",
+     "symbol": "hipAt"
+    }
+   },
+   {
+    "nazwa": "air-clips.ts:121 argument",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  if (hopped && hopped !== rig.swing) calmOver(rig, KICK_IN);",
+    "zamiana": "  if (hopped && hopped !== rig.swing) calmOver(rig, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/air-clips.ts:121 KICK_IN → 0",
+     "symbol": "stepRolls"
+    }
+   },
+   {
+    "nazwa": "full-pose.ts:145 działanie",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "  if (s) s.free += (1 - s.free) * w;",
+    "zamiana": "  if (s) s.free -= (1 - s.free) * w;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/full-pose.ts:145 += → -=",
+     "symbol": "freeHips"
+    }
+   },
+   {
+    "nazwa": "move-clips.ts:130 argument",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "  sw?.move === \"kick\" && sw.own && !sw.air ? HOP.high * hopAt(sw.elapsed, sw.windup) : 0;",
+    "zamiana": "  sw?.move === \"kick\" && sw.own && !sw.air ? HOP.high * hopAt(0, sw.windup) : 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/move-clips.ts:130 sw.elapsed → 0",
+     "symbol": "hopOf"
+    }
+   }
+  ]
+ }
+}

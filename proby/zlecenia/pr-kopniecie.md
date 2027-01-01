@@ -19,3 +19,5 @@ W chwili ciosu stopa jest co najmniej 0,89 m przed biodrami (dziś zwykle 0,2-0,
 
 ## Nie sprawdzono
 Telefonu.
+
+Mutacje: wszystkie 15 z listy i 34 z 40 automatycznych wykryte; pozostałe 6 to miejsca bez wpływu na kopnięcie albo sprzed tej zmiany.
