@@ -1359,7 +1359,7 @@ Decyzje z 7 dni do 23.12 (69):
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
 
-## Topografia (451: ID · miejsce · status)
+## Topografia (452: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1812,3 +1812,4 @@ Decyzje z 7 dni do 23.12 (69):
 - T-453 · Całe miasto, grunt pod biegami schodów z OSM (`step-bands.ts`, `step-landings.t… · celowe
 - T-454 · Stare Miasto/Podwale, zygzak w888479969 (753,7; −149,5) → (768,9; −144,1), ogro… · do poprawy
 - T-455 · Podwale w40052391 przy stopie schodów w174897217, (671; −202,5) · do poprawy razem z szerokością schodów
+- T-456 · Całe miasto, graffiti ADR-0143 P3i (PR #2246), zastępuje część o graffiti w T-1… · celowe

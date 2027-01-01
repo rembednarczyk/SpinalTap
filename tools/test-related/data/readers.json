@@ -24,6 +24,7 @@
     { "reads": "^packages/app/public/", "tests": ["packages/app/test/asset-licenses.test.ts", "packages/app/test/credits.test.ts"], "why": "walk the served files" },
     { "reads": "^packages/app/public/audio/", "tests": ["packages/app/test/audio-manifest.test.ts"], "why": "lists the sounds" },
     { "reads": "^packages/app/public/city/", "tests": ["packages/app/test/city-prop-files.test.ts"], "why": "lists the prop files" },
+    { "reads": "^packages/app/public/map/.*\\.json$|^data/nid/", "tests": ["tools/osm-import/test/graffiti-map.test.ts"], "why": "goes through the tiles for the writing on the houses" },
     { "reads": "^packages/app/public/models/", "tests": ["packages/app/test/ktx2-models.test.ts", "tools/mesh-tools/test/ktx2.test.ts"], "why": "list the character files" },
     {
       "reads": "^packages/app/public/models/(manifest\\.json|[^/]+\\.vrm)$",
