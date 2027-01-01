@@ -1,4 +1,4 @@
-import { type SaveSnapshot, hm } from "@seki/core";
+import { GAME_SECONDS_PER_REAL_SECOND, type SaveSnapshot, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, Simulation, ground } from "../src";
 import { crowdLanes } from "../src/content/crowd";
@@ -44,9 +44,13 @@ const spot = (fwd: number, lat: number) => ({ x: HERE.x + HERE.tx * fwd + HERE.t
 const walker = (fwd: number, lat: number, dir: 1 | -1 = 1): Walker =>
   ({ id: 7, position: spot(fwd, lat), velocity: { x: 0, y: 0, z: 0 }, yaw: 0, body: { radius: 0.35, height: 1.7 }, passerby: { waypoint: null, lane: { lane: LANE.id, phase: AT + fwd, speed: 1.2, dir, shift: 0, avoid: 0, rejoin: null } } }) as unknown as Walker;
 let tick = 0;
+/** The player, where she is before the van; the clock. */
+let her: ReturnType<typeof spot> | undefined;
+let seconds = 0;
 /** One step by the van: how fast it goes along the van and to its right; null where no van is in question. */
 const step = (w: Walker, v = van(), dt = SIM_DT): { along: number; right: number } | null => {
-  if (!makeWayForVan({ tick: ++tick, world: { with: () => [v] }, state: { domain: { clock: { seconds: 0 } } } } as unknown as SimContext, w, dt)) return null;
+  const world = { with: (key: string) => (key === "vehicle" ? [v] : { first: her && { position: her } }) };
+  if (!makeWayForVan({ tick: ++tick, world, state: { domain: { clock: { seconds } } } } as unknown as SimContext, w, dt)) return null;
   const { x, z } = w.velocity;
   // Plus nought: a stand is no -0.
   return { along: x * HERE.tx + z * HERE.tz + 0, right: x * HERE.tz - z * HERE.tx + 0 };
@@ -136,80 +140,137 @@ describe("a walker wedged between a delivery van and a wall (G-2307)", () => {
 
 describe("a walker by a delivery van that stands for the player (G-2306)", () => {
   const stands = van({ blocked: 4.1 });
+  const ROOM = 0.38 + 0.35 + 0.05;
+  /** Beside the van with room to go along it, once it has touched it. */
+  const beside = (fwd: number, side: number, dir: 1 | -1, v: V) => {
+    const w = walker(fwd, side * 1.4, dir);
+    step(w, v);
+    w.position = spot(fwd, side * (FREE + 0.02));
+    return { w, go: () => step(w, v)! };
+  };
+  const lane = (w: Walker) => w.passerby.lane;
 
   it("walks on along it the way its route goes, once the van has stood so for four seconds", () => {
     for (const dir of [1, -1] as const)
       for (const side of [1, -1]) {
-        const go = (v: V) => {
-          const w = walker(1, side * 1.4, dir);
-          step(w, v);
-          w.position = spot(1, side * (FREE + 0.02));
-          return step(w, v)!;
-        };
-        const past = go(stands);
+        // Its route runs on along the van's middle: the way on is past the van's end.
+        const past = beside(0, side, dir, stands).go();
         expect(past.along).toBeCloseTo(1.2 * dir, 6);
         expect(past.right).toBeCloseTo(0, 6);
         // It may yet go round her, or it goes: they wait.
-        expect(go(van({ blocked: 3.9 }))).toEqual({ along: 0, right: 0 });
-        expect(go(van({ blocked: 4.1, v: 0.1 }))).toEqual({ along: 0, right: 0 });
+        expect(beside(0, side, dir, van({ blocked: 3.9 })).go()).toEqual({ along: 0, right: 0 });
+        expect(beside(0, side, dir, van({ blocked: 4.1, v: 0.1 })).go()).toEqual({ along: 0, right: 0 });
       }
   });
 
-  it("on a route across the van's way, the way along it that the route leans to", () => {
-    const yaw = Math.atan2(HERE.tx, HERE.tz);
-    const read = { x: 0, z: 0 };
-    for (const turn of [-1.3, -0.9, 0.9, 1.3]) {
-      const v = { ...stands, yaw: yaw + turn } as V;
-      const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
-      if (tx * HERE.tx < 0) read.x++;
-      if (tz * HERE.tz < 0) read.z++;
-      const w = walker(0, 0);
-      w.position = { ...w.position, x: HERE.x + tz * 1.45, z: HERE.z - tx * 1.45 };
-      // It goes back to the route at the van's middle, beside it.
-      Object.assign(w.passerby.lane, { rejoin: AT });
-      step(w, v);
-      expect(w.velocity.x * tx + w.velocity.z * tz).toBeGreaterThan(0.9);
+  it("close by its side it goes along it and off it", () => {
+    for (const side of [1, -1]) {
+      const close = step(walker(1, side * (VAN.w + 0.36)), stands)!;
+      expect(close.along).toBeGreaterThan(0.9);
+      expect((close.right * side) / close.along).toBeCloseTo(0.6, 6);
+      expect(Math.hypot(close.along, close.right)).toBeCloseTo(1.2, 6);
     }
-    // Neither of the two alone says which way.
-    expect(Math.min(read.x, read.z)).toBeGreaterThan(0);
   });
 
-  it("walking back to its route, the way it goes on from there", () => {
+  it("is done with the van once the way to its route past it is clear, and goes back to the route there, not behind it", () => {
     for (const dir of [1, -1] as const) {
-      const w = walker(1, VAN.w + 0.36, dir);
-      Object.assign(w.passerby.lane, { phase: 0, rejoin: AT + 1 });
-      expect(step(w, stands)!.along * dir).toBeGreaterThan(0.9);
+      const { w, go } = beside(0, 1, dir, stands);
+      go();
+      w.position = spot(dir * (VAN.l + 0.3), FREE + 0.02);
+      expect(go()).not.toBeNull();
+      w.position = spot(dir * (VAN.l + 1.2), FREE + 0.02);
+      w.passerby.waypoint = { x: 0, y: 0, z: 0 };
+      expect(go()).toBeNull();
+      expect(lane(w)).toMatchObject({ rejoin: expect.any(Number) });
+      expect([lane(w).van, lane(w).by, w.passerby.waypoint]).toEqual([undefined, undefined, null]);
+      // The first half metre of the route with room past the van's end.
+      const on = (lane(w).rejoin! - AT) * dir;
+      expect(on).toBeGreaterThanOrEqual(VAN.l + ROOM - 1e-6);
+      expect(on).toBeLessThan(VAN.l + ROOM + 0.5);
     }
   });
 
-  it("to its place on the route where that lies further off than a metre, the way it came too", () => {
-    for (const dir of [1, -1] as const)
-      for (const state of ["phase", "rejoin"] as const) {
-        const way = (off: number): number => {
-          const w = walker(0, VAN.w + 0.36, dir);
-          Object.assign(w.passerby.lane, { [state]: AT + off * dir });
-          return step(w, stands)!.along * dir;
-        };
-        expect(way(-0.9)).toBeGreaterThan(0.9);
-        expect(way(-1.1)).toBeLessThan(-0.9);
-      }
+  it("goes round her as well, where she is before its nose", () => {
+    const end = (fwd: number, lat: number): number => {
+      her = spot(fwd, lat);
+      const { w, go } = beside(0, 1, 1, stands);
+      go();
+      const on = lane(w).by!.to! - AT;
+      her = undefined;
+      return on;
+    };
+    const alone = end(-9, 0);
+    expect(alone).toBeLessThan(VAN.l + ROOM + 0.5);
+    expect(end(VAN.l + 1.2, 0)).toBeGreaterThanOrEqual(VAN.l + 1.2 + 0.38 + ROOM - 1e-6);
+    expect(end(VAN.l + 1.98, 0)).toBeGreaterThan(VAN.l + 1.98 + ROOM);
+    expect(end(VAN.l + 2.02, 0)).toBe(alone);
   });
 
-  it("close by its side it goes along it and off it, before it first aside", () => {
-    const at = (fwd: number, lat: number, dir: 1 | -1) => step(walker(fwd, lat, dir), stands)!;
-    const beside = at(1, VAN.w + 0.36, 1);
-    expect(beside.along).toBeGreaterThan(0.9);
-    expect(beside.right / beside.along).toBeCloseTo(0.6, 6);
-    expect(at(1, -VAN.w - 0.36, -1).right).toBeLessThan(-0.5);
-    const before = at(VAN.l + 0.2, VAN.w + 0.34, 1);
-    expect(before.right).toBeGreaterThan(0.9);
-    expect(before.along).toBeLessThan(-0.5);
+  it("across its route it goes round the nearer end, past her where that is before her, and keeps the way it took as she walks about", () => {
+    const yaw = Math.atan2(HERE.tx, HERE.tz) + Math.PI / 2;
+    const v = { ...stands, yaw } as V;
+    const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
+    const before = { x: HERE.x + tx * (VAN.l + 1), y: 0, z: HERE.z + tz * (VAN.l + 1) };
+    /** On the side its route comes from, half a metre before the van's middle: how fast it goes along the van. */
+    const go = (w: Walker): number => (step(w, v), w.velocity.x * tx + w.velocity.z * tz);
+    const come = (): Walker => {
+      const w = walker(0, 0);
+      w.position = { ...w.position, x: HERE.x + tx * 0.5 - HERE.tx * (VAN.w + 0.4), z: HERE.z + tz * 0.5 - HERE.tz * (VAN.w + 0.4) };
+      return w;
+    };
+    const w = come();
+    expect(go(w)).toBeGreaterThan(0.9);
+    her = before;
+    expect(go(w)).toBeGreaterThan(0.9);
+    const other = come();
+    expect(go(other)).toBeLessThan(-0.9);
+    her = undefined;
+    expect(go(other)).toBeLessThan(-0.9);
   });
 
-  it("wedged there too it goes the other way along it", () => {
+  it("where its place by the clock is clear of the van, it looks for the van four metres on along its route", () => {
+    const to = (off: number): number => {
+      seconds = 0;
+      const w = walker(0, VAN.w + 0.36);
+      Object.assign(lane(w), { phase: AT - VAN.l - ROOM - off });
+      step(w, stands);
+      // Clear of it all along, it goes back to where it was.
+      return (lane(w).by?.to ?? lane(w).rejoin!) - AT;
+    };
+    expect(to(3.9)).toBeGreaterThan(VAN.l + ROOM - 1e-6);
+    expect(to(4.1)).toBeCloseTo(-VAN.l - ROOM - 4.1, 6);
+  });
+
+  it("goes on from where the clock had it, or from where it goes back to, as it came to the van, however long it waited there", () => {
+    const place = (o: Partial<Walker["passerby"]["lane"]>, wait: number): number => {
+      const w = walker(0, VAN.w + 0.36);
+      Object.assign(lane(w), o);
+      seconds = 0;
+      step(w);
+      seconds = wait;
+      step(w, stands);
+      seconds = 0;
+      return lane(w).by!.to! - AT;
+    };
+    const by = place({}, 0);
+    expect(place({}, 60 * GAME_SECONDS_PER_REAL_SECOND)).toBe(by);
+    expect(place({ phase: AT - 50, rejoin: AT }, 0)).toBeCloseTo(by, 6);
+    expect(place({ phase: AT - 50, shift: 50 }, 0)).toBeCloseTo(by, 6);
+    // Two seconds on at its pace, and the other way round its route.
+    seconds = 2 * GAME_SECONDS_PER_REAL_SECOND;
+    for (const dir of [1, -1] as const) {
+      const w = walker(0, VAN.w + 0.36, dir);
+      step(w);
+      expect(lane(w).by!.from - AT).toBeCloseTo(2.4 * dir, 6);
+    }
+    seconds = 0;
+  });
+
+  it("wedged there too it goes the other way round it", () => {
     const w = walker(1, 1.4);
     step(w, stands);
-    expect(after(w, 1.6, stands).along).toBeLessThan(-0.9);
+    expect(after(w, 1.4, stands).along).toBeGreaterThan(0.9);
+    expect(after(w, 0.2, stands).along).toBeLessThan(-0.9);
   });
 });
 
@@ -264,29 +325,49 @@ describe("on Krakowskie", () => {
     expect(hit).toBe(0);
   });
 
-  it("nobody stands by the van for long while it stands for her (430 m)", () => {
-    const { sim, car, look, run } = scene(3, 425.5, 430);
+  /*
+   * Her a step before the nose, and as far as 4.5 m off the van's middle: the routes cross here before it. By the place a
+   * walker goes past the van in 10 s; round it and her in some 20 s, turning back along it twice at most on the way.
+   */
+  it.each([
+    [21, VAN.l + 1.2],
+    [22, VAN.l + 1.2],
+    [23, VAN.l + 1.2],
+    [3, 4.5],
+  ])("nobody stays by the van, standing or walking to and fro, while it stands for her (425 m, seed %i, she %f m before its middle)", (seed, before) => {
+    const s = 425.5;
+    const { sim, car, look, run } = scene(seed, s, s + before);
     look();
-    const at = new Map<number, { x: number; z: number; t: number }>();
-    let [longest, met] = [0, 0];
-    for (let k = 0; k < seconds(45); k++) {
+    const at = new Map<number, { x: number; z: number; still: number; by: number; way: number; turns: number }>();
+    let [met, still, by, turns] = [0, 0, 0, 0];
+    for (let k = 0; k < seconds(55); k++) {
       run();
+      const [tx, tz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
       for (const e of sim.world.with("passerby")) {
         const { x, z } = e.position;
-        if (!e.passerby.lane || Math.hypot(x - car.position.x, z - car.position.z) > 5.5) {
-          at.delete(e.id);
+        const [dx, dz] = [x - car.position.x, z - car.position.z];
+        if (!e.passerby.lane || Math.abs(dx * tx + dz * tz) > VAN.l + 2.5 || Math.abs(dx * tz - dz * tx) > VAN.w + 2) continue;
+        const was = at.get(e.id);
+        if (!was) {
+          met++;
+          at.set(e.id, { x, z, still: 0, by: 0, way: 0, turns: 0 });
           continue;
         }
-        const was = at.get(e.id);
-        if (!was) met++;
-        if (!was || Math.hypot(x - was.x, z - was.z) > 0.4) at.set(e.id, { x, z, t: k });
-        else longest = Math.max(longest, (k - was.t) * SIM_DT);
+        was.by += SIM_DT;
+        was.still += SIM_DT;
+        if (Math.hypot(x - was.x, z - was.z) > 0.4) {
+          const way = Math.sign((x - was.x) * tx + (z - was.z) * tz);
+          if (way === -was.way) was.turns++;
+          Object.assign(was, { x, z, still: 0, way });
+        }
+        [still, by, turns] = [Math.max(still, was.still), Math.max(by, was.by), Math.max(turns, was.turns)];
       }
     }
     // It still stands for her.
     expect(car.vehicle.v).toBe(0);
     expect(car.vehicle.s).toBeLessThan(426);
     expect(met).toBeGreaterThan(0);
-    expect(longest).toBeLessThan(5);
+    expect(still).toBeLessThan(5);
+    expect({ by: Math.round(by), turns }).toEqual({ by: expect.toSatisfy((t: number) => t < 25), turns: expect.toSatisfy((t: number) => t <= 3) });
   });
 });

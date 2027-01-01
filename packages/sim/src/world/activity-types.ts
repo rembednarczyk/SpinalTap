@@ -93,7 +93,7 @@ export interface LaneWalk {
   rejoin: number | null;
   /** The delivery van it makes way for, until the van is past it (G-2283). */
   van?: EntityId;
-  /** How it goes by that van: where it was last seen to get on and for how long it has not (s), which way along it (G-2307, G-2306). */
+  /** How it goes by that van: where it was last seen to get on and for how long it has not (s), which way round it (G-2307, G-2306). */
   by?: VanPass;
 }
 
@@ -104,8 +104,11 @@ export interface VanPass {
   held: number;
   /** The side of the van it steps aside to: 1 its right, -1 its left. */
   side: 1 | -1;
-  /** Wedged, it goes the other way along the van than it went. */
+  /** Wedged, it goes the other way along or round the van than it went. */
   turned: boolean;
-  /** Its own way along a van that stands for the player: 1 on past its nose, -1 past its tail. */
-  readonly on: 1 | -1;
+  /** Where it was on its route, or went back to, as it came to the van (m round it). */
+  readonly from: number;
+  /** Where its route goes on past a van that stands for the player (m round it), and which way round the van it goes there. */
+  to?: number;
+  way?: 1 | -1;
 }
