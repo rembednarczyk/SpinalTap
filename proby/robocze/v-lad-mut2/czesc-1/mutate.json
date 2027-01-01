@@ -1,0 +1,175 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b17402ef26ed9984ff6c96c1532530f5d238de93",
+ "baseline": {
+  "files": 3,
+  "tests": 89,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "397 trafienie w calym przewrocie",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 89,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 104,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "e1a3409ea128d32d"
+  },
+  {
+   "name": "115 przewrot krotszy w obie",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 89,
+    "unfinished": 61,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: on the run, 60 frames a second: expected 0.14385742788943062 to be less than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "91b4df4a0d422e44"
+  },
+  {
+   "name": "lokiec 5 cm nizej",
+   "file": "packages/engine/src/renderer/clips/full-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 89,
+    "unfinished": 61,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: sprinting, 30 frames a second: expected -0.02115861574808786 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "f6713a73f001b4a0"
+  },
+  {
+   "name": "88 ugiecie do zera",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 89,
+    "unfinished": 58,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first: AssertionError: on the run, slowed after 0.067 s, 60 frames a second: expected 0.15183472633361816 to be less than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/roll-cut.test.ts"
+   ],
+   "key": "2c9badedd415b31f"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja G-2303",
+  "mutacje": [
+   {
+    "nazwa": "397 trafienie w calym przewrocie",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "(rig.stagger > 0 && landsInRoll(rig)))",
+    "zamiana": "rig.stagger > 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts"
+    ]
+   },
+   {
+    "nazwa": "115 przewrot krotszy w obie",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "s.landed < ROLL_TIME ? s.landed",
+    "zamiana": "s.landed < ROLL_TIME * 0.6 ? s.landed",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lokiec 5 cm nizej",
+    "plik": "packages/engine/src/renderer/clips/full-feet.ts",
+    "tekst": "Math.max(HEAD - head, -elbow)",
+    "zamiana": "Math.max(HEAD - head, -0.05 - elbow)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts"
+    ]
+   },
+   {
+    "nazwa": "88 ugiecie do zera",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "rig.landing = Math.min(rig.landing, rollCrouch(1, t));",
+    "zamiana": "if (t !== null) rig.landing = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/roll-cut.test.ts"
+    ]
+   }
+  ]
+ }
+}

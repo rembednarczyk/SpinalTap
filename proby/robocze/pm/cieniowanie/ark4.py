@@ -26,7 +26,7 @@ def zbl(j,sc,k,pol,wys=None,gdzie='twarz',q='high',nowa=False):
     except Exception as e: brak.append(p); return None
     s=m['mpx']; wys=wys or pol
     if gdzie=='usta' and len(us): f=us[us[:,2]<=us[:,2].min()+.012]; cx,cy=f[:,0].mean(),f[:,1].mean()
-    elif gdzie=='oprawki': ys,xs=np.where(Kl==5); cx,cy=np.median(xs),np.percentile(ys,30)+.01*s
+    elif gdzie=='oprawki': ys,xs=np.where(Kl==5); cx,cy=m['W']/2,np.percentile(ys,30)+.01*s
     else:
         ys,xs=np.where((Kl==1)|(Kl==3)); cx,cy=m['W']/2,m['H']/2
     b=(int(cx-pol*s),int(cy-wys*s),int(cx+pol*s),int(cy+wys*s)); return Image.open(p).convert('RGB').crop(b)
