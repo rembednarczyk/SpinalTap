@@ -4,6 +4,7 @@ import { setWeaponDrawn } from "../src/renderer/character-animation";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { armScene, worldOf } from "./arm-scene";
 import { STAND } from "./finger-measure";
+import { type Plan, centreAt, struckTransform } from "./struck-plan";
 import { disposeModelScenes } from "./game-models";
 
 /*
@@ -70,9 +71,20 @@ export const bodyJumps = () => {
       for (let k = 1; k <= Math.round(seconds * fps); k++) far = Math.max(far, step(told(k * dt)));
       return far;
     };
+    /** A frame of the throw `p`, `t` seconds into it, from where she stands at the origin: how far the hips or the head went in it past the throw's own way (m). */
+    const thrown = (p: Plan, t: number, yaw = 0): number => {
+      const before = was.map((n) => n.add(at));
+      const told = struckTransform(p, t);
+      const gone = new Vector3(0, 0, centreAt(p, t).z - centreAt(p, Math.max(0, t - dt)).z);
+      at.set(told.position.x, told.position.y, told.position.z);
+      stage.views.move(id, { ...told, yaw });
+      stage.views.update(dt);
+      was = nodes.map((n) => worldOf(n).subtract(at));
+      return Math.max(...was.map((n, i) => Vector3.Distance(n.add(at), before[i]!.add(gone))));
+    };
     /** How high the lowest joint is (m). */
     const low = (): number => Math.min(...joints.map((n) => worldOf(n).y)) - at.y;
-    return { rig, step, go, low, hips: () => was[HIPS]!, head: () => was[HEAD]!, leave: () => stage.views.despawn(id, false) };
+    return { rig, at, step, go, thrown, low, hips: () => was[HIPS]!, head: () => was[HEAD]!, leave: () => stage.views.despawn(id, false) };
   };
   return { open, close, actor };
 };
