@@ -24,9 +24,6 @@ export const TRAFFIC_ROUTES: readonly TrafficRoute[] = net.routes;
  */
 export const TRAFFIC_ROWS: readonly TrafficRow[] = net.rows;
 
-/** Whether a route is whole, its geometry readable: over part of the tiles one far off is a ghost (`TrafficNet.whole`). */
-export const routeWhole = (route: number): boolean => net.whole(route);
-
 /**
  * What a patrol's beat takes of each route besides its own fields (ADR-0115 B3c5c4, W1): its district and whether it
  * comes back to where it starts, from the table of routes, so the beats are the city's over any of its tiles in.

@@ -1,1 +1,0 @@
-Auta i trolejbusy wjeżdżające na rondo ustępują jadącym po nim i nie wjeżdżają, gdy za rondem nie ma miejsca, trolejbus po skręcie w Lubartowską staje na przystanku, a auta nie wracają na trasę tuż przed innym autem (G-2327, G-2342, G-2341).

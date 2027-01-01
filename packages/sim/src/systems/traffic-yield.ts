@@ -5,11 +5,9 @@ import type { Entity, VehicleState } from "../world/components";
 import type { SimContext } from "../world/context";
 import { reactionOf } from "../world/driver-profile";
 import { lanePose } from "../world/traffic";
-import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, cannotStop, goesFirst, turnsOut } from "./traffic-bodies";
+import { BODY, SIDE_MARGIN, bodiesMeet, bodySpan, goesFirst, turnsOut } from "./traffic-bodies";
 import { CRAWL, creepBy, safeSpeed } from "./traffic-headway";
 import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
-import { onEntry } from "./traffic-round-entries";
-import { roomBeforeRound, waitsForRound } from "./traffic-rounds";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSide } from "./traffic-wrecks";
 
@@ -94,8 +92,6 @@ const yieldAtCrossing = (self: Vehicle, o: Vehicle, pose: { x: number; z: number
   if (mine - st.half.l < CROSS_MARGIN || mine > CROSS_LOOK) return Infinity;
   if (theirs < -clear || theirs > CROSS_LOOK) return Infinity;
   const onIt = Math.abs(theirs) < clear;
-  // Already on its way in over a roundabout's lanes it clears them before one that still stops short of it (`goesFirst`, G-2327).
-  if (onEntry(st.route, st.s) && !onEntry(o.vehicle.route, o.vehicle.s) && !cannotStop(o, theirs - clear)) return Infinity;
   const nearer = theirs < mine - CROSS_MARGIN || (Math.abs(theirs - mine) <= CROSS_MARGIN && o.id < self.id);
   // One turning out of its lane's end gives way to the one along the street it turns into, nearer or not (G-2288),
   // unless it already stands in that one's way: then the nearer goes, and it clears the street.
@@ -316,8 +312,6 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
       if (passing) out.round = roundWreck(self, o, pose, live, WRECK_RULES);
       continue;
     }
-    // One coming in on the roundabout it goes round waits for it (G-2327).
-    if (waitsForRound(o, self)) continue;
     const behind = onItsWay(self, o, mine, far);
     // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming
     // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.
@@ -355,7 +349,6 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
     hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));
   }
-  hold(out, Math.sqrt(2 * BRAKE * roomBeforeRound(self, live.values(), FOLLOW_GAP)));
   // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
   hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
   hold(out, roomBeforeStanding(ctx, self, far, BRAKE));

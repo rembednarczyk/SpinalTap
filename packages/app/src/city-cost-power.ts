@@ -21,7 +21,7 @@ export const slowdown = (windows: readonly Pick<PowerWindow, "pace">[]): number 
 };
 
 /**
- * What `?koszt=moc` tells: what each part of the full look costs a frame, how fast the phone was before each window, and that
+ * What `?koszt=moc` tells: what each part of the full look costs a frame, how fast the phone was at each window, and that
  * it slowed down where it did. "≥" where the screen or the processor held the window without the part: it may cost more. No row
  * of another run, nor of one cut short.
  */
@@ -33,13 +33,13 @@ export const powerRows = (windows: readonly PowerWindow[], t: Translate): readon
       if (w.variant !== variant || off === null || off === undefined) return [];
       return off === "refresh" ? ["?"] : [`${w.limit === null ? "" : "≥"}${signed(-off).replace("+", "")}`];
     });
-  const [[ink], [rooms], wet, [dusk], [neons]] = [costs("ink"), costs("no-rooms-look"), costs("dry-look"), costs("no-dusk-look"), costs("no-neons-look")];
-  if (!ink || !rooms || !dusk || !neons || wet.length === 0) return [];
+  const [[ink], [mist], [rooms], wet, [dusk], [neons]] = [costs("ink"), costs("mist"), costs("no-rooms-look"), costs("dry-look"), costs("no-dusk-look"), costs("no-neons-look")];
+  if (!ink || !mist || !rooms || !dusk || !neons || wet.length === 0) return [];
   const noise = Math.max(NEAR * (windows[0]!.period ?? 0), noiseOf(windows), noiseOf(windows, "dry-look"));
   const known = against.flatMap((off, i) => (windows[i]!.variant === "dry-look" && typeof off === "number" ? [off] : []));
   const slowed = slowdown(windows);
   return [
-    t("cityCost.power", { ink, rooms, dusk, neons, wet: known.length === 0 ? "?" : signed(-meanOf(known)).replace("+", ""), each: wet.join(" / "), noise: noise.toFixed(1) }),
+    t("cityCost.power", { ink, mist, rooms, dusk, neons, wet: known.length === 0 ? "?" : signed(-meanOf(known)).replace("+", ""), each: wet.join(" / "), noise: noise.toFixed(1) }),
     t("cityCost.paces", { all: windows.map(({ pace }) => pace?.toFixed(2) ?? "?").join(" / ") }),
     ...(slowed > SLOWED ? [t("cityCost.slowed", { percent: Math.round((slowed - 1) * 100) })] : []),
   ];
