@@ -218,13 +218,13 @@ describe("the panes of the wet ground", () => {
     const ground = materials.get("mapGround") as unknown as Held;
     expect(ground._floats["paneCount"]).toBe(0);
     const later = made(WET, "low").materials;
-    for (const { wet } of [materials, later]) wet.showPanes([{ pane: PANE, weight: 0.5 }, { pane: { ...PANE, x: 8 }, weight: 1 }]);
+    for (const { wet } of [materials, later]) wet.showPanes([{ pane: PANE, weight: 0.5 }, { pane: { ...PANE, x: 8, stone: 2 }, weight: 1 }]);
     for (const m of [ground, later.get("mapGround") as unknown as Held]) {
       expect(m._floats["paneCount"]).toBe(2);
       const all = (name: string) => m._vectors4Arrays[name]!;
       expect(all("paneAt").slice(0, 8)).toEqual([5, 7, -1, 0, 8, 7, -1, 0]);
       expect(all("paneUp").slice(0, 4)).toEqual([1, 3, 2, 3]);
-      expect(all("paneColor").slice(0, 8)).toEqual([0.5, 0.25, 0.125, 1, 1, 0.5, 0.25, 1]);
+      expect(all("paneColor").slice(0, 8)).toEqual([0.5, 0.25, 0.125, 1, 1, 0.5, 0.25, 2]);
       for (const name of ["paneAt", "paneUp", "paneColor"]) {
         expect(all(name)).toHaveLength(4 * MAX_WET_PANES);
         expect(all(name).slice(8).every((v) => v === 0)).toBe(true);

@@ -8,7 +8,9 @@
   "packages/engine/test/wet-mix.test.ts",
   "packages/engine/test/wet-ground.test.ts",
   "packages/engine/test/koi-pond.test.ts",
-  "packages/engine/test/neon-street.test.ts"
+  "packages/engine/test/neon-street.test.ts",
+  "packages/engine/test/wet-pond.test.ts",
+  "packages/engine/test/wet-wiring.test.ts"
  ],
  "mutacje": [
   {
@@ -1274,43 +1276,498 @@
    ]
   },
   {
-   "nazwa": "akwarium w bruku: ile światła w dół",
+   "nazwa": "akwarium: siła na kamieniu w dół",
    "plik": "packages/engine/src/npr/koi-pond.ts",
-   "tekst": "gives: 0.8, pale",
-   "zamiana": "gives: 0.4, pale",
+   "tekst": "stone: 3.5, water",
+   "zamiana": "stone: 1.75, water",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: siła na kamieniu w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "stone: 3.5, water",
+   "zamiana": "stone: 10.5, water",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: siła w wodzie w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: 0.82 }, pale",
+   "zamiana": "water: 0.41 }, pale",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: siła w wodzie w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: 0.82 }, pale",
+   "zamiana": "water: 2.46 }, pale",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: bladość w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "pale: 0.1, carp",
+   "zamiana": "pale: 0.05, carp",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: bladość w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "pale: 0.1, carp",
+   "zamiana": "pale: 0.3, carp",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie na kamieniu czerwień w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "stone: [2.15, 0.95, 0.75]",
+   "zamiana": "stone: [1.1, 0.95, 0.75]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie na kamieniu czerwień w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "stone: [2.15, 0.95, 0.75]",
+   "zamiana": "stone: [6.45, 0.95, 0.75]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie na kamieniu zieleń w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "stone: [2.15, 0.95, 0.75]",
+   "zamiana": "stone: [2.15, 0.5, 0.75]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie na kamieniu zieleń w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "stone: [2.15, 0.95, 0.75]",
+   "zamiana": "stone: [2.15, 2.85, 0.75]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie na kamieniu błękit w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "stone: [2.15, 0.95, 0.75]",
+   "zamiana": "stone: [2.15, 0.95, 0.37]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie na kamieniu błękit w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "stone: [2.15, 0.95, 0.75]",
+   "zamiana": "stone: [2.15, 0.95, 2.25]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie w wodzie czerwień w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: [1.65, 0.86, 0.65]",
+   "zamiana": "water: [0.82, 0.86, 0.65]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie w wodzie czerwień w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: [1.65, 0.86, 0.65]",
+   "zamiana": "water: [4.95, 0.86, 0.65]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie w wodzie zieleń w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: [1.65, 0.86, 0.65]",
+   "zamiana": "water: [1.65, 0.43, 0.65]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie w wodzie zieleń w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: [1.65, 0.86, 0.65]",
+   "zamiana": "water: [1.65, 2.58, 0.65]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie w wodzie błękit w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: [1.65, 0.86, 0.65]",
+   "zamiana": "water: [1.65, 0.86, 0.32]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie w wodzie błękit w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "water: [1.65, 0.86, 0.65]",
+   "zamiana": "water: [1.65, 0.86, 1.95]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: pas ciemny w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "bands: { dark: 0.85,",
+   "zamiana": "bands: { dark: 0.43,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: pas ciemny w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "bands: { dark: 0.85,",
+   "zamiana": "bands: { dark: 2.55,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: pas jasny w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "more: 0.15 }, phone",
+   "zamiana": "more: 0.07 }, phone",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: pas jasny w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "more: 0.15 }, phone",
+   "zamiana": "more: 0.45 }, phone",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 310.1 w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.0, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 310.1 w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.2, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 313.65 w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.55], [316.4, 320.2], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 313.65 w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.75], [316.4, 320.2], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 316.4 w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.3, 320.2], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 316.4 w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.5, 320.2], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 320.2 w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.4, 320.1], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 320.2 w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.4, 320.3], [320.8, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 320.8 w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.4, 320.2], [320.7, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 320.8 w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.4, 320.2], [320.9, 325.5]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 325.5 w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.4]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: szyba 325.5 w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+   "zamiana": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.6]]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: telefon siła w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "light: 1.45, wide",
+   "zamiana": "light: 0.72, wide",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: telefon siła w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "light: 1.45, wide",
+   "zamiana": "light: 4.35, wide",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: telefon szerokość szyby w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "wide: 0.88, stone",
+   "zamiana": "wide: 0.44, stone",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: telefon szerokość szyby w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "wide: 0.88, stone",
+   "zamiana": "wide: 2.64, stone",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: telefon siła na kamieniu w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "wide: 0.88, stone: 2 }",
+   "zamiana": "wide: 0.88, stone: 1 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: telefon siła na kamieniu w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "wide: 0.88, stone: 2 }",
+   "zamiana": "wide: 0.88, stone: 6 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: turkus przed szybą w dół",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "step(abs(at.z - ${f(z)}), 0.8)",
+   "zamiana": "step(abs(at.z - ${f(z)}), 0.4)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: turkus przed szybą w górę",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "step(abs(at.z - ${f(z)}), 0.8)",
+   "zamiana": "step(abs(at.z - ${f(z)}), 2.4)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: głębokość szyby w dół",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "step(abs(at.z - ${f(z)}), 0.3)",
+   "zamiana": "step(abs(at.z - ${f(z)}), 0.15)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: głębokość szyby w górę",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "step(abs(at.z - ${f(z)}), 0.3)",
+   "zamiana": "step(abs(at.z - ${f(z)}), 0.9)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: turkus od w dół",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "smoothstep(0.2, 0.6, 1.0 - c.r",
+   "zamiana": "smoothstep(0.1, 0.6, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: turkus od w górę",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "smoothstep(0.2, 0.6, 1.0 - c.r",
+   "zamiana": "smoothstep(0.5, 0.6, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: turkus do w dół",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "smoothstep(0.2, 0.6, 1.0 - c.r",
+   "zamiana": "smoothstep(0.2, 0.3, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: turkus do w górę",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "smoothstep(0.2, 0.6, 1.0 - c.r",
+   "zamiana": "smoothstep(0.2, 1.8, 1.0 - c.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: karpie poza nim",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "return vec2(on, max(on, pondIn(at)));",
+   "zamiana": "return vec2(on, on);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: odcień karpi bez wody",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": ".join(\", \")}), water), pond.y - pond.x)",
+   "zamiana": ".join(\", \")}), 0.0), pond.y - pond.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: odcień także na turkusie",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "pond.y - pond.x)",
+   "zamiana": "pond.y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: także w dzień",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "vec2 pond = pondAt(p + r * hit, seen) * sky.a;",
+   "zamiana": "vec2 pond = pondAt(p + r * hit, seen);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: siła nie patrzy na wodę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "seen = pondGives(seen, pond, water);",
+   "zamiana": "seen = pondGives(seen, pond, 1.0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: pas ciemny ulicy",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "mix(${f(L.bands.dark)}, ${f(POND.street.bands.dark)}, pond.y)",
+   "zamiana": "${f(L.bands.dark)}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "akwarium: pas jasny ulicy",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "mix(${f(L.bands.more)}, ${f(POND.street.bands.more)}, pond.y)",
+   "zamiana": "${f(L.bands.more)}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: kamień z góry od w dół",
+   "plik": "packages/engine/src/npr/wet-panes.ts",
+   "tekst": "const DOWN = [0.1, 0.3] as const;",
+   "zamiana": "const DOWN = [0.05, 0.3] as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: kamień z góry od w górę",
+   "plik": "packages/engine/src/npr/wet-panes.ts",
+   "tekst": "const DOWN = [0.1, 0.3] as const;",
+   "zamiana": "const DOWN = [0.2, 0.3] as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: kamień z góry do w dół",
+   "plik": "packages/engine/src/npr/wet-panes.ts",
+   "tekst": "const DOWN = [0.1, 0.3] as const;",
+   "zamiana": "const DOWN = [0.1, 0.15] as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: kamień z góry do w górę",
+   "plik": "packages/engine/src/npr/wet-panes.ts",
+   "tekst": "const DOWN = [0.1, 0.3] as const;",
+   "zamiana": "const DOWN = [0.1, 0.9] as const;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: siła kamienia także w wodzie",
+   "plik": "packages/engine/src/npr/wet-panes.ts",
+   "tekst": "(1.0 - water) * smoothstep(${DOWN[0]}",
+   "zamiana": "smoothstep(${DOWN[0]}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: siła kamienia niepodana",
+   "plik": "packages/engine/src/npr/wet-panes.ts",
+   "tekst": "p.stone ?? 1]",
+   "zamiana": "1]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: zwykła szyba bez światła na kamieniu",
+   "plik": "packages/engine/src/npr/wet-panes.ts",
+   "tekst": "p.stone ?? 1]",
+   "zamiana": "p.stone ?? 0]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: woda niepodana",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "wetPanes(p, r, standing)",
+   "zamiana": "wetPanes(p, r, 0.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: każda witryna jak akwarium",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "return [pondFront(f, w, from) ?",
+   "zamiana": "return [from < 1e9 ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyby telefonu: żadna jak akwarium",
+   "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "tekst": "return [pondFront(f, w, from) ?",
+   "zamiana": "return [from > 1e9 ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "marsz: grubość rzeczy w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  thick: 1.1,",
+   "zamiana": "  thick: 0.3,",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/koi-pond.test.ts"
+    "packages/engine/test/wet-trace.test.ts"
    ]
   },
   {
-   "nazwa": "akwarium w bruku: ile światła w górę",
-   "plik": "packages/engine/src/npr/koi-pond.ts",
-   "tekst": "gives: 0.8, pale",
-   "zamiana": "gives: 1.6, pale",
+   "nazwa": "marsz: grubość bez daleka",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "+ (t - before) * 1.6 + there * 0.01)",
+   "zamiana": ")",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/koi-pond.test.ts"
+    "packages/engine/test/wet-trace.test.ts"
    ]
   },
   {
-   "nazwa": "akwarium w bruku: blady w dół",
-   "plik": "packages/engine/src/npr/koi-pond.ts",
-   "tekst": "pale: 0.35 }",
-   "zamiana": "pale: 0.17 }",
+   "nazwa": "marsz: promień leżący w kamieniu",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  r.y = max(r.y, 0.01);\n  r = normalize(r);\n  vec3 rv",
+   "zamiana": "  r = normalize(r);\n  vec3 rv",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/koi-pond.test.ts"
+    "packages/engine/test/wet-trace.test.ts"
    ]
   },
   {
-   "nazwa": "akwarium w bruku: blady w górę",
-   "plik": "packages/engine/src/npr/koi-pond.ts",
-   "tekst": "pale: 0.35 }",
-   "zamiana": "pale: 1 }",
+   "nazwa": "marsz: odbicie przygaszone do 70% (próg 1)",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "light = mix(none, seen * (mix(",
+   "zamiana": "light = mix(none, seen * 0.7 * (mix(",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/koi-pond.test.ts"
+    "packages/engine/test/wet-trace.test.ts"
    ]
   },
   {

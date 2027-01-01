@@ -17,7 +17,7 @@ const near = (v: number, digits = 6) => expect.closeTo(v, digits) as number;
 const GROUND = ["VERTEXCOLOR", "UV2", "MAP_GROUND", "WATER_MASK", "ENV_REFLECT", PAINTED_INK, DUSK, NEON, NEON_AIR, WET_MIRROR];
 type V3 = readonly [number, number, number];
 const uniforms = (panes: readonly WetPane[]) => ({
-  paneAt: panes.map((p) => [p.x, p.z, p.nx, p.nz]), paneUp: panes.map((p) => [p.y, p.top, p.half, p.seed]), paneColor: panes.map((p) => [...p.color, 1]), paneCount: panes.length,
+  paneAt: panes.map((p) => [p.x, p.z, p.nx, p.nz]), paneUp: panes.map((p) => [p.y, p.top, p.half, p.seed]), paneColor: panes.map((p) => [...p.color, p.stone ?? 1]), paneCount: panes.length,
 });
 
 describe("the mark of the wet ground", () => {
@@ -75,7 +75,7 @@ describe("what the pass takes the place of", () => {
 const PANE: WetPane = { x: 5, z: 10, y: 0.5, top: 2.6, half: 1.5, nx: -1, nz: 0, color: [1, 0.2, 0.6], seed: 0 };
 describe("the panes a phone's street mirrors", () => {
   const program = glslProgram(WET_PANES_GLSL);
-  const at = (p: V3, r: V3, panes: readonly WetPane[] = [PANE]): number[] => program.call("wetPanes", [[...p], [...r]], uniforms(panes) as unknown as Record<string, Value>).value as number[];
+  const at = (p: V3, r: V3, panes: readonly WetPane[] = [PANE], water = 0): number[] => program.call("wetPanes", [[...p], [...r], water], uniforms(panes) as unknown as Record<string, Value>).value as number[];
   /** The mirrored light at a place of the pane's wall, `t` metres of the ray off it. */
   const on = (z: number, y: number, t = 5, panes?: readonly WetPane[]): number => {
     const flat = Math.sqrt(1 - (y / t) ** 2);
@@ -111,6 +111,20 @@ describe("the panes a phone's street mirrors", () => {
     expect(on(10.8, 1, 5, Array.from({ length: 20 }, () => PANE))).toBeCloseTo(16 * one, 9);
     expect(on(10.8, 1, 5, [])).toBe(0);
     expect(MAX_WET_PANES).toBe(16);
+  });
+
+  it("have so many times their light on mere wet stone as they say, where one looks down on it: all of it from a look 0.3 steep, none to 0.1, none in standing water", () => {
+    const times = (steep: number, water: number, stone?: number): number => {
+      const r: V3 = [Math.sqrt(1 - steep * steep), steep, 0];
+      const [own, plain] = [stone, undefined].map((k) => at([3.5, 0, 10.8], r, [{ ...PANE, y: 0, ...(k ? { stone: k } : {}) }], water)[0]!) as [number, number];
+      expect(plain).toBeGreaterThan(0.1);
+      return own / plain;
+    };
+    const ways = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4];
+    expect(ways.map((y) => times(y, 0, 2))).toEqual(ways.map((y) => near(1 + ease(0.1, 0.3, y))));
+    expect(ways.map((y) => times(y, 0, 2))).toEqual([1, 1, 1.15625, 1.5, 1.84375, 2, 2].map((x) => near(x)));
+    expect([0, 0.25, 1].map((water) => times(0.4, water, 3))).toEqual([3, 2.5, 1].map((x) => near(x)));
+    expect(times(0.4, 0)).toBe(1);
   });
 
   it("are left out a good way over their top, where nothing of them is", () => {
@@ -157,10 +171,10 @@ describe("the street of a phone", () => {
 
   it("mirrors 80% of the panes' light in the bands and the film the pass has, as far as the neons' light is known", () => {
     let lit = 0;
-    const both = uniforms([{ ...PANE, half: 5 }, { ...PANE, x: -5, z: 14, half: 7, nx: 1 }]);
+    const both = uniforms([{ ...PANE, half: 5, stone: 2 }, { ...PANE, x: -5, z: 14, half: 7, nx: 1 }]);
     for (const p of PLACES) for (const [standing, known, wetness] of [[0, 1, 1], [1, 1, 0.5], [0.5, 0.4, 1]] as const) {
-      const { r } = ray(p, standing);
-      const its = (panes.call("wetPanes", [[...p], [...r]], both as unknown as Record<string, Value>).value as number[]).map((x) => 0.8 * x);
+      const { r, water } = ray(p, standing);
+      const its = (panes.call("wetPanes", [[...p], [...r], water], both as unknown as Record<string, Value>).value as number[]).map((x) => 0.8 * x);
       lit += its[0]! > 0.1 ? 1 : 0;
       expect(street(p, { ...both, wetness }, standing, known), `${p.join()} ${standing}`).toEqual(made(p, its, { standing, known, wetness }).map((x) => near(x, 5)));
     }

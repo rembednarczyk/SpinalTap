@@ -28,7 +28,7 @@ import { venueBoards } from "../src/renderer/mapcity/venue-plan";
 import { find, front, near } from "./facade2077-mesh";
 import { nullRenderer } from "./fixtures/null-renderer";
 import { functionText, glslProgram } from "./glsl-functions";
-import { EYES, band, dot, film, mix, strip } from "./wet-look";
+import { EYES, band, dot, film, glow, mix, strip } from "./wet-look";
 import { WATER as PUDDLE, STONE, type WetScene, light, streetAt, traced } from "./wet-scene";
 
 /** Before Neon Koi (world m): the shop windows ask where they stand since the clinic's share one light (`shopLine`). */
@@ -236,12 +236,15 @@ describe("the bar's front as the city draws it", () => {
     expect(given({ rooms: true }, other)).toEqual(shopPanes([other], () => false));
   });
 
-  it("gives a phone's street 1.6 times the aquarium's light, and of no other front", () => {
+  it("gives a phone's street 1.45 times the aquarium's light in panes 88% as wide, twice of it on mere stone, and of no other front", () => {
     const [water, same] = [koi.f, { ...koi.f, b: { ...koi.f.b, look: koi.f.b.look ^ 1 } }].map((f) => shopPanes([f], () => true)) as [ReturnType<typeof shopPanes>, ReturnType<typeof shopPanes>];
     const times = water.map((p, i) => p.color[2] / same[i]!.color[2]);
     const of = (p: { readonly x: number; readonly z: number }): boolean => p.z === wall.a.z && p.x > wall.a.x - POND.panes * WIDE;
     expect(water.filter(of).length).toBeGreaterThan(2);
-    expect(times).toEqual(water.map((p) => expect.closeTo(of(p) ? 1.6 : 1, 6)));
+    expect(times).toEqual(water.map((p) => expect.closeTo(of(p) ? 1.45 : 1, 6)));
+    expect(water.map((p) => p.color[0] / p.color[2])).toEqual(same.map((p) => expect.closeTo(p.color[0] / p.color[2], 6)));
+    expect(water.map((p, i) => p.half / same[i]!.half)).toEqual(water.map((p) => expect.closeTo(of(p) ? 0.88 : 1, 6)));
+    expect(water.map((p) => p.stone)).toEqual(water.map((p) => (of(p) ? 2 : undefined)));
   });
 });
 
@@ -492,9 +495,9 @@ describe("the water in the wet street", () => {
     };
     expect(red(z) / red(z - 40)).toBeCloseTo(0.9, 2);
     expect([beside(328, 1), beside(307, 1)]).toEqual([1, 1].map((v) => expect.closeTo(v, 2)));
-    // The carp, which are not turquoise, as bright as the water round them, or they were dark holes in it; not the wall between the panes, nor a lantern before them.
+    // The carp, which are not turquoise, as bright as the water round them at least, or they were dark holes in it; not the wall between the panes, nor a lantern before them.
     const CARP = [0.6, 0.25, 0.2] as const;
-    expect(beside(318, 1, CARP)).toBeCloseTo(0.82, 2);
+    expect(beside(318, 1, CARP)).toBeCloseTo((0.82 * dot(glow(light(CARP)).map((c, i) => c * [1.65, 0.86, 0.65][i]!), EYES)) / dot(glow(light(CARP)), EYES), 2);
     expect(beside(318, 1, CARP, STONE) / beside(318, 1, TURQUOISE, STONE)).toBeGreaterThan(0.9);
     expect(beside(318, 0, CARP, STONE)).toBeCloseTo(1, 2);
     expect([beside(320.5, 1, CARP, STONE), beside(315, 1, CARP, STONE), beside(318, 1, CARP, STONE, 0.5)]).toEqual([1, 1, 1].map((v) => expect.closeTo(v, 2)));
