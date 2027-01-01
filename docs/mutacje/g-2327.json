@@ -250,11 +250,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "wjazdy liczone także z tras daleko od ronda (tylko koszt)",
+      "nazwa": "wjazdy liczone także z tras daleko od ronda",
       "plik": "packages/sim/src/systems/traffic-round-entries.ts",
       "tekst": "const boxesMeet = (a: Box, b: Box): boolean => a[0] <= b[2] &&",
       "zamiana": "const boxesMeet = (a: Box, b: Box): boolean => true ||  a[0] <= b[2] &&",
-      "oczekiwanie": "przechodzi"
+      "oczekiwanie": "pada"
     },
     {
       "nazwa": "odcinki ronda bez pamięci (tylko koszt)",
