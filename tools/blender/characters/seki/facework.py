@@ -115,6 +115,9 @@ HOLLOW = (.28, .74), (.46, .735), (.58, .64), (.60, .50), (.52, .39), (.38, .33)
 EAR_SHADE, HOLLOW_SHADE, FOLD_INK = (.87, .78, .75), (.68, .55, .52), '#8d5246'
 
 
+BEHIND_LINE = .0013  # how wide the line on the ear's back edge is
+
+
 def ears(face):
     """[(its points, its triangles)] of the two ears, loose pieces of the face."""
     kind = pieces(face)
@@ -144,6 +147,10 @@ def drawn_ears(face, c):
         z, y = z * (back - front) * 1000, y * (high - low) * 1000
         c.lay(on_ear & line(z, y, mm(FOLD), 1.7), rgb(FOLD_INK))
         c.lay(on_ear & line(z, y, mm(HOLLOW[1:-1]), .9), rgb(FOLD_INK), .7)
+        # Where it stands off the hair behind it a line of its own: from behind it was a bare light slit in the dark hair.
+        levels = np.linspace(low, high, 15)
+        edge = [max(q[np.abs(q[:, 1] - v) < .004][:, 2], default=-1) for v in levels]
+        c.lay(near & own[c.triangle] & (c.p[:, 2] > np.interp(c.p[:, 1], levels, edge) - BEHIND_LINE), rgb(FOLD_INK))
 
 
 def rounded_ears(face):

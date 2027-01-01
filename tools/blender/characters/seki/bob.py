@@ -51,7 +51,7 @@ def hull(turn, y):
 CHEEK = PchipInterpolator([1.330, 1.350, 1.380, 1.410, 1.440, 1.470, 1.490, 1.510, 1.530], [.0850, .0865, .0900, .0950, .1000, .1055, .1125, .1190, .1240])
 EDGE = 42.  # the angle of that edge
 # Behind, the last centimetres roll in to the nape: by the angle from the face, the height where they begin, how far down and how far in they go.
-ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0539, .0290), 125: (1.4320, .0594, .0400), 145: (1.4370, .0640, .0460), 165: (1.4380, .0622, .0470), 180: (1.4380, .0588, .0470)}
+ROLL = {90: (1.4090, .0375, .0060), 100: (1.4110, .0410, .0160), 110: (1.4240, .0600, .0290), 125: (1.4320, .0654, .0400), 145: (1.4370, .0662, .0460), 165: (1.4380, .0622, .0470), 180: (1.4380, .0588, .0470)}
 _roll = [PchipInterpolator(list(ROLL), v) for v in zip(*ROLL.values())]
 HOLLOW = .012  # so near the ear's rim the shell has no inside (metres); further off the far side is seen from within when the mass behind goes up
 FRONT_OF_EAR = 83.4  # the angle of the curtain's back edge at the ear

@@ -94,12 +94,12 @@ def line(im, across, y, at, low, high, wide, colour):
 # The hair's chains: the angle from the face, the heights of their joints, (stiffness, drag) of the hinge and of the joint under it, radius of what they hit things with.
 # Behind, the last ten centimetres are one mass that swings from a hinge in the middle of the head; by the ears and before them it gives less.
 CHAINS = {54: ((1.425, 1.390, 1.345), (1.05, .26), (2.0, .36), .016), 92: ((1.408, 1.385, 1.350), (.78, .24), (1.6, .32), .010), 122: ((1.466, 1.405, 1.376), (1.05, .45), (4.2, .45), .012),
-          152: ((1.478, 1.405, 1.384), (1.15, .45), (4.4, .45), .012), 180: ((1.478, 1.405, 1.384), (.72, .45), (2.8, .45), .012)}
+          152: ((1.478, 1.405, 1.384), (1.20, .45), (4.5, .45), .012), 180: ((1.478, 1.405, 1.384), (.80, .45), (3.1, .45), .012)}
 HANGS = .006  # how deep under the shell the joints lie
 # Behind they lie deep in the head, before the nape: a mass that turns about such a hinge goes up as it goes back, and bares the neck. How far from the middle.
 DEEP_IN = {122: (.020, .062, .074), 152: (.017, .065, .079), 180: (.017, .065, .079)}
 # How far each of them may turn from rest, the hinge and the joint under it (degrees): back at a run, the middle further than its sides, so that the lower edge is an arc; and in to the nape when she stops.
-BACK, IN = {122: (27, 32), 152: (22, 27), 180: (28, 33)}, (5, 13)
+BACK, IN = {122: (27, 32), 152: (21, 25), 180: (24.5, 26)}, (5, 13)
 # There each comes to lie on a ball that rides with the head; before the nape two more stand beside the one, each so far off the middle: round one alone the mass slid off to the ear.
 BALL, GROOVE = .300, .130
 GIVES = dict.fromkeys(BACK, ((.072, .058), (.054, .023)))  # and over how much above each hinge and under it the hair gives way to it
@@ -159,7 +159,7 @@ def weights(turn, level, chains, joints, head):
     k = np.searchsorted(at, turn % 360) % len(at)
     before, side = (k - 1) % len(at), np.abs((turn + 180) % 360 - 180)
     share = smooth(((turn - at[before]) % 360) / np.maximum((at[k] - at[before]) % 360, 1e-6), .10, .90)  # each chain carries a strand of its own
-    ear = smooth(side, 105, 93)  # the whole corner under the ear goes with the mass behind, as one piece
+    ear = smooth(side, 112, 90)  # the corner under the ear goes with the mass behind, and its rise runs out over more than three centimetres
     share = np.where((side > 92) & (side < 122), np.where(turn > 0, 1 - ear, ear), share)
     for which, much in ((before, 1 - share), (k, share)):
         for c, (angle, bones, heights) in enumerate(order):
@@ -268,7 +268,7 @@ def hairline(figure):
     c.done()
 
 
-HAIRLINE = 1.4115
+HAIRLINE = 1.4080
 
 
 def under(figure):
@@ -319,9 +319,9 @@ def grown(figure, held=()):
 
 
 def dull(shell):
-    """The normals of its inside. Behind the ears they all look back out of the head: bared at a run it is one even dark, without the light the game lays on what turns from the eye."""
+    """The normals of its inside. From the lock before the ear on they all look back out of the head: bared at a run it is one even dark, without the light the game lays on what turns from the eye."""
     n = unit(shell.lit * [1, 0, 1]) * .45 + [0, -.15, 1]
-    return unit(shell.lit + (unit(n) - shell.lit) * smooth(np.abs(shell.turn), 88, 112)[:, None])
+    return unit(shell.lit + (unit(n) - shell.lit) * smooth(np.abs(shell.turn), 50, 66)[:, None])
 
 
 def turned(shell):
