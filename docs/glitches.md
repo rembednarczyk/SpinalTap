@@ -6462,6 +6462,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: CI #2244 (1.01): budowa grafu pasów całego miasta w beforeAll; lokalnie 3,3 s, na obciążonej maszynie GitHuba ponad 10 s. Limitu nie podnosić: podzielić test na dwa pliki albo przyspieszyć makeLaneGraph (test clearOfParked na każdy węzeł).
 - Status: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
+- 1.01: ta sama przyczyna zatrzymała CI #2256: beforeAll w police-over-tiles.test.ts (mainGraph) przekroczył 10 s na wolnej maszynie GitHuba; lokalnie graf z main 3,3 s. Szybszy graf jest w #2253.
 
 ### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
 - Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
