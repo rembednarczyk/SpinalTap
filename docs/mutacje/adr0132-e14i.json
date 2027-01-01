@@ -259,6 +259,34 @@
       "tekst": "under: -3 }",
       "zamiana": "under: 0 }",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pasy zostają na spodniach przy doczytaniu kurtki",
+      "plik": "packages/engine/src/renderer/garment-wear.ts",
+      "tekst": "        this.belts.off(who);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pasy zostają na spodniach przy ponownym ubraniu",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "    this.belts.off(rig);\n    standing",
+      "zamiana": "    standing",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pasy nie wracają, gdy kurtka nie ma na co wejść",
+      "plik": "packages/engine/src/renderer/garment-wear.ts",
+      "tekst": "        this.belts.on(who);",
+      "zamiana": "        if (worn) this.belts.on(who);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ręce liczone ze spodni z pasami",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "    this.armsClearOf(rig);\n    this.belts.on(rig);",
+      "zamiana": "    this.belts.on(rig);\n    this.armsClearOf(rig);",
+      "oczekiwanie": "pada"
     }
   ]
 }
