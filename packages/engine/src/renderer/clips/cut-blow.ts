@@ -5,7 +5,7 @@ import { onToes, putOnToes } from "../toes-up";
 import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
-import { inLandingRoll, landsInRoll } from "./roll-at";
+import { inLandingRoll, landingRollAt, landsInRoll } from "./roll-at";
 import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
@@ -37,6 +37,8 @@ const STOP_FADE = 0.3;
 const HEAD_CALM = 1.2;
 /** A pose far from the next one (`calmOver`: a roll, a cover) gives way so soon at the earliest (s). */
 const CALM_FADE = 0.2;
+/** Stopped or struck in a landing's roll, the head and the hips go over into it no faster than this (m/s): a little faster than the roll has them go. */
+const ROLL_IN = 7.2;
 /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
 const BLOW = 0.2;
 const READY = 0.75;
@@ -384,7 +386,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
   /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
-  const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity);
+  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS);
+  const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);
   s.asked = null;
   s.calm = Infinity;
   const stopped = stopsNow(rig, speed, feet, low);
@@ -434,7 +437,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   }
   keep(rig, s.nodes, s.last);
   // Asked for by `calmOver` from its own frame; one under way may be cut by the next.
-  s.full = calmLeft(rig) > 0 ? keepFull(rig) : null;
+  s.full = calmLeft(rig) > 0 || landingRollAt(rig) !== null ? keepFull(rig) : null;
   s.seen = rig.dying === null;
   s.swing = sw;
   s.stagger = rig.stagger;
