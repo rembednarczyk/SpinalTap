@@ -71,6 +71,9 @@ describe("the light on the wet street", () => {
       expect(left("neon", flat, { n }) / left("neon", 0, { n }), `board ${flat}`).toBeCloseTo(fades(1.4, 3.2, flat), 0);
       for (const by of ["lamp", "rod", "neon"] as const) if (flat < 5) expect(left(by, flat), `${by} ${flat}`).toBeCloseTo(1, by === "lamp" ? 0 : 1);
     }
+    // A front's light looks out of its wall, and still goes as a front's, not as a board's.
+    for (const by of ["shop", "venue"] as const) expect(left(by, 2, { n, power: 2 }) / left(by, 0, { n, power: 2 }), by).toBeCloseTo(by === "shop" ? 1 : fades(0, 4.4, 2), 0);
+    expect(left("shop", 3.6, { n })).toBeGreaterThan(0.02);
     expect([left("shop", 5), left("own", 4), left("neon", 4, { n })]).toEqual([0, 0, 0]);
     expect(left("shop", 4)).toBeGreaterThan(0.01);
     expect(left("own", 3)).toBeGreaterThan(0.005);
@@ -158,13 +161,13 @@ describe("the stone under the neons' light on the wet street", () => {
 });
 
 describe("the mist of the wet look", () => {
-  const haze = (light: number, steps = 8, hue: Rgb = WHITE): number[] => {
+  const haze = (light: number, steps = 8, hue: Rgb = WHITE, far = 400): number[] => {
     held = () => [...hue, 1].map((c) => Math.sqrt((c * light) / 12));
-    return call("neonHaze", [[400, 0, 0], 400], { neonAir: [0, steps, 1, 1000] });
+    return call("neonHaze", [[far, 0, 0], far], { neonAir: [0, steps, 1, 1000] });
   };
   /** The light on the way before the puffs, as without the look: 0.18 of it a metre, from 10 to 50 m on. On a computer a street's far end has 1.3 of it, 62% of that amber. */
-  const own = (light: number, steps = 8): [number, number, number] => {
-    const edge = (i: number): number => 400 * (i / steps) ** 1.6;
+  const own = (light: number, steps = 8, far = 400): [number, number, number] => {
+    const edge = (i: number): number => far * (i / steps) ** 1.6;
     const lamps = hexOf("#f08c66");
     const amber = lamps.map((v) => v / (0.2126 * lamps[0]! + 0.7152 * lamps[1]! + 0.0722 * lamps[2]!));
     return [0, 1, 2].map((c) => Array.from({ length: steps }, (_, i) => {
@@ -177,6 +180,8 @@ describe("the mist of the wet look", () => {
 
   it("is 0.76 as thick where little light is and puffs up by 3.4 of it, 0.26 at the most", () => {
     for (const light of [0.002, 0.02, 0.1, 0.6, 4]) expect(haze(light)[0], String(light)).toBeCloseTo(puffed(own(light)[0]), 4);
+    // At other ways its readings stand elsewhere in the far end's light: at its edges too.
+    for (const far of [84, 92, 96, 104, 110, 116]) expect(haze(0.1, 8, WHITE, far)[2], String(far)).toBeCloseTo(puffed(own(0.1, 8, far)[0]) * (own(0.1, 8, far)[2] / own(0.1, 8, far)[0]) ** 1.1, 5);
     expect(haze(12)[0]).toBeGreaterThan(0.16);
     expect(haze(12)[0]).toBeLessThan(0.26);
   });
