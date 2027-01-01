@@ -3,6 +3,7 @@ import { EMPTY_INPUT, type MapTilePort } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
+import { FixedStepLoop } from "@seki/sim";
 import { MapTileStream, openMapTiles } from "@seki/sim/map-tiles";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
@@ -37,7 +38,7 @@ const titleOver = async (at: { readonly x: number; readonly z: number }, port: M
   const { createDebugApi } = await import("../src/debug-api");
   const ui = createUiStore();
   const s = new GameSession({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui, story: STORY_SOURCE, seed: () => 41, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high", traffic: "high", tiles: stream });
-  const debug = createDebugApi(s, ui, { paused: false }, () => ({}) as never, () => {});
+  const debug = createDebugApi(s, ui, new FixedStepLoop({ now: () => 0 }, { update() {}, render() {} }), () => ({}) as never, () => {});
   return { s, ui, stream, reads, debug };
 };
 
