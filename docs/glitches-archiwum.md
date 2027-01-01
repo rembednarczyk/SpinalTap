@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2302 Chwyt można zacząć w trakcie przewrotu
+- Ważność: S4 · Zasięg: przewrót obok przeciwnika i klawisz chwytu
+- Opis: Kontrola #2240: takedownCandidate nie sprawdza roll, przewrót gra dalej pod pozą trzymania. Stan sprzed zmiany. Razem z tym: trzymany zaraz po przewrocie ma skok głowy 1,86 m (dziś nieosiągalne, przewrót robi tylko gracz).
+- Status: naprawione (1.01, 2252 scalony); wcześniej: w PR (#2252); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2301 Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
+- Ważność: S4 · Zasięg: Seki, cios dokładnie na końcu przewrotu
+- Opis: Kontrola #2240, tak samo na main: cios celowo omija przejście. Sprawdzić najpierw, czy gracz może do tego doprowadzić.
+- Status: naprawione (1.01, 2252 scalony); wcześniej: w PR (#2252); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2300 Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
+- Ważność: S4 · Zasięg: Seki, ganger i policjant w osłonie, potrącenie autem
+- Opis: Kontrola #2240: poza potrącenia zastępuje całą pozę, więc przejście jej nie obejmuje; ze stania 0,13 m.
+- Status: naprawione (1.01, 2252 scalony); wcześniej: w PR (#2252); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-2307 Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dobre
 - Ważność: S4 · Zasięg: Krakowskie s 48 i 321, Grodzka d/1 s 86, rzadko
 - Opis: Kontrola #2239: krok w bok blokuje bryła, krok w tył auto (koniec makeWayForVan w van-way.ts). Po naprawie G-2283 zdarza się w 1 z 200 spotkań, na main było 15 z 215. Możliwa naprawa: przechodzień, który chwilę nie rusza z miejsca, idzie do przodu przed auto.

@@ -6383,24 +6383,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2300 Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
-- Ważność: S4 · Zasięg: Seki, ganger i policjant w osłonie, potrącenie autem
-- Opis: Kontrola #2240: poza potrącenia zastępuje całą pozę, więc przejście jej nie obejmuje; ze stania 0,13 m.
-- Status: w PR (#2252); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2301 Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
-- Ważność: S4 · Zasięg: Seki, cios dokładnie na końcu przewrotu
-- Opis: Kontrola #2240, tak samo na main: cios celowo omija przejście. Sprawdzić najpierw, czy gracz może do tego doprowadzić.
-- Status: w PR (#2252); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2302 Chwyt można zacząć w trakcie przewrotu
-- Ważność: S4 · Zasięg: przewrót obok przeciwnika i klawisz chwytu
-- Opis: Kontrola #2240: takedownCandidate nie sprawdza roll, przewrót gra dalej pod pozą trzymania. Stan sprzed zmiany. Razem z tym: trzymany zaraz po przewrocie ma skok głowy 1,86 m (dziś nieosiągalne, przewrót robi tylko gracz).
-- Status: w PR (#2252); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2303 Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - Ważność: S4 · Zasięg: twarde lądowanie w biegu
 - Opis: Autor #2240 (31.12), tak samo na main.
