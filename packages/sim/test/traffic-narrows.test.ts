@@ -172,6 +172,30 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect(roomBeforeNarrow(at(1, UP, n.from - 3, 0), at(2, DOWN, n.oFrom + 1, 4), 20)).toBeCloseTo(2, 9);
   });
 
+  it("one that stands on it with room by it stays till the other, already in it or past stopping before it, has driven by", () => {
+    const [place] = bend("hatchback") as readonly [Narrow];
+    const rooms = (s: number, v: number, from: number, oV: number): readonly (number | null)[] => {
+      const [stands, comes] = [at(1, UP, place.from + s, v, "hatchback"), at(2, DOWN, place.oFrom + from, oV, "hatchback")];
+      return [roomBeforeNarrow(stands, comes, 20), roomBeforeNarrow(comes, stands, 20)];
+    };
+    expect(rooms(1, 0, 0.5, 3)).toEqual([0, Infinity]);
+    // 0.4 m short of where it would stop before it: too late at 3 m/s, in time at 2, and then the one standing may go on.
+    expect(rooms(1, 0, -1.4, 3)).toEqual([0, Infinity]);
+    expect(rooms(1, 0, -1.4, 2)).toEqual([Infinity, null]);
+    // No room by it, both standing or both driving: the bodies' own rules.
+    expect([rooms(7, 0, 0.5, 3), rooms(1, 0, 0.5, 0), rooms(1, 3, 0.5, 3)]).toEqual([[null, null], [null, null], [null, null]]);
+  });
+
+  it("one whose body is already in the other's way goes first, though the other, as near, has the lower id", () => {
+    const [place] = bend("van") as readonly [Narrow];
+    const rooms = (short: number): readonly (number | null)[] => {
+      const [waits, goes] = [at(1, DOWN, place.oFrom - 0.98, 0.3, "van"), at(2, UP, place.from - short, 1.3, "van")];
+      return [roomBeforeNarrow(waits, goes, 20), roomBeforeNarrow(goes, waits, 20)];
+    };
+    expect(rooms(0.1)).toEqual([0, Infinity]);
+    expect(rooms(0.4)).toEqual([Infinity, 0]);
+  });
+
   it("of two places ahead the one it waits before holds it, first at the other or passed over there", () => {
     const [near, far] = bend("sedan") as readonly [Narrow, Narrow];
     const room = (s: number, o: number, v: number) => roomBeforeNarrow(at(1, UP, s, 4, "sedan"), at(2, DOWN, o, v, "sedan"), 60);

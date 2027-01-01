@@ -1,6 +1,6 @@
 import { routesLeftCheck } from "../content/traffic";
 import type { VehicleState } from "../world/components";
-import { type Vehicle, bodiesMeet, goesFirst, turnsOut } from "./traffic-bodies";
+import { type Vehicle, bodiesMeet, cannotStop, goesFirst, turnsOut } from "./traffic-bodies";
 import { type Sample, bodyAt, halfOf, meet, meetingSamples } from "./traffic-body-stretches";
 
 /**
@@ -134,11 +134,11 @@ export const narrowsBetween = (a: Vehicle, b: Vehicle): readonly Narrow[] => {
 /**
  * How far `self` may drive for `o` coming through a narrow place within `reach` ahead (m): up to just before it where
  * `o` is on it or goes first (`goesFirst`: one that can no longer stop, the nearer, the lower id), Infinity where
- * `self` does, so `o` waits outside it and no other rule need hold `self` for `o`. One that would go first but stands is
- * not held by `self`, and may not drive on for long (behind the player's car left on the bend, in a queue): `self` waits
- * for it only where it stands on the place and leaves no room by it. Null: none decides between them (none near, one is
- * past it, both already on it, one turns out of its lane's end there or stepped aside off its lane, one stands), and the
- * other rules do.
+ * `self` does, so `o` waits outside it and no other rule need hold `self` for `o`. Before who is first, one whose body is
+ * already in the other's way through goes: that one cannot get by it. One that would go first but stands is not held by
+ * `self`, and may not drive on for long (behind the player's car left on the bend, in a queue): with room by it, it lets
+ * `self` by and stays till `self` has driven on. Null: none decides between them (none near, one is past it, both already
+ * on it, one turns out of its lane's end there or stepped aside off its lane, one stands), and the other rules do.
  */
 export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number): number | null => {
   const [st, ot] = [self.vehicle, o.vehicle];
@@ -149,9 +149,18 @@ export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number): numb
     if (mine > reach || st.s > n.to || ot.s > n.oTo) continue;
     // On the turn a lane ends in it is the junction's: one turning out gives way to the street by `lookAhead`'s rules (G-2288).
     if (turnsOut(self, n.to - st.s) || turnsOut(o, n.oTo - ot.s)) continue;
+    // Is a body, where it is now, in the other's way through? Only one on the place or about to be can.
+    const inMine = theirs < STOP_SHORT && bodiesMeet(self, n.to - st.s, o, 0) !== null;
+    const inTheirs = mine < STOP_SHORT && bodiesMeet(o, n.oTo - ot.s, self, 0) !== null;
+    const [stands, oStands] = [st.v === 0, ot.v === 0];
+    // Both on it or past stopping before it, one standing with room by it: it stays till the other, let in by it, is by.
+    if (stands !== oStands && cannotStop(self, mine) && cannotStop(o, theirs) && !(stands ? inTheirs : inMine)) {
+      room = stands ? 0 : (room ?? Infinity);
+      continue;
+    }
     if (mine <= 0 && theirs <= 0) return null;
-    const first = goesFirst(self, mine, o, theirs);
-    if (!first && ot.v === 0 && !bodiesMeet(self, n.to - st.s, o, 0)) continue;
+    const first = inMine === inTheirs ? goesFirst(self, mine, o, theirs) : inTheirs;
+    if (!first && oStands && !inMine) continue;
     room = Math.min(room ?? Infinity, first ? Infinity : Math.max(0, mine - STOP_SHORT));
   }
   return room;
