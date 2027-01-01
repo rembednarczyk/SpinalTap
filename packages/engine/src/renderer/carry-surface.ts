@@ -13,7 +13,18 @@ export type Shares = ReadonlyMap<number, number>;
 export interface SurfacePoint {
   readonly at: Vector3;
   readonly on: Shares;
+  /** Of a garment worn over the model's own clothes, or of what was laid over it. */
+  readonly outer: boolean;
 }
+
+/** Where a line from outside comes to the clothes: how far along it, the bones there. */
+export interface Hit {
+  readonly far: number;
+  readonly on: Shares;
+  readonly outer: boolean;
+}
+
+type Face = readonly [number, number, number];
 
 /** Bones whose cloth and skin no belt goes round: the arms held out at rest, the head, what hangs on springs. */
 const ASIDE = /(upperarm|lowerarm|hand|thumb|index|middle|ring|little|head|neck|hair|eye|face|sec|dent)/;
@@ -28,10 +39,10 @@ export const mixed = (parts: readonly (readonly [Shares, number])[]): Shares => 
 
 export class CarrySurface {
   private readonly points: SurfacePoint[] = [];
-  private readonly triangles: (readonly [number, number, number])[] = [];
+  private readonly triangles: Face[] = [];
 
-  /** Adds what `mesh` draws; `toBody` takes its points at rest to the body's measures. */
-  read(mesh: AbstractMesh, toBody: Matrix): void {
+  /** Adds what `mesh` draws; `toBody` takes its points at rest to the body's measures; `outer` for a garment. */
+  read(mesh: AbstractMesh, toBody: Matrix, outer: boolean): void {
     const at = mesh.getVerticesData(VertexBuffer.PositionKind);
     const bones = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
     const raw = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
@@ -45,7 +56,7 @@ export class CarrySurface {
       if (known !== undefined) return known;
       const on = mixed([0, 1, 2, 3].map((k) => [new Map([[bones[v * 4 + k]!, 1]]), weights[v * 4 + k]!] as const));
       const off = [...on].reduce((n, [bone, w]) => n + (aside[bone] ? w : 0), 0);
-      const own = off > 0.5 ? null : this.points.push({ at: Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), toBody), on }) - 1;
+      const own = off > 0.5 ? null : this.points.push({ at: Vector3.TransformCoordinates(new Vector3(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!), toBody), on, outer }) - 1;
       taken.set(v, own);
       return own;
     };
@@ -73,9 +84,38 @@ export class CarrySurface {
         if (di < 0 === dj < 0) continue;
         const s = di / (di - dj);
         const [a, b] = [this.points[i]!, this.points[j]!];
-        out.push({ at: Vector3.Lerp(a.at, b.at, s), on: mixed([[a.on, 1 - s], [b.on, s]]) });
+        out.push({ at: Vector3.Lerp(a.at, b.at, s), on: mixed([[a.on, 1 - s], [b.on, s]]), outer: a.outer });
       }
     return out;
+  }
+
+  /** The triangles no farther than `off` from the plane through `origin` across `normal`: the ones lines near it can meet. */
+  near(origin: Vector3, normal: Vector3, off: number): Face[] {
+    const far = this.points.map((p) => Vector3.Dot(p.at.subtract(origin), normal));
+    return this.triangles.filter((t) => Math.min(far[t[0]]!, far[t[1]]!, far[t[2]]!) < off && Math.max(far[t[0]]!, far[t[1]]!, far[t[2]]!) > -off);
+  }
+
+  /** The first of `faces` on the line from `from` along `way` (unit), no farther than `most`. */
+  hit(faces: readonly Face[], from: Vector3, way: Vector3, most: number): Hit | null {
+    let best: { far: number; face: Face; u: number; v: number } | null = null;
+    for (const face of faces) {
+      const a = this.points[face[0]]!.at;
+      const [e, f] = [this.points[face[1]]!.at.subtract(a), this.points[face[2]]!.at.subtract(a)];
+      const p = Vector3.Cross(way, f);
+      const det = Vector3.Dot(e, p);
+      if (Math.abs(det) < 1e-12) continue;
+      const t = from.subtract(a);
+      const u = Vector3.Dot(t, p) / det;
+      if (u < 0 || u > 1) continue;
+      const q = Vector3.Cross(t, e);
+      const v = Vector3.Dot(way, q) / det;
+      if (v < 0 || u + v > 1) continue;
+      const far = Vector3.Dot(f, q) / det;
+      if (far >= 0 && far <= most && (!best || far < best.far)) best = { far, face, u, v };
+    }
+    if (!best) return null;
+    const [a, b, c] = best.face.map((i) => this.points[i]!) as [SurfacePoint, SurfacePoint, SurfacePoint];
+    return { far: best.far, on: mixed([[a.on, 1 - best.u - best.v], [b.on, best.u], [c.on, best.v]]), outer: a.outer };
   }
 
   /** Points of the clothes, and the middles of their triangles, within a box given by `inside`. */

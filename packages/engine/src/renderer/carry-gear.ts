@@ -138,7 +138,7 @@ export class CarryGear {
   /** What the figures of one file and one outfit share, by the trousers' geometry of the file. */
   private readonly made = new WeakMap<GeometryClass, Map<string, Made>>();
 
-  constructor(private readonly scene: Scene) {}
+  constructor(private readonly scene: Scene, private readonly lite = false) {}
 
   /**
    * Puts on what the look's weapons are carried in, over `clothes` (the model's and the garments' that show); null where
@@ -190,8 +190,8 @@ export class CarryGear {
     const figure = figureOf(host, toBody, clothes.some((m) => isGarment(m)));
     if (!figure) return null;
     const surface = new CarrySurface();
-    for (const m of clothes) surface.read(m, m.computeWorldMatrix(true).multiply(fromWorld));
-    const carried = layCarry(surface, kit, figure);
+    for (const m of clothes) surface.read(m, m.computeWorldMatrix(true).multiply(fromWorld), isGarment(m));
+    const carried = layCarry(surface, kit, figure, this.lite);
     if (carried.shape.faces.length === 0) return null;
     const toMesh = Matrix.Invert(toBody);
     const made = { geometry: geometryWith(this.scene, host, carried, toMesh), carried, toMesh };
