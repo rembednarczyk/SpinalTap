@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../../world/components";
 import { type GroundField, MAX_WALK_SLOPE, groundOf, heightApart } from "../../world/ground";
-import { STEP_HEIGHT } from "../movement-system";
+import { STEP_HEIGHT } from "../step";
 import { type Detour, FAR, FLEE_FAR_WINDOW, FLEE_WINDOW, type Field, NEAR_WINDOW, type Window, distOf, downhill, fieldFor, grow, growThrough, nearest, outsideWindow } from "./nav-field";
 import { CLEARANCE, NAV_CELL, ON_FLIGHT, type Raster, byLedge, cellCentre, cellIndex, cellRange, pastLedgeOnWay } from "./nav-raster";
 import { wallOnWay } from "./nav-walls";
@@ -233,6 +233,19 @@ export const detourStep = (world: World<Entity>, from: Vec3, goal: Vec3, win: Wi
   if (outsideWindow(win, from, goal)) return null;
   const d = planDetour(world, from, goal, [], win);
   return d ? followDetour(d, from) : null;
+};
+
+/**
+ * How far one at `from` walks to `goal` on this floor (m): straight, or round by the near window as `detourStep` leads; Infinity with no way there,
+ * outside that window too (he would walk straight at it, up to the first wall).
+ */
+export const walkLength = (world: World<Entity>, from: Vec3, goal: Vec3): number => {
+  if (heightApart(world, goal, from) > SAME_FLOOR) return Infinity;
+  if (straightWalk(world, from, goal)) return Math.hypot(goal.x - from.x, goal.z - from.z);
+  const field = outsideWindow(NEAR_WINDOW, from, goal) ? null : (planDetour(world, from, goal)?.field ?? null);
+  const start = field ? startOf(field, from) : -1;
+  // Half cells to metres.
+  return field && start >= 0 ? (distOf(field, start) * NAV_CELL) / 2 : Infinity;
 };
 
 /** How many cells cell `c` lies in from the edge of its raster: the edge's cells are 0. */

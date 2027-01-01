@@ -11,7 +11,7 @@ import { disguisedSight } from "./disguise-sight";
 import { weatherSightShare } from "./weather-sight";
 import { detectionPaceOf } from "../../world/progression-ops";
 import { sparesUnarmed } from "./ganger-restraint";
-import { onCallCrew } from "../../world/police-crew";
+import { onCallCrew } from "../../world/police-on-call";
 
 /*
  * What a ganger knows (ADR-0024, ADR-0029): sight of the player and of a victim, a guard's

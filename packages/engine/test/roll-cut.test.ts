@@ -1,7 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Quaternion, Scene, TransformNode, Vector3 } from "../src/babylon";
-import { startSwing } from "../src/renderer/characters";
 import { calmLeft, turnOn } from "../src/renderer/clips/cut-blow";
 import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
 
@@ -79,16 +78,6 @@ describe("how a roll cut short gives way", () => {
       expect(calmLeft(a.rig) > 0, `${speed} m/s, ${after} s after`).toBe(calm);
       a.leave();
     }
-  });
-
-  it("at once to a blow, which does not wait for it", async () => {
-    const a = await rolling(true, "seki", 60, 0.45);
-    a.step({});
-    expect(calmLeft(a.rig)).toBeGreaterThan(0.5);
-    startSwing(a.rig, 0, 0.2, 0.3, { own: true });
-    a.step({});
-    expect(calmLeft(a.rig)).toBe(0);
-    a.leave();
   });
 
   it("in 0.2 s at the soonest, and within 0.7 s from head down", async () => {

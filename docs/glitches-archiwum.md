@@ -2,6 +2,79 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2307 Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dobre
+- Ważność: S4 · Zasięg: Krakowskie s 48 i 321, Grodzka d/1 s 86, rzadko
+- Opis: Kontrola #2239: krok w bok blokuje bryła, krok w tył auto (koniec makeWayForVan w van-way.ts). Po naprawie G-2283 zdarza się w 1 z 200 spotkań, na main było 15 z 215. Możliwa naprawa: przechodzień, który chwilę nie rusza z miejsca, idzie do przodu przed auto.
+- Status: naprawione (1.01, 2249 scalony); wcześniej: w PR #2249; wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2306 Przechodnie zastygają przy aucie, które stoi przed Seki
+- Ważność: S4 · Zasięg: ulice piesze, gdy Seki stoi przed autem kilka minut
+- Opis: Kontrola #2239: na Krakowskim s 430, gdy Seki stoi 3 minuty przed autem, przy aucie stoi nieruchomo do 5 przechodniów, do ok. 160 s, tak samo na main.
+- Status: naprawione (1.01, 2249 scalony); wcześniej: w PR #2249; wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2305 Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- Ważność: S3 · Zasięg: Grodzka, poranne dostawy
+- Opis: Kontrola #2239: auto dostawcze staje na s 114 przed wrogiem hebi-grodzka-bridge-2 (651,2; 69,3) w ziarnach 1, 2, 11 i 12, tak samo na main. To wrogowie na stałym miejscu, więc zmiana dla przechodniów (G-2283) ich nie dotyczy.
+- Status: naprawione (1.01, 2249 scalony); wcześniej: w PR #2249; wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2320 Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
+- Ważność: S4 · Zasięg: wzór vlepki, 20 miejsc, jedno przy (395,18; −60,15) w okolicy kościoła św. Ducha
+- Opis: Kontrola #2246: zmienić na „MOKRO ALE CIEPŁO” przy najbliższym przeliczeniu atlasu (razem z G-2288, które i tak przelicza kafle).
+- Status: naprawione (1.01, 2250 scalony); wcześniej: w PR #2250; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
+- Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
+- Opis: Kontrola #2230 (31.12), wezwanie calls 74 143 2417: auto ruchu staje i nie rusza, dopóki radiowóz stoi za nim, a radiowóz czeka na auto (co najmniej 165 s). Rozwiązuje się tylko, gdy Seki przestaje na nie patrzeć. Tak samo na main przed #2230.
+- Status: naprawione (1.01, 2250 scalony); wcześniej: w PR #2250; wcześniej: potwierdzone; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-*, systems/traffic)
+- Zgoda użytkownika z 31.12, po scaleniu graffiti: skręt z końca pasa na pas, który biegnie dalej (`ontoLanes` w `traffic-merges.ts` z drugim progiem dla skrętu), na 41 z 53 końców; łuk od 4 m, cały na jezdni. Potem `pnpm map:przelicz --od osm:props` i złote ślady ruchu.
+
+### G-2291 Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje przy ścianie
+- Ważność: S3 · Zasięg: wezwania calls 30 20, ziarna 7001 i 7103; ściana przy (293; 126), postój przy (283; 132)
+- Opis: Druga kontrola #2230 (31.12): wóz trze o ścianę 0,5-1,0 kJ, stoi z pełnym gazem i rusza dopiero po przestawieniu; dojazd 62,2 i 71,5 s (przed #2230 52,5 i 61,3 s, 0,8-1,5 kJ). Przyczyna istniała przed #2230.
+- Status: naprawione (1.01, 2244 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-driver, police-turn)
+
+### G-2310 Tłum omija ścianę kliniki szerzej niż inne ściany
+- Ważność: S4 · Zasięg: Krakowskie Przedmieście 7, w67499277
+- Opis: Pomiar: przechodnie trzymają się 32 cm dalej od tej ściany niż od sąsiednich. Podejrzana bryła portalu szersza od rysunku.
+- Status: naprawione (31.12, 2247 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2309 Dwa tory pieszych kończą się na przeszkodzie
+- Ważność: S4 · Zasięg: w436266760 przy (559,9; 103,5) i w56965515 przy (733,1; 160,9)
+- Opis: Pomiar przy #2231: przechodzień idący torem staje na dobre; na pierwszym torze jest odcinek 1,1 m poniżej otoczenia. Sprawdzić razem z NMT i kuratorem.
+- Status: naprawione (31.12, 2247 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2304 Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym runnerze
+- Ważność: S4 · Zasięg: CI, zadanie Unit test time
+- Opis: #2238 (400a7b40f), zmiana tylko w engine: test kolejności aut kafli przekroczył próg czasu, cały przebieg był wolniejszy niż main. Skrócić test albo podzielić (it.each), progu nie podnosić.
+- Status: naprawione (31.12, 2247 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2308 Seki zatrzymuje się tuż za schodami w dwóch miejscach
+- Ważność: S3 · Zasięg: (603,1; −184,6) i (−288,7; −6,5)
+- Opis: Pomiar przy #2231: po zejściu ze stopni postać staje na granicy schodów i terenu i trzeba obejść to miejsce. Niesprawdzone, czy to próg terenu, czy bryła.
+- Status: odrzucone (31.12): nie glitch. Oba biegi kończą się w OSM na obrysie budynku: przy sądzie Seki staje przy widocznym murze z oknami, przy archikatedrze przy zamkniętych drzwiach portalu. Potwierdziła kontrola #2247 podglądem w grze.
+- Pakiet właściciela: packages/sim
+
+### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
+- Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
+- Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).
+- Status: naprawione (31.12, 2239 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2283 Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
+- Ważność: S3 · Zasięg: Krakowskie Przedmieście, Grodzka (581; -17) i (607; 12), Przechodnia (331; -154), ławka przy (125; -55), pora dostaw 6-11
+- Opis: Kontrola #2226, tak samo na main: auto i idący przechodzień stoją naprzeciw siebie ponad 40 s (przechodzień 1,4 m z boku auta), a mieszkaniec na stałym miejscu zatrzymuje auto na dobre. W 18 przejazdach (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6) takich korków jest 6, przed #2226 było 18. Kierunek: przechodzień ustępuje autu po kilku sekundach, a stałe miejsca ludzi omijają linię dostaw.
+- Status: naprawione (31.12, 2239 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-1388 Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
 - Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
 - Opis: cover-clips.ts, stepCover: gałąź if (!c) kasuje stan, gdy wyjście się nie zaczęło; głowa 0,50 m, tułów 42° w jednej klatce. ADR: wyjście dogrywa się po zniknięciu pola, kod robi to tylko przy malejącym amount. Weryfikator ADR-0129 e1, 17.12.

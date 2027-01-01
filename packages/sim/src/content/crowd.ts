@@ -2,6 +2,9 @@ import { SpatialHash, pointInPairRingEvenOdd, segmentDistance } from "@seki/core
 import { DISTRICT_M0_PROPS } from "./district-m0";
 import { KANAL_PROPS } from "./district-kanal";
 import { METRO_FOOTPRINTS } from "./metro";
+import { P2_CUTTING } from "./alchemia/p2";
+import { HALL } from "./alchemia/plan";
+import { BEDS } from "./alchemia/plaza";
 import { inBuilding, nearestWall } from "./lublin/places";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { bodyClearance, bodyNear } from "./furniture-index";
@@ -78,8 +81,11 @@ const loopAround = (line: readonly Pt[], half: number): Pt[] => {
 
 type Block = { minX: number; maxX: number; minZ: number; maxZ: number };
 
-/** The game's own solid blocks on the streets (the wreck, the van, crates, the metro pavilions): routes keep off them too. */
-export const CROWD_BLOCKS: readonly Block[] = lazyArray(() => solidBlocks([...DISTRICT_M0_PROPS, ...KANAL_PROPS]).concat(METRO_FOOTPRINTS));
+/** What of Alchemia stands by the map's alleys (G-2316): the food hall, the plaza's beds, and P-2's cutting, a pit with walls up to a parapet. They are no blocks of its scene. */
+const ALCHEMIA_BLOCKS: readonly Block[] = lazyArray(() => [P2_CUTTING, HALL, ...BEDS.map((b) => ({ minX: b.x0, maxX: b.x1, minZ: b.z0, maxZ: b.z1 }))]);
+
+/** The game's own solid blocks on the streets (the wreck, the van, crates, the metro pavilions, Alchemia): routes keep off them too. */
+export const CROWD_BLOCKS: readonly Block[] = lazyArray(() => solidBlocks([...DISTRICT_M0_PROPS, ...KANAL_PROPS]).concat(METRO_FOOTPRINTS, ALCHEMIA_BLOCKS));
 
 /** Clearance a route keeps from the game's blocks (the walkers' own offset and a body included). */
 export const BLOCK_CLEARANCE = 0.9;
@@ -134,12 +140,12 @@ const blockGrid = (list: readonly Block[]): SpatialHash<Block> => {
 };
 const blockGap = (b: Block, x: number, z: number): number => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
 /**
- * `CROWD_BLOCKS` by their boxes in 16 m cells (`SpatialHash`): the metro's from its plan on first use, a scene's (M0's,
+ * `CROWD_BLOCKS` by their boxes in 16 m cells (`SpatialHash`): the metro's and Alchemia's from their plans on first use, a scene's (M0's,
  * the Old Town's) the first time a point near its site asks (ADR-0115 B3c6d1c), as `nearGame` takes the scenes' blocks:
  * a scene's site holds its blocks' footprints (`game-scenes.ts`, tested), so the others' props, on their own terrain,
  * are not made for it. A test visits the few within `BLOCK_CLEARANCE`.
  */
-const planBlocks = lazy(() => blockGrid(METRO_FOOTPRINTS));
+const planBlocks = lazy(() => blockGrid([...METRO_FOOTPRINTS, ...ALCHEMIA_BLOCKS]));
 const sceneBlocks = lazy(() => GAME_SCENES.filter((s) => CROWD_BLOCK_SCENES.has(s.name)).map((s) => ({ site: s.site, grid: lazy(() => blockGrid(bakedSceneBlocks(s.name).solid)) })));
 const nearIn = (grid: SpatialHash<Block>, x: number, z: number): boolean =>
   grid.some(x - BLOCK_CLEARANCE, z - BLOCK_CLEARANCE, x + BLOCK_CLEARANCE, z + BLOCK_CLEARANCE, (b) => blockGap(b, x, z) < BLOCK_CLEARANCE);
@@ -339,18 +345,19 @@ const fenceOut = (along: number, out: number): Pt => [Math.round((406.1 + 0.437 
 /** The market's and the docks' own lanes (ADR-0041), placed with their set pieces. */
 const SET_PIECE_LANES: readonly CrowdLane[] = [
   // The market in Alchemia (ADR-0074): round the east of T1 in front of the food hall, clear of
-  // Hana's cart and Oyaji's back door, and along the path to Świętoduska west of the plot.
+  // Hana's cart and Oyaji's back door and short of the seats down the plaza's stairs (z 78.5), and along the path to
+  // Świętoduska west of the plot, as far as P-2's cutting leaves room (G-2316).
   {
     id: "targ-square",
     chunk: MARKET_CHUNK,
     points: [
       [430.5, 61],
       [446.5, 61],
-      [446.5, 80],
-      [433, 80],
+      [446.5, 77],
+      [433, 77],
     ],
   },
-  { id: "targ-stalls", chunk: MARKET_CHUNK, points: [fenceOut(-5.5, 2.7), fenceOut(37.5, 2.7), fenceOut(37.5, 4.5), fenceOut(-5.5, 4.5)] },
+  { id: "targ-stalls", chunk: MARKET_CHUNK, points: [fenceOut(-5.5, 2.7), fenceOut(21.5, 2.7), fenceOut(21.5, 4.5), fenceOut(-5.5, 4.5)] },
   // W-3 (ADR-0082): the workers' round of the east yard and the pickup yard, along the east
   // fence, west along the basin's railing short of the container, back east under row N's wall,
   // south past the chamber.

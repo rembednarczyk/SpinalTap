@@ -29,7 +29,7 @@ export const walkRoutine = (ctx: SimContext, self: Walker, dt: number): void => 
   // A resident on a route of the crowd (ADR-0041).
   if (p.lane) {
     const walker = self as Parameters<typeof walkLane>[1];
-    if (!makeWayForVan(ctx, walker)) walkLane(ctx, walker, dt);
+    if (!makeWayForVan(ctx, walker, dt)) walkLane(ctx, walker, dt);
     return;
   }
   // A carrier walks slower with its load (ADR-0128).

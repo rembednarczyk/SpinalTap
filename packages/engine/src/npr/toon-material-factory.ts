@@ -19,6 +19,7 @@ import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
 import { SHEET, SHEET_MAP, SHEET_SAMPLER, SHEET_TONES, SHEET_UNIFORMS, SHEET_VERTEX_TONE, type SheetTone, vertexToned } from "./sheet-tones";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
+import { GRAFFITI, GRAFFITI_SAMPLER } from "./wall-graffiti";
 import { WORN, WORN_LITE } from "./wall-wear";
 import { WET_MIRROR, WET_MIRROR_LITE } from "./wet-mirror";
 import { WET_PANE_UNIFORMS } from "./wet-panes";
@@ -128,14 +129,15 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     scene,
     { vertexSource: TOON_VERTEX, fragmentSource: dentedFragment(TOON_FRAGMENT) },
     {
-      attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
+      attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal", ...(p.graffiti ? ["uv"] : [])],
       uniforms: [...UNIFORMS, ...(look.rooms && p.city === "facade" ? [POND_CLOCK] : []), ...(figured(p, look) ? [...FIGURE_NEON_UNIFORMS, ...(sheet ? FIGURE_NEON_SIDE_UNIFORMS : [])] : []), ...(sheet ? SHEET_UNIFORMS : [])],
-      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : []), ...(shade ? [SHEET_SAMPLER] : [])],
+      samplers: [...SAMPLERS, ...(p.graffiti ? [GRAFFITI_SAMPLER] : []), ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : []), ...(shade ? [SHEET_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),
         ...(p.vertexFlags ? ["DRESS_FLAGS"] : []),
         ...(p.city === "facade" ? ["UV1", "UV2", "FACADE"] : p.city === "ground" ? ["UV1", "UV2", "MAP_GROUND"] : []),
+        ...(p.graffiti && !texture ? ["UV1", GRAFFITI] : []),
         ...(p.water ? ["WATER_MASK"] : []),
         ...extra,
         ...(env ? ["ENV_REFLECT"] : []),

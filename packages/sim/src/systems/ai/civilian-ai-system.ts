@@ -7,7 +7,7 @@ import { followSchedule } from "../../world/schedule";
 import { incapacitated } from "../../world/takedown";
 import { activityOf } from "../../world/activity";
 import { worldTimeScale } from "../ability-system";
-import { STEP_HEIGHT } from "../movement-system";
+import { STEP_HEIGHT } from "../step";
 import { CIVILIAN_TREE } from "./civilian-tree";
 import { type Walker, holdLanePlace, laneSpot } from "./crowd-walk";
 import { walkRoutine } from "./passerby-walk";
