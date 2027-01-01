@@ -97,7 +97,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1023: ID · ważność · status · pakiet · tytuł)
+## Glitche (1025: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1090,7 +1090,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
 - G-2341 · S4 · zgłoszone · sim · Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
 - G-2342 · S4 · zgłoszone · sim · Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
-- G-2346 · S4 · zgłoszone · packages/app · Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego o…
 - G-2347 · S3 · zgłoszone · packages/app · Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą ka…
 - G-2348 · S4 · zgłoszone · packages/app · Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
 - G-2349 · S4 · zgłoszone · engine · Łatki na rękawie kurtki Hebi: żółte pola rozpadają się na kilka drobnych
@@ -1121,6 +1120,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2375 · S3 · w PR · packages/sim · Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93;…
 - G-2376 · S4 · zgłoszone · packages/engine · Przewrót po lądowaniu rozpoznaje koniec ciosu po równej stałej, a trzy warunki…
 - G-2377 · S3 · zgłoszone · packages/sim · Plac Zamkowy: auto trasy 60 stoi na końcu pasa, a trasa 61 w nie wjeżdża
+- G-2378 · S3 · zgłoszone · packages/engine · Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
+- G-2379 · S4 · zgłoszone · packages/engine · Nowe cieniowanie: pięć miejsc bez testu
+- G-2380 · S4 · zgłoszone · packages/engine · Kafle mgły neonów: zmiana rozmiaru okna bez testu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
