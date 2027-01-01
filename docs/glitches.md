@@ -6793,6 +6793,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: 20 faz biegu przy trzech prędkościach: biodra do 8 cm na klatkę przy lądowaniu z kopnięcia
 
+### G-2382 Generator dźwięków: liczba wirników i promień wydechu z karty działają nie jak w fizyce
+- Ważność: S4 · Zasięg: packages/engine/src/audio/gen, tools/dzwieki; gra tego nie ładuje
+- Opis: Podwojenie liczby wirników ścisza o 3 dB zamiast dodać ok. 3 dB. Pole tail nic nie robi, granica 600 Hz jest na sztywno. Pętla silnika w próbie ma zamkniętą przepustnicę w czasie zmiany biegu (jazda.ts), czego gra nie robi. Brak testu przy częstotliwości innej niż 48 kHz; strażnik importu siedzi w teście ze skrótami i liczy się przy każdej zmianie packages/*/src (kontrola #2263, 01.01).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: podwojenie wirników głośniej o 2-4 dB, tail zmienia widmo, test przy 44,1 kHz; przed następną próbą i przed etapem na żywo
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
