@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Quaternion, type TransformNode } from "../src/babylon";
 import { startStagger, startSwing } from "../src/renderer/characters";
+import { calmLeft } from "../src/renderer/clips/cut-blow";
 import { ROLL_DISTANCE, ROLL_TIME, rollPathAt } from "../../sim/src/world/roll";
 import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
 
@@ -262,6 +263,19 @@ describe("the roll of a hard landing (G-2303)", () => {
       const { far, low } = does(a, fps, KICKS.kicks!, at, () => void (++k === Math.round((at + 0.12) * fps) && startStagger(a.rig, STAGGER)));
       expect(far, `${at} s after she lands`).toBeLessThan(most);
       expect(low, `${at} s after she lands`).toBeGreaterThan(-0.05);
+      a.leave();
+    }
+  });
+
+  it.each([60, 30] as const)("such a kick and a heavy blow have all of her as they land, %i frames a second: the roll is gone by then", async (fps) => {
+    for (const [deed, { windup }] of [[{ kick: true }, KICK], [{ heavy: true }, HEAVY]] as const) for (const at of [0.2, 0.3, 0.4]) {
+      const a = await jumps.actor(true, "seki", fps);
+      let left: number | null = null;
+      does(a, fps, deed, at, () => {
+        if (left === null && (a.rig.swing?.elapsed ?? 0) >= windup - 1e-6) left = calmLeft(a.rig);
+      });
+      expect(left, `${windup} s windup, ${at} s after she lands`).not.toBeNull();
+      expect(left, `${windup} s windup, ${at} s after she lands`).toBeLessThan(0.1);
       a.leave();
     }
   });
