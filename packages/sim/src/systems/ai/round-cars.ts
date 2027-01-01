@@ -130,7 +130,7 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
     const on = onward(p);
     if (on && open(p, on.to)) {
       // Past the corner already he goes on to where it leads, not back to it.
-      const past = apart(from, on.to) >= AT_CORNER && open(from, on.to);
+      const past = open(from, on.to);
       const l = (past ? apart(from, on.to) : cost[best]! + apart(p, on.to)) + on.rest;
       if (l < length) [way, length] = [past ? on.to : (first[best] ?? on.to), l];
     }
