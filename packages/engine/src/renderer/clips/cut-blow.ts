@@ -90,6 +90,7 @@ export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way
   const own = rotationOf(node);
   const by = Quaternion.Inverse(own).multiplyInPlace(q);
   if (Quaternion.Dot(by, way) < 0) by.scaleInPlace(-1);
+  way.copyFrom(by);
   const half = Math.acos(Math.max(-1, Math.min(1, by.w)));
   const k = half < 1e-6 ? w : Math.sin(half * w) / Math.sin(half);
   const turned = own.multiply(new Quaternion(by.x * k, by.y * k, by.z * k, Math.cos(half * w)));
