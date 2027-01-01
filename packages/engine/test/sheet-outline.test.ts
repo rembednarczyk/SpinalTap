@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { FreeCamera, type Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from "../src/babylon";
 import { SHEET_GLASS_WIDTH, SHEET_HAIR_WIDTH, SHEET_OUTLINE_WIDTH, drawSheetLinesBehind, glassWidth, stepsBehind } from "../src/npr/outline";
 
+import { ToonMaterials } from "../src/npr/toon-material";
+
 /** The drawn lines of the sheet shading (ADR-0142 C2): how wide they are and where they lie. */
 
 describe("the line round a pair of glasses", () => {
@@ -17,6 +19,16 @@ describe("the line round a pair of glasses", () => {
     expect([5, 9].map((d) => glassWidth(d, 1))).toEqual([0, 0]);
     // A longer lens has smaller pixels.
     expect(glassWidth(0.5, 2)).toBeCloseTo(glassWidth(0.5, 1) / 2, 8);
+  });
+});
+
+describe("the widths", () => {
+  it("are 3 mm round the body, 3.5 round the hair and 2.5 at most round glasses", () => {
+    expect([SHEET_OUTLINE_WIDTH, SHEET_HAIR_WIDTH, SHEET_GLASS_WIDTH]).toEqual([0.003, 0.0035, 0.0025]);
+  });
+  it("are drawn behind only in the sheet shading: today's renderer of lines stays as it is", () => {
+    const drawnBy = (sheet: boolean) => { const scene = new Scene(new NullEngine()), own = scene.getOutlineRenderer().render; new ToonMaterials(scene, undefined, null, undefined, true, sheet); return scene.getOutlineRenderer().render === own; };
+    expect([drawnBy(false), drawnBy(true)]).toEqual([true, false]);
   });
 });
 

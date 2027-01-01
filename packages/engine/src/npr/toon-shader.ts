@@ -174,7 +174,7 @@ void main(void) {
   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.
 #ifdef SHEET
   // The roots of dyed hair, black in its file, are dark in its colour: in the shade they were holes between the locks.
-  albedo *= max(0.3 + 0.85 * dot(raw, vec3(0.299, 0.587, 0.114)), sheetKind == vec2(0.0) ? ${SHEET_LOOK.roots} : 0.0);
+  albedo *= max(0.3 + 0.85 * dot(raw, vec3(0.299, 0.587, 0.114)), abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ? 0.0 : ${SHEET_LOOK.roots});
 #else
   albedo *= 0.3 + 0.85 * dot(raw, vec3(0.299, 0.587, 0.114));
 #endif

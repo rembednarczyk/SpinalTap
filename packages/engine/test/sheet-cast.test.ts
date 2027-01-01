@@ -97,7 +97,12 @@ describe("the cast in the sheet shading", () => {
 
 describe("the cast in today's shading", () => {
   it("has nothing of the sheet's: no tone on a material, no line of its own", async () => {
-    for (const m of (await dressed(false)).flat()) {
+    const [, kaito] = await dressed(false);
+    // Its hair keeps the file's normals, which the egg's are not, and no texture of a shade is laid.
+    const own = kaito!.filter((m) => toonSourceOf(m)!.source.part === "hair").flatMap((m) => { const at = m.getVerticesData(VertexBuffer.PositionKind)!, n = m.getVerticesData(VertexBuffer.NormalKind)!; return [...new Set(m.getIndices()!)].filter((i) => Math.abs(at[3 * i]!) > 0.03 && at[3 * i]! * n[3 * i]! < 0); });
+    expect(own.length).toBeGreaterThan(0);
+    for (const m of kaito!) expect(toonSourceOf(m)!.source.shade).toBeNull();
+    for (const m of kaito!) {
       expect(definesOf(m).filter((d) => d.startsWith("SHEET"))).toEqual([]);
       expect([m.renderOutline ? m.outlineWidth : 0]).not.toEqual([SHEET_HAIR_WIDTH]);
     }

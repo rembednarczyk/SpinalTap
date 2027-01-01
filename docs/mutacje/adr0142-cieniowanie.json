@@ -139,8 +139,8 @@
   {
    "nazwa": "nasady także na ubraniu",
    "plik": "packages/engine/src/npr/toon-shader.ts",
-   "tekst": "sheetKind == vec2(0.0) ?",
-   "zamiana": "sheetKind.x == 0.0 ?"
+   "tekst": "abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ?",
+   "zamiana": "abs(sheetKind.x) > 0.0 ?"
   },
   {
    "nazwa": "bez barwy sRGB",

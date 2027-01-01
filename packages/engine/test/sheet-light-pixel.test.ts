@@ -108,6 +108,13 @@ describe("the paint", () => {
     expect(c(1) / c(0)).toBeCloseTo(0.7354 / 0.5, 2);
   });
 
+  it("of dyed hair is half of its colour at the black roots of its file and none brighter for it; of dyed cloth it goes down to 0.3", () => {
+    const dyed = (v: number, tone: SheetTone) => paint({ tone, defines: ["TEXTURE", "TINT"], texel: [v, v, v], with: { baseColor: [0.4, 0.4, 0.4], sheetKind: tone === "hair" ? [0, 0] : [0, 0.000001] } })[1]!;
+    expect(dyed(0, "hair") / dyed(0.9, "hair")).toBeCloseTo(0.5 / (0.3 + 0.85 * 0.9), 4);
+    expect(dyed(0.25, "hair") / dyed(0.9, "hair")).toBeCloseTo((0.3 + 0.85 * 0.25) / (0.3 + 0.85 * 0.9), 4);
+    expect(dyed(0, "cloth") / dyed(0.9, "cloth")).toBeCloseTo(0.3 / (0.3 + 0.85 * 0.9), 3);
+  });
+
   it("of a file painted for today's shading goes back to its drawing's hue and is darker, but for what is bright", () => {
     const at = (texel: V3, sheetFilm: number) => paint({ defines: ["TEXTURE"], texel, with: { sheetFilm, baseColor: [1, 1, 1] } });
     const back = (texel: V3) => of(at(texel, 1), at(texel, 0));
