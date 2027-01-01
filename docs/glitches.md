@@ -6629,6 +6629,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
 
+### G-2355 Strzelający strażnicy Tessenu zmieniają kierunek marszu setki razy w kilkanaście sekund
+- Ważność: S3 · Zasięg: każda strzelanina ze strażnikiem (tessen_guard)
+- Opis: Kontrola #2261 (1.01): w 18 scenach po 15 s naliczono ok. 21,5 tys. zmian kierunku o ponad 120°, tyle samo na main i po zmianie. Strażnik w walce strzeleckiej drepcze w miejscu. Sonda: S/v-obch-out.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim/src/systems/ai
+
+### G-2356 Zapis i wczytanie w trakcie dojścia załogi radiowozu rozjeżdża jej drogę
+- Ważność: S4 · Zasięg: 3 z 89 porównań, trasy 9, 60 i 82
+- Opis: Kontrola #2261 (1.01): po 4 s od wczytania członek załogi stoi 0,4-2,9 m od miejsca z przebiegu bez zapisu, tak samo na main. Część stanu dojścia nie trafia do zapisu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2357 Śmierć tuż po twardym lądowaniu przenosi ciało o 1,9-3,0 m w jednej klatce
+- Ważność: S3 · Zasięg: ganger i policjant na main, ok. 0,3 s po lądowaniu; Seki po #2260
+- Opis: Kontrola #2260 (1.01), jedna chwila i jedna sonda, więc możliwy błąd pomiaru: odtworzyć przed naprawą. Dla Seki w pełnym ruchu main 0,17 m, z przewrotem z #2260 1,92 m.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2358 Trafienie w przewrocie po lądowaniu wkłada palce stóp do 0,23 m w ziemię
+- Ważność: S4 · Zasięg: 1-9 klatek, trafienie 0,20-0,43 s po lądowaniu z zatrzymaniem
+- Opis: Kontrola #2260 (1.01): main 0,18-0,22 m przy trafieniu po 0,20 s, po zmianie do 0,23 m także później; zwykły unik do 0,27 m (Seki) i 0,30 m (ganger).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2359 Zabicie pięścią albo obaleniem gra uderzenie w blachę
+- Ważność: S4 · Zasięg: każde zabicie bez broni
+- Opis: Zdarzenie EntityKilled nie mówi, czym zabito, więc gra kill-plate-000 albo kill-metal-000. Z kodu, przy kontroli #2258. Naturalne miejsce: ADR-0146 etap 12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
