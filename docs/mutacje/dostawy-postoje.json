@@ -2,6 +2,7 @@
   "opis": "G-2305, G-2306, G-2307: postoje aut dostawczych",
   "testy": [
     "packages/sim/test/van-posts.test.ts",
+    "packages/sim/test/van-round.test.ts",
     "packages/sim/test/van-wedge.test.ts",
     "packages/sim/test/van-people.test.ts"
   ],
@@ -84,20 +85,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "zawsze w przód",
-      "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "< 0 ? -1 : 1;\n};\n\n/**\n * Counts",
-      "zamiana": "< 0 ? 1 : 1;\n};\n\n/**\n * Counts",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "kierunek bez zwrotu trasy",
-      "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "const dir = w.rejoin === null ? 1 : w.dir;",
-      "zamiana": "const dir = 1;",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "idzie też obok jadącego",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
       "tekst": " && van.vehicle.v === 0",
@@ -105,17 +92,101 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "blisko boku nie odsuwa się",
+      "nazwa": "za autem wraca do najbliższego miejsca trasy (krążenie z rundy 1)",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "[roomy ? 0 : BACK, by.on]",
-      "zamiana": "[0, by.on]",
+      "tekst": "if (to === undefined) return holdLanePlace(self);",
+      "zamiana": "return holdLanePlace(self);",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "kierunek z samego miejsca",
+      "nazwa": "strona obejścia liczona co krok",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "(on.x + on.tx * dir - self.position.x) * tx + (on.z + on.tz * dir - self.position.z) * tz",
-      "zamiana": "(on.x - self.position.x) * tx + (on.z - self.position.z) * tz",
+      "tekst": "by.way ??= shorterWay",
+      "zamiana": "by.way = shorterWay",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obchodzi samo auto, bez Seki",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "ctx.world.with(\"player\").first?.position",
+      "zamiana": "undefined",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wciśnięty nie zawraca przy obchodzeniu",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "by.turned ? (-by.way as Way) : by.way",
+      "zamiana": "by.way",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "blisko bryły nie odsuwa się",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "< ROOM ? BACK : 0",
+      "zamiana": "< ROOM ? 0 : 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odsuwa się też z miejscem",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "< ROOM ? BACK : 0",
+      "zamiana": "< ROOM ? BACK : BACK",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miejsce na trasie z chwili ruszenia, nie z przyjścia",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "by.to ?? by.from",
+      "zamiana": "by.to ?? placeOn(ctx, w)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nie szuka auta dalej na trasie",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "by.to === undefined ? AHEAD : 0",
+      "zamiana": "0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szuka dwa razy bliżej",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "[AHEAD, STRIDE] = [4, 0.5]",
+      "zamiana": "[AHEAD, STRIDE] = [2, 0.5]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szuka trzy razy dalej",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "[AHEAD, STRIDE] = [4, 0.5]",
+      "zamiana": "[AHEAD, STRIDE] = [12, 0.5]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok szukania trzy razy większy",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "[AHEAD, STRIDE] = [4, 0.5]",
+      "zamiana": "[AHEAD, STRIDE] = [4, 1.5]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miejsce na trasie pod prąd",
+      "plik": "packages/sim/src/systems/ai/van-way.ts",
+      "tekst": "from + s * w.dir, 0",
+      "zamiana": "from + s, 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zawsze dłuższą stroną",
+      "plik": "packages/sim/src/systems/ai/van-round.ts",
+      "tekst": "length(1) <= length(-1) ? 1 : -1",
+      "zamiana": "length(1) <= length(-1) ? -1 : 1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zawsze prawą stroną",
+      "plik": "packages/sim/src/systems/ai/van-round.ts",
+      "tekst": "length(1) <= length(-1) ? 1 : -1",
+      "zamiana": "1",
       "oczekiwanie": "pada"
     }
   ]
