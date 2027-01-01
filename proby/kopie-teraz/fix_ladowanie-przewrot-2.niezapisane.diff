@@ -1,5 +1,18 @@
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index e54e85a0b..e9f515906 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -387,7 +387,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
+   const edge = turn !== null;
+   const fade = swung || begun || edge ? FADE : s.asked;
+   /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
+-  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS || rig.stagger > 0);
++  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS);
+   const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);
+   s.asked = null;
+   s.calm = Infinity;
 diff --git a/packages/engine/test/roll-landing.test.ts b/packages/engine/test/roll-landing.test.ts
-index 995c3be82..64ca102a4 100644
+index 995c3be82..adec67d39 100644
 --- a/packages/engine/test/roll-landing.test.ts
 +++ b/packages/engine/test/roll-landing.test.ts
 @@ -1,9 +1,12 @@
@@ -15,7 +28,7 @@ index 995c3be82..64ca102a4 100644
   */
  
  const jumps = bodyJumps();
-@@ -53,6 +56,51 @@ const land = (a: Actor, fps: number, drop: Drop, after: number, each?: () => voi
+@@ -53,6 +56,55 @@ const land = (a: Actor, fps: number, drop: Drop, after: number, each?: () => voi
  /** The most the head and the hips go in a frame (m), 60, 30 and 120 a second: of one slowed, and of one who runs on. */
  const MOST = { seki: [[0.14, 0.27, 0.08], [0.165, 0.31, 0.09]], ganger: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]], policeman: [[0.165, 0.31, 0.12], [0.205, 0.41, 0.12]] } as const;
  
@@ -28,6 +41,11 @@ index 995c3be82..64ca102a4 100644
 +  readonly hit?: true;
 +}
 +const DEEDS: Readonly<Record<string, Deed>> = {
++  "lets go": { stands: true },
++  "lets go and crouches": { stands: true, crouch: 1 },
++  "turns back": { back: true },
++  strikes: { blow: true },
++  "strikes and lets go": { blow: true, stands: true },
 +  "is hit": { hit: true },
 +  "is hit and lets go": { hit: true, stands: true },
 +};
@@ -36,10 +54,9 @@ index 995c3be82..64ca102a4 100644
 +const STAGGER = 0.35;
 +/** Seconds the simulation takes to have her down in her crouch. */
 +const DOWN = 0.22;
-+const AT = [0.3, 0.35, 0.4, 0.45, 0.5];
++const AT = [0.03, 0.05, 0.07, 0.1];
 +
 +/** One of them lands on the run, slowed a step later, and does it: the deepest joint and the most the hips or the head go in a frame past the landing's own (m). */
-+let hook: ((s: string) => void) | null = null;
 +const does = (a: Actor, fps: number, deed: Deed, at: number): { low: number; far: number } => {
 +  const speed = 3.5;
 +  if (deed.blow) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
@@ -67,7 +84,7 @@ index 995c3be82..64ca102a4 100644
  describe("the roll of a hard landing (G-2303)", () => {
    it.each(WHOSE)("a %s with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge", async (who) => {
      for (const [i, fps] of [60, 30].entries())
-@@ -108,4 +156,17 @@ describe("the roll of a hard landing (G-2303)", () => {
+@@ -108,4 +160,17 @@ describe("the roll of a hard landing (G-2303)", () => {
        a.leave();
      }
    });

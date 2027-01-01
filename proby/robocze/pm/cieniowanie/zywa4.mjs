@@ -45,7 +45,8 @@ const glowa = (page, k) => page.evaluate(async (k) => {
   const mid = (l) => l.reduce((a, p) => [a[0] + p[0] / l.length, a[1] + p[1] / l.length, a[2] + p[2] / l.length], [0, 0, 0]);
   const all = of(() => true), skel = all.find((m) => m.skeleton)?.skeleton; if (!skel) throw new Error("brak postaci " + all.length);
   const bone = (n) => { const b = skel.bones.find((b) => n.test(b.name)); return b?.getTransformNode?.() ?? b; };
-  const H = bone(/C_Head$/i), a = H.getWorldMatrix().m ?? H.getWorldMatrix()._m;
+  const H = bone(/C_Head$/i); if (k.prosto) { let i = 0; globalThis.__dt = 90; while ((H.getWorldMatrix().m ?? H.getWorldMatrix()._m)[5] < 0.95 * Math.hypot(...Array.from((H.getWorldMatrix().m ?? H.getWorldMatrix()._m).slice(4, 7))) && i++ < 90) await kl(); globalThis.__dt = 0; await kl(); await kl(); }
+  const a = H.getWorldMatrix().m ?? H.getWorldMatrix()._m;
   const c0 = [a[12], a[13], a[14]], nm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
   // Twarz: oczy względem głowy dają przód, oś y kości górę.
   const eyes = all.filter((m) => m.metadata.toonSource.source.layer === 1 || /eyewhite/i.test(m.name)), mouth = all.filter((m) => m.metadata.toonSource.source.part === null && m.metadata.toonSource.source.layer === 0 && m.metadata.toonSource.source.tone === "eye");

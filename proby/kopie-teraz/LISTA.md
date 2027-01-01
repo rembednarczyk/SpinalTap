@@ -1,5 +1,5 @@
 - feat/adr0143-fragment-bruk: 743986d7aec8bdb061fcfabed6b24b4cfdec7ca5, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
 - feat/adr0142-c1-cieniowanie: 7aacac817e5881cf2fe06aa0ee5e7bb876aaf88b, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - fix/ladowanie-przewrot-2: be661e299898f95e3c46069f8e2e604443fd5240, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- fix/obchodzenie-aut: bad3f5adc60fc2570facad8c1260a0faa52814fb, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
+- fix/obchodzenie-aut: 353689bfb49255327280b70f476046375425662a, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
 - feat/adr0132-e8s-seki: 65b4dbb0f8ca3f76726841931e7a6cc383db844e, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
