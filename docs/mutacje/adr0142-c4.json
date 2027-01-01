@@ -207,6 +207,24 @@
    "plik": "packages/app/src/boot-params.ts",
    "tekst": "  ...(sheetShading === false ? { sheetShading } : {}),\n",
    "zamiana": ""
+  },
+  {
+   "nazwa": "krzywa filmu liczona zawsze",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "  if (sheetFilm <= 0.0) return c;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "światło z tyłu liczone wszędzie",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "if (fres > 0.6) {",
+   "zamiana": "if (fres > -1.0) {"
+  },
+  {
+   "nazwa": "światło z tyłu od za daleka",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "if (fres > 0.6) {",
+   "zamiana": "if (fres > 0.95) {"
   }
  ]
 }
