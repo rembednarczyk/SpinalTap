@@ -1,0 +1,58 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/fbruk-1.json",
+ "ref": "HEAD",
+ "sha": "a1c17c439a7b0a347ef98454d549dfce93d06341",
+ "baseline": {
+  "files": 1,
+  "tests": 6,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "akwarium: liczba całkowita bez kropki",
+   "file": "packages/engine/src/npr/wet-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > the aquarium the street sees is a program with no whole number without its point: a card takes none beside a float: AssertionError: expected '\\nfloat pondOn(vec3 at, vec3 c) {\\n  …' to contain '-94.0'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/wet-pond.test.ts"
+   ],
+   "key": "f6a91c086f8d3013"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "liczba bez kropki",
+  "mutacje": [
+   {
+    "nazwa": "akwarium: liczba całkowita bez kropki",
+    "plik": "packages/engine/src/npr/wet-pond.ts",
+    "tekst": "n.toFixed(1)",
+    "zamiana": "n.toFixed(0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-pond.test.ts"
+    ]
+   }
+  ]
+ }
+}

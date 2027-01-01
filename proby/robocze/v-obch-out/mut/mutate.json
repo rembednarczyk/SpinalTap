@@ -1,0 +1,413 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-obch-out/mut.json",
+ "ref": "HEAD",
+ "sha": "4bdb3edb8ee856d02e242f53dc2a3463cb55191a",
+ "baseline": {
+  "files": 4,
+  "tests": 26,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "przy narożniku zawraca do niego",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "dbb01a0508815fbe"
+  },
+  {
+   "name": "remount bez wozu: własne drzwi mimo płotu",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "19b0528176a52411"
+  },
+  {
+   "name": "remount: idzie do własnych drzwi",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 13,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the crew of a car with a fence at one side's doors gets out on the open side, gets to the call and back in on route 30: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "5486ae6f6891a693"
+  },
+  {
+   "name": "wsiada od przednich drzwi strony",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "78dbc0cc066d2a46"
+  },
+  {
+   "name": "klip wsiadania z przednich drzwi strony",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "105a8785f3df39eb"
+  },
+  {
+   "name": "dalszy klip z przednich drzwi strony",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 13,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the crew of a car with a fence at one side's doors gets out on the open side, gets to the call and back in on route 30: AssertionError: expected 0 to be greater than 0.81"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "73144aac22b03eeb"
+  },
+  {
+   "name": "drzwi: podłoga piętro wyżej",
+   "file": "packages/sim/src/world/police-doors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 13,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the crew of a car with a fence at one side's doors gets out on the open side, gets to the call and back in on route 30: AssertionError: expected 1.6991108785122575 to be less than -1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "6dc7cf6fdbdf0cb5"
+  },
+  {
+   "name": "stojący już blisko ściany nie ruszy",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "e8e8adb11b0e9ac2"
+  },
+  {
+   "name": "kierunek drzwi tylko wg miejsca przy wozie, bez zaparkowanych",
+   "file": "packages/sim/src/world/police-doors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 13,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/sim/test/police-crew-fence.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-fence.test.ts > the door a crew member uses is his seat's with room for a body there, else the one behind the other's: AssertionError: expected [ { right: false, back: +0 }, …(1) ] to deeply equal [ { right: true, back: 0.9 }, …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "beb14dd005ad5f69"
+  },
+  {
+   "name": "w szparze dojście tylko do pierwszej bryły",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 26,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes by the steering's step from each corner, and with a car on all of them to the step from where he is: TypeError: Cannot read properties of null (reading 'z')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/strike-between-cars.test.ts",
+    "packages/sim/test/police-crew-fence.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "2fcd918b9b9003b3"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola obchodzenia",
+  "mutacje": [
+   {
+    "nazwa": "przy narożniku zawraca do niego",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "apart(from, p) < AT_CORNER ? null : p)",
+    "zamiana": "p)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "remount bez wozu: własne drzwi mimo płotu",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "doorOf(parked, crewDoor(ctx, parked, u.call.at.y, i));",
+    "zamiana": "doorOf(parked, { right: i === 1, back: 0 });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "remount: idzie do własnych drzwi",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "return car ? inBy(car, doorNow(ctx, car, i))",
+    "zamiana": "return car ? inBy(car, { right: i === 1, back: 0 })",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wsiada od przednich drzwi strony",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "startAct(\"enter\", 0, [inBy(car, door)])",
+    "zamiana": "startAct(\"enter\", 0, [inBy(car, { right: door.right, back: 0 })])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klip wsiadania z przednich drzwi strony",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "stepApproach(e, a.act.walk!, car.car, dt, floor, a.right)) pin(e, car, a, doorOfAct(u, a), floor)",
+    "zamiana": "stepApproach(e, a.act.walk!, car.car, dt, floor, a.right)) pin(e, car, a, { right: a.right, back: 0 }, floor)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dalszy klip z przednich drzwi strony",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "if (fit && car) pin(e, car, a, doorOfAct(u, a), floor);",
+    "zamiana": "if (fit && car) pin(e, car, a, { right: a.right, back: 0 }, floor);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "drzwi: podłoga piętro wyżej",
+    "plik": "packages/sim/src/world/police-doors.ts",
+    "tekst": "y + STEP_HEIGHT));",
+    "zamiana": "y + STEP_HEIGHT) + 2);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stojący już blisko ściany nie ruszy",
+    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+    "tekst": "Math.min(BODY_RADIUS, near, g(from)) - TOUCH);",
+    "zamiana": "Math.min(BODY_RADIUS, near) - TOUCH);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kierunek drzwi tylko wg miejsca przy wozie, bez zaparkowanych",
+    "plik": "packages/sim/src/world/police-doors.ts",
+    "tekst": "fits([...walls, ...parked], p)",
+    "zamiana": "fits(walls, p)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w szparze dojście tylko do pierwszej bryły",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "(last && g(b)) || BODY_RADIUS",
+    "zamiana": "(last && 0) || BODY_RADIUS",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/strike-between-cars.test.ts",
+     "packages/sim/test/police-crew-fence.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ]
+   }
+  ]
+ }
+}

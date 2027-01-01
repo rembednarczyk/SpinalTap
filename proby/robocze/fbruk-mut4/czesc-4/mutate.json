@@ -1,0 +1,631 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "af201905f52dde7f2f17a4b1104d4cd16415c5a6",
+ "baseline": {
+  "files": 10,
+  "tests": 176,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pasy pędzla: jasny w górę",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > at the edge of the picture gives way to the sky and the grid over 8% of its width: AssertionError: expected 1.954545454545455 to be close to 1, received difference is 0.954545454545455, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "89ecd13b2f326079"
+  },
+  {
+   "name": "akwarium: siła w wodzie w górę",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 170,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > what the street gives of it is of the water 3.5 times its light on mere stone and 0.82 of it where water stands, a tenth of its colour gone: AssertionError: expected [ 0.48786772, 2.63346772, 2.90166772 ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "587d3965f410da32"
+  },
+  {
+   "name": "akwarium: karpie na kamieniu błękit w górę",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 66,
+    "unfinished": 42,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > what the street gives of it is of the carp as much, redder: on the stone, which blurs them, more than in the water: AssertionError: expected [ 6.7725, 0.9974999999999999, …(1) ] to deeply equal [ …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "083ac29b669507f8"
+  },
+  {
+   "name": "akwarium: pas ciemny w górę",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 66,
+    "unfinished": 40,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > the brush's bands on it leave 85% of it in a dark one and all of it in a bright one, where the rest of the street has 55% and 110%: AssertionError: 311: expected 3.80181818181818 to be close to 1.267272727272727, received difference is 2.534545454545453, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "588d8801d99c2691"
+  },
+  {
+   "name": "akwarium: szyba 316.4 w górę",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 66,
+    "unfinished": 44,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > the aquarium the street sees is all that lies in the face of one of its three windows, the carp too, and of what stands between them or before them only what is turquoise: AssertionError: 316.4: expected [ [ +0, +0 ], [ +0, +0 ], …(3) ] to deeply equal [ [ +0, +0 ], [ +0, 1 ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "d9d2e00786a036c8"
+  },
+  {
+   "name": "akwarium: telefon siła w górę",
+   "file": "packages/engine/src/npr/koi-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 176,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it gives a phone's street 1.45 times the aquarium's light in panes 88% as wide, twice of it on mere stone, and of no other front: AssertionError: expected [ 1, 1, 1, 1, 4.35, 4.35, 4.35, 1 ] to deeply equal [ NumberCloseTo 1 (6 digits), …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "829f20b89c0c9ec7"
+  },
+  {
+   "name": "akwarium: głębokość szyby w górę",
+   "file": "packages/engine/src/npr/wet-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 66,
+    "unfinished": 44,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > the aquarium the street sees is all that lies in the face of one of its three windows, the carp too, and of what stands between them or before them only what is turquoise: AssertionError: expected [ 1, 1, 1, 1 ] to deeply equal [ +0, 1, 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "a0ec382c0ab9ed7d"
+  },
+  {
+   "name": "akwarium: także w dzień",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 176,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the water in the wet street shines 0.82 times as bright in the puddles under the windows by night and 3.5 times on mere wet stone, as it is by day, and as bright beside them: AssertionError: expected 0.7809523809523808 to be close to 0.9099999999999999, received difference is 0.12904761904761908, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "d313d1cbbb12cdd1"
+  },
+  {
+   "name": "szyby telefonu: siła kamienia także w wodzie",
+   "file": "packages/engine/src/npr/wet-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 143,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/wet-ground.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-ground.test.ts > the panes a phone's street mirrors have so many times their light on mere wet stone as they say, where one looks down on it: all of it from a look 0.3 steep, none to 0.1, none in standing water: AssertionError: expected [ 3, 3, 3 ] to deeply equal [ NumberCloseTo 3 (6 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "61f1497cd8674f93"
+  },
+  {
+   "name": "marsz: promień leżący w kamieniu",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the march still goes on from an eye as low as 60 cm to what stands far down the street: AssertionError: expected 0.0018810938149232247 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts"
+   ],
+   "key": "ba10ad05c055cae9"
+  },
+  {
+   "name": "wet-pond.ts:8 argument",
+   "file": "packages/engine/src/npr/wet-pond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 82,
+    "unfinished": 44,
+    "failedFiles": [
+     "packages/engine/test/wet-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-pond.test.ts > the aquarium the street sees is all that lies in the face of one of its three windows, the carp too, and of what stands between them or before them only what is turquoise: AssertionError: 310.1: expected [ [ +0, +0 ], [ +0, +0 ], …(3) ] to deeply equal [ [ +0, +0 ], [ +0, 1 ], …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "8074ac41a3de7923"
+  },
+  {
+   "name": "neon-sources.ts:227 warunek",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 143,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/engine/test/koi-pond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/koi-pond.test.ts > the bar's front as the city draws it gives a phone's street 1.45 times the aquarium's light in panes 88% as wide, twice of it on mere stone, and of no other front: AssertionError: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ NumberCloseTo 1 (6 digits), …(7) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/wet-light.test.ts",
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts",
+    "packages/engine/test/wet-ground.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/wet-pond.test.ts",
+    "packages/engine/test/wet-wiring.test.ts"
+   ],
+   "key": "c2b016e791a682b9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143, mokry bruk i mgła wzorcowej ulicy: liczby shadera i siatki z obu stron, podłączenia",
+  "mutacje": [
+   {
+    "nazwa": "pasy pędzla: jasny w górę",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "more: 0.55 },\n  /**\n   * By night",
+    "zamiana": "more: 1.6 },\n  /**\n   * By night",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-trace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "akwarium: siła w wodzie w górę",
+    "plik": "packages/engine/src/npr/koi-pond.ts",
+    "tekst": "water: 0.82 }, pale",
+    "zamiana": "water: 2.46 }, pale",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "akwarium: karpie na kamieniu błękit w górę",
+    "plik": "packages/engine/src/npr/koi-pond.ts",
+    "tekst": "stone: [2.15, 0.95, 0.75]",
+    "zamiana": "stone: [2.15, 0.95, 2.25]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "akwarium: pas ciemny w górę",
+    "plik": "packages/engine/src/npr/koi-pond.ts",
+    "tekst": "bands: { dark: 0.85,",
+    "zamiana": "bands: { dark: 2.55,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "akwarium: szyba 316.4 w górę",
+    "plik": "packages/engine/src/npr/koi-pond.ts",
+    "tekst": "[[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]]",
+    "zamiana": "[[310.1, 313.65], [316.5, 320.2], [320.8, 325.5]]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "akwarium: telefon siła w górę",
+    "plik": "packages/engine/src/npr/koi-pond.ts",
+    "tekst": "light: 1.45, wide",
+    "zamiana": "light: 4.35, wide",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "akwarium: głębokość szyby w górę",
+    "plik": "packages/engine/src/npr/wet-pond.ts",
+    "tekst": "step(abs(at.z - ${f(z)}), 0.3)",
+    "zamiana": "step(abs(at.z - ${f(z)}), 0.9)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "akwarium: także w dzień",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "vec2 pond = pondAt(p + r * hit, seen) * sky.a;",
+    "zamiana": "vec2 pond = pondAt(p + r * hit, seen);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyby telefonu: siła kamienia także w wodzie",
+    "plik": "packages/engine/src/npr/wet-panes.ts",
+    "tekst": "(1.0 - water) * smoothstep(${DOWN[0]}",
+    "zamiana": "smoothstep(${DOWN[0]}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "marsz: promień leżący w kamieniu",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "  r.y = max(r.y, 0.01);\n  r = normalize(r);\n  vec3 rv",
+    "zamiana": "  r = normalize(r);\n  vec3 rv",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-trace.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wet-pond.ts:8 argument",
+    "plik": "packages/engine/src/npr/wet-pond.ts",
+    "tekst": "(a + b) / 2",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wet-pond.ts:8 (a + b) / 2 → 0",
+     "symbol": "middle"
+    }
+   },
+   {
+    "nazwa": "neon-sources.ts:227 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+    "tekst": "pondFront(f, w, from)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-light.test.ts",
+     "packages/engine/test/deptak-mist.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-mirror.test.ts",
+     "packages/engine/test/wet-mix.test.ts",
+     "packages/engine/test/wet-ground.test.ts",
+     "packages/engine/test/koi-pond.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/wet-pond.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/neon-sources.ts:227 pondFront(f, w, from) → true",
+     "symbol": "shopPanes"
+    }
+   }
+  ]
+ }
+}
