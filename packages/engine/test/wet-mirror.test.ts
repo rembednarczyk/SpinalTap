@@ -82,10 +82,10 @@ describe("the small picture the march reads", () => {
 });
 
 describe("what glows in the street by night", () => {
-  it("is 88% of the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 16% of itself in the night's violet", () => {
+  it("is 88% of the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 20% of itself in the night's violet", () => {
     for (const c of [[0.13, 0.01, 0.02], [0.15, 0.01, 0.02], [0.3, 0.05, 0.1], [0.49, 0.1, 0.1], [0.51, 0.1, 0.1], [2, 0.3, 0.9], [0.1, 0.1, 0.1], [0.4, 0.4, 0.4], [0.5, 0.42, 0.45], [1.5, 1.5, 1.5], [1.7, 1.1, 1.3]]) expect(vec("wetGlow", [c]), c.join()).toEqual(glow(c).map((v) => near(v)));
     const dark = [0.13, 0.01, 0.02];
-    expect(vec("wetGlow", [dark])).toEqual(hue("#523a6a").map((v) => near(v * 0.16 * dot(dark, EYES))));
+    expect(vec("wetGlow", [dark])).toEqual(hue("#523a6a").map((v) => near(v * 0.2 * dot(dark, EYES))));
     // Red alone, over the second: 1.36 times as far from its grey.
     const [r] = vec("wetGlow", [[1, 0, 0]]) as [number];
     expect(r).toBeCloseTo(0.88 * (0.2126 + 1.36 * (1 - 0.2126)), 6);
@@ -94,7 +94,7 @@ describe("what glows in the street by night", () => {
   it("is of a grey thing 32% of that, and only where it is 3.2 times as bright", () => {
     expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.88 * 0.32 * 1.61, 6);
     const grey = (x: number): number => vec("wetGlow", [[x, x, x]])[1]! / x;
-    expect(grey(0.44)).toBeCloseTo(0.16 * hue("#523a6a")[1]!, 6);
+    expect(grey(0.44)).toBeCloseTo(0.2 * hue("#523a6a")[1]!, 6);
     expect(grey(0.47)).toBeGreaterThan(grey(0.44));
     expect(grey(1.55)).toBeLessThan(0.88 * 0.32);
   });

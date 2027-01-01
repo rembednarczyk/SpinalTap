@@ -53,7 +53,7 @@ export const WET_MIRROR_LOOK = {
   /** How uneven the surface is (the normal's lean), and how much of it leans across the look: windows side by side stay apart. */
   rough: { stone: 0.04, water: 0.004, across: 0.4 },
   /** How far up and down a reflection is drawn out, in heights of the picture: on stone from, and more by 30 m; in water. */
-  drawn: { stone: 0.02, more: 0.07, water: 0.004 },
+  drawn: { stone: 0.02, more: 0.095, water: 0.004 },
   /** The brush's bands across: from which roll on a band is bright, how bright a dark one is, and how much more a bright one. */
   bands: { from: 0.42, dark: 0.74, more: 0.52 },
   /**
@@ -61,12 +61,14 @@ export const WET_MIRROR_LOOK = {
    * A grey one must be brighter by `grey` to count for a light. A white thing (a door's frame) gives \`white\` of itself, or it would outshine the signs.
    */
   glow: [0.14, 0.5],
-  dim: 0.16,
+  dim: 0.2,
   grey: 3.2,
   night: "#523a6a",
   clear: 1.36,
   /** How much of a light itself the street takes. */
   lit: 0.88,
+  /** So much less of a pink one: a front of it lay on the stone as bright as it stands. */
+  pink: 0.13,
   pale: { much: 0.32, from: 0.12, to: 0.42 },
   /**
    * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
@@ -79,6 +81,10 @@ export const WET_MIRROR_LOOK = {
   /** All of it over what is there, and how much darker the stone under it gets. */
   gain: 1,
   under: 0.3,
+  /** And so much more of its own light the stone loses where the reflection outshines it: the colours stay clear of its violet. */
+  yields: 0.6,
+  /** How much brighter the stone is at a grazing look, where its film shines: far off and seen from low down, not under the feet. */
+  sheen: 0.35,
   /** The game's picture is the screen's: a light at white was so many times brighter before the film. */
   white: 0.62,
   /** How dark a joint of the paving still makes what it mirrors. */
@@ -171,7 +177,7 @@ vec3 wetGlow(vec3 c) {
   float top = max(c.r, max(c.g, c.b));
   float its = dot(c, ${EYE});
   float hued = 1.0 - min(c.r, min(c.g, c.b)) / max(top, 0.0001);
-  vec3 clear = max(mix(vec3(its), c, ${f(L.clear)}), 0.0) * mix(${f(L.pale.much)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued)) * ${f(L.lit)};
+  vec3 clear = max(mix(vec3(its), c, ${f(L.clear)}), 0.0) * mix(${f(L.pale.much)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued)) * ${f(L.lit)} * (1.0 - ${f(L.pink)} * smoothstep(0.2, 0.5, (min(c.r, c.b) - c.g) / max(top, 0.0001)));
   return mix(${hueOf(L.night)} * its * ${f(L.dim)}, clear, smoothstep(${f(L.glow[0])}, ${f(L.glow[1])}, top / mix(${f(L.grey)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued))));
 }
 `;
@@ -463,7 +469,7 @@ void main(void) {
   float away = length(ray);
   water = wetFilm(toWorld[3].xz + ray.xz, water);
   // Eight of the half picture's own mixes, closer together in water: the pattern its pixels start by does not show.
-  vec2 o = texel * mix(1.7, 1.0, water);
+  vec2 o = texel * mix(1.7, 1.35, water);
   vec4 m = vec4(0.0);
   for (int i = 0; i < 4; i++) {
     vec2 way = vec2(i == 0 || i == 3 ? 1.0 : -1.0, i < 2 ? 1.0 : -1.0);
@@ -475,7 +481,9 @@ void main(void) {
   // The joints of the paving, darker than what is round them, stay drawn in the reflection.
   vec3 stone = pow(max(base.rgb, 0.0), vec3(${G}));
   float drawn = clamp((dot(stone, vec3(1.0)) + 0.002) / (dot(wetUnpack(texture2D(smallSampler, vUV).rgb), vec3(1.0)) + 0.002), ${f(L.joint)}, 1.0);
-  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) + wetUnpack(m.rgb / m.a) * share * drawn * ${f(L.gain)};
+  vec3 seen = wetUnpack(m.rgb / m.a) * share * ${f(L.gain)};
+  float over = dot(seen, ${EYE});
+  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) * (1.0 + ${f(L.sheen)} * pow(1.0 + ray.y / away, 5.0)) * (1.0 - ${f(L.yields)} * over / (over + dot(stone, ${EYE}) + 0.002)) + seen * drawn;
   vec3 p = toWorld[3].xyz + ray;
   float on = 0.0;
   for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) if (lamps[i].w > 0.0) on = max(on, lamps[i].w * wetCircle(distance(p.xz, lamps[i].xz), lamps[i].y - p.y, away * texel.y / max(-ray.y / away, 0.05)));

@@ -33,7 +33,7 @@ const mist = (f: NeonField): number[] => {
 const lamp = (by: Kind, more: Partial<NeonSource> = {}): NeonSource => ({ x: 8.5, y: 3, z: 8.5, color: [0.2, 0.3, 1], power: 1, reach: 8, ...(by === "neon" ? {} : { by }), ...more });
 const KINDS = ["neon", "own", "venue", "shop", "lamp", "rod"] as const;
 const AMBER = [1, 0.6, 0.2] as const;
-const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 7, shop: 2.4, lamp: 0.2, rod: 1.2 };
+const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 11, shop: 2.4, lamp: 0.2, rod: 1.2 };
 /** The street's strength under a light `flat` metres aside, before it goes out with the distance. */
 const under = (by: Kind, power: number, flat = 0, share = SHARE[by]): number => {
   const its = share * power * neonFalloff(Math.hypot(flat, 2.58), 8);
@@ -58,13 +58,14 @@ describe("the light on the wet street", () => {
     expect([r, g, b].map((c) => c / a)).toEqual(pale.map((c) => near(c / Math.max(...pale), 1)));
   });
 
-  it("goes out from 2.4 m of a front on and is gone at 4.8, of a sign's board from 1.4 to 3.2; a lantern, a rod and a lamp over the street reach on", () => {
+  it("goes out from 2.4 m of a front on and is gone at 4.8, of a venue's from 0.4 to 4.6, of a sign's board from 1.4 to 3.2; a lantern, a rod and a lamp over the street reach on", () => {
     const n = [0, 0, -1] as const;
     /** What of a light is left some metres aside of it. */
     const left = (by: Kind, flat: number, more: Partial<NeonSource> = {}): number => street(lit([lamp(by, { power: 6, ...more })]), 8 + flat, 8)[3]! / under(by, 6 * (more.n ? 0.5 : 1), flat, more.color ? 0.9 : SHARE[by]);
     const fades = (from: number, to: number, flat: number): number => Math.min(1, Math.max(0, (to - flat) / (to - from))) ** 2;
     for (const flat of [1, 2, 3, 4, 5]) {
-      for (const by of ["shop", "venue"] as const) expect(left(by, flat), `${by} ${flat}`).toBeCloseTo(fades(2.4, 4.8, flat), 1);
+      expect(left("shop", flat), `shop ${flat}`).toBeCloseTo(fades(2.4, 4.8, flat), 1);
+      expect(left("venue", flat, { power: 2 }) * 3, `venue ${flat}`).toBeCloseTo(fades(0.4, 4.6, flat), 1);
       expect(left("shop", flat, { color: AMBER }), `warm ${flat}`).toBeCloseTo(fades(2.4, 4.8, flat), 1);
       expect(left("own", flat), `own ${flat}`).toBeCloseTo(fades(1.4, 3.2, flat), 1);
       expect(left("neon", flat, { n }) / left("neon", 0, { n }), `board ${flat}`).toBeCloseTo(fades(1.4, 3.2, flat), 0);
@@ -89,7 +90,7 @@ describe("the light on the wet street", () => {
     // 400 to 3: at a fifth of the strength it is as much as a neon's.
     expect(blue("own", "neon", 0.2)).toBeCloseTo(3 / 400 / 0.2 ** 3, 1);
     // A lamp's own colour is a quarter of its light; beside a venue's blue as strong the red of it is there.
-    const [r, , b] = street(lit([lamp("lamp", { power: 3 / 0.2 / neonFalloff(2.58, 8), color: [1, 0, 0] }), lamp("venue", { power: 3 / 7 / neonFalloff(2.58, 8), color: [0, 0, 1] })]), 8, 8) as [number, number, number];
+    const [r, , b] = street(lit([lamp("lamp", { power: 3 / 0.2 / neonFalloff(2.58, 8), color: [1, 0, 0] }), lamp("venue", { power: 3 / 11 / neonFalloff(2.58, 8), color: [0, 0, 1] })]), 8, 8) as [number, number, number];
     expect(b / r).toBeCloseTo((1 + 0.75 * 0.95) / (1 - 0.75 * 0.5), 0);
     // A warm front beside a pink one of the same strength: 0.3 to 3.
     const [wr, wg] = street(lit([lamp("shop", { power: 3 / 0.9 / neonFalloff(2.58, 8), color: [1, 1, 0] }), lamp("shop", { power: 3 / 2.4 / neonFalloff(2.58, 8), color: [1, 0, 0.5] })]), 8, 8) as [number, number];
@@ -139,7 +140,7 @@ describe("the stone under the neons' light on the wet street", () => {
     for (const v of [0.002, 0.02, 0.1, 0.6]) expect(seenOf(stone({ color: grey(v) }))).toBeCloseTo((4.3 * v) / (1 + 24 * v), 5);
   });
 
-  it("is of the light's hue from 0.3 of it on, 62% clear, 4.2% of the light", () => {
+  it("is of the light's hue from 0.3 of it on, 62% clear, 5% of the light", () => {
     const red = (light: number): number => over(stone({ color: grey(0.1), hue: [1, 0, 0], light }))[0]!;
     const share = (light: number): number => (red(light) - red(0)) / (red(5) - red(0));
     expect([0.15, 0.301, 1].map(share)).toEqual([near(0.5), near(1), near(1)]);
@@ -147,11 +148,11 @@ describe("the stone under the neons' light on the wet street", () => {
     const c = stone({ hue: [1, 0, 0], light: 1 });
     expect(1 - Math.min(...c) / Math.max(...c)).toBeCloseTo(0.62, 4);
     const steps = (l: number): number => [[0.18, 0.06], [0.46, 0.24], [1.18, 0.46], [3.4, 0.8]].reduce((sum, [at, more]) => sum + more! * ease(at! * 0.25, at! * 1.75, l), 0);
-    for (const l of [0.1, 0.46, 1.18, 3.4, 9]) expect(seenOf(stone({ light: l })) ** 2.2, String(l)).toBeCloseTo(0.042 * (0.45 * (l / (1 + 0.3 * l)) * 0.55 + 0.55 * steps(l)), 5);
+    for (const l of [0.1, 0.46, 1.18, 3.4, 9]) expect(seenOf(stone({ light: l })) ** 2.2, String(l)).toBeCloseTo(0.05 * (0.45 * (l / (1 + 0.3 * l)) * 0.55 + 0.55 * steps(l)), 5);
   });
 
   it.each([["lamp", NEON_STREET_LAMP_GLSL], ["spec", NEON_GLINT_GLSL]] as const)("has none of the point lights' own %s at night: the street mirrors the lamps", (name, chunk) => {
-    const left = (known: number, selfLit: number): number => glslProgram(`float neonKnown(vec3 p) { return p.x; }\nfloat left(float ${name}) {\n${chunk}\n  return ${name};\n}`, [NEON, "MAP_GROUND", WET_MIRROR]).call("left", [1], { vWorldPos: [known, 0, 0], selfLit }).value as number;
+    const left = (known: number, selfLit: number): number => glslProgram(`float neonKnown(vec3 p) { return p.x; }\nfloat left(float ${name}) {\n${chunk}\n  return ${name};\n}`, [NEON, "MAP_GROUND", WET_MIRROR]).call("left", [1], { vWorldPos: [known, 0, 0], selfLit, shadowParams: [0, 0, 0] }).value as number;
     expect([left(1, 1), left(0.5, 1), left(1, 0.75), left(1, 0.5), left(0, 1)]).toEqual([0, 0.5, 0.5, 1, 1].map((v) => near(v)));
   });
 });
