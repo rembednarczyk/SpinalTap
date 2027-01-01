@@ -124,7 +124,7 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
 const charactersOf = (tier: QualityTier, map: MapCitySlot, { coverPreview, clothGives = true, fullMotion }: Pick<RendererOptions, "coverPreview" | "clothGives" | "fullMotion">) => ({
   ...(coverPreview ? { coverPreview } : {}),
   ...(fullMotion === false ? { fullMotion } : {}),
-  lite: tier.liteGear, modelFiles: tier.modelFiles, sheetReach: tier.sheetReach, dentReach: clothGives ? tier.dentReach : 0,
+  modelFiles: tier.modelFiles, sheetReach: tier.sheetReach, dentReach: clothGives ? tier.dentReach : 0,
   ragdolls: {
     budget: tier.ragdolls,
     ground: (x: number, z: number): number | null => {

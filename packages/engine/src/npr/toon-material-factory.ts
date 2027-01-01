@@ -8,7 +8,6 @@ import { DUSK } from "./dusk-look";
 import { FIGURE_NEON, FIGURE_NEON_CROWD, FIGURE_NEON_UNIFORMS } from "./figure-neon";
 import { KOI_GLOW } from "./koi-glow";
 import { POND_CLOCK } from "./koi-pond";
-import { MIST_TILES_SAMPLER, MIST_TILES_UNIFORMS } from "./mist-tiles";
 import { NEON_AIR, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 import { type CityLook, TODAY_LOOK, marksScene } from "./city-look";
@@ -68,7 +67,6 @@ const UNIFORMS = [
   "neonAt",
   "neonAir",
   "neonSteam",
-  ...MIST_TILES_UNIFORMS,
   ...KOI_GLOW.uniforms,
   ...WET_PANE_UNIFORMS,
 ];
@@ -130,7 +128,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     {
       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal", ...(p.graffiti ? ["uv"] : [])],
       uniforms: [...UNIFORMS, ...(look.rooms && p.city === "facade" ? [POND_CLOCK] : []), ...(figured(p, look) ? FIGURE_NEON_UNIFORMS : [])],
-      samplers: [...SAMPLERS, ...(p.graffiti ? [GRAFFITI_SAMPLER] : []), ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER, MIST_TILES_SAMPLER] : [])],
+      samplers: [...SAMPLERS, ...(p.graffiti ? [GRAFFITI_SAMPLER] : []), ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : []), ...(look.neons && p.city ? [p.city === "facade" ? NEON_SAMPLER : NEON_STREET_SAMPLER] : []), ...(misty(p, look) ? [NEON_AIR_SAMPLER] : [])],
       defines: [
         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),

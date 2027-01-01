@@ -1,6 +1,5 @@
 import { LEAF_LIGHT_GLSL } from "./leaf-light";
 import { FILM, SEEN } from "./film-curve";
-import { mistTilesGlsl } from "./mist-tiles";
 import { NEON_FIELD } from "./neon-field";
 import { NEON_LOOK, hueOf } from "./neon-look";
 
@@ -78,54 +77,6 @@ const F = NEON_FIELD;
 /** The numbers of the street's light a look changes, by name. */
 const streetNumbers = (by: Readonly<Record<"dark" | "knee" | "full" | "clear" | "strong", number>>): string => (["dark", "knee", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
 
-/** The most the mist throws to the eye by night, over both looks. */
-export const MIST_MOST = A.puffs.most * Math.max(...A.phone.tint) ** A.clear;
-
-/** The mist's own readings of the grid on a way from the eye: for its tiles (`mist-tiles.ts`), and for a picture that has none. */
-export const NEON_SCATTER_GLSL = /* glsl */ `uniform highp sampler3D ${NEON_AIR_SAMPLER};
-/** The street's height at the eye, the readings on the way, the mist's strength by night, how far the light in it is known (m). */
-uniform vec4 neonAir;
-/** The neons' light the mist on the way along \`ray\` to a place \`dist\` metres off throws to the eye, linear: by night, without the steam. */
-vec3 neonScatter(vec3 ray, float dist) {
-  float far = min(dist, neonAir.w);
-  vec3 sum = vec3(0.0);
-  float from = 0.0;
-  for (int i = 0; i < ${A.steps.full}; i++) {
-    if (float(i) >= neonAir.y) break;
-    float to = far * pow((float(i) + 1.0) / neonAir.y, ${f(A.thin)});
-    // The mist this near is not seen, so it is not read either.
-    if (0.5 * (from + to) > ${f(A.near[0])}) {
-      vec3 a = cameraPosition + ray * (0.5 * (from + to));
-      vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
-      l *= l * ${f(F.most)};
-      float high = a.y - neonAir.x;
-      float lies = (${f(A.even)} + ${f(1 - A.even)} * exp(-max(high, 0.0) / ${f(A.high)})) * (1.0 - smoothstep(${f(F.tall - F.under - F.rise - 8)}, ${f(F.tall - F.under - F.rise - 2)}, high));
-#ifdef WET_MIRROR
-      if (neonAir.y > ${f(A.steps.full - 0.5)}) {
-        float end = smoothstep(${A.end.from.map(f).join(", ")}, 0.5 * (from + to)) * (1.0 - smoothstep(${A.end.to.map(f).join(", ")}, 0.5 * (from + to))) * (1.0 - smoothstep(${A.end.high.map(f).join(", ")}, high));
-        l.rgb = mix(l.rgb, mix(l.rgb, dot(l.rgb, ${vec3s(SEEN)}) * ${hueOf(A.end.hue)}, ${f(A.end.warm)}) * ${f(A.end.more)}, end);
-      }
-#endif
-      sum += l.rgb * (to - from) * lies * smoothstep(${f(A.near[0])}, ${f(A.near[1])}, 0.5 * (from + to)) / (1.0 + ${f(A.held)} * l.a);
-    }
-    from = to;
-  }
-  float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
-  float light = top * ${f(A.light)};
-#ifdef WET_MIRROR
-  if (neonAir.y < ${f(A.steps.full - 0.5)}) {
-    sum *= ${vec3s(A.phone.tint)};
-    light *= ${f(A.phone.much)};
-  }
-  light *= ${f(A.puffs.least)} + ${f(A.puffs.more)} * light;
-  light /= 1.0 + light / ${f(A.puffs.most)};
-#else
-  light /= 1.0 + light / ${f(A.most)};
-#endif
-  return pow(sum / top, vec3(${f(A.clear)})) * light;
-}
-`;
-
 export const NEON_AIR_GLSL = /* glsl */ `
 #ifdef WET_MIRROR
 ${streetNumbers(A.wet)}#else
@@ -164,7 +115,10 @@ vec3 neonStreet(vec3 color, vec4 l, float known) {
 }
 #endif
 #ifdef NEON_AIR
-${NEON_SCATTER_GLSL}${mistTilesGlsl(MIST_MOST)}#ifdef WET_MIRROR
+uniform highp sampler3D ${NEON_AIR_SAMPLER};
+/** The street's height at the eye, the readings on the way, the mist's strength by night, how far the light in it is known (m). */
+uniform vec4 neonAir;
+#ifdef WET_MIRROR
 /** The steam's time (s), and how much of it there is where the eye is. */
 uniform vec4 neonSteam;
 /** Where the way along \`ray\` goes through a column of steam (x, z, how tall), a flat card turned to the eye, before \`dist\` metres: across it -1..1, up it 0..1, how much of it there is, by how near it and what is behind it are; 0: it does not. */
@@ -199,7 +153,42 @@ ${A.columns.at.map((c) => `  its = steamCard(ray, dist, ${vec3s(c)});\n  if (its
 /** The neons' light the mist between the eye and a place throws to the eye, linear. */
 vec3 neonHaze(vec3 p, float dist) {
   vec3 ray = (p - cameraPosition) / max(dist, 0.001);
-  vec3 sum = mistIsTiled() ? mistTiled(dist) : neonScatter(ray, dist);
+  float far = min(dist, neonAir.w);
+  vec3 sum = vec3(0.0);
+  float from = 0.0;
+  for (int i = 0; i < ${A.steps.full}; i++) {
+    if (float(i) >= neonAir.y) break;
+    float to = far * pow((float(i) + 1.0) / neonAir.y, ${f(A.thin)});
+    // The mist this near is not seen, so it is not read either.
+    if (0.5 * (from + to) > ${f(A.near[0])}) {
+      vec3 a = cameraPosition + ray * (0.5 * (from + to));
+      vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
+      l *= l * ${f(F.most)};
+      float high = a.y - neonAir.x;
+      float lies = (${f(A.even)} + ${f(1 - A.even)} * exp(-max(high, 0.0) / ${f(A.high)})) * (1.0 - smoothstep(${f(F.tall - F.under - F.rise - 8)}, ${f(F.tall - F.under - F.rise - 2)}, high));
+#ifdef WET_MIRROR
+      if (neonAir.y > ${f(A.steps.full - 0.5)}) {
+        float end = smoothstep(${A.end.from.map(f).join(", ")}, 0.5 * (from + to)) * (1.0 - smoothstep(${A.end.to.map(f).join(", ")}, 0.5 * (from + to))) * (1.0 - smoothstep(${A.end.high.map(f).join(", ")}, high));
+        l.rgb = mix(l.rgb, mix(l.rgb, dot(l.rgb, ${vec3s(SEEN)}) * ${hueOf(A.end.hue)}, ${f(A.end.warm)}) * ${f(A.end.more)}, end);
+      }
+#endif
+      sum += l.rgb * (to - from) * lies * smoothstep(${f(A.near[0])}, ${f(A.near[1])}, 0.5 * (from + to)) / (1.0 + ${f(A.held)} * l.a);
+    }
+    from = to;
+  }
+  float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
+  float light = top * ${f(A.light)};
+#ifdef WET_MIRROR
+  if (neonAir.y < ${f(A.steps.full - 0.5)}) {
+    sum *= ${vec3s(A.phone.tint)};
+    light *= ${f(A.phone.much)};
+  }
+  light *= ${f(A.puffs.least)} + ${f(A.puffs.more)} * light;
+  light /= 1.0 + light / ${f(A.puffs.most)};
+#else
+  light /= 1.0 + light / ${f(A.most)};
+#endif
+  sum = pow(sum / top, vec3(${f(A.clear)})) * light;
 #ifdef WET_MIRROR
   if (neonSteam.y > 0.0) sum += steamLight(ray, dist) * neonSteam.y;
 #endif
@@ -249,8 +238,7 @@ export const NEON_GLINT_GLSL = /* glsl */ `#if defined(NEON) && defined(MAP_GROU
 
 /** The street in the neons' light, and what the leaves of the trees on it hold, before the haze. */
 export const NEON_STREET_GLSL = /* glsl */ `${LEAF_LIGHT_GLSL}#if defined(NEON) && defined(MAP_GROUND)
-  float streetLit = neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-  if (streetLit > 0.0) color = neonStreet(color, neonOnGround(vWorldPos.xz), streetLit);
+  color = neonStreet(color, neonOnGround(vWorldPos.xz), neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
 #ifdef KOI_GLOW
   // The fish of light shines on the wet stone past the grid, whose steps would show only the hue of it.
   color += koiGlowOnStreet(vWorldPos.xz).rgb * streetDrawn * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
@@ -264,9 +252,8 @@ export const NEON_DRAWN_GLSL = `#ifdef NEON
 #endif
 `;
 
-/** The mist over whatever is there, after the haze; none by day nor as near as it is not seen (`near`, no steam stands there either), and nothing read for it. */
+/** The mist over whatever is there, after the haze. */
 export const NEON_MIST_GLSL = /* glsl */ `#ifdef NEON_AIR
-  if (neonAir.z > 0.0 && dist > ${f(A.near[0])}) {
   vec3 haze = neonHaze(vWorldPos, dist);
   float veil = 0.0;
 #ifdef WET_MIRROR
@@ -280,6 +267,5 @@ export const NEON_MIST_GLSL = /* glsl */ `#ifdef NEON_AIR
   veil *= ${f(A.veil.much)};
 #endif
   color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) * (1.0 - veil) + haze, vec3(${f(1 / FILM.gamma)}));
-  }
 #endif
 `;

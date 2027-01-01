@@ -4,8 +4,6 @@ import { FILM } from "./film-curve";
 import { NEON_FIELD, NeonField, type NeonSolid, within } from "./neon-field";
 import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { KOI_GLOW, KoiGlow } from "./koi-glow";
-import { MIST_TILES_SAMPLER } from "./mist-tiles";
-import { MistTilesPass } from "./mist-tiles-pass";
 import { NEON, NEON_SAMPLER } from "./neon-look";
 
 /** What of the graphics card writes a block of a texture, which Babylon only takes whole (the tools' types know no WebGL). */
@@ -51,17 +49,11 @@ export class ToonNeon {
   private readonly at = { x: 0, y: 0, z: 0, w: 0 };
   private readonly air: { x: number; y: number; z: number; w: number };
   private readonly steam = { x: 0, y: 0, z: 0, w: 0 };
-  /** Whose eye the mist's tiles are of (w 1: they are drawn), and a pixel's share of the picture. */
-  private readonly tilesEye = { x: 0, y: 0, z: 0, w: 0 };
-  private readonly pixel = { x: 1, y: 1, z: 0, w: 0 };
-  private tiles: MistTilesPass | null = null;
   private texture: RawTexture3D | null = null;
   private mist: RawTexture3D | null = null;
   private street: RawTexture | null = null;
   /** Day 0 .. night 1. */
   night = 1;
-  /** False only in the measurement (`?koszt=moc`): the picture without the mist. */
-  misty = true;
   /** The buildings of the map city, once there is one. */
   solids: (minX: number, minZ: number, maxX: number, maxZ: number) => readonly NeonSolid[] = () => [];
   /** The street's height at a place of it, null where none is known. */
@@ -71,7 +63,7 @@ export class ToonNeon {
     private readonly scene: Scene,
     on: boolean,
     lite: boolean,
-    private readonly wet = false,
+    wet = false,
     figures = false,
   ) {
     this.air = { x: 0, y: lite ? NEON_AIR_LOOK.steps.lite : NEON_AIR_LOOK.steps.full, z: 0, w: 0 };
@@ -102,16 +94,9 @@ export class ToonNeon {
     }
     if (!defines.includes(NEON_AIR)) return;
     const per = NEON_FIELD.mist;
-    if (gl) {
-      this.mist ??= this.made("neon-mist", field.mist, NEON_FIELD.size / per, NEON_FIELD.tall / per);
-      this.tiles ??= new MistTilesPass(this.scene, this.mist, this.air, this.wet, this.tilesEye, this.pixel);
-      m.setTexture(NEON_AIR_SAMPLER, this.mist);
-      m.setTexture(MIST_TILES_SAMPLER, this.tiles.texture);
-    }
+    if (gl) m.setTexture(NEON_AIR_SAMPLER, (this.mist ??= this.made("neon-mist", field.mist, NEON_FIELD.size / per, NEON_FIELD.tall / per)));
     m.setVector4("neonAir", this.air);
     m.setVector4("neonSteam", this.steam);
-    m.setVector4("neonEye", this.tilesEye);
-    m.setVector4("neonPixel", this.pixel);
   }
 
   /** The grid as a texture, for a pass of its own; null without a graphics card. */
@@ -156,8 +141,7 @@ export class ToonNeon {
     const written = field.written() / NEON_FIELD.fade[1];
     at.w = Math.min(written, Number.isFinite(slice) ? at.w + dt / RISE : 1);
     air.x += (street - air.x) * (jumped || !Number.isFinite(slice) ? 1 : 1 - Math.exp(-dt / SETTLE));
-    air.z = this.misty ? this.night : 0;
-    this.tiles?.draw(air.z > 0);
+    air.z = this.night;
     const C = NEON_AIR_LOOK.columns;
     const off = Math.min(...C.at.map(([x, z]) => Math.hypot(x - eye.x, z - eye.z)));
     this.steam.x = (this.steam.x + dt) % 600;

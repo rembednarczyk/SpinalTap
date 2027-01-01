@@ -7,7 +7,7 @@ export type CostLook = "full-look" | "ink-look" | "rooms-look" | "towers-look";
 export type CostLess = "no-rooms-look" | "dry-look" | "no-dusk-look" | "no-neons-look";
 /** What `?koszt=karta` does to the graphics card and to the pacer. */
 export type CostProbe = "still" | "tiles" | "read" | "two" | "first" | "even";
-export type CostVariant = "base" | "mist" | CostSwitch | CostLook | CostLess | CostProbe;
+export type CostVariant = "base" | CostSwitch | CostLook | CostLess | CostProbe;
 
 /** The first frames of a variant are its switch's (programs, targets): the measurement begins this much later. */
 export const SETTLE_MS = 12_000;
@@ -47,11 +47,11 @@ export const CARD_RUN: readonly CostVariant[] = ["base", "tiles", "base", "resol
 export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];
 
 /**
- * `?koszt=moc`: what each part of the full look costs, between two windows of the look with it. The ink and the mist of the
- * neons' light go out on one page, the others are compiled in. The dusk and the neons' light are held against the full look without the wet street, for that
- * goes with either. 13 windows, 3 min 35 s, and eight loadings: within five minutes where one takes under 10 s.
+ * `?koszt=moc`: what each part of the full look costs, between two windows of the look with it. The ink goes out on its page,
+ * the others are compiled in. The dusk and the neons' light are held against the full look without the wet street, for that
+ * goes with either. 11 windows, 3 min 2 s, and eight loadings: within five minutes where one takes under 15 s.
  */
-export const POWER_RUN: readonly CostVariant[] = ["base", "ink", "base", "mist", "base", "no-rooms-look", "base", "dry-look", "no-dusk-look", "dry-look", "no-neons-look", "dry-look", "base"];
+export const POWER_RUN: readonly CostVariant[] = ["base", "ink", "base", "no-rooms-look", "base", "dry-look", "no-dusk-look", "dry-look", "no-neons-look", "dry-look", "base"];
 
 /** The runs that load a page for a look, with the word of each window's look; without one it is today's. */
 const PAGED = {
@@ -59,7 +59,7 @@ const PAGED = {
   power: {
     variants: POWER_RUN,
     words: {
-      base: "full", ink: "full", mist: "full", "no-rooms-look": "kreska,wieze,mrok,neony,mokro", "dry-look": "kreska,okna,wieze,mrok,neony",
+      base: "full", ink: "full", "no-rooms-look": "kreska,wieze,mrok,neony,mokro", "dry-look": "kreska,okna,wieze,mrok,neony",
       "no-dusk-look": "kreska,okna,wieze,neony", "no-neons-look": "kreska,okna,wieze,mrok",
     },
   },
@@ -93,13 +93,6 @@ export const pageEnd = (run: PagedRun, step: number): number => {
   let end = step + 1;
   while (end < PAGED[run].variants.length && wordOf(run, end) === wordOf(run, step)) end++;
   return end;
-};
-
-/** How often the page is still loaded for the run once the windows before `end` are done. */
-export const loadingsAfter = (run: PagedRun, end: number): number => {
-  let loadings = 0;
-  for (let i = end; i < PAGED[run].variants.length; i = pageEnd(run, i)) loadings++;
-  return loadings;
 };
 
 /** A download that never ends must not hold the run for ever. */
@@ -241,12 +234,10 @@ export const baseSpread = (windows: readonly { readonly variant: CostVariant; re
 };
 
 /**
- * The processor's time of each window as if it had been as fast as in the middle one of the run: it grows as much as the pace.
- * Not as in the first: that one may still have the page's own start in it. The whole frame's time does not grow so where the
- * screen holds it, so the frame's mean is not corrected.
+ * The processor's time of each window as if it had stayed as fast as before the first one: it grows as much as the pace. The
+ * whole frame's does not where the screen holds it, so the frame's mean is not corrected.
  */
-export const cpuAtUsualPace = <W extends { readonly variant: CostVariant; readonly cpu: number; readonly pace: number | null }>(windows: readonly W[]): readonly { readonly variant: CostVariant; readonly mean: number }[] => {
-  const paces = windows.flatMap(({ pace }) => pace ?? []).sort((a, b) => a - b);
-  const usual = paces[Math.floor((paces.length - 1) / 2)] ?? null;
-  return windows.map(({ variant, cpu, pace }) => ({ variant, mean: usual === null || pace === null ? cpu : (cpu * usual) / pace }));
+export const cpuAtFirstPace = <W extends { readonly variant: CostVariant; readonly cpu: number; readonly pace: number | null }>(windows: readonly W[]): readonly { readonly variant: CostVariant; readonly mean: number }[] => {
+  const first = windows[0]?.pace ?? null;
+  return windows.map(({ variant, cpu, pace }) => ({ variant, mean: first === null || pace === null ? cpu : (cpu * first) / pace }));
 };

@@ -6,7 +6,7 @@ import { browserName } from "./browser-name";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
 import { powerRows } from "./city-cost-power";
 import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName, spreadRow, workRows } from "./city-cost-report";
-import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, POWER_RUN, type PagedRun, drawsPage, isPaged, loadedBy, lookPage, loadingsAfter, pageEnd } from "./city-cost-run";
+import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, POWER_RUN, type PagedRun, drawsPage, isPaged, loadedBy, lookPage, pageEnd } from "./city-cost-run";
 import { savingRows, verdictRows } from "./city-cost-verdict";
 import { HudSync } from "./controllers/hud-sync";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
@@ -137,16 +137,14 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
     },
     close: (variant) => {
       tag.now = null;
-      const window = windowOf(host, meter, variant);
-      // Once more: as the first window opens the page may still be busy with its own start, and a loop it breaks into is no pace.
-      windows.push({ ...window, pace: pace === null ? null : Math.min(pace, paced()) });
+      windows.push(windowOf(host, meter, variant, pace));
     },
     stop: () => {
       tag.now = null;
     },
   }, page, end, params.run === "card" || params.run === "power" ? CARD_TIMES : undefined);
   const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long].slice(-LONG_KEPT) });
-  showRun(host, { run, of: variants.length, windows, hitches, gpuTime: gl.gpuAvailable, between: paged ? loaded : 0, loadings: paged ? loadingsAfter(paged, end) : 0 }, () => {
+  showRun(host, { run, of: variants.length, windows, hitches, gpuTime: gl.gpuAvailable, between: paged ? loaded : 0 }, () => {
     apply([]);
     if (!paged || end === variants.length) return;
     sessionStorage.setItem(KEPT[paged], JSON.stringify({ windows, ...hitches() } satisfies Kept));
@@ -188,9 +186,9 @@ const meterOf = ({ stage, renderer, session, params }: CityCostHost, start: numb
   return { gl, meter, tag };
 };
 
-const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: CostVariant): CostWindow => {
+const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: CostVariant, pace: number | null = null): CostWindow => {
   const { drawCalls, activeTriangles } = probe.sample();
-  return { ...meter.sample(), variant, pace: null, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
+  return { ...meter.sample(), variant, pace, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
 };
 
 const machineOf = ({ stage, quality, params }: CityCostHost, gpuTime: boolean): CostMachine => ({
@@ -226,12 +224,10 @@ interface RunView {
   readonly gpuTime: boolean;
   /** How long a page of the run takes to load. */
   readonly between: number;
-  /** How often the page is still loaded for the windows after this one's. */
-  readonly loadings: number;
 }
 
 /** Drives the run and tells how far it is; `done` once, when this page's part is over. */
-const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, between, loadings }: RunView, done: () => void): void => {
+const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, between }: RunView, done: () => void): void => {
   const t = translatorOf(host);
   const text = (): string => {
     const now = performance.now();
@@ -242,7 +238,7 @@ const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, betwe
       return [t("cityCost.done"), ...verdict.slice(-1), ...savingRows(windows, t), ...powerRows(windows, t), ...verdict.slice(0, -1), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
     }
     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
-    return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) }), ...(loadings > 0 ? [t("cityCost.loadings", { count: loadings })] : [])].join("\n");
+    return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
   };
   const panel = new MeasurePanel(document.body, "city-cost", () => ({ text: text(), line: costLine(machineOf(host, gpuTime), windows, hitches(), t) }), t, true);
   const { session, debug } = host;

@@ -8,7 +8,7 @@ import { PAINTED } from "../src/npr/wall-paint";
 import { plainMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { functionText, glslProgram } from "./glsl-functions";
 import { type Rgb, around, hexOf, house, known, lit, monument, seenOf, shareOf, stucco } from "./neon-wall";
-import { toonCost, toonPixel } from "./toon-pixel";
+import { toonPixel } from "./toon-pixel";
 
 /** The neons' light on the walls (ADR-0143 P1d-2, `?look=neony`): the accepted picture's numbers, each from both sides, its GLSL run on the CPU. */
 
@@ -348,21 +348,6 @@ describe("the light in a pixel of a wall", () => {
     at.length = 0;
     pixel();
     expect(at).toEqual([[0, near(1 / 40, 6), near(0.42 / 256, 6)]]);
-  });
-
-  it("is not read by day, nor where none of it is known, and there the wall is as with a light it does not know", () => {
-    const unknown = { neonAt: [200, 12, 0, 1] };
-    for (const [w, reads] of [[{ selfLit: 0.5, duskNow: [0, 0, 0, 0] }, 0], [{ selfLit: 0.51 }, 1], [unknown, 0], [{ neonAt: [0, 12, 0, 0] }, 0], [{ neonAt: [111, 12, 0, 1] }, 1], [{ neonAt: [113, 12, 0, 1] }, 0]] as const) {
-      at.length = 0;
-      pixel(w, [0.4, 0.1, 0.2, 0.4]);
-      expect(at, JSON.stringify(w)).toHaveLength(reads);
-    }
-    // Nor is its house's colour worked out by day.
-    const houses = (w: Record<string, unknown>): number => toonCost({ defines: ["FACADE", DUSK, NEON], with: { ...WALL, ...w } as never }).calls.get("neonHouse") ?? 0;
-    expect([houses({ selfLit: 0.5 }), houses({ selfLit: 0.51 })]).toEqual([0, 1]);
-    // Barely known it is almost the same: nothing jumps where the reading stops.
-    const edge = pixel({ neonAt: [111.9, 12, 0, 1] }, [0.4, 0.1, 0.2, 0.4]);
-    expect(pixel(unknown)).toEqual(edge.map((c) => near(c, 3)));
   });
 
   it("lights it by night, and by day and on a roof leaves it as it is without the neons", () => {
