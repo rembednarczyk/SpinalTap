@@ -158,8 +158,6 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 126 | 8 | **0133 P3d i 0139 E4** | przejazd na czerwonym i quickhack na światła, jeden PR | M | 0133 P3c, 0139 E1 | sim i ui |
 | 127 | 8 | 0060 Z1 | silnik zaczepek tekstem, 24 kwestie | M | nic | sim i ui |
 | 128 | 8 | 0060 Z2 | przydomek od ulicy, 36 kwestii | M | 0060 Z1 | sim i `narrative` |
-| 129 | 8 | 0060 D1 | kroki na bruku, metalu, w kałuży, we wnętrzu; do sprawdzenia deski (G-2084) | M | nic | engine/ui/tools |
-| 130 | 8 | 0060 D2 | źródła dźwięku na ulicy | M | nic; razem z długiem kart (backlog) | engine/ui/tools |
 | 131 | 8 | **0141 E1** | **wyróżnik 4:** zmiana urazy gangu z rozmowy, `gangMood` i `GangVerdictGiven` | S | nic, może iść wcześniej | sim (`core`) i `narrative` |
 | 132 | 8 | **0141 E2** | Sędzia i Pisarz na placu, scena 0 | M | 0062 T1 (Trybunał), kurator | sim, engine i `narrative` |
 | 133 | 8 | **0141 E3** | sprawa Akane | M | 0141 E1, E2 | sim i `narrative` |
@@ -245,7 +243,15 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 250 | po umówionych | 0106 E7 | cicha trasa, 3 PR-y; poniżej 20% par z lepszą drogą po pierwszym reszta nie powstaje | M, M, S | E5a i E5b; drugi PR po 0107 E4e; przed E6b | engine/ui/tools |
 | 251 | po umówionych | 0099 W9 | pokoje, które pamiętają: klinika i Koi, 3 PR-y | S, S, M | W8; trzeci PR po H1 K4 i H6 | engine/ui/tools |
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
-| 264 | po researchu | 0146 | generator wszystkich dźwięków gry z budowy rzeczy (decyzja użytkownika 1.01); research w toku, etapy wpisze ADR | bez wyceny | ADR-0146 | engine/ui/tools |
+| 264 | luźne | 0146 0 | koszt dzisiejszego dźwięku na telefonie | S | telefon użytkownika | engine/ui/tools |
+| 265 | luźne | 0146 1 | próba: zderzenie, silnik i wentylator z budowy, gra bez zmian, nagrania „przed i po” | M | #2259 | engine/ui/tools |
+| 266 | po próbie | 0146 2 | warsztat dźwięków dla użytkownika | M | 0146 1 | engine/ui/tools |
+| 267 | po próbie | 0146 3a, 3b, 3c | nagrywanie sceny; port zna zdarzenie i spis wszystkich dźwięków; odległość, tłumik, zwolnienie czasu | S, M, M | nic | engine/ui/tools |
+| 268 | po próbie | 0146 4, 5, 6, 7 | dzisiejsza cisza: potrącenie, kula w ścianę, trolejbus i metro, hovercary i drony | S, M, M, M | 0146 1, 3b | engine/ui/tools |
+| 269 | po próbie | 0146 8, 9, 10 | zderzenia auta; deszcz i pomiar na telefonie; kroki (zamiast 0060 D1) | M każdy | 0146 3c | engine/ui/tools |
+| 270 | po próbie | 0146 11, 12 | strzały; walka wręcz i ciało | L, M | 0146 9 | engine/ui/tools |
+| 271 | po próbie | 0146 13, 14, 15 | silnik auta gracza; opony i mokra jezdnia; auta z ruchu i syrena | L, M, M | 0146 9 | engine/ui/tools |
+| 272 | po próbie | 0146 16 do 22 | mechanizmy i drzwi; wybuch i W-3; interfejs i hakowanie; ulica (zamiast 0060 D2); ludzie; pogłos; domknięcie | M każdy, 22 S | 0146 11 | engine/ui/tools |
 
 ## Co blokuje użytkownik
 - **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).

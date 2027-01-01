@@ -98,7 +98,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1003: ID · ważność · status · pakiet · tytuł)
+## Glitche (1004: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1102,6 +1102,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2351 · S4 · zgłoszone · engine · Mori przy budzeniu zagłębia się 67,7 mm w ziemi
 - G-2352 · S4 · zgłoszone · engine · Testy nowej Seki: luki po wejściu modelu
 - G-2353 · S3 · w PR #2258 · packages/app, packages/engine/src/audio · Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie t…
+- G-2354 · S4 · zgłoszone · packages/app · Opuszczenie gołych pięści gra nagranie chowania noża
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

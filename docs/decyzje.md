@@ -946,5 +946,5 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 
 „Do kolejki jako nowy adr: napisanie generatora dźwięków proceduralnie. Cel: możliwość tworzenia własnych dźwięków SFX w grze, co pozwoli na lepsze dopasowanie do gry oraz modulację intensywności, głośności itd. zrób głęboki research jak się to robi w branży. Z mojego doświadczenia generator taki będzie np znał budowę samochodu i silnika i na tej podstawie będzie tworzył dźwięk samochodu. Podobnie z dźwiękami broni, uderzeń itd”. Dopowiedzenie: „Oczywiście wymienione dźwięki to przykłady - intencją są wszystkie dźwięki w grze”.
 
-- ADR-0146, najpierw research. Zmienia kierunek z 18.11 i 22.11 (nagrania zamiast syntezy); jak dokładnie, rozstrzyga ADR.
+- [ADR-0146](adr/0146-generator-dzwiekow.md) po researchu. Zmienia kierunek z 18.11 i 22.11: generator wchodzi tam, gdzie w ślepym odsłuchu użytkownika nie przegrywa z nagraniem. Pierwszy etap to próba bez zmian w grze (zderzenie, silnik, wentylator), drugi to warsztat, w którym użytkownik sam tworzy dźwięki.
 - Modele rozpoznające dźwięk (CLAP i AST) w skrypcie startowym środowiska: zgoda z 1.01, narzędzie `pnpm sluch` (#2259).

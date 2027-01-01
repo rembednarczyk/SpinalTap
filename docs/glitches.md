@@ -6629,6 +6629,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #2258 (1.01), czeka na CI i kontrolę; wcześniej: w naprawie (1.01), gałąź fix/dzwiek-piesci
 - Pakiet właściciela: packages/app, packages/engine/src/audio
 
+### G-2354 Opuszczenie gołych pięści gra nagranie chowania noża
+- Ważność: S4 · Zasięg: każde wyjście z gardy bez broni
+- Opis: WeaponToggled z drawn=false w packages/app/src/presenters/combat.ts nie patrzy na broń i gra holster-000/001.ogg (knife-sheathe). Podniesienie pięści gra weapon-switch (lekka blacha). Znalezione przy kontroli #2258 z kodu, bez odsłuchu. Naturalne miejsce: ADR-0146 etap 12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
