@@ -28,14 +28,14 @@
     {
       "nazwa": "wjeżdżający nie czyta ronda",
       "plik": "packages/sim/src/systems/traffic-yield.ts",
-      "tekst": "if (round < Infinity) hold(out, Math.sqrt(2 * BRAKE * round));",
+      "tekst": "  hold(out, Math.sqrt(2 * BRAKE * roomBeforeRound(self, live.values(), FOLLOW_GAP)));\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "przecięcie: wjeżdżający bez pierwszeństwa",
       "plik": "packages/sim/src/systems/traffic-yield.ts",
-      "tekst": "if (!onIt && onEntry(st.route, st.s)",
+      "tekst": "if (onEntry(st.route, st.s)",
       "zamiana": "if (false && onEntry(st.route, st.s)",
       "oczekiwanie": "pada"
     },
@@ -47,11 +47,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "przecięcie: także przed wjeżdżającym",
+      "nazwa": "przecięcie: także przed wjeżdżającym (na mapie dwoje wjeżdżających nie przecina się tak nigdzie)",
       "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": " && !onEntry(o.vehicle.route, o.vehicle.s)",
       "zamiana": "",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "czekanie nieliczone",
@@ -184,6 +184,69 @@
       "plik": "packages/sim/src/systems/traffic-round-entries.ts",
       "tekst": " || nearRounds.get(route)!.some((b) => !kept(b))",
       "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CELL ×0,5",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "const CELL = 8;",
+      "zamiana": "const CELL = 4;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CELL ×3 (tylko koszt)",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "const CELL = 8;",
+      "zamiana": "const CELL = 24;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "REACH_CELLS ×0,5",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "const REACH_CELLS = 2;",
+      "zamiana": "const REACH_CELLS = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "REACH_CELLS ×3 (tylko koszt)",
+      "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+      "tekst": "const REACH_CELLS = 2;",
+      "zamiana": "const REACH_CELLS = 6;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ACROSS ×0,5",
+      "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+      "tekst": "const ACROSS = 12;",
+      "zamiana": "const ACROSS = 6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ACROSS ×3 (na mapie nic między 10 a 55 m)",
+      "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+      "tekst": "const ACROSS = 12;",
+      "zamiana": "const ACROSS = 36;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ACROSS ×6",
+      "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+      "tekst": "const ACROSS = 12;",
+      "zamiana": "const ACROSS = 72;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MERGE_COS ×0,5 (stała bez zmiany, na mapie brak takiego kąta przy rondach)",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "const MERGE_COS = 0.7;",
+      "zamiana": "const MERGE_COS = 0.35;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "MERGE_COS ×3",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "const MERGE_COS = 0.7;",
+      "zamiana": "const MERGE_COS = 2.1;",
       "oczekiwanie": "pada"
     }
   ]

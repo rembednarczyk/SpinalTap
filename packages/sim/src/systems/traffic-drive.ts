@@ -70,7 +70,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   const lane = TRAFFIC_ROUTES[st.route]!;
   // A trolleybus on another line as a guest keeps that line's timetable from where it came onto it, for its stops (G-2342).
   const own = planOf(ctx.seed, st);
-  const plan = st.guest && st.phase != null ? { ...own, phase: st.phase } : own;
+  const plan = st.phase != null ? { ...own, phase: st.phase } : own;
   const dt = time.dt;
   const tt = timetable(plan, time.clock);
   // A wreck stands where it stopped (ADR-0130 §3): no timetable, no fright, no horn, no step aside.
@@ -86,8 +86,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
   const before = turnBrakeWay(st.v, TURN_SPEED, BRAKE * 1.5, TURN_BRAKE);
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - before && st.s < b) === true;
-  const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
-  if (back && !wreck && mayLand(ctx, live, v, player, tt.s, back, Math.min(st.v, tt.v))) {
+  if (!st.guest && Math.abs(lag) > RESYNC && !wreck && mayLand(ctx, live, v, player, tt.s, Math.min(st.v, tt.v))) {
     st.s = tt.s;
     lag = 0;
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.

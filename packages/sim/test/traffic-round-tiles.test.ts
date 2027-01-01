@@ -23,7 +23,7 @@ it("reads a lane's entries again as the tiles of a route round the roundabout le
   const net = new TrafficLayers(INDEX, TABLE, LAYERS);
   setTrafficSource({ net });
   vi.resetModules();
-  const { entriesOf } = await import("../src/systems/traffic-round-entries");
+  const { entriesOf, roundsOf } = await import("../src/systems/traffic-round-entries");
   const all = (route: number) => entriesOf(route).flatMap((e) => [...e.by.keys()]);
   // A lane coming in on the lanes of two or more, one of which has a tile that neither it nor another of them lies on.
   const [lane, gone, tile] = ROWS.flatMap((r, a) => {
@@ -34,8 +34,10 @@ it("reads a lane's entries again as the tiles of a route round the roundabout le
     });
   })[0]!;
   const before = entriesOf(lane);
+  expect(roundsOf(gone).length).toBeGreaterThan(0);
   expect(all(lane)).toContain(gone);
   net.leave(tile);
+  expect(() => roundsOf(gone)).toThrow(/are not loaded/);
   const without = all(lane);
   expect(without).not.toContain(gone);
   expect(without.length).toBeGreaterThan(0);

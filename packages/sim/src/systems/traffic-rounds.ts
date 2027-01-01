@@ -28,7 +28,7 @@ const ACCEL = 2.5;
  * Time one coming in leaves between its crossing and the next one going round (s): let in just before one, it slows it, and
  * the morning rush at Rondo Cybulskiego gets through slower than with neither giving way. Reckoning, measured on the map.
  */
-const SPARE = 0.5;
+const SPARE = 1;
 /** One slower than this past the roundabout's lanes leaves no room behind it (m/s): a queue's crawl; rule of the game. */
 const QUEUE = 2;
 
