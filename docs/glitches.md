@@ -6722,9 +6722,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2371 Kopnięcie w trakcie uniku rzuca ciałem: 0,69 m na klatkę przy 60 kl./s, 1,22 m przy 30
 - Ważność: S3 · Zasięg: kopnięcie zaczęte w uniku (przewrocie na ziemi)
 - Opis: Pomiar przy kontroli #2260, na main tak samo: kopnięcie 0,35 s po początku uniku. Podobna przyczyna jak w przewrocie po lądowaniu: kopnięcie kładzie się na klipie przewrotu. Kierunek: cios zaczyna się po uniku albo unik kończy się przejściem o ograniczonej szybkości jak w strikeOutOfLanding (air-clips.ts).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: kopnięcie w 0,05-0,8 s uniku: głowa i biodra najwyżej 0,15 m na klatkę przy 60 kl./s i 0,3 przy 30
+- 01.01: poprawione razem z G-2368 (gałąź feat/kopniecie-sprint): kopnięcie ustępuje przewrotowi uniku, skok ciała 0,69 m → 0,12 m. Zostaje pytanie o regułę: cios zaczęty w pierwszych 0,5 s przewrotu trafia, choć nogi nie widać.
 
 ### G-2372 Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
 - Ważność: S4 · Zasięg: członkowie gangu w kurtce z kilkoma sztukami broni, Seki w kurtce Hebi
