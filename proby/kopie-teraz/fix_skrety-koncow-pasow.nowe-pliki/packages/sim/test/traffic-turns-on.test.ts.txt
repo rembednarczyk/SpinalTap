@@ -31,17 +31,17 @@ describe("a car lane ending at a street that runs on past it (G-2288)", () => {
         "Kowalska (568; 160)",
         "Plac Zamkowy (740; 281)",
         "Podwale (760; -3)",
-        "Wodopojna (350; -47)",
+        "Wodopojna (349; -47)",
         "Wodopojna (353; -48)",
         "Zesłańców Sybiru (-94; 230)",
-        "Łęczyńska (2659; 95)",
+        "Łęczyńska (2659; 94)",
         // The street's lane lies over 12 m on: its end was set back from the junction's turns.
         "Kalinowszczyzna (2361; 431)",
         "Żołnierzy Niepodległej (-123; 49)",
         // No turn of 4 m and more fits on the carriageway.
         "Tadeusza Kościuszki (12; -189)",
         // Alchemia's P-1: its cabins take the cars in.
-        "alchemia-p1:in (401; 27)",
+        "Wacława Bajkowskiego (401; 27)",
       ].sort(),
     );
   });

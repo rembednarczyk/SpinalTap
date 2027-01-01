@@ -19,7 +19,7 @@ const routeOf = (street: string, x: number, z: number): number =>
 
 /** Słowikowskiego's into Szkolna, to the right; Sądowa's into Chopina, to the left across the lane coming the other way. */
 const RIGHT = { from: routeOf("Księdza Michała Słowikowskiego", 881.3, 631.9), her: { x: 870.6, z: 648 } };
-const LEFT = { from: routeOf("Sądowa", -397.6, -244.8), her: { x: -380, z: -225 } };
+const LEFT = { from: routeOf("Sądowa", -397.6, -244.8), her: { x: -384, z: -247 } };
 const thenOf = (route: number) => TRAFFIC_ROUTES[route]!.then!;
 
 /** The morning with her at `her` looking at (x, z), the city's own cars about her. */
@@ -56,6 +56,7 @@ const meet = (corner: typeof RIGHT, along: number, meetAt: number, gap: number, 
   for (let t = 0; t < 60 * seconds; t++) {
     for (const c of cars(sim)) if (c !== a && c !== b) sim.world.remove(c);
     sim.step();
+    if (process.env.SLAD && t % 30 === 0) console.log(t / 60, a.vehicle.route, a.vehicle.s.toFixed(1), a.vehicle.v.toFixed(1), a.position.x.toFixed(0), a.position.z.toFixed(0), '|', b.vehicle.route, b.vehicle.s.toFixed(1), b.vehicle.v.toFixed(1));
     if (a.vehicle.route === corner.from) slowA = Math.min(slowA, a.vehicle.v);
     if (Number.isNaN(turned) && b.vehicle.route === along && b.vehicle.s < meetAt + 10) slowB = Math.min(slowB, b.vehicle.v);
     if (Number.isNaN(past) && b.vehicle.s > meetAt) past = t / 60;
@@ -106,7 +107,7 @@ describe("a car turning out of its lane's end in her sight (G-2288)", () => {
       Object.assign(seat.vehicle, { patrol: { unit: beat.unit, seen: 0, sees: false, follow: 0, rest: 0, cap: Infinity } });
     }
     put(sim, seat, RIGHT.from, ownEnd(lane) - 12, TURN_SPEED);
-    seat.vehicle.index = beat.unit;
+    Object.assign(seat.vehicle, { index: beat.unit });
     for (let t = 0; t < 60 * 8 && seat.vehicle.route === RIGHT.from; t++) {
       for (const c of cars(sim)) if (c !== seat) sim.world.remove(c);
       sim.step();

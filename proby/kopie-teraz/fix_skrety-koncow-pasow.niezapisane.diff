@@ -4561,26 +4561,55 @@ index 584e32ece..be3146e3c 100644
  {"id":"Lubartowska#krakowskie-2-0.0:b>Królewska#krakowskie-2-0.5:b+Królewska#krakowskie-2-0.5:f>Lubartowska#krakowskie-2-0.0:f+ring","use":"cars","street":"Wacława Bajkowskiego","length":276.76014051818544,"speed":7.58,"vehicles":3,"district":"shinsekai-7","box":[439.83,-154.67,460.48,-21.96],"tiles":["1_-1","2_-1"],"links":[31,32],"loop":true,"ring":true},
  {"id":"alchemia-p1:in","use":"cars","street":"Wacława Bajkowskiego","length":106.80175480346641,"speed":5.12,"vehicles":2,"district":null,"box":[369.89,-16.11,414.85,26.6],"tiles":["1_0"],"ownWay":[[48.98818259075392,106.80175480346641]],"models":[["sedan",30],["hatchback",25],["taxi",15]]},
 diff --git a/packages/sim/src/content/lane-graph-make.ts b/packages/sim/src/content/lane-graph-make.ts
-index 80908430a..3d97e269b 100644
+index 80908430a..03a9981ad 100644
 --- a/packages/sim/src/content/lane-graph-make.ts
 +++ b/packages/sim/src/content/lane-graph-make.ts
 @@ -1,5 +1,5 @@
  import { type Pt, polylineLength } from "./lublin/roads";
 -import { type TrafficRoute, pointAt, routeLoops } from "./traffic-lane";
-+import { type TrafficRoute, ownEnd, pointAt, routeLoops } from "./traffic-lane";
++import { type TrafficRoute, ownEnd, pointAt, routeLoops, slice } from "./traffic-lane";
  import { bezier, onCarriageway, tightest } from "./traffic-junctions";
  import { HALF_CAR, LINE_ROOM, lineClear } from "./lane-room";
  import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "./lane-graph";
-@@ -164,6 +164,8 @@ export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked
-   for (const i of routes) {
-     const then = all[i]!.then;
-     if (then && at.has(then.route)) at.get(then.route)!.add(then.s);
-+    // It turns round into its start from its own end, not from the other street it runs on into (G-2288).
-+    if (then && routeLoops(all[i]!)) at.get(i)!.add(ownEnd(all[i]!));
+@@ -147,16 +147,23 @@ const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, s
+   return out;
+ };
+ 
++/** A route up to its own lane's end: the links turn off it there every way they can, not off the street it runs on into (G-2288). */
++const ownLane = (r: TrafficRoute): TrafficRoute => {
++  const length = ownEnd(r);
++  return length < r.length ? { ...r, points: slice(r.points, 0, length), length } : r;
++};
++
+ /** The lane graph (ADR-0116 §4) of the whole city's routes, as main made it on the first call before ADR-0115 B3c6b. */
+-export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked): LaneGraphData => {
++export const makeLaneGraph = (made: readonly TrafficRoute[], offParked: OffParked): LaneGraphData => {
++  const all = made.map(ownLane);
+   const routes = all.flatMap((r, i) => (drivable(r) ? [i] : []));
+   const boxes = new Map(routes.map((i) => [i, boxOf(all[i]!)] as const));
+-  const made = new Map<number, Samples>();
+-  const samples = (i: number): Samples => made.get(i) ?? made.set(i, samplesOf(all[i]!)).get(i)!;
++  const sampled = new Map<number, Samples>();
++  const samples = (i: number): Samples => sampled.get(i) ?? sampled.set(i, samplesOf(all[i]!)).get(i)!;
+   const links: Link[] = [];
+   for (const ia of routes) for (const ib of routes) if (ia !== ib && near(boxes.get(ia)!, boxes.get(ib)!, END_REACH)) links.push(...linksBetween(all, ia, ib, samples, offParked));
+-  // The points of each route: its ends, where links leave and join it, where it runs on into another (`then`).
+-  const at = new Map<number, Set<number>>(routes.map((i) => [i, new Set([0, all[i]!.length])]));
++  // The points of each route: its ends and its own lane's, where links leave and join it, where it runs on into another (`then`).
++  const at = new Map<number, Set<number>>(routes.map((i) => [i, new Set([0, all[i]!.length, made[i]!.length])]));
+   for (const l of links) {
+     at.get(l.from.route)!.add(l.from.s);
+     at.get(l.to.route)!.add(l.to.s);
+@@ -178,7 +185,7 @@ export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked
    }
-   const nodes: LanePoint[] = [];
-   const along = new Map<number, number[]>();
-@@ -189,9 +191,9 @@ export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked
+   const out: LaneEdge[][] = nodes.map(() => []);
+   for (const i of routes) {
+-    const r = all[i]!;
++    const r = made[i]!;
+     const ids = along.get(i)!;
+     for (let k = 1; k < ids.length; k++) {
+       const ds = nodes[ids[k]!]!.s - nodes[ids[k - 1]!]!.s;
+@@ -189,9 +196,9 @@ export const makeLaneGraph = (all: readonly TrafficRoute[], offParked: OffParked
      else if (routeLoops(r)) {
        // A turn round at a dead end, driven round and round by the traffic: its end goes on into its start, else a start with
        // no link into it (Plac Zamkowy's, by the castle) is reached by no way, nor is a beat's point before its first link (G-1429).
@@ -4636,18 +4665,19 @@ index 15a69ab05..ffef258b7 100644
    return r.ring === true || Math.hypot(a.x - b.x, a.z - b.z) < LOOP_GAP;
  };
 diff --git a/packages/sim/src/content/traffic-merges.ts b/packages/sim/src/content/traffic-merges.ts
-index 787bc3903..cfb62fe6b 100644
+index 787bc3903..fb5991010 100644
 --- a/packages/sim/src/content/traffic-merges.ts
 +++ b/packages/sim/src/content/traffic-merges.ts
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,7 @@
  import { type Pt, polylineLength } from "./lublin/roads";
++import { LINE_ROOM, lineClear } from "./lane-room";
  import { MAX_SWERVE, bezier, deepInMap, onCarriageway, swerve, tightest, wayOf } from "./traffic-junctions";
 -import { type TrafficRoute, pointAt, projectOn } from "./traffic-lane";
 +import { type TrafficRoute, pointAt, projectOn, slice } from "./traffic-lane";
  
  /**
   * Lanes that end on another street's lanes going their way (G-1597): Aleja Andersa runs south-east into
-@@ -10,6 +10,10 @@ import { type TrafficRoute, pointAt, projectOn } from "./traffic-lane";
+@@ -10,6 +11,10 @@ import { type TrafficRoute, pointAt, projectOn } from "./traffic-lane";
   * Mełgiewska's westbound carriageway, 45 m up Andersa, and held that up too. Each such end now merges into the lane
   * beside it along an arc and runs on along it as a guest (`TrafficRoute.then`, as the lanes into the deptak's ring,
   * G-1008). Pattern: a lane graph's successor link, a merge (SUMO's junction internal lane into a lane's middle).
@@ -4658,7 +4688,7 @@ index 787bc3903..cfb62fe6b 100644
   */
  
  /** An end this near another street's lane runs on into it (m): Andersa's lie 3.9-7.4 m off Mełgiewska's two. */
-@@ -22,8 +26,17 @@ const GOES_ON = 20;
+@@ -22,8 +27,17 @@ const GOES_ON = 20;
  const MERGE_RADIUS = 8;
  /** How far along the lane merged into its arc may come in (m), tried nearest first. */
  const MERGE_ALONG = Array.from({ length: 18 }, (_, k) => 6 + 2 * k);
@@ -4678,7 +4708,7 @@ index 787bc3903..cfb62fe6b 100644
  
  /** The arc from `r`'s end into `o` at arc length `s` of `o` or further, or null. */
  const mergeArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; at: number } | null => {
-@@ -38,49 +51,72 @@ const mergeArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; at:
+@@ -38,49 +52,75 @@ const mergeArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; at:
    return null;
  };
  
@@ -4689,6 +4719,9 @@ index 787bc3903..cfb62fe6b 100644
 - */
 -export const ontoLanes = (routes: readonly TrafficRoute[]): TrafficRoute[] => {
 -  const starts = routes.map((r) => pointAt(r.points, 0));
++/** Is a car's way along `arc` clear of the map's solids (a bollard on Niecała's corner)? The parked cars keep off the lanes themselves. */
++const clearOfSolidsAlong = (arc: readonly Pt[]): boolean => lineClear((d) => pointAt(arc, d), polylineLength(arc), LINE_ROOM, () => true);
++
 +/** The turn out of `r` by its end into `o` by arc length `s` of `o`, or null. */
 +const turnArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; cut: number; at: number } | null => {
 +  for (const [cut, along] of TURN_TRIES) {
@@ -4698,7 +4731,7 @@ index 787bc3903..cfb62fe6b 100644
 +    const b = pointAt(o.points, at);
 +    if (!wayOf(e, b)) continue;
 +    const arc = bezier([e.x, e.z], e, [b.x, b.z], b);
-+    if (tightest(arc) >= TURN_RADIUS && swerve(arc) <= TURN_SWERVE && onCarriageway(arc)) return { arc, cut, at };
++    if (tightest(arc) >= TURN_RADIUS && swerve(arc) <= TURN_SWERVE && onCarriageway(arc) && clearOfSolidsAlong(arc)) return { arc, cut, at };
 +  }
 +  return null;
 +};
@@ -4863,8 +4896,22 @@ index 9469c44ca..a6038e6e9 100644
        const crossing = yieldAtCrossing(self, o, pose, ox, oz);
        // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on
        // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.
+diff --git a/packages/sim/test/police-patrol.test.ts b/packages/sim/test/police-patrol.test.ts
+index 8c7fee830..3b9ebf322 100644
+--- a/packages/sim/test/police-patrol.test.ts
++++ b/packages/sim/test/police-patrol.test.ts
+@@ -91,7 +91,8 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
+     for (const b of beats) {
+       const r = TRAFFIC_ROUTES[b.route]!;
+       expect(r.use, r.id).toBe("cars");
+-      expect(r.ownWay ?? r.then, r.id).toBeUndefined();
++      // Never into the deptak's ring (G-1008); one whose end turns into the next street drives on along that in her sight (G-2288).
++      expect(r.ownWay ?? (r.then && TRAFFIC_ROUTES[r.then.route]!.ring), r.id).toBeUndefined();
+       expect(r.length).toBeGreaterThanOrEqual(150);
+       // The Rynek and the deptak by the clinic (the car lanes' own test), and no stretch down a pedestrian street:
+       // within 3 m of a delivery van's lane for no longer than a crossing.
 diff --git a/packages/sim/test/traffic-junctions.test.ts b/packages/sim/test/traffic-junctions.test.ts
-index aedf64c38..433c64b11 100644
+index aedf64c38..20e4050e2 100644
 --- a/packages/sim/test/traffic-junctions.test.ts
 +++ b/packages/sim/test/traffic-junctions.test.ts
 @@ -1,7 +1,8 @@
@@ -4877,7 +4924,19 @@ index aedf64c38..433c64b11 100644
  import { ontoLanes } from "../src/content/traffic-merges";
  import { alchemiaRampRoutes } from "../src/content/traffic-ramp";
  import { JUNCTION_REACH, deepInMap, joinAtJunctions, junctionJoins } from "../src/content/traffic-junctions";
-@@ -176,12 +177,21 @@ describe("turns at junctions (ADR-0055)", () => {
+@@ -118,8 +119,9 @@ describe("turns at junctions (ADR-0055)", () => {
+     const lost = TRAFFIC_LANES.find((r) => r.street === "Furmańska" && Math.hypot(end(r).x - 632.3, end(r).z - 252) < 4 && Math.hypot(r.points[0]![0] - 625.7, r.points[0]![1] - 160) < 4)!;
+     expect(joinOf(lost)).toBeUndefined();
+     const stuck = TRAFFIC_ROUTES.find((r) => r.id === lost.id)!;
+-    expect(stuck.length).toBeLessThan(lost.length);
+-    const e = end(stuck);
++    // Since G-2288 it turns left across there from its own end, held short as before.
++    expect(ownEnd(stuck)).toBeLessThan(lost.length);
++    const e = pointAt(stuck.points, ownEnd(stuck));
+     for (const j of joins) for (const [x, z] of j.arc) expect(Math.hypot(x - e.x, z - e.z)).toBeGreaterThanOrEqual(5);
+   });
+ 
+@@ -176,12 +178,21 @@ describe("turns at junctions (ADR-0055)", () => {
      expect(again).toEqual(JUNCTION_ROUTES);
      expect(laneDrops(deptakMouthRoutes(again, TRAFFIC_LANES))).toEqual(CITY_ROUTES);
      // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-1008)
