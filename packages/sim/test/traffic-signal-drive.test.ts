@@ -17,9 +17,6 @@ import { port } from "./strike-helpers";
 
 type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
-/** Farther than this in one step (m) no car drives: it was put there. */
-const JUMP = 2;
-
 const turnOf = (from: number, to: number): number => {
   const d = (to - from) % (2 * Math.PI);
   return d > Math.PI ? d - 2 * Math.PI : d <= -Math.PI ? d + 2 * Math.PI : d;
@@ -35,7 +32,7 @@ describe("the street cars' turn signals in the morning rush (ADR-0134 stage 3)",
     const { p, transforms } = port();
     const sync = new RenderSync(p);
     // Each car's signal run now: its side, and its heading's turn summed over it.
-    const runs = new Map<EntityId, { side: TurnSignal; yaw: number; turn: number; x: number; z: number; trolley: boolean }>();
+    const runs = new Map<EntityId, { side: TurnSignal; yaw: number; turn: number; trolley: boolean }>();
     const done: { side: TurnSignal; turn: number }[] = [];
     let shown = 0;
     for (let t = 0; t < 20 * 60; t++) {
@@ -47,18 +44,15 @@ describe("the street cars' turn signals in the morning rush (ADR-0134 stage 3)",
         const side = v.vehicle.signal ?? 0;
         expect(transforms.get(v.id)?.signal ?? 0).toBe(side);
         if (side !== 0) shown++;
-        // Gone at its lane's end out of her sight and on again at its start (G-2288: some now end in a turn): no signal put out.
-        const last = runs.get(v.id);
-        if (last && Math.hypot(v.position.x - last.x, v.position.z - last.z) > JUMP) runs.delete(v.id);
         const run = runs.get(v.id);
         if (run && run.side === side) {
           run.turn += turnOf(run.yaw, v.yaw);
-          [run.yaw, run.x, run.z] = [v.yaw, v.position.x, v.position.z];
+          run.yaw = v.yaw;
           continue;
         }
         if (run && !run.trolley) done.push({ side: run.side, turn: run.turn });
         if (side === 0) runs.delete(v.id);
-        else runs.set(v.id, { side, yaw: v.yaw, turn: 0, x: v.position.x, z: v.position.z, trolley: v.view?.kind === "vehicle" && v.view.model === "trolleybus" });
+        else runs.set(v.id, { side, yaw: v.yaw, turn: 0, trolley: v.view?.kind === "vehicle" && v.view.model === "trolleybus" });
       }
     }
     expect(shown).toBeGreaterThan(0);

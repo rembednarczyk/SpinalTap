@@ -2,7 +2,6 @@ import { type Vec3, angleTo, hm } from "@seki/core";
 import { expect } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
-import { ownEnd } from "../src/content/traffic-lane";
 import { patrolAt, patrolBeats, patrolId, patrolPlan } from "../src/world/police-patrol";
 import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
 import type { Car } from "./strike-helpers";
@@ -17,7 +16,7 @@ export const SEED = 3;
 export const KAPUCYNSKA = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Kapucyńska")!.unit;
 const ROUTE = TRAFFIC_ROUTES[patrolPlan(SEED, KAPUCYNSKA).route]!;
 /** Her car at 60% of the beat's lane's way, heading along it: the patrol comes up from behind. */
-const HER_S = ownEnd(ROUTE) * 0.6;
+const HER_S = ROUTE.length * 0.6;
 const [P, Q] = [pointAt(ROUTE.points, HER_S), pointAt(ROUTE.points, HER_S + 1)];
 export const HEADING = Math.atan2(Q.x - P.x, Q.z - P.z);
 /** Her car's place `side` m off the lane (to its left). */

@@ -217,7 +217,7 @@ def vlepki():
     b_, t_, l_, o_, p_ = oko_przeslona()
     rys(T, m, [(wys(q, 0, 0, 0.36), k) for q, k in ((unary_union([b_, p_]).buffer(3), "#b6ff2e"), (b_, "#fdf7e6"), (t_.intersection(b_), "#7b4bff"), (unary_union([l_, o_]), TUSZ))])
     T, m = karta(56, -52, 66, 22, 4, "#2ee6c8")
-    rys(T, m, [(_pod(None, "MOKRO ALE CIEPŁO", 58, -5, 10, mosty=False), TUSZ)])
+    rys(T, m, [(_pod(None, "MOKRO ALE MIŁO", 58, -5, 10, mosty=False), TUSZ)])
     T, m = karta(-16, -60, 40, 22, -12, "#fdf7e6")
     rys(T, m, [(unary_union([lin([(-14, 0), (10, 0)], 5, "ostre"), wielokat([(6, -9), (18, 0), (6, 9)])]), "#ff8a1f")])
     calosc = (pl.a > 0.95).astype(np.float32)

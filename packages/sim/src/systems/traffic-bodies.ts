@@ -232,25 +232,11 @@ const heldOnEnd = (v: Vehicle): boolean => {
 };
 
 /**
- * Is `v`, `at` metres on, on the turn its lane ends in, out of a side street into the lane of another (`TrafficRoute.then`,
- * G-2288)? It then gives way to whoever drives along that street (art. 25 ust. 1 PoRD: turning, one gives way).
- */
-export const turnsOut = (v: Vehicle, at: number): boolean => {
-  const lane = TRAFFIC_ROUTES[v.vehicle.route]!;
-  const arc = lane.then && lane.turns?.at(-1);
-  return arc !== undefined && arc[1] > lane.length - STEP && v.vehicle.s + at > arc[0] - v.vehicle.half.l;
-};
-
-/**
  * Of two vehicles whose bodies meet `a` and `b` metres ahead of them, does `a` go first? One that
  * can no longer stop goes on; else the nearer one, by more than `HOLD`; else the lower id. The one
  * giving way slows down and only falls further behind, so the choice holds as both close in.
  */
 export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {
-  const [out, outB] = [turnsOut(a, atA), turnsOut(b, atB)];
-  // One standing short of the street it turns out into has stopped, however near: read as too late to stop, it kept the
-  // street's standing for it, and itself for the street (G-2288).
-  if (out !== outB && (out ? a.vehicle.v === 0 && atA > 0 : b.vehicle.v === 0 && atB > 0)) return outB;
   const [late, lateB] = [cannotStop(a, atA), cannotStop(b, atB)];
   if (late !== lateB) return late;
   // Of two too close to stop, not one held on its lane's end: it never clears the place (Mełgiewska × Andersa, G-1458).
@@ -258,8 +244,6 @@ export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boo
   if (held !== heldB) return heldB;
   // One whose body is already where they meet, in the other's way (on a bend, the other's arc sweeps its lane), goes on and clears it (G-1458).
   if ((atA <= 0) !== (atB <= 0)) return atA <= 0;
-  // One turning out of its lane's end gives way to one driving along the street it turns into (G-2288).
-  if (out !== outB) return outB;
   if (Math.abs(atA - atB) > HOLD) return atA < atB;
   return a.id < b.id;
 };

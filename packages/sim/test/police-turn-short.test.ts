@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { ownEnd } from "../src/content/traffic-lane";
 import { parkedProp } from "../src/content/parked-cars";
 import type { Entity } from "../src/world/components";
 import { driveHeightAt } from "../src/world/drive-surface";
@@ -125,10 +124,10 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
   });
 
   /** A call round a lane's end, `who` standing `d` m off the point at `deg`: when the unit is there (s, -1 never in 34 s), how far it pushed them (m) and its hits. */
-  const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck", seed = 2101) => {
+  const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck") => {
     const lane = TRAFFIC_ROUTES[route]!;
-    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed }, undefined, "off", "off");
-    const far = lanePose(lane, ownEnd(lane) - 25, 8);
+    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+    const far = lanePose(lane, lane.length - 25, 8);
     teleportPlayer(sim, ground(far.x, far.z, 0.05), 0);
     for (let i = 0; i < 180; i++) sim.step();
     const hits = hitsOf(sim);
@@ -157,16 +156,15 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
   };
 
   // On Kapucyńska its lane bends by the point: the way across from there leaves it by less than a turn back, driven round wide into her.
-  // The seed puts its patrol on the lane 30 m before the point, as 2101 did till the lane went on into Narutowicza (G-2288).
   it.each([
     { on: "Plac Zamkowy", route: 60, x: 735.3, z: 285.9, deg: 72, d: 2, who: "her" },
-    { on: "Kapucyńska", route: 9, x: 164, z: -211.1, deg: 0, d: 3, who: "her", seed: 2173 },
+    { on: "Kapucyńska", route: 9, x: 164, z: -211.1, deg: 0, d: 3, who: "her" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 144, d: 2, who: "her" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 324, d: 4, who: "her" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 0, d: 2, who: "walker" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 144, d: 3, who: "wreck" },
-  ] as const)("on $on it gets to its call by $who standing $d m off its point at $deg degrees, touching nobody", ({ route, x, z, deg, d, who, ...more }) => {
-    const out = drive(route, x, z, deg, d, who, "seed" in more ? more.seed : undefined);
+  ] as const)("on $on it gets to its call by $who standing $d m off its point at $deg degrees, touching nobody", ({ route, x, z, deg, d, who }) => {
+    const out = drive(route, x, z, deg, d, who);
     expect(out.there).toBeGreaterThan(0);
     expect(out).toMatchObject({ hits: 0, health: 100 });
     expect(out.pushed).toBeLessThan(0.05);
@@ -248,6 +246,21 @@ describe("a lane that turns round in an arc tighter than a unit's car turns (G-2
     expect([51.5, 52, 58.2, 58.7].map((s) => top(round(1.55), s) !== null)).toEqual([false, true, true, false]);
     const wall = (room: number) => (_x: number, z: number, r: number): boolean => z < 4061 || r < room;
     expect([2.65, 2.67].map((room) => top(round(1.55), 54, wall(room)) !== null)).toEqual([false, true]);
+  });
+
+  it("where it swings clear only beside the top, it turns as near to that as it does, a metre off it at most (G-2291)", () => {
+    // Driving to its right over the top, its way in to the left of it and its way out to the right: a post off to one side or the other.
+    const from = (x: number) => (px: number, _z: number, r: number): boolean => r < 2 || px > 4000 + x;
+    const till = (x: number) => (px: number, _z: number, r: number): boolean => r < 2 || px < 4000 + x;
+    const at = (clear: (x: number, z: number, r: number) => boolean): number | null => top(round(1.55), 54, clear)?.x ?? null;
+    const x = at(all)!;
+    // By 0.25 m along the arc, which runs across there: the first such place, on either side.
+    expect([0.01, 0.2, 0.3, 0.7, 0.93].map((d) => at(from(x + d))! - x)).toEqual([0.25, 0.25, 0.49, 0.73, 0.94].map((d) => expect.closeTo(d, 2)));
+    expect([0.01, 0.2, 0.3, 0.7, 0.91].map((d) => x - at(till(x - d))!)).toEqual([0.25, 0.25, 0.49, 0.71, 0.92].map((d) => expect.closeTo(d, 2)));
+    // On both sides of it as near: short of it.
+    expect(x - at((px, z, r) => from(x + 0.2)(px, z, r) || till(x - 0.2)(px, z, r))!).toBeCloseTo(0.25, 2);
+    // Farther than a metre along it drives the arc round, as ever.
+    expect([at(from(x + 0.96)), at(till(x - 0.94))]).toEqual([null, null]);
   });
 
   it("round it its car runs no more than half a metre wide of the lanes, where driving it round it ran 1.5 m", () => {

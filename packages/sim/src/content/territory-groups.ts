@@ -18,6 +18,8 @@ interface Group {
   /** Which of them (from 0) is a Hebi thug, who fights with bare fists (ADR-0125 4b2b2); none without it. */
   readonly thug?: number;
   readonly when?: Presence;
+  /** A member (from 0) who stands this much nearer the core than the ring (m), out of a delivery van's way (G-2305). */
+  readonly nearer?: { readonly member: number; readonly by: number };
 }
 
 /** The car wash's yard is M0's: the gang comes back there once the prologue's courier is dead or held down (13.12). */
@@ -27,7 +29,7 @@ export const TERRITORY_GROUPS: readonly Group[] = [
   { territory: "car-wash-yard", core: { x: 405, z: -25 }, members: 3, thug: 1, when: AFTER_PROLOGUE },
   { territory: "alchemia-arcades", core: { x: 449.5, z: 105.9 }, members: 3 },
   { territory: "kapucynska-alley", core: { x: 153.1, z: -132 }, members: 2 },
-  { territory: "grodzka-bridge", core: { x: 650, z: 70 }, members: 3 },
+  { territory: "grodzka-bridge", core: { x: 650, z: 70 }, members: 3, nearer: { member: 1, by: 0.2 } },
   { territory: "panasa-lane", core: { x: 715, z: 100 }, members: 2 },
   { territory: "bus-station", core: { x: 801.4, z: 386.4 }, members: 3, thug: 1 },
   { territory: "bazaar-halls", core: { x: 660, z: 380 }, members: 3 },
@@ -47,7 +49,8 @@ const memberKey = (t: TerritoryId, i: number): string => `hebi-${t}-${i + 1}`;
 /** A member's place on the ring, facing in: both read the walls on first use (`spotNear`, ADR-0115 B3b3b). */
 const memberAt = (g: Group, i: number): { readonly at: Vec3; readonly yaw: number } => {
   const a = (i / g.members) * 2 * Math.PI;
-  const at = spotNear(g.core.x + Math.sin(a) * RING, g.core.z + Math.cos(a) * RING);
+  const r = RING - (g.nearer?.member === i ? g.nearer.by : 0);
+  const at = spotNear(g.core.x + Math.sin(a) * r, g.core.z + Math.cos(a) * r);
   return {
     at,
     get yaw() {

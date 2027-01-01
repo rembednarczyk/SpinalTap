@@ -91,8 +91,7 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     for (const b of beats) {
       const r = TRAFFIC_ROUTES[b.route]!;
       expect(r.use, r.id).toBe("cars");
-      // Never into the deptak's ring (G-1008); one whose end turns into the next street drives on along that in her sight (G-2288).
-      expect(r.ownWay ?? (r.then && TRAFFIC_ROUTES[r.then.route]!.ring), r.id).toBeUndefined();
+      expect(r.ownWay ?? r.then, r.id).toBeUndefined();
       expect(r.length).toBeGreaterThanOrEqual(150);
       // The Rynek and the deptak by the clinic (the car lanes' own test), and no stretch down a pedestrian street:
       // within 3 m of a delivery van's lane for no longer than a crossing.

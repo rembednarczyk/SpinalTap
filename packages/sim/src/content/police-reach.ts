@@ -92,6 +92,7 @@ export interface PatrolBeat {
 export interface BeatRow {
   readonly use: RouteUse;
   readonly ownWay?: unknown;
+  readonly then?: unknown;
   readonly length: number;
   readonly street: string;
 }
@@ -101,11 +102,8 @@ export const PATROLS_PER_DISTRICT = 2;
 /** No beat on a stub of a street (m). */
 const MIN_BEAT = 150;
 
-/**
- * Could a patrol keep this lane: cars' (no Rynek, no deptak: theirs are the delivery vans'), the city's own, long enough? One
- * that runs on into another too (G-2288): in her sight it drives on along that as the lane's cars do, and is back on its beat unseen.
- */
-const beatable = (r: BeatRow): boolean => r.use === "cars" && !r.ownWay && r.length >= MIN_BEAT;
+/** Could a patrol keep this lane: cars' (no Rynek, no deptak: theirs are the delivery vans'), the city's own, long enough? */
+const beatable = (r: BeatRow): boolean => r.use === "cars" && !r.ownWay && !r.then && r.length >= MIN_BEAT;
 
 /**
  * The beats (ADR-0116 §4): two in each district, on the lanes that come back to where they start first, then the
