@@ -131,7 +131,8 @@ const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b:
     done[piece.at] = true;
     if (!onward && p === last) return piece.first ?? last;
     const on = onward?.(p);
-    if (on && open(p, on.to)) {
+    // No way by it is shorter than straight to where it leads on from.
+    if (on && apart(from, on.to) + on.rest < length && open(p, on.to)) {
       // Past the corner already he goes on to where it leads, not back to it.
       const past = open(from, on.to);
       const l = (past ? apart(from, on.to) : piece.cost + apart(p, on.to)) + on.rest;

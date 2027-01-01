@@ -107,6 +107,13 @@ describe("the ways back to the car's doors", () => {
     expect(asked(from + 1000)).toBeGreaterThan(0);
     expect(asked(from + 1014)).toBe(0);
     expect(asked(from + 1015)).toBeGreaterThan(0);
+    // The car somewhere else has other doors: looked for at once.
+    const { position } = car;
+    for (const [d, looks] of [[0.07, false], [0.13, true]] as const) {
+      car.position = { ...position, x: position.x + d };
+      expect(asked(from + 1016) > 0, `${d} m off`).toBe(looks);
+    }
+    car.position = position;
     // His way in, asked for when he is called back, makes nothing any more.
     const made = units();
     crewOf(sim).forEach((e, i) => detourStep(sim.world, e.position, { ...inBy(car, doorNow(ctx, car, i)), y: u.call.at.y }));

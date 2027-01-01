@@ -92,6 +92,107 @@
       "testy": [
         "packages/sim/test/police-crew-fence.test.ts"
       ]
+    },
+    {
+      "nazwa": "narożnik na gruncie także z wyższego piętra",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "Math.abs(aboveGround(ctx.world, from)) < STEP_HEIGHT",
+      "zamiana": "true",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drogi do drzwi robione naprzód dla jednych drzwi",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "inBy(car, doorNow(ctx, car, seats[i]!))",
+      "zamiana": "inBy(car, doorNow(ctx, car, 0))",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drogi do drzwi szukane co krok",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "  restIf(all, ctx, u, car.position);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drzwi w klipie bez odsunięcia",
+      "plik": "packages/sim/src/world/police-doors.ts",
+      "tekst": "=== 1) ? 0 : BEHIND",
+      "zamiana": "=== 1) ? 0 : 0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klip wysiadania z fotela po drugiej stronie",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "seatInWorld(car.car, a.right), behind",
+      "zamiana": "seatInWorld(car.car, !a.right), behind",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ściana odrzucana po pudełku za blisko",
+      "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+      "tekst": "if (dx * dx + dz * dz > d * d) return true;",
+      "zamiana": "if (dx * dx + dz * dz > d * d * 0.25) return true;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "miejsce załogi najwyżej 1,5 m od posterunku",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const OFF_POST = 3;",
+      "zamiana": "const OFF_POST = 1.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-post.test.ts"
+      ]
+    },
+    {
+      "nazwa": "miejsce załogi do 9 m od posterunku",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const OFF_POST = 3;",
+      "zamiana": "const OFF_POST = 9;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-post.test.ts"
+      ]
+    },
+    {
+      "nazwa": "droga od drzwi szukana co 15 kroków",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const LOOK_AGAIN = 30;",
+      "zamiana": "const LOOK_AGAIN = 15;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-post.test.ts"
+      ]
+    },
+    {
+      "nazwa": "droga od drzwi szukana co 90 kroków",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const LOOK_AGAIN = 30;",
+      "zamiana": "const LOOK_AGAIN = 90;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-post.test.ts"
+      ]
     }
   ]
 }

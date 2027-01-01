@@ -131,10 +131,23 @@ const ahead = (ctx: SimContext, steps: Generator<Way, Vec3>, spend: Spending): b
   return true;
 };
 
+/** With all of its crew's ways from where its car stands made, a unit looks for a new one this often (steps, G-2344). */
+const WAYS_AGAIN = 15;
+/** A car this far off where it stood then (m) stands elsewhere: its ways are looked for at once. */
+const ELSEWHERE = 0.1;
+/** The step each unit looks again at, and where its car stood; only of what is made ahead, so a loaded game goes the same without it. */
+const made = new WeakMap<PoliceUnit, Flat & { readonly again: number }>();
+const allMade = (ctx: SimContext, u: PoliceUnit, car: Flat): boolean => {
+  const m = made.get(u);
+  return !!m && ctx.tick < m.again && flat(m, car) < ELSEWHERE;
+};
+const restIf = (all: boolean, ctx: SimContext, u: PoliceUnit, { x, z }: Flat): void => void (all && made.set(u, { x, z, again: ctx.tick + WAYS_AGAIN }));
+
 /** Makes ahead a step's slice of what the crew's places by the call's take (`near-ahead.ts`, G-2322), the car parked at `parked`, its middle at `y`, or about to. */
 export const placesAhead = (ctx: SimContext, u: PoliceUnit, parked: Parked, y: number): void => {
+  if (allMade(ctx, u, parked)) return;
   const spend = aStep();
-  crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx, parked, i, y), postOf(parked, u.call.at, i)), spend));
+  restIf(crewInside(u).every((i) => ahead(ctx, roomSteps(ctx, doorOnGround(ctx, parked, i, y), postOf(parked, u.call.at, i)), spend)), ctx, u, parked);
 };
 
 /** The same of its ways from the car where it stands on its way (`crewWays`), and back. */
@@ -143,17 +156,12 @@ export const waysAhead = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   doorsAndPosts(ctx, u, car).every(([door, post]) => ahead(ctx, placeSteps(ctx, door, post), spend));
 };
 
-/** With all of its crew's ways made, a unit looks for a new one this often (steps): a door moves no more, and a guard on another floor is seldom (G-2344). */
-const WAYS_AGAIN = 15;
-/** The step each unit looks again at; only of what is made ahead, so a loaded game goes the same without it. */
-const made = new WeakMap<PoliceUnit, number>();
-
 /** The same of the ways of those out back to its doors: round the cars standing there too, where he leaves a straight one. */
 export const doorsAhead = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
-  if (ctx.tick < (made.get(u) ?? 0)) return;
+  if (allMade(ctx, u, car.position)) return;
   const [seats, spend] = [seatsOut(u), aStep()];
   const all = members(ctx, u).every((e, i) => !standing(e) || nearAhead(ctx.world, [e.position, doorHome(ctx, u, car, inBy(car, doorNow(ctx, car, seats[i]!)))], spend, true));
-  if (all) made.set(u, ctx.tick + WAYS_AGAIN);
+  restIf(all, ctx, u, car.position);
 };
 
 /** The crew of `u` in the world, in its order (null for one gone). */
