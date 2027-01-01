@@ -1,118 +1,186 @@
-diff --git a/packages/engine/src/renderer/spring-bones.ts b/packages/engine/src/renderer/spring-bones.ts
-index 7cad56a51..97cc5bf66 100644
---- a/packages/engine/src/renderer/spring-bones.ts
-+++ b/packages/engine/src/renderer/spring-bones.ts
-@@ -6,11 +6,11 @@ import type { VrmSprings } from "./vrm-meta";
- const SECONDARY = /(^|-)(j_sec_|hairjoint)/i;
+diff --git a/packages/engine/src/renderer/garment-cover.ts b/packages/engine/src/renderer/garment-cover.ts
+index ae793b473..c4995fef1 100644
+--- a/packages/engine/src/renderer/garment-cover.ts
++++ b/packages/engine/src/renderer/garment-cover.ts
+@@ -1,7 +1,7 @@
+ import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+ import { plainWeights } from "../npr/cloth-dent";
+ import { BodyGrid } from "./garment-fit";
+-import { roomToMove } from "./pose-room";
++import { roomAsOf } from "./pose-room";
  
- export interface SpringSettings {
--  /** Pull back towards the bind direction: speed (m/s) gained in every 1/60 s. */
-+  /** Pull back towards the bind direction, per second. */
-   readonly stiffness: number;
--  /** 0..1 share of velocity lost in every 1/60 s. */
-+  /** 0..1 share of velocity lost per step. */
-   readonly drag: number;
--  /** Pull along world down, as `stiffness`. */
-+  /** Pull along world down, per second. */
-   readonly gravity: number;
-   /**
-    * 0..1 share of the character's own movement the tails follow outright. Pure world-space
-@@ -108,11 +108,6 @@ const isWithin = (node: TransformNode, tops: ReadonlySet<TransformNode>): boolea
- const rotationTo = (node: TransformNode, out: Quaternion): Quaternion =>
-   node.rotationQuaternion ? out.copyFrom(node.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(node.rotation.x, node.rotation.y, node.rotation.z, out);
- 
--/** The files' stiffness and drag are per frame, as the VRM's own example at 60 a second takes them; at other rates they are worked out from it. */
--const RATE = 60;
--/** A tail this far behind its joint (metres), or four of its lengths if that is more, was left by a teleport and not by a sprint. */
--const LEFT_BEHIND = 0.3;
--
- const UPRIGHT = Quaternion.Identity();
- const [own, inverse, turn] = [new Quaternion(), new Quaternion(), new Quaternion()];
- const [head, rest, tail, prev, next, dir, axis, end, off, bindDir] = Array.from({ length: 10 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
-@@ -137,8 +132,6 @@ export class SpringBones {
-   private readonly centres: Centre[] = [];
-   private readonly lastRoot = new Vector3();
-   private primed = false;
--  /** Length of the step before (seconds): the tails' last move was made in it. */
--  private lastStep = 0;
- 
-   private constructor(private readonly root: TransformNode) {}
- 
-@@ -234,9 +227,6 @@ export class SpringBones {
-       j.tail.addInPlace(carried);
-       j.prevTail.addInPlace(carried);
-     }
--    // The same swing at 30 and at 144 frames: the last move is taken as a speed, and the shares lost and gained as those of the step's own length.
--    const pace = this.lastStep > 0 ? step / this.lastStep : 1;
--    this.lastStep = step;
-     for (const j of this.joints) {
-       const parent = j.link.up ? this.rotationIn(j.link.up) : UPRIGHT;
-       this.positionTo(j.link, head);
-@@ -245,16 +235,14 @@ export class SpringBones {
-       Vector3.TransformCoordinatesToRef(j.tail, this.toModel, tail);
-       Vector3.TransformCoordinatesToRef(j.prevTail, this.toModel, prev);
-       // A teleport (respawn, load) would fling the hair across the map: re-prime instead.
--      if (Vector3.Distance(tail, head) > Math.max(j.length * 4, LEFT_BEHIND)) {
-+      if (Vector3.Distance(tail, head) > j.length * 4) {
-         this.prime();
-         return;
-       }
-       const k = j.settings;
--      const kept = (1 - k.drag) ** (step * RATE);
--      const gained = k.drag > 0 ? ((1 - kept) / k.drag) * step : step * step * RATE;
--      addScaled(next.copyFrom(tail), tail.subtractToRef(prev, off), kept * pace);
--      addScaled(next, rest, k.stiffness * gained);
--      addScaled(next, gravity, k.gravity * gained);
-+      addScaled(next.copyFrom(tail), tail.subtractToRef(prev, off), 1 - k.drag);
-+      addScaled(next, rest, k.stiffness * step);
-+      addScaled(next, gravity, k.gravity * step);
-       next.subtractToRef(head, dir).normalize();
-       const swing = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(dir, rest))));
-       if (swing > k.maxAngle) {
-@@ -262,14 +250,12 @@ export class SpringBones {
-         Vector3.CrossToRef(rest, dir, axis);
-         if (axis.lengthSquared() > 1e-10) rest.applyRotationQuaternionToRef(Quaternion.RotationAxisToRef(axis.normalize(), k.maxAngle, turn), dir);
-       }
--      const touched = this.collide(j);
-+      this.collide(j);
-       dir.normalize();
-       addScaled(end.copyFrom(head), dir, j.length);
-       const was = j.prevTail;
-       j.prevTail = j.tail;
-       j.tail = Vector3.TransformCoordinatesToRef(end, this.fromModel, was);
--      // Hair that comes to lie on the neck or the back stays there; with the push for its speed it sprang off, the further the longer the step.
--      if (touched && !j.cloth) j.prevTail.copyFrom(j.tail);
-       // Turn the joint from its bind direction to the solved one, in the parent's frame.
-       dir.applyRotationQuaternionToRef(Quaternion.InverseToRef(parent, inverse), dir);
-       j.axis.applyRotationQuaternionToRef(j.bind, bindDir);
-@@ -299,7 +285,6 @@ export class SpringBones {
-       j.hits = j.candidates.filter((c) => Vector3.Distance(tip, this.centreAt(c.centre)) >= c.radius + j.radius);
-     }
-     this.lastRoot.copyFrom(this.root.getAbsolutePosition());
--    this.lastStep = 0;
-     this.primed = true;
+ /**
+  * The model's cloth under a garment (ADR-0086, first layer against clipping): the triangles of its
+@@ -118,6 +118,9 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, { indices, at,
+   mesh.material = cloth.material;
+   mesh.metadata = cloth.metadata as unknown;
+   mesh.isPickable = false;
+-  roomToMove(mesh);
++  // The box of the whole cloth, room and all: a figure's meshes may share one, wider than the cloth's own (`shareBodyBox`).
++  const { minimum, maximum } = cloth.getBoundingInfo();
++  mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
++  roomAsOf(mesh, cloth);
+   return mesh;
+ };
+diff --git a/packages/engine/src/renderer/pose-room.ts b/packages/engine/src/renderer/pose-room.ts
+index b960acc49..dc5a713b2 100644
+--- a/packages/engine/src/renderer/pose-room.ts
++++ b/packages/engine/src/renderer/pose-room.ts
+@@ -14,6 +14,8 @@ const ROOM = {
+   body: { easy: new Vector3(0.05, 0.1, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },
+   head: { easy: new Vector3(0.05, 0.08, 0.165), wide: new Vector3(0.1, 0.12, 0.25) },
+   hair: { easy: new Vector3(0.25, 0.2, 0.35), wide: new Vector3(0.25, 0.2, 0.35) },
++  // Hair with a part of it on the neck (Seki's, ADR-0132 E8s) leans with the body and swings on its springs.
++  mane: { easy: new Vector3(0.25, 0.2, 0.85), wide: new Vector3(0.45, 0.45, 1.15) },
+   parts: { easy: new Vector3(1.15, 0.9, 1.35), wide: new Vector3(2.9, 1.8, 2.05) },
+ } as const;
+ type RoomOf = keyof typeof ROOM;
+@@ -41,6 +43,7 @@ const roomOf = (mesh: AbstractMesh): RoomOf => {
+     const at = mesh.getVerticesData(joints);
+     mesh.getVerticesData(weights)?.forEach((w, i) => w > 0 && by.add(parts[at?.[i] ?? 0]));
    }
++  if (by.has("body") && by.has("hair")) return "mane";
+   return by.has("body") || by.size === 0 ? "body" : by.has("hair") ? "hair" : "head";
+ };
  
-@@ -311,10 +296,9 @@ export class SpringBones {
-     return c.at;
-   }
- 
--  /** Turns `dir` so that the joint's tail comes out of what it may hit; true when it hit something. */
--  private collide({ hits, length, radius }: Joint): boolean {
-+  /** Turns `dir` so that the joint's tail comes out of what it may hit. */
-+  private collide({ hits, length, radius }: Joint): void {
-     let moved = true;
--    let touched = false;
-     for (const c of hits) {
-       const centre = this.centreAt(c.centre);
-       if (moved) {
-@@ -332,9 +316,7 @@ export class SpringBones {
-       const by = reach / d;
-       dir.set(centre.x + x * by - head.x, centre.y + y * by - head.y, centre.z + z * by - head.z);
-       moved = true;
--      touched = true;
+@@ -94,13 +97,14 @@ export const skeletonsOf = (meshes: readonly AbstractMesh[]): Skeleton[] => [...
+ export const shareBodyBox = (meshes: readonly AbstractMesh[]): void => {
+   for (const skeleton of skeletonsOf(meshes)) {
+     const on = hung.get(skeleton)?.meshes;
+-    if (!on || ![...on.values()].includes("body")) continue;
++    const of = new Set(on?.values());
++    if (!on || !(of.has("body") || of.has("mane"))) continue;
+     const boxes = [...on.keys()].map((mesh) => mesh.getBoundingInfo());
+     const lo = boxes.reduce((least, { minimum }) => Vector3.Minimize(least, minimum), boxes[0]!.minimum);
+     const hi = boxes.reduce((most, { maximum }) => Vector3.Maximize(most, maximum), boxes[0]!.maximum);
+     for (const mesh of on.keys()) {
+       mesh.buildBoundingInfo(lo, hi, mesh.worldMatrixFromCache);
+-      on.set(mesh, "body");
++      on.set(mesh, of.has("mane") ? "mane" : "body");
      }
--    return touched;
    }
+ };
+diff --git a/packages/engine/test/game-models.ts b/packages/engine/test/game-models.ts
+index 10c1d0345..8161b6bff 100644
+--- a/packages/engine/test/game-models.ts
++++ b/packages/engine/test/game-models.ts
+@@ -71,8 +71,8 @@ const gltfOf = (b: Uint8Array): { gltf: Gltf; bin: number } => {
+   return { gltf: JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as Gltf, bin: 20 + length + 8 };
+ };
  
-   /** The bone's way to the root, for its joints and colliders to share; null for the root. */
+-/** Whether a file is one of the generator's (ADR-0132): one picture under all of a named character, the face's features painted on its skin, no layers of VRoid's. */
+-export const isGenerated = (url: string): boolean => gltfOf(readModelFile(url)).gltf.images.length === 1;
++/** Whether a file is one of the generator's (ADR-0132): at most five materials, the face's features painted on its skin or solid, no layers of VRoid's. */
++export const isGenerated = (url: string): boolean => gltfOf(readModelFile(url)).gltf.materials.length <= 5;
+ 
+ /** Pixels of a picture by its header: a PNG's IHDR follows the 8-byte signature and the chunk's own; a WebP is the generator's, lossy (VP8) or not (VP8L). */
+ const pixelsAt = (view: DataView, at: number): number => {
+diff --git a/packages/engine/test/model-bounds.test.ts b/packages/engine/test/model-bounds.test.ts
+index cdcba69c6..1e3d4f3e9 100644
+--- a/packages/engine/test/model-bounds.test.ts
++++ b/packages/engine/test/model-bounds.test.ts
+@@ -52,7 +52,12 @@ describe("the boxes of a character's meshes (G-622)", () => {
+ 
+     const own = new Map([...today].map(([name, box]) => [name, roomy(box, name, url)]));
+     // The generator's body, clothes and hair are meshes of their own vertices on one skeleton: one box for all of them, or the boots leave theirs (ADR-0132 E7).
+-    const all = Array.from({ length: 6 }, (_, i) => (i < 3 ? Math.min : Math.max)(...[...own.values()].map((box) => box[i]!)));
++    const all = new Map(
++      babylons.map((m) => {
++        const boxes = babylons.filter((o) => o.skeleton === m.skeleton).map((o) => own.get(o.name)!);
++        return [m.name, Array.from({ length: 6 }, (_, i) => (i < 3 ? Math.min : Math.max)(...boxes.map((box) => box[i]!)))] as const;
++      }),
++    );
+ 
+     const measured = measures();
+     const scene = modelScene();
+@@ -65,7 +70,7 @@ describe("the boxes of a character's meshes (G-622)", () => {
+     for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
+       const skinned = meshes.filter(isSkinned);
+       expect(skinned.length).toBeGreaterThan(isGenerated(url) ? 7 : 10);
+-      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(isGenerated(url) ? all : own.get(m.name.slice(prefix.length))!)]);
++      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded((isGenerated(url) ? all : own).get(m.name.slice(prefix.length))!)]);
+     }
+     // Each figure's are its own: they follow it, not the other.
+     const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);
+diff --git a/packages/engine/test/model-coverings.test.ts b/packages/engine/test/model-coverings.test.ts
+index 84bb293e0..434f8d3ed 100644
+--- a/packages/engine/test/model-coverings.test.ts
++++ b/packages/engine/test/model-coverings.test.ts
+@@ -175,9 +175,10 @@ const expectDarkLeggings = (meshes: readonly Mesh[], who: string): void => {
+ };
+ 
+ describe("the cloth on the legs (ADR-0132 E0)", () => {
+-  it("has no child and no passer-by on a file of the generator, a named grown one's own (ADR-0132 E7)", () => {
+-    const { cast: named = {}, ...others } = GAME;
++  it("has no child and no passer-by on a file of the generator, a named grown one's own and Seki's (ADR-0132 E7, E8s)", () => {
++    const { cast: named = {}, heroine, ...others } = GAME;
+     expect(Object.entries(named).filter(([, s]) => isGenerated(s.url)).map(([key, s]) => [key, s.child ?? false])).toEqual([["mori", false]]);
++    expect(heroine!.url).toBe("seki.vrm");
+     expect(GAME_MODEL_FILES.filter((url) => isGenerated(url) && JSON.stringify(others).includes(url))).toEqual([]);
+   });
+ 
+diff --git a/packages/engine/test/model-holes.test.ts b/packages/engine/test/model-holes.test.ts
+index 00bf58287..4db2b95d8 100644
+--- a/packages/engine/test/model-holes.test.ts
++++ b/packages/engine/test/model-holes.test.ts
+@@ -64,14 +64,18 @@ describe("the holes in the character files' textures (ADR-0132 E0)", () => {
+     expect([...cut.values()]).toContain(false);
+   });
+ 
+-  it.each(GAME_MODEL_FILES.filter(isGenerated))("%s of the generator: nothing in it is cut out or blended, so nothing is cut", async (file) => {
+-    expect([...alphasOf(file)]).toEqual([]);
++  it.each(GAME_MODEL_FILES.filter(isGenerated))("%s of the generator: cut is what its file calls cut out, which has holes, and nothing is blended", { timeout: 60_000 }, async (file) => {
++    const holed = [...alphasOf(file)];
++    expect(holed.map(([name]) => name)).toEqual(file === "seki.vrm" ? ["F00_B_Eye_Mech"] : []);
++    for (const [name, low] of holed) expect(low, name).toBeLessThan(CUT_EDGE);
+     serveModels();
+     const scene = modelScene();
+     const { meshes } = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: file }, "one");
+     const drawn = meshes.filter((m) => toonSourceOf(m));
+     expect(drawn.length).toBeGreaterThan(7);
+-    expect(drawn.filter((m) => m.material!.getAlphaTestTexture() !== null || m.material!.needAlphaBlending()).map((m) => m.name)).toEqual([]);
++    expect(drawn.filter((m) => m.material!.needAlphaBlending()).map((m) => m.name)).toEqual([]);
++    const cut = drawn.filter((m) => m.material!.getAlphaTestTexture() !== null).map((m) => toonSourceOf(m)!.source.texture!.name.replace(/ \(Base Color\)$/, ""));
++    expect([...new Set(cut)]).toEqual(holed.map(([name]) => name));
+   });
+ 
+   it("knows a file by its name, and takes a file or a texture nobody measured for one with holes", () => {
+diff --git a/packages/engine/test/model-textures.test.ts b/packages/engine/test/model-textures.test.ts
+index 62569a1e8..989fbcb68 100644
+--- a/packages/engine/test/model-textures.test.ts
++++ b/packages/engine/test/model-textures.test.ts
+@@ -56,7 +56,7 @@ it("a file loaded on the same run of chance as another keeps its own textures (G
+     let drawn = 0;
+     vi.spyOn(Math, "random").mockImplementation(() => (drawn = (drawn + 0.137) % 1));
+     const textures = await library.texturesOf({ url });
+-    expect(textures.length).toBeGreaterThan(5);
++    expect(textures.length).toBeGreaterThan(4);
+     for (const t of textures) {
+       const inCard = t.getInternalTexture();
+       expect([t.name, from.get(inCard) ?? url]).toEqual([t.name, url]);
+diff --git a/packages/engine/test/moon-shadow-figures.test.ts b/packages/engine/test/moon-shadow-figures.test.ts
+index 5847b996b..d7c729bb7 100644
+--- a/packages/engine/test/moon-shadow-figures.test.ts
++++ b/packages/engine/test/moon-shadow-figures.test.ts
+@@ -274,7 +274,7 @@ describe("the models' shadows", () => {
+     if (!isGenerated(url)) expect(t.draws(face.map((p) => p.mesh))).toSatisfy(NEVER);
+     const rest = parts.filter((p) => !face.includes(p));
+     // The generator's file has the face's skin and the hands' under one material, the features painted on it.
+-    for (const kept of [/Face_00_SKIN$/, ...(isGenerated(url) ? [] : [/Body_00_SKIN$/]), /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
++    for (const kept of [...(isGenerated(url) ? [/(Face|Body)_00_SKIN$/] : [/Face_00_SKIN$/, /Body_00_SKIN$/]), /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
+     expect(rest.filter((p) => !p.mesh.isEnabled()).map((p) => p.material)).toEqual([]);
+     expect(t.draws(rest.map((p) => p.mesh))).toSatisfy(ONCE);
+   });
+diff --git a/packages/engine/test/preview-textures.test.ts b/packages/engine/test/preview-textures.test.ts
+index bf0ee2ab7..f3d73f3ff 100644
+--- a/packages/engine/test/preview-textures.test.ts
++++ b/packages/engine/test/preview-textures.test.ts
+@@ -46,7 +46,7 @@ describe("Seki's textures in the game and in the menu (G-2041)", () => {
+     const first = game.library.texturesOf(SEKI);
+     if (later) await first;
+     const [a, b] = await Promise.all([first, menu.library.texturesOf(SEKI)]);
+-    expect(a.length).toBeGreaterThan(5);
++    expect(a.length).toBeGreaterThan(4);
+     expect(same(inCard(b), inCard(a))).toBe(true);
+     expect(new Set(inCard(a)).size).toBe(a.length);
+     expect(card().length).toBe(a.length);

@@ -1,0 +1,77 @@
+diff --git a/docs/mutacje/przewrot-styki.json b/docs/mutacje/przewrot-styki.json
+index 6a929cbd7..8f847f305 100644
+--- a/docs/mutacje/przewrot-styki.json
++++ b/docs/mutacje/przewrot-styki.json
+@@ -1,9 +1,9 @@
+ {
+   "opis": "Przewrót na styku z chwytem, lądowaniem, ciosem i potrąceniem (G-2300 do G-2303)",
+-  "testy": ["packages/engine/test/roll-landing.test.ts", "packages/engine/test/roll-blow.test.ts", "packages/engine/test/struck-cover.test.ts", "packages/engine/test/struck-ragdoll.test.ts", "packages/engine/test/roll-cut.test.ts", "packages/engine/test/roll-clips.test.ts", "packages/engine/test/roll-arms.test.ts", "packages/engine/test/roll-end.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-changes.test.ts", "packages/engine/test/upper-clips.test.ts", "packages/engine/test/stop-steps.test.ts", "packages/engine/test/gait-changes.test.ts", "packages/engine/test/cover-turned.test.ts", "packages/sim/test/takedown-roll.test.ts"],
++  "testy": ["packages/engine/test/roll-landing.test.ts", "packages/engine/test/roll-blow.test.ts", "packages/engine/test/struck-cover.test.ts", "packages/engine/test/struck-ragdoll.test.ts", "packages/engine/test/roll-cut.test.ts", "packages/engine/test/roll-clips.test.ts", "packages/engine/test/roll-arms.test.ts", "packages/engine/test/roll-end.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-changes.test.ts", "packages/engine/test/upper-clips.test.ts", "packages/engine/test/stop-steps.test.ts", "packages/engine/test/gait-changes.test.ts", "packages/engine/test/cover-turned.test.ts", "packages/engine/test/stance-changes.test.ts", "packages/engine/test/stagger-again.test.ts", "packages/engine/test/cast-moves.test.ts", "packages/sim/test/takedown-roll.test.ts"],
+   "mutacje": [
+     { "nazwa": "łokieć w lądowaniu", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "Math.max(HEAD - head, -elbow)", "zamiana": "(HEAD - head)" },
+-    { "nazwa": "kucnięcie pod lądowaniem", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "roll === null ? rollCrouch(under, rollAt(rig)) : under", "zamiana": "under" },
++    { "nazwa": "kucnięcie pod lądowaniem", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "rollCrouch(stepRoll(rig, roll, crouch), landingRollAt(rig))", "zamiana": "stepRoll(rig, roll, crouch)" },
+     { "nazwa": "ręce czekają na ciało", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "begun && calm < Infinity ? readyIn(sw, quick) : strikes", "zamiana": "strikes" },
+     { "nazwa": "stopy w ziemi przy potrąceniu", "plik": "packages/engine/src/renderer/ragdoll/ragdolls.ts", "tekst": "Math.max(0, e.low - lowest(rig, e.rd))", "zamiana": "0" },
+     { "nazwa": "obrót w klatce potrącenia", "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts", "tekst": "forEach((n, i) => turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w))", "zamiana": "forEach((n, i) => void (i > 0 && turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w)))" },
+diff --git a/packages/engine/src/renderer/clips/air-clips.ts b/packages/engine/src/renderer/clips/air-clips.ts
+index b4130040d..65dd38a18 100644
+--- a/packages/engine/src/renderer/clips/air-clips.ts
++++ b/packages/engine/src/renderer/clips/air-clips.ts
+@@ -4,7 +4,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
+ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
+ import { calmOver } from "./cut-blow";
+ import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollCrouch, rollWeight, stepRoll } from "./roll-clips";
+-import { rollAt, setLandingRoll } from "./roll-at";
++import { landingRollAt, setLandingRoll } from "./roll-at";
+ 
+ /*
+  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
+@@ -83,8 +83,7 @@ const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
+ /** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
+ export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
+   leaveLandingRoll(rig, air);
+-  const under = stepRoll(rig, roll, crouch);
+-  return roll === null ? rollCrouch(under, rollAt(rig)) : under;
++  return rollCrouch(stepRoll(rig, roll, crouch), landingRollAt(rig));
+ };
+ 
+ /**
+diff --git a/packages/engine/src/renderer/clips/roll-at.ts b/packages/engine/src/renderer/clips/roll-at.ts
+index bc62ac729..93bda015a 100644
+--- a/packages/engine/src/renderer/clips/roll-at.ts
++++ b/packages/engine/src/renderer/clips/roll-at.ts
+@@ -9,7 +9,9 @@ import type { CharacterRig } from "../character-rig";
+ const landings = new WeakMap<CharacterRig, number>();
+ 
+ export const setLandingRoll = (rig: CharacterRig, t: number | null): void => void (t === null ? landings.delete(rig) : landings.set(rig, t));
++/** Seconds into the landing's roll the figure is in, null outside one. */
++export const landingRollAt = (rig: CharacterRig): number | null => landings.get(rig) ?? null;
+ /** Past the frame it lands in: into that the figure goes over from its fall. */
+-export const inLandingRoll = (rig: CharacterRig): boolean => (landings.get(rig) ?? 0) > 0;
++export const inLandingRoll = (rig: CharacterRig): boolean => (landingRollAt(rig) ?? 0) > 0;
+ /** Seconds into the roll the figure is in, null outside one. */
+-export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landings.get(rig) ?? null;
++export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landingRollAt(rig);
+diff --git a/packages/engine/test/struck-cover.test.ts b/packages/engine/test/struck-cover.test.ts
+index fe465a3dc..dc228e7f7 100644
+--- a/packages/engine/test/struck-cover.test.ts
++++ b/packages/engine/test/struck-cover.test.ts
+@@ -59,7 +59,7 @@ describe("the way into the throw", () => {
+   it.each([["ahead", PLAN], ["aside", ASIDE]] as const)("thrown %s before the first frame of it is shown, the body goes along with it", async (_, plan) => {
+     for (const fps of [60, 30]) {
+       const a = await waits(true, "seki", fps, behind(true), 0);
+-      expect(a.thrown(plan, 1 / fps), `${fps} frames a second`).toBeLessThan(0.08);
++      expect(a.thrown(plan, 1 / fps), `${fps} frames a second`).toBeLessThan(0.05);
+       a.leave();
+     }
+   });
+@@ -75,7 +75,7 @@ describe("the way into the throw", () => {
+       const a = await waits(true, who, 60, behind(true), 0);
+       const from = a.hips().y;
+       const next = a.killed(PLAN);
+-      expect(next(1 / 60), who).toBeLessThan(0.08);
++      expect(next(1 / 60), who).toBeLessThan(0.05);
+       let [far, high] = [0, from];
+       for (let k = 2; k <= 24; k++) {
+         far = Math.max(far, next(k / 60));
