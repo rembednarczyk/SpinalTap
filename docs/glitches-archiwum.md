@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2320 Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
+- Ważność: S4 · Zasięg: wzór vlepki, 20 miejsc, jedno przy (395,18; −60,15) w okolicy kościoła św. Ducha
+- Opis: Kontrola #2246: zmienić na „MOKRO ALE CIEPŁO” przy najbliższym przeliczeniu atlasu (razem z G-2288, które i tak przelicza kafle).
+- Status: naprawione (1.01, 2250 scalony); wcześniej: w PR #2250; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
+- Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
+- Opis: Kontrola #2230 (31.12), wezwanie calls 74 143 2417: auto ruchu staje i nie rusza, dopóki radiowóz stoi za nim, a radiowóz czeka na auto (co najmniej 165 s). Rozwiązuje się tylko, gdy Seki przestaje na nie patrzeć. Tak samo na main przed #2230.
+- Status: naprawione (1.01, 2250 scalony); wcześniej: w PR #2250; wcześniej: potwierdzone; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (world/police-*, systems/traffic)
+- Zgoda użytkownika z 31.12, po scaleniu graffiti: skręt z końca pasa na pas, który biegnie dalej (`ontoLanes` w `traffic-merges.ts` z drugim progiem dla skrętu), na 41 z 53 końców; łuk od 4 m, cały na jezdni. Potem `pnpm map:przelicz --od osm:props` i złote ślady ruchu.
+
 ### G-2291 Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje przy ścianie
 - Ważność: S3 · Zasięg: wezwania calls 30 20, ziarna 7001 i 7103; ściana przy (293; 126), postój przy (283; 132)
 - Opis: Druga kontrola #2230 (31.12): wóz trze o ścianę 0,5-1,0 kJ, stoi z pełnym gazem i rusza dopiero po przestawieniu; dojazd 62,2 i 71,5 s (przed #2230 52,5 i 61,3 s, 0,8-1,5 kJ). Przyczyna istniała przed #2230.

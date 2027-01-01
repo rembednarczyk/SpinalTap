@@ -6317,13 +6317,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim, packages/engine (renderer)
 - 31.12, ustalone w kodzie: parasol zależy tylko od tego, czy ktoś jest pod dachem, pogoda nie ma wpływu. Widać go na prostej figurze zastępczej, zanim wczyta się model; modele parasola nie pokazują, więc w deszczu parasoli nie ma. Złożony parasol przy suchej jezdni to poprawka, parasole u modeli w deszczu to nowa poza ręki i wymagają zgody użytkownika.
 
-### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
-- Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
-- Opis: Kontrola #2230 (31.12), wezwanie calls 74 143 2417: auto ruchu staje i nie rusza, dopóki radiowóz stoi za nim, a radiowóz czeka na auto (co najmniej 165 s). Rozwiązuje się tylko, gdy Seki przestaje na nie patrzeć. Tak samo na main przed #2230.
-- Status: w PR #2250; wcześniej: potwierdzone; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (world/police-*, systems/traffic)
-- Zgoda użytkownika z 31.12, po scaleniu graffiti: skręt z końca pasa na pas, który biegnie dalej (`ontoLanes` w `traffic-merges.ts` z drugim progiem dla skrętu), na 41 z 53 końców; łuk od 4 m, cały na jezdni. Potem `pnpm map:przelicz --od osm:props` i złote ślady ruchu.
-
 ### G-2289 Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
 - Ważność: S4 · Zasięg: (878; 630,4), 3,8 m/s, 6 z 72 ustawień sondy
 - Opis: Kontrola #2230 (31.12): 0,52-0,82 kJ, także w „slow low 6203” i „turn b staje 1.5 180”; przed #2230 w tych biegach otarcia nie było, za to były mocniejsze uderzenia gdzie indziej.
@@ -6486,12 +6479,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2244: 0,63–0,71 kJ w 6 z 8 przejazdów, tak samo na main.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-2320 Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
-- Ważność: S4 · Zasięg: wzór vlepki, 20 miejsc, jedno przy (395,18; −60,15) w okolicy kościoła św. Ducha
-- Opis: Kontrola #2246: zmienić na „MOKRO ALE CIEPŁO” przy najbliższym przeliczeniu atlasu (razem z G-2288, które i tak przelicza kafle).
-- Status: w PR #2250; wcześniej: zgłoszone
-- Pakiet właściciela: tools
 
 ### G-2321 Radiowóz pcha Seki mocniej przy końcu trasy 30
 - Ważność: S4 · Zasięg: obrót przy (293; 121), Seki 1,5-2,5 m od punktu
