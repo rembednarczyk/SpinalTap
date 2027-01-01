@@ -5,14 +5,11 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (7):
+Glitche w naprawie i w PR (4):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2303 · S4 · w PR #2260 · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
-- G-2343 · S4 · w PR #2261 · packages/sim · Seki w szparze ok. 0,7 m między stojącym autem a ścianą jest nietykalna dla wro…
-- G-2344 · S3 · w PR #2261 · packages/sim (round-cars.ts) · Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
-- G-2345 · S4 · w PR #2261 · packages/sim (police-crew.ts) · Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -97,7 +94,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1015: ID · ważność · status · pakiet · tytuł)
+## Glitche (1013: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1090,9 +1087,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
 - G-2341 · S4 · zgłoszone · sim · Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
 - G-2342 · S4 · zgłoszone · sim · Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
-- G-2343 · S4 · w PR #2261 · packages/sim · Seki w szparze ok. 0,7 m między stojącym autem a ścianą jest nietykalna dla wro…
-- G-2344 · S3 · w PR #2261 · packages/sim (round-cars.ts) · Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
-- G-2345 · S4 · w PR #2261 · packages/sim (police-crew.ts) · Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
 - G-2346 · S4 · zgłoszone · packages/app · Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego o…
 - G-2347 · S3 · zgłoszone · packages/app · Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą ka…
 - G-2348 · S4 · zgłoszone · packages/app · Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
@@ -1113,6 +1107,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2364 · S4 · zgłoszone · packages/engine · Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
 - G-2365 · S3 · zgłoszone · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
 - G-2366 · S3 · zgłoszone · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
+- G-2367 · S4 · zgłoszone · packages/engine · Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

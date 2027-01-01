@@ -956,3 +956,5 @@ Użytkownik obejrzał film z dobywaniem broni i dograł do Dysku „Rifle Put Aw
 **Biodra Seki (użytkownik, 1.01.2027):** „Seki - spróbuj sam zmniejszyć Seki pośladki, a w zasadzie dopasować ją do grafiki referencyjnej. Zostaw wyakcentowane kształty”, po obrazku: „Jak skończysz to od razu wdrażaj, podoba mi się”. Zmiana i pomiar: `docs/plany/seki-wzor-29-12.md`, #2262. Bielizna i pełne ciało (E14a) biorą te same wymiary bioder.
 
 **Cieniowanie postaci, piąta runda (użytkownik, 1.01.2027):** „Tak, zrób piątą rundę cieniowania”. Zakres: łyse łaty we włosach Ume, wyprane kolory nowej Seki, czarne strzępy za uchem Kaito. Warunek wejścia do gry bez zmian: każda cecha co najmniej 7/10 (ADR-0142).
+
+**Przewrót po lądowaniu (użytkownik, 1.01.2027):** zgoda („Tak”) na wejście #2260 po jednej wąskiej kontroli kopnięcia i zielonych testach. Kopnięcie tuż przy lądowaniu może być gorsze niż na main o 3-5 cm na klatkę przy 60 kl./s i o 4-15 cm przy 30 kl./s (G-2367).

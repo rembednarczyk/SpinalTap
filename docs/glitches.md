@@ -6688,6 +6688,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: sześć scen z wozem 0,7 do 0,9 m od boku: załoga wsiada innymi drzwiami albo odjeżdża najpóźniej po CREW_WAIT
 
+### G-2367 Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
+- Ważność: S4 · Zasięg: twarde lądowanie z wysokości w biegu (przewrót), Seki, ganger i policjant
+- Opis: Dalszy ciąg G-2303 (#2260). Największy skok głowy albo bioder na klatkę: kopnięcie do 0,37 m przy 60 kl./s i 0,64 m przy 30 (main 1,83 i 1,80); w 16 ze 164 pomiarów gorzej niż na main, o 3-5 cm przy 60 i 4-15 cm przy 30, np. kopnięcie 0,03 s po lądowaniu (zgoda użytkownika 1.01). Kopnięcie zaczęte tuż przed lądowaniem 0,26-0,37 m. Drugie twarde lądowanie w trakcie przewrotu: policjant 0,45 m (main 0,30), Seki 0,28. Trafienie albo pałka 0,23-0,47 s po lądowaniu: najniższy staw do 0,24 m pod ziemią. Ganger i policjant w zwykłym lądowaniu przy 30 kl./s do 0,29 m. Dawny ruch: palce stóp w uniku do 0,76 m pod ziemią. Bez testu: quick, calmLeft i gałąź on w cut-blow.ts, kolejność w rollAt.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: w podanych scenach skok głowy i bioder do 0,20 m na klatkę przy 60 kl./s i 0,35 m przy 30, staw najwyżej 3 cm pod ziemią
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
