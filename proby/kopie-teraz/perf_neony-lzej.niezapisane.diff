@@ -1,28 +1,26 @@
-diff --git a/packages/engine/src/npr/mist-tiles-pass.ts b/packages/engine/src/npr/mist-tiles-pass.ts
-index 30762e9a2..717a77fdd 100644
---- a/packages/engine/src/npr/mist-tiles-pass.ts
-+++ b/packages/engine/src/npr/mist-tiles-pass.ts
-@@ -21,6 +21,8 @@ export class MistTilesPass {
-     ShaderStore.ShadersStore["sekiMistTilesFragmentShader"] = mistTilesFragment(NEON_SCATTER_GLSL, MIST_MOST);
-     const t = new ProceduralTexture("neon-tiles", { width: MIST_TILES.across, height: MIST_TILES.up * MIST_TILES.deep }, "sekiMistTiles", scene, null, false);
-     this.texture = t;
-+    // Two pixels side by side may read two tiles: a reading drawn out from the one to the other took in all those between, a line of wrong light round every edge.
-+    t.anisotropicFilteringLevel = 1;
-     if (wet) t.defines = `#define ${WET_MIRROR}\n`;
-     t.setTexture(NEON_AIR_SAMPLER, mist);
-     // All of them now: the program is made for the names it was given before its first frame.
-diff --git a/packages/engine/src/npr/mist-tiles.ts b/packages/engine/src/npr/mist-tiles.ts
-index 80297ac9d..c1a822dd8 100644
---- a/packages/engine/src/npr/mist-tiles.ts
-+++ b/packages/engine/src/npr/mist-tiles.ts
-@@ -7,8 +7,8 @@
- export const MIST_TILES = {
-   /** Places across the picture and up it in a tile, the first and the last on its very edges, and the tiles, one over another. */
-   across: 96,
--  up: 64,
--  deep: 16,
-+  up: 32,
-+  deep: 32,
-   /** The distances of the first and of the last tile (m): nearer there is no mist, further on it is the same (`NEON_AIR_LOOK`). */
-   from: 10,
-   to: 96,
+diff --git a/packages/engine/test/mist-tiles-pass.test.ts b/packages/engine/test/mist-tiles-pass.test.ts
+index 2c688013f..d8c41b477 100644
+--- a/packages/engine/test/mist-tiles-pass.test.ts
++++ b/packages/engine/test/mist-tiles-pass.test.ts
+@@ -67,7 +67,7 @@ describe("the tiles of the neons' mist", () => {
+     camera.rotation.y = Math.PI / 2;
+     camera.fov = 1;
+     scene.activeCamera = camera;
+-    camera.computeWorldMatrix(true);
++    camera.computeWorldMatrix();
+     drawn();
+     expect(facade._vectors4["neonEye"]).toEqual({ x: 3, y: 2, z: -7, w: 1 });
+     expect(facade._vectors4["neonPixel"]).toMatchObject({ x: 1 / 1833, y: 1 / 616 });
+diff --git a/packages/engine/test/toon-pixel.ts b/packages/engine/test/toon-pixel.ts
+index 9fee7c733..0ace17d10 100644
+--- a/packages/engine/test/toon-pixel.ts
++++ b/packages/engine/test/toon-pixel.ts
+@@ -32,7 +32,7 @@ const PLAIN: Record<string, unknown> = {
+   baseColor: [0.5, 0.5, 0.5], emissiveColor: [0, 0, 0], shadeColor: [0.6, 0.6, 0.8], sunDir: [0, 0, 1], sunColor: [0.3, 0.35, 0.5], ambientColor: [0.3, 0.25, 0.4],
+   rimColor: [1, 1, 1], rimStrength: 0.4, rimTint: [1, 0.54, 0.84, 0.55], gloss: 0, windows: 0, fill: 0, fillColor: [0.3, 0.3, 0.3], fogColor: [0.1, 0.09, 0.15], fogDensity: 0,
+   pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
+-  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonSteam: [0, 0, 0, 0], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
++  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonSteam: [0, 0, 0, 0], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
+ };
+ const programs = new Map<string, GlslProgram>();
+ /** The body of a stroke that leaves a wall's brightness alone. */

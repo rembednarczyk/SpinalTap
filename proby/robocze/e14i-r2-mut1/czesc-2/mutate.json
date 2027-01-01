@@ -1,0 +1,216 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "eef8670e360ac20be817db14d07b884f0ddeb5cd",
+ "baseline": {
+  "files": 2,
+  "tests": 26,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pasy zostają na spodniach przy ponownym ubraniu",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > clothes under belts are the clothes of an unarmed figure the vest of a figure that gets its look again is where it was, and its belts are on: AssertionError: expected 0.002743430456335627 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "447069e5460603bc"
+  },
+  {
+   "name": "garment-wear.ts:127 wywołanie",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > clothes under belts are the clothes of an unarmed figure seki.vrm: the jacket and the arms held off it, on the armed one and on the next of the same file: AssertionError: expected 0.028130166232585907 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "d3ea7453805c7a87"
+  },
+  {
+   "name": "loadout.ts:54 warunek",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "3caa2f479b5031c4"
+  },
+  {
+   "name": "loadout.ts:227 warunek",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "e3bc42d010dab76c"
+  },
+  {
+   "name": "loadout.ts:232 wywołanie",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts holsters the sidearm and slings the long gun while nothing is drawn: AssertionError: expected [] to deeply equal [ 'hero-back-rifle' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "cc8d1611520e5602"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "E14i runda 2: pasy zdjęte przed dopasowaniem odzieży",
+  "mutacje": [
+   {
+    "nazwa": "pasy zostają na spodniach przy ponownym ubraniu",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "    this.belts.off(rig);\n    standing",
+    "zamiana": "    standing",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "garment-wear.ts:127 wywołanie",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "this.belts.off(who);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-wear.ts:127 this.belts.off(who); → (usunięte)",
+     "symbol": "GarmentWear"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:54 warunek",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "m.node.isEnabled() !== on",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:54 m.node.isEnabled() !== on → true",
+     "symbol": "show"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:227 warunek",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "    show(s.mounted.model, drawn && dressed);",
+    "zamiana": "    show(s.mounted.model, true && dressed);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:227 drawn → true",
+     "symbol": "Loadouts"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:232 wywołanie",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "show(s.mounted.back, stowed(\"primary\") || (rig.grip !== null && w.active === \"primary\" && !inHands));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:232 show(s.mounted.back, stowed(\"primary\") || (rig.grip !== null && w.acti… → (usunięte)",
+     "symbol": "Loadouts"
+    }
+   }
+  ]
+ }
+}

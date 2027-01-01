@@ -1,0 +1,224 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "eef8670e360ac20be817db14d07b884f0ddeb5cd",
+ "baseline": {
+  "files": 2,
+  "tests": 26,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pasy nie wracają, gdy kurtka nie ma na co wejść",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > clothes under belts are the clothes of an unarmed figure the belts go back on where the jacket finds no body to go on: AssertionError: expected [ 'off', 'fit' ] to deeply equal [ 'off', 'fit', 'on' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "ce17de37e755dfec"
+  },
+  {
+   "name": "garment-wear.ts:129 warunek",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures a ganger in the Hebi jacket: every strap is 34 mm wide and over the clothes, in as many draw calls: AssertionError: expected 240 to be greater than 300"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "3804ac8e0be46329"
+  },
+  {
+   "name": "loadout.ts:54 argument",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts holsters the sidearm and slings the long gun while nothing is drawn: AssertionError: expected [] to deeply equal [ 'hero-hip-pistol' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "f8cc5cd3629b546f"
+  },
+  {
+   "name": "loadout.ts:228 wywołanie",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts holsters the sidearm and slings the long gun while nothing is drawn: AssertionError: expected [] to deeply equal [ 'hero-hip-pistol' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "53daf4f9bdcd07e3"
+  },
+  {
+   "name": "loadout.ts:232 warunek",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts holsters the sidearm and slings the long gun while nothing is drawn: AssertionError: expected [] to deeply equal [ 'hero-back-rifle' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "42a265b6c83017e4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "E14i runda 2: pasy zdjęte przed dopasowaniem odzieży",
+  "mutacje": [
+   {
+    "nazwa": "pasy nie wracają, gdy kurtka nie ma na co wejść",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "        this.belts.on(who);",
+    "zamiana": "        if (worn) this.belts.on(who);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "garment-wear.ts:129 warunek",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "        if (worn) {",
+    "zamiana": "        if (false) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-wear.ts:129 worn → false",
+     "symbol": "GarmentWear"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:54 argument",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "  if (m && m.node.isEnabled() !== on) m.node.setEnabled(on);",
+    "zamiana": "  if (m && m.node.isEnabled() !== on) m.node.setEnabled(!on);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:54 on → !on",
+     "symbol": "show"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:228 wywołanie",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "show(s.mounted.hip, stowed(\"secondary\"));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:228 show(s.mounted.hip, stowed(\"secondary\")); → (usunięte)",
+     "symbol": "Loadouts"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:232 warunek",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "stowed(\"primary\")",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:232 stowed(\"primary\") → false",
+     "symbol": "Loadouts"
+    }
+   }
+  ]
+ }
+}

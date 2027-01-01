@@ -148,7 +148,7 @@ index 22d533a8f..4014120fa 100644
 +/** Kicks and heavy blows that took the place of a landing's roll (`air-clips.ts`). */
 +export const outOfLanding = new WeakSet<Swing>();
 diff --git a/packages/engine/test/roll-landing.test.ts b/packages/engine/test/roll-landing.test.ts
-index 1d8c2cd35..118d0fe31 100644
+index 1d8c2cd35..077e20fc8 100644
 --- a/packages/engine/test/roll-landing.test.ts
 +++ b/packages/engine/test/roll-landing.test.ts
 @@ -65,6 +65,7 @@ interface Deed {
@@ -233,7 +233,7 @@ index 1d8c2cd35..118d0fe31 100644
 +  it("a heavy blow as she goes down into it takes its place too", async () => {
      const a = await jumps.actor(true, "seki", 60);
 -    expect(does(a, 60, KICKS[deed]!, at).far).toBeLessThan(most);
-+    expect(does(a, 60, { heavy: true, stands: true }, 0.05).far).toBeLessThan(0.13);
++    expect(does(a, 60, { heavy: true, stands: true }, 0.05).far).toBeLessThan(0.08);
      a.leave();
    });
  

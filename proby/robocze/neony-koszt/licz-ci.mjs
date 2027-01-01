@@ -16,14 +16,15 @@ const hak = () => {
     for (const x of m) {
       let i = x.index + x[0].length, g = 1; while (g && i < s.length) { const c = s[i++]; if (c === '(') g++; else if (c === ')') g--; }
       const n = /^\s*(\w+)/.exec(s.slice(x.index + x[0].length))[1];
-      const k = { neonMist: '__a.x+=1.0,', neonTiles: '__a.y+=1.0,', neonField: '__b.x+=1.0,', neonOnStreet: '__b.y+=1.0,' }[n] ?? '';
-      s = `${s.slice(0, x.index)}(__a.z+=1.0,${k}${s.slice(x.index, i)})${s.slice(i)}`;
+      const k = { neonMist: 'qLiczA.x+=1.0,', neonTiles: 'qLiczA.y+=1.0,', neonField: 'qLiczB.x+=1.0,', neonOnStreet: 'qLiczB.y+=1.0,' }[n] ?? '';
+      s = `${s.slice(0, x.index)}(qLiczA.z+=1.0,${k}${s.slice(x.index, i)})${s.slice(i)}`;
     }
-    s = s.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void __m()') + `\nvoid main(){ __m(); if(__cnt>1.5) ${out[0][1]}=vec4(__b.xyz,1.0)/255.0; else if(__cnt>0.5) ${out[0][1]}=vec4(__a.xyz,1.0)/255.0; }\n`;
+    s = s.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void qLiczMain()') + `\nvoid main(){ qLiczMain(); if(qLiczTryb>1.5) ${out[0][1]}=vec4(qLiczB.xyz,1.0)/255.0; else if(qLiczTryb>0.5) ${out[0][1]}=vec4(qLiczA.xyz,1.0)/255.0; }\n`;
     const at = s.search(/^(precision|in |out |uniform|layout|const|highp|struct|flat)/m);
-    return `${s.slice(0, at)}highp vec4 __a=vec4(0.0);highp vec4 __b=vec4(0.0);uniform highp float __cnt;\n${s.slice(at)}`;
+    return `${s.slice(0, at)}highp vec4 qLiczA=vec4(0.0);highp vec4 qLiczB=vec4(0.0);uniform highp float qLiczTryb;\n${s.slice(at)}`;
   };
-  P.shaderSource = function (sh, s) { if (this.getShaderParameter(sh, this.SHADER_TYPE) === this.FRAGMENT_SHADER) { if (s.includes('pointClipY')) toon.add(sh); const z = zamien(s); if (z) { lic.set(sh, 1); s = z; } } return o.shaderSource.call(this, sh, s); };
+  P.shaderSource = function (sh, s) { if (this.getShaderParameter(sh, this.SHADER_TYPE) === this.FRAGMENT_SHADER) { if (s.includes('pointClipY')) toon.add(sh); const z = zamien(s); if (z) { lic.set(sh, s); s = z; } } return o.shaderSource.call(this, sh, s); };
+  const zbuduj = P.compileShader; P.compileShader = function (sh) { zbuduj.call(this, sh); const stary = lic.get(sh); if (typeof stary === 'string' && !this.getShaderParameter(sh, this.COMPILE_STATUS)) { console.warn('LICZ nie buduje: ' + this.getShaderInfoLog(sh).slice(0, 300)); S.pominiete = (S.pominiete ?? 0) + 1; lic.delete(sh); o.shaderSource.call(this, sh, stary); zbuduj.call(this, sh); } };
   P.attachShader = function (p, sh) { if (toon.has(sh)) toon.add(p); if (lic.has(sh)) lic.set(p, { u: undefined }); return o.attachShader.call(this, p, sh); };
   P.useProgram = function (p) { prog = p; return o.useProgram.call(this, p); };
   P.viewport = function (...a) { vp = a; return o.viewport.apply(this, a); };
@@ -50,7 +51,7 @@ const hak = () => {
     const l = lic.get(prog), na = S.tryb && fb === S.cel && l;
     if (!na) return o[n].apply(this, a);
     rys = true; S.ile[S.tryb] = (S.ile[S.tryb] ?? 0) + 1;
-    if (l.u === undefined) l.u = this.getUniformLocation(prog, '__cnt');
+    if (l.u === undefined) l.u = this.getUniformLocation(prog, 'qLiczTryb');
     const g = (x) => this.getParameter(x), b = g(this.BLEND), f = [this.BLEND_SRC_RGB, this.BLEND_DST_RGB, this.BLEND_SRC_ALPHA, this.BLEND_DST_ALPHA].map(g), e = [this.BLEND_EQUATION_RGB, this.BLEND_EQUATION_ALPHA].map(g), cm = g(this.COLOR_WRITEMASK);
     this.enable(this.BLEND); this.blendFunc(this.ONE, this.ONE); this.blendEquation(this.FUNC_ADD); this.colorMask(true, true, true, true); this.uniform1f(l.u, S.tryb);
     const r = o[n].apply(this, a);
@@ -58,38 +59,39 @@ const hak = () => {
   };
 };
 const start = chromium.launch.bind(chromium);
-chromium.launch = async (...a) => { const b = await start(...a), nowa = b.newPage.bind(b); b.newPage = async (...x) => { const p = await nowa(...x); if (ab !== 'ab') await p.addInitScript(hak); return p; }; return b; };
+chromium.launch = async (...a) => { const b = await start(...a), nowa = b.newPage.bind(b); b.newPage = async (...x) => { const p = await nowa(...x); if (!ab) await p.addInitScript(hak); p.on('console', (m) => { if (/LICZ|rror/.test(m.text())) console.log('[strona]', m.text().slice(0, 400)); }); return p; }; return b; };
 const W = [];
 for (const co of (process.env.TYLKO ?? 'przed,po').split(',')) {
-  if (ab === 'ab' && co === 'przed') continue;
+  if ((ab === 'ab' && co === 'przed') || (ab === 'main' && co === 'po')) continue;
   const dist = co === 'po' ? process.env.DIST_PO : process.env.DIST_PRZED; if (!dist) continue;
-  const g = await openGame(dist, `quality=${q}&weather=${ab === 'ab' ? 'clear' : 'rain'}&crowd=off&traffic=off&models=off&look=full`, Number(godz), R);
+  const g = await openGame(dist, `quality=${q}&weather=clear&crowd=off&traffic=off&models=off&look=full`, Number(godz), R);
   try {
     for (const n of kadry.split(',')) {
       const obraz = await shoot(g.page, kamera(n));
-      if (ab === 'ab') {
+      if (ab === 'main') { writeFileSync(`${process.env.OUT}/${q}-${n}-main.png`, obraz); console.log(q, n, 'main'); } else if (ab === 'ab') {
         writeFileSync(`${process.env.OUT}/${q}-${n}-kafle.png`, obraz);
         const d = await g.page.evaluate(async () => {
           const s = window.__seki, kl = () => new Promise((ok) => requestAnimationFrame(() => ok())), czek = async (k) => { const o = s.frames(); while (s.frames() < o + k) await kl(); };
           const mats = window.__kamera.getScene().materials.filter((m) => m._vectors4?.neonEye), oko = mats[0]._vectors4.neonEye;
           const pix = async () => { await czek(2); const i = new Image(); i.src = await s.capture(); await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return [c.getImageData(0, 0, i.width, i.height).data, i.src]; };
           const por = (a, b) => { const h = {}; let sum = 0, mx = 0; for (const k of [1, 2, 3, 4, 8, 16]) h[k] = 0; for (let i = 0; i < a.length; i += 4) { const r = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); sum += r; if (r > mx) mx = r; for (const k in h) if (r >= +k) h[k]++; } const N = a.length / 4; return { srednia: +(sum / N).toFixed(3), maks: mx, odsetek: Object.fromEntries(Object.entries(h).map(([k, v]) => [`>=${k}`, `${(100 * v / N).toFixed(2)}%`])) }; };
-          const [a] = await pix(), [a2] = await pix(), w = oko.w;
+          const [a] = await pix(), [a2, ap] = await pix(), w = oko.w;
           for (const m of mats) m.setVector4('neonEye', { x: 0, y: 0, z: 0, w: 0 });
           const [b, bp] = await pix(); for (const m of mats) m.setVector4('neonEye', oko); const [a3] = await pix();
-          return { w, oko: { ...oko }, szum: por(a, a2), szum3: por(a2, a3), kafle: por(a2, b), bp };
+          const c2 = b.slice(); let ruch = 0; for (let i = 0; i < a.length; i += 4) { let m = 0; for (let k = 0; k < 3; k++) m = Math.max(m, Math.abs(a[i + k] - a2[i + k]), Math.abs(a2[i + k] - a3[i + k]), Math.abs(a[i + k] - a3[i + k])); if (m > 1) { ruch++; c2[i] = a2[i]; c2[i + 1] = a2[i + 1]; c2[i + 2] = a2[i + 2]; } }
+          return { w, ruchome: `${(400 * ruch / a.length).toFixed(2)}%`, nieruchomeKafleWobecPetli: por(a2, c2), bp, ap };
         });
-        writeFileSync(`${process.env.OUT}/${q}-${n}-petla.png`, Buffer.from(d.bp.split(',')[1], 'base64')); delete d.bp;
+        for (const [k, o] of [['petla', 'bp'], ['kafle', 'ap']]) { writeFileSync(`${process.env.OUT}/${q}-${n}-${k}.png`, Buffer.from(d[o].split(',')[1], 'base64')); delete d[o]; }
         W.push({ q, n, ...d }); console.log(q, n, JSON.stringify(d));
       } else {
         const r = await g.page.evaluate(async (roz) => {
           const s = window.__seki, L = window.__L, kl = () => new Promise((ok) => requestAnimationFrame(() => ok())), czek = async (k) => { const o = s.frames(); while (s.frames() < o + k) await kl(); };
           const c = document.querySelector('canvas'); L.szukaj = [c.width, c.height]; await czek(2); L.wynik = {}; L.ile = {};
           for (const t of [1, 2]) { L.tryb = t; for (let i = 0; i < 6 && L.tryb; i++) await czek(1); L.tryb = 0; }
-          const p = s.perf(); return { ...L.wynik, cel: L.cel !== null, bledy: L.bledy, wywolania: p.drawCalls, trojkaty: p.activeTriangles };
+          const p = s.perf(); return { ...L.wynik, cel: L.cel !== null, pominiete: L.pominiete ?? 0, bledy: L.bledy, wywolania: p.drawCalls, trojkaty: p.activeTriangles };
         }, R);
         W.push({ q, co, n, ...r }); const [a, b] = [r[1]?.na ?? [], r[2]?.na ?? []];
-        console.log(q, co, n, `mgla3D ${a[0]} kafle ${a[1]} sciany ${b[0]} ulica ${b[1]} wszystkie ${a[2]} fragmenty ${a[3]} | wywolania ${r.wywolania} trojkaty ${r.trojkaty} bledy ${r.bledy} ${r[1]?.typ} maks ${r[1]?.maks}`);
+        console.log(q, co, n, `mgla3D ${a[0]} kafle ${a[1]} sciany ${b[0]} ulica ${b[1]} wszystkie ${a[2]} fragmenty ${a[3]} | wywolania ${r.wywolania} trojkaty ${r.trojkaty} bledy ${r.bledy} pominiete ${r.pominiete} ${r[1]?.typ} maks ${r[1]?.maks}`);
       }
     }
   } finally { await g.stop(); }
