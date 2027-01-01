@@ -1,0 +1,1368 @@
+{
+ "opis": "ADR-0143, mokry bruk i mgła wzorcowej ulicy: liczby shadera i siatki z obu stron, podłączenia",
+ "testy": [
+  "packages/engine/test/wet-light.test.ts",
+  "packages/engine/test/deptak-mist.test.ts",
+  "packages/engine/test/wet-trace.test.ts",
+  "packages/engine/test/wet-mirror.test.ts",
+  "packages/engine/test/wet-mix.test.ts",
+  "packages/engine/test/wet-ground.test.ts",
+  "packages/engine/test/koi-pond.test.ts",
+  "packages/engine/test/neon-street.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "mgła końca: początek w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "from: [32, 46]",
+   "zamiana": "from: [16, 46]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: początek w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "from: [32, 46]",
+   "zamiana": "from: [44, 46]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: pełna od w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "from: [32, 46]",
+   "zamiana": "from: [32, 36]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: pełna od w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "from: [32, 46]",
+   "zamiana": "from: [32, 70]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: koniec od w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "to: [88, 104]",
+   "zamiana": "to: [60, 104]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: koniec od w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "to: [88, 104]",
+   "zamiana": "to: [100, 104]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: siła w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "more: 1.3, warm",
+   "zamiana": "more: 1.1, warm",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: siła w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "more: 1.3, warm",
+   "zamiana": "more: 2, warm",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: bursztyn w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "warm: 0.62, hue",
+   "zamiana": "warm: 0.31, hue",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła końca: bursztyn w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "warm: 0.62, hue",
+   "zamiana": "warm: 1, hue",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: początek w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "veil: { far: [48, 74]",
+   "zamiana": "veil: { far: [24, 74]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: początek w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "veil: { far: [48, 74]",
+   "zamiana": "veil: { far: [60, 74]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: pełna od w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "veil: { far: [48, 74]",
+   "zamiana": "veil: { far: [48, 55]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: pełna od w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "veil: { far: [48, 74]",
+   "zamiana": "veil: { far: [48, 120]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: ile w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "much: 0.45, high: [10",
+   "zamiana": "much: 0.22, high: [10",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: ile w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "much: 0.45, high: [10",
+   "zamiana": "much: 0.9, high: [10",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: wysokość od w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "much: 0.45, high: [10, 24]",
+   "zamiana": "much: 0.45, high: [5, 24]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: wysokość od w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "much: 0.45, high: [10, 24]",
+   "zamiana": "much: 0.45, high: [18, 24]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: wysokość do w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "much: 0.45, high: [10, 24]",
+   "zamiana": "much: 0.45, high: [10, 14]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zasłona: wysokość do w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "much: 0.45, high: [10, 24]",
+   "zamiana": "much: 0.45, high: [10, 60]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: widać z daleka od w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "far: [95, 120]",
+   "zamiana": "far: [50, 120]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: widać z daleka od w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "far: [95, 120]",
+   "zamiana": "far: [110, 120]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: widać z daleka do w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "far: [95, 120]",
+   "zamiana": "far: [95, 100]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: widać z daleka do w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "far: [95, 120]",
+   "zamiana": "far: [95, 240]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: znika z bliska od w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "near: [12, 18]",
+   "zamiana": "near: [6, 18]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: znika z bliska od w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "near: [12, 18]",
+   "zamiana": "near: [16, 18]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: znika z bliska do w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "near: [12, 18]",
+   "zamiana": "near: [12, 14]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: znika z bliska do w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "near: [12, 18]",
+   "zamiana": "near: [12, 40]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: szerokość u dołu w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "wide: [0.07, 0.32]",
+   "zamiana": "wide: [0.03, 0.32]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: szerokość u dołu w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "wide: [0.07, 0.32]",
+   "zamiana": "wide: [0.2, 0.32]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: szerokość u góry w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "wide: [0.07, 0.32]",
+   "zamiana": "wide: [0.07, 0.16]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: szerokość u góry w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "wide: [0.07, 0.32]",
+   "zamiana": "wide: [0.07, 0.9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: wznoszenie w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "rise: 0.45, soft",
+   "zamiana": "rise: 0.2, soft",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: wznoszenie w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "rise: 0.45, soft",
+   "zamiana": "rise: 1.3, soft",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: zanik przy ścianie w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "soft: 0.6, light",
+   "zamiana": "soft: 0.3, light",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: zanik przy ścianie w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "soft: 0.6, light",
+   "zamiana": "soft: 1.8, light",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: udział światła w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "light: 0.84, held",
+   "zamiana": "light: 0.42, held",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: udział światła w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "light: 0.84, held",
+   "zamiana": "light: 2, held",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: przygaszenie światłem w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "light: 0.84, held: 0.35, own",
+   "zamiana": "light: 0.84, held: 0.17, own",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: przygaszenie światłem w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "light: 0.84, held: 0.35, own",
+   "zamiana": "light: 0.84, held: 1, own",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: własny odcień w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "least: 0.56 }",
+   "zamiana": "least: 0.28 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: własny odcień w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "least: 0.56 }",
+   "zamiana": "least: 1.6 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: postrzępienie brzegu w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "card.x + 0.9 * (n",
+   "zamiana": "card.x + 0.4 * (n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: postrzępienie brzegu w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "card.x + 0.9 * (n",
+   "zamiana": "card.x + 2.7 * (n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: zanik do brzegu w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "(1.0 - smoothstep(0.55, 1.0, abs(card.x)))",
+   "zamiana": "(1.0 - smoothstep(0.2, 1.0, abs(card.x)))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: zanik do brzegu w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "(1.0 - smoothstep(0.55, 1.0, abs(card.x)))",
+   "zamiana": "(1.0 - smoothstep(0.9, 1.0, abs(card.x)))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: bez siły przy oku",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "steamLight(ray, dist) * neonSteam.y",
+   "zamiana": "steamLight(ray, dist)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: poza okiem też",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "if (neonSteam.y > 0.0) sum +=",
+   "zamiana": "if (neonSteam.y > 2.0) sum +=",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "księżyc: ile równego światła w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "moon: { share: 0.7,",
+   "zamiana": "moon: { share: 0.35,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "księżyc: ile równego światła w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "moon: { share: 0.7,",
+   "zamiana": "moon: { share: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "księżyc: poziom równego światła w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "even: 0.35 },",
+   "zamiana": "even: 0.17 },",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "księżyc: poziom równego światła w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "even: 0.35 },",
+   "zamiana": "even: 1 },",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "księżyc: bez mokrości",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "* evened * wetness)",
+   "zamiana": "* evened)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: ile mgły w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "phone: { much: 0.35,",
+   "zamiana": "phone: { much: 0.17,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: ile mgły w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "phone: { much: 0.35,",
+   "zamiana": "phone: { much: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: zieleń mgły w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "tint: [1, 0.96, 1.2]",
+   "zamiana": "tint: [1, 0.48, 1.2]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: zieleń mgły w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "tint: [1, 0.96, 1.2]",
+   "zamiana": "tint: [1, 1.5, 1.2]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mokra ulica: jasność kamienia w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "dark: 4.3, knee: 24",
+   "zamiana": "dark: 2.1, knee: 24",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mokra ulica: jasność kamienia w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "dark: 4.3, knee: 24",
+   "zamiana": "dark: 9, knee: 24",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mokra ulica: ugięcie w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "knee: 24, full: 0.3",
+   "zamiana": "knee: 12, full: 0.3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mokra ulica: ugięcie w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "knee: 24, full: 0.3",
+   "zamiana": "knee: 72, full: 0.3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mokra ulica: siła światła w dół",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "strong: 0.05, pools: 1,",
+   "zamiana": "strong: 0.025, pools: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mokra ulica: siła światła w górę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "strong: 0.05, pools: 1,",
+   "zamiana": "strong: 0.15, pools: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła: telefon dostaje zasłonę",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "veil = neonAir.z * smoothstep(${A.veil",
+   "zamiana": "veil = smoothstep(${A.veil",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny Koi: siła w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "own: 1.3, venue: 3.8, shop: 2.4, lamp: 0.2, rod: 1.2",
+   "zamiana": "own: 1.3, venue: 1.9, shop: 2.4, lamp: 0.2, rod: 1.2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny Koi: siła w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "own: 1.3, venue: 3.8, shop: 2.4, lamp: 0.2, rod: 1.2",
+   "zamiana": "own: 1.3, venue: 11, shop: 2.4, lamp: 0.2, rod: 1.2",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny Koi: zasięg w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "venue: [0, 4.4],",
+   "zamiana": "venue: [0, 2.2],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny Koi: zasięg w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "venue: [0, 4.4],",
+   "zamiana": "venue: [0, 9],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryn: pełne do w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "near: [2.4, 4.8]",
+   "zamiana": "near: [1.2, 4.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryn: pełne do w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "near: [2.4, 4.8]",
+   "zamiana": "near: [4, 4.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryn: zasięg w dół",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "near: [2.4, 4.8]",
+   "zamiana": "near: [2.4, 3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryn: zasięg w górę",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "near: [2.4, 4.8]",
+   "zamiana": "near: [2.4, 9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryny Koi: zanik zwykłej witryny",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "by === \"venue\" ? W.venue",
+   "zamiana": "by === \"venue\" ? W.near",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pasy pędzla: ciemny w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "from: 0.42, dark: 0.55,",
+   "zamiana": "from: 0.42, dark: 0.27,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pasy pędzla: ciemny w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "from: 0.42, dark: 0.55,",
+   "zamiana": "from: 0.42, dark: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pasy pędzla: jasny w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "more: 0.55 },\n  /**\n   * By night",
+   "zamiana": "more: 0.27 },\n  /**\n   * By night",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pasy pędzla: jasny w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "more: 0.55 },\n  /**\n   * By night",
+   "zamiana": "more: 1.6 },\n  /**\n   * By night",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: ile światła w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  lit: 0.76,",
+   "zamiana": "  lit: 0.38,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: ile światła w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  lit: 0.76,",
+   "zamiana": "  lit: 1.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: ciemne rzeczy w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  dim: 0.2,",
+   "zamiana": "  dim: 0.1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: ciemne rzeczy w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  dim: 0.2,",
+   "zamiana": "  dim: 0.6,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: nasycenie w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  clear: 1.36,\n  /** How much of a light",
+   "zamiana": "  clear: 1,\n  /** How much of a light",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: nasycenie w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  clear: 1.36,\n  /** How much of a light",
+   "zamiana": "  clear: 3,\n  /** How much of a light",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: róż w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  pink: 0.13,",
+   "zamiana": "  pink: 0.05,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicia: róż w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  pink: 0.13,",
+   "zamiana": "  pink: 0.4,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kamień ustępuje odbiciu w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  yields: 0.6,",
+   "zamiana": "  yields: 0.3,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kamień ustępuje odbiciu w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  yields: 0.6,",
+   "zamiana": "  yields: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kamień pod odbiciem w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  under: 0.3,\n",
+   "zamiana": "  under: 0.15,\n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kamień pod odbiciem w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "  under: 0.3,\n",
+   "zamiana": "  under: 0.9,\n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: siła w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "faint: { more: 3.5,",
+   "zamiana": "faint: { more: 1.7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: siła w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "faint: { more: 3.5,",
+   "zamiana": "faint: { more: 10,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: gęstość w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "many: 24, long",
+   "zamiana": "many: 12, long",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: gęstość w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "many: 24, long",
+   "zamiana": "many: 72, long",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: długość w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "long: 0.16, from",
+   "zamiana": "long: 0.08, from",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: długość w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "long: 0.16, from",
+   "zamiana": "long: 0.5, from",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: próg w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "long: 0.16, from: [0.45, 0.8]",
+   "zamiana": "long: 0.16, from: [0.2, 0.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: próg w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "long: 0.16, from: [0.45, 0.8]",
+   "zamiana": "long: 0.16, from: [0.7, 0.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: pełne od w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "long: 0.16, from: [0.45, 0.8]",
+   "zamiana": "long: 0.16, from: [0.45, 0.55]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: pełne od w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "long: 0.16, from: [0.45, 0.8]",
+   "zamiana": "long: 0.16, from: [0.45, 1.6]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: brak przed witryną do w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "past: [6, 12]",
+   "zamiana": "past: [3, 12]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: brak przed witryną do w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "past: [6, 12]",
+   "zamiana": "past: [10, 12]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: pełne z dala od w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "past: [6, 12]",
+   "zamiana": "past: [6, 8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: pełne z dala od w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "past: [6, 12]",
+   "zamiana": "past: [6, 36]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: gasną od w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "12], far: [10, 26]",
+   "zamiana": "12], far: [5, 26]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: gasną od w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "12], far: [10, 26]",
+   "zamiana": "12], far: [20, 26]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: gasną do w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "12], far: [10, 26]",
+   "zamiana": "12], far: [10, 14]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: gasną do w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "12], far: [10, 26]",
+   "zamiana": "12], far: [10, 78]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi środka: także na jaśniejszym",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "light = max(light, air *",
+   "zamiana": "light = (light + air *",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło siatki: siła w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "20], gain: 0.075,",
+   "zamiana": "20], gain: 0.037,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło siatki: siła w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "20], gain: 0.075,",
+   "zamiana": "20], gain: 0.22,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło siatki: najwięcej w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "most: 0.38, clear: 1",
+   "zamiana": "most: 0.19, clear: 1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło siatki: najwięcej w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "most: 0.38, clear: 1",
+   "zamiana": "most: 1.1, clear: 1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krąg latarni: miękki brzeg w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "edge: 0.4, under: [3",
+   "zamiana": "edge: 0.1, under: [3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krąg latarni: miękki brzeg w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "edge: 0.4, under: [3",
+   "zamiana": "edge: 0.9, under: [3",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts",
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krąg latarni: promień w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "radius: 2.25, edge",
+   "zamiana": "radius: 1.1, edge",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krąg latarni: promień w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "radius: 2.25, edge",
+   "zamiana": "radius: 6, edge",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krople: najjaśniejsza zostaje",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "max(sum - most - least, 0.0)",
+   "zamiana": "max(sum - least, 0.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krople: najciemniejsza zostaje",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "max(sum - most - least, 0.0)",
+   "zamiana": "max(sum - most, 0.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krople: próg gruntu w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "ground > 2.5 ?",
+   "zamiana": "ground > 1.5 ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krople: próg gruntu w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "ground > 2.5 ?",
+   "zamiana": "ground > 3.5 ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mirror.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt w wodzie w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "mix(1.7, 1.35, water)",
+   "zamiana": "mix(1.7, 0.7, water)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odczyt w wodzie w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "mix(1.7, 1.35, water)",
+   "zamiana": "mix(1.7, 4, water)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-mix.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: pasy pędzla, ciemny w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "bands: { dark: 0.74,",
+   "zamiana": "bands: { dark: 0.37,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: pasy pędzla, ciemny w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "bands: { dark: 0.74,",
+   "zamiana": "bands: { dark: 1.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: pasy pędzla, jasny w dół",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "bands: { dark: 0.74, more: 0.52 }",
+   "zamiana": "bands: { dark: 0.74, more: 0.26 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "telefon: pasy pędzla, jasny w górę",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "bands: { dark: 0.74, more: 0.52 }",
+   "zamiana": "bands: { dark: 0.74, more: 1.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "akwarium w bruku: ile światła w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "gives: 0.8, pale",
+   "zamiana": "gives: 0.4, pale",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-pond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "akwarium w bruku: ile światła w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "gives: 0.8, pale",
+   "zamiana": "gives: 1.6, pale",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-pond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "akwarium w bruku: blady w dół",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "pale: 0.35 }",
+   "zamiana": "pale: 0.17 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-pond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "akwarium w bruku: blady w górę",
+   "plik": "packages/engine/src/npr/koi-pond.ts",
+   "tekst": "pale: 0.35 }",
+   "zamiana": "pale: 1 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/koi-pond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: telefon też",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "air.y < NEON_AIR_LOOK.steps.full ? 0 :",
+   "zamiana": "air.y < 0 ? 0 :",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: stoi w miejscu",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "(this.steam.x + dt) % 600",
+   "zamiana": "(this.steam.x + 0 * dt) % 600",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: zegar bez powrotu",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "(this.steam.x + dt) % 600",
+   "zamiana": "(this.steam.x + dt) % 6000",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: od najdalszego słupa",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "Math.min(...C.at.map(",
+   "zamiana": "Math.max(...C.at.map(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts"
+   ]
+  },
+  {
+   "nazwa": "para: uniform niepodany",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "m.setVector4(\"neonSteam\", this.steam);",
+   "zamiana": "void this.steam;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/deptak-mist.test.ts",
+    "packages/engine/test/neon-street.test.ts"
+   ]
+  }
+ ]
+}

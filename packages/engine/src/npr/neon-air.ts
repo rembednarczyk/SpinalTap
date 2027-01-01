@@ -51,16 +51,16 @@ export const NEON_AIR_LOOK = {
   /**
    * The far end of a street under the wet look, on a computer: from and to where along the look (m), how much more light the mist there throws, how much of it goes over to the amber of the lamps, and from and to which height (m) that goes out: over the lanterns it stays violet.
    */
-  end: { from: [32, 46], to: [88, 104], more: 1.24, warm: 0.62, hue: "#e8934a", high: [5, 15] },
+  end: { from: [32, 46], to: [88, 104], more: 1.3, warm: 0.62, hue: "#f08c66", high: [5, 15] },
   /** There the mist also hides what stands in it: from and to where (m), how much of it, and from and to which height (m) that goes out. */
   veil: { far: [48, 74], much: 0.45, high: [10, 24] },
   /**
    * Steam out of the manholes at the far end of the deptak, drawn by what stands behind it and so no mesh: where (x, z) and how tall (m), in the street and clear of its walls; how far off they are still drawn and how near
    * no more, half its width at the foot and how much more at the top (of its height), how fast they rise (m/s), over how many metres they go out towards what is behind, the share of the light round them and their own grey and how much of it.
    */
-  columns: { at: [[350.6, -95.6, 3.4], [361, -90.6, 4.4], [387, -95.6, 5.2]], far: [95, 120], near: [12, 18], wide: [0.07, 0.32], rise: 0.45, soft: 0.6, light: 0.6, held: 0.35, own: "#b09a8e", least: 0.4 },
+  columns: { at: [[350.6, -95.6, 3.4], [361, -90.6, 4.4], [387, -95.6, 5.2]], far: [95, 120], near: [12, 18], wide: [0.07, 0.32], rise: 0.45, soft: 0.6, light: 0.84, held: 0.35, own: "#cc976c", least: 0.56 },
   /** On a phone, whose three readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
-  phone: { much: 0.36, tint: [1, 0.84, 1.2] },
+  phone: { much: 0.35, tint: [1, 0.96, 1.2] },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
   /** The vents' steam: the vision's share of the light round it, what holds it back, its own violet, and how much of what is behind it a puff hides. */
@@ -143,8 +143,8 @@ ${A.columns.at.map((c) => `  its = steamCard(ray, dist, ${vec3s(c)});\n  if (its
   float n = 0.5 * vnoise(q);
   n += 0.3 * vnoise(q * 2.3 + n * 2.0);
   n += 0.2 * vnoise(q * 5.1 + n * 3.0);
-  float rim = abs(card.x);
-  float much = card.z * (1.0 - smoothstep(-0.1, 1.0, rim + 1.3 * (0.5 - n))) * (1.0 - smoothstep(0.3, 1.0, rim)) * smoothstep(0.0, 0.3, card.y) * (1.0 - smoothstep(0.35, 1.0, card.y));
+  float rim = abs(card.x + 0.9 * (n - 0.5));
+  float much = card.z * (1.0 - smoothstep(-0.1, 1.0, rim + 1.3 * (0.5 - n))) * (1.0 - smoothstep(0.55, 1.0, abs(card.x))) * smoothstep(0.0, 0.3, card.y) * (1.0 - smoothstep(0.35, 1.0, card.y));
   vec4 l = texture(${NEON_AIR_SAMPLER}, vec3(at.x, neonAir.x + card.y * at.z, at.y) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
   l *= l * ${f(F.most)};
   return much * (l.rgb / (1.0 + ${f(A.columns.held)} * l.a) * ${f(A.columns.light)} + ${vec3s(linearOf(A.columns.own).map((c) => c * A.columns.least))});

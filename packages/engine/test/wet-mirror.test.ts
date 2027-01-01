@@ -55,12 +55,12 @@ describe("the light of the picture", () => {
 
 describe("the small picture the march reads", () => {
   /** What the first pass makes of a picture, and where it reads it, in pixels from its own middle. */
-  const small = (picture: (x: number, y: number) => number[]) => {
+  const small = (picture: (x: number, y: number) => number[], mark: (x: number, y: number) => number = () => 1) => {
     const at: number[][] = [];
     const read = (_: Value, uv: Value): Value => {
       const [x, y] = [((uv as number[])[0]! - 0.4) * 640, ((uv as number[])[1]! - 0.3) * 360] as const;
       at.push([x, y]);
-      return [...picture(x, y), 1];
+      return [...picture(x, y), mark(x, y)];
     };
     const out = glslProgram(WET_SMALL_FRAGMENT, [], { texture2D: read }).call("main", [], { gl_FragColor: [0, 0, 0, 0], textureSampler: "picture", vUV: [0.4, 0.3], texel: [1 / 640, 1 / 360] } as unknown as Record<string, Value>).out["gl_FragColor"] as number[];
     return { out, at };
@@ -79,24 +79,37 @@ describe("the small picture the march reads", () => {
     const mean = [0, 1, 2].map((i) => corners.reduce((s, [x, y]) => s + light(of(x, y))[i]! / 4, 0));
     expect(out).toEqual([...packed(mean).map((v) => near(v)), 1]);
   });
+
+  it("leaves a drop of the rain out over the wet ground: neither the brightest nor the darkest of the four, where three of them are ground", () => {
+    const drop = (x: number, y: number): number[] => (x > 0 && y > 0 ? [0.9, 0.9, 0.9] : x > 0 ? [0.05, 0.05, 0.05] : y > 0 ? [0.3, 0.3, 0.3] : [0.2, 0.2, 0.2]);
+    const [lit, , a, b] = [0.9, 0.05, 0.3, 0.2].map((v) => light([v, v, v])[0]!) as [number, number, number, number];
+    const all = (lit + light([0.05, 0.05, 0.05])[0]! + a + b) / 4;
+    for (const mark of [WET_MARK.stone, WET_MARK.rim, WET_MARK.water]) {
+      expect(small(drop, () => mark).out[0]).toBeCloseTo(packed([(a + b) / 2])[0]!, 6);
+      // A wall's foot is in one of them, and in two.
+      expect(small(drop, (x, y) => (x > 0 && y > 0 ? 1 : mark)).out[0]).toBeCloseTo(packed([(a + b) / 2])[0]!, 6);
+      expect(small(drop, (x) => (x > 0 ? 1 : mark)).out[0]).toBeCloseTo(packed([all])[0]!, 6);
+    }
+    for (const other of [1, ...Object.values(INK_MARK), ...Object.values(PAINT_MARK)]) expect(small(drop, () => other).out[0], String(other)).toBeCloseTo(packed([all])[0]!, 6);
+  });
 });
 
 describe("what glows in the street by night", () => {
-  it("is 88% of the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 20% of itself in the night's violet", () => {
+  it("is 76% of the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 20% of itself in the night's violet", () => {
     for (const c of [[0.13, 0.01, 0.02], [0.15, 0.01, 0.02], [0.3, 0.05, 0.1], [0.49, 0.1, 0.1], [0.51, 0.1, 0.1], [2, 0.3, 0.9], [0.1, 0.1, 0.1], [0.4, 0.4, 0.4], [0.5, 0.42, 0.45], [1.5, 1.5, 1.5], [1.7, 1.1, 1.3]]) expect(vec("wetGlow", [c]), c.join()).toEqual(glow(c).map((v) => near(v)));
     const dark = [0.13, 0.01, 0.02];
     expect(vec("wetGlow", [dark])).toEqual(hue("#523a6a").map((v) => near(v * 0.2 * dot(dark, EYES))));
     // Red alone, over the second: 1.36 times as far from its grey.
     const [r] = vec("wetGlow", [[1, 0, 0]]) as [number];
-    expect(r).toBeCloseTo(0.88 * (0.2126 + 1.36 * (1 - 0.2126)), 6);
+    expect(r).toBeCloseTo(0.76 * (0.2126 + 1.36 * (1 - 0.2126)), 6);
   });
 
   it("is of a grey thing 32% of that, and only where it is 3.2 times as bright", () => {
-    expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.88 * 0.32 * 1.61, 6);
+    expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.76 * 0.32 * 1.61, 6);
     const grey = (x: number): number => vec("wetGlow", [[x, x, x]])[1]! / x;
     expect(grey(0.44)).toBeCloseTo(0.2 * hue("#523a6a")[1]!, 6);
     expect(grey(0.47)).toBeGreaterThan(grey(0.44));
-    expect(grey(1.55)).toBeLessThan(0.88 * 0.32);
+    expect(grey(1.55)).toBeLessThan(0.76 * 0.32);
   });
 });
 
@@ -122,11 +135,13 @@ describe("the light of the grid along a mirrored ray", () => {
   });
 });
 
-describe("the hard circle of a lamp's light", () => {
-  it("is 2.25 m wide, brighter to 1.24 m, of a lamp that hangs higher than 3 m and wholly from 3.4", () => {
-    for (const d of [0, 1.2, 1.23, 1.25, 1.3, 2, 2.2, 2.24, 2.26, 2.3, 3]) for (const under of [2.9, 3.1, 3.3, 3.5, 6]) for (const soft of [0, 0.1, 0.5]) expect(last.call("wetCircle", [d, under, soft]).value).toBeCloseTo(circle(d, under, soft), 9);
-    const at = (d: number, under = 6): number => last.call("wetCircle", [d, under, 0]).value as number;
-    expect([at(1.2), at(1.28), at(2.21), at(2.29), at(0, 2.99), at(0, 3.41)]).toEqual([1, 0.7, 0.7, 0, 0, 1].map((v) => near(v)));
+describe("the circle of a lamp's light", () => {
+  it("is 2.25 m wide without a rim, going out from 1.35 m on, of a lamp that hangs higher than 3 m and wholly from 3.4", () => {
+    for (const d of [0, 0.7, 1.34, 1.36, 1.5, 1.8, 2, 2.2, 2.24, 2.26, 3]) for (const under of [2.9, 3.1, 3.3, 3.5, 6]) expect(last.call("wetCircle", [d, under]).value).toBeCloseTo(circle(d, under), 9);
+    const at = (d: number, under = 6): number => last.call("wetCircle", [d, under]).value as number;
+    expect([at(0), at(1.35), at(1.8), at(2.25), at(0, 2.99), at(0, 3.41)]).toEqual([1, 0.7, 0.35, 0, 0, 1].map((v) => near(v)));
+    // Nowhere does it fall by more than an eighth of it in ten centimetres: the brown disc with a rim is gone.
+    for (let d = 0; d < 2.4; d += 0.05) expect(at(d) - at(d + 0.1)).toBeLessThan(0.125);
   });
 
   it("lifts the stone by 0.075 in the lamp's amber, of which it takes 80%, and leaves what already shines there", () => {

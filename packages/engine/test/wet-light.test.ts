@@ -33,7 +33,7 @@ const mist = (f: NeonField): number[] => {
 const lamp = (by: Kind, more: Partial<NeonSource> = {}): NeonSource => ({ x: 8.5, y: 3, z: 8.5, color: [0.2, 0.3, 1], power: 1, reach: 8, ...(by === "neon" ? {} : { by }), ...more });
 const KINDS = ["neon", "own", "venue", "shop", "lamp", "rod"] as const;
 const AMBER = [1, 0.6, 0.2] as const;
-const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 11, shop: 2.4, lamp: 0.2, rod: 1.2 };
+const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 3.8, shop: 2.4, lamp: 0.2, rod: 1.2 };
 /** The street's strength under a light `flat` metres aside, before it goes out with the distance. */
 const under = (by: Kind, power: number, flat = 0, share = SHARE[by]): number => {
   const its = share * power * neonFalloff(Math.hypot(flat, 2.58), 8);
@@ -58,14 +58,14 @@ describe("the light on the wet street", () => {
     expect([r, g, b].map((c) => c / a)).toEqual(pale.map((c) => near(c / Math.max(...pale), 1)));
   });
 
-  it("goes out from 2.4 m of a front on and is gone at 4.8, of a venue's from 0.4 to 4.6, of a sign's board from 1.4 to 3.2; a lantern, a rod and a lamp over the street reach on", () => {
+  it("goes out from 2.4 m of a front on and is gone at 4.8, of a venue's from its foot to 4.4, of a sign's board from 1.4 to 3.2; a lantern, a rod and a lamp over the street reach on", () => {
     const n = [0, 0, -1] as const;
     /** What of a light is left some metres aside of it. */
     const left = (by: Kind, flat: number, more: Partial<NeonSource> = {}): number => street(lit([lamp(by, { power: 6, ...more })]), 8 + flat, 8)[3]! / under(by, 6 * (more.n ? 0.5 : 1), flat, more.color ? 0.9 : SHARE[by]);
     const fades = (from: number, to: number, flat: number): number => Math.min(1, Math.max(0, (to - flat) / (to - from))) ** 2;
     for (const flat of [1, 2, 3, 4, 5]) {
       expect(left("shop", flat), `shop ${flat}`).toBeCloseTo(fades(2.4, 4.8, flat), 1);
-      expect(left("venue", flat, { power: 2 }) * 3, `venue ${flat}`).toBeCloseTo(fades(0.4, 4.6, flat), 1);
+      expect(left("venue", flat, { power: 2 }) * 3, `venue ${flat}`).toBeCloseTo(fades(0, 4.4, flat), 1);
       expect(left("shop", flat, { color: AMBER }), `warm ${flat}`).toBeCloseTo(fades(2.4, 4.8, flat), 1);
       expect(left("own", flat), `own ${flat}`).toBeCloseTo(fades(1.4, 3.2, flat), 1);
       expect(left("neon", flat, { n }) / left("neon", 0, { n }), `board ${flat}`).toBeCloseTo(fades(1.4, 3.2, flat), 0);
@@ -90,7 +90,7 @@ describe("the light on the wet street", () => {
     // 400 to 3: at a fifth of the strength it is as much as a neon's.
     expect(blue("own", "neon", 0.2)).toBeCloseTo(3 / 400 / 0.2 ** 3, 1);
     // A lamp's own colour is a quarter of its light; beside a venue's blue as strong the red of it is there.
-    const [r, , b] = street(lit([lamp("lamp", { power: 3 / 0.2 / neonFalloff(2.58, 8), color: [1, 0, 0] }), lamp("venue", { power: 3 / 11 / neonFalloff(2.58, 8), color: [0, 0, 1] })]), 8, 8) as [number, number, number];
+    const [r, , b] = street(lit([lamp("lamp", { power: 3 / 0.2 / neonFalloff(2.58, 8), color: [1, 0, 0] }), lamp("venue", { power: 3 / 3.8 / neonFalloff(2.58, 8), color: [0, 0, 1] })]), 8, 8) as [number, number, number];
     expect(b / r).toBeCloseTo((1 + 0.75 * 0.95) / (1 - 0.75 * 0.5), 0);
     // A warm front beside a pink one of the same strength: 0.3 to 3.
     const [wr, wg] = street(lit([lamp("shop", { power: 3 / 0.9 / neonFalloff(2.58, 8), color: [1, 1, 0] }), lamp("shop", { power: 3 / 2.4 / neonFalloff(2.58, 8), color: [1, 0, 0.5] })]), 8, 8) as [number, number];
@@ -162,15 +162,15 @@ describe("the mist of the wet look", () => {
     held = () => [...hue, 1].map((c) => Math.sqrt((c * light) / 12));
     return call("neonHaze", [[400, 0, 0], 400], { neonAir: [0, steps, 1, 1000] });
   };
-  /** The light on the way before the puffs, as without the look: 0.18 of it a metre, from 10 to 50 m on. On a computer a street's far end has 1.24 of it, 62% of that amber. */
+  /** The light on the way before the puffs, as without the look: 0.18 of it a metre, from 10 to 50 m on. On a computer a street's far end has 1.3 of it, 62% of that amber. */
   const own = (light: number, steps = 8): [number, number, number] => {
     const edge = (i: number): number => 400 * (i / steps) ** 1.6;
-    const lamps = hexOf("#e8934a");
+    const lamps = hexOf("#f08c66");
     const amber = lamps.map((v) => v / (0.2126 * lamps[0]! + 0.7152 * lamps[1]! + 0.0722 * lamps[2]!));
     return [0, 1, 2].map((c) => Array.from({ length: steps }, (_, i) => {
       const at = (edge(i) + edge(i + 1)) / 2;
       const end = steps === 8 ? ease(32, 46, at) * (1 - ease(88, 104, at)) : 0;
-      return (edge(i + 1) - edge(i)) * ease(10, 50, at) * (1 + ((1 + (amber[c]! - 1) * 0.62) * 1.24 - 1) * end);
+      return (edge(i + 1) - edge(i)) * ease(10, 50, at) * (1 + ((1 + (amber[c]! - 1) * 0.62) * 1.3 - 1) * end);
     }).reduce((a, b) => a + b) * 0.1792 * (light / (1 + 3 * light))) as [number, number, number];
   };
   const puffed = (x: number): number => { const k = x * (0.76 + 3.4 * x); return k / (1 + k / 0.26); };
@@ -181,11 +181,11 @@ describe("the mist of the wet look", () => {
     expect(haze(12)[0]).toBeLessThan(0.26);
   });
 
-  it("is on a phone 36% of that and leans to violet: less green, more blue", () => {
+  it("is on a phone 35% of that and leans to violet: a little less green, more blue", () => {
     for (const light of [0.02, 0.6]) {
       const c = haze(light, 3);
-      const top = puffed(own(light, 3)[0] * 0.36);
-      expect(c, String(light)).toEqual([1, 0.84, 1.2].map((k) => near(top * k ** 1.1)));
+      const top = puffed(own(light, 3)[0] * 0.35);
+      expect(c, String(light)).toEqual([1, 0.96, 1.2].map((k) => near(top * k ** 1.1)));
     }
     // Told by its readings: the computer's eight are but warm far off.
     const [r, g, b] = haze(0.1, 8) as [number, number, number];

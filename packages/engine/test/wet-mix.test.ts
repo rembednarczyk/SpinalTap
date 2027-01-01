@@ -74,19 +74,19 @@ describe("the wet street with its reflection", () => {
   });
 });
 
-describe("the hard circles of the street lamps", () => {
+describe("the circles of the street lamps", () => {
   const scene = (lamps: readonly (readonly number[])[], wetness = 1): WetScene => ({ boxes: [], stone: [0.1, 0.08, 0.2], lamps, wetness });
   /** The street with and without the lamps at `off` metres beside a lamp's foot. */
   const at = (off: number, lamps: (x: number, z: number) => readonly (readonly number[])[], wetness = 1) => {
     const [u, v] = [0.5, 0.25];
     const p = streetAt(scene([]), u, v);
-    return { lit: mixed(scene(lamps(p[0] + off, p[2]), wetness), u, v, [0, 0, 0]).slice(0, 3), plain: mixed(scene([], wetness), u, v, [0, 0, 0]).slice(0, 3), ...place(scene([]), u, v) };
+    return { lit: mixed(scene(lamps(p[0] + off, p[2]), wetness), u, v, [0, 0, 0]).slice(0, 3), plain: mixed(scene([], wetness), u, v, [0, 0, 0]).slice(0, 3) };
   };
 
   it("lie on top of what is mirrored, 2.25 m round each lamp's foot, as much as the lamp shines", () => {
     for (const [off, weight, y] of [[0, 1, 6], [1, 0.4, 6], [1.5, 1, 6], [2.2, 1, 6], [2.35, 1, 6], [0, 1, 3.2], [0, 1, 2.5]] as const) {
-      const { lit, plain, away, down } = at(off, (x, z) => [[0, 0, 0, 0], [x, y, z, weight]]);
-      const on = weight * circle(off, y, away / 360 / Math.max(down, 0.05));
+      const { lit, plain } = at(off, (x, z) => [[0, 0, 0, 0], [x, y, z, weight]]);
+      const on = weight * circle(off, y);
       expect(lit, `${off} ${y}`).toEqual(inCircle(plain, on).map((x) => near(x)));
     }
     const { lit, plain } = at(0, (x, z) => [[x, 6, z, 1]]);
@@ -98,27 +98,8 @@ describe("the hard circles of the street lamps", () => {
     const eighth = at(0, (x, z) => [...Array.from({ length: 7 }, () => [x + 1.7, 6, z, 1]), [x, 6, z, 1]]);
     expect(eighth.lit).toEqual(one.lit.map((x) => near(x)));
     for (const wetness of [0.1, 0.3, 0.6, 0.7]) {
-      const { lit, plain, away, down } = at(0, (x, z) => [[x, 6, z, 1]], wetness);
-      expect(lit).toEqual(inCircle(plain, circle(0, 6, away / 360 / down) * Math.min(1, 1.5 * wetness)).map((x) => near(x)));
+      const { lit, plain } = at(0, (x, z) => [[x, 6, z, 1]], wetness);
+      expect(lit).toEqual(inCircle(plain, circle(0, 6) * Math.min(1, 1.5 * wetness)).map((x) => near(x)));
     }
-  });
-
-  it("are as soft at the edge as a pixel is wide on the street, a flat look's too", () => {
-    // From 12 m the eye looks down by 0.13, and the edge is 28 cm soft.
-    const v = 0.384;
-    const p = streetAt(scene([]), 0.5, v);
-    const { away, down } = place(scene([]), 0.5, v);
-    expect([down < 0.14, away / 360 / down < 0.29]).toEqual([true, true]);
-    const plain = mixed(scene([]), 0.5, v, [0, 0, 0]).slice(0, 3);
-    for (const off of [2.02, 2.48]) expect(mixed(scene([[p[0] + off, 6, p[2], 1]]), 0.5, v, [0, 0, 0]).slice(0, 3)).toEqual(inCircle(plain, circle(off, 6, away / 360 / down)).map((x) => near(x)));
-  });
-
-  it("have no edge narrower than a pixel far off, nor softer than 33 cm", () => {
-    // Seen flat, a pixel is wide on the street.
-    const far: WetScene = scene([]);
-    const p = streetAt(far, 0.5, 0.47);
-    const { away, down } = place(far, 0.5, 0.47);
-    const plain = mixed(far, 0.5, 0.47, [0, 0, 0]).slice(0, 3);
-    for (const off of [1.95, 2.1, 2.4, 2.6]) expect(mixed(scene([[p[0] + off, 6, p[2], 1]]), 0.5, 0.47, [0, 0, 0]).slice(0, 3), String(off)).toEqual(inCircle(plain, circle(off, 6, away / 360 / Math.max(down, 0.05))).map((x) => near(x)));
   });
 });
