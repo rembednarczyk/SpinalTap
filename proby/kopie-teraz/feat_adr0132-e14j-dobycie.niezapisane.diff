@@ -1,101 +1,230 @@
-diff --git a/packages/engine/src/camera/camera-rig.ts b/packages/engine/src/camera/camera-rig.ts
-index ac0baf39a..d60271f11 100644
---- a/packages/engine/src/camera/camera-rig.ts
-+++ b/packages/engine/src/camera/camera-rig.ts
-@@ -11,7 +11,7 @@ import { type ReloadMotion, beginReload, reloadDown, reloadReach, tickReload } f
- import { dodgeEye } from "./view-kick";
- import { ViewMelee } from "./view-melee";
- import type { ViewArms, ViewArmsFrame } from "./view-arms";
--import { type ViewmodelPose, fitPose, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
-+import { type ViewmodelPose, fitPose, STOWED_RIGHT, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
- import { buildViewmodelProps } from "./viewmodel-props";
+diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
+index ffa17c318..1513c72bd 100644
+--- a/packages/engine/src/renderer/character-animation.ts
++++ b/packages/engine/src/renderer/character-animation.ts
+@@ -11,7 +11,7 @@ import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-moti
+ import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
+ import { clearFull, dipFull } from "./clips/full-pose";
+ import { limpOf } from "./clips/leg-pose";
+-import { bladeOf, holdLongGun, holdWeight, leftJoins } from "./two-hand-hold";
++import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
  
- /** Over-the-shoulder distance behind the pivot (ADR-0049: 2.7 m before). */
-@@ -412,7 +412,8 @@ export class CameraRig {
-     tickReload(this.reload, dt);
-     // Down and rolled in; loading rounds, it stays there and nudges in with each shell.
-     const reloading = reloadDown(this.reload) * (this.reload.reloadRound ? 0.85 + 0.15 * reloadReach(this.reload) : 1);
--    const away = 1 - this.draw * this.draw * (3 - 2 * this.draw) + reloading * 0.35;
-+    const stowed = 1 - this.draw * this.draw * (3 - 2 * this.draw);
-+    const away = stowed + reloading * 0.35;
-     this.viewmodel.setEnabled(fpp && this.draw > 0.02);
-     if (endsSwing(target)) this.meleeView.stop();
-     const { guard, offset: sw } = this.meleeView.step(target.guard ?? 0, dt, target.air !== undefined);
-@@ -420,8 +421,8 @@ export class CameraRig {
-     const { hip, ads: aimed } = fitPose(this.pose, view.hip, view.aimed, zoomed);
-     const g = this.pose.guard ?? VIEWMODEL_GUARD;
-     const base = { x: hip.x + (aimed.x - hip.x) * ads + (g.x - hip.x) * guard, y: hip.y + (aimed.y - hip.y) * ads + (g.y - hip.y) * guard, z: hip.z + (aimed.z - hip.z) * ads + (g.z - hip.z) * guard };
--    // Weapon sways with the walk, sinks and tips down when put away.
--    this.viewmodel.position.x = base.x + Math.sin(t) * 0.012 * bob + sw.x;
-+    // Weapon sways with the walk, sinks and tips down when put away, on the side it hangs (ADR-0132 E14j).
-+    this.viewmodel.position.x = base.x + Math.sin(t) * 0.012 * bob + stowed * (this.pose.stowed ?? STOWED_RIGHT) + sw.x;
-     this.viewmodel.position.y = base.y - Math.abs(Math.cos(t)) * 0.01 * bob - away * 0.32 + sw.y;
-     this.viewmodel.position.z = base.z - this.recoil * 0.035 * (1 - 0.5 * ads) + sw.z;
-     // Aimed in, the kick goes straight back: tipping up, the muzzle would rise over the crosshair.
-diff --git a/packages/engine/src/camera/viewmodel-poses.ts b/packages/engine/src/camera/viewmodel-poses.ts
-index 194d03dc2..9630fc08f 100644
---- a/packages/engine/src/camera/viewmodel-poses.ts
-+++ b/packages/engine/src/camera/viewmodel-poses.ts
-@@ -8,6 +8,8 @@ export interface ViewmodelPoint {
- 
- /** Where the FPP hand sits for a weapon, from the eye in camera space, and where its muzzle is from the hand. */
- export interface ViewmodelPose {
-+  /** How far to the right (m; negative: left) the weapon goes out of the frame, to where it hangs; `STOWED_RIGHT` without it. */
-+  readonly stowed?: number;
-   readonly hip: ViewmodelPoint;
-   /**
-    * Aimed down sights (ADR-0019): centred and pulled in, the top of the weapon a little under the
-@@ -53,6 +55,8 @@ const deeper = (pose: ViewmodelPose): ViewmodelPose => {
-   return { ...pose, hip: { ...hip, y: hip.y - d }, ads: { ...ads, y: ads.y - d }, low: { ...low, y: low.y + d } };
+ const DEATH_FALL = 0.65;
+ const DEATH_LINGER = 5.5;
+@@ -327,7 +327,7 @@ const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat):
+   const w = holdWeight(rig);
+   if (w <= 0) pointPistol(rig);
+   if (w > 0) {
+-    const left = rig.leftHold ? 0 : w * leftJoins(rig);
++    const left = rig.leftHold ? 0 : w;
+     holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
+     closeHand(rig, 0, 0.6, left);
+   }
+diff --git a/packages/engine/src/renderer/character-poses.ts b/packages/engine/src/renderer/character-poses.ts
+index a9d96ed99..3a68967b9 100644
+--- a/packages/engine/src/renderer/character-poses.ts
++++ b/packages/engine/src/renderer/character-poses.ts
+@@ -35,7 +35,7 @@ export const smooth = (t: number): number => t * t * (3 - 2 * t);
+  * (`handsBusy`: a takedown grab, a body on the shoulder; G-459).
+  */
+ export const easeDrawn = (rig: CharacterRig, dt: number): void => {
+-  const target = rig.drawTarget && !rig.handsBusy && !rig.emptyHand && rig.climbBlend < 0.5 ? 1 : 0;
++  const target = rig.drawTarget && !rig.putsAway && !rig.handsBusy && !rig.emptyHand && rig.climbBlend < 0.5 ? 1 : 0;
+   rig.drawn = rig.snapDraw ? target : rig.drawn + Math.sign(target - rig.drawn) * Math.min(Math.abs(target - rig.drawn), dt / DRAW_SECONDS);
+   rig.snapDraw = false;
  };
+diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
+index a77e04c3c..143c87ccb 100644
+--- a/packages/engine/src/renderer/character-rig.ts
++++ b/packages/engine/src/renderer/character-rig.ts
+@@ -49,6 +49,8 @@ export interface CharacterRig extends UpperRig {
+   drawTarget: boolean;
+   /** The next `easeDrawn` puts `drawn` at its target at once (a character brought in, G-1324). */
+   snapDraw?: boolean;
++  /** The weapon in hand goes back to its place for another to come out (`draw-reach.ts`). */
++  putsAway?: boolean;
+   /** Both hands taken (a takedown grab, a body on the shoulder; G-459): the weapon stays holstered. */
+   handsBusy: boolean;
+   /** Seki with no weapon in the active slot (the prologue, before Kaito's pistol): nothing to draw, the arm hangs free. */
+diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
+index 58960e58d..5ded89625 100644
+--- a/packages/engine/src/renderer/character-views.ts
++++ b/packages/engine/src/renderer/character-views.ts
+@@ -14,7 +14,7 @@ import { CharacterDeaths } from "./character-deaths";
+ import { CharacterKit } from "./character-kit";
+ import { withinDrawDistance } from "./character-lod";
+ import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
+-import { layInFist, reachForWeapon, reachesForWeapon } from "./draw-reach";
++import { layInFist, mayTakeNext, putsAwayFirst, reachForWeapon, reachesForWeapon, takeNext } from "./draw-reach";
+ import { freshWorld } from "./loadout";
+ import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, clearCutArms, hangBag, keepOffBody, reachOthers } from "./characters";
+ import { markEnforcer } from "./enforcer-mark";
+@@ -53,6 +53,8 @@ interface CharacterView {
+   readonly scan: ScanClass | null;
+   /** Height of the sidewalk it stands on, eased (ADR-0041). */
+   lift: number;
++  /** The look with another weapon in hand, once the one there is put away. */
++  next?: AppearanceDescriptor | undefined;
+ }
  
-+/** The holster, the sling and the blade's handle are on the right. */
-+export const STOWED_RIGHT = 0.1;
- /** The pistol as drawn, the hands deeper on its grip; an empty hand takes it too (`weaponHands`). */
- const HANDGUN = deeper(PISTOL);
- 
-@@ -102,7 +106,7 @@ const POSES: Readonly<Partial<Record<WeaponLook, ViewmodelPose>>> = {
-   // Melee weapons stand ready, upright (`VIEW_MELEE_TILT`), the fist low in front of the body at
-   // the frame's bottom edge (`fitPose` lifts it just into the frame); the sword's in both fists,
-   // nearer the middle, the second fist lower, at the pommel.
--  baton: { ...PISTOL, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
-+  baton: { ...PISTOL, stowed: -0.2, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
-   blade: { ...PISTOL, hip: { x: 0.14, y: -0.5, z: 0.45 }, low: { y: -0.12, z: 0 } },
-   // Bare fists (ADR-0125 etap 3): the viewmodel between them, low in the middle, the fists'
-   // bottoms in the frame (`fitPose`); the guard raises them before the face (`view-fists.ts`).
+ const builderOf = (view: CharacterDescriptor) =>
+@@ -367,6 +369,12 @@ export class CharacterViews implements FxActors {
+         applyTransform(v.rig, t, v.lift);
+       }
+       const kept = this.deaths.holds(v.rig);
++      if (v.next && (kept || mayTakeNext(v.rig))) {
++        const next = v.next;
++        v.next = undefined;
++        takeNext(v.rig);
++        this.kit.arm(id, v.rig, v.name, next);
++      }
+       if (id !== followed) {
+         const near = withinDrawDistance(v.rig.root.position, eye);
+         // A carried body is hidden with its carrier in first person.
+@@ -482,6 +490,13 @@ export class CharacterViews implements FxActors {
+   setAppearance(id: EntityId, appearance: AppearanceDescriptor): void {
+     const v = this.views.get(id);
+     if (!v || !v.rig.aiming) return;
++    v.next = undefined;
++    v.rig.putsAway = false;
++    if (v.rig.root.isEnabled(false) && !v.transform.dead && this.kit.loadouts.changesWeapon(v.rig, appearance) && putsAwayFirst(v.rig)) {
++      v.next = appearance;
++      v.rig.putsAway = true;
++      return;
++    }
+     this.kit.arm(id, v.rig, v.name, appearance);
+     // Made dead (a load, a chunk back): no weapon in the dead hand, it lies beside the body.
+     if (v.transform.dead) layWeapon(v.rig, this.deaths.corpses.of(v.rig), this.kit, this.dropped);
 diff --git a/packages/engine/src/renderer/draw-reach.ts b/packages/engine/src/renderer/draw-reach.ts
-index ffb41b631..19772ec32 100644
+index 19772ec32..bdb2dee6d 100644
 --- a/packages/engine/src/renderer/draw-reach.ts
 +++ b/packages/engine/src/renderer/draw-reach.ts
-@@ -39,6 +39,8 @@ export interface ArmsNow {
+@@ -3,7 +3,7 @@ import { setTurn } from "./arm-clear";
+ import type { CharacterRig } from "./character-rig";
+ import { DRAW_CLIPS, type DrawKnot } from "./clips/draw-clips.generated";
+ import type { TwoHandGrip } from "./two-hand-grip";
+-import { type GunPose, type HandFrame, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
++import { type GunPose, type HandFrame, freeLeftArm, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
  
- /** The hand is on the grip from so much before the half of the draw, where the weapon changes its place, to so much after it. */
- const ON_GRIP = 0.03;
-+/** How much of the pace is even; the rest sets off and comes to rest softly. All soft, a hand made 20 cm in the middle frames. */
-+const STEADY = 0.35;
+ /*
+  * The right hand goes to a weapon where it hangs on this figure and brings it up (ADR-0132 E14j). The way is the
+@@ -43,6 +43,8 @@ const ON_GRIP = 0.03;
+ const STEADY = 0.35;
  /** The left hand comes to the fore-end from this share of the way up on. */
  const LEFT_FROM = 0.45;
++/** Changing weapons, the hand turns from the one's place to the other's this far into a draw, and is on the other's way after so long (s). */
++const [NEXT_FROM, SWITCH] = [0.34, 0.1];
  /** A hand turns against its forearm by so much: bent, and rolled about it (radians). What the grip asks over that, the weapon turns in the fist. */
-@@ -70,9 +72,9 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
- const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly carry: Half; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
-   hip: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]] },
-   back: {
--    off: 0.45, into: 0.4, ahead: 1,
-+    off: 0.45, into: 0.45, ahead: 1,
-     reach: { to: [[0.5, 1], [0.3, 1], [0.1, 0.7]], bow: [0.1, 0, -0.1] },
--    carry: { to: [[0, 0.55], [0, 0.9], [0.2, 0.85]], bow: [0.12, 0, 0] },
-+    carry: { to: [[0, 0.5], [0, 1], [0.15, 0.85]], bow: [0.2, 0, -0.05] },
-     turns: [[[0.05, -0.85, 0.5], [0.5, 0.45, 0.72]]],
-   },
-   shoulder: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.1, -0.5, -0.85], [0.3, -0.85, 0.45]], [[0.45, 0.75, -0.5], [-0.1, -0.5, -0.85]]] },
-@@ -218,8 +220,8 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
-   const handNow = chest.multiply(joints[0]).multiply(joints[1]).multiply(joints[2]);
+ const WRIST = { bend: 1.05, roll: 1.4 } as const;
+ /** An elbow folds no further than this (the least angle between the two, radians). */
+@@ -172,6 +174,9 @@ const centreOf = (w: DrawnWeapon, origin: Vector3, turn: Quaternion): Vector3 =>
+ interface Shown {
+   /** How far the arm is on the way (1) and not something else's (0). */
+   share: number;
++  /** The arm where another weapon took over, and how much of that still shows. */
++  from?: readonly Quaternion[];
++  fades: number;
+ }
+ const states = new WeakMap<CharacterRig, Shown>();
  
-   const going = rig.drawn < 0.5;
--  const t = smooth(going ? rig.drawn / (0.5 - ON_GRIP) : (rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
--  const linear = going ? clamp01(rig.drawn / (0.5 - ON_GRIP)) : clamp01((rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
-+  const linear = clamp01((going ? rig.drawn : rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
-+  const t = smooth(linear) + (linear - smooth(linear)) * STEADY;
-   // How far it is the pose's, before and after the way: 0 on it.
-   const pose = going ? 1 - smooth(linear / off) : smooth((linear - into) / (1 - into));
-   const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], t);
+@@ -199,17 +204,32 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
+     return false;
+   }
+   const to = armFree(rig) ? 1 : 0;
+-  if (!s) states.set(rig, (s = { share: to }));
++  if (!s) states.set(rig, (s = { share: to, fades: 0 }));
+   s.share += Math.sign(to - s.share) * Math.min(Math.abs(to - s.share), dt * LETS_GO);
++  s.fades = Math.max(0, s.fades - dt / SWITCH);
+   return s.share > 0;
+ };
+ 
++/** The weapon in hand may go back to its place now for another: the arm is its own and has the time. */
++export const putsAwayFirst = (rig: CharacterRig): boolean => armFree(rig) && rig.drawTarget && !rig.snapDraw && !rig.handsBusy && rig.drawn >= 0.5;
++
++/** The one put away is in its place and the hand off it, or something has cut that short: now the other. */
++export const mayTakeNext = (rig: CharacterRig): boolean => rig.drawn <= NEXT_FROM || rig.aimHold > 0 || rig.snapDraw === true || !rig.drawTarget || !armFree(rig);
++
++/** Call as the other weapon becomes the active one: the hand goes on from where it is. */
++export const takeNext = (rig: CharacterRig): void => {
++  rig.putsAway = false;
++  const s = states.get(rig);
++  if (s) [s.from, s.fades] = [[rig.armR, rig.elbowR, rig.wristR].map(readTurn), 1];
++};
++
+ /**
+  * Turns the right arm (a long gun's left one too) for this frame of a draw and puts the weapon in the hand where the
+  * hand has it. Call after the model follows the rig and the weapons are in their places; the model is to follow the rig again after it.
+  */
+ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow, fresh: (n: TransformNode) => Matrix): void => {
+-  const share = states.get(rig)?.share ?? 0;
++  const state = states.get(rig);
++  const share = state?.share ?? 0;
+   const toBody = fresh(rig.body).clone().invert();
+   const [stowed, ready] = [placeOf(w.stowed, toBody, fresh), placeOf(w.held, toBody, fresh)];
+   const clip = DRAW_CLIPS[w.way];
+@@ -260,7 +280,11 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+   const s = solved!;
+   const upper = Quaternion.Inverse(chest).multiply(Quaternion.FromEulerAngles(s.arm.x, s.arm.y, s.arm.z));
+   const solvedJoints = [upper, Quaternion.RotationAxis(Vector3.Right(), s.elbow), s.wrist] as const;
+-  [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => setTurn(n, Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share)));
++  [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => {
++    const q = Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share);
++    setTurn(n, state?.from && state.fades > 0 ? Quaternion.Slerp(q, state.from[i]!, smooth(state.fades)) : q);
++  });
++  if (w.grip && !rig.leftHold) freeLeftArm(rig);
+   if (going) return;
+ 
+   // The weapon as the way has it, in the fist; what the arm lacks to the grip it makes up on the way.
+diff --git a/packages/engine/src/renderer/loadout.ts b/packages/engine/src/renderer/loadout.ts
+index f6888f160..af07548ef 100644
+--- a/packages/engine/src/renderer/loadout.ts
++++ b/packages/engine/src/renderer/loadout.ts
+@@ -249,6 +249,13 @@ export class Loadouts {
+     }
+   }
+ 
++  /** The look asks for another weapon in hand than the one there, and both have their places on a dressed figure. */
++  changesWeapon(rig: CharacterRig, look: AppearanceDescriptor): boolean {
++    const s = this.states.get(rig);
++    const [now, next] = [s?.look.weapons, look.weapons];
++    return !!s && this.drawnOf(rig) !== null && now!.active !== next.active && now![next.active] !== null && now![next.active] === next[next.active] && next[now!.active] === now![now!.active];
++  }
++
+   /** The weapon under way between its place and the hand of a dressed figure (ADR-0132 E14j); null where the hand is not to go for it. */
+   drawnOf(rig: CharacterRig): DrawnWeapon | null {
+     const s = this.states.get(rig);
+diff --git a/packages/engine/src/renderer/two-hand-hold.ts b/packages/engine/src/renderer/two-hand-hold.ts
+index bc1730494..8a71d24a8 100644
+--- a/packages/engine/src/renderer/two-hand-hold.ts
++++ b/packages/engine/src/renderer/two-hand-hold.ts
+@@ -283,8 +283,20 @@ export const leftArmTo = (rig: CharacterRig, pose: GunPose, g: TwoHandGrip, shou
+   applyArm(rig.armL, rig.elbowL, rig.wristL, { ...s, arm }, w);
+ };
+ 
+-/** How far the left arm is the gun's over a draw of a dressed figure: it comes as the gun does, past the half; before that the gun is on the back. */
+-export const leftJoins = (rig: CharacterRig): number => (rig.reach ? smoothstep(Math.min(1, Math.max(0, (rig.drawn - 0.7) / 0.3))) : 1);
++/** The left arm as it was without the gun this frame, and how far the hold took it (`holdLongGun`). */
++const leftFree = new WeakMap<CharacterRig, { readonly turns: readonly [Quaternion, Quaternion, Quaternion]; readonly w: number }>();
++const turnNow = (n: Joint): Quaternion => n.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z);
++
++/** Lets the left arm go from a gun that is still on the back or on its way from there, back to what it did. */
++export const freeLeftArm = (rig: CharacterRig): void => {
++  const was = leftFree.get(rig);
++  if (!was || was.w <= 0) return;
++  for (const [i, n] of [rig.armL, rig.elbowL, rig.wristL].entries()) {
++    const q = Quaternion.Slerp(turnNow(n), was.turns[i]!, was.w);
++    if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q);
++    else n.rotation.copyFrom(q.toEulerAngles());
++  }
++};
+ 
+ /** How far the body turns into the bladed stance: with the aim, once the gun is in both hands. */
+ export const bladeOf = (rig: CharacterRig, w: number): number => (BLADE.hip + (BLADE.aimed - BLADE.hip) * smoothstep(Math.min(1, Math.max(0, rig.aim)))) * w;
+@@ -306,6 +318,7 @@ export const holdLongGun = (rig: CharacterRig, g: TwoHandGrip, tilt: number, w:
+   const y = t.pose.barrel.negate();
+   hold.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(y, t.pose.top), y, t.pose.top);
+   applyArm(rig.armR, rig.elbowR, rig.wristR, solveArm(reach.shoulderR, reach.upper, reach.fore, t.right.wrist, POLE_R, t.right.hand), w);
++  leftFree.set(rig, { turns: [turnNow(rig.armL), turnNow(rig.elbowL), turnNow(rig.wristL)], w: leftW });
+   if (leftW > 0) applyArm(rig.armL, rig.elbowL, rig.wristL, solveArm(reach.shoulderL, reach.upper, reach.fore, t.left.wrist, POLE_L, t.left.hand), leftW);
+ };
+ 
