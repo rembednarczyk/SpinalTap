@@ -1,0 +1,201 @@
+diff --git a/docs/mutacje/adr0132-e14i.json b/docs/mutacje/adr0132-e14i.json
+index fc629ceb7..c36bd26e7 100644
+--- a/docs/mutacje/adr0132-e14i.json
++++ b/docs/mutacje/adr0132-e14i.json
+@@ -2,7 +2,10 @@
+   "opis": "ADR-0132 E14i: wymiary pasów, kabury, łącznika pałki i pochwy w obie strony, kamizelka na pochylonej postaci, kierownica, głębia kurtki pod pasem",
+   "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+-    "packages/engine/test/carry-gear.test.ts"
++    "packages/engine/test/carry-gear.test.ts",
++    "packages/engine/test/carry-wiring.test.ts",
++    "packages/engine/test/loadout.test.ts",
++    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "mutacje": [
+     {
+diff --git a/packages/engine/test/carry-fit.test.ts b/packages/engine/test/carry-fit.test.ts
+index 685b3fa8a..d2cdd41b9 100644
+--- a/packages/engine/test/carry-fit.test.ts
++++ b/packages/engine/test/carry-fit.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ import type { AppearanceDescriptor } from "@seki/core";
+-import { type Matrix, Vector3 } from "../src/babylon";
++import { Matrix, Vector3 } from "../src/babylon";
+ import { type CarryKit, inHand, kitOf, layCarry } from "../src/renderer/carry-fit";
+ import { CarryShape, type Loop, type Stuff, layLoop } from "../src/renderer/carry-shapes";
+ import { CarrySurface, type Flat, mixed, outlineOf, reachOf } from "../src/renderer/carry-surface";
+@@ -102,6 +102,50 @@ describe("a strap round the clothes", () => {
+     expect(ahead(open(1.05))).toBeLessThan(0.112);
+   });
+ 
++  it("goes down into a hollow of 5 cm, and straight over one of 6.5", () => {
++    // 40 cm square, ahead of it a hollow 12 cm wide at its floor and 28 at its brim.
++    const hollow = (deep: number) => trunk({
++      size: (_, turn) => {
++        const [side, ahead] = [Math.abs(Math.sin(turn)), Math.cos(turn)];
++        if (side > Math.abs(ahead)) return [0.2 / side, 0.2 / side];
++        const off = (Math.atan2(side, ahead) * 180) / Math.PI;
++        const r = (0.2 - (ahead > 0 ? deep * Math.max(0, Math.min(1, (35 - off) / 11)) : 0)) / Math.abs(ahead);
++        return [r, r];
++      },
++    });
++    const ahead = (deep: number) => most(loop(hollow(deep), { pieces: 60 }).places.map((p) => (Math.abs(p.at.x) < 0.02 ? p.at.z : -1)));
++    expect(ahead(0.05)).toBeLessThan(0.165);
++    expect(ahead(0.065)).toBeGreaterThan(0.2);
++  });
++
++  it("goes over what stands up to 7 cm off the clothes beside its middle, and not over what is 10 cm off them", () => {
++    const beside = (radius: number, up: number) => {
++      const surface = round();
++      wrap(surface, { from: 1 + up - 0.0005, to: 1 + up + 0.0005, row: 0.001, size: () => [radius, radius] });
++      return least(loop(surface).places.map((p) => offRound(p.at, 0.15)));
++    };
++    expect(beside(0.2, 0.01)).toBeGreaterThan(0.05);
++    expect(beside(0.25, 0.01)).toBeLessThan(0.008);
++    // Cloth 3 mm past its edge holds it up too, 7 mm past it does not.
++    expect(beside(0.16, 0.0205)).toBeGreaterThan(0.014);
++    expect(beside(0.16, 0.0245)).toBeLessThan(0.008);
++  });
++
++  it("has half its pieces at the two ends of a flat body, where it bends, with little over a quarter of its length there", () => {
++    const surface = new CarrySurface();
++    // Two sides 40 cm long, joined by half rounds of 5 cm.
++    const ring = [0, 1].flatMap((end) => Array.from({ length: 25 }, (_, i) => {
++      const [turn, way] = [(i / 24) * Math.PI, end ? -1 : 1];
++      return [way * (0.2 + 0.05 * Math.sin(turn)), way * 0.05 * Math.cos(turn)] as const;
++    }));
++    const n = ring.length;
++    surface.add([0.9, 0.95, 1.05, 1.1].flatMap((y) => ring.map(([x, z]) => ({ at: new Vector3(x, y, z), on: only(HIPS), outer: false }))),
++      [0, 1, 2].flatMap((r) => ring.flatMap((_, i) => { const [a, b] = [r * n + i, r * n + ((i + 1) % n)]; return [[a, b, b + n], [a, b + n, a + n]] as [number, number, number][]; })));
++    const ends = loop(surface, { pieces: 96 }).places.filter((p) => Math.abs(p.at.x) > 0.2).length;
++    expect(ends).toBeGreaterThan(42);
++    expect(ends).toBeLessThan(54);
++  });
++
+   it("goes round nothing where there is nothing", () => {
+     expect(layLoop(new CarryShape(), new CarrySurface(), { origin: Vector3.Zero(), across: UP, width: 0.034, pieces: 24, edges: false, over: "tight" })).toBeNull();
+   });
+@@ -151,6 +195,53 @@ describe("what a figure carries its weapons in", () => {
+     }
+     const lean = (coat: boolean) => { const { hip } = layCarry(trunk({ outer: coat }), { ...KIT, pistol: "pistol" }, { ...FIGURE, coat }); return at(hip!.at, 0, -0.15, 0.04).x - at(hip!.at, 0, 0.02, 0.04).x; };
+     expect(lean(true)).toBeGreaterThan(lean(false) + 0.17 * 0.05);
++    expect(lean(true)).toBeLessThan(0.17 * 0.2);
++  });
++
++  /** Points of `stuff` in the measures of the thing that hangs there. */
++  const inFrame = (shape: CarryShape, stuff: Stuff, hung: Matrix) => of(shape, stuff).map((p) => Vector3.TransformCoordinates(p, Matrix.Invert(hung)));
++  /** A trunk with flat sides, 30 cm wide at the belt, its sides going out by `slope` downward. */
++  const flatSided = (slope = 0) => trunk({
++    from: 0.6,
++    size: (y, turn) => {
++      const wide = 0.15 + (0.95 - y) * slope;
++      const r = Math.min(wide / Math.max(1e-6, Math.abs(Math.sin(turn))), 0.25 / Math.max(1e-6, Math.abs(Math.cos(turn))));
++      return [r, r];
++    },
++  });
++
++  it("the holster is 0.7 as thick at the muzzle as at its top", () => {
++    const [top] = inHand("pistol", -0.03, 0);
++    // Of plain faces, with no bevel.
++    const { shape, hip } = layCarry(flatSided(), { ...KIT, pistol: "pistol" }, FIGURE, true);
++    const leather = inFrame(shape, "leather", hip!.at);
++    const thick = (y: number) => { const row = leather.filter((p) => Math.abs(p.y - y) < 1e-4).map((p) => p.x); return most(row) - least(row); };
++    expect(thick(least(leather.map((p) => p.y)))).toBeCloseTo(0.031 * 0.7, 4);
++    expect(thick(top)).toBeCloseTo(0.031, 4);
++  });
++
++  it("the baton's ring, 27 mm round, lies 2 mm over the belt", () => {
++    const { shape, melee } = layCarry(flatSided(), { ...KIT, melee: "baton" }, FIGURE);
++    const belt = most(of(shape, "strap").filter((p) => Math.abs(p.z + 0.03) < 0.03).map((p) => -p.x));
++    expect(-at(melee!.at, 0, inHand("baton", -0.19, 0)[0], 0).x - belt - 0.027).toBeCloseTo(0.002, 4);
++  });
++
++  it("over hips that widen the holster leans 0.13 at most, over its own 0.08, and the baton half of that", () => {
++    const leanOf = (m: Matrix) => { const [a, b] = [at(m, 0, 0, 0), at(m, 0, -0.1, 0)]; return Math.atan2(Math.abs(b.x) - Math.abs(a.x), a.y - b.y); };
++    const gun = (slope: number) => leanOf(layCarry(flatSided(slope), { ...KIT, pistol: "pistol" }, FIGURE).hip!.at);
++    expect(gun(0.5)).toBeCloseTo(0.13 + 0.08, 3);
++    expect(gun(0)).toBeCloseTo(0.08, 3);
++    expect(leanOf(layCarry(flatSided(0.5), { ...KIT, melee: "baton" }, FIGURE).melee!.at)).toBeCloseTo(0.065, 3);
++  });
++
++  it("the sheath is filled out to a hollow back, by 3 cm at most", () => {
++    const pad = (deep: number) => {
++      const { shape, melee } = layCarry(trunk({ size: (y, turn) => [0.15, Math.cos(turn) < 0 ? 0.1 - deep * Math.max(0, Math.min(1, (0.19 - Math.abs(y - 1.03)) / 0.04)) : 0.1] }), { ...KIT, melee: "blade" }, FIGURE);
++      return -least(inFrame(shape, "leather", melee!.at).map((p) => p.x)) - 0.0115;
++    };
++    expect(pad(0.08)).toBeCloseTo(0.03, 5);
++    expect(pad(0.01)).toBeGreaterThan(0.018);
++    expect(pad(0.01)).toBeLessThan(0.028);
+   });
+ 
+   it("the baton hangs on the left behind the belt's middle, clear of a jacket's hem, and a tab joins its ring to the belt", () => {
+diff --git a/packages/engine/test/carry-gear.test.ts b/packages/engine/test/carry-gear.test.ts
+index da68bc0a2..c37d57e66 100644
+--- a/packages/engine/test/carry-gear.test.ts
++++ b/packages/engine/test/carry-gear.test.ts
+@@ -26,8 +26,8 @@ const armed = (weapons: Partial<Weapons>, garments: AppearanceDescriptor["garmen
+ const HEBI = { torso: GARMENT_CATALOG.hebi_jacket.look, legs: GARMENT_CATALOG.cargo_pants.look };
+ const VEST: AppearanceDescriptor["garments"] = { torso: { tint: "vest", attachments: [{ point: "chest", mesh: "vest-plate" }] } };
+ 
+-/** A cast file dressed as the game does it; `bent`: its body leans as the file comes. */
+-const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, lite = false } = {}) => {
++/** A cast file dressed as the game does it; `bent`: its body leans as the file comes, `tipped`: all of it does. */
++const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, tipped = false, lite = false } = {}) => {
+   vi.stubGlobal("fetch", (url: string) => {
+     const path = url.replace(/^\.\//, "");
+     const b = read(new URL(`../../app/public/${path.startsWith("garments/") ? path : `models/${path}`}`, import.meta.url));
+@@ -43,6 +43,9 @@ const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, lite
+   const legs = model.meshes.find((m) => toonSourceOf(m)?.source.part === "legs") as Mesh;
+   const bare = { vertices: legs.getTotalVertices(), indices: legs.getTotalIndices(), subMeshes: legs.subMeshes.length, geometry: legs.geometry };
+   rig.body.rotation.x = bent;
++  if (tipped) rig.root.rotation.set(0.4, 0, 0.2);
++  // As the frame before left them.
++  for (const n of [rig.root, ...rig.root.getChildTransformNodes(false)]) n.computeWorldMatrix(true);
+   loadouts.set(rig, look, "c");
+   loadouts.setModel(rig, { retarget, meshes: model.meshes });
+   await loadouts.dress.settled();
+@@ -123,10 +126,13 @@ describe("belts and holsters on the game's figures", () => {
+   it("the vest and the strap over it are the same on a figure that bent over as its file came", async () => {
+     const at = (d: Dressed) => Array.from((d.clothes.find((m: AbstractMesh) => /vest/.test(m.name)) as Mesh).getVerticesData(VertexBuffer.PositionKind)!);
+     const look = armed({ primary: "rifle" }, VEST);
+-    const [straight, bent] = [await dress("ganger.vrm", look), await dress("ganger.vrm", look, { bent: 0.5 })];
+-    const [a, b] = [at(straight), at(bent)];
+-    expect(b).toHaveLength(a.length);
+-    expect(Math.max(...a.map((x, i) => Math.abs(x - b[i]!)))).toBeLessThan(1e-4);
++    const [straight, bent, tipped] = [await dress("ganger.vrm", look), await dress("ganger.vrm", look, { bent: 0.5 }), await dress("ganger.vrm", look, { bent: 0.5, tipped: true })];
++    const a = at(straight);
++    for (const b of [at(bent), at(tipped)]) {
++      expect(b).toHaveLength(a.length);
++      expect(Math.max(...a.map((x, i) => Math.abs(x - b[i]!)))).toBeLessThan(1e-4);
++    }
++    expect(tipped.rig.root.rotation.asArray()).toEqual([0.4, 0, 0.2]);
+     // It bends over still.
+     expect(bent.rig.body.rotation.x).toBe(0.5);
+     expect(strapsOf(bent).least).toBeGreaterThan(0.002);
+@@ -146,6 +152,24 @@ describe("belts and holsters on the game's figures", () => {
+     expect(armedOne.under.every((z) => z === 3)).toBe(true);
+   });
+ 
++  it("the jacket already on goes back under the straps of a weapon that comes, and forward when it goes", async () => {
++    const d = await dress("ganger.vrm", armed({}, HEBI));
++    const depths = () => [/^c-jacket-techwear$/, /jacket-techwear-rest$/].map((name) => [...new Set(d.scene.meshes.filter((m) => name.test(m.name)).map((m) => m.material!.zOffset + 0))]);
++    const change = async (look: AppearanceDescriptor) => { d.loadouts.set(d.rig, look, "c"); await new Promise((r) => setTimeout(r, 0)); return depths(); };
++    expect(depths()).toEqual([[-2], [0]]);
++    expect(await change(armed({ primary: "smg" }, HEBI))).toEqual([[0], [3]]);
++    expect(await change(armed({}, HEBI))).toEqual([[-2], [0]]);
++  });
++
++  it("the trousers of a figure that goes are the file's again, for the next in them", async () => {
++    for (const go of [(d: Dressed) => d.loadouts.setModel(d.rig, null), (d: Dressed) => d.loadouts.dispose(d.rig)]) {
++      const d = await dress("seki.vrm", armed({ secondary: "pistol" }));
++      expect(d.legs.geometry).not.toBe(d.bare.geometry);
++      go(d);
++      expect(d.legs.geometry).toBe(d.bare.geometry);
++    }
++  });
++
+   it("at the wheel the sheath is off and the belt stays, and it comes back after", async () => {
+     const d = await dress("seki.vrm", armed({ primary: "rifle", secondary: "pistol", melee: "blade" }));
+     const all = d.loadouts.gear.trianglesOf(d.rig);

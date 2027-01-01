@@ -1,0 +1,73 @@
+// @ts-nocheck
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { afterAll, beforeAll, it } from "vitest";
+import { startStagger, startSwing } from "../src/renderer/characters";
+import * as CB from "../src/renderer/clips/cut-blow";
+import { worldOf } from "./arm-scene";
+import { bodyJumps } from "./body-jumps";
+const jumps = bodyJumps();
+beforeAll(jumps.open, 60_000);
+afterAll(jumps.close);
+const G = 20, out = (s) => appendFileSync(process.env.OUTP, `${s}\n`);
+const SW = { kick: [0, .3, .65, { move: "kick" }], jab: [0, .12, .22, {}], cross: [1, .12, .22, {}], upper: [2, .3, .45, {}], heavy: [0, .45, .7, { move: "heavy" }], blade3: [2, .26, .55, {}], blade1: [0, .15, .32, {}], baton3: [2, .24, .5, {}], none: null, hit: null };
+// sc: {who, full, fps, v, fall, deed, at, rel (let-go time relative to kick, null = runs on), mode: roll|stand|run|dodge|soft}
+const one = async (sc) => {
+  const a = await jumps.actor(sc.full, sc.who, sc.fps);
+  const d = sc.deed, weapon = /^(blade|baton)/.test(d);
+  if (SW[d] || d === "none") Object.assign(a.rig, { melee: true, aiming: true, fists: !weapon });
+  if (weapon) a.rig.blade = d.startsWith("blade");
+  const feet = a.rig.root.getDescendants(false).filter((q) => /J_Bip_._Foot/.test(q.name));
+  const v = sc.v;
+  const air = (t) => sc.up ? sc.up - G * t : -G * t;
+  const go1 = Math.round(.4 * sc.fps);
+  let started = false;
+  const start = () => { started = true; if (d === "hit") startStagger(a.rig, .35); else if (SW[d]) { const [s, w, r, m] = SW[d]; startSwing(a.rig, s, w, r, { own: true, ...m }); } };
+  for (let k = 1; k <= go1; k++) a.step({ speed: v });
+  if (sc.mode === "roll" || sc.mode === "soft") { const n = Math.round(sc.fall * sc.fps); for (let k = 1; k <= n; k++) { const t = k / sc.fps; if (!started && t - sc.fall > sc.at - 1e-6) start(); a.step({ speed: v, air: air(t) }); } }
+  const slowed = sc.mode === "roll" && sc.fall >= .5;
+  const slow = sc.fall >= .7 ? .6 : .35;
+  let far = 0, farT = 0, low = 0, reach = -9, left = 0, up = 0, ms = 0, hi = 0; let tick = 0; let wMid = 0;
+  const N = Math.round(1.9 * sc.fps); let foot; let prev; let fr = [];
+  for (let k = 0; k < N; k++) {
+    const t = k / sc.fps;
+    if (!started && t > sc.at - 1e-6) start();
+    const let_ = sc.rel !== null && sc.rel !== undefined && t > sc.at + sc.rel - 1e-6;
+    let goes = let_ ? 0 : slowed && t > 1 / 60 - 1e-6 && t < slow ? v * .4 : v;
+    let told = { speed: goes };
+    if (sc.mode === "stand") told = { speed: 0 };
+    if (sc.mode === "dodge") { const s = t; told = s < .88 ? { speed: 3.3, crouch: Math.min(1, s / .12), moves: { roll: s } } : { speed: let_ ? 0 : v, crouch: Math.max(0, 1 - (s - .88) / .22) }; }
+    const t0 = process.hrtime.bigint();
+    const gone = a.step(told);
+    const el = Number(process.hrtime.bigint() - t0) / 1e6; if (t >= sc.at && t < sc.at + .5) { ms += el; tick++; }
+    fr.push(gone.toFixed(2));
+    if (k > 0 && gone > far) { far = gone; farT = t; }
+    low = Math.min(low, a.low());
+    const calm = CB.calmLeft ? CB.calmLeft(a.rig) : 0;
+    if (calm > 0) left = t - sc.at;
+    if (SW[d] && a.rig.swing) { if (a.rig.swing.elapsed <= SW[d][1] + 1e-6) wMid = calm; if (Math.abs(a.rig.swing.elapsed - SW[d][1]) < .09) reach = Math.max(reach, ...feet.map((f) => worldOf(f).z - a.at.z - a.hips().z)); }
+  }
+  const swingLeft = a.rig.swing ? 1 : 0;
+  const end = [a.hips(), a.head()].flatMap((p) => [p.x, p.y, p.z]).map((x) => x.toFixed(2)).join(",");
+  out([sc.set, sc.who, sc.full ? "pelny" : "dawny", sc.fps, sc.mode, d, `v${v}`, `f${sc.fall ?? "-"}`, `t${sc.at}`, `p${sc.rel ?? "-"}`, far.toFixed(3), farT.toFixed(2), low.toFixed(3), reach.toFixed(2), wMid.toFixed(2), left.toFixed(2), swingLeft, (ms / Math.max(1, tick)).toFixed(3), end, process.env.FR ? fr.join(" ") : ""].join("|"));
+  a.leave();
+};
+const list = [];
+for (const fps of [60, 30]) {
+  for (const fall of [.42, .55, .75]) for (const at of [-.18, -.07, .02, .08, .13, .18, .23, .28, .33, .38, .44, .53, .65, .8]) for (const rel of [null, 0]) list.push({ set: "A", who: "seki", full: true, fps, v: 5, fall, deed: "kick", at, rel, mode: "roll" });
+  for (const at of [.16, .22, .27, .32, .37]) for (const rel of [-.05, .1]) list.push({ set: "A", who: "seki", full: true, fps, v: 4.3, fall: .6, deed: "kick", at, rel, mode: "roll" });
+  for (const at of [.04, .15, .26, .36, .5]) for (const rel of [null, 0]) list.push({ set: "A", who: "seki", full: false, fps, v: 5, fall: .6, deed: "kick", at, rel, mode: "roll" });
+  for (const at of [.11, .24, .4]) for (const rel of [null, 0]) list.push({ set: "B", who: "ganger", full: true, fps, v: 5, fall: .55, deed: "kick", at, rel, mode: "roll" });
+  for (const deed of ["jab", "upper", "heavy", "blade1", "blade3", "hit"]) for (const at of [.05, .14, .24, .34, .5]) for (const rel of [null, 0]) list.push({ set: "C", who: "seki", full: true, fps, v: 5, fall: .55, deed, at, rel, mode: "roll" });
+  for (const mode of ["stand", "run", "dodge", "soft"]) for (const deed of ["kick", "jab"]) for (const at of [.05, .35]) for (const rel of mode === "stand" ? [null] : [null, 0]) list.push({ set: "D", who: "seki", full: true, fps, v: 5, fall: .25, deed, at, rel, mode });
+}
+for (const fps of [60, 30]) for (const fall of [.45, .55]) for (const at of [.03, .05, .065, .083, .1, .117, .133]) for (const rel of [0, .05, .1]) list.push({ set: "F", who: "seki", full: true, fps, v: 5, fall, deed: "kick", at, rel, mode: "roll" });
+it("sonda", async () => {
+  const [i, n] = process.env.SH.split("/").map(Number);
+  const t0 = Date.now();
+  const l = list.filter((s) => (!process.env.SET || process.env.SET.includes(s.set)) && (!process.env.NAME || [s.set, s.fps, s.full, s.deed, s.fall, s.at, s.rel].join(" ") === process.env.NAME)).filter((_, k) => k % n === i);
+  const done = new Set(existsSync(process.env.OUTP) ? readFileSync(process.env.OUTP, 'utf8').split('\n').map((x) => x.split('|').slice(0, 10).join('|')) : []);
+  const key = (sc) => [sc.set, sc.who, sc.full ? 'pelny' : 'dawny', sc.fps, sc.mode, sc.deed, `v${sc.v}`, `f${sc.fall ?? '-'}`, `t${sc.at}`, `p${sc.rel ?? '-'}`].join('|');
+  const begun = Date.now();
+  for (const s of l) if (!done.has(key(s)) && Date.now() - begun < 65_000) await one(s);
+  console.log("n", l.length, Date.now() - t0);
+}, 1_500_000);

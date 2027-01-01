@@ -2,3 +2,4 @@
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
 - feat/adr0132-e14i-kabury: ef39ff6dcef3f62e08507b114b5e428d401682b6, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - fix/ladowanie-przewrot-2: 54de6dc8bc599fdb2dd3287194a53eb1803be546, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
+- fix/rondo-pierwszenstwo: 905a21292a94f0a480371ead468473ed30bfa01c, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

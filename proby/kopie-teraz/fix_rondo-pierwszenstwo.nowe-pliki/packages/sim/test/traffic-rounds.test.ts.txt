@@ -1,0 +1,179 @@
+import { describe, expect, it } from "vitest";
+import { ROAD_CHAINS } from "../src/content/lublin/roads";
+import { TRAFFIC_ROUTES, type TrafficRoute, projectOn } from "../src/content/traffic";
+import type { Entity } from "../src/world/components";
+import { halfSize, lanePose } from "../src/world/traffic";
+import { bodiesMeet, goesFirst } from "../src/systems/traffic-bodies";
+import { entriesOf, onEntry, roundsOf } from "../src/systems/traffic-round-entries";
+import { queueAtRound, roomBeforeRound, waitsForRound } from "../src/systems/traffic-rounds";
+
+/**
+ * Who goes first at a roundabout (G-2327): one coming in waits short of its lanes for those going round (signs C-12 and A-7)
+ * and for room past them (art. 25 ust. 4 pkt 1 PoRD). Read off the map's own lanes at Rondo Dmowskiego: Aleja Tysiąclecia's
+ * left lane (58) crosses the corner of the roundabout's two lanes (70, 78) into Aleja Unii Lubelskiej, its right one (57) and
+ * the trolleybus's (13) beside it.
+ */
+type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
+
+const route = (street: string, n: number, part = ""): number => TRAFFIC_ROUTES.flatMap((r, i) => (r.street === street && r.use === "cars" && r.id.includes(part) ? [i] : []))[n]!;
+const LEFT = TRAFFIC_ROUTES.findIndex((r, i) => r.street === "Aleja Tysiąclecia" && r.use === "cars" && entriesOf(i).some((e) => e.by.size === 2 && [...e.by.values()].every(([a, b]) => b - a > 5)));
+const OUTER = route("Mieczysława Biernackiego", 0, "Rondo Romana Dmowskiego");
+const INNER = route("Ruska", 0, "Rondo Romana Dmowskiego");
+const UNII = TRAFFIC_ROUTES.findIndex((r) => r.use === "trolley" && r.id.includes("Rondo Romana Dmowskiego"));
+const TROLLEY = TRAFFIC_ROUTES.findIndex((r, i) => r.use === "trolley" && i !== UNII && entriesOf(i).some((e) => e.by.has(OUTER)));
+
+let ids = 1;
+const at = (route: number, s: number, v: number, extra: Partial<V["vehicle"]> = {}): V => {
+  const p = lanePose(TRAFFIC_ROUTES[route]!, s);
+  const half = halfSize(TRAFFIC_ROUTES[route]!.use === "trolley" ? "trolleybus" : "sedan");
+  const position = { x: p.x, y: 0, z: p.z };
+  return { id: ids++, position, prevPosition: position, yaw: p.yaw, prevYaw: p.yaw, vehicle: { route, index: 0, guest: false, half, s, v, aside: 0, blocked: 0, horn: 0, panic: null, damage: 0, patrol: null, ...extra } } as V;
+};
+const entry = entriesOf(LEFT)[0]!;
+/** One standing where one coming in stops, half a metre short. */
+const first = (extra: Partial<V["vehicle"]> = {}) => at(LEFT, entry.from - 0.5, 0, extra);
+const GAP = 2.2;
+
+describe("where the lanes come in on the roundabouts", () => {
+  const RINGS = ROAD_CHAINS.filter((c) => c.name.startsWith("Rondo"));
+  const ring = (r: TrafficRoute, s: number) => {
+    const p = lanePose(r, s);
+    return Math.min(...RINGS.map((c) => projectOn(c.points, p.x, p.z).d));
+  };
+
+  it("a route's stretch round one lies on it, whole", () => {
+    const round = TRAFFIC_ROUTES.flatMap((r, i) => roundsOf(i).map((s) => [r, s] as const));
+    expect(round.length).toBeGreaterThan(8);
+    for (const [r, [a, b]] of round) for (let s = a + 2; s < b - 2; s += 2) expect(ring(r, s), `${r.id} at ${s}`).toBeLessThan(6);
+  });
+
+  it("every lane that drives in on one of the three from outside comes in by an entry just before it", () => {
+    const into = TRAFFIC_ROUTES.flatMap((r, i) => roundsOf(i).filter(([a]) => a > 20).map(([a]) => [i, a] as const));
+    expect(into.length).toBeGreaterThan(6);
+    for (const [i, a] of into) expect(entriesOf(i).some((e) => e.from > a - 20 && e.from <= a && e.to > a - 2), TRAFFIC_ROUTES[i]!.id).toBe(true);
+    // Those past a corner of one (Aleja Tysiąclecia, Podzamcze, Mełgiewska) and those ending on one (Aleja Unii Lubelskiej) too.
+    const past = new Set(TRAFFIC_ROUTES.flatMap((r, i) => (entriesOf(i).length > 0 && roundsOf(i).length === 0 ? [r.street] : [])));
+    expect([...past]).toEqual(expect.arrayContaining(["Lubartowska", "Aleja Tysiąclecia", "Podzamcze", "Mełgiewska", "Aleja Unii Lubelskiej"]));
+  });
+
+  it("an entry ends where a lane is across the roundabout's, or the whole vehicle on them", () => {
+    // Across both lanes: 11 m of corner and a car's length. On along one: the trolleybus's own length and little more.
+    expect(entry.to - entry.from).toBeGreaterThan(14);
+    expect(entry.to - entry.from).toBeLessThan(18);
+    const on = entriesOf(UNII)[0]!;
+    expect(on.to - on.from).toBeGreaterThan(12);
+    expect(on.to - on.from).toBeLessThan(22);
+    // One past where the first 2 m of the way in meet its lane lets it in behind it; the roundabout's far side meets none of it.
+    for (const [b, [a, z]] of entry.by) expect([TRAFFIC_ROUTES[b]!.id.includes("Dmowskiego"), z - a > 5, z - a < 12], `${b}`).toEqual([true, true, true]);
+  });
+});
+
+describe("one coming in on a roundabout", () => {
+  const [near, far] = entry.by.get(INNER)!;
+
+  it("waits short of its lanes for one going round that would be there before it is across", () => {
+    // From a stand it is across in some 3.6 s: one at 10 m/s within 36 m is there first.
+    const across = Math.sqrt((2 * (entry.to - entry.from + 0.5)) / 2.5);
+    const o = (s: number, v = 10) => at(INNER, s, v);
+    expect(roomBeforeRound(first(), [o(near - 10 * across + 1)], GAP)).toBe(0);
+    expect(roomBeforeRound(first(), [o(near - 10 * across - 1)], GAP)).toBe(Infinity);
+    // Driving up at 8 m/s, it is across the sooner.
+    const coming = at(LEFT, entry.from - 10, 8);
+    const sooner = (Math.sqrt(64 + 5 * (entry.to - entry.from + 10)) - 8) / 2.5;
+    expect(roomBeforeRound(coming, [o(near - 10 * sooner + 1)], GAP)).toBeCloseTo(9.5, 6);
+    expect(roomBeforeRound(coming, [o(near - 10 * sooner - 1)], GAP)).toBe(Infinity);
+    // One standing just short of it may drive off at a turn's pace; one past it has gone by.
+    expect(roomBeforeRound(first(), [o(near - 4 * across + 1, 0)], GAP)).toBe(0);
+    expect(roomBeforeRound(first(), [o(near - 4 * across - 1, 0)], GAP)).toBe(Infinity);
+    expect(roomBeforeRound(first(), [o(far - 0.5)], GAP)).toBe(0);
+    expect(roomBeforeRound(first(), [o(far + 0.5)], GAP)).toBe(Infinity);
+  });
+
+  it("is read by nobody going round while it waits, and waits for none on the street before the roundabout nor for a wreck", () => {
+    const o = at(INNER, near - 5, 8);
+    expect(waitsForRound(first(), o)).toBe(true);
+    expect(waitsForRound(o, first())).toBe(false);
+    expect(waitsForRound(first(), at(INNER, near - 5, 0, { damage: 1 }))).toBe(false);
+    expect(waitsForRound(first({ damage: 1 }), o)).toBe(false);
+    const fast = at(INNER, roundsOf(INNER)[0]![0] - 1, 60);
+    expect(waitsForRound(first(), fast)).toBe(false);
+    expect(waitsForRound(first(), at(INNER, roundsOf(INNER)[0]![0] + 1, 60))).toBe(true);
+  });
+
+  it("waits only within 25 m of it and where it still stops, and not once on its lanes", () => {
+    const o = at(INNER, near, 0);
+    expect(waitsForRound(at(LEFT, entry.from - 24.5, 8), o)).toBe(true);
+    expect(waitsForRound(at(LEFT, entry.from - 25.5, 8), o)).toBe(false);
+    // 9 m/s² at the hardest: 8 m/s takes 3.6 m.
+    expect(waitsForRound(at(LEFT, entry.from - 3.8, 8), o)).toBe(true);
+    expect(waitsForRound(at(LEFT, entry.from - 3.3, 8), o)).toBe(false);
+    expect(waitsForRound(at(LEFT, entry.from + 0.1, 0), o)).toBe(false);
+  });
+
+  it("having waited 8 s, goes before one that can still slow for it gently, not before one there or too near", () => {
+    const [waited, not] = [first({ queued: 8.1 }), first({ queued: 7.9 })];
+    // 6 m/s takes 6 m at 3 m/s², and a metre to spare.
+    expect(waitsForRound(not, at(INNER, near - 8, 6))).toBe(true);
+    expect(waitsForRound(waited, at(INNER, near - 8, 6))).toBe(false);
+    expect(waitsForRound(waited, at(INNER, near - 6.5, 6))).toBe(true);
+    expect(waitsForRound(waited, at(INNER, near - 1.2, 0))).toBe(false);
+    expect(waitsForRound(waited, at(INNER, near - 0.8, 0))).toBe(true);
+    expect(waitsForRound(waited, at(INNER, far - 0.5, 0))).toBe(true);
+  });
+
+  it("counts its wait standing or at a crawl before it, from nothing again once in", () => {
+    const v = first();
+    for (let i = 0; i < 10; i++) queueAtRound(v, 0.5);
+    expect(v.vehicle.queued).toBe(5);
+    v.vehicle.v = 1.9;
+    queueAtRound(v, 0.5);
+    v.vehicle.v = 2.1;
+    queueAtRound(v, 0.5);
+    expect(v.vehicle.queued).toBe(5.5);
+    Object.assign(v.vehicle, { s: entry.from + 1, v: 1 });
+    queueAtRound(v, 0.5);
+    expect(v.vehicle.queued).toBe(0);
+  });
+
+  it("waits for room past them: one that stands or crawls there holds it, one driving on or a wreck does not", () => {
+    // Its nose stops `GAP` short of the one ahead: its whole body past the lanes and the gap, half a metre each way.
+    const past = (s: number, v: number, extra = {}) => roomBeforeRound(first(), [at(LEFT, s, v, extra)], GAP);
+    const own = 2 * halfSize("sedan").l;
+    expect(past(entry.to + GAP + own - 1.5, 1.9)).toBe(0);
+    expect(past(entry.to + GAP + own + 1, 1.9)).toBe(Infinity);
+    expect(past(entry.to + 2, 2.1)).toBe(Infinity);
+    expect(past(entry.to + 2, 0, { damage: 1 })).toBe(Infinity);
+  });
+});
+
+describe("two coming in side by side", () => {
+  const swing = entriesOf(TROLLEY).find((e) => e.by.has(OUTER))!;
+  const bus = () => at(TROLLEY, swing.from - 0.5, 0);
+
+  it("the trolleybus lets the car beside it in first: it would swing out where the car may stop, and block the roundabout", () => {
+    const car = at(LEFT, entry.from - 10, 5);
+    expect(bodiesMeet(bus(), swing.to - swing.from + GAP, car, 9.5), "the swing over the car's way to its stop").not.toBeNull();
+    expect(roomBeforeRound(bus(), [car], GAP)).toBe(0);
+    expect(roomBeforeRound(car, [bus()], GAP)).toBe(Infinity);
+    // Not yet near enough to come in, it waits for none.
+    expect(roomBeforeRound(bus(), [at(LEFT, entry.from - 26, 5)], GAP)).toBe(Infinity);
+  });
+
+  it("nor does one wait for one coming up behind it", () => {
+    const right = TRAFFIC_ROUTES.findIndex((r, i) => i !== LEFT && r.street === "Aleja Tysiąclecia" && r.use === "cars" && entriesOf(i).length > 0);
+    const ahead = at(right, entriesOf(right)[0]!.from - 0.5, 0);
+    const behind = at(TROLLEY, swing.from - 15, 5);
+    expect(roomBeforeRound(ahead, [behind], GAP)).toBe(Infinity);
+  });
+});
+
+it("one already on its way in over the lanes goes before one going round that still stops short of it", () => {
+  const unii = TRAFFIC_ROUTES.findIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(OUTER) && !e.by.has(INNER)));
+  const e = entriesOf(unii)[0]!;
+  const [a, b] = [at(unii, e.from + 6, 0), at(INNER, entriesOf(unii + 1)[0]!.by.get(INNER)![0], 0)];
+  expect([onEntry(unii, a.vehicle.s), onEntry(INNER, b.vehicle.s)]).toEqual([true, false]);
+  // The nearer and, in a tie, the lower id: it is neither.
+  expect(goesFirst({ ...a, id: 9 }, 5, { ...b, id: 1 }, 2)).toBe(true);
+  expect(goesFirst({ ...b, id: 1 }, 2, { ...a, id: 9 }, 5)).toBe(false);
+  expect([onEntry(unii, e.from - 0.1), onEntry(unii, e.to + 0.1)]).toEqual([false, false]);
+});
