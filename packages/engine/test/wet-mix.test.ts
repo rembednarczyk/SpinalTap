@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EYES, circle, dot, film, inCircle, screen, share } from "./wet-look";
+import { EYES, circle, dot, film, inCircle, left, screen, share } from "./wet-look";
 import { EYE, type P3, RIM, STONE, WATER, type WetScene, light, mixed, streetAt } from "./wet-scene";
 
 /** The street with what it mirrors laid on it (ADR-0143 P1c, `WET_MIX_FRAGMENT`): its GLSL run on the CPU. */
@@ -15,7 +15,7 @@ const place = (scene: WetScene, u: number, v: number) => {
 };
 
 describe("the wet street with its reflection", () => {
-  it("has as much of it as the water, the look and the wetness leave, over a stone 31.5% of that darker, less in the haze", () => {
+  it("has as much of it as the water, the look and the wetness leave, over a stone 21% of that darker, brighter at a grazing look and giving way to it, less in the haze", () => {
     for (const mark of [STONE, RIM, WATER]) for (const [u, v] of [[0.3, 0.1], [0.5, 0.3], [0.7, 0.42]] as const) for (const [wetness, haze] of [[1, 0], [0.4, 0.05]] as const) {
       const scene: WetScene = { boxes: [], stone: OWN, mark: () => mark, wetness, haze };
       const { p, away, down } = place(scene, u, v);
@@ -23,7 +23,7 @@ describe("the wet street with its reflection", () => {
       const much = share(water, down) * wetness * Math.exp(-((away * haze) ** 2));
       const [stone, round] = [linear(OWN), light(OWN)];
       const drawn = Math.min(1, Math.max(0.3, (stone.reduce((a, b) => a + b) + 0.002) / (round.reduce((a, b) => a + b) + 0.002)));
-      const to = screen(stone.map((x, i) => x * (1 - 0.315 * much) + LIT[i]! * much * drawn));
+      const to = screen(stone.map((x, i) => x * left(stone, dot(LIT, EYES) * much, much, down) + LIT[i]! * much * drawn));
       expect(mixed(scene, u, v, LIT), `${mark} ${u} ${wetness}`).toEqual([...to.map((x) => near(x)), 1]);
     }
   });
@@ -40,13 +40,13 @@ describe("the wet street with its reflection", () => {
     const much = share(1, down);
     const own = (x: number): number => x ** 2.2;
     const lit = (x: number): number => 4 * much * Math.min(1, Math.max(0.3, (3 * own(x) + 0.002) / (3 * light([0.5])[0]! + 0.002)));
-    [joint, half, slab].forEach((x, i) => { const o = [0.05, 0.35, 0.5][i]!; expect(x).toBeCloseTo(screen([own(o) * (1 - 0.315 * much) + lit(o), 0, 0])[0]! ** 2.2, 4); });
+    [joint, half, slab].forEach((x, i) => { const o = [0.05, 0.35, 0.5][i]!; expect(x).toBeCloseTo(screen([own(o) * left([own(o), own(o), own(o)], 4 * EYES[0] * much, much, down) + lit(o), 0, 0])[0]! ** 2.2, 4); });
     expect(lit(0.05) / (4 * much)).toBeCloseTo(0.3, 6);
     expect(lit(0.35) / (4 * much)).toBeGreaterThan(0.35);
   });
 
   it("is read eight times round a pixel, closer together in water, each by its own weight and as far as there is something", () => {
-    for (const [mark, by] of [[WATER, 1], [STONE, 1.7]] as const) {
+    for (const [mark, by] of [[WATER, 1.35], [STONE, 1.7]] as const) {
       const scene: WetScene = { boxes: [], stone: OWN, mark: () => mark };
       // A dry place of the film, or the stone is water as well.
       const u = Array.from({ length: 60 }, (_, i) => 0.1 + i * 0.013).find((x) => { const p = streetAt(scene, x, 0.3); return film([p[0], p[2]], 0) === 0; })!;
@@ -60,7 +60,7 @@ describe("the wet street with its reflection", () => {
       const much = share(mark === WATER ? 1 : 0, down);
       const stone = linear(OWN);
       const drawn = (stone.reduce((a, b) => a + b) + 0.002) / (light(OWN).reduce((a, b) => a + b) + 0.002);
-      expect(out.slice(0, 3)).toEqual(screen(stone.map((x, i) => x * (1 - 0.315 * much) + 7 * ([0.5, 0.2, 0.3][i]! / 0.6) ** 3 * much * drawn)).map((x) => near(x, 5)));
+      expect(out.slice(0, 3)).toEqual(screen(stone.map((x, i) => x * left(stone, dot([0.5, 0.2, 0.3].map((c) => 7 * (c / 0.6) ** 3), EYES) * much, much, down) + 7 * ([0.5, 0.2, 0.3][i]! / 0.6) ** 3 * much * drawn)).map((x) => near(x, 5)));
     }
   });
 

@@ -1,6 +1,6 @@
 import { type AbstractMesh, type Mesh, Quaternion, TransformNode, Vector3 } from "../babylon";
 import { outBy } from "./arm-out";
-import { clad, readArmsOut } from "./arm-room";
+import { readArmsOut } from "./arm-room";
 import { away, distanceNow, readBody } from "./body-now";
 import type { ArmSpot, BodyRoom } from "./body-room";
 import type { CharacterRig } from "./character-rig";
@@ -186,21 +186,16 @@ const bodies = new WeakMap<object, BareFigure>();
 /** The body of a model whose clothes are ready to give way already (`readFigure`); null for any other. */
 export const knownFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => bodies.get((meshes.find((m) => toonSourceOf(m)?.source.part === "skin") as Mesh | undefined)?.geometry ?? {}) ?? null;
 
-/** How far inside her clothes a figure without skin under them is (m). */
-const CLOTH = 0.012;
 /** Reads the file's body once and makes its clothes ready to give way to the arms; null where it has no body to read. */
 export const readFigure = (meshes: readonly AbstractMesh[]): BareFigure | null => {
   const own = meshes.filter((m) => toonSourceOf(m)?.source.part === "skin");
-  const dressed = meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? ""));
   const file = (own[0] as Mesh | undefined)?.geometry;
   if (!file) return null;
   const known = bodies.get(file);
   if (known) return known;
-  // Seki of the generator has no skin under her clothes (ADR-0132 E8s): her body there is what they are, less their own room.
-  const inside = clad(meshes, own);
-  const room = readArmsOut(inside ? dressed : own, { armBoneOf, isHeadBone }, true, inside ? CLOTH : 0)?.room;
+  const room = readArmsOut(own, { armBoneOf, isHeadBone }, true)?.room;
   if (!room) return null;
-  keepFiled(dressed);
+  keepFiled(meshes.filter((m) => ["skin", "torso", "legs"].includes(toonSourceOf(m)?.source.part ?? "")));
   const read: BareFigure = { room, skin: skinOf(meshes), fore: foreThick(meshes) };
   bodies.set(file, read);
   readClothRoom(meshes, read.skin, tuckUnderTop(meshes));

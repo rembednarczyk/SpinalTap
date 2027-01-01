@@ -32,7 +32,7 @@ const PLAIN: Record<string, unknown> = {
   baseColor: [0.5, 0.5, 0.5], emissiveColor: [0, 0, 0], shadeColor: [0.6, 0.6, 0.8], sunDir: [0, 0, 1], sunColor: [0.3, 0.35, 0.5], ambientColor: [0.3, 0.25, 0.4],
   rimColor: [1, 1, 1], rimStrength: 0.4, rimTint: [1, 0.54, 0.84, 0.55], gloss: 0, windows: 0, fill: 0, fillColor: [0.3, 0.3, 0.3], fogColor: [0.1, 0.09, 0.15], fogDensity: 0,
   pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
-  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
+  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonSteam: [0, 0, 0, 0], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
 };
 const programs = new Map<string, GlslProgram>();
 /** The body of a stroke that leaves a wall's brightness alone. */

@@ -29,9 +29,9 @@ describe("how much of a mirror the street is", () => {
     for (const [, f] of ends[2]!) expect(f > 0 && f < 1).toBe(true);
   });
 
-  it("mirrors 5% straight down and 62% more at a grazing look on stone, of which it holds 36%; 12% and 85% in water", () => {
+  it("mirrors 8% straight down and 60% more at a grazing look on stone, of which it holds 36%; 19% and 78% in water", () => {
     for (const water of [0, 0.5, 1]) for (const down of [0, 0.02, 0.1, 0.5, 1]) expect(last.call("wetShare", [water, down]).value).toBeCloseTo(share(water, down), 9);
-    expect([[0, 1], [0, 0], [1, 1], [1, 0]].map(([w, d]) => last.call("wetShare", [w!, d!]).value)).toEqual([0.05 * 0.36, 0.67 * 0.36, 0.12, 0.97].map((v) => near(v)));
+    expect([[0, 1], [0, 0], [1, 1], [1, 0]].map(([w, d]) => last.call("wetShare", [w!, d!]).value)).toEqual([0.08 * 0.36, 0.68 * 0.36, 0.19, 0.97].map((v) => near(v)));
   });
 
   it("is cut across in bands that look one size from everywhere, from 6 cm to 8 m", () => {
@@ -82,21 +82,21 @@ describe("the small picture the march reads", () => {
 });
 
 describe("what glows in the street by night", () => {
-  it("is the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 8% of itself in the night's violet", () => {
+  it("is 88% of the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 20% of itself in the night's violet", () => {
     for (const c of [[0.13, 0.01, 0.02], [0.15, 0.01, 0.02], [0.3, 0.05, 0.1], [0.49, 0.1, 0.1], [0.51, 0.1, 0.1], [2, 0.3, 0.9], [0.1, 0.1, 0.1], [0.4, 0.4, 0.4], [0.5, 0.42, 0.45], [1.5, 1.5, 1.5], [1.7, 1.1, 1.3]]) expect(vec("wetGlow", [c]), c.join()).toEqual(glow(c).map((v) => near(v)));
     const dark = [0.13, 0.01, 0.02];
-    expect(vec("wetGlow", [dark])).toEqual(hue("#523a6a").map((v) => near(v * 0.08 * dot(dark, EYES))));
-    // Red alone, over the second: 1.45 times as far from its grey.
+    expect(vec("wetGlow", [dark])).toEqual(hue("#523a6a").map((v) => near(v * 0.2 * dot(dark, EYES))));
+    // Red alone, over the second: 1.36 times as far from its grey.
     const [r] = vec("wetGlow", [[1, 0, 0]]) as [number];
-    expect(r).toBeCloseTo(0.2126 + 1.45 * (1 - 0.2126), 6);
+    expect(r).toBeCloseTo(0.88 * (0.2126 + 1.36 * (1 - 0.2126)), 6);
   });
 
-  it("is of a grey thing 32%, and only where it is 3.2 times as bright", () => {
-    expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.32 * 1.61, 6);
+  it("is of a grey thing 32% of that, and only where it is 3.2 times as bright", () => {
+    expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.88 * 0.32 * 1.61, 6);
     const grey = (x: number): number => vec("wetGlow", [[x, x, x]])[1]! / x;
-    expect(grey(0.44)).toBeCloseTo(0.08 * hue("#523a6a")[1]!, 6);
+    expect(grey(0.44)).toBeCloseTo(0.2 * hue("#523a6a")[1]!, 6);
     expect(grey(0.47)).toBeGreaterThan(grey(0.44));
-    expect(grey(1.55)).toBeLessThan(0.32);
+    expect(grey(1.55)).toBeLessThan(0.88 * 0.32);
   });
 });
 
@@ -109,16 +109,15 @@ describe("the light of the grid along a mirrored ray", () => {
     expect(read).toEqual([1.6, 3.4, 6, 9.5, 14, 20].map((t) => [near((10 + 0.6 * t) / 256, 4), near(1 / 40), near((-20 + 0.8 * t) / 256, 4)]));
   });
 
-  it("is each reading over the metres round it, a tenth of it the night's violet, 0.3 at the most", () => {
+  it("is each reading over the metres round it, in its own colour, 0.38 at the most", () => {
     const wide = [1.7, 2.2, 3.05, 4, 5.25, 7];
     for (const strong of [0.05, 0.4, 3]) {
       const sum = [0, 0, 0];
       const c = [strong, 0.3 * strong, 0.6 * strong];
       held = ([x]) => { const k = 1 + 20 * x!; return [...c.map((v) => Math.sqrt((v * k) / 12)), Math.sqrt((strong * k) / 12)]; };
       [1.6, 3.4, 6, 9.5, 14, 20].forEach((t, i) => { const k = 1 + (20 * t) / 256; c.forEach((v, j) => (sum[j]! += (v * k * wide[i]! * strong * k) / (0.4 + strong * k))); });
-      const night = hue("#523a6a").map((v) => v * dot(sum, EYES));
-      const its = sum.map((v, i) => 0.05 * (0.1 * night[i]! + 0.9 * v));
-      expect(along([0, 0, 0], [1, 0, 0])).toEqual(its.map((v) => near(v / (1 + Math.max(...its) / 0.3), 5)));
+      const its = sum.map((v) => 0.075 * v);
+      expect(along([0, 0, 0], [1, 0, 0])).toEqual(its.map((v) => near(v / (1 + Math.max(...its) / 0.38), 5)));
     }
   });
 });
