@@ -1,0 +1,134 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/grzezna-m3.json",
+ "ref": "HEAD",
+ "sha": "2ec93d2ddc5cccb08ee2ae53b68d6b26e164ddcf",
+ "baseline": {
+  "files": 2,
+  "tests": 14,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "MOST 4",
+   "file": "packages/sim/src/systems/ai/near-ahead.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/near-ahead.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/near-ahead.test.ts > a walk's field made ahead is kept for the last few ways asked for, one asked for again among them: AssertionError: expected 1 to be greater than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "482b214e5eb42e7b"
+  },
+  {
+   "name": "MOST 24",
+   "file": "packages/sim/src/systems/ai/near-ahead.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/near-ahead.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/near-ahead.test.ts > a walk's field made ahead is kept for the last few ways asked for, one asked for again among them: AssertionError: expected 3 to be less than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "da08347663d9e3b3"
+  },
+  {
+   "name": "OFF 1.35",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 14,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes by the side with room for a body between the car and a wall, and has no way with none: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "e43103333fe3b1ba"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "MOST i OFF",
+  "mutacje": [
+   {
+    "nazwa": "MOST 4",
+    "plik": "packages/sim/src/systems/ai/near-ahead.ts",
+    "tekst": "const MOST = 8;",
+    "zamiana": "const MOST = 4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "MOST 24",
+    "plik": "packages/sim/src/systems/ai/near-ahead.ts",
+    "tekst": "const MOST = 8;",
+    "zamiana": "const MOST = 24;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "OFF 1.35",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const OFF = 0.45;",
+    "zamiana": "const OFF = 1.35;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   }
+  ]
+ }
+}

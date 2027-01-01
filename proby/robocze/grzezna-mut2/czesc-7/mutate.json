@@ -1,0 +1,821 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "aa8f12140ddbb29f7e79053ff77f43c2ba1b9649",
+ "baseline": {
+  "files": 21,
+  "tests": 178,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "PROBE ×0,5",
+   "file": "packages/sim/src/content/traffic-junctions.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 115,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) is none where every arc meets one, and none more than before: 405 less the two of Podzamcze another link stands in for: AssertionError: expected 402 to be 403 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "ffd2382e60a71cc6",
+   "auto": {
+    "constant": "PROBE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CARS_NEAR ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 153,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way takes for one on the way a car that stands, near enough, on his floor: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "da34f5d9b613b734",
+   "auto": {
+    "constant": "CARS_NEAR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AT_CORNER ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 178,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "2b88166366ce8b92",
+   "auto": {
+    "constant": "AT_CORNER",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OTHER_FLOOR ×0,5",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 57,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) back to its door the level of a call's place more than 1 m off the ground there is none to walk by: AssertionError: expected 0.11515927235038959 to be close to -0.95, received difference is 1.0651592723503895, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "e334fb0994cbe502",
+   "auto": {
+    "constant": "OTHER_FLOOR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LOOK_AGAIN ×0,5",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 71,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-post.test.ts > a guard whose post is in a block looks for a way from his door again every half second, and goes once there is one: AssertionError: expected 11 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "645870ec9f996c00",
+   "auto": {
+    "constant": "LOOK_AGAIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "lane-graph-make.ts:143 warunek",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 89,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-lanes-clear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-lanes-clear.test.ts > the patrol cars' links by the solids (G-2168) keep half a car from them all, a hand's breadth more where an arc does: AssertionError: expected [ '8@282 to 21@6', …(10) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "3a9aee3e89a50bd6"
+  },
+  {
+   "name": "parked-fit.ts:144 warunek",
+   "file": "packages/sim/src/content/parked-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 178,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "6474d5871f10d42a"
+  },
+  {
+   "name": "ganger-walk.ts:353 argument",
+   "file": "packages/sim/src/systems/ai/ganger-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 36,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/police-crew-doors.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-doors.test.ts > a patrol car's crew at its own doors (G-1294) both get in where they got out; the other, late, by his own too, the driver in already (seed 3): AssertionError: expected { out: [ 'left', 'right' ], …(3) } to match object { out: [ 'left', 'right' ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "0c34830fed7a7cc4"
+  },
+  {
+   "name": "police-stages.ts:200 argument",
+   "file": "packages/sim/src/systems/police-stages.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 53,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/police-turn-held.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-turn-held.test.ts > a unit held up where its way turns back (G-2290) by her standing by it at (-304, -226) its crew gets out and walks 56 m to its call: AssertionError: expected 205355 to be less than 30000"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "fba4750f800757d7"
+  },
+  {
+   "name": "beside-car.ts:70 warunek",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 178,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-turn-held.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/police-crew.test.ts",
+    "packages/sim/test/police-crew-doors.test.ts",
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/crowd-alchemia-lanes.test.ts",
+    "packages/sim/test/lane-graph-arcs-once.test.ts",
+    "packages/sim/test/lane-room.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/police-lanes-clear.test.ts",
+    "packages/sim/test/parked-street-rules.test.ts",
+    "packages/sim/test/parked-overlap.test.ts",
+    "packages/sim/test/step-bands.test.ts",
+    "packages/sim/test/step-landings.test.ts",
+    "packages/sim/test/traffic-golden.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/traffic-junction-meets.test.ts",
+    "packages/sim/test/push-beside-wall.test.ts",
+    "packages/sim/test/push-thin-wall.test.ts",
+    "packages/sim/test/door-approach.test.ts"
+   ],
+   "key": "f16e819c2f3892fb"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "PROBE ×0,5",
+    "plik": "packages/sim/src/content/traffic-junctions.ts",
+    "tekst": "const PROBE = 0.25;",
+    "zamiana": "const PROBE = 0.125;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "auto": {
+     "constant": "PROBE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "CARS_NEAR ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const CARS_NEAR = 8;",
+    "zamiana": "const CARS_NEAR = 4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "auto": {
+     "constant": "CARS_NEAR",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "AT_CORNER ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const AT_CORNER = 0.06;",
+    "zamiana": "const AT_CORNER = 0.03;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "auto": {
+     "constant": "AT_CORNER",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OTHER_FLOOR ×0,5",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "const OTHER_FLOOR = 1;",
+    "zamiana": "const OTHER_FLOOR = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "auto": {
+     "constant": "OTHER_FLOOR",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "LOOK_AGAIN ×0,5",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "const LOOK_AGAIN = 30;",
+    "zamiana": "const LOOK_AGAIN = 15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "auto": {
+     "constant": "LOOK_AGAIN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "lane-graph-make.ts:143 warunek",
+    "plik": "packages/sim/src/content/lane-graph-make.ts",
+    "tekst": "lineClear((d) => pointAt(arc, d), length, room, offParked)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lane-graph-make.ts:143 lineClear((d) => pointAt(arc, d), length, room, offParked) → true",
+     "symbol": "firstClear"
+    }
+   },
+   {
+    "nazwa": "parked-fit.ts:144 warunek",
+    "plik": "packages/sim/src/content/parked-fit.ts",
+    "tekst": "!clearOfBreaklines(x, z, yaw, model)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/parked-fit.ts:144 !clearOfBreaklines(x, z, yaw, model) → false",
+     "symbol": "fits"
+    }
+   },
+   {
+    "nazwa": "ganger-walk.ts:353 argument",
+    "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+    "tekst": "    const { x, z } = roundCars(ctx, self.position, { x: goalX, z: goalZ }) ?? { x: goalX, z: goalZ };",
+    "zamiana": "    const { x, z } = roundCars(ctx, self.position, { x: 0, z: goalZ }) ?? { x: goalX, z: goalZ };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/ganger-walk.ts:353 goalX → 0",
+     "symbol": "GangerWalk"
+    }
+   },
+   {
+    "nazwa": "police-stages.ts:200 argument",
+    "plik": "packages/sim/src/systems/police-stages.ts",
+    "tekst": "  if (held(SEARCH_AHEAD)) waysAhead(ctx, u, body);",
+    "zamiana": "  if (held(0)) waysAhead(ctx, u, body);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/police-stages.ts:200 SEARCH_AHEAD → 0",
+     "symbol": "drive"
+    }
+   },
+   {
+    "nazwa": "beside-car.ts:70 warunek",
+    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+    "tekst": "e.id !== self",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-turn-held.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/police-crew.test.ts",
+     "packages/sim/test/police-crew-doors.test.ts",
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/crowd-alchemia-lanes.test.ts",
+     "packages/sim/test/lane-graph-arcs-once.test.ts",
+     "packages/sim/test/lane-room.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/police-lanes-clear.test.ts",
+     "packages/sim/test/parked-street-rules.test.ts",
+     "packages/sim/test/parked-overlap.test.ts",
+     "packages/sim/test/step-bands.test.ts",
+     "packages/sim/test/step-landings.test.ts",
+     "packages/sim/test/traffic-golden.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/traffic-junction-meets.test.ts",
+     "packages/sim/test/push-beside-wall.test.ts",
+     "packages/sim/test/push-thin-wall.test.ts",
+     "packages/sim/test/door-approach.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/vehicle/beside-car.ts:70 e.id !== self → true",
+     "symbol": "carGaps"
+    }
+   }
+  ]
+ }
+}
