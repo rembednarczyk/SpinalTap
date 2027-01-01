@@ -7,6 +7,15 @@ import { GarmentAssets, type SkinnedGarmentId, type WornGarment, isSkinnedGarmen
 export const skinnedGarmentsOf = (look: AppearanceDescriptor): { readonly id: SkinnedGarmentId; readonly tint: PaletteKey | null }[] =>
   Object.values(look.garments).flatMap((g) => (g?.attachments ?? []).flatMap((a) => (isSkinnedGarment(a.mesh) ? [{ id: a.mesh, tint: g?.tint ?? null }] : [])));
 
+/**
+ * The belts over a character's clothes (ADR-0132 E14i) are triangles of its trousers: whatever is fitted to the clothes, or
+ * read off them for everyone in the same file, is so with the belts `off`; they go `on` over what is worn then.
+ */
+export interface Belts<Who> {
+  readonly off: (who: Who) => void;
+  readonly on: (who: Who) => void;
+}
+
 interface Wearer {
   meshes: readonly AbstractMesh[] | null;
   readonly worn: Map<SkinnedGarmentId, WornGarment>;
@@ -32,8 +41,8 @@ export class GarmentWear {
     /** The colour of a garment tint (`GARMENT_TINT`), or null for the garment's own. */
     private readonly tintOf: (key: PaletteKey) => string | null,
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
-    /** A garment has arrived on a character. */
-    private readonly onWorn: (who: object) => void = () => undefined,
+    /** `on`: what a character wears has changed. */
+    private readonly belts: Belts<object>,
   ) {}
 
   /** The character's look and model meshes now (null: no model); garments come and go to match. */
@@ -115,11 +124,13 @@ export class GarmentWear {
         // A character gone wants nothing (`drop`).
         if (!w.meshes || !w.wanted.has(id)) return;
         if (!template) return void this.wait(who, w, id, name);
+        this.belts.off(who);
         const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null, w.strapped);
-        if (!worn) return;
-        w.worn.set(id, worn);
-        this.onMeshes(GarmentAssets.meshesOf(worn));
-        this.onWorn(who);
+        if (worn) {
+          w.worn.set(id, worn);
+          this.onMeshes(GarmentAssets.meshesOf(worn));
+        }
+        this.belts.on(who);
       })
       .catch(() => w.coming.delete(id));
   }

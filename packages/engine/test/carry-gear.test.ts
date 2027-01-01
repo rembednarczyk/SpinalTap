@@ -9,10 +9,13 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import type { CarryShape } from "../src/renderer/carry-shapes";
 import { CarrySurface } from "../src/renderer/carry-surface";
 import { buildCivilian, buildHeroine } from "../src/renderer/characters";
+import type { GarmentAssets } from "../src/renderer/garment-assets";
+import { GarmentWear } from "../src/renderer/garment-wear";
 import { Loadouts } from "../src/renderer/loadout";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import { HumanoidRetarget } from "../src/renderer/model-rig";
 import { buildPlate } from "../src/renderer/plate-carrier";
+import { readFigure } from "../src/renderer/upper-fit";
 import { WeaponMounts } from "../src/renderer/weapon-mount";
 
 /* Belts, holsters and slings on the game's own figures (ADR-0132 E14i), measured on their clothes at rest. */
@@ -27,13 +30,18 @@ const armed = (weapons: Partial<Weapons>, garments: AppearanceDescriptor["garmen
 const HEBI = { torso: GARMENT_CATALOG.hebi_jacket.look, legs: GARMENT_CATALOG.cargo_pants.look };
 const VEST: AppearanceDescriptor["garments"] = { torso: { tint: "vest", attachments: [{ point: "chest", mesh: "vest-plate" }] } };
 
-/** A cast file dressed as the game does it; `bent`: its body leans as the file comes, `tipped`: all of it does. */
-const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, tipped = false, lite = false } = {}) => {
+/** The game's own files, off the disk. */
+const serveFiles = (): void => {
   vi.stubGlobal("fetch", (url: string) => {
     const path = url.replace(/^\.\//, "");
     const b = read(new URL(`../../app/public/${path.startsWith("garments/") ? path : `models/${path}`}`, import.meta.url));
     return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
   });
+};
+
+/** A cast file dressed as the game does it; `bent`: its body leans as the file comes, `tipped`: all of it does. */
+const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, tipped = false, lite = false } = {}) => {
+  serveFiles();
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
   const library = new ModelLibrary(scene, materials);
@@ -190,5 +198,90 @@ describe("belts and holsters on the game's figures", () => {
     d.loadouts.update(d.rig);
     expect(blade.isEnabled()).toBe(true);
     expect(d.loadouts.gear.trianglesOf(d.rig)).toBe(all);
+  });
+});
+
+/** The game's own way to a figure: its clothes read (`readFigure`), then the look, then the model; the jacket's file comes last. */
+const streets = () => {
+  serveFiles();
+  const scene = new Scene(new NullEngine());
+  const materials = new ToonMaterials(scene);
+  const library = new ModelLibrary(scene, materials);
+  const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), () => {});
+  let count = 0;
+  const come = async (file: string, look: AppearanceDescriptor) => {
+    const name = `f${count++}`;
+    const model = await library.instantiate({ url: file }, name);
+    const rig = file === "seki.vrm" ? buildHeroine(scene, materials, name) : buildCivilian(scene, materials, name, false);
+    rig.armsOut = model.armsOut ?? rig.armsOut;
+    readFigure(model.meshes);
+    loadouts.set(rig, look, name);
+    loadouts.setModel(rig, { retarget: HumanoidRetarget.create(rig, model.root, model.prefix)!, meshes: model.meshes });
+    await loadouts.dress.settled();
+    return { rig, name };
+  };
+  const jacketOn = ({ name }: { name: string }) => {
+    const mesh = scene.getMeshByName(`${name}-jacket-techwear`) as Mesh;
+    const rest = scene.meshes.filter((m) => m.name.startsWith(name) && m.name.endsWith("-jacket-techwear-rest"));
+    return { at: Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)!), weights: Array.from(mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!), rest: rest.map((m) => m.getTotalIndices()) };
+  };
+  return { scene, loadouts, come, jacketOn };
+};
+
+/** The farthest two sets of points are from each other (m). */
+const apart = (a: readonly number[], b: readonly number[]): number => {
+  expect(b).toHaveLength(a.length);
+  return a.reduce((most, x, i) => Math.max(most, Math.abs(x - b[i]!)), 0);
+};
+
+describe("clothes under belts are the clothes of an unarmed figure", () => {
+  const JACKET = { torso: GARMENT_CATALOG.hebi_jacket.look };
+  const ARMS: readonly (readonly [string, Partial<Weapons>])[] = [
+    ["seki.vrm", { primary: "rifle", secondary: "pistol", melee: "blade" }],
+    ["ganger.vrm", { primary: "smg", secondary: "pistol" }],
+  ];
+  for (const [file, weapons] of ARMS)
+    it(`${file}: the jacket and the arms held off it, on the armed one and on the next of the same file`, async () => {
+      const plain = streets();
+      const unarmed = await plain.come(file, armed({}, JACKET));
+      const want = plain.jacketOn(unarmed);
+      const now = streets();
+      const first = await now.come(file, armed(weapons, JACKET));
+      expect(now.loadouts.gear.trianglesOf(first.rig)).toBeGreaterThan(100);
+      const next = await now.come(file, armed({}, JACKET));
+      // Bought later: the belts are on when the jacket comes.
+      const later = streets();
+      const buyer = await later.come(file, armed(weapons));
+      later.loadouts.set(buyer.rig, armed(weapons, JACKET), buyer.name);
+      await later.loadouts.dress.settled();
+      expect(later.loadouts.gear.trianglesOf(buyer.rig)).toBeGreaterThan(100);
+      for (const [on, who] of [[now, first], [now, next], [later, buyer]] as const) {
+        const got = on.jacketOn(who);
+        expect(apart(want.at, got.at)).toBe(0);
+        expect(apart(want.weights, got.weights)).toBe(0);
+        expect(got.rest).toEqual(want.rest);
+        expect([who.rig.armsOut.walk, who.rig.armsOut.run]).toEqual([unarmed.rig.armsOut.walk, unarmed.rig.armsOut.run]);
+        expect(JSON.stringify(who.rig.armsOut.room)).toBe(JSON.stringify(unarmed.rig.armsOut.room));
+      }
+    });
+
+  it("the vest of a figure that gets its look again is where it was, and its belts are on", async () => {
+    const { scene, loadouts, come } = streets();
+    const look = armed({ primary: "rifle", secondary: "pistol" }, VEST);
+    const { rig, name } = await come("ganger.vrm", look);
+    const vest = () => Array.from(scene.getMeshByName(`${name}-vest-plate`)!.getVerticesData(VertexBuffer.PositionKind)!);
+    const [was, gear] = [vest(), loadouts.gear.trianglesOf(rig)];
+    loadouts.set(rig, { ...look }, name);
+    expect(apart(was, vest())).toBe(0);
+    expect(loadouts.gear.trianglesOf(rig)).toBe(gear);
+  });
+
+  it("the belts go back on where the jacket finds no body to go on", async () => {
+    const calls: string[] = [];
+    const assets = { template: () => Promise.resolve({}), again: () => null, wear: () => { calls.push("fit"); return null; } } as unknown as GarmentAssets;
+    const wear = new GarmentWear(assets, () => null, () => undefined, { off: () => calls.push("off"), on: () => calls.push("on") });
+    wear.sync({}, "c", armed({ secondary: "pistol" }, JACKET), []);
+    await wear.settled();
+    expect(calls).toEqual(["off", "fit", "on"]);
   });
 });

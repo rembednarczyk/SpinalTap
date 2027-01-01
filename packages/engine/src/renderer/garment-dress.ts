@@ -6,7 +6,7 @@ import { wearArmsOut } from "./arm-room";
 import type { CharacterRig } from "./characters";
 import { ADD_ONS } from "./garment-addons";
 import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./garment-assets";
-import { GarmentWear } from "./garment-wear";
+import { type Belts, GarmentWear } from "./garment-wear";
 import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
 import type { VariantHat } from "./model-dress";
@@ -65,15 +65,15 @@ export class GarmentDresser {
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
     assets: GarmentAssets,
     tintOf: (key: PaletteKey) => string | null,
-    /** What a character wears has changed. */
-    private readonly onClothes: (rig: CharacterRig) => void = () => undefined,
+    private readonly belts: Belts<CharacterRig> = { off: () => undefined, on: () => undefined },
   ) {
     this.hair = new HairUnderHats(scene);
-    this.wear = new GarmentWear(assets, tintOf, onMeshes, (rig) => this.clearOf(rig as CharacterRig));
+    this.wear = new GarmentWear(assets, tintOf, onMeshes, { off: (rig) => this.belts.off(rig as CharacterRig), on: (rig) => this.clearOf(rig as CharacterRig) });
   }
 
   /** Builds the character's garments again for its look, on the model while one is dressed. */
   dress(rig: CharacterRig, name: string, look: AppearanceDescriptor, model: GarmentModel | null): void {
+    this.belts.off(rig);
     standing(rig, () => this.attach(rig, name, look, model));
     this.wear.sync(rig, name, look, model?.meshes ?? null);
     if (model) this.bodies.set(rig, model.meshes);
@@ -84,7 +84,7 @@ export class GarmentDresser {
   /** The arms hang clear of what is worn now (G-2098). */
   private clearOf(rig: CharacterRig): void {
     this.armsClearOf(rig);
-    this.onClothes(rig);
+    this.belts.on(rig);
   }
 
   /** What a belt goes over: the model's own clothes and skin that show, and the garments on it. */

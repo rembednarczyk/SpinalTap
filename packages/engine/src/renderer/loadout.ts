@@ -50,6 +50,10 @@ export interface Mounted {
   readonly node: TransformNode;
 }
 
+const show = (m: Mounted | undefined, on: boolean): void => {
+  if (m && m.node.isEnabled() !== on) m.node.setEnabled(on);
+};
+
 /** An imported model dressed over the rig: its bones carry the gun and the garment add-ons. */
 export interface DressedModel {
   readonly retarget: HumanoidRetarget;
@@ -153,7 +157,7 @@ export class Loadouts {
     lite = false,
   ) {
     this.gear = new CarryGear(scene, lite);
-    this.dress = new GarmentDresser(scene, materials, onMeshes, garments, (key) => GARMENT_TINT[key], (rig) => this.carry(rig));
+    this.dress = new GarmentDresser(scene, materials, onMeshes, garments, (key) => GARMENT_TINT[key], { off: (rig) => this.gear.takeOff(rig), on: (rig) => this.carry(rig) });
   }
 
   set(rig: CharacterRig, look: AppearanceDescriptor, name: string): void {
@@ -219,14 +223,14 @@ export class Loadouts {
     const drawn = rig.drawn >= 0.5;
     const dressed = (s.model?.hand ?? null) !== null;
     const stowed = (slot: WeaponSlot) => w.active !== slot || !drawn;
-    this.show(s.mounted.hand, drawn && !dressed);
-    this.show(s.mounted.model, drawn && dressed);
-    this.show(s.mounted.hip, stowed("secondary"));
-    this.show(s.mounted.stowedMelee, stowed("melee") && !s.seated);
+    show(s.mounted.hand, drawn && !dressed);
+    show(s.mounted.model, drawn && dressed);
+    show(s.mounted.hip, stowed("secondary"));
+    show(s.mounted.stowedMelee, stowed("melee") && !s.seated);
     // On a ladder the long gun goes on the back, where the climbing hands leave it (G-282).
     const inHands = longGunInHands(rig);
-    this.show(s.mounted.back, stowed("primary") || (rig.grip !== null && w.active === "primary" && !inHands));
-    this.show(s.mounted.long, inHands);
+    show(s.mounted.back, stowed("primary") || (rig.grip !== null && w.active === "primary" && !inHands));
+    show(s.mounted.long, inHands);
     // A baton or blade in hand is cocked across the fist by the pose's wrist (melee-poses.ts); the
     // curved blade by its chord, as its handle leaves the blade's line at MELEE_HOLD's angle. Under
     // the melee clips the fist holds it as theirs does (ADR-0125 stage 2): the handle along the knuckles.
@@ -362,10 +366,6 @@ export class Loadouts {
     this.place(s, "stowedMelee", w.melee === "blade" ? s.stowage.blade : s.stowage.holsterL, kept("melee"));
     this.place(s, "back", s.stowage.back, kept("primary"));
     this.place(s, "model", long ? null : (s.model?.fist ?? null), active);
-  }
-
-  private show(m: Mounted | undefined, on: boolean): void {
-    if (m && m.node.isEnabled() !== on) m.node.setEnabled(on);
   }
 
   /** (Re)mounts the weapon of a place when its look changed. */
