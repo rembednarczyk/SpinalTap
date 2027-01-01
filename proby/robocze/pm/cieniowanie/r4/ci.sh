@@ -1,0 +1,3 @@
+cd /home/user/SpinalTap/.claude/worktrees/cien2
+node /home/user/SpinalTap/.claude/worktrees/narzedzie/tools/zdjecia/src/cli.ts /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/z5.json --ci --ref HEAD --przed 7aacac817 --out /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/z5 > /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/z5.log 2>&1
+node /home/user/SpinalTap/.claude/worktrees/narzedzie/tools/zdjecia/src/cli.ts /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/f5.json --ci --ref HEAD --out /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/f5 > /tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie/f5.log 2>&1

@@ -1,2 +1,3 @@
 2254|/home/user/SpinalTap/.claude/worktrees/seki-gra
 2256|/home/user/SpinalTap/.claude/worktrees/bruk
+2258|/home/user/SpinalTap/.claude/worktrees/piesci

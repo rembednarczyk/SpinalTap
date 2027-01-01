@@ -1,0 +1,195 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "654f5690b7762f7f4c56fe04bd54c37204cd36fb",
+ "baseline": {
+  "files": 4,
+  "tests": 46,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "broń brzmi jak pięść",
+   "file": "packages/app/src/presenters/combat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 33,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/app/test/audio-cues.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/audio-cues.test.ts > weapon, loot and trade cues (E12) knocks when a melee blow lands, a miss is the whoosh alone: AssertionError: expected [ 'swing-fist', 'swing-fist', …(1) ] to deeply equal [ 'swing', 'swing', 'impact-melee' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/audio-cues.test.ts",
+    "packages/app/test/ads-melee.test.ts",
+    "packages/sim/test/fists.test.ts",
+    "packages/sim/test/npc-brawl.test.ts"
+   ],
+   "key": "421ff8a0da0d8e7a"
+  },
+  {
+   "name": "combat.ts:68 wywołanie",
+   "file": "packages/app/src/presenters/combat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 33,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/app/test/audio-cues.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/audio-cues.test.ts > weapon, loot and trade cues (E12) knocks when a melee blow lands, a miss is the whoosh alone: AssertionError: expected [ 'impact-melee' ] to deeply equal [ 'swing', 'swing', 'impact-melee' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/audio-cues.test.ts",
+    "packages/app/test/ads-melee.test.ts",
+    "packages/sim/test/fists.test.ts",
+    "packages/sim/test/npc-brawl.test.ts"
+   ],
+   "key": "cf94f4701fa7e881"
+  },
+  {
+   "name": "melee-system.ts:119 warunek",
+   "file": "packages/sim/src/systems/melee-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/audio-cues.test.ts",
+    "packages/app/test/ads-melee.test.ts",
+    "packages/sim/test/fists.test.ts",
+    "packages/sim/test/npc-brawl.test.ts"
+   ],
+   "key": "7117586b85cf2d6e"
+  },
+  {
+   "name": "melee-system.ts:172 wywołanie",
+   "file": "packages/sim/src/systems/melee-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 46,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/sim/test/fists.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fists.test.ts > fists on the melee slot (ADR-0125) says what her blow was struck with, for its sound: fists: AssertionError: expected [] to deeply equal [ 'fists' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/audio-cues.test.ts",
+    "packages/app/test/ads-melee.test.ts",
+    "packages/sim/test/fists.test.ts",
+    "packages/sim/test/npc-brawl.test.ts"
+   ],
+   "key": "850291bdf00696dd"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2353: dźwięki walki na pięści",
+  "mutacje": [
+   {
+    "nazwa": "broń brzmi jak pięść",
+    "plik": "packages/app/src/presenters/combat.ts",
+    "tekst": "const bare = e.look === \"fists\";",
+    "zamiana": "const bare = true;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/audio-cues.test.ts",
+     "packages/app/test/ads-melee.test.ts",
+     "packages/sim/test/fists.test.ts",
+     "packages/sim/test/npc-brawl.test.ts"
+    ]
+   },
+   {
+    "nazwa": "combat.ts:68 wywołanie",
+    "plik": "packages/app/src/presenters/combat.ts",
+    "tekst": "audio.play(bare ? \"swing-fist\" : \"swing\");",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/audio-cues.test.ts",
+     "packages/app/test/ads-melee.test.ts",
+     "packages/sim/test/fists.test.ts",
+     "packages/sim/test/npc-brawl.test.ts"
+    ],
+    "linia": {
+     "text": "packages/app/src/presenters/combat.ts:68 audio.play(bare ? \"swing-fist\" : \"swing\"); → (usunięte)",
+     "symbol": "presentCombat"
+    }
+   },
+   {
+    "nazwa": "melee-system.ts:119 warunek",
+    "plik": "packages/sim/src/systems/melee-system.ts",
+    "tekst": "weapon.look === \"fists\"",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/audio-cues.test.ts",
+     "packages/app/test/ads-melee.test.ts",
+     "packages/sim/test/fists.test.ts",
+     "packages/sim/test/npc-brawl.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/melee-system.ts:119 weapon.look === \"fists\" → false",
+     "symbol": "land"
+    }
+   },
+   {
+    "nazwa": "melee-system.ts:172 wywołanie",
+    "plik": "packages/sim/src/systems/melee-system.ts",
+    "tekst": "ctx.bus.emit(\"MeleeStrike\", { entityId: f.id, strike: f.melee.strike, hits, look: weapon.look });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/audio-cues.test.ts",
+     "packages/app/test/ads-melee.test.ts",
+     "packages/sim/test/fists.test.ts",
+     "packages/sim/test/npc-brawl.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/melee-system.ts:172 ctx.bus.emit(\"MeleeStrike\", { entityId: f.id, strike: f.melee.strike, … → (usunięte)",
+     "symbol": "land"
+    }
+   }
+  ]
+ }
+}

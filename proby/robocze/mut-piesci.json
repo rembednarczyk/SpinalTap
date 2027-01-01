@@ -1,0 +1,8 @@
+{"opis":"G-2353: dźwięki walki na pięści","testy":["packages/app/test/audio-cues.test.ts","packages/app/test/ads-melee.test.ts","packages/sim/test/fists.test.ts","packages/sim/test/npc-brawl.test.ts"],"mutacje":[
+{"nazwa":"zamach pięści znów jak ostrze","plik":"packages/app/src/presenters/combat.ts","tekst":"bare ? \"swing-fist\" : \"swing\"","zamiana":"\"swing\"","oczekiwanie":"pada"},
+{"nazwa":"trafienie pięścią znów jak tasak","plik":"packages/app/src/presenters/combat.ts","tekst":"bare ? \"impact-fist\" : \"impact-melee\"","zamiana":"\"impact-melee\"","oczekiwanie":"pada"},
+{"nazwa":"broń brzmi jak pięść","plik":"packages/app/src/presenters/combat.ts","tekst":"const bare = e.look === \"fists\";","zamiana":"const bare = true;","oczekiwanie":"pada"},
+{"nazwa":"garda z pięści dzwoni","plik":"packages/app/src/presenters/combat.ts","tekst":"e.bare ? \"block-fist\" : \"block\"","zamiana":"\"block\"","oczekiwanie":"pada"},
+{"nazwa":"liczy się tylko broń atakującego","plik":"packages/sim/src/systems/melee-system.ts","tekst":"weapon.look === \"fists\" || meleeWeaponOf(t)?.look === \"fists\"","zamiana":"weapon.look === \"fists\"","oczekiwanie":"pada"},
+{"nazwa":"gołe pięści zawsze","plik":"packages/sim/src/systems/melee-system.ts","tekst":"const bare = weapon.look === \"fists\" || meleeWeaponOf(t)?.look === \"fists\";","zamiana":"const bare = true;","oczekiwanie":"pada"},
+{"nazwa":"cios zawsze z pałki","plik":"packages/sim/src/systems/melee-system.ts","tekst":"hits, look: weapon.look }","zamiana":"hits, look: \"baton\" }","oczekiwanie":"pada"}]}
