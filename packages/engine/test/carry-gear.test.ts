@@ -132,6 +132,20 @@ describe("belts and holsters on the game's figures", () => {
     expect(strapsOf(bent).least).toBeGreaterThan(0.002);
   });
 
+  it("the jacket under straps is not drawn nearer than it is, and the cloth under it farther", async () => {
+    const depth = async (weapons: Partial<Weapons>) => {
+      const d = await dress("ganger.vrm", armed(weapons, HEBI));
+      const zOf = (name: RegExp) => d.scene.meshes.filter((m) => name.test(m.name)).map((m) => m.material!.zOffset);
+      return { jacket: zOf(/^c-jacket-techwear$/), under: zOf(/jacket-techwear-rest$/) };
+    };
+    const [armedOne, bare] = [await depth({ primary: "smg" }), await depth({})];
+    expect(bare.jacket).toEqual([-2]);
+    expect(bare.under.every((z) => z === 0)).toBe(true);
+    expect(armedOne.jacket.map((z) => z + 0)).toEqual([0]);
+    expect(armedOne.under.length).toBeGreaterThan(0);
+    expect(armedOne.under.every((z) => z === 3)).toBe(true);
+  });
+
   it("at the wheel the sheath is off and the belt stays, and it comes back after", async () => {
     const d = await dress("seki.vrm", armed({ primary: "rifle", secondary: "pistol", melee: "blade" }));
     const all = d.loadouts.gear.trianglesOf(d.rig);
