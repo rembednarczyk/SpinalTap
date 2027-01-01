@@ -95,7 +95,7 @@ export const MEMORIAL: Box = box(428.7, 430.3, 112.0, 112.4, T2 - 0.2, T2 + 1.6)
 const MEMORIAL_BED: Box = box(428.3, 431.7, 110.4, 114.6, T2 - 0.3, T2 + 0.3);
 
 /** The square's green along its west edge: knee-high beds (seats too). */
-export const BEDS: readonly Box[] = [box(424.6, 429, 93, 98, T2 - 0.3, T2 + 0.45), box(432.5, 436, 117, 120.5, T2 - 0.3, T2 + 0.45)];
+const BEDS: readonly Box[] = [box(424.6, 429, 93, 98, T2 - 0.3, T2 + 0.45), box(432.5, 436, 117, 120.5, T2 - 0.3, T2 + 0.45)];
 
 /**
  * The stairs' steps (drawn; bodies walk the even grade) and the seats down each side of them (solid).

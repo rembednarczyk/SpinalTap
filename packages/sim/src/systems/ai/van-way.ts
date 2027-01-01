@@ -43,14 +43,10 @@ const vansOf = (ctx: SimContext): readonly Van[] => {
   return list;
 };
 
-/** Does the van stand for good, the player or a wreck in its way? */
-const standing = ({ vehicle: v }: Van): boolean => v.blocked > STANDS && v.v === 0;
-
-/** Does a walker touch the van, and has it to get out of its way? One behind its rear the van drives away from (G-2325), unless it stands for good. */
 const touches = (v: Van, self: Walker): boolean => {
   const { fwd, lat } = placeBy(v, self.position);
   const r = (self.body?.radius ?? BODY) + TOUCH;
-  return (fwd >= -v.vehicle.half.l || standing(v)) && Math.abs(fwd) < v.vehicle.half.l + r && Math.abs(lat) < v.vehicle.half.w + r && Math.abs(self.position.y - v.position.y) < (self.body?.height ?? 0);
+  return Math.abs(fwd) < v.vehicle.half.l + r && Math.abs(lat) < v.vehicle.half.w + r && Math.abs(self.position.y - v.position.y) < (self.body?.height ?? 0);
 };
 
 /** Where a walker is on its route, or goes back to (m round it): by the clock, as `walkLane` reads it. */
@@ -130,8 +126,8 @@ export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolea
   const { l, w: half } = van.vehicle.half;
   w.van = van.id;
   const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, close: false, from: placeOn(ctx, w) });
-  const stands = standing(van);
-  if (stands ? !walkRound(ctx, self, van, by) : at.fwd < -l || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {
+  const stands = van.vehicle.blocked > STANDS && van.vehicle.v === 0;
+  if (stands ? !walkRound(ctx, self, van, by) : at.fwd < -l - BODY || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {
     leave(self);
     return false;
   }

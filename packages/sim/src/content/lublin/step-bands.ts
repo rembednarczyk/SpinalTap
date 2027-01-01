@@ -147,14 +147,6 @@ const besideBend = (p: Laid, q: Laid, x: number, z: number): number => {
   return back && off > q.half ? 0 : onAxis(q.s, q.len, to) - onAxis(q.s, q.len, from);
 };
 
-const REACHES = new WeakMap<StepBand, ReturnType<typeof bandReach>>();
-/** Does (x, z) lie in the box of the ground the band may move? Past it no ring is asked how far off it is (G-2324). */
-const inReach = (s: StepBand, x: number, z: number): boolean => {
-  let b = REACHES.get(s);
-  if (!b) REACHES.set(s, (b = bandReach(s)));
-  return x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
-};
-
 /**
  * Height at (x, z) with the bands laid, from the height `h` there. Where two flights of different ways
  * lie by each other the lower ground of the two, so no tread of either lies under it, and the higher one's falls to it
@@ -163,7 +155,6 @@ const inReach = (s: StepBand, x: number, z: number): boolean => {
  */
 export const bandHeight = (x: number, z: number, h: number, bands: readonly StepBand[]): number => {
   const near = bands.flatMap((s) => {
-    if (!inReach(s, x, z)) return [];
     const d = Math.min(...s.rings.map((r) => offRing(r, x, z)));
     if (d >= MEET) return [];
     const l = laidOf(s);

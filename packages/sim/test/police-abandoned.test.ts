@@ -140,12 +140,9 @@ describe("the hunt's next car for one with its crew dead (G-2007)", () => {
     expect([dead !== undefined, units().length]).toEqual([true, CHASE_UNITS[level]]);
     [dead.seats, dead.crew, dead.acts] = [["gone", "gone"], [], []];
     const at = { ...carOf(sim, dead.id)!.position };
-    // She stays alive: the next car's crew walks round the one standing there (G-2323) and shot her dead in some 13 s.
-    const whole = { ...sim.player()!.health! };
     const looking = (seconds: number): void => {
       for (let i = 0; i < seconds * 60; i++) {
         teleportPlayer(sim, spot, Math.atan2(at.x - spot.x, at.z - spot.z));
-        sim.player()!.health = { ...whole };
         step();
       }
     };

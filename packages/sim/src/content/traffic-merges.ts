@@ -31,8 +31,6 @@ const MERGE_ALONG = Array.from({ length: 18 }, (_, k) => 6 + 2 * k);
 const TURN_REACH = 10.5;
 /** A turn bends no tighter than this (m): a car's own circle is over 5 m at its outer wheel. */
 const TURN_RADIUS = 4;
-/** A trolleybus's turn bends no tighter than this (m): a 12 m bus's own circle, 10.5-12 m at its front corner. */
-const TROLLEY_TURN_RADIUS = 8;
 /** Most a turn may swing the other way (rad): more, and it reaches over the oncoming lane before it turns. */
 const TURN_SWERVE = 0.1;
 /** How far back from its end a turn may start, and how far along the lane it may come in (m). */
@@ -54,12 +52,11 @@ const mergeArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; at:
   return null;
 };
 
-/** Is a vehicle's way along `arc` clear of the map's solids (a bollard on Niecała's corner)? The parked cars keep off the lanes themselves. */
+/** Is a car's way along `arc` clear of the map's solids (a bollard on Niecała's corner)? The parked cars keep off the lanes themselves. */
 const clearOfSolidsAlong = (arc: readonly Pt[]): boolean => lineClear((d) => pointAt(arc, d), polylineLength(arc), LINE_ROOM, () => true);
 
 /** The turn out of `r` by its end into `o` by arc length `s` of `o`, or null. */
 const turnArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; cut: number; at: number } | null => {
-  const radius = r.use === "trolley" ? TROLLEY_TURN_RADIUS : TURN_RADIUS;
   for (const [cut, along] of TURN_TRIES) {
     const at = s + along;
     if (o.length - at < GOES_ON || cut > r.length / 3) continue;
@@ -67,7 +64,7 @@ const turnArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; cut:
     const b = pointAt(o.points, at);
     if (!wayOf(e, b)) continue;
     const arc = bezier([e.x, e.z], e, [b.x, b.z], b);
-    if (tightest(arc) >= radius && swerve(arc) <= TURN_SWERVE && onCarriageway(arc) && clearOfSolidsAlong(arc)) return { arc, cut, at };
+    if (tightest(arc) >= TURN_RADIUS && swerve(arc) <= TURN_SWERVE && onCarriageway(arc) && clearOfSolidsAlong(arc)) return { arc, cut, at };
   }
   return null;
 };
@@ -103,10 +100,9 @@ const openEnds = (routes: readonly TrafficRoute[], reach: number, may: (cos: num
 /**
  * The routes with each lane end inside the map that lies by another lane of its use heading its way merged into that lane:
  * the arc on its end, `then` where it comes in. The nearest pair first, each end and each lane once (Andersa's left lane
- * into Mełgiewska's left one, its right lane into the right one). Then each lane's end still left by a lane it can turn
- * into, turned into the nearest one it can (`turnArc`), two side by side into one where there is no other. A trolleybus turns
- * so only into another trolleybus line: Aleja Tysiąclecia's westbound one, on batteries (plan §6), ended on Lubartowska's
- * northbound lanes, under its wires again, and the first of it stood there in the cars' way (G-2326).
+ * into Mełgiewska's left one, its right lane into the right one). Then each car lane's end still left by a lane it can turn
+ * into, turned into the nearest one it can (`turnArc`), two side by side into one where there is no other. The trolleybuses
+ * turn nowhere their wires do not.
  */
 export const ontoLanes = (routes: readonly TrafficRoute[]): TrafficRoute[] => {
   const out = [...routes];
@@ -122,7 +118,7 @@ export const ontoLanes = (routes: readonly TrafficRoute[]): TrafficRoute[] => {
   }
   // Read off the routes as they came, so a turn leads to where its lane was, and its order changes none of them.
   for (const { i, j, s } of openEnds(routes, TURN_REACH, (cos) => cos < MERGE_COS)) {
-    if (out[i]!.then) continue;
+    if (out[i]!.then || routes[i]!.use !== "cars") continue;
     const turn = turnArc(routes[i]!, routes[j]!, s);
     if (turn) out[i] = runningOn(routes[i]!, turn.cut, turn.arc, true, j, turn.at);
   }

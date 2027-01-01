@@ -2,7 +2,7 @@ import { DECK_HEADROOM } from "../../world/deck";
 import { type GroundField, MAX_WALK_SLOPE } from "../../world/ground";
 import { type Collider, closestXZ, colliderTop, overCollider } from "../../world/solids";
 import { offTheBank } from "../bank";
-import { SNAP_DOWN, STEP_HEIGHT } from "../step";
+import { SNAP_DOWN, STEP_HEIGHT } from "../movement-system";
 import { type Made, type NavShareStore, recall, remember, through } from "./nav-memo";
 
 /*
