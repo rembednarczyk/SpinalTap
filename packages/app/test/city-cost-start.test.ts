@@ -11,8 +11,9 @@ import { PANEL_MS } from "../src/measure-panel";
 /** `?koszt=karta` from its start to the line to copy: the trial's own wiring, on a page, a clock and a card of the test's. */
 
 vi.mock("../src/crowd-trial", () => ({ playOnSpot: vi.fn(async () => {}) }));
-const pace = vi.hoisted(() => ({ ms: 2 }));
-vi.mock("../src/pace", () => ({ paceNow: () => pace.ms }));
+/** The loop's pace, and what its next times are in place of it. */
+const pace = vi.hoisted(() => ({ ms: 2, next: [] as number[] }));
+vi.mock("../src/pace", () => ({ paceNow: () => pace.next.shift() ?? pace.ms }));
 
 const PERIOD = 16;
 const [STEP, PREPARE, DRAW] = [1, 3, 8];
@@ -27,6 +28,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   sessionStorage.clear();
   pace.ms = 2;
+  pace.next = [];
   document.body.replaceChildren();
 });
 
@@ -213,6 +215,13 @@ describe("the run of the full look's parts on its pages", () => {
     // The short windows of the card's run, each phase half a second over at most.
     expect(took).toBeGreaterThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure));
     expect(took).toBeLessThan(POWER_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure + 2 * 520));
+  });
+
+  it("takes the faster of a window's two paces: the page's own start is still in the first one", async () => {
+    // As the window is prepared, as it opens and as it closes.
+    pace.next = [9, 6.68, 1.6, 9, 1.58, 3];
+    const { shown } = await runPages("?koszt=moc");
+    expect(shown[2]).toMatch(/^tempo pętli przy oknach: 1\.60 \/ 1\.58 \/ 2\.00 \/ /);
   });
 
   it("warns at the top of a phone that slows down on the way", async () => {
