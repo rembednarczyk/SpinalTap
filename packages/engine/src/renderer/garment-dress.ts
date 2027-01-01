@@ -44,13 +44,10 @@ interface Attached {
 const standing = (rig: CharacterRig, make: () => void): void => {
   const nodes = [rig.root, rig.body];
   const was = nodes.map((n) => n.rotation.clone());
-  const settle = () => { for (const n of [rig.root, ...rig.root.getChildTransformNodes(false)]) n.computeWorldMatrix(true); };
   rig.root.rotation.set(0, rig.root.rotation.y, 0);
   rig.body.rotation.setAll(0);
-  settle();
   make();
   nodes.forEach((n, i) => n.rotation.copyFrom(was[i]!));
-  settle();
 };
 
 export class GarmentDresser {
