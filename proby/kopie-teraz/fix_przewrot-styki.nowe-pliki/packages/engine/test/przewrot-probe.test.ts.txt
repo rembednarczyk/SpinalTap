@@ -1,5 +1,8 @@
 import type { Transform, EntityId } from "@seki/core";
 import { appendFileSync } from "node:fs";
+import { startSwing } from "../src/renderer/characters";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import { calmLeft } from "../src/renderer/clips/cut-blow";
 import { afterAll, beforeAll, it } from "vitest";
 import { type TransformNode } from "../src/babylon";
 import { type Told, WHOSE, bodyJumps } from "./body-jumps";
@@ -46,6 +49,66 @@ it("trace", async () => {
       const q = a.rig.body.rotationQuaternion ?? { x: a.rig.body.rotation.x, y: a.rig.body.rotation.y, z: a.rig.body.rotation.z, w: 9 };
       if (k > 14) out(`${kind} ${t.toFixed(3)} d ${d.toFixed(3)} hips ${a.hips().y.toFixed(3)} ${a.hips().z.toFixed(3)} head ${a.head().y.toFixed(3)} ${a.head().z.toFixed(3)} body y ${a.rig.body.position.y.toFixed(3)} z ${a.rig.body.position.z.toFixed(3)} q ${[q.x, q.y, q.z, q.w].map((n) => n.toFixed(2)).join(",")}`);
     }
+    a.leave();
+  }
+}, 60_000);
+it("arms", async () => {
+  for (const who of ["seki", "ganger"] as const) {
+    const a = await jumps.actor(true, who, 60);
+    const sp = 3.5;
+    a.go(0.4, () => ({ speed: sp })); a.go(0.55, (t) => ({ speed: sp, air: -G * t }));
+    for (let k = 1; k <= 78; k++) {
+      const t = k / 60;
+      a.step({ speed: t < 0.35 ? sp * 0.4 : sp });
+      const r = a.rig;
+      const q = [r.armL, r.armR, r.elbowL, r.elbowR, r.wristL, r.wristR].map((n) => { const m = n.rotationQuaternion ?? n.rotation.toQuaternion(); return [m.x, m.y, m.z, m.w].map((x) => +x.toFixed(4)); });
+      out(JSON.stringify({ who, t: +t.toFixed(3), q }));
+    }
+    a.leave();
+  }
+}, 60_000);
+
+const SW = { jab: [0, 0.12, 0.22], kick: [2, 0.3, 0.65, "kick"], hook: [2, 0.3, 0.45], heavy: [0, 0.45, 0.7, "heavy"], baton2: [1, 0.14, 0.3], baton3: [2, 0.24, 0.5], blade1: [0, 0.15, 0.32] } as const;
+it("blows", async () => {
+  for (const full of [true, false]) for (const fps of [60, 30]) for (const [name, [strike, windup, recovery, move]] of Object.entries(SW) as [string, readonly [number, number, number, ("kick" | "heavy")?]][]) {
+    const row: string[] = [];
+    for (const end of [0.2, 0.3, 0.45, 0.6, 0.75, 0.9]) for (const later of [-6, 0, 1, 4]) {
+      const a = await jumps.actor(full, "seki", fps);
+      a.rig.melee = true; a.rig.aiming = true;
+      if (/baton|blade/.test(name)) { a.rig.fists = false; a.rig.blade = name.startsWith("blade"); } else a.rig.fists = true;
+      setWeaponDrawn(a.rig, true, true);
+      a.go(0.8, () => ({ speed: 3.5 }));
+      const n = Math.round(end * fps);
+      let far = 0, farK = 0, left = 0;
+      const falls = end < 0.9 && name !== "jab";
+      for (let k = 1; k < n + fps; k++) {
+        const t = k / fps, since = (k - n) / fps;
+        if (k === n + later) startSwing(a.rig, strike, windup, recovery, { own: true, ...(move ? { move } : {}) });
+        const d = a.step(k < n ? { speed: paceAt(t), crouch: Math.min(1, t / 0.12), moves: { roll: t, blow: k >= n + later } } : { speed: falls ? 3.5 : 1.75, crouch: falls ? 0 : 1, moves: { blow: since - later / fps < windup + recovery }, ...(falls ? { air: -G * since } : {}) });
+        if (k === n + later + Math.round(windup * fps)) left = calmLeft(a.rig);
+        if (k >= Math.min(n, n + later) && d > far) { far = d; farK = k - n; }
+      }
+      row.push(`${later}:${far.toFixed(2)}@${farK}${left > 0 ? `(${left.toFixed(1)})` : ""}`);
+      a.leave();
+      if (later === 4) row.push("|");
+    }
+    out(`${full ? "full" : "old"} ${fps} ${name}: ${row.join(" ")}`);
+  }
+}, 220_000);
+it("one", async () => {
+  for (const full of [true, false]) for (const [name, end, later, strike, windup, recovery, held] of [["jab", 0.6, 4, 0, 0.12, 0.22, "fists"], ["hook", 0.6, 4, 2, 0.3, 0.45, "fists"], ["blade", 0.3, 0, 0, 0.15, 0.32, "blade"], ["jabNone", 0, 4, 0, 0.12, 0.22, "fists"], ["hookNone", 0, 4, 2, 0.3, 0.45, "fists"]] as const) {
+    const a = await jumps.actor(full, "seki", 60);
+    Object.assign(a.rig, { melee: true, aiming: true, fists: held === "fists", blade: held === "blade" });
+    setWeaponDrawn(a.rig, true, true);
+    a.go(0.8, () => ({ speed: 3.5 }));
+    if (end) a.go(end, (t) => ({ speed: 3.3, crouch: Math.min(1, t / 0.12), moves: { roll: t } })); else a.go(0.6, () => ({ speed: 1.75, crouch: 1 }));
+    const r: string[] = [];
+    for (let k = 1; k < 34; k++) {
+      if (k === later + 1) startSwing(a.rig, strike, windup, recovery, { own: true });
+      const d = a.step({ speed: 1.75, crouch: 1, moves: { blow: true } });
+      r.push(`${d.toFixed(3).slice(1)}/${calmLeft(a.rig).toFixed(2)}`);
+    }
+    out(`${full} ${name}: ${r.join(" ")}`);
     a.leave();
   }
 }, 60_000);
