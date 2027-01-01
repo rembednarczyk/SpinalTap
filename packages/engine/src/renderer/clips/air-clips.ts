@@ -4,7 +4,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { calmOver } from "./cut-blow";
 import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollCrouch, rollWeight, stepRoll } from "./roll-clips";
-import { rollAt, setLandingRoll } from "./roll-at";
+import { landingRollAt, setLandingRoll } from "./roll-at";
 
 /*
  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
@@ -83,8 +83,7 @@ const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
 /** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
 export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
   leaveLandingRoll(rig, air);
-  const under = stepRoll(rig, roll, crouch);
-  return roll === null ? rollCrouch(under, rollAt(rig)) : under;
+  return rollCrouch(stepRoll(rig, roll, crouch), landingRollAt(rig));
 };
 
 /**
