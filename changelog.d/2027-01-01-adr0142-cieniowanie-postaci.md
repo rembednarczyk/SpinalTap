@@ -1,0 +1,1 @@
+Nowe cieniowanie postaci do obejrzenia pod ?shading=sheet: płaskie płaty światła i cienia jak na arkuszu animatora, osobny kolor cienia skóry, włosów i ubrań, neony po dwóch stronach twarzy i ciągły kontur. Bez parametru postacie wyglądają jak dotąd (ADR-0142 C2).
