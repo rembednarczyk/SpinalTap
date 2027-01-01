@@ -173,7 +173,7 @@ const bagLacks = (s: Side, ex: number, ey: number, cf: number, nf: number, about
 
 /** The turn the spots `from` .. `to` of the arm hung plumb still lack, held `out` and its forearm `inward` again: about the shoulder, or about the elbow. */
 const lacking = (s: Side, out: number, inward: number, from: number, to: number, aboutElbow: boolean): number => {
-  const { room, sign } = s;
+  const { sign } = s;
   const [c, n, cf, nf] = [Math.cos(out), Math.sin(out) * sign, Math.cos(out - inward), Math.sin(out - inward) * sign];
   const [ex, ey] = [elbow.x * c - elbow.y * n, elbow.x * n + elbow.y * c];
   let most = -Infinity;
