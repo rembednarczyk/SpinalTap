@@ -1,6 +1,6 @@
 fix: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
 
-**Dla gracza:** po skoku z wysokości w biegu postać toczy się po ziemi, zamiast wchodzić głową w chodnik i wisieć nad nim. Puszczenie ruchu, kucnięcie, unik, zwrot, cios i trafienie w trakcie przewrotu nie rzucają już ciałem. Ramiona ustawiają się jak na filmie, na który zgodził się użytkownik 1.01.
+**Dla gracza:** po skoku z wysokości w biegu postać toczy się po ziemi, zamiast wchodzić głową w chodnik i wisieć nad nim. Puszczenie ruchu, kucnięcie, unik, zwrot, cios i trafienie w trakcie przewrotu nie rzucają już ciałem. Ramiona są jak na filmie przyjętym 1.01.
 
 **Przyczyna skoku:** reszta poprzedniej pozy trwała, gdy klip miał już ciało do góry nogami. Teraz strona obrotu idzie za ciałem, a przejście ma limit szybkości (`clips/cut-blow.ts`). Unik zajmuje miejsce przewrotu, a nie kładzie się na nim, i w połowie jest o 0,11 s późniejszy (`clips/air-clips.ts`).
 
@@ -10,7 +10,7 @@ fix: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
 - unik 0,40-0,88 s po lądowaniu: 0,91 | 0,13 m; 0,76 | 0,27 m (S/ladowanie-unik-{main,po}.txt)
 - cios: 0,29 | 0,12 m; trafienie i puszczenie: 1,02 | 0,12 m
 
-`roll-landing.test.ts` sprawdza to samo; na main pada.
+`roll-landing.test.ts` sprawdza to samo; na main pada. Zmienia się też lekko zwykły unik: skok prędkości nie zaczyna w nim przejścia od nowa.
 
 **Granice:** przy 30 kl./s unik 0,67-0,68 s po lądowaniu ma 0,27 m, ganger i policjant do 0,29 m także w zwykłym lądowaniu (main do 0,49). W dawnym ruchu (`?ruch=dawny`) policjant trafiony 0,4 s po lądowaniu ma 0,17 m (main 0,14).
 

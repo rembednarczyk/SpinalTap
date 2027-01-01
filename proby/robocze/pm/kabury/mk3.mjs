@@ -14,3 +14,10 @@ S.idle5=five(A("smg",null,null,"primary",hebi)); S.idle5b={...five(A(null,"pisto
 const gra=(k,o)=>{S[k]={figs:[fig(A("smg",null,null,"primary",hebi),o.yaw??-1.57,0,1,{id:262580162,...o})],from:[0,1.35,6.2],to:[0,1.2,0],fov:.13,w:900,h:900,steps:o.steps??5};};
 gra("s1",{silent:true,yaw:-1.0});gra("s2",{silent:true,yaw:-1.57});gra("s3",{silent:true,yaw:-2.35});gra("s4",{silent:true,yaw:3.14});S.lup={...S.s3,to:[-.25,1.15,0],fov:.035};gra("t1",{silent:true,steps:1});gra("t5",{silent:true,steps:5});gra("t150",{silent:true,steps:150});gra("t5d",{steps:5});gra("t600",{silent:true,steps:600});
 writeFileSync(f,JSON.stringify(S));
+{ const S=JSON.parse(readFileSync(f)); const tess = { ...J("jacket-tessen", "vest-plate"), head: { attachments: [{ point: "head", mesh: "helmet" }] }, legs: { tint: "kevlar" } };
+const P=[...IDS.map(id=>({id})),{id:1100,speed:1.5},{id:1101,speed:4.5},{id:1102,crouch:1},{id:1103,extra:{aim:1}},{id:1104,extra:{hurt:.8}}];
+const sw=(view,look,drawn)=>({figs:P.map((o,i)=>({view,look,yaw:0,drawn,at:[i-4.5,0,0],...o})),from:[0,1.35,9],to:[0,1,0],fov:.3,w:96,h:96,steps:47});
+const c={kind:"enemy",preset:"corpo",look:1},H={kind:"heroine"};
+S.m_smg=sw(e,A("smg",null,null,"primary",hebi),true); S.m_pas=sw(e,A(null,"pistol","baton","secondary",hebi),false);
+S.m_tess=sw(c,A("rifle",null,null,"primary",tess),true); S.m_sekiA=sw(H,A("rifle","pistol","blade","secondary"),false); S.m_sekiB=sw(H,A("shotgun","pistol","baton","secondary"),false);
+writeFileSync(f,JSON.stringify(S)); }

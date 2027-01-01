@@ -3,4 +3,4 @@
 - feat/adr0132-e14i-kabury: 35219996c347768bb748816d10e0fd882d29cfc6, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - fix/ladowanie-przewrot-2: 2f9909a93faf766e78b4787b3273f7d7709e8eb5, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
 - fix/obchodzenie-aut: ff7c83340b9cadf6a979c27d655f63cad2c90368, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
-- feat/seki-biodra: 955ca8ac19913a6916334d56bb821cb7ef003e92, worktree seki-biodra, odtworzenie: git fetch <plik> feat/seki-biodra:feat/seki-biodra
+- feat/seki-biodra: a8f8c1744594712c1bd9b3af82f92bfb6239af66, worktree seki-biodra, odtworzenie: git fetch <plik> feat/seki-biodra:feat/seki-biodra
