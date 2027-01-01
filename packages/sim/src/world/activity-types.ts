@@ -93,4 +93,17 @@ export interface LaneWalk {
   rejoin: number | null;
   /** The delivery van it makes way for, until the van is past it (G-2283). */
   van?: EntityId;
+  /** How it goes by that van: where it was last seen to get on and for how long it has not (s), which way along it (G-2307). */
+  by?: VanPass;
+}
+
+/** A walker beside a delivery van (`makeWayForVan`), gone once the van is past. */
+export interface VanPass {
+  x: number;
+  z: number;
+  held: number;
+  /** The side of the van it steps aside to: 1 its right, -1 its left. */
+  side: 1 | -1;
+  /** Wedged, it goes the other way along the van than it went. */
+  turned: boolean;
 }

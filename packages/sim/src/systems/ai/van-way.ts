@@ -1,5 +1,6 @@
 import type { EntityId, Vec3 } from "@seki/core";
 import { TRAFFIC_ROWS } from "../../content/traffic";
+import type { VanPass } from "../../world/activity-types";
 import type { VehicleState } from "../../world/components";
 import type { SimContext } from "../../world/context";
 import { BODY, SIDE_MARGIN } from "../traffic-bodies";
@@ -18,6 +19,8 @@ const SPARE = 0.05;
 const BACK = 0.6;
 /** Run or pushed further than this from the van's side or nose, it has nothing to wait for there (m). */
 const LEFT = 2;
+/** So long (s) at one place, within so much of it (m), a walker on its way by a van is wedged between it and a wall (G-2307). */
+const [WEDGED, HERE] = [1.5, 0.3];
 
 type Van = { readonly id: EntityId; readonly position: Vec3; readonly yaw: number; readonly vehicle: VehicleState };
 
@@ -46,10 +49,23 @@ const touches = (v: Van, self: Walker): boolean => {
 };
 
 /**
- * Makes way for a van the walker touches: aside, on the side of the van it is on, until the van has room to drive by, then
- * waiting there until the van is past; then back to its route from where it stands. False where no van is in question.
+ * Counts how long the walker has not got on. Once wedged it goes the other way along the van, and wedged so too it tries
+ * from the start again: `before` the van's nose, to the other side of it.
  */
-export const makeWayForVan = (ctx: SimContext, self: Walker): boolean => {
+const watchWedge = (by: VanPass, p: Vec3, before: boolean, dt: number): void => {
+  if (Math.hypot(p.x - by.x, p.z - by.z) > HERE) [by.x, by.z, by.held] = [p.x, p.z, 0];
+  else by.held += dt;
+  if (by.held <= WEDGED) return;
+  if (by.turned && before) by.side = by.side === 1 ? -1 : 1;
+  [by.held, by.turned] = [0, !by.turned];
+};
+
+/**
+ * Makes way for a van the walker touches: aside, on the side of the van it is on, until the van has room to drive by, then
+ * waiting there until the van is past; then back to its route from where it stands. Wedged between the van and a wall it
+ * goes on before the van's nose, and from there across it. False where no van is in question.
+ */
+export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolean => {
   const w = self.passerby.lane;
   const vans = vansOf(ctx);
   const van = w.van === undefined ? vans.find((v) => touches(v, self)) : vans.find((v) => v.id === w.van);
@@ -58,19 +74,29 @@ export const makeWayForVan = (ctx: SimContext, self: Walker): boolean => {
   if (!van || !at || at.fwd < -l - BODY || at.fwd > l + LEFT || Math.abs(at.lat) > half + LEFT) {
     if (w.van !== undefined) {
       delete w.van;
+      delete w.by;
       holdLanePlace(self);
     }
     return false;
   }
   w.van = van.id;
-  const side = at.lat < 0 ? -1 : 1;
-  if (Math.abs(at.lat) >= half + BODY + SIDE_MARGIN + SPARE) {
+  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false });
+  // Only before its nose is the other side in reach.
+  const before = at.fwd > l;
+  if (!before) by.side = at.lat < 0 ? -1 : 1;
+  const { side } = by;
+  const off = at.lat * side;
+  const roomy = off >= half + BODY + SIDE_MARGIN + SPARE;
+  if (roomy) {
+    by.held = 0;
     self.velocity = { x: 0, y: 0, z: 0 };
     self.yaw = Math.atan2(-at.tz * side, at.tx * side);
     return true;
   }
-  const v = w.speed / Math.hypot(1, BACK);
-  self.velocity = { x: (at.tz * side - at.tx * BACK) * v, y: 0, z: (-at.tx * side - at.tz * BACK) * v };
+  watchWedge(by, self.position, before, dt);
+  const [aside, along] = [by.side, by.turned ? BACK : -BACK];
+  const v = w.speed / Math.hypot(aside, along);
+  self.velocity = { x: (at.tz * aside + at.tx * along) * v, y: 0, z: (-at.tx * aside + at.tz * along) * v };
   self.yaw = Math.atan2(self.velocity.x, self.velocity.z);
   return true;
 };
