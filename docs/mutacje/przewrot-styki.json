@@ -6,6 +6,7 @@
     { "nazwa": "kucnięcie pod lądowaniem", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "rollCrouch(stepRoll(rig, roll, crouch), landingRollAt(rig))", "zamiana": "stepRoll(rig, roll, crouch)" },
     { "nazwa": "ręce czekają na ciało", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "begun && calm < Infinity ? readyIn(sw, quick) : strikes", "zamiana": "strikes" },
     { "nazwa": "stopy w ziemi przy potrąceniu", "plik": "packages/engine/src/renderer/ragdoll/ragdolls.ts", "tekst": "Math.max(0, e.low - lowest(rig, e.rd))", "zamiana": "0" },
+    { "nazwa": "trafienie w ciosie po przewrocie", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "const calm = Math.min(", "zamiana": "const calm = swung ? Infinity : Math.min(" },
     { "nazwa": "obrót w klatce potrącenia", "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts", "tekst": "forEach((n, i) => turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w))", "zamiana": "forEach((n, i) => void (i > 0 && turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w)))" },
     { "nazwa": "rzut naprzód", "plik": "packages/engine/src/renderer/ragdoll/pose-rig.ts", "tekst": "now.root.z - from.root.z", "zamiana": "0" }
   ]

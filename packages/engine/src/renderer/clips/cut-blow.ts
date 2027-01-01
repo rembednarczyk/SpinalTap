@@ -383,8 +383,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const turn = !swung && !begun && s.asked === null ? switched(rig, s, speed, low) : null;
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
-  /** What is under way calmly stays so whatever is switched meanwhile, a blow too: only its arms go at its own speed (G-2301). */
-  const calm = swung ? Infinity : Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity);
+  /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
+  const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity);
   s.asked = null;
   s.calm = Infinity;
   const stopped = stopsNow(rig, speed, feet, low);

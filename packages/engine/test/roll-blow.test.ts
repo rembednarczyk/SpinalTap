@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CharacterRig } from "../src/renderer/character-rig";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
-import { startSwing } from "../src/renderer/characters";
+import { startStagger, startSwing } from "../src/renderer/characters";
 import { rotationOf } from "../src/renderer/clips/pose-lay";
 import { calmLeft } from "../src/renderer/clips/cut-blow";
 import { Quaternion } from "../src/babylon";
@@ -55,6 +55,20 @@ describe.each([true, false])("every bone shown %s", (full) => {
           a.leave();
         }
   }, 30_000);
+
+  it("hit in the middle of that blow she comes up no faster either", async () => {
+    for (const [fps, limit] of [[60, 0.11], [30, 0.2]] as const)
+      for (const end of [0.3, 0.45])
+        for (const hit of [0.04, 0.1, 0.2]) {
+          const a = await ready(full, fps, BLOWS.jab);
+          a.go(end, (t) => ({ speed: 3.3, crouch: Math.min(1, t / 0.12), moves: { roll: t } }));
+          strike(a.rig, BLOWS.jab);
+          a.go(hit, (t) => after(BLOWS.jab, t));
+          startStagger(a.rig, 0.45);
+          expect(a.go(0.5, () => ({ crouch: 1 })), `${end} s in, hit ${hit} s after, ${fps} frames a second`).toBeLessThan(limit);
+          a.leave();
+        }
+  });
 });
 
 describe("a blow out of a roll", () => {
