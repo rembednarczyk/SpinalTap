@@ -39,6 +39,8 @@ export interface ArmsNow {
 
 /** The hand is on the grip from so much before the half of the draw, where the weapon changes its place, to so much after it. */
 const ON_GRIP = 0.03;
+/** How much of the pace is even; the rest sets off and comes to rest softly. All soft, a hand made 20 cm in the middle frames. */
+const STEADY = 0.35;
 /** The left hand comes to the fore-end from this share of the way up on. */
 const LEFT_FROM = 0.45;
 /** A hand turns against its forearm by so much: bent, and rolled about it (radians). What the grip asks over that, the weapon turns in the fist. */
@@ -70,9 +72,9 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
 const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly carry: Half; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
   hip: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]] },
   back: {
-    off: 0.45, into: 0.4, ahead: 1,
+    off: 0.45, into: 0.45, ahead: 1,
     reach: { to: [[0.5, 1], [0.3, 1], [0.1, 0.7]], bow: [0.1, 0, -0.1] },
-    carry: { to: [[0, 0.55], [0, 0.9], [0.2, 0.85]], bow: [0.12, 0, 0] },
+    carry: { to: [[0, 0.5], [0, 1], [0.15, 0.85]], bow: [0.2, 0, -0.05] },
     turns: [[[0.05, -0.85, 0.5], [0.5, 0.45, 0.72]]],
   },
   shoulder: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.1, -0.5, -0.85], [0.3, -0.85, 0.45]], [[0.45, 0.75, -0.5], [-0.1, -0.5, -0.85]]] },
@@ -218,8 +220,8 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
   const handNow = chest.multiply(joints[0]).multiply(joints[1]).multiply(joints[2]);
 
   const going = rig.drawn < 0.5;
-  const t = smooth(going ? rig.drawn / (0.5 - ON_GRIP) : (rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
-  const linear = going ? clamp01(rig.drawn / (0.5 - ON_GRIP)) : clamp01((rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
+  const linear = clamp01((going ? rig.drawn : rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
+  const t = smooth(linear) + (linear - smooth(linear)) * STEADY;
   // How far it is the pose's, before and after the way: 0 on it.
   const pose = going ? 1 - smooth(linear / off) : smooth((linear - into) / (1 - into));
   const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], t);

@@ -11,7 +11,7 @@ import { type ReloadMotion, beginReload, reloadDown, reloadReach, tickReload } f
 import { dodgeEye } from "./view-kick";
 import { ViewMelee } from "./view-melee";
 import type { ViewArms, ViewArmsFrame } from "./view-arms";
-import { type ViewmodelPose, fitPose, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
+import { type ViewmodelPose, fitPose, STOWED_RIGHT, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
 import { buildViewmodelProps } from "./viewmodel-props";
 
 /** Over-the-shoulder distance behind the pivot (ADR-0049: 2.7 m before). */
@@ -412,7 +412,8 @@ export class CameraRig {
     tickReload(this.reload, dt);
     // Down and rolled in; loading rounds, it stays there and nudges in with each shell.
     const reloading = reloadDown(this.reload) * (this.reload.reloadRound ? 0.85 + 0.15 * reloadReach(this.reload) : 1);
-    const away = 1 - this.draw * this.draw * (3 - 2 * this.draw) + reloading * 0.35;
+    const stowed = 1 - this.draw * this.draw * (3 - 2 * this.draw);
+    const away = stowed + reloading * 0.35;
     this.viewmodel.setEnabled(fpp && this.draw > 0.02);
     if (endsSwing(target)) this.meleeView.stop();
     const { guard, offset: sw } = this.meleeView.step(target.guard ?? 0, dt, target.air !== undefined);
@@ -420,8 +421,8 @@ export class CameraRig {
     const { hip, ads: aimed } = fitPose(this.pose, view.hip, view.aimed, zoomed);
     const g = this.pose.guard ?? VIEWMODEL_GUARD;
     const base = { x: hip.x + (aimed.x - hip.x) * ads + (g.x - hip.x) * guard, y: hip.y + (aimed.y - hip.y) * ads + (g.y - hip.y) * guard, z: hip.z + (aimed.z - hip.z) * ads + (g.z - hip.z) * guard };
-    // Weapon sways with the walk, sinks and tips down when put away.
-    this.viewmodel.position.x = base.x + Math.sin(t) * 0.012 * bob + sw.x;
+    // Weapon sways with the walk, sinks and tips down when put away, on the side it hangs (ADR-0132 E14j).
+    this.viewmodel.position.x = base.x + Math.sin(t) * 0.012 * bob + stowed * (this.pose.stowed ?? STOWED_RIGHT) + sw.x;
     this.viewmodel.position.y = base.y - Math.abs(Math.cos(t)) * 0.01 * bob - away * 0.32 + sw.y;
     this.viewmodel.position.z = base.z - this.recoil * 0.035 * (1 - 0.5 * ads) + sw.z;
     // Aimed in, the kick goes straight back: tipping up, the muzzle would rise over the crosshair.

@@ -8,6 +8,8 @@ export interface ViewmodelPoint {
 
 /** Where the FPP hand sits for a weapon, from the eye in camera space, and where its muzzle is from the hand. */
 export interface ViewmodelPose {
+  /** How far to the right (m; negative: left) the weapon goes out of the frame, to where it hangs; `STOWED_RIGHT` without it. */
+  readonly stowed?: number;
   readonly hip: ViewmodelPoint;
   /**
    * Aimed down sights (ADR-0019): centred and pulled in, the top of the weapon a little under the
@@ -53,6 +55,8 @@ const deeper = (pose: ViewmodelPose): ViewmodelPose => {
   return { ...pose, hip: { ...hip, y: hip.y - d }, ads: { ...ads, y: ads.y - d }, low: { ...low, y: low.y + d } };
 };
 
+/** The holster, the sling and the blade's handle are on the right. */
+export const STOWED_RIGHT = 0.1;
 /** The pistol as drawn, the hands deeper on its grip; an empty hand takes it too (`weaponHands`). */
 const HANDGUN = deeper(PISTOL);
 
@@ -102,7 +106,7 @@ const POSES: Readonly<Partial<Record<WeaponLook, ViewmodelPose>>> = {
   // Melee weapons stand ready, upright (`VIEW_MELEE_TILT`), the fist low in front of the body at
   // the frame's bottom edge (`fitPose` lifts it just into the frame); the sword's in both fists,
   // nearer the middle, the second fist lower, at the pommel.
-  baton: { ...PISTOL, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
+  baton: { ...PISTOL, stowed: -0.2, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
   blade: { ...PISTOL, hip: { x: 0.14, y: -0.5, z: 0.45 }, low: { y: -0.12, z: 0 } },
   // Bare fists (ADR-0125 etap 3): the viewmodel between them, low in the middle, the fists'
   // bottoms in the frame (`fitPose`); the guard raises them before the face (`view-fists.ts`).
