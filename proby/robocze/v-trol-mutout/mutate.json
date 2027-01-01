@@ -1,0 +1,297 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-trol-mut.json",
+ "ref": "HEAD",
+ "sha": "6e77ab52fb5cadd26d9698d0cbd3ee57c416056a",
+ "baseline": {
+  "files": 5,
+  "tests": 64,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rondo: wyjazd dowolna ulica",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts"
+   ],
+   "key": "5908fbfdd2e72af3"
+  },
+  {
+   "name": "rondo: wjazd dowolna ulica",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/sim/test/trolley-ends.test.ts > (file): Maximum call stack size exceeded"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts"
+   ],
+   "key": "1aba5b45cb70b0a2"
+  },
+  {
+   "name": "rondo dalej niz Lwowska",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/trolley-ends.test.ts > the trolleybuses' lines that ended in the cars' lanes Aleja Tysiąclecia's turns right into Lubartowska's northbound one, no tighter than a 12 m bus turns (G-2326): TypeError: Cannot read properties of undefined (reading 'then')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts"
+   ],
+   "key": "8823856993d00218"
+  },
+  {
+   "name": "krotki odcinek z kazdego ronda",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts"
+   ],
+   "key": "34490518eb2cf305"
+  },
+  {
+   "name": "auta laczone przy krawedzi",
+   "file": "packages/sim/src/content/traffic-junctions.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/sim/test/trolley-ends.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts"
+   ],
+   "key": "e433083b1b4aca4e"
+  },
+  {
+   "name": "tyl auta za krotki",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > what a delivery van reads before it is nobody behind its rear face, a walker or the player pressed against it, and anyone beside it still (G-2325): AssertionError: expected Infinity to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "e41fcb5734829f24"
+  },
+  {
+   "name": "stoi na dobre takze jadac",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 41,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/sim/test/van-wedge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-wedge.test.ts > a walker by a delivery van that stands for the player (G-2306) walks on along it the way its route goes, once the van has stood so for four seconds: AssertionError: expected { along: 1.1999999999999997, …(1) } to deeply equal { along: +0, right: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/van-wedge.test.ts",
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "3283ded633f5318a"
+  },
+  {
+   "name": "czeka za tylem",
+   "file": "packages/sim/src/systems/ai/van-way.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/sim/test/van-people.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/van-people.test.ts > a walker in a delivery van's way walks on from where it stands once the van is past it, gone, or it is itself well off it: TypeError: Cannot read properties of null (reading 'passerby')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/van-people.test.ts"
+   ],
+   "key": "f11e8511b1687439"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja trolejbusow",
+  "mutacje": [
+   {
+    "nazwa": "rondo: wyjazd dowolna ulica",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "q.name === ring.to && meets",
+    "zamiana": "meets",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rondo: wjazd dowolna ulica",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "q.name === ring.from && meets",
+    "zamiana": "meets",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rondo dalej niz Lwowska",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "pts.slice(k, out + 1)",
+    "zamiana": "pts.slice(k)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krotki odcinek z kazdego ronda",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "TROLLEY_RINGS.get(q.name)?.to === c.name &&",
+    "zamiana": "TROLLEY_RINGS.has(q.name) &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts"
+    ]
+   },
+   {
+    "nazwa": "auta laczone przy krawedzi",
+    "plik": "packages/sim/src/content/traffic-junctions.ts",
+    "tekst": "r.use === \"trolley\" || (r.use",
+    "zamiana": "r.use === \"trolley\" || r.use === \"cars\" || (r.use",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/trolley-ends.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tyl auta za krotki",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "if (fwd < -st.half.l || fwd > far)",
+    "zamiana": "if (fwd < -st.half.l + 0.3 || fwd > far)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stoi na dobre takze jadac",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "v.blocked > STANDS && v.v === 0",
+    "zamiana": "v.blocked > STANDS",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-wedge.test.ts",
+     "packages/sim/test/van-people.test.ts"
+    ]
+   },
+   {
+    "nazwa": "czeka za tylem",
+    "plik": "packages/sim/src/systems/ai/van-way.ts",
+    "tekst": "at.fwd < -l || at.fwd > l + LEFT",
+    "zamiana": "at.fwd < -l - BODY || at.fwd > l + LEFT",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/van-people.test.ts"
+    ]
+   }
+  ]
+ }
+}

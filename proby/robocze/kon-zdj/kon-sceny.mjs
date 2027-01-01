@@ -54,6 +54,7 @@ const seria = async (lista, strony, parametry, rozmiar, przyrostek = '') => {
   }
 };
 const SPOKOJ = 'weather=clear&look=full&crowd=off&traffic=off';
+if (CO === 'hebi') await seria(POSTAC.slice(6, 8), ['po', 'przed'], SPOKOJ, [640, 800]);
 if (CO === 'postac') await seria(POSTAC, ['po', 'przed'], SPOKOJ, [640, 800]);
 if (CO === 'gra') {
   for (const s of ['po', 'przed']) {

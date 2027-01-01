@@ -1,19 +1,13 @@
-diff --git a/docs/adr/0132-generator-postaci-z-szesciu-widokow.md b/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
-index cd53573d5..8b74b7d12 100644
---- a/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
-+++ b/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
-@@ -263,7 +263,7 @@ Gotowe: podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm ocena:slepa`, g
- | E4 (zrobione 28.12, #2144) | ciało z siatki szablonu CC0 (skóra i ubranie podstawowe) z szyją dociętą do nowej głowy, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika, E3e | `tools/blender/characters/{hands,neckseam}.py`, `tools/blender/garments/{shoes,finish,garmentbuild}.py`, `garments/buty.json`, `packages/engine/test/whole-figure.{test.ts,glb}` |
- | E6 (zrobione 29.12, #2185) | jeden atlas, rzut rysunku na ubranie, połączenie materiałów, pozostałe samogłoski, krótsze buty z okrągłym noskiem | M | E4 | `tools/blender/garments/{atlas,drawing,whole}.py`, `characters/face.py`, `packages/engine/test/whole-figure{-look.test.ts,.glb}` |
- | E7 (zrobione 29.12, #2195) | Mori w grze z fryzurą A i kwestią o module słuchowym (przyjęte 23.12, tekst w `docs/decyzje.md`; test w `mori-opening.test.ts`), ocena użytkownika | S | E6, użytkownik | `models/{manifest.json,README.md}`, `credits.ts` |
--| E8s | Seki, 27 lat, według wzoru użytkownika z 29.12: sylwetka, twarz z szarymi oczami, bob, pełen zestaw wszczepów głowy i szyi od początku gry, strój „Ostatni kurs” z nowymi spodniami, ochraniaczami i butami; opis i pomiar w `docs/plany/seki-wzor-29-12.md` (zastępuje wariant 1 „Blisko dziś” z 22.12). Wejście do gry: zgoda użytkownika 31.12, 23:15; stara Seki wychodzi z gry w całości, zapis bez zmian. Spodnie na kościach spódnicy liczą się jako spodnie, ciało bez skóry pod ubraniem czyta się z ubrania (`arm-room.ts`, `upper-fit.ts`), a długa broń przy biodrze omija klatkę piersiową (`two-hand-hold.ts`) | L | E4, E6, E7; pełny ruch Seki scalony | `chars/seki/`, `models/seki.vrm`, migawka NPR |
-+| E8s | Seki, 27 lat, według wzoru użytkownika z 29.12: sylwetka, twarz z szarymi oczami, bob, pełen zestaw wszczepów głowy i szyi od początku gry, strój „Ostatni kurs” z nowymi spodniami, ochraniaczami i butami; opis i pomiar w `docs/plany/seki-wzor-29-12.md` (zastępuje wariant 1 „Blisko dziś” z 22.12). Wejście do gry: zgoda użytkownika 31.12, 23:15; stara Seki wychodzi z gry w całości, zapis bez zmian. Spodnie na kościach spódnicy liczą się jako spodnie, ciało bez skóry pod ubraniem czyta się z ubrania (`arm-room.ts`, `upper-fit.ts`), jej ubranie wgniata się pod ręką w każdej pozie (`upper-fit.ts`, `clad`), a długa broń przy biodrze omija klatkę piersiową (`two-hand-hold.ts`) | L | E4, E6, E7; pełny ruch Seki scalony | `chars/seki/`, `models/seki.vrm`, migawka NPR |
- | E8a | Kaito z tego samego kodu: dowód różnorodności, biblioteka części, miary odróżnialności | M | E7 przyjęte | `chars/kaito/`, `parts.json` |
- | E8b | po jednej postaci na PR: Ume, Ren, Oyaji, Kurosawa (garnitur, G-546; płaszcz po próbie z E3f), Genzō, Nao | M przy nowym szablonie, S przy znanym | E8a; od szóstego pliku E13 | `chars/<id>/`, manifest |
- | E9 | poziom zamożności w kartach postaci i stali bywalcy z poziomem z ręki; same części w czterech poziomach robią partie K0–K15 | M | E8a, K15 | karty, `sim/src/content/cast.ts` |
-diff --git a/e2e/__snapshots__/models.spec.ts/rynek-marsz.png b/e2e/__snapshots__/models.spec.ts/rynek-marsz.png
-index 56116e0d9..124a588ac 100644
-Binary files a/e2e/__snapshots__/models.spec.ts/rynek-marsz.png and b/e2e/__snapshots__/models.spec.ts/rynek-marsz.png differ
-diff --git a/e2e/__snapshots__/models.spec.ts/rynek-twarz.png b/e2e/__snapshots__/models.spec.ts/rynek-twarz.png
-index 355ec55c7..3cb57fbfa 100644
-Binary files a/e2e/__snapshots__/models.spec.ts/rynek-twarz.png and b/e2e/__snapshots__/models.spec.ts/rynek-twarz.png differ
+diff --git a/packages/engine/src/renderer/garment-fit.ts b/packages/engine/src/renderer/garment-fit.ts
+index 9a8877c9d..e8e962d3f 100644
+--- a/packages/engine/src/renderer/garment-fit.ts
++++ b/packages/engine/src/renderer/garment-fit.ts
+@@ -221,7 +221,7 @@ const transferWeights = (positions: Float32Array, joints: Float32Array, weights:
+     const d = Math.hypot(bp[b * 3]! - x, bp[b * 3 + 1]! - y, bp[b * 3 + 2]! - z);
+     const f = d <= TRANSFER_FULL ? 1 : Math.max(0, 1 - (d - TRANSFER_FULL) / (TRANSFER_REACH - TRANSFER_FULL));
+     if (f <= 0) continue;
+-    if (f === 1 && body.normals[b * 3 + 2]! > 0) whole.add(v);
++    if (f === 1 && body.normals[b * 3 + 2]! > -0.6) whole.add(v);
+     const mix = new Map<number, number>();
+     for (let k = 0; k < 4; k++) {
+       const own = weights[v * 4 + k]! * (1 - f);

@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
-index a932533a5..aa0b23952 100644
+index a932533a5..33255cb99 100644
 --- a/packages/engine/src/npr/koi-pond.ts
 +++ b/packages/engine/src/npr/koi-pond.ts
 @@ -21,8 +21,8 @@ export const POND = {
@@ -9,7 +9,7 @@ index a932533a5..aa0b23952 100644
 -  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; and how much more light its water gives there: the panes seen edge on are darker than the bar's light was. */
 -  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gain: 0.6 },
 +  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how much more light its water gives there, for the panes seen edge on are darker than the bar's light was, and how much of its colour it loses: at full it outshone the bar. */
-+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gain: 0.6, pale: 0.35 },
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gain: 0.1, pale: 0.35 },
  } as const;
  
  /** The seconds the fish swim by. */
@@ -68,7 +68,7 @@ index ffa2354e2..63bad4740 100644
      board: [1.4, 3.2],
      rose: 0.85,
 diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
-index 9f13b5bd7..2f3778f6d 100644
+index 9f13b5bd7..d0f7b37e3 100644
 --- a/packages/engine/src/npr/wet-mirror.ts
 +++ b/packages/engine/src/npr/wet-mirror.ts
 @@ -36,8 +36,8 @@ export const WET_MIRROR_LOOK = {
@@ -117,8 +117,8 @@ index 9f13b5bd7..2f3778f6d 100644
    lanterns: 6,
    /** The grid's light along the mirrored ray: where it is read (m), how strong, and the most of it. */
    grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.075, most: 0.38, clear: 1 },
-+  /** And where what is mirrored is darker so many times that light in thin streaks towards the eye, so many to a radian and so long (1/m), from and to which roll on: faint ones over the whole street, whose middle mirrors but dark walls and the sky. */
-+  faint: { more: 2, many: 24, long: 0.16, from: [0.45, 0.8] },
++  /** And where what is mirrored is darker so many times that light in thin streaks towards the eye, so many to a radian and so long (1/m), from and to which roll on, and from and to how far off what is mirrored stands (m): faint ones over the middle of the street, which mirrors but far walls and the sky. Before a front they would fill the dark between its panes. */
++  faint: { more: 3.5, many: 24, long: 0.16, from: [0.45, 0.8], past: [6, 12] },
  } as const;
  
  const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -193,7 +193,7 @@ index 9f13b5bd7..2f3778f6d 100644
      light = mix(none, seen * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
    }
 -  gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
-+${grid ? `  light = max(light, air * ${f(L.faint.more)} * smoothstep(${L.faint.from.map(f).join(", ")}, wetNoise(vec2(atan(look.y, look.x) * ${f(L.faint.many)}, away * ${f(L.faint.long)})) * (0.7 + 0.6 * roll)));
++${grid ? `  light = max(light, air * ${f(L.faint.more)} * smoothstep(${L.faint.past.map(f).join(", ")}, hit) * smoothstep(${L.faint.from.map(f).join(", ")}, wetNoise(vec2(atan(look.y, look.x) * ${f(L.faint.many)}, away * ${f(L.faint.long)})) * (0.7 + 0.6 * roll)));
 +` : ""}  gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
  }
  `;
@@ -207,3 +207,392 @@ index 9f13b5bd7..2f3778f6d 100644
    gl_FragColor = vec4(wetLit(wetScreen(light), on * clear * min(1.5 * wet.x, 1.0)), 1.0);
  }
  `;
+diff --git a/packages/engine/test/koi-pond.test.ts b/packages/engine/test/koi-pond.test.ts
+index 844ef9f02..6d55db0ac 100644
+--- a/packages/engine/test/koi-pond.test.ts
++++ b/packages/engine/test/koi-pond.test.ts
+@@ -28,7 +28,7 @@ import { venueBoards } from "../src/renderer/mapcity/venue-plan";
+ import { find, front, near } from "./facade2077-mesh";
+ import { nullRenderer } from "./fixtures/null-renderer";
+ import { functionText, glslProgram } from "./glsl-functions";
+-import { band } from "./wet-look";
++import { EYES, band, dot, strip } from "./wet-look";
+ import { WATER as PUDDLE, type WetScene, light, streetAt, traced } from "./wet-scene";
+ 
+ /** Before Neon Koi (world m): the shop windows ask where they stand since the clinic's share one light (`shopLine`). */
+@@ -428,9 +428,9 @@ describe("the depth of the water", () => {
+ });
+ 
+ describe("the water in the wet street", () => {
+-  const { x: [x0, x1], y: [y0, y1], z, gain } = POND.street;
++  const { x: [x0, x1], y: [y0, y1], z, gain, pale } = POND.street;
+   const trace = glslProgram(wetTraceFragment("high", true), [], { texture: () => [0, 0, 0, 0] });
+-  const more = (p: readonly number[], c: readonly number[] = [0.1, 0.9, 1]): number => trace.call("pondGain", [[...p], [...c]]).value as number;
++  const more = (p: readonly number[], c: readonly number[] = [0.1, 0.9, 1]): number => trace.call("pondOn", [[...p], [...c]]).value as number;
+ 
+   it("is told from the rest by the place of the three windows on their wall", () => {
+     const { base } = koi.f.b;
+@@ -444,32 +444,32 @@ describe("the water in the wet street", () => {
+     expect([Math.abs(y0 - foot), Math.abs(y1 - head)].every((d) => d < 0.11)).toBe(true);
+     const mid = [(x0 + x1) / 2, (y0 + y1) / 2, z];
+     for (const [i, lo, hi] of [[0, x0, x1], [1, y0, y1], [2, z - 0.8, z + 0.8]] as const)
+-      expect([lo - 0.05, lo + 0.05, hi - 0.05, hi + 0.05].map((v) => more(mid.map((m, k) => (k === i ? v : m))))).toEqual([0, gain, gain, 0].map((v) => expect.closeTo(v, 6)));
++      expect([lo - 0.05, lo + 0.05, hi - 0.05, hi + 0.05].map((v) => more(mid.map((m, k) => (k === i ? v : m))))).toEqual([0, 1, 1, 0].map((v) => expect.closeTo(v, 6)));
+   });
+ 
+   it("is what is turquoise there: not the lantern before the windows, nor a grey thing", () => {
+     const mid = [(x0 + x1) / 2, (y0 + y1) / 2, z];
+-    const red = (r: number): number => more(mid, [r, 0.9, 1]) / gain;
++    const red = (r: number): number => more(mid, [r, 0.9, 1]);
+     expect([red(0.9 * 0.38), red(0.9 * 0.6), red(0.9 * 0.82)]).toEqual([1, 0.5, 0].map((v) => expect.closeTo(v, 6)));
+     for (const c of [[1, 0.5, 0.1], [0.4, 0.4, 0.4], [1, 0.1, 0.4]]) expect(more(mid, c)).toBe(0);
+     // The water itself has all of it.
+-    expect(more(mid, light(mean(pane(1).map((s) => s.now))))).toBeCloseTo(gain, 6);
++    expect(more(mid, light(mean(pane(1).map((s) => s.now))))).toBeCloseTo(1, 6);
+   });
+ 
+-  it("shines 1.6 times as bright in the puddles under the windows by night, as it is by day, and no brighter beside them", () => {
++  it("shines 1.1 times as bright in the puddles under the windows by night, as it is by day, and no brighter beside them", () => {
+     const TURQUOISE = [0.13, 0.85, 0.95] as const;
+     /** The light in a puddle 12 m from a wall that is all of one colour, 2.5 m up it, over the same wall's a street farther off. */
+     const beside = (x: number, night: number, color: readonly [number, number, number] = TURQUOISE): number => {
+       const [here, there] = [z, z - 40].map((at) => {
+         const scene: WetScene = { eye: [x, 1.6, at - 12], boxes: [{ lo: [x - 90, 0, at], hi: [x + 90, 6, at + 1], color }], mark: () => PUDDLE, sky: [0, 0, 0, night] };
+         const p = streetAt(scene, 0.5, 0.204);
+-        const bright = band([p[0], p[2]], Math.hypot(1.6, p[2] - at + 12), 1.6) > 0.42 ? 1.26 : 0.74;
+-        return traced(scene, 0.5, 0.204)![1]! / bright;
++        const bright = strip(band([p[0], p[2]], Math.hypot(1.6, p[2] - at + 12), 1.6));
++        return dot(traced(scene, 0.5, 0.204)!, EYES) / bright;
+       }) as [number, number];
+       return here / there;
+     };
+     expect(beside(318, 1)).toBeCloseTo(1 + gain, 2);
+-    expect(gain).toBe(0.6);
++    expect([gain, pale]).toEqual([0.1, 0.35]);
+     expect(beside(318, 0.5)).toBeCloseTo(1 + gain / 2, 2);
+     expect(beside(318, 0)).toBeCloseTo(1, 2);
+     expect([beside(328, 1), beside(307, 1), beside(318, 1, [1, 0.5, 0.1])]).toEqual([1, 1, 1].map((v) => expect.closeTo(v, 2)));
+diff --git a/packages/engine/test/wet-ground.test.ts b/packages/engine/test/wet-ground.test.ts
+index 97207565a..661235c16 100644
+--- a/packages/engine/test/wet-ground.test.ts
++++ b/packages/engine/test/wet-ground.test.ts
+@@ -178,7 +178,7 @@ describe("the street of a phone", () => {
+       const across = (ax * r[2] - az * r[0]) / (level * (0.12 + 0.02 * d + 0.1 * roll));
+       const up = (r[1] / level - ay / far) / 0.22;
+       const k = 0.6 * Math.exp(-across * across - up * up);
+-      const on = circle(far, ay, d * d * 0.0006) * (far < 2.65 ? 1 : 0);
++      const on = circle(far, ay) * (far < 2.65 ? 1 : 0);
+       expect(street(p, lamps(lamp)), `${x} ${z}`).toEqual(made(p, lamp[1].map((c) => c * k), { on }).map((v) => near(v, 5)));
+       if (k > peak.much) Object.assign(peak, { z, much: k });
+     }
+@@ -190,12 +190,11 @@ describe("the street of a phone", () => {
+     expect(street([0, 0, 1.2], lamps([[0, 5.5, -2.9], [1, 1, 1]]))).toEqual(street([0, 0, 1.2]).map((x) => near(x)));
+   });
+ 
+-  it("has the hard circle of every lamp, a dim one's as much weaker, all eight of them", () => {
++  it("has the circle of every lamp, a dim one's as much weaker, all eight of them", () => {
+     const p: V3 = [0.5, 0, 9];
+-    const { d } = ray(p);
+     for (const [off, red, y] of [[0, 1, 6], [1.2, 0.1, 6], [2.2, 1, 6], [2.4, 1, 6], [0, 1, 3.2]] as const) {
+       // Behind the place, so that it is not mirrored there as well.
+-      const on = circle(Math.max(off, 0.1), y, d * d * 0.0006) * Math.min(1, 4 * red);
++      const on = circle(Math.max(off, 0.1), y) * Math.min(1, 4 * red);
+       const black: readonly [V3, V3] = [[90, 6, 90], [0, 0, 0]];
+       expect(street(p, lamps(...Array.from({ length: 7 }, () => black), [[0.5, y, 9 - off], [red, 0, 0]])), `${off} ${y}`).toEqual(made(p, [0, 0, 0], { on }).map((v) => near(v, 4)));
+     }
+@@ -203,8 +202,7 @@ describe("the street of a phone", () => {
+ 
+   it("has the circles dry with it from two thirds on", () => {
+     const p: V3 = [0.5, 0, 9];
+-    const { d } = ray(p);
+-    for (const wetness of [0.1, 0.3, 0.6, 0.7]) expect(street(p, { ...lamps([[0.5, 6, 9], [1, 0, 0]]), wetness }), String(wetness)).toEqual(made(p, [0, 0, 0], { on: circle(0.1, 6, d * d * 0.0006), wetness }).map((v) => near(v, 4)));
++    for (const wetness of [0.1, 0.3, 0.6, 0.7]) expect(street(p, { ...lamps([[0.5, 6, 9], [1, 0, 0]]), wetness }), String(wetness)).toEqual(made(p, [0, 0, 0], { on: circle(0.1, 6), wetness }).map((v) => near(v, 4)));
+   });
+ 
+   describe("the thin streaks of the lights over the street", () => {
+diff --git a/packages/engine/test/wet-light.test.ts b/packages/engine/test/wet-light.test.ts
+index 1d0d10880..c8dfa54d1 100644
+--- a/packages/engine/test/wet-light.test.ts
++++ b/packages/engine/test/wet-light.test.ts
+@@ -33,7 +33,7 @@ const mist = (f: NeonField): number[] => {
+ const lamp = (by: Kind, more: Partial<NeonSource> = {}): NeonSource => ({ x: 8.5, y: 3, z: 8.5, color: [0.2, 0.3, 1], power: 1, reach: 8, ...(by === "neon" ? {} : { by }), ...more });
+ const KINDS = ["neon", "own", "venue", "shop", "lamp", "rod"] as const;
+ const AMBER = [1, 0.6, 0.2] as const;
+-const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 11, shop: 2.4, lamp: 0.2, rod: 1.2 };
++const SHARE: Readonly<Record<Kind, number>> = { neon: 2.2, own: 1.3, venue: 5, shop: 2.4, lamp: 0.2, rod: 1.2 };
+ /** The street's strength under a light `flat` metres aside, before it goes out with the distance. */
+ const under = (by: Kind, power: number, flat = 0, share = SHARE[by]): number => {
+   const its = share * power * neonFalloff(Math.hypot(flat, 2.58), 8);
+@@ -58,14 +58,14 @@ describe("the light on the wet street", () => {
+     expect([r, g, b].map((c) => c / a)).toEqual(pale.map((c) => near(c / Math.max(...pale), 1)));
+   });
+ 
+-  it("goes out from 2.4 m of a front on and is gone at 4.8, of a venue's from 0.4 to 4.6, of a sign's board from 1.4 to 3.2; a lantern, a rod and a lamp over the street reach on", () => {
++  it("goes out from 2.4 m of a front on and is gone at 4.8, of a venue's from its foot to 4.4, of a sign's board from 1.4 to 3.2; a lantern, a rod and a lamp over the street reach on", () => {
+     const n = [0, 0, -1] as const;
+     /** What of a light is left some metres aside of it. */
+     const left = (by: Kind, flat: number, more: Partial<NeonSource> = {}): number => street(lit([lamp(by, { power: 6, ...more })]), 8 + flat, 8)[3]! / under(by, 6 * (more.n ? 0.5 : 1), flat, more.color ? 0.9 : SHARE[by]);
+     const fades = (from: number, to: number, flat: number): number => Math.min(1, Math.max(0, (to - flat) / (to - from))) ** 2;
+     for (const flat of [1, 2, 3, 4, 5]) {
+       expect(left("shop", flat), `shop ${flat}`).toBeCloseTo(fades(2.4, 4.8, flat), 1);
+-      expect(left("venue", flat, { power: 2 }) * 3, `venue ${flat}`).toBeCloseTo(fades(0.4, 4.6, flat), 1);
++      expect(left("venue", flat, { power: 2 }) * 3, `venue ${flat}`).toBeCloseTo(fades(0, 4.4, flat), 1);
+       expect(left("shop", flat, { color: AMBER }), `warm ${flat}`).toBeCloseTo(fades(2.4, 4.8, flat), 1);
+       expect(left("own", flat), `own ${flat}`).toBeCloseTo(fades(1.4, 3.2, flat), 1);
+       expect(left("neon", flat, { n }) / left("neon", 0, { n }), `board ${flat}`).toBeCloseTo(fades(1.4, 3.2, flat), 0);
+@@ -90,7 +90,7 @@ describe("the light on the wet street", () => {
+     // 400 to 3: at a fifth of the strength it is as much as a neon's.
+     expect(blue("own", "neon", 0.2)).toBeCloseTo(3 / 400 / 0.2 ** 3, 1);
+     // A lamp's own colour is a quarter of its light; beside a venue's blue as strong the red of it is there.
+-    const [r, , b] = street(lit([lamp("lamp", { power: 3 / 0.2 / neonFalloff(2.58, 8), color: [1, 0, 0] }), lamp("venue", { power: 3 / 11 / neonFalloff(2.58, 8), color: [0, 0, 1] })]), 8, 8) as [number, number, number];
++    const [r, , b] = street(lit([lamp("lamp", { power: 3 / 0.2 / neonFalloff(2.58, 8), color: [1, 0, 0] }), lamp("venue", { power: 3 / 5 / neonFalloff(2.58, 8), color: [0, 0, 1] })]), 8, 8) as [number, number, number];
+     expect(b / r).toBeCloseTo((1 + 0.75 * 0.95) / (1 - 0.75 * 0.5), 0);
+     // A warm front beside a pink one of the same strength: 0.3 to 3.
+     const [wr, wg] = street(lit([lamp("shop", { power: 3 / 0.9 / neonFalloff(2.58, 8), color: [1, 1, 0] }), lamp("shop", { power: 3 / 2.4 / neonFalloff(2.58, 8), color: [1, 0, 0.5] })]), 8, 8) as [number, number];
+@@ -162,15 +162,15 @@ describe("the mist of the wet look", () => {
+     held = () => [...hue, 1].map((c) => Math.sqrt((c * light) / 12));
+     return call("neonHaze", [[400, 0, 0], 400], { neonAir: [0, steps, 1, 1000] });
+   };
+-  /** The light on the way before the puffs, as without the look: 0.18 of it a metre, from 10 to 50 m on. On a computer a street's far end has 1.24 of it, 62% of that amber. */
++  /** The light on the way before the puffs, as without the look: 0.18 of it a metre, from 10 to 50 m on. On a computer a street's far end has 1.3 of it, 62% of that amber. */
+   const own = (light: number, steps = 8): [number, number, number] => {
+     const edge = (i: number): number => 400 * (i / steps) ** 1.6;
+-    const lamps = hexOf("#e8934a");
++    const lamps = hexOf("#f08c66");
+     const amber = lamps.map((v) => v / (0.2126 * lamps[0]! + 0.7152 * lamps[1]! + 0.0722 * lamps[2]!));
+     return [0, 1, 2].map((c) => Array.from({ length: steps }, (_, i) => {
+       const at = (edge(i) + edge(i + 1)) / 2;
+       const end = steps === 8 ? ease(32, 46, at) * (1 - ease(88, 104, at)) : 0;
+-      return (edge(i + 1) - edge(i)) * ease(10, 50, at) * (1 + ((1 + (amber[c]! - 1) * 0.62) * 1.24 - 1) * end);
++      return (edge(i + 1) - edge(i)) * ease(10, 50, at) * (1 + ((1 + (amber[c]! - 1) * 0.62) * 1.3 - 1) * end);
+     }).reduce((a, b) => a + b) * 0.1792 * (light / (1 + 3 * light))) as [number, number, number];
+   };
+   const puffed = (x: number): number => { const k = x * (0.76 + 3.4 * x); return k / (1 + k / 0.26); };
+@@ -181,11 +181,11 @@ describe("the mist of the wet look", () => {
+     expect(haze(12)[0]).toBeLessThan(0.26);
+   });
+ 
+-  it("is on a phone 36% of that and leans to violet: less green, more blue", () => {
++  it("is on a phone 35% of that and leans to violet: a little less green, more blue", () => {
+     for (const light of [0.02, 0.6]) {
+       const c = haze(light, 3);
+-      const top = puffed(own(light, 3)[0] * 0.36);
+-      expect(c, String(light)).toEqual([1, 0.84, 1.2].map((k) => near(top * k ** 1.1)));
++      const top = puffed(own(light, 3)[0] * 0.35);
++      expect(c, String(light)).toEqual([1, 0.96, 1.2].map((k) => near(top * k ** 1.1)));
+     }
+     // Told by its readings: the computer's eight are but warm far off.
+     const [r, g, b] = haze(0.1, 8) as [number, number, number];
+diff --git a/packages/engine/test/wet-look.ts b/packages/engine/test/wet-look.ts
+index a5114cfd9..d511eaf81 100644
+--- a/packages/engine/test/wet-look.ts
++++ b/packages/engine/test/wet-look.ts
+@@ -48,11 +48,10 @@ export const screen = (c: C): number[] => {
+   const k = top > 0.6 ? (0.6 + 0.4 * (1 - Math.exp((0.6 - top) / 0.4))) / top : 1;
+   return c.map((x) => (Math.max(x, 0) * k) ** (1 / 2.2));
+ };
+-/** The circle of a street lamp's light: 2.25 m, 70% of it outside of 1.2375 m, from a lamp 3.4 m up; none from one under 3 m. */
+-export const circle = (d: number, under: number, soft: number): number => {
+-  const e = 0.03 + Math.min(soft, 0.3);
+-  return ease(3, 3.4, under) * (1 - ease(2.25 - e, 2.25 + e, d)) * (0.7 + 0.3 * (1 - ease(1.2375 - e, 1.2375 + e, d)));
+-};
++/** The circle of a street lamp's light: 2.25 m, going out over the last 40% of that, brightest under the lamp and 70% of it from 1.35 m, from a lamp 3.4 m up; none from one under 3 m. */
++export const circle = (d: number, under: number): number => ease(3, 3.4, under) * (1 - ease(1.35, 2.25, d)) * (0.7 + 0.3 * (1 - ease(0, 1.35, d)));
++/** How bright the brush leaves a band of what is mirrored: a dark one and a bright one. */
++export const strip = (roll: number): number => (roll > 0.42 ? 1.1 : 0.55);
+ /** A place of the street in so much of a circle. */
+ export const inCircle = (c: C, on: number): number[] => {
+   const its = dot(c, EYES);
+@@ -60,11 +59,11 @@ export const inCircle = (c: C, on: number): number[] => {
+   const over = Math.min(on * 1.3, 1) * 0.8 * (1 - ease(0.2, 0.5, its));
+   return c.map((x, i) => mix(x + lamp[i]! * 0.075 * on, lamp[i]! * (its + 0.075 * on), over));
+ };
+-/** What the street takes of a thing by night: 88% of a light 1.36 times as clear, of a white one 32% of that; of a dark thing 16% in the night's violet. */
++/** What the street takes of a thing by night: 76% of a light 1.36 times as clear, of a white one 32% of that; of a dark thing 16% in the night's violet. */
+ export const glow = (c: C): number[] => {
+   const [top, its] = [Math.max(...c), dot(c, EYES)];
+   const coloured = ease(0.12, 0.42, 1 - Math.min(...c) / Math.max(top, 0.0001));
+   const night = hue("#523a6a");
+   const lit = ease(0.14, 0.5, top / mix(3.2, 1, coloured));
+-  return c.map((x, i) => mix(night[i]! * its * 0.2, Math.max(mix(its, x, 1.36), 0) * mix(0.32, 1, coloured) * 0.88 * (1 - 0.13 * ease(0.2, 0.5, (Math.min(c[0]!, c[2]!) - c[1]!) / Math.max(top, 0.0001))), lit));
++  return c.map((x, i) => mix(night[i]! * its * 0.2, Math.max(mix(its, x, 1.36), 0) * mix(0.32, 1, coloured) * 0.76 * (1 - 0.13 * ease(0.2, 0.5, (Math.min(c[0]!, c[2]!) - c[1]!) / Math.max(top, 0.0001))), lit));
+ };
+diff --git a/packages/engine/test/wet-mirror.test.ts b/packages/engine/test/wet-mirror.test.ts
+index 547fbe593..8a6cdc348 100644
+--- a/packages/engine/test/wet-mirror.test.ts
++++ b/packages/engine/test/wet-mirror.test.ts
+@@ -82,21 +82,21 @@ describe("the small picture the march reads", () => {
+ });
+ 
+ describe("what glows in the street by night", () => {
+-  it("is 88% of the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 20% of itself in the night's violet", () => {
++  it("is 76% of the light itself, clearer than it is, from 0.5 on; under 0.14 a thing is 20% of itself in the night's violet", () => {
+     for (const c of [[0.13, 0.01, 0.02], [0.15, 0.01, 0.02], [0.3, 0.05, 0.1], [0.49, 0.1, 0.1], [0.51, 0.1, 0.1], [2, 0.3, 0.9], [0.1, 0.1, 0.1], [0.4, 0.4, 0.4], [0.5, 0.42, 0.45], [1.5, 1.5, 1.5], [1.7, 1.1, 1.3]]) expect(vec("wetGlow", [c]), c.join()).toEqual(glow(c).map((v) => near(v)));
+     const dark = [0.13, 0.01, 0.02];
+     expect(vec("wetGlow", [dark])).toEqual(hue("#523a6a").map((v) => near(v * 0.2 * dot(dark, EYES))));
+     // Red alone, over the second: 1.36 times as far from its grey.
+     const [r] = vec("wetGlow", [[1, 0, 0]]) as [number];
+-    expect(r).toBeCloseTo(0.88 * (0.2126 + 1.36 * (1 - 0.2126)), 6);
++    expect(r).toBeCloseTo(0.76 * (0.2126 + 1.36 * (1 - 0.2126)), 6);
+   });
+ 
+   it("is of a grey thing 32% of that, and only where it is 3.2 times as bright", () => {
+-    expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.88 * 0.32 * 1.61, 6);
++    expect(vec("wetGlow", [[1.61, 1.61, 1.61]])[1]).toBeCloseTo(0.76 * 0.32 * 1.61, 6);
+     const grey = (x: number): number => vec("wetGlow", [[x, x, x]])[1]! / x;
+     expect(grey(0.44)).toBeCloseTo(0.2 * hue("#523a6a")[1]!, 6);
+     expect(grey(0.47)).toBeGreaterThan(grey(0.44));
+-    expect(grey(1.55)).toBeLessThan(0.88 * 0.32);
++    expect(grey(1.55)).toBeLessThan(0.76 * 0.32);
+   });
+ });
+ 
+@@ -122,11 +122,13 @@ describe("the light of the grid along a mirrored ray", () => {
+   });
+ });
+ 
+-describe("the hard circle of a lamp's light", () => {
+-  it("is 2.25 m wide, brighter to 1.24 m, of a lamp that hangs higher than 3 m and wholly from 3.4", () => {
+-    for (const d of [0, 1.2, 1.23, 1.25, 1.3, 2, 2.2, 2.24, 2.26, 2.3, 3]) for (const under of [2.9, 3.1, 3.3, 3.5, 6]) for (const soft of [0, 0.1, 0.5]) expect(last.call("wetCircle", [d, under, soft]).value).toBeCloseTo(circle(d, under, soft), 9);
+-    const at = (d: number, under = 6): number => last.call("wetCircle", [d, under, 0]).value as number;
+-    expect([at(1.2), at(1.28), at(2.21), at(2.29), at(0, 2.99), at(0, 3.41)]).toEqual([1, 0.7, 0.7, 0, 0, 1].map((v) => near(v)));
++describe("the circle of a lamp's light", () => {
++  it("is 2.25 m wide without a rim, going out from 1.35 m on, of a lamp that hangs higher than 3 m and wholly from 3.4", () => {
++    for (const d of [0, 0.7, 1.34, 1.36, 1.5, 1.8, 2, 2.2, 2.24, 2.26, 3]) for (const under of [2.9, 3.1, 3.3, 3.5, 6]) expect(last.call("wetCircle", [d, under]).value).toBeCloseTo(circle(d, under), 9);
++    const at = (d: number, under = 6): number => last.call("wetCircle", [d, under]).value as number;
++    expect([at(0), at(1.35), at(1.8), at(2.25), at(0, 2.99), at(0, 3.41)]).toEqual([1, 0.7, 0.35, 0, 0, 1].map((v) => near(v)));
++    // Nowhere does it fall by more than an eighth of it in ten centimetres: the brown disc with a rim is gone.
++    for (let d = 0; d < 2.4; d += 0.05) expect(at(d) - at(d + 0.1)).toBeLessThan(0.125);
+   });
+ 
+   it("lifts the stone by 0.075 in the lamp's amber, of which it takes 80%, and leaves what already shines there", () => {
+diff --git a/packages/engine/test/wet-mix.test.ts b/packages/engine/test/wet-mix.test.ts
+index 822bf07c3..8a66ec88a 100644
+--- a/packages/engine/test/wet-mix.test.ts
++++ b/packages/engine/test/wet-mix.test.ts
+@@ -74,19 +74,19 @@ describe("the wet street with its reflection", () => {
+   });
+ });
+ 
+-describe("the hard circles of the street lamps", () => {
++describe("the circles of the street lamps", () => {
+   const scene = (lamps: readonly (readonly number[])[], wetness = 1): WetScene => ({ boxes: [], stone: [0.1, 0.08, 0.2], lamps, wetness });
+   /** The street with and without the lamps at `off` metres beside a lamp's foot. */
+   const at = (off: number, lamps: (x: number, z: number) => readonly (readonly number[])[], wetness = 1) => {
+     const [u, v] = [0.5, 0.25];
+     const p = streetAt(scene([]), u, v);
+-    return { lit: mixed(scene(lamps(p[0] + off, p[2]), wetness), u, v, [0, 0, 0]).slice(0, 3), plain: mixed(scene([], wetness), u, v, [0, 0, 0]).slice(0, 3), ...place(scene([]), u, v) };
++    return { lit: mixed(scene(lamps(p[0] + off, p[2]), wetness), u, v, [0, 0, 0]).slice(0, 3), plain: mixed(scene([], wetness), u, v, [0, 0, 0]).slice(0, 3) };
+   };
+ 
+   it("lie on top of what is mirrored, 2.25 m round each lamp's foot, as much as the lamp shines", () => {
+     for (const [off, weight, y] of [[0, 1, 6], [1, 0.4, 6], [1.5, 1, 6], [2.2, 1, 6], [2.35, 1, 6], [0, 1, 3.2], [0, 1, 2.5]] as const) {
+-      const { lit, plain, away, down } = at(off, (x, z) => [[0, 0, 0, 0], [x, y, z, weight]]);
+-      const on = weight * circle(off, y, away / 360 / Math.max(down, 0.05));
++      const { lit, plain } = at(off, (x, z) => [[0, 0, 0, 0], [x, y, z, weight]]);
++      const on = weight * circle(off, y);
+       expect(lit, `${off} ${y}`).toEqual(inCircle(plain, on).map((x) => near(x)));
+     }
+     const { lit, plain } = at(0, (x, z) => [[x, 6, z, 1]]);
+@@ -98,27 +98,8 @@ describe("the hard circles of the street lamps", () => {
+     const eighth = at(0, (x, z) => [...Array.from({ length: 7 }, () => [x + 1.7, 6, z, 1]), [x, 6, z, 1]]);
+     expect(eighth.lit).toEqual(one.lit.map((x) => near(x)));
+     for (const wetness of [0.1, 0.3, 0.6, 0.7]) {
+-      const { lit, plain, away, down } = at(0, (x, z) => [[x, 6, z, 1]], wetness);
+-      expect(lit).toEqual(inCircle(plain, circle(0, 6, away / 360 / down) * Math.min(1, 1.5 * wetness)).map((x) => near(x)));
++      const { lit, plain } = at(0, (x, z) => [[x, 6, z, 1]], wetness);
++      expect(lit).toEqual(inCircle(plain, circle(0, 6) * Math.min(1, 1.5 * wetness)).map((x) => near(x)));
+     }
+   });
+-
+-  it("are as soft at the edge as a pixel is wide on the street, a flat look's too", () => {
+-    // From 12 m the eye looks down by 0.13, and the edge is 28 cm soft.
+-    const v = 0.384;
+-    const p = streetAt(scene([]), 0.5, v);
+-    const { away, down } = place(scene([]), 0.5, v);
+-    expect([down < 0.14, away / 360 / down < 0.29]).toEqual([true, true]);
+-    const plain = mixed(scene([]), 0.5, v, [0, 0, 0]).slice(0, 3);
+-    for (const off of [2.02, 2.48]) expect(mixed(scene([[p[0] + off, 6, p[2], 1]]), 0.5, v, [0, 0, 0]).slice(0, 3)).toEqual(inCircle(plain, circle(off, 6, away / 360 / down)).map((x) => near(x)));
+-  });
+-
+-  it("have no edge narrower than a pixel far off, nor softer than 33 cm", () => {
+-    // Seen flat, a pixel is wide on the street.
+-    const far: WetScene = scene([]);
+-    const p = streetAt(far, 0.5, 0.47);
+-    const { away, down } = place(far, 0.5, 0.47);
+-    const plain = mixed(far, 0.5, 0.47, [0, 0, 0]).slice(0, 3);
+-    for (const off of [1.95, 2.1, 2.4, 2.6]) expect(mixed(scene([[p[0] + off, 6, p[2], 1]]), 0.5, 0.47, [0, 0, 0]).slice(0, 3), String(off)).toEqual(inCircle(plain, circle(off, 6, away / 360 / Math.max(down, 0.05))).map((x) => near(x)));
+-  });
+ });
+diff --git a/packages/engine/test/wet-trace.test.ts b/packages/engine/test/wet-trace.test.ts
+index 9069166c4..d18285933 100644
+--- a/packages/engine/test/wet-trace.test.ts
++++ b/packages/engine/test/wet-trace.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { band, film, glow } from "./wet-look";
++import { band, ease, film, glow, noise, strip } from "./wet-look";
+ import { type Box, EYE, type P3, RIM, STONE, WATER, type WetScene, light, seenAt, streetAt, traced } from "./wet-scene";
+ import { PIXELS, STREET } from "./wet-street";
+ 
+@@ -76,7 +76,7 @@ describe("at the edge of the picture", () => {
+   const much = (u: number, v = 0.37): number => {
+     const p = streetAt(wall, u, v);
+     const roll = band([p[0], p[2]], Math.hypot(p[0], 1.6, p[2]), 1.6);
+-    return red(traced(wall, u, v)) / all / (roll > 0.42 ? 1.26 : 0.74);
++    return red(traced(wall, u, v)) / all / strip(roll);
+   };
+ 
+   it("gives way to the sky and the grid over 8% of its width", () => {
+@@ -146,6 +146,51 @@ describe("the picture a reflection is read from", () => {
+   });
+ });
+ 
++describe("the middle of the street, which mirrors but dark walls", () => {
++  const GRID = [0.3, 0.2, 0.4, 0.35] as const;
++  const wall = (color: P3, night = 1, grid = true, z = 30): WetScene => ({ boxes: [{ lo: [-90, 0, z], hi: [90, 40, z + 1], color }], sky: [0, 0, 0, night], stone: [0, 0, 0], ...(grid ? { grid: () => GRID } : {}) });
++  /** The grid's light along any ray here: the same at each of its six readings. */
++  const [, , , strong] = GRID.map((c) => c * c * 12) as [number, number, number, number];
++  const air = GRID.slice(0, 3).map((c) => (0.075 * 23.2 * c * c * 12 * strong) / (0.4 + strong));
++  const held = air.map((c) => c / (1 + Math.max(...air) / 0.38));
++  const PLACES = Array.from({ length: 90 }, (_, i) => [0.2 + 0.0068 * i, 0.3 + 0.0014 * ((i * 17) % 90)] as const);
++  /** How much of that light a place has: thin streaks towards the eye, stronger in the brush's bright bands. */
++  const streak = ([u, v]: readonly [number, number]): number => {
++    const [x, , z] = streetAt(wall([0, 0, 0]), (Math.floor(u * 640) + 0.5) / 640, (Math.floor(v * 360) + 0.5) / 360);
++    const away = Math.hypot(x, 1.6, z);
++    return 3.5 * ease(0.45, 0.8, noise(Math.atan2(z, x) * 24, away * 0.16) * (0.7 + 0.6 * band([x, z], away, 1.6)));
++  };
++
++  it("has the light over the street in faint streaks towards the eye, 3.5 times the grid's in the brightest, most of it none", () => {
++    const much = PLACES.map(streak);
++    PLACES.forEach((at, i) => expect(traced(wall([0, 0, 0]), ...at), at.join()).toEqual(held.map((c) => expect.closeTo(c * much[i]!, 3))));
++    expect(much.filter((k) => k > 1).length).toBeGreaterThan(3);
++    expect(much.filter((k) => k === 0).length).toBeGreaterThan(30);
++  });
++
++  it("has none of them before a front within 6 m and all of them from 12 m on", () => {
++    // A place in a streak, with the wall so far behind it.
++    const at = PLACES.find((p) => streak(p) > 1)!;
++    const z = streetAt(wall([0, 0, 0]), ...at)[2];
++    const of = (off: number): number => traced(wall([0, 0, 0], 1, true, z + off), ...at)![0]! / (held[0]! * streak(at));
++    expect(of(5)).toBe(0);
++    expect(of(7.5)).toBeGreaterThan(0.05);
++    expect(of(7.5)).toBeLessThan(0.3);
++    expect(of(10.5)).toBeGreaterThan(0.7);
++    expect(of(10.5)).toBeLessThan(0.95);
++    expect(of(13)).toBeCloseTo(1, 1);
++  });
++
++  it("has them only where they outshine what is mirrored, at night and with the grid", () => {
++    const pink = PLACES.map((at) => traced(wall(PINK), ...at)!);
++    expect(pink.map((c) => c[0])).toEqual(PLACES.map((at) => expect.closeTo(traced(wall(PINK, 1, false), ...at)![0]!, 6)));
++    for (const at of PLACES) {
++      expect(traced(wall([0, 0, 0], 0), ...at)).toEqual([0, 0, 0]);
++      expect(traced(wall([0, 0, 0], 1, false), ...at)).toEqual([0, 0, 0]);
++    }
++  });
++});
++
+ describe("the picture that was accepted", () => {
+   // Each number of the look has a part in some of these; one that is meant to change changes them.
+   const PINNED: Readonly<Record<"high" | "medium", readonly (readonly number[] | null)[]>> = {
