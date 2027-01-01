@@ -1,5 +1,5 @@
 {
-  "about": "Garments cut out of VRoid models into packages/app/public/garments (ADR-0086, way A) by tools/garments/garment_extract.py. `hem` (metres, the source's frame) cuts a garment at that height: no coats in the game (user 20.11), a long jacket ends at the hips. A source is named by its sha256: the raw VRM is downloaded by hand from VRoid Hub (login required) and never committed; its page, author, terms and date are in tools/assets/sources.json.",
+  "about": "Garments cut out of VRoid models into packages/app/public/garments (ADR-0086, way A) by tools/garments/garment_extract.py. `hem` (metres, the source's frame) cuts a garment at that height: no coats in the game (user 20.11), a long jacket ends at the hips. `vents` (pixels of the atlas) closes the cut-out of the coat's vent, whose top stayed a notch in that hem, `plain` paints a patch on the sleeves over, `lining` takes the lining out (ADR-0132 E8s). A source is named by its sha256: the raw VRM is downloaded by hand from VRoid Hub (login required) and never committed; its page, author, terms and date are in tools/assets/sources.json.",
   "garments": [
     {
       "id": "jacket-techwear",
@@ -7,6 +7,9 @@
       "materials": ["N00_007_03_Tops_01_CLOTH_01", "N00_007_03_Tops_01_CLOTH_02", "N00_007_03_Tops_01_CLOTH_03"],
       "material": "Garment_jacket-techwear",
       "hem": 0.86,
+      "vents": [[52, 198, 72, 212], [240, 198, 260, 212], [53, 459, 73, 474], [239, 459, 259, 474]],
+      "plain": [[210, 286, 246, 308], [66, 286, 102, 308]],
+      "lining": [[50, 328, 262, 512]],
       "source": {
         "id": "vroid-hub-kimi",
         "title": "Kimi || Desktop Mate Model",

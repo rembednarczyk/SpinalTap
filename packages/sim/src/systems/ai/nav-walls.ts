@@ -1,5 +1,5 @@
 import type { Vec3 } from "@seki/core";
-import { STEP_HEIGHT } from "../movement-system";
+import { STEP_HEIGHT } from "../step";
 import { LEDGE, NAV_CELL, type Raster, cellCentre, cellIndex, walled } from "./nav-raster";
 
 /*
