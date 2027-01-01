@@ -3,6 +3,7 @@ import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "../content/traffi
 import { ownWayRoom } from "../content/traffic-ramp";
 import { HURRY, type TrafficTime } from "./traffic-clock";
 import { pushOut, pushPlayerOut } from "./traffic-push";
+import { queueAtRound } from "./traffic-rounds";
 import { giveWayToSirens } from "./traffic-siren";
 import { hurryCap, turnBrakeWay } from "./traffic-headway";
 import { wayRoundClear } from "./traffic-solids";
@@ -117,6 +118,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   // Tessen's cars with their sirens on (ADR-0116 stage 5c): one coming up behind, over to the right; one crossing its way, a stop short of it.
   const pull = giveWayToSirens(ctx, lane, st.s, lanePose(lane, st.s), v.position.y, st.half, MAX_ASIDE);
   if (pull) want = Math.min(want, pull.cap);
+  queueAtRound(v, dt);
   const ahead = lookAhead(ctx, v, live, pose);
   st.horn = Math.max(0, st.horn - dt);
   if (ahead.player !== null && ahead.allowed < 0.5) st.blocked += dt;
