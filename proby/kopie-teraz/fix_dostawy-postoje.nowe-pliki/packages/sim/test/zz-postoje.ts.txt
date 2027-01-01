@@ -29,7 +29,7 @@ export const drive = (L: (typeof lanes)[number], seed: number, stand: number | n
   const { r, i } = L;
   const sim = Simulation.fromSnapshot(JSON.parse(JSON.stringify({ ...eight(), seed })) as SaveSnapshot, undefined, "high", "high");
   const from = stand === null ? 6 : Math.max(5, stand - 14);
-  const her = (s: number) => { const p = lanePose(r, Math.max(0, Math.min(r.length, s))); teleportPlayer(sim, ground(p.x, p.z), p.yaw); };
+  const her = (s: number) => { const p = lanePose(r, Math.max(0, Math.min(r.length, s))); teleportPlayer(sim, ground(p.x, p.z), stand === null ? p.yaw : p.yaw + Math.PI); };
   if (stand === null) her(from - 14); else her(stand);
   let car: Car | undefined;
   for (let k = 0; k < n(20) && !car; k++) { sim.step(); car = cars(sim).find((v) => !v.vehicle.patrol && (v.view as { model?: string }).model !== "trolleybus"); }
