@@ -1,6 +1,8 @@
 import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
+import { hm } from "@seki/core";
 import { ROAD_CHAINS } from "../src/content/lublin/roads";
+import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES, type TrafficRoute, projectOn } from "../src/content/traffic";
 import type { Entity } from "../src/world/components";
 import { halfSize, lanePose } from "../src/world/traffic";
@@ -9,6 +11,7 @@ import { entriesOf, onEntry, roundsOf } from "../src/systems/traffic-round-entri
 import { queueAtRound, roomBeforeRound, waitsForRound } from "../src/systems/traffic-rounds";
 import { lookAhead } from "../src/systems/traffic-yield";
 import type { SimContext } from "../src/world/context";
+import { teleportPlayer } from "./helpers";
 
 /**
  * Who goes first at a roundabout (G-2327): one coming in waits short of its lanes for those going round (signs C-12 and A-7)
@@ -75,14 +78,14 @@ describe("one coming in on a roundabout", () => {
   const [near, far] = entry.by.get(INNER)!;
 
   it("waits short of its lanes for one going round that would be there before it is across", () => {
-    // From a stand it is across in some 3.6 s: one at 10 m/s within 36 m is there first.
-    const across = Math.sqrt((2 * (entry.to - entry.from + 0.5)) / 2.5);
+    // From a stand it is across in some 3.6 s, and half a second to spare: one at 10 m/s within 41 m is there first.
+    const across = Math.sqrt((2 * (entry.to - entry.from + 0.5)) / 2.5) + 0.5;
     const o = (s: number, v = 10) => at(INNER, s, v);
     expect(roomBeforeRound(first(), [o(near - 10 * across + 1)], GAP)).toBe(0);
     expect(roomBeforeRound(first(), [o(near - 10 * across - 1)], GAP)).toBe(Infinity);
     // Driving up at 8 m/s, it is across the sooner.
     const coming = at(LEFT, entry.from - 10, 8);
-    const sooner = (Math.sqrt(64 + 5 * (entry.to - entry.from + 10)) - 8) / 2.5;
+    const sooner = (Math.sqrt(64 + 5 * (entry.to - entry.from + 10)) - 8) / 2.5 + 0.5;
     expect(roomBeforeRound(coming, [o(near - 10 * sooner + 1)], GAP)).toBeCloseTo(9.5, 6);
     expect(roomBeforeRound(coming, [o(near - 10 * sooner - 1)], GAP)).toBe(Infinity);
     // One standing just short of it may drive off at a turn's pace; one past it has gone by.
@@ -181,17 +184,56 @@ it("one already on its way in over the lanes goes before one going round that st
   expect([onEntry(unii, e.from - 0.1), onEntry(unii, e.to + 0.1)]).toEqual([false, false]);
 });
 
+/** How fast `self` may drive, `o` the only other one on the road. */
+const ctx = { world: new World<Entity>() } as unknown as SimContext;
+type Driven = Parameters<typeof lookAhead>[1];
+const allowed = (self: V, o: V): number => lookAhead(ctx, self as Driven, new Map([self, o].map((e) => [e.id, e as Driven])), lanePose(TRAFFIC_ROUTES[self.vehicle.route]!, self.vehicle.s)).allowed;
+
 it("where their lines cross, one on its way in goes on before a nearer one that can still stop, not before one too fast to or there", () => {
   const swing = entriesOf(TROLLEY).find((e) => e.by.has(INNER))!;
   const bus = at(TROLLEY, swing.from + 0.5, 3);
-  const ctx = { world: new World<Entity>() } as unknown as SimContext;
-  const allowed = (short: number, v: number): number => {
-    const o = at(INNER, swing.by.get(INNER)![0] - short, v);
-    return lookAhead(ctx, bus, new Map([bus, o].map((e) => [e.id, e])), lanePose(TRAFFIC_ROUTES[TROLLEY]!, bus.vehicle.s)).allowed;
-  };
+  const beside = (short: number, v: number) => allowed(bus, at(INNER, swing.by.get(INNER)![0] - short, v));
   // 7.5 m to where it would be in the way: at 9 m/s² it stops from 11.6 m/s, not from 12.
-  expect(allowed(10, 5)).toBe(Infinity);
-  expect(allowed(10, 11.2)).toBe(Infinity);
-  expect(allowed(10, 12.1)).toBeLessThan(6);
-  expect(allowed(2, 0), "standing in its way").toBeLessThan(6);
+  expect(beside(10, 5)).toBe(Infinity);
+  expect(beside(10, 11.2)).toBe(Infinity);
+  expect(beside(10, 12.1)).toBeLessThan(6);
+  expect(beside(2, 0), "standing in its way").toBeLessThan(6);
+});
+
+it("as they drive: one going round drives on past one that waits, the one coming in brakes to where it stops", () => {
+  const right = TRAFFIC_ROUTES.findIndex((r, i) => i !== LEFT && r.street === "Aleja Tysiąclecia" && r.use === "cars" && entriesOf(i).length > 0);
+  const e = entriesOf(right)[0]!;
+  expect(allowed(at(OUTER, e.by.get(OUTER)![0] - 5, 6), at(right, e.from - 3, 4))).toBe(Infinity);
+  // 9.5 m to where it stops, at 6 m/s²; the other still farther off than any other rule reads it.
+  expect(allowed(at(LEFT, entry.from - 10, 8), at(INNER, entry.by.get(INNER)![0] - 26, 14))).toBeCloseTo(Math.sqrt(2 * 6 * 9.5), 6);
+});
+
+it("in the city, one coming in stands half a metre short of the lanes and goes after 8 s before one that stands back from its way", () => {
+  const sim = Simulation.create({ seed: 7, crowd: "off", traffic: "high" });
+  const now = Math.floor((sim.clock.seconds % 86400) / 60);
+  sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+  sim.step();
+  const by = lanePose(TRAFFIC_ROUTES[LEFT]!, entry.from);
+  teleportPlayer(sim, ground(by.x - 12, by.z + 12), 0);
+  for (let i = 0; i < 12; i++) sim.step();
+  const all = () => [...sim.world].filter((e): e is V => e.vehicle !== undefined);
+  const [v, o] = all().filter((e) => !e.vehicle.patrol && e.view?.kind === "vehicle" && e.view.model !== "trolleybus") as [V, V];
+  const put = (e: V, route: number, s: number, v: number) => {
+    const p = lanePose(TRAFFIC_ROUTES[route]!, s);
+    Object.assign(e.vehicle, { route, s, v, aside: 0, guest: true, bend: null, blocked: 0, panic: null });
+    [e.position, e.yaw] = [{ ...e.position, x: p.x, z: p.z }, p.yaw];
+  };
+  put(v, LEFT, entry.from - 10, 5);
+  let stood = 0;
+  let place = 0;
+  for (let i = 0; i < 20 * 60 && v.vehicle.s < entry.to; i++) {
+    for (const e of all()) if (e !== v && e !== o) sim.world.remove(e);
+    put(o, INNER, entry.by.get(INNER)![0] - 3, 0);
+    sim.step();
+    if (v.vehicle.v === 0) [stood, place] = [stood + 1 / 60, v.vehicle.s];
+  }
+  expect(entry.from - place).toBeCloseTo(0.5, 1);
+  expect(stood).toBeGreaterThan(7);
+  expect(stood).toBeLessThan(8.5);
+  expect(v.vehicle.s).toBeGreaterThan(entry.to);
 });

@@ -24,6 +24,11 @@ const GENTLE = 3;
 const THERE = 1;
 /** How it gathers speed (m/s²), as `drive` lets it. */
 const ACCEL = 2.5;
+/**
+ * Time one coming in leaves between its crossing and the next one going round (s): let in just before one, it slows it, and
+ * the morning rush at Rondo Cybulskiego gets through slower than with neither giving way. Reckoning, measured on the map.
+ */
+const SPARE = 0.5;
 /** One slower than this past the roundabout's lanes leaves no room behind it (m/s): a queue's crawl; rule of the game. */
 const QUEUE = 2;
 
@@ -44,7 +49,7 @@ const waitsAt = (v: Vehicle, e: Entry, o: Vehicle): boolean => {
   if (!by || at > by[1] || isWreck(o.vehicle) || !roundsOf(o.vehicle.route).some(([s, t]) => at >= s && at <= t)) return false;
   const way = by[0] - at;
   if ((v.vehicle.queued ?? 0) > PATIENCE) return way < (o.vehicle.v * o.vehicle.v) / (2 * GENTLE) + THERE;
-  return way / Math.max(o.vehicle.v, TURN_SPEED) < timeOver(e.to - v.vehicle.s, v.vehicle.v);
+  return way / Math.max(o.vehicle.v, TURN_SPEED) < timeOver(e.to - v.vehicle.s, v.vehicle.v) + SPARE;
 };
 
 /**
