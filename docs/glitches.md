@@ -6675,6 +6675,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: obrót o 90 stopni w kucki: stopa na ziemi przesuwa się najwyżej o kilka centymetrów
 - 01.01: w kolejce, etap ADR-0145 5a; film do zgody użytkownika przed wejściem.
 
+### G-2362 Mgła neonów gasi kolory dalekich ulic poza deptakiem
+- Ważność: S3 · Zasięg: ?look=full na komputerze, noc, długie ulice, najmocniej Podzamcze (795, 339)
+- Opis: Zasłona od 48 m i bursztyn mgły od 32 m (neon-air.ts, NEON_AIR_LOOK.veil i end) nie mają warunku miejsca ani deszczu, więc dalekie różowe i zielone plamy neonów brązowieją, a okna domów w głębi giną. Kontrola #2256. Kierunek: bursztyn ważony barwą światła w tym miejscu albo ograniczony do deptaka; obejrzeć na czterech ulicach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: na kadrze Podzamcza nasycenie dalekich neonów nie spada o więcej niż 10% wobec main, a kadr deptaka zostaje bez zmian
+
+### G-2363 Po dalekim przeniesieniu na Nabrzeże błąd „tile is not loaded” przy odczycie punktów
+- Ważność: S3 · Zasięg: raz na cztery biegi zdjęć z teleportem na Nabrzeże
+- Opis: Błąd strony „chunk nabrzeze-0-0: its tile is not loaded, pois read (map tile 9_0)”. Kontrola #2256, która nie rusza packages/sim; przyczyna nieustalona, prawdopodobnie kolejność ładowania kafli. Nieodtworzone drugi raz.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: test przeniesienia na Nabrzeże przy opóźnionym kaflu 9_0: bez wyjątku, punkty pojawiają się po wczytaniu
+
+### G-2364 Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
+- Ważność: S4 · Zasięg: ?look=full, deptak nocą w deszczu
+- Opis: Zostało po F2 (#2256): fioletowa łata na koronie drzewa przy Koi, mleczna plama przy latarni (prawdopodobnie różowe światło szyldu), ochra latarni zakrywa odbicie stawu, pas chodnika przy ścianie bez odbicia, druga turkusowa witryna pod samym look=full, 6,6% kadru prog ciemniejsze niż L 0,05.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: kadry deptaka i Neon Koi obejrzane przez niezależną ocenę bez tych uwag
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
