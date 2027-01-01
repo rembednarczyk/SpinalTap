@@ -24,6 +24,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm ocena:slepa`: Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
 - `pnpm podglad`: Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
 - `pnpm sluch`: Co słychać w nagraniach gry: opis z modelu CLAP i etykiety z modelu AST, lokalnie, bez wysyłania plików.
+- `pnpm dzwieki`: Dźwięki policzone z budowy rzeczy (ADR-0146, etap 1): próba obok dzisiejszych nagrań, pomiary i ślepe pary.
 - `pnpm zdjecia`: Zdjęcia gry z listy: z kamer wizji, z własnych kamer, przed i po zmianie, na maszynach GitHuba albo na tej (ADR-0143, decyzja 26.12).
 - `pnpm flora`: Generator flory (ADR-0143, P3g): z przepisów na drzewa, krzewy, żywopłoty i opadłe liście robi kształty, które gra rysuje swoją korą i swoimi liśćmi.
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
@@ -195,7 +196,7 @@ Kody: 0 w porządku, 2 zły argument albo plik.
 ```text
 Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
 Użycie: pnpm podglad:postac <plik.vrm|.glb | klucz obsady, np. mori> --out <katalog> [--arkusze szybki,obrot,…] [--dzis <plik|klucz>]
-  [--ciala a.vrm,b.vrm,…] [--skala S] [--jakosc high|medium|low] [--cieniowanie gra] [--ktx2 astc|bc7] [--bez-raportu] [--bez-podpisow] [--powtorka]
+  [--ciala a.vrm,b.vrm,…] [--skala S] [--jakosc high|medium|low] [--cieniowanie gra|dawne] [--ktx2 astc|bc7] [--bez-raportu] [--bez-podpisow] [--powtorka]
 Wejście: arkusze szybki, obrot, orto, pozy, miny, glowa, rozmowa, odleglosci, szereg, porownanie, ciala (domyślnie szybki); porownanie wymaga --dzis, ciala wymaga --ciala (2–8 plików).
 Wyjście: <katalog>/<arkusz>.png, raport.json (wzrost i obwody w cm, przenikanie w pozach, normalne, stopy) i skrót na ekranie;
   --ktx2 bierze pliki z packages/app/public/models/ktx2 (pnpm wypiek:ktx2), jak gra z ?tekstury=ktx2;
@@ -241,6 +242,20 @@ Wyjście: na nagranie trzy najbliższe opisy CLAP w procentach i cztery etykiety
   Model nie ocenia, czy dźwięk brzmi dobrze: to zostaje dla człowieka.
 Kody: 0 gotowe, 2 brak pliku albo złe wywołanie, 3 brak modeli w /opt/sluch (instaluje je skrypt startowy środowiska).
 Przykład: pnpm sluch swing punch-body --opis "a wooden bat hitting a body"
+```
+
+## pnpm dzwieki
+
+```text
+Dźwięki policzone z budowy rzeczy (ADR-0146, etap 1): próba obok dzisiejszych nagrań, pomiary i ślepe pary.
+
+Użycie: pnpm dzwieki proba --out <katalog> [--bez-chromium]
+Wejście: karty z packages/engine/src/audio/gen/presets.ts, nagrania z packages/app/public/audio, jazda z drivetrain.ts gry.
+  Zderzenie 5, 20, 60 i 200 kJ, silnik (ta sama jazda 20 s), wentylator, dron. Gry nie zmienia.
+Wyjście: w katalogu mp3 „przed, cisza, po”, pojedyncze/, slepe-pary/ (wyrównane do 0,5 LU, jedna kontrolna),
+  klucz-po-odsluchu.json, pomiary.json (poziom, głośność, jasność, koszt, skróty próbek w Node i Chromium).
+Kody: 0 gotowe, 1 błąd albo próbki inne w Chromium niż w Node, 2 zły argument.
+Przykład: pnpm dzwieki proba --out /tmp/proba
 ```
 
 ## pnpm zdjecia

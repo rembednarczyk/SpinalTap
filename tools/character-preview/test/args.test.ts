@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type Args, MAX_BODIES, parseArgs } from "../src/args.ts";
-import { PLANNED, SHADINGS } from "../src/shading.ts";
+import { SHADINGS } from "../src/shading.ts";
 import { BODIES, SHEETS, SHEET_NAMES, actorsOf, bodiesSheet, sheetsOf } from "../src/sheets.ts";
 
 const args = (line: string) => parseArgs(line.split(" "));
@@ -42,10 +42,11 @@ describe("the preview's arguments", () => {
     expect(BODIES).toHaveLength(MAX_BODIES);
   });
 
-  it("know the shadings the engine has, and say which one is still to come", () => {
-    expect(args("a.vrm --out k --cieniowanie sheet")).toMatch(/silnik jeszcze nie ma.*ADR-0142 etap C1/);
+  it("know the shadings the engine has: the game's, asked for or not, and the one from before it", () => {
+    expect(args("a.vrm --out k")).toMatchObject({ shadings: ["gra"] });
+    expect(args("a.vrm --out k --cieniowanie gra,dawne")).toMatchObject({ shadings: ["gra", "dawne"] });
     expect(args("a.vrm --out k --cieniowanie komiks")).toMatch(/nieznane cieniowanie/);
-    expect(Object.keys(PLANNED).filter((s) => s in SHADINGS)).toEqual([]);
+    expect(Object.keys(SHADINGS)).toEqual(["gra", "dawne"]);
   });
 });
 
