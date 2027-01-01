@@ -4,7 +4,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { calmOver } from "./cut-blow";
 import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollCrouch, rollWeight, stepRoll } from "./roll-clips";
-import { landingRollAt, setLandingRoll } from "./roll-at";
+import { landingRollAt, outOfLanding, setLandingRoll } from "./roll-at";
 
 /*
  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
@@ -98,10 +98,21 @@ const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | nul
   return roll !== null && dodging.has(rig) ? roll - LATE * Math.sin((Math.PI * roll) / ROLL_TIME) : roll;
 };
 
+/** The fastest the head and the hips go over out of a landing's roll into a kick or a heavy blow (m/s). */
+const KICK_IN = 7.2;
+/** A kick or a heavy blow begun on the ground takes its place too: with the roll still under it the hips went the roll's way with the kick's legs, 28 cm in a frame, and a hit gave her back to it, 2 m in a frame (G-2303). One begun in the air goes into the roll as it ends. */
+const strikeOutOfLanding = (rig: CharacterRig): void => {
+  if (!rig.swing?.move || rig.swing.air || landingRollAt(rig) === null) return;
+  calmOver(rig, KICK_IN);
+  states.get(rig)!.landed = null;
+  outOfLanding.add(rig.swing);
+};
+
 /** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
 export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
   leaveLandingRoll(rig, air);
   const dodge = dodgeOutOfLanding(rig, roll);
+  strikeOutOfLanding(rig);
   const t = landingRollAt(rig);
   // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
   rig.landing = Math.min(rig.landing, rollCrouch(1, t));

@@ -65,6 +65,7 @@ interface Deed {
   readonly back?: true;
   readonly blow?: true;
   readonly kick?: true;
+  readonly heavy?: true;
   readonly hit?: true;
 }
 const DEEDS: Readonly<Record<string, Deed>> = {
@@ -81,6 +82,8 @@ const JAB = { strike: 0, windup: 0.12, recovery: 0.22 };
 const STAGGER = 0.35;
 /** A blow on the sprint is a kick (`items/catalog.ts`): its windup is long, and it has the body but some frames into it. */
 const KICK = { strike: 0, windup: 0.3, recovery: 0.65 };
+/** Her heavy blow with the fists. */
+const HEAVY = { strike: 0, windup: 0.45, recovery: 0.7 };
 /** The most the head and the hips go in a frame then (m): she comes out of the roll into it. */
 const KICKED = { 60: 0.26, 30: 0.42 } as const;
 const KICKS: Readonly<Record<string, Deed>> = { kicks: { kick: true }, "kicks and lets go": { kick: true, stands: true } };
@@ -93,7 +96,7 @@ const THROWN = { seki: { 60: 0.135, 30: 0.26 }, ganger: { 60: 0.155, 30: 0.3 }, 
 /** One of them lands on the run, slowed a step later, and does it: the deepest joint and the most the hips or the head go in a frame past the landing's own (m). */
 const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void): { low: number; far: number } => {
   const speed = deed.kick ? 5 : 3.5;
-  if (deed.blow || deed.kick) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+  if (deed.blow || deed.kick || deed.heavy) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
   a.go(0.4, () => ({ speed }));
   a.go(0.55, (t) => ({ speed, air: -GRAVITY * t }));
   let [low, far, done] = [0, 0, false];
@@ -103,6 +106,7 @@ const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void):
     if (now && !done) {
       if (deed.blow) startSwing(a.rig, JAB.strike, JAB.windup, JAB.recovery, { own: true });
       if (deed.kick) startSwing(a.rig, KICK.strike, KICK.windup, KICK.recovery, { own: true, move: "kick" });
+      if (deed.heavy) startSwing(a.rig, HEAVY.strike, HEAVY.windup, HEAVY.recovery, { own: true, move: "heavy" });
       if (deed.hit) startStagger(a.rig, STAGGER);
       done = true;
     }
@@ -149,19 +153,19 @@ describe("the roll of a hard landing (G-2303)", () => {
       }
   });
 
-  it.each(WHOSE)("a %s slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first", async (who) => {
-    for (const [i, fps] of [60, 30, 120].entries())
-      for (const drop of DROPS)
-        // Four steps late is the latest the roll still goes over into them, before its clip has all of the figure.
-        for (const after of drop.slows && fps === 60 ? [STEP, 4 * STEP] : [STEP]) {
-          const a = await jumps.actor(true, who, fps);
-          const { low, far, up } = land(a, fps, drop, after);
-          const told = `${drop.name}, slowed after ${after.toFixed(3)} s, ${fps} frames a second`;
-          expect(up, told).toBeLessThan(drop.toes ? 0.12 : 0.06);
-          expect(low, told).toBeGreaterThan(-0.02);
-          expect(far, told).toBeLessThan(MOST[who][drop.slows ? 0 : 1][i]!);
-          a.leave();
-        }
+  const slowed = WHOSE.flatMap((who) => [60, 30, 120].map((fps, i) => [who, fps, i] as const));
+  it.each(slowed)("a %s, %i frames a second, slowed a step after it lands, or not at all, goes down from where it landed and does not stand up first", async (who, fps, i) => {
+    for (const drop of DROPS)
+      // Four steps late is the latest the roll still goes over into them, before its clip has all of the figure.
+      for (const after of drop.slows && fps === 60 ? [STEP, 4 * STEP] : [STEP]) {
+        const a = await jumps.actor(true, who, fps);
+        const { low, far, up } = land(a, fps, drop, after);
+        const told = `${drop.name}, slowed after ${after.toFixed(3)} s`;
+        expect(up, told).toBeLessThan(drop.toes ? 0.12 : 0.06);
+        expect(low, told).toBeGreaterThan(-0.02);
+        expect(far, told).toBeLessThan(MOST[who][drop.slows ? 0 : 1][i]!);
+        a.leave();
+      }
   });
 
   it("landing as hard at a walk is no roll: nobody goes down to the ground for it, and the clip has the crouch of it", async () => {
@@ -239,11 +243,27 @@ describe("the roll of a hard landing (G-2303)", () => {
     }
   });
 
-  // A few per cent of the roll left under the kick, and hips that went the roll's way with the kick's legs: either of the two fails all four.
-  it.each([["kicks and lets go", 0.06, 0.2], ["kicks and lets go", 0.1, 0.2], ["kicks", 0.02, 0.125], ["kicks", 0.08, 0.125]] as const)("she %s %f s after she lands: nothing of the roll under the kick throws her head as it goes over", async (deed, at, most) => {
+  it.each([["kicks and lets go", 0.06], ["kicks and lets go", 0.1], ["kicks", 0.02], ["kicks", 0.08], ["kicks", 0.28]] as const)("she %s %f s after she lands: the kick takes the place of the roll, her hips not down after the boot that kicks", async (deed, at) => {
     const a = await jumps.actor(true, "seki", 60);
-    expect(does(a, 60, KICKS[deed]!, at).far).toBeLessThan(most);
+    expect(does(a, 60, KICKS[deed]!, at).far).toBeLessThan(0.13);
     a.leave();
+  });
+
+  it("a heavy blow as she goes down into it takes its place too", async () => {
+    const a = await jumps.actor(true, "seki", 60);
+    expect(does(a, 60, { heavy: true, stands: true }, 0.05).far).toBeLessThan(0.08);
+    a.leave();
+  });
+
+  it.each([[60, 0.18], [30, 0.3]] as const)("hit in the middle of such a kick, %i frames a second, she is not thrown back into the roll", async (fps, most) => {
+    for (const at of [0.04, 0.09]) {
+      const a = await jumps.actor(true, "seki", fps);
+      let k = 0;
+      const { far, low } = does(a, fps, KICKS.kicks!, at, () => void (++k === Math.round((at + 0.12) * fps) && startStagger(a.rig, STAGGER)));
+      expect(far, `${at} s after she lands`).toBeLessThan(most);
+      expect(low, `${at} s after she lands`).toBeGreaterThan(-0.05);
+      a.leave();
+    }
   });
 
   const dodgers = WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).flatMap((fps) => DODGES.filter(([slows]) => slows || who === "seki").map(([slows, ats]) => [who, full, fps, slows, ats] as const))));

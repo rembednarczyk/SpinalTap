@@ -1,4 +1,4 @@
-import type { CharacterRig } from "../character-rig";
+import type { CharacterRig, Swing } from "../character-rig";
 
 /*
  * Where a figure is in a roll, the dodge's (`roll-clips.ts`) or a hard landing's (`air-clips.ts`), for whatever lays a pose
@@ -20,8 +20,5 @@ export const landsInRoll = (rig: CharacterRig): boolean => inLandingRoll(rig) &&
 /** Seconds into the roll the figure is in, null outside one. */
 export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landingRollAt(rig);
 
-/** Those whose landing's roll lies under a kick's clip, from where that has all of her until the kick is over. */
-const covered = new WeakSet<CharacterRig>();
-export const coverRoll = (rig: CharacterRig, whole: boolean): void => void (whole && inLandingRoll(rig) ? covered.add(rig) : covered.delete(rig));
-/** Kicking in a landing's roll, the hips go after the feet as out of one: the roll's way, with the kick's legs, put them 28 cm down and let them up again in a frame (G-2303). */
-export const rollCovered = (rig: CharacterRig): boolean => covered.has(rig) && inLandingRoll(rig) && rig.roll === null;
+/** Kicks and heavy blows that took the place of a landing's roll (`air-clips.ts`). */
+export const outOfLanding = new WeakSet<Swing>();

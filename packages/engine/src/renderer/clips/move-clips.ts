@@ -9,9 +9,10 @@ import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
 import { UPRIGHT, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
 import { offToes } from "../toes-up";
 import { footUnder, standOn } from "./ground";
+import { liftFoot } from "./full-pose";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
-import { coverRoll, landingRollAt } from "./roll-at";
+import { outOfLanding } from "./roll-at";
 import { endTaunt } from "./taunt-clip";
 
 /*
@@ -121,9 +122,7 @@ export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recove
 
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
-  // In a landing's roll she is on the ground: the last few per cent of her jump left some of the roll under the kick, and upside down that went over to its other side, the head 28 cm in a frame (G-2303).
-  const air = id !== "kickFlying" && landingRollAt(rig) !== null ? 0 : rig.airBlend;
-  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, air) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
 
 /**
@@ -145,15 +144,11 @@ const RUN_LEAN = 0.35;
  */
 export const poseMove = (rig: CharacterRig, still: number, down: number): number => {
   const sw = rig.swing;
-  // One begun in the air gives her back to the roll in the middle of it.
-  const covers = sw?.move === "kick" && !(sw.air ?? rig.lastAir !== null);
-  if (!covers) coverRoll(rig, false);
   if (!sw?.move) return 0;
   // Off the ground or on it for good at its start: a kick landed mid-way stays the flying one.
   sw.air ??= rig.lastAir !== null;
   const id = moveClipOf(sw.move, sw.own ?? false, sw.air);
   const w = moveWeight(rig, sw, id);
-  if (covers && w > 0.999) coverRoll(rig, true);
   if (w < 1e-3) return 0;
   const t = moveTime(id, sw.elapsed, sw.windup, sw.recovery);
   const under = footUnder(rig);
@@ -171,6 +166,8 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
+  // Any kick on the run has the hips so, but another one is not touched here (G-2368).
+  if (outOfLanding.has(sw)) liftFoot(rig, 0, w);
   offToes(rig, w * (flying ? 1 : still));
   if (!flying) plant(rig, under, w, still);
   return x;
