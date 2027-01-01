@@ -1,0 +1,863 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "a6e8c9395507a5be9f7654195c35257439ddaf14",
+ "baseline": {
+  "files": 4,
+  "tests": 42,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "engine.ts:37 argument",
+   "file": "packages/engine/src/audio/gen/engine.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "unfinished": 26,
+    "failedFiles": [
+     "tools/dzwieki/test/modele.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/modele.test.ts > an engine from its build R4 fires N·n/120 times a second at five speeds, to 1%: AssertionError: expected 1.9998333333338922 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "8da421d14d41ad03"
+  },
+  {
+   "name": "math.ts:14 warunek",
+   "file": "packages/engine/src/audio/gen/math.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "unfinished": 6,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the trial's sounds are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`): Error: Snapshot `the trial's sounds > are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/gen-math.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "ed5a54c1a3e59a7e"
+  },
+  {
+   "name": "math.ts:15 warunek",
+   "file": "packages/engine/src/audio/gen/math.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "unfinished": 6,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the trial's sounds are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`): Error: Snapshot `the trial's sounds > are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/gen-math.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "ad5f415b0fa14e37"
+  },
+  {
+   "name": "presets.ts:46 argument",
+   "file": "packages/engine/src/audio/gen/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "unfinished": 26,
+    "failedFiles": [
+     "tools/dzwieki/test/modele.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/modele.test.ts > an engine from its build R4 fires N·n/120 times a second at five speeds, to 1%: AssertionError: expected +0 to be 30 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "7b40923f579d381a"
+  },
+  {
+   "name": "presets.ts:50 argument",
+   "file": "packages/engine/src/audio/gen/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "unfinished": 24,
+    "failedFiles": [
+     "tools/dzwieki/test/modele.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/modele.test.ts > an engine from its build the flat six repeats each firing, or each few of them alike: AssertionError: expected 6 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "a08f0d4b67758c63"
+  },
+  {
+   "name": "rotor.ts:31 argument",
+   "file": "packages/engine/src/audio/gen/rotor.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 27,
+    "unfinished": 8,
+    "failedFiles": [
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/modele.test.ts > rotors from their build beats its blades as often as they pass, a large fan lower than a small one: AssertionError: expected 7 to be +0 // Object.is equality",
+     "tools/dzwieki/test/proba.test.ts > the trial's sounds are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`): Error: Snapshot `the trial's sounds > are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "b3d83684a0a348d0"
+  },
+  {
+   "name": "dzis.ts:19 warunek",
+   "file": "tools/dzwieki/src/dzis.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the drive every engine plays is played by today's loop from 0.7 to 2.2 and, over the whole range, as many times faster as the engine: AssertionError: expected 3.1428571428571432 to be close to 8, received difference is 4.857142857142857, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "bae70ca3ca5975ce"
+  },
+  {
+   "name": "dzis.ts:19 argument",
+   "file": "tools/dzwieki/src/dzis.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the drive every engine plays is played by today's loop from 0.7 to 2.2 and, over the whole range, as many times faster as the engine: AssertionError: expected [ 0.7, 0.7 ] to deeply equal [ 0.7, 2.2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "ed8721e78d8a9c92"
+  },
+  {
+   "name": "dzwieki.ts:19 warunek",
+   "file": "tools/dzwieki/src/dzwieki.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "unfinished": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dzwieki/src/dzwieki.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [],
+   "key": "dda8d095f37083a4"
+  },
+  {
+   "name": "dzwieki.ts:24 warunek",
+   "file": "tools/dzwieki/src/dzwieki.ts",
+   "expected": "pada",
+   "outcome": {
+    "result": "brak-testów",
+    "loadOnly": false,
+    "files": 0,
+    "tests": 0,
+    "unfinished": 0,
+    "failed": [],
+    "failedFiles": [],
+    "note": "brak testów powiązanych z tools/dzwieki/src/dzwieki.ts (podaj \"testy\")"
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [],
+   "key": "7f6b4ea031b80f37"
+  },
+  {
+   "name": "jazda.ts:19 warunek",
+   "file": "tools/dzwieki/src/jazda.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the drive every engine plays idles, pulls through three gears, is held back by the engine and slows down: AssertionError: expected Set{ 1 } to deeply equal Set{ 1, 2, 3 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "7cb329e7d80ff4b2"
+  },
+  {
+   "name": "miary.ts:5 argument",
+   "file": "tools/dzwieki/src/miary.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 34,
+    "unfinished": 16,
+    "failedFiles": [
+     "tools/dzwieki/test/miary.test.ts",
+     "tools/dzwieki/test/modele.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/miary.test.ts > what the tool measures reads a sine's loudness as ITU-R BS.1770 has it, with silence around it or not: AssertionError: expected -120.691 to be close to -103.46153613994422, received difference is 17.229463860055787, but expected 0.0005",
+     "tools/dzwieki/test/modele.test.ts > an engine from its build is louder pulling than coasting, and never silent or broken: AssertionError: expected 1 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "tools/dzwieki/test/miary.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "ca05657da04ff57a"
+  },
+  {
+   "name": "nagrania.ts:9 argument",
+   "file": "tools/dzwieki/src/nagrania.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "64660167dcf355f4"
+  },
+  {
+   "name": "nagrania.ts:11 warunek",
+   "file": "tools/dzwieki/src/nagrania.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "0df5273c5cc3b3d5"
+  },
+  {
+   "name": "nagrania.ts:15 argument",
+   "file": "tools/dzwieki/src/nagrania.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "1e08719c1ee60abd"
+  },
+  {
+   "name": "pary.ts:11 argument",
+   "file": "tools/dzwieki/src/pary.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 16,
+    "unfinished": 12,
+    "failedFiles": [
+     "tools/dzwieki/test/miary.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/miary.test.ts > the listening files brings sounds to one loudness under the ceiling: RangeError: Invalid array length"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dzwieki/test/miary.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "332b6b98a96496ec"
+  },
+  {
+   "name": "proba.ts:30 argument",
+   "file": "tools/dzwieki/src/proba.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 3,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the trial's sounds start a recording just before its hit, without a click, and lay its residue under the tones: AssertionError: expected 48000 to be 28192 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "3bf1d42e567ad074"
+  },
+  {
+   "name": "przegladarka.ts:8 argument",
+   "file": "tools/dzwieki/src/przegladarka.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "1e20b96d437567e1"
+  },
+  {
+   "name": "przegladarka.ts:20 argument",
+   "file": "tools/dzwieki/src/przegladarka.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "2c35e25a9013f46e"
+  },
+  {
+   "name": "reszta.ts:14 argument",
+   "file": "tools/dzwieki/src/reszta.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 16,
+    "unfinished": 9,
+    "failedFiles": [
+     "tools/dzwieki/test/miary.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/miary.test.ts > the listening files takes the tone out of a recording and leaves its crack: AssertionError: expected NaN to be less than -38.467874791633584"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dzwieki/test/miary.test.ts",
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "ebd5c6be29c2c2f1"
+  },
+  {
+   "name": "zestaw.ts:41 argument",
+   "file": "tools/dzwieki/src/zestaw.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "bf6a7ee18cfe0893"
+  },
+  {
+   "name": "zestaw.ts:42 argument",
+   "file": "tools/dzwieki/src/zestaw.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 6,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the trial's sounds are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`): Error: Snapshot `the trial's sounds > are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "47075167e824163c"
+  },
+  {
+   "name": "zestaw.ts:43 argument",
+   "file": "tools/dzwieki/src/zestaw.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 6,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the trial's sounds are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`): Error: Snapshot `the trial's sounds > are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`) 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "b8c756e59cde8ab9"
+  },
+  {
+   "name": "zestaw.ts:44 argument",
+   "file": "tools/dzwieki/src/zestaw.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts"
+   ],
+   "key": "373b5be33ee87c70"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "engine.ts:37 argument",
+    "plik": "packages/engine/src/audio/gen/engine.ts",
+    "tekst": "    this.there = new Delay(length / GAS, sampleRate);",
+    "zamiana": "    this.there = new Delay(0, sampleRate);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/audio/gen/engine.ts:37 length / GAS → 0",
+     "symbol": "Pipe"
+    }
+   },
+   {
+    "nazwa": "math.ts:14 warunek",
+    "plik": "packages/engine/src/audio/gen/math.ts",
+    "tekst": "u > 0.25",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/audio/gen/math.ts:14 u > 0.25 → true",
+     "symbol": "sinTurn"
+    }
+   },
+   {
+    "nazwa": "math.ts:15 warunek",
+    "plik": "packages/engine/src/audio/gen/math.ts",
+    "tekst": "u < -0.25",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/audio/gen/math.ts:15 u < -0.25 → true",
+     "symbol": "sinTurn"
+    }
+   },
+   {
+    "nazwa": "presets.ts:46 argument",
+    "plik": "packages/engine/src/audio/gen/presets.ts",
+    "tekst": "  Array.from({ length: cylinders }, (_, i) => ({ angle: (720 / cylinders) * i, bank: bank(i) }));",
+    "zamiana": "  Array.from({ length: 0 }, (_, i) => ({ angle: (720 / cylinders) * i, bank: bank(i) }));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/audio/gen/presets.ts:46 cylinders → 0",
+     "symbol": "even"
+    }
+   },
+   {
+    "nazwa": "presets.ts:50 argument",
+    "plik": "packages/engine/src/audio/gen/presets.ts",
+    "tekst": "  firing: even(6, (i) => i % 2),",
+    "zamiana": "  firing: even(0, (i) => i % 2),",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/audio/gen/presets.ts:50 6 → 0",
+     "symbol": "KOZIOL_ENGINE"
+    }
+   },
+   {
+    "nazwa": "rotor.ts:31 argument",
+    "plik": "packages/engine/src/audio/gen/rotor.ts",
+    "tekst": "  const table = new Float64Array(TURN);",
+    "zamiana": "  const table = new Float64Array(0);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/audio/gen/rotor.ts:31 TURN → 0",
+     "symbol": "turnOf"
+    }
+   },
+   {
+    "nazwa": "dzis.ts:19 warunek",
+    "plik": "tools/dzwieki/src/dzis.ts",
+    "tekst": "kind === \"dzis\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/dzis.ts:19 kind === \"dzis\" → true",
+     "symbol": "loopRate"
+    }
+   },
+   {
+    "nazwa": "dzis.ts:19 argument",
+    "plik": "tools/dzwieki/src/dzis.ts",
+    "tekst": "(rpm - idle) / (limiter - idle)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/dzis.ts:19 (rpm - idle) / (limiter - idle) → 0",
+     "symbol": "loopRate"
+    }
+   },
+   {
+    "nazwa": "dzwieki.ts:19 warunek",
+    "plik": "tools/dzwieki/src/dzwieki.ts",
+    "tekst": "argv.includes(\"--help\")",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/dzwieki.ts:19 argv.includes(\"--help\") → false",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "dzwieki.ts:24 warunek",
+    "plik": "tools/dzwieki/src/dzwieki.ts",
+    "tekst": "i === 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/dzwieki.ts:24 i === 0 → false",
+     "symbol": "main"
+    }
+   },
+   {
+    "nazwa": "jazda.ts:19 warunek",
+    "plik": "tools/dzwieki/src/jazda.ts",
+    "tekst": "t < 2.5",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/jazda.ts:19 t < 2.5 → true",
+     "symbol": "pedalsAt"
+    }
+   },
+   {
+    "nazwa": "miary.ts:5 argument",
+    "plik": "tools/dzwieki/src/miary.ts",
+    "tekst": "export const peak = (x: Float32Array): number => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);",
+    "zamiana": "export const peak = (x: Float32Array): number => x.reduce((m, v) => Math.max(m, Math.abs(v)), 1);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/miary.ts:5 0 → 1",
+     "symbol": "peak"
+    }
+   },
+   {
+    "nazwa": "nagrania.ts:9 argument",
+    "plik": "tools/dzwieki/src/nagrania.ts",
+    "tekst": "1 << 30",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/nagrania.ts:9 1 << 30 → 0",
+     "symbol": "ffmpeg"
+    }
+   },
+   {
+    "nazwa": "nagrania.ts:11 warunek",
+    "plik": "tools/dzwieki/src/nagrania.ts",
+    "tekst": "r.status !== 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/nagrania.ts:11 r.status !== 0 → true",
+     "symbol": "ffmpeg"
+    }
+   },
+   {
+    "nazwa": "nagrania.ts:15 argument",
+    "plik": "tools/dzwieki/src/nagrania.ts",
+    "tekst": "const floats = (b: Buffer): Float32Array => new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + Math.floor(b.length / 4) * 4));",
+    "zamiana": "const floats = (b: Buffer): Float32Array => new Float32Array(b.buffer.slice(0, b.byteOffset + Math.floor(b.length / 4) * 4));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/nagrania.ts:15 b.byteOffset → 0",
+     "symbol": "floats"
+    }
+   },
+   {
+    "nazwa": "pary.ts:11 argument",
+    "plik": "tools/dzwieki/src/pary.ts",
+    "tekst": "  const loud = sounds.map((x) => heard(x, sampleRate));",
+    "zamiana": "  const loud = sounds.map((x) => heard(x, 0));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/pary.ts:11 sampleRate → 0",
+     "symbol": "level"
+    }
+   },
+   {
+    "nazwa": "proba.ts:30 argument",
+    "plik": "tools/dzwieki/src/proba.ts",
+    "tekst": "Math.max(0, x.findIndex((v) => Math.abs(v) >= from) - lead)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/proba.ts:30 Math.max(0, x.findIndex((v) => Math.abs(v) >= from) - lead) → 0",
+     "symbol": "fromOnset"
+    }
+   },
+   {
+    "nazwa": "przegladarka.ts:8 argument",
+    "plik": "tools/dzwieki/src/przegladarka.ts",
+    "tekst": "x.byteOffset",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/przegladarka.ts:8 x.byteOffset → 0",
+     "symbol": "hashOf"
+    }
+   },
+   {
+    "nazwa": "przegladarka.ts:20 argument",
+    "plik": "tools/dzwieki/src/przegladarka.ts",
+    "tekst": "    build: { write: false, minify: false, target: \"es2022\", lib: { entry: join(import.meta.dirname, \"zestaw.ts\"), formats: [\"iife\"], name: \"Dzwieki\" } },",
+    "zamiana": "    build: { write: true, minify: false, target: \"es2022\", lib: { entry: join(import.meta.dirname, \"zestaw.ts\"), formats: [\"iife\"], name: \"Dzwieki\" } },",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/przegladarka.ts:20 false → true",
+     "symbol": "bundle"
+    }
+   },
+   {
+    "nazwa": "reszta.ts:14 argument",
+    "plik": "tools/dzwieki/src/reszta.ts",
+    "tekst": "  const window = Float64Array.from({ length: SIZE }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SIZE));",
+    "zamiana": "  const window = Float64Array.from({ length: 0 }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SIZE));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/reszta.ts:14 SIZE → 0",
+     "symbol": "residue"
+    }
+   },
+   {
+    "nazwa": "zestaw.ts:41 argument",
+    "plik": "tools/dzwieki/src/zestaw.ts",
+    "tekst": "2600",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/zestaw.ts:41 2600 → 0",
+     "symbol": "ROTORS"
+    }
+   },
+   {
+    "nazwa": "zestaw.ts:42 argument",
+    "plik": "tools/dzwieki/src/zestaw.ts",
+    "tekst": "760",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/zestaw.ts:42 760 → 0",
+     "symbol": "ROTORS"
+    }
+   },
+   {
+    "nazwa": "zestaw.ts:43 argument",
+    "plik": "tools/dzwieki/src/zestaw.ts",
+    "tekst": "15_000",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/zestaw.ts:43 15_000 → 0",
+     "symbol": "ROTORS"
+    }
+   },
+   {
+    "nazwa": "zestaw.ts:44 argument",
+    "plik": "tools/dzwieki/src/zestaw.ts",
+    "tekst": "4200",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/dzwieki/src/zestaw.ts:44 4200 → 0",
+     "symbol": "ROTORS"
+    }
+   }
+  ]
+ }
+}

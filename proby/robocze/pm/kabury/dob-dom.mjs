@@ -1,0 +1,23 @@
+// node sw.mjs <dist> <worktree> <shots> <shot> '<[{BELT:{..}}..]>' [katalog]: te same postacie przy kolejnych liczbach
+import { createServer } from "node:http"; import { createRequire } from "node:module"; import { existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs"; import { join, extname } from "node:path";
+const [a, b, f, names, list, out] = process.argv.slice(2); const pub = join(b, "packages/app/public");
+const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
+const srv = createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, "http://x").pathname); const g = [join(a, u === "/" ? "index.html" : u), join(pub, u)].find((p) => existsSync(p) && statSync(p).isFile()); if (!g) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[extname(g)] ?? "application/octet-stream" }); r.end(readFileSync(g)); });
+await new Promise((d) => srv.listen(0, "127.0.0.1", d));
+const { chromium } = createRequire(join(b, "package.json"))("@playwright/test");
+const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+if (out) mkdirSync(out, { recursive: true });
+try { const pg = await br.newPage(); pg.on("console", (m) => { if (/^MK/.test(m.text())) console.log(m.text()); }); pg.on("pageerror", (e) => console.log("ERR", e.message.slice(0, 300))); await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.waitForFunction(() => window.kab, null, { timeout: 90000 });
+  let k = 0;
+  for (const B of JSON.parse(list)) { k++; console.log("##", JSON.stringify(B)); for (const name of names.split(",")) { const s = JSON.parse(readFileSync(f))[name];
+    const u = await pg.evaluate(async ([q, B]) => { const T = globalThis.__T; globalThis.__T0 ??= JSON.parse(JSON.stringify(T)); for (const K in globalThis.__T0) Object.assign(T[K], JSON.parse(JSON.stringify(globalThis.__T0[K]))); delete T.LEG;
+      for (const K in B) { if (typeof B[K] === "number") T[K] = B[K]; else for (const j in B[K]) { if (typeof B[K][j] === "object") Object.assign(T[K][j], B[K][j]); else T[K][j] = B[K][j]; } }
+      window.kab.renderer.characters.kit.loadouts.gear.made = new WeakMap(); await window.kab.shot(q); const r = window.kab.renderer; const res = {};
+ for (let n = 0; n < q.figs.length; n++) { const f = q.figs[n]; const id = f.id ?? n + 1; const rig = r.characters.views.get(id).rig; const lo = r.characters.kit.loadouts; const st = lo.states.get(rig); const melee = f.dob === 'melee'; const hol = melee ? st.stowage.holsterL : st.stowage.holsterR; const was = melee ? 'stowedMelee' : 'hip';
+  const go = (drawn) => { const o = []; r.playEffect({ kind: 'weapon', entityId: id, drawn, slot: melee ? 'melee' : 'secondary' }); for (let i = 0; i < 90; i++) { r.updateTransform(id, { position: { x: f.at[0], y: 0, z: 0 }, yaw: f.yaw, pitch: 0, speed: f.speed ?? 0, ...(f.crouch ? { crouch: f.crouch } : {}) }); r.frame(1 / 60); const on = !!st.mounted[was]?.node.isEnabled(); const h = st.model.fist ?? rig.gunHand; for (let p = h, c = []; ; p = p.parent) { if (!p) { c.reverse().forEach((z) => z.computeWorldMatrix(true)); break; } c.push(p); } for (let p = hol, c = []; ; p = p.parent) { if (!p) { c.reverse().forEach((z) => z.computeWorldMatrix(true)); break; } c.push(p); }
+    const a = hol.getAbsolutePosition(), b = h.getAbsolutePosition(), d = b.subtract(a), ax = hol.getDirection({ x: 0, y: 1, z: 0, ...{} }.constructor === Object ? new a.constructor(0, 1, 0) : 0).normalize(); const along = d.x * ax.x + d.y * ax.y + d.z * ax.z; o.push([on ? 1 : 0, Math.round(1000 * Math.sqrt(Math.max(0, d.lengthSquared() - along * along))), Math.round(1000 * along), +rig.drawn.toFixed(2)]); } const k = o.findIndex((x, i) => i && x[0] !== o[i - 1][0]); return { przed: o[k - 1], po: o[k], klatka: k, min: o.reduce((m, x) => x[1] < m[1] ? x : m), }; };
+  res[f.n ?? n] = { dobycie: go(true), schowanie: go(false) }; } return res; }, [s, B]); for (const [k, v] of Object.entries(u)) console.log(k, JSON.stringify(v)); continue;
+    if (out) writeFileSync(join(out, `${name}-${k}.png`), Buffer.from(u.slice(u.indexOf(",") + 1), "base64"));
+    if (!process.env.BEZ) { const R = await pg.evaluate(() => window.kab.measure());
+    R.forEach((r, i) => console.log(name, s.figs[i].n ?? i, "dense", r.dense, "| bron", JSON.stringify(r.gun), "wl", r.back?.hair, "| pal", JSON.stringify(r.bat), "| ostrze", JSON.stringify(r.sheath), "| kab", JSON.stringify(r.pist), "| tr", r.tris, "| nisko", r.low.length, r.low.slice(0, 4).map((x)=>x.split("@")[0]).join(" "), process.env.TM ? r.ntri + " " + r.tm : "")); } } }
+} finally { await br.close(); srv.close(); }

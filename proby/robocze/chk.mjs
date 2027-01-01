@@ -1,7 +1,7 @@
 async function x(){
 const meta = {
-  name: "proba-generatora-dzwiekow",
-  description: "Próba generatora dźwięków: silnik, zderzenia, wentylator i dron liczone z budowy, obok dzisiejszych nagrań",
+  name: "rondo-pierwszenstwo",
+  description: "Ronda: wjeżdżający ustępuje jadącym po rondzie, koniec zatorów przy Dmowskiego i najechań na al. Tysiąclecia",
   phases: [{ title: 'Autor' }, { title: 'Kontrola' }],
 }
 // args: { krok: 'autor'|'kontrola', nazwa, brief, worktree, opis, typ: 'glitch-fixer'|'feature-builder', sondy, [pr], [raport], [zakres], [dodatek] (do autora od rundy 2), [dodatek_kontroli] (do kontroli od rundy 2) }
