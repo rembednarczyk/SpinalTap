@@ -1,6 +1,6 @@
 {
   "opis": "Przewrót po twardym lądowaniu (G-2303)",
-  "testy": ["packages/engine/test/roll-landing.test.ts", "packages/engine/test/roll-blow.test.ts", "packages/engine/test/roll-cut.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-changes.test.ts", "packages/engine/test/gait-changes.test.ts", "packages/engine/test/upper-clips.test.ts"],
+  "testy": ["packages/engine/test/roll-landing.test.ts", "packages/engine/test/roll-blow.test.ts", "packages/engine/test/roll-cut.test.ts", "packages/engine/test/full-motion-cuts.test.ts", "packages/engine/test/blow-changes.test.ts", "packages/engine/test/gait-changes.test.ts", "packages/engine/test/upper-clips.test.ts", "packages/engine/test/roll-clips.test.ts", "packages/engine/test/roll-arms.test.ts", "packages/engine/test/roll-end.test.ts", "packages/engine/test/stop-steps.test.ts", "packages/engine/test/cover-turned.test.ts", "packages/engine/test/struck-cover.test.ts", "packages/engine/test/stagger-again.test.ts", "packages/engine/test/blow-cut.test.ts", "packages/engine/test/stance-changes.test.ts", "packages/engine/test/full-motion.test.ts", "packages/engine/test/full-motion-edges.test.ts"],
   "mutacje": [
     {"nazwa": "czas w lądowaniu", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "const t = rollAt(rig) ?? (last", "zamiana": "const t = rig.roll ?? (last"},
     {"nazwa": "biodra za stopami w lądowaniu", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "rollAt(rig) !== null || calmLeft(rig) > 0", "zamiana": "rig.roll !== null || calmLeft(rig) > 0"},
@@ -15,6 +15,9 @@
     {"nazwa": "szybkość przejścia ×0,5", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "const ROLL_IN = 7.2;", "zamiana": "const ROLL_IN = 3.6;"},
     {"nazwa": "szybkość przejścia ×3", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "const ROLL_IN = 7.2;", "zamiana": "const ROLL_IN = 21.6;"},
     {"nazwa": "kości klipu bez przejścia", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "calmLeft(rig) > 0 || landingRollAt(rig) !== null ? keepFull", "zamiana": "calmLeft(rig) > 0 ? keepFull"},
-    {"nazwa": "cios tylko przy skoku", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "!landsInRoll(rig) && ((edge && !stopped) || (longer && !running))", "zamiana": "(edge && !stopped && !landsInRoll(rig)) || (longer && !running)"}
+    {"nazwa": "cios tylko przy skoku", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "!landsInRoll(rig) && ((edge && !stopped) || (longer && !running))", "zamiana": "(edge && !stopped && !landsInRoll(rig)) || (longer && !running)"},
+    {"nazwa": "dłuższą drogą", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "return by.w < 0 ? by.scaleInPlace(-1) : by;", "zamiana": "return by;"},
+    {"nazwa": "głowa niżej", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "const HEAD = 0.045;", "zamiana": "const HEAD = 0.0225;"},
+    {"nazwa": "głowa wyżej", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "const HEAD = 0.045;", "zamiana": "const HEAD = 0.135;"}
   ]
 }

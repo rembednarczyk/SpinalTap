@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Quaternion, type TransformNode } from "../src/babylon";
 import { startStagger, startSwing } from "../src/renderer/characters";
 import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
 
@@ -83,7 +84,7 @@ const AT = [0.03, 0.05, 0.07, 0.1];
 const THROWN = { seki: { 60: 0.135, 30: 0.26 }, ganger: { 60: 0.155, 30: 0.3 }, policeman: { 60: 0.155, 30: 0.3 } } as const;
 
 /** One of them lands on the run, slowed a step later, and does it: the deepest joint and the most the hips or the head go in a frame past the landing's own (m). */
-const does = (a: Actor, fps: number, deed: Deed, at: number): { low: number; far: number } => {
+const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void): { low: number; far: number } => {
   const speed = 3.5;
   if (deed.blow) Object.assign(a.rig, { melee: true, aiming: true, fists: true });
   a.go(0.4, () => ({ speed }));
@@ -102,6 +103,7 @@ const does = (a: Actor, fps: number, deed: Deed, at: number): { low: number; far
     const gone = a.step({ speed: goes, ...(now && deed.crouch ? { crouch: Math.min(1, (t - at) / DOWN) } : {}) });
     if (k > 0) far = Math.max(far, gone);
     low = Math.min(low, a.low());
+    each?.();
   }
   return { low, far };
 };
@@ -160,6 +162,31 @@ describe("the roll of a hard landing (G-2303)", () => {
       expect(far, drop.name).toBeLessThan(MOST[who][drop.slows ? 0 : 1][0]);
       a.leave();
     }
+  });
+
+  it.each(WHOSE)("nor does a bone of a %s's legs, back or shoulders swing round in a frame", async (who) => {
+    for (const [name, at, most] of [["lets go", 0.1, 25], ["is hit and lets go", 0.05, 25], ["is hit and lets go", 0.3, 28], ["strikes", 0.3, 40]] as const) {
+      const a = await jumps.actor(true, who, 60);
+      const bones = a.rig.root.getDescendants(false).filter((q): q is TransformNode => /J_Bip_(C_|._(Shoulder|Upper?Leg|LowerLeg|Foot))/.test(q.name));
+      let [was, far] = [[] as Quaternion[], 0];
+      does(a, 60, DEEDS[name]!, at, () => {
+        const now = bones.map((b) => b.rotationQuaternion!.clone());
+        // The first is the landing's own.
+        for (const [i, q] of was.entries()) far = Math.max(far, (Math.acos(Math.min(1, Math.abs(Quaternion.Dot(q, now[i]!)))) * 360) / Math.PI);
+        was = now;
+      });
+      expect(far, `${name} ${at} s after it lands (degrees)`).toBeLessThan(most);
+      a.leave();
+    }
+  });
+
+  it("a man hit in the middle of it goes over with his head just off the ground", async () => {
+    const a = await jumps.actor(true, "ganger", 60);
+    let head = 1;
+    does(a, 60, DEEDS["is hit and lets go"]!, 0.3, () => (head = Math.min(head, a.head().y)));
+    expect(head).toBeGreaterThan(0.015);
+    expect(head).toBeLessThan(0.05);
+    a.leave();
   });
 
   const cases = WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).flatMap((fps) => AT.map((at) => [who, full, fps, at] as const))));
