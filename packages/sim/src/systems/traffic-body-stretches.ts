@@ -128,16 +128,6 @@ const stretches = (a: number, b: number): { readonly a: readonly number[]; reado
   return out;
 };
 
-/** The samples of routes `a` and `b` at which the widest and longest of their vehicles meet at all (`traffic-narrows.ts`). */
-export const meetingSamples = (a: number, b: number): { readonly a: readonly Sample[]; readonly b: readonly Sample[] } => {
-  const st = stretches(a, b);
-  const of = (route: number, at: readonly number[]): readonly Sample[] => {
-    const on = new Set(at);
-    return [...samples(route).values()].flat().filter((p) => on.has(p.s)).sort((p, q) => p.s - q.s);
-  };
-  return { a: of(a, st.a), b: of(b, st.b) };
-};
-
 /** Is there an arc length of the sorted `at` within [from, to]? */
 const within = (at: readonly number[], from: number, to: number): boolean => {
   let [lo, hi] = [0, at.length];
@@ -157,4 +147,14 @@ export const mayMeet = (a: number, sa: number, ta: number, b: number, sb: number
   if (a === b) return true;
   const st = stretches(a, b);
   return within(st.a, sa - SAMPLE, ta + SAMPLE) && within(st.b, sb - SAMPLE, tb + SAMPLE);
+};
+
+/** The samples of routes `a` and `b` at which the widest and longest of their vehicles meet at all (`traffic-narrows.ts`). */
+export const meetingSamples = (a: number, b: number): { readonly a: readonly Sample[]; readonly b: readonly Sample[] } => {
+  const st = stretches(a, b);
+  const of = (route: number, at: readonly number[]): readonly Sample[] => {
+    const on = new Set(at);
+    return [...samples(route).values()].flat().filter((p) => on.has(p.s)).sort((p, q) => p.s - q.s);
+  };
+  return { a: of(a, st.a), b: of(b, st.b) };
 };

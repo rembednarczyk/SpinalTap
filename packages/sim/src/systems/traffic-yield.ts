@@ -305,18 +305,18 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
   const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);
   for (const o of live.values()) {
     if (o === self || outOfReach(self, o, far, slack)) continue;
+    // Coming through a narrow place: one drives through the whole of it, the other waits before it (G-2375).
+    const narrow = isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, reach);
+    if (narrow !== null) {
+      hold(out, Math.sqrt(2 * BRAKE * narrow));
+      continue;
+    }
     // A wreck in its way or beside it as it goes round, as the player standing in its lane (ADR-0130 §3).
     if (isWreck(o.vehicle) && wreckInWay(self, o, pose, far, WRECK_RULES)) {
       const lat = wreckSide(o, pose);
       hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);
       out.beside ??= lat;
       if (passing) out.round = roundWreck(self, o, pose, live, WRECK_RULES);
-      continue;
-    }
-    // Coming through a narrow place: one drives through the whole of it, the other waits before it (G-2375).
-    const narrow = isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, reach);
-    if (narrow !== null) {
-      hold(out, Math.sqrt(2 * BRAKE * narrow));
       continue;
     }
     const behind = onItsWay(self, o, mine, far);
