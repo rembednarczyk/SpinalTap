@@ -12,7 +12,8 @@ interface Vec4 {
 
 /**
  * Draws the tiles of `mist-tiles.ts` before the scene is, every frame there is mist in, and says whose eye they are of. Until
- * its program is there `eye.w` stays 0, and the surfaces read the grid on their own way.
+ * its program is there `eye.w` stays 0, and the surfaces read the grid on their own way. So they do in the scene's other targets:
+ * the wet street's probe is told the camera's place as its eye's, but its pixels are not the picture's.
  */
 export class MistTilesPass {
   readonly texture: ProceduralTexture;
@@ -28,6 +29,12 @@ export class MistTilesPass {
     // All of them now: the program is made for the names it was given before its first frame.
     const lens = { x: 1, y: 1, z: 0, w: 0 };
     t.setVector4("neonAir", air).setVector4("lens", lens).setMatrix("toWorld", Matrix.Identity()).setVector3("cameraPosition", Vector3.Zero());
+    let drawn = 0;
+    scene.onBeforeRenderTargetsRenderObservable.add(() => {
+      drawn = eye.w;
+      eye.w = 0;
+    });
+    scene.onAfterRenderTargetsRenderObservable.add(() => void (eye.w = drawn));
     const engine = scene.getEngine();
     t.onBeforeGenerationObservable.add(() => {
       const camera = scene.activeCamera;

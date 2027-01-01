@@ -81,6 +81,21 @@ describe("the tiles of the neons' mist", () => {
     expect([ahead.x, ahead.y, ahead.z].map((v) => Math.round(v * 1e5) / 1e5 + 0)).toEqual([1, 0, 0]);
   });
 
+  it("are not for the scene's other targets, as the wet street's probe, whose pixels are not the picture's", () => {
+    const { scene, facade, drawn } = city();
+    const eye = facade._vectors4["neonEye"]!;
+    const targets = (): number[] => {
+      scene.onBeforeRenderTargetsRenderObservable.notifyObservers(scene);
+      const within = eye.w;
+      scene.onAfterRenderTargetsRenderObservable.notifyObservers(scene);
+      return [within, eye.w];
+    };
+    expect(targets()).toEqual([0, 0]);
+    scene.activeCamera = new FreeCamera("eye", new Vector3(3, 2, -7), scene);
+    drawn();
+    expect(targets()).toEqual([0, 1]);
+  });
+
   it("are drawn by night alone, and not while the cost trial has the mist out", () => {
     const { materials, facade, tiles } = city();
     const { neon } = materials;

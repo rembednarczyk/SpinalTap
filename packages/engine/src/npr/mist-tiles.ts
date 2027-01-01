@@ -26,7 +26,7 @@ export const mistTilesGlsl = (most: number): string => /* glsl */ `
 uniform sampler2D ${MIST_TILES_SAMPLER};
 uniform vec4 neonEye;
 uniform vec4 neonPixel;
-/** Whether the tiles are of this picture: the wet street's probe has an eye of its own, and the first frames have none. */
+/** Whether the tiles are of this picture: the first frames have none, and the wet street's probe looks from elsewhere (\`MistTilesPass\`). */
 bool mistIsTiled() {
   return neonEye.w > 0.5 && distance(cameraPosition, neonEye.xyz) < 0.001;
 }

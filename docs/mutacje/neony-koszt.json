@@ -39,6 +39,18 @@
    "zamiana": "z: at.z, w: 0 }"
   },
   {
+   "nazwa": "sonda mokrej ulicy czyta kafle obrazu",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "      eye.w = 0;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "po sondzie obraz już bez kafli",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "void (eye.w = drawn)",
+   "zamiana": "undefined"
+  },
+  {
    "nazwa": "bez przesunięcia obiektywu",
    "plik": "packages/engine/src/npr/mist-tiles.ts",
    "tekst": "(at - lens.zw) / lens.xy",
