@@ -1,7 +1,7 @@
 - feat/adr0142-c1-cieniowanie: 10620cf8f3320ffbbb4f91661998ca0e79e84bcf, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
-- feat/kopniecie-sprint: c6bd1e1437bbc674659841e5e6ae5c731ad659ef, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
+- feat/kopniecie-sprint: 091edc458352283babe6949b05531f2bb8fc603d, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/ladowanie-przewrot-2: c11963c74eeea2175f1fdb9bf364a5b258b6ef1d, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- fix/luk-chmielnej: ffec7420b8cbf0ec551d9d82376ad3fcf0a451d5, worktree luk, odtworzenie: git fetch <plik> fix/luk-chmielnej:fix/luk-chmielnej
-- perf/neony-lzej: efca714c2f06736537eb09a60d46612bca03b8ed, worktree neony-koszt, odtworzenie: git fetch <plik> perf/neony-lzej:perf/neony-lzej
+- fix/luk-chmielnej: 414d7b646d6cf472470d392124997cfeff1c9ef6, worktree luk, odtworzenie: git fetch <plik> fix/luk-chmielnej:fix/luk-chmielnej
+- perf/neony-lzej: 1ff46db1509cfd52444930f53bfc574d6f0474c6, worktree neony-koszt, odtworzenie: git fetch <plik> perf/neony-lzej:perf/neony-lzej
 - fix/rondo-pierwszenstwo: 23f2008f3105cbb3b40787af57f6f355939658b2, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

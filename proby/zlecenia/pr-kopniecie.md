@@ -7,7 +7,11 @@ W sprincie Seki kopie tak samo jak w skoku: wybija się lekko z ziemi i wyrzuca 
 - `clips/air-clips.ts`: przerwane w wybiciu (trafienie, unik) ciało schodzi płynnie.
 - `camera/view-kick.ts`, `view-melee.ts`, `camera-rig.ts`: ta sama noga z oczu, oko idzie w górę o 16 cm; przy wyłączonym ruchu kamery nie.
 
-## Pomiar (`sprint/por.py`, 92 sytuacje na modelu Seki)
+Kopnięcie zaczęte w przewrocie uniku czeka w obrazie, aż Seki wstanie (G-2371); dotąd rzucało ciałem o 0,69 m w klatce, teraz najwyżej 0,12 m.
+
+Naprawia: G-2368, G-2371
+
+## Pomiar (92 sytuacje na modelu Seki)
 W chwili ciosu stopa jest co najmniej 0,89 m przed biodrami (dziś zwykle 0,2-0,3). Największy skok głowy albo bioder na klatkę przy 60 kl./s, dziś | teraz: bieg dalej 4,6 | 9,4 cm, zatrzymanie 11 | 8 cm, unik 14 | 11 cm, trafienie 9 | 15 cm, skok 31 | 24 cm. Żaden staw nie wchodzi w ziemię.
 
 ## Dowód
