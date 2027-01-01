@@ -162,10 +162,10 @@ const hipBelt = (shape: CarryShape, surface: CarrySurface, kit: CarryKit, f: Car
   }
   let melee: Hung | null = null;
   if (kit.melee === "baton") {
-    const [ringY] = inHand("baton", -0.105, 0);
-    const at = new Vector3(0, middle.y - ringY, sides.z - 0.005);
+    const [ringY] = inHand("baton", -0.19, 0);
+    const at = new Vector3(0, middle.y - ringY, sides.z - 0.03);
     const own = new Vector3(0, -0.17, 0);
-    const lie = rest(surface, { turn: rounded, own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: THICK.baton, most: 0.3, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.43 && Math.abs(p.z - at.z) < 0.035 });
+    const lie = rest(surface, { turn: rounded, own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: THICK.baton, most: 0.3, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.45 && Math.abs(p.z - at.z) < 0.035 });
     const frame = placed(lie.at, lie.turn);
     const ring = Array.from({ length: 8 }, (_, i): Flat => [Math.cos((i * Math.PI) / 4) * 0.027, Math.sin((i * Math.PI) / 4) * 0.027]);
     // Round the baton's own length: the outline's depth along the hand's Y.
