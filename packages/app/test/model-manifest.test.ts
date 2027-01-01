@@ -48,12 +48,6 @@ describe("parseModelManifest", () => {
     expect([GAME.cast?.hina?.child, GAME.cast?.nao?.child]).toEqual([true, true]);
   });
 
-  it("keeps an entry's `film` and drops one whose `film` is no boolean; the heroine's file is such a one (ADR-0142)", () => {
-    const manifest = parseModelManifest({ cast: { nao: { url: "n.vrm", film: true }, hina: { url: "h.vrm", film: 1 } } }, BASE);
-    expect(manifest).toEqual({ cast: { nao: { url: "https://example.test/game/models/n.vrm", film: true } } });
-    expect([GAME.heroine?.film, GAME.fixer?.film]).toEqual([true, undefined]);
-  });
-
   it("keeps a cast entry's `lends` and drops an entry whose `lends` is no boolean (G-580)", () => {
     const manifest = parseModelManifest({ cast: { ume: { url: "ume.vrm", lends: true }, hana: { url: "h.vrm", lends: false }, kiku: { url: "k.vrm", lends: "yes" }, mei: { url: "m.vrm", lends: 1 } } }, BASE);
     expect(manifest).toEqual({ cast: { ume: { url: "https://example.test/game/models/ume.vrm", lends: true }, hana: { url: "https://example.test/game/models/h.vrm", lends: false } } });

@@ -75,10 +75,6 @@ void main(void) {
 #endif
   vWorldPos = wp.xyz;
 ${FIGURE_NEON_VERTEX.main}  vNormal = normalize(nw);
-#ifdef SHEET
-  // A normal kept short says a gleam, which has no outline (head-form.ts); the ink is told of it below.
-  if (dot(normal, normal) < 0.25) vNormal *= 0.5;
-#endif
   vShadowPos = shadowMatrix * wp;
 #ifdef UV1
   vUV = uv;

@@ -38,8 +38,6 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 | C3 | film i ujęcia dla użytkownika, pomiary, niezależna ocena | S | C2 | skrypt w `tools`, bez zmian w grze |
 | C4 | włączenie dla gracza, nowe migawki NPR; stary wygląd zostaje pod przełącznikiem | M | ocena z C3 co najmniej 7/10 w każdym punkcie | `toon-shader*.ts`, `presets.ts`, `e2e/__snapshots__` |
 
-**Stan (1.01):** C1 i C2 zbudowane za `?shading=sheet`, obraz rundy 5 przyjęty. Progi i podłączenia pilnuje `docs/mutacje/adr0142-cieniowanie.json`. Pliki z `paint.film` (Seki) mają w manifeście `film`: shader cofa krzywą, a cień włosów i kurtki ma własne liczby (`sheetPaint`). Zostaje na później: kreski konturu w szczelinach włosów Kaito, linia na brzegu szelek Ume.
-
 **Film (C3):** ok. 40 s, dziś i nowe obok siebie, klatka po klatce ze stałym krokiem: chód i obrót kamery wokół Seki, przejście z pełnego słońca w cień budynku, rozmowa w klinice, noc przy neonach w deszczu, tłum z bliska, walka z błyskiem wystrzału. Nowe postacie z generatora wchodzą do filmu, jeśli będą gotowe.
 
 **Nowa Seki (ADR-0132 E8s):** wchodzi do gry od razu po zgodzie na arkusz, a to cieniowanie rusza teraz i nie czeka na nią (użytkownik, 31.12: „Dać nowe cieniowanie postaci i Seki od razu do gry”).
