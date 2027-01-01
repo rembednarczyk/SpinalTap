@@ -6696,6 +6696,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: kadry deptaka i Neon Koi obejrzane przez niezależną ocenę bez tych uwag
 
+### G-2365 Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
+- Ważność: S3 · Zasięg: walka wręcz z Seki między dwoma skośnie stojącymi autami, szpara 0,7 do 0,75 m
+- Opis: Dalszy ciąg G-2343 (#2261). W round-cars.ts shut jest fałszem, gdy choć jeden wylot jest wolny, więc gdy do niego nie ma drogi, lista miejsc czekania jest pusta, roundCars oddaje null i wróg do 12 s idzie w karoserię. Sceny trasa/auta/ziarno: 36/6/47, 77/5/47, 77/8/59, 91/5/17; w 77/8/59 cios z main (4,6 s) przepada. Drugi wariant: na granicy 0,7 m przy skręconych autach wypychanie cofa wroga na wylot i ten pcha zderzak 9 do 10 s (91/3/59, 77/4/31). Kierunek: gdy ways jest niepuste, a drogi nie ma, policzyć ją drugi raz ze stand. Przy okazji test ze słupem w szparze (mutacje beside[0] i pominięte fitsPast w squeezeAt przeżywają).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: w sześciu podanych scenach wróg zadaje cios albo staje przy wylocie, najwyżej 200 kroków pchania auta
+
+### G-2366 Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
+- Ważność: S3 · Zasięg: wezwanie patrolu, obcy wóz 0,7 do 0,9 m od boku radiowozu; jest też na main
+- Opis: Strażnik w ostatnich krokach do drzwi jest wypychany, a radiowóz zostaje w remount, bo CREW_WAIT nie obejmuje zaczętego wsiadania. Przy 0,9 m i wozie cofniętym o 2,5 m main rezygnował po 32 s w co najmniej 4 z 6 scen, po #2261 czeka bez końca w 6 z 6. Kontrola #2261.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: sześć scen z wozem 0,7 do 0,9 m od boku: załoga wsiada innymi drzwiami albo odjeżdża najpóźniej po CREW_WAIT
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

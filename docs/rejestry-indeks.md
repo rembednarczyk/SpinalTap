@@ -97,7 +97,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1013: ID · ważność · status · pakiet · tytuł)
+## Glitche (1015: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1111,6 +1111,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2362 · S3 · zgłoszone · packages/engine · Mgła neonów gasi kolory dalekich ulic poza deptakiem
 - G-2363 · S3 · zgłoszone · packages/sim · Po dalekim przeniesieniu na Nabrzeże błąd „tile is not loaded” przy odczycie pu…
 - G-2364 · S4 · zgłoszone · packages/engine · Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
+- G-2365 · S3 · zgłoszone · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
+- G-2366 · S3 · zgłoszone · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
