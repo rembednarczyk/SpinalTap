@@ -5,11 +5,14 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (8):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2303 · S4 · w PR #2260 · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2343 · S4 · w PR #2261 · packages/sim · Seki w szparze ok. 0,7 m między stojącym autem a ścianą jest nietykalna dla wro…
+- G-2344 · S3 · w PR #2261 · packages/sim (round-cars.ts) · Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
+- G-2345 · S4 · w PR #2261 · packages/sim (police-crew.ts) · Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
 - G-2353 · S3 · w PR #2258 · packages/app, packages/engine/src/audio · Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie t…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -1088,9 +1091,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
 - G-2341 · S4 · zgłoszone · sim · Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
 - G-2342 · S4 · zgłoszone · sim · Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
-- G-2343 · S4 · potwierdzone · packages/sim · Seki w szparze ok. 0,7 m między stojącym autem a ścianą jest nietykalna dla wro…
-- G-2344 · S3 · potwierdzone · packages/sim (round-cars.ts) · Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
-- G-2345 · S4 · potwierdzone · packages/sim (police-crew.ts) · Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
+- G-2343 · S4 · w PR #2261 · packages/sim · Seki w szparze ok. 0,7 m między stojącym autem a ścianą jest nietykalna dla wro…
+- G-2344 · S3 · w PR #2261 · packages/sim (round-cars.ts) · Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
+- G-2345 · S4 · w PR #2261 · packages/sim (police-crew.ts) · Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
 - G-2346 · S4 · zgłoszone · packages/app · Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego o…
 - G-2347 · S3 · zgłoszone · packages/app · Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą ka…
 - G-2348 · S4 · zgłoszone · packages/app · Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
