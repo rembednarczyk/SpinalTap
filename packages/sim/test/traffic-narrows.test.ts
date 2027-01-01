@@ -158,6 +158,17 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect(roomBeforeNarrow(at(1, UP, n.from + 1, 4), at(2, DOWN, n.oFrom + 1, 4), 20)).toBeNull();
   });
 
+  it("is the junction's where a lane ends in its turn out into the other's street: Sądowa's into Spokojna (G-2288)", () => {
+    const off = TRAFFIC_ROUTES.flatMap((t, i) => (t.use === "cars" && t.then && projectOn(t.points, -394, -245).d < 8 ? [i] : []));
+    const on = TRAFFIC_ROUTES.flatMap((t, i) => (t.use === "cars" && projectOn(t.points, -394, -245).d < 8 ? [i] : []));
+    const pairs = off.flatMap((a) => on.flatMap((b) => narrowsBetween(at(1, a, 0, 0), at(2, b, 0, 0)).map((place) => ({ a, b, place }))));
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const { a, b, place } of pairs) {
+      const [turning, street] = [at(1, a, place.from - 3, 2), at(2, b, place.oFrom - 6, 8)];
+      expect([roomBeforeNarrow(turning, street, 20), roomBeforeNarrow(street, turning, 20)]).toEqual([null, null]);
+    }
+  });
+
   it("holds the one waiting as its driver looks ahead, and not the one going through for the one that waits", () => {
     const ctx = { world: new World<Entity>() } as unknown as SimContext;
     const look = (v: V, o: V) => lookAhead(ctx, v, new Map([[v.id, v], [o.id, o]]), lanePose(TRAFFIC_ROUTES[v.vehicle.route]!, v.vehicle.s)).allowed;
