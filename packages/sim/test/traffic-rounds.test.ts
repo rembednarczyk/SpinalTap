@@ -1,3 +1,4 @@
+import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import { ROAD_CHAINS } from "../src/content/lublin/roads";
 import { TRAFFIC_ROUTES, type TrafficRoute, projectOn } from "../src/content/traffic";
@@ -6,6 +7,8 @@ import { halfSize, lanePose } from "../src/world/traffic";
 import { bodiesMeet, goesFirst } from "../src/systems/traffic-bodies";
 import { entriesOf, onEntry, roundsOf } from "../src/systems/traffic-round-entries";
 import { queueAtRound, roomBeforeRound, waitsForRound } from "../src/systems/traffic-rounds";
+import { lookAhead } from "../src/systems/traffic-yield";
+import type { SimContext } from "../src/world/context";
 
 /**
  * Who goes first at a roundabout (G-2327): one coming in waits short of its lanes for those going round (signs C-12 and A-7)
@@ -176,4 +179,19 @@ it("one already on its way in over the lanes goes before one going round that st
   expect(goesFirst({ ...a, id: 9 }, 5, { ...b, id: 1 }, 2)).toBe(true);
   expect(goesFirst({ ...b, id: 1 }, 2, { ...a, id: 9 }, 5)).toBe(false);
   expect([onEntry(unii, e.from - 0.1), onEntry(unii, e.to + 0.1)]).toEqual([false, false]);
+});
+
+it("where their lines cross, one on its way in goes on before a nearer one that can still stop, not before one too fast to or there", () => {
+  const swing = entriesOf(TROLLEY).find((e) => e.by.has(INNER))!;
+  const bus = at(TROLLEY, swing.from + 0.5, 3);
+  const ctx = { world: new World<Entity>() } as unknown as SimContext;
+  const allowed = (short: number, v: number): number => {
+    const o = at(INNER, swing.by.get(INNER)![0] - short, v);
+    return lookAhead(ctx, bus, new Map([bus, o].map((e) => [e.id, e])), lanePose(TRAFFIC_ROUTES[TROLLEY]!, bus.vehicle.s)).allowed;
+  };
+  // 7.5 m to where it would be in the way: at 9 m/s² it stops from 11.6 m/s, not from 12.
+  expect(allowed(10, 5)).toBe(Infinity);
+  expect(allowed(10, 11.2)).toBe(Infinity);
+  expect(allowed(10, 12.1)).toBeLessThan(6);
+  expect(allowed(2, 0), "standing in its way").toBeLessThan(6);
 });
