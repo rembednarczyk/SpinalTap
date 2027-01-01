@@ -2,6 +2,7 @@
 
     python3 -I tools/garments/garment_extract.py SOURCE.vrm OUT.glb --recipe tools/garments/garments.json --id jacket-techwear
     python3 -I tools/garments/garment_extract.py --hem Y IN.glb OUT.glb
+    python3 -I tools/garments/garment_extract.py --vents IN.glb OUT.glb --recipe tools/garments/garments.json --id jacket-techwear
 
 The recipe (`garments.json`) names the source file by its sha256, the materials whose primitives
 make the garment and, where the garment shares a material with other parts (an exported model
@@ -24,7 +25,12 @@ with merged materials), the UV rectangles of its triangles. The result:
   the hem stays one welded line; its position, normal and UV are interpolated along the edge, its
   weights are the edge ends' blended per bone, the four largest kept and normalised. Unused
   vertices go, the others keep their order; the root node's `extras` gain `"hem"`. `--hem`
-  shortens an already extracted GLB the same way.
+  shortens an already extracted GLB the same way;
+- with `"vents": [[x0, y0, x1, y1], ...]` in the recipe (pixels of the atlas, x1 and y1 outside),
+  the row of pixels right over each rectangle goes on down through it, opaque. A long coat's
+  texture is cut out (alpha) for the vent in its back; cut at the hips, the jacket kept the vent's
+  top as a notch in its hem, and the trousers showed in it (ADR-0132 E8s). `--vents` closes those
+  of an already extracted GLB the same way.
 
 The source is untrusted data: it is only parsed (JSON and binary buffers), never executed. The
 output is the same bytes for the same source and recipe.
@@ -432,14 +438,33 @@ def hem(data, y):
     return glb_bytes(js, binary)
 
 
+def close_vents(data, rects):
+    """The bytes of a garment GLB with the cloth over each rectangle of its atlas going on down through it."""
+    g = Glb(data)
+    js = g.json
+    img = np.array(g.image(0).convert('RGBA'))
+    for x0, y0, x1, y1 in rects:
+        img[y0:y1, x0:x1, :3] = img[y0 - 1, x0:x1, :3]
+        img[y0:y1, x0:x1, 3] = 255
+    png = io.BytesIO()
+    Image.fromarray(img).save(png, 'PNG', optimize=True)
+    last = js['images'][0]['bufferView']
+    blobs = [g.bin[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']] for v in js['bufferViews']]
+    blobs[last] = png.getvalue()
+    js['bufferViews'], binary = layout(blobs)
+    js['buffers'] = [{'byteLength': len(binary)}]
+    return glb_bytes(js, binary)
+
+
 def extract(data, recipe, size=512):
-    """The garment GLB's bytes from a source file's bytes and its recipe (cut at its `hem`, if any)."""
+    """The garment GLB's bytes from a source file's bytes and its recipe (cut at its `hem` and its `vents` closed, if any)."""
     sha = hashlib.sha256(data).hexdigest()
     if recipe.get('sha256') and recipe['sha256'] != sha:
         raise ValueError(f"source sha256 {sha}, the recipe expects {recipe['sha256']}")
     glb = Glb(data)
     out = encode(recipe, *build(glb, recipe, size), sha)
-    return hem(out, recipe['hem']) if recipe.get('hem') is not None else out
+    out = hem(out, recipe['hem']) if recipe.get('hem') is not None else out
+    return close_vents(out, recipe['vents']) if recipe.get('vents') else out
 
 
 def main(argv):
@@ -452,12 +477,14 @@ def main(argv):
         print(__doc__)
         return 2
     else:
-        src, dst = args[0], args[1]
+        vents = args[0] == '--vents'
+        src, dst = args[1:3] if vents else args[:2]
         recipes = json.load(open(args[args.index('--recipe') + 1], encoding='utf-8'))['garments']
         rid = args[args.index('--id') + 1]
         recipe = next(r for r in recipes if r['id'] == rid)
         size = int(args[args.index('--size') + 1]) if '--size' in args else 512
-        out = extract(open(src, 'rb').read(), recipe, size)
+        data = open(src, 'rb').read()
+        out = close_vents(data, recipe['vents']) if vents else extract(data, recipe, size)
     with open(dst, 'wb') as f:
         f.write(out)
     g = Glb(out)
