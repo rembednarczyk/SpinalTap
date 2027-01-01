@@ -6,7 +6,7 @@
  */
 
 /** How far in under the flaps the cloth goes on from their edge (m), ... */
-const UNDER = 0.05;
+const UNDER = 0.07;
 /** ... and how much it is drawn in where the jacket is over it (m). */
 const TUCK = 0.006;
 /** An edge of the jacket is the opening's when it rises at least so much of its length; the hem's goes round. */
@@ -17,6 +17,11 @@ const ARM = 0.5;
 const LEVEL = 0.02;
 /** ... and of these one so much further out (m) is a layer's under the edge. */
 const LAYER = 0.01;
+
+/** A loose piece of the cloth that lies all within so much (m) of the garment's top is a collar. */
+const COLLAR = 0.085;
+/** ... and goes whole when more of its points than this are under the garment: what stood out of it was shreds round the neck. */
+const HIDDEN = 0.3;
 
 type Points = ArrayLike<number>;
 
@@ -60,6 +65,26 @@ export const openingOf = (at: Points, indices: ArrayLike<number>, arm: (v: numbe
   const sides = Array.from({ length: out.length / 6 }, (_, e) => ({ e, x: (out[e * 6]! + out[e * 6 + 3]!) / 2, y: (out[e * 6 + 1]! + out[e * 6 + 4]!) / 2 }));
   const last = sides.filter((a) => !sides.some((b) => a.x * b.x > 0 && Math.abs(a.y - b.y) < LEVEL && Math.abs(b.x) < Math.abs(a.x) - LAYER));
   return Float32Array.from(last.flatMap(({ e }) => out.slice(e * 6, e * 6 + 6)));
+};
+
+/** The vertices of the collars that go whole under a garment whose top is at the height `top`. */
+export const collarsUnder = (at: Points, indices: ArrayLike<number>, top: number, covered: (v: number) => boolean): ReadonlySet<number> => {
+  const place = placesOf(at);
+  const first = place.map((_, p) => p);
+  const pieceOf = (p: number): number => {
+    while (first[p] !== p) p = first[p] = first[first[p]!]!;
+    return p;
+  };
+  for (let t = 0; t + 2 < indices.length; t += 3) for (const k of [1, 2]) first[pieceOf(place[indices[t + k]!]!)] = pieceOf(place[indices[t]!]!);
+  const pieces = new Map<number, number[]>();
+  for (const v of new Set(Array.from(indices))) {
+    const piece = pieceOf(place[v]!);
+    const own = pieces.get(piece);
+    if (own) own.push(v);
+    else pieces.set(piece, [v]);
+  }
+  const collars = [...pieces.values()].filter((own) => own.every((v) => at[v * 3 + 1]! > top - COLLAR) && own.filter(covered).length > HIDDEN * own.length);
+  return new Set(collars.flat());
 };
 
 /** Whether a vertex of the cloth is near enough to the opening to stay drawn. */
