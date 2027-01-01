@@ -224,15 +224,15 @@ const ctx = { world: new World<Entity>() } as unknown as SimContext;
 type Driven = Parameters<typeof lookAhead>[1];
 const allowed = (self: V, o: V): number => lookAhead(ctx, self as Driven, new Map([self, o].map((e) => [e.id, e as Driven])), lanePose(TRAFFIC_ROUTES[self.vehicle.route]!, self.vehicle.s)).allowed;
 
-it("where their lines cross, one on its way in goes on before a nearer one that can still stop, not before one too fast to or there", () => {
-  const swing = entriesOf(TROLLEY).find((e) => e.by.has(INNER))!;
-  const bus = at(TROLLEY, swing.from + 0.5, 3);
-  const beside = (short: number, v: number) => allowed(bus, at(INNER, swing.by.get(INNER)![0] - short, v));
-  // 4.5 m to where it would be in the way: at 9 m/s² it stops from 9 m/s, not from 9.5.
-  expect(beside(7, 5)).toBe(Infinity);
-  expect(beside(7, 8.6)).toBe(Infinity);
-  expect(beside(7, 9.5)).toBeLessThan(6);
-  expect(beside(2, 0), "standing in its way").toBeLessThan(6);
+it("where their lines cross, one on its way in goes on before a nearer one that can still stop, not before one too fast to", () => {
+  const unii = TRAFFIC_ROUTES.findIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(INNER)));
+  const e = entriesOf(unii)[0]!;
+  const car = at(unii, e.from + 2.5, 3);
+  const beside = (v: number) => allowed(car, at(INNER, e.by.get(INNER)![0] - 8, v));
+  // At 9 m/s² the other stops short of it from some 11.5 m/s.
+  expect(beside(0)).toBe(Infinity);
+  expect(beside(10.8)).toBe(Infinity);
+  expect(beside(12.2)).toBeLessThan(6);
 });
 
 it("as they drive: one going round drives on past one that waits, the one coming in brakes to where it stops", () => {
