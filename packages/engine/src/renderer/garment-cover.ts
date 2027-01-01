@@ -1,4 +1,5 @@
 import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
+import { plainWeights } from "../npr/cloth-dent";
 import { BodyGrid } from "./garment-fit";
 import { roomToMove } from "./pose-room";
 
@@ -71,14 +72,15 @@ const KINDS = [
   [VertexBuffer.MatricesWeightsExtraKind, 4],
 ] as const;
 
-/** The triangles of a cloth left drawn and where its vertices are then. */
+/** The triangles of a cloth left drawn and where its vertices are then. `firm`: those no arm presses in any more, the garment gives way in their place. */
 export interface ClothRest {
   readonly indices: readonly number[];
   readonly at: ArrayLike<number>;
+  readonly firm?: (v: number) => boolean;
 }
 
 /** A mesh of only the given triangles of `cloth`, on its skeleton, place and material; null when none are left. */
-export const clothRemainder = (scene: Scene, cloth: AbstractMesh, { indices, at }: ClothRest, name: string): Mesh | null => {
+export const clothRemainder = (scene: Scene, cloth: AbstractMesh, { indices, at, firm }: ClothRest, name: string): Mesh | null => {
   if (indices.length === 0) return null;
   const remap = new Map<number, number>();
   const order: number[] = [];
@@ -96,8 +98,10 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, { indices, at 
     const data = kind === VertexBuffer.PositionKind ? at : cloth.getVerticesData(kind);
     if (!data) continue;
     const out = new Float32Array(order.length * size);
+    const plain = firm && kind === VertexBuffer.MatricesWeightsKind ? plainWeights(data) : data;
     order.forEach((v, j) => {
-      for (let k = 0; k < size; k++) out[j * size + k] = data[v * size + k]!;
+      const from = firm?.(v) ? plain : data;
+      for (let k = 0; k < size; k++) out[j * size + k] = from[v * size + k]!;
     });
     mesh.setVerticesData(kind, out, false, size);
   }

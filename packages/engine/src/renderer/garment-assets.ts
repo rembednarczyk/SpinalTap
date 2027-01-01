@@ -4,7 +4,7 @@ import type { ToonMaterials } from "../npr/toon-material";
 import { garmentRoom, hasDents, wornOf } from "./cloth-room";
 import { filedOf } from "./filed-mesh";
 import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
-import { type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
+import { BodyGrid, type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
 import { byOpening, openingOf, tuckedIn } from "./garment-opening";
 import { loadUnboxed } from "./model-bounds";
 import { roomToMove } from "./pose-room";
@@ -65,7 +65,12 @@ interface Fit {
   readonly uncovered: WeakMap<object, ClothRest>;
   /** The edges of its open front (`openingOf`). */
   readonly opening: Float32Array;
+  /** The trousers' points: a top's hem over them is neither drawn in nor pressed in, or they come through it. */
+  readonly legs: BodyGrid;
 }
+
+/** A top's point so near (m) to the trousers' is over them. */
+const OVER_LEGS = 0.035;
 
 /** Depth bias of the garment's material over the body (ADR-0086, second layer against clipping). */
 const GARMENT_LAYER = 2;
@@ -125,6 +130,20 @@ const hideableSkin = (m: AbstractMesh): ((v: number) => boolean) => {
     for (let i = 1; i < 4; i++) if (w[v * 4 + i]! > w[v * 4 + k]!) k = i;
     return ok[j[v * 4 + k]!] ?? false;
   };
+};
+
+/** The points of the figure's trousers, to look for the nearest in. */
+const legsOf = (meshes: readonly AbstractMesh[], skeleton: Skeleton): BodyGrid => {
+  const at = meshes.flatMap((m) => (m.skeleton === skeleton && toonSourceOf(m)?.source.part === "legs" ? [...(m.getVerticesData(VertexBuffer.PositionKind) ?? [])] : []));
+  const positions = Float32Array.from(at);
+  return new BodyGrid({ positions, normals: positions });
+};
+
+/** Whether a top's vertex lies over the trousers. */
+const overLegs = (legs: BodyGrid, at: ArrayLike<number>, v: number): boolean => {
+  const [x, y, z] = [at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!];
+  const p = legs.body.positions;
+  return legs.any(x, y, z, (q) => Math.hypot(p[q * 3]! - x, p[q * 3 + 1]! - y, p[q * 3 + 2]! - z) < OVER_LEGS);
 };
 
 /** Per vertex of a fitted garment: how much of its weight is on the arms. */
@@ -314,7 +333,7 @@ export class GarmentAssets {
       const garment = fitGarment(template.geometry, targetSkeletonOf(anchor.skeleton!), bodySurfaceOf(meshes, anchor.skeleton!));
       const body = knownFigure(meshes);
       const worn = { at: garment.positions, bones: garment.joints, weights: garment.weights, triangles: template.geometry.indices };
-      fit = { garment, giving: body && garmentRoom(worn, anchor.skeleton!, body.skin, wornOf(meshes, anchor.skeleton!)), uncovered: new WeakMap(), opening: openingOf(garment.positions, template.geometry.indices, onArms(garment, anchor.skeleton!)) };
+      fit = { garment, giving: body && garmentRoom(worn, anchor.skeleton!, body.skin, wornOf(meshes, anchor.skeleton!)), uncovered: new WeakMap(), opening: openingOf(garment.positions, template.geometry.indices, onArms(garment, anchor.skeleton!)), legs: legsOf(meshes, anchor.skeleton!) };
       known.set(id, fit);
     }
     return fit;
@@ -334,7 +353,13 @@ export class GarmentAssets {
         left = { indices: uncoveredTriangles(indices, (v) => may(v) && covered(v)), at: positions };
       } else {
         const shows = byOpening(fit.opening, positions);
-        left = { indices: uncoveredTriangles(indices, (v) => covered(v) && !shows(v)), at: tuckedIn(positions, normals, indices, covered) };
+        const onLegs = (v: number): boolean => overLegs(fit.legs, positions, v);
+        left = {
+          indices: uncoveredTriangles(indices, (v) => covered(v) && !shows(v)),
+          at: tuckedIn(positions, normals, indices, (v) => covered(v) && !onLegs(v)),
+          // The jacket keeps off the cloth as it hangs; the arm pressing that in too brought the trousers out through its hem.
+          firm: (v) => covered(v) || onLegs(v),
+        };
       }
       fit.uncovered.set(indices, left);
     }
