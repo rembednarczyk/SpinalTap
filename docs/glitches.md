@@ -6296,24 +6296,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: packages/sim (interiors.ts), packages/engine (facade2077)
 
-### G-2283 Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
-- Ważność: S3 · Zasięg: Krakowskie Przedmieście, Grodzka (581; -17) i (607; 12), Przechodnia (331; -154), ławka przy (125; -55), pora dostaw 6-11
-- Opis: Kontrola #2226, tak samo na main: auto i idący przechodzień stoją naprzeciw siebie ponad 40 s (przechodzień 1,4 m z boku auta), a mieszkaniec na stałym miejscu zatrzymuje auto na dobre. W 18 przejazdach (Krakowskie, Jezuicka, Archidiakońska, ziarna 1-6) takich korków jest 6, przed #2226 było 18. Kierunek: przechodzień ustępuje autu po kilku sekundach, a stałe miejsca ludzi omijają linię dostaw.
-- Status: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-2284 Auto dostawcze wygląda jak sportowe coupe
 - Ważność: S4 · Zasięg: ulice piesze w porze dostaw 6-11
 - Opis: Widać na zdjęciach z #2226, tak samo przed zmianą. Sprawdzić, skąd dostawa bierze model auta, i dać jej furgon.
 - Status: później; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Decyzja użytkownika z 31.12: Kozioł GT zostaje na dostawach, aż furgon z zestawu miasta dostanie kabinę i otwierane drzwi.
-
-### G-2285 Objazd stojącej Seki przez dostawę nie zna mebli ulicy
-- Ważność: S4 · Zasięg: ulice piesze, 7 z 597 sprawdzonych ustawień
-- Opis: Kontrola #2226: gdy Seki stoi na linii auta, objazd liczony na bieżąco może trafić w bryłę (przed zmianą 3 z 612). W próbie w symulacji, 98 ustawień co 25 m, trafień 0, ale auto minęło ją tylko 10 razy. Obok: vanWay w traffic-net.ts bierze pierwszy odcinek ulicy, podłączenie bez testu (mutacja przeżyła, dziś bez skutku).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
 
 ### G-2286 Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
 - Ważność: S4 · Zasięg: pnpm podglad, zdjęcia robione lokalnie, wygląd elewacje i farba
@@ -6326,6 +6314,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ocena wzorcowej ulicy 31.12 (S/fragment/zdj1): na dzien-prog i dzien-ulica jedna osoba niesie otwarty parasol przy weather=clear, a w nocnych kadrach w deszczu parasoli nie widać. Do ustalenia, czy parasol od słońca jest zamierzony i czy ludzie reagują na deszcz.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim, packages/engine (renderer)
+- 31.12, ustalone w kodzie: parasol zależy tylko od tego, czy ktoś jest pod dachem, pogoda nie ma wpływu. Widać go na prostej figurze zastępczej, zanim wczyta się model; modele parasola nie pokazują, więc w deszczu parasoli nie ma. Złożony parasol przy suchej jezdni to poprawka, parasole u modeli w deszczu to nowa poza ręki i wymagają zgody użytkownika.
 
 ### G-2288 Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez końca
 - Ważność: S3 · Zasięg: koniec Słowikowskiego, auto ruchu przy (881,35; 631,87), radiowóz przy (887,67; 629,20)
@@ -6428,21 +6417,106 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2304 Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym runnerze
-- Ważność: S4 · Zasięg: CI, zadanie Unit test time
-- Opis: #2238 (400a7b40f), zmiana tylko w engine: test kolejności aut kafli przekroczył próg czasu, cały przebieg był wolniejszy niż main. Skrócić test albo podzielić (it.each), progu nie podnosić.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-2305 Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
 - Ważność: S3 · Zasięg: Grodzka, poranne dostawy
 - Opis: Kontrola #2239: auto dostawcze staje na s 114 przed wrogiem hebi-grodzka-bridge-2 (651,2; 69,3) w ziarnach 1, 2, 11 i 12, tak samo na main. To wrogowie na stałym miejscu, więc zmiana dla przechodniów (G-2283) ich nie dotyczy.
-- Status: zgłoszone
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2306 Przechodnie zastygają przy aucie, które stoi przed Seki
 - Ważność: S4 · Zasięg: ulice piesze, gdy Seki stoi przed autem kilka minut
 - Opis: Kontrola #2239: na Krakowskim s 430, gdy Seki stoi 3 minuty przed autem, przy aucie stoi nieruchomo do 5 przechodniów, do ok. 160 s, tak samo na main.
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2307 Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dobre
+- Ważność: S4 · Zasięg: Krakowskie s 48 i 321, Grodzka d/1 s 86, rzadko
+- Opis: Kontrola #2239: krok w bok blokuje bryła, krok w tył auto (koniec makeWayForVan w van-way.ts). Po naprawie G-2283 zdarza się w 1 z 200 spotkań, na main było 15 z 215. Możliwa naprawa: przechodzień, który chwilę nie rusza z miejsca, idzie do przodu przed auto.
+- Status: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone (31.12, wstrzymane na początku pracy, brief gotowy); wcześniej: w naprawie (31.12, fix/dostawy-postoje); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2311 Pasek kamizelki Seki odstaje od ciała na krawędzi
+- Ważność: S4 · Zasięg: model Seki, kamizelka
+- Opis: Pomiar z rundy postaci: prześwit do 21 mm na krawędzi paska. Do sprawdzenia przy wejściu nowej Seki do gry, bo strój się zmienia.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2312 Narzędzie filmowe czeka stały czas zamiast na klatkę
+- Ważność: S4 · Zasięg: tools/character-preview, nap(50)
+- Opis: Film z podglądu postaci zależy od obciążenia maszyny, bo między klatkami jest stałe 50 ms. Powinien czekać na narysowaną klatkę.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2313 Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
+- Ważność: S4 · Zasięg: packages/engine, npr/toon-city.ts, gałąź ROOMS
+- Opis: Kontrola #2245 (31.12): usunięcie warunku gate < 0.5 z linii szprosów albo z linii lampy przechodzi przez testy. Skutek byłby mały: szprosy albo światło lampy w ciemnym przejściu bramy. Dziś obraz jest poprawny.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: w środku przejścia bramy kolor równy dark, bez szprosów; obie mutacje padają
+
+### G-2314 Przechodzień ruszający ze stopni tuż przy krawędzi pomostu Zamkowej czasem staje na dobre
+- Ważność: S4 · Zasięg: schody w56965515 przy (733,4; 161,2)
+- Opis: Kontrola #2247 (31.12): z 780 przejść ze stopni tuż przy pomoście nie dochodzi 7 (przed poprawką 32), głównie z celem po drugiej stronie pomostu, np. (731,4; 162,6) do (734,5; 146). Trzy z nich na main dochodziły. Idący z dołu przechodzą.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2315 Schody do Sądu Okręgowego kończą się przy ścianie bez narysowanego wejścia
+- Ważność: S4 · Zasięg: w745330762, sąd w55897038, (−288,7; −6,5)
+- Opis: Kontrola #2247: bieg dochodzi w OSM do obrysu budynku, a w grze na szczycie jest ściana z oknami. Do dorysowania drzwi albo portal, wygląd bez zmiany bryły. Wyszło przy G-2308.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2316 Tłum staje na ponad 2 s w siedmiu miejscach torów
+- Ważność: S4 · Zasięg: stare-miasto-1-1-0 (624; 30), krakowskie-2-1-square-2 i targ-stalls przy murku (414,5; 81–95), targ-square (436; 80)
+- Opis: Pomiar autora #2247, tak samo na main; przyczyna nieustalona. Pomiary: S/przejscia.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
+- Ważność: S4 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
+- Opis: Kontrola #2246, tak samo na main: chunk nabrzeze-0-0: its tile is not loaded, streets read (map tile 9_0), także po 30 s ponawiania. Najpierw sprawdzić, czy trafia na to gracz (metro, wczytanie zapisu, szybka jazda); jeśli tak, ważność rośnie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2318 Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
+- Ważność: S4 · Zasięg: (−313; −204) przy wezwaniu na trasie 118 i (86,5; 308)
+- Opis: Kontrola #2244: idą z pełną prędkością, a przesuwają się coraz wolniej wzdłuż ściany i nie dochodzą na miejsce. Nawigacja pieszych, poza zmianą z #2244.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2319 Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
+- Ważność: S4 · Zasięg: trasa 126, (439,5; −22,4)
+- Opis: Kontrola #2244: 0,63–0,71 kJ w 6 z 8 przejazdów, tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2320 Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
+- Ważność: S4 · Zasięg: wzór vlepki, 20 miejsc, jedno przy (395,18; −60,15) w okolicy kościoła św. Ducha
+- Opis: Kontrola #2246: zmienić na „MOKRO ALE CIEPŁO” przy najbliższym przeliczeniu atlasu (razem z G-2288, które i tak przelicza kafle).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2321 Radiowóz pcha Seki mocniej przy końcu trasy 30
+- Ważność: S4 · Zasięg: obrót przy (293; 121), Seki 1,5-2,5 m od punktu
+- Opis: Kontrola 2 #2244: łączna liczba pchnięć bez zmian (35), ale tu wóz przesuwa ją o 2,2-3,3 m zamiast 0,8-1,3. Gdzie indziej pchnięcia zniknęły.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2322 Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kroku
+- Ważność: S4 · Zasięg: world/police-crew.ts, trasa 118
+- Opis: Pomiar autora #2244 (koszt3.txt): jednorazowo w nowym miejscu, kolejne poniżej 1 ms. Możliwe widoczne przycięcie. Kierunek: rozłożyć szukanie na kroki.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2323 Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
+- Ważność: S4 · Zasięg: wezwania stay 4 29 1777 40, stay 5 30 311 40, stay 5 30 1777 220
+- Opis: 3 z 19 pełnych przebiegów załogi w #2244. Drugi dochodzi, wóz odjeżdża. Podobne do G-2318.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2324 Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
+- Ważność: S4 · Zasięg: packages/sim/test/police-over-tiles.test.ts:87, limit hooka 10 s
+- Opis: CI #2244 (1.01): budowa grafu pasów całego miasta w beforeAll; lokalnie 3,3 s, na obciążonej maszynie GitHuba ponad 10 s. Limitu nie podnosić: podzielić test na dwa pliki albo przyspieszyć makeLaneGraph (test clearOfParked na każdy węzeł).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
