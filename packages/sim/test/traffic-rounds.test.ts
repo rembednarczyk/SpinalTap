@@ -78,16 +78,16 @@ describe("one coming in on a roundabout", () => {
   const [near, far] = entry.by.get(INNER)!;
 
   it("waits short of its lanes for one going round that would be there before it is across", () => {
-    // From a stand it is across in some 3.6 s, and half a second to spare: one at 10 m/s within 41 m is there first.
-    const across = Math.sqrt((2 * (entry.to - entry.from + 0.5)) / 2.5) + 0.5;
-    const o = (s: number, v = 10) => at(INNER, s, v);
-    expect(roomBeforeRound(first(), [o(near - 10 * across + 1)], GAP)).toBe(0);
-    expect(roomBeforeRound(first(), [o(near - 10 * across - 1)], GAP)).toBe(Infinity);
+    // From a stand it is across in some 3.6 s, and a second to spare: one at 8 m/s within 37 m is there first.
+    const across = Math.sqrt((2 * (entry.to - entry.from + 0.5)) / 2.5) + 1;
+    const o = (s: number, v = 8) => at(INNER, s, v);
+    expect(roomBeforeRound(first(), [o(near - 8 * across + 1)], GAP)).toBe(0);
+    expect(roomBeforeRound(first(), [o(near - 8 * across - 1)], GAP)).toBe(Infinity);
     // Driving up at 8 m/s, it is across the sooner.
     const coming = at(LEFT, entry.from - 10, 8);
-    const sooner = (Math.sqrt(64 + 5 * (entry.to - entry.from + 10)) - 8) / 2.5 + 0.5;
-    expect(roomBeforeRound(coming, [o(near - 10 * sooner + 1)], GAP)).toBeCloseTo(9.5, 6);
-    expect(roomBeforeRound(coming, [o(near - 10 * sooner - 1)], GAP)).toBe(Infinity);
+    const sooner = (Math.sqrt(64 + 5 * (entry.to - entry.from + 10)) - 8) / 2.5 + 1;
+    expect(roomBeforeRound(coming, [o(near - 8 * sooner + 1)], GAP)).toBeCloseTo(9.5, 6);
+    expect(roomBeforeRound(coming, [o(near - 8 * sooner - 1)], GAP)).toBe(Infinity);
     // One standing just short of it may drive off at a turn's pace; one past it has gone by.
     expect(roomBeforeRound(first(), [o(near - 4 * across + 1, 0)], GAP)).toBe(0);
     expect(roomBeforeRound(first(), [o(near - 4 * across - 1, 0)], GAP)).toBe(Infinity);
