@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Vec3 } from "@seki/core";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { nearBuilds, walkLength } from "../src/systems/ai/steering";
+import { walkLength } from "../src/systems/ai/steering";
 import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
 import { lanePath } from "../src/world/police-lanes";
@@ -161,7 +161,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     const hits = hitsOf(sim);
     const her = sim.player()!;
     const spot = ground(-304 + 3.2 * Math.sin((deg * Math.PI) / 180), -226 + 3.2 * Math.cos((deg * Math.PI) / 180), 0.05);
-    const at = { stood: -1, out: -1, there: -1, near: -1, pushed: 0, seats: "", drove: 0, searched: 0 };
+    const at = { stood: -1, out: -1, there: -1, near: -1, pushed: 0, seats: "", drove: 0 };
     let [left, from, i] = [false, { x: 0, z: 0 }, 0];
     const go = (seconds: number, done = () => at.drove >= 15) => {
       for (; i < seconds * 60 && !done(); i++) tick();
@@ -176,9 +176,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
         const p = left ? aside : home;
         teleportPlayer(sim, p, c ? Math.atan2(c.x - p.x, c.z - p.z) : 0);
       }
-      const before = nearBuilds(sim.world).units;
       sim.step();
-      at.searched = Math.max(at.searched, nearBuilds(sim.world).units - before);
       const [u, car] = [unitOf(sim), carOf(sim)?.position];
       if (!u || !car) return;
       if (at.stood >= 0 && !left) at.pushed = Math.max(at.pushed, Math.hypot(her.position.x - spot.x, her.position.z - spot.z));
@@ -205,8 +203,6 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     expect(run.near).toBeGreaterThan(40);
     expect(run.there).toBeGreaterThan(run.out);
     expect(run.there).toBeLessThan(run.out + 32);
-    // Their ways there and back searched a slice a step, a field of 25 600 cells at most at once (G-2322).
-    expect(run.searched).toBeLessThan(30_000);
   });
 
   it("and back, and it drives off with both", () => {

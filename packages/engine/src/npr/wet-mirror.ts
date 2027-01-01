@@ -39,15 +39,15 @@ export const WET_MIRROR_LOOK = {
   /** On a phone: a pane's light over the colour of its middle, and the thin streaks of the lights over the street between the walls: how many to a radian, from which roll on, how strong, read so far along the ray (m), how clear, and from and to where they go out. */
   lite: { pane: 0.8, streaks: { many: 37, from: [0.5, 0.95], strong: 0.55, up: 5, clear: 1.7, far: [10, 26] }, lamp: 0.6 },
   /** How far apart neighbours start the march, or its steps would show as bands. */
-  jitter: 0.04,
+  jitter: 0.01,
   /**
    * The vision's pools are wide and shallow: a film of water on the stone, which it mirrors through as standing water does, by so much. The ground is painted as before,
    * and what stands in the puddles stays ADR-0084's: `broad` and `fine` metres to a grain and their weights, from and to where the film is.
    */
   film: { broad: [23, 0.72], fine: [5.3, 0.3], from: 0.49, to: 0.56, much: 1 },
   /** How much is mirrored looking straight down, and how much more at a grazing look: wet stone and standing water. */
-  stone: [0.05, 0.62],
-  water: [0.12, 0.85],
+  stone: [0.08, 0.6],
+  water: [0.19, 0.78],
   /** What a merely wet stone mirrors of it. */
   held: 0.36,
   /** How uneven the surface is (the normal's lean), and how much of it leans across the look: windows side by side stay apart. */
@@ -61,10 +61,12 @@ export const WET_MIRROR_LOOK = {
    * A grey one must be brighter by `grey` to count for a light. A white thing (a door's frame) gives \`white\` of itself, or it would outshine the signs.
    */
   glow: [0.14, 0.5],
-  dim: 0.08,
+  dim: 0.16,
   grey: 3.2,
   night: "#523a6a",
-  clear: 1.45,
+  clear: 1.36,
+  /** How much of a light itself the street takes. */
+  lit: 0.88,
   pale: { much: 0.32, from: 0.12, to: 0.42 },
   /**
    * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
@@ -76,7 +78,7 @@ export const WET_MIRROR_LOOK = {
   circle: { radius: 2.25, under: [3, 3.4], more: 0.075, inner: 0.7, color: "#ffbe72", own: 0.8 },
   /** All of it over what is there, and how much darker the stone under it gets. */
   gain: 1,
-  under: 0.45,
+  under: 0.3,
   /** The game's picture is the screen's: a light at white was so many times brighter before the film. */
   white: 0.62,
   /** How dark a joint of the paving still makes what it mirrors. */
@@ -84,7 +86,7 @@ export const WET_MIRROR_LOOK = {
   /** Metres over the street the lanterns hang: a ray into the sky is looked up where it goes through that height. */
   lanterns: 6,
   /** The grid's light along the mirrored ray: where it is read (m), how strong, and the most of it. */
-  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.05, most: 0.3, clear: 0.9 },
+  grid: { at: [1.6, 3.4, 6, 9.5, 14, 20], gain: 0.075, most: 0.38, clear: 1 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -169,7 +171,7 @@ vec3 wetGlow(vec3 c) {
   float top = max(c.r, max(c.g, c.b));
   float its = dot(c, ${EYE});
   float hued = 1.0 - min(c.r, min(c.g, c.b)) / max(top, 0.0001);
-  vec3 clear = max(mix(vec3(its), c, ${f(L.clear)}), 0.0) * mix(${f(L.pale.much)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued));
+  vec3 clear = max(mix(vec3(its), c, ${f(L.clear)}), 0.0) * mix(${f(L.pale.much)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued)) * ${f(L.lit)};
   return mix(${hueOf(L.night)} * its * ${f(L.dim)}, clear, smoothstep(${f(L.glow[0])}, ${f(L.glow[1])}, top / mix(${f(L.grey)}, 1.0, smoothstep(${f(L.pale.from)}, ${f(L.pale.to)}, hued))));
 }
 `;
@@ -291,16 +293,30 @@ vec3 seenAt(vec2 uv, float d) { return vec3((uv * 2.0 - 1.0 - lens.zw) * d / len
 vec2 onPicture(vec3 at) { return (at.xy * lens.xy / at.z + lens.zw) * 0.5 + 0.5; }
 `;
 
-/** Pass 1: the picture's light at a quarter of its size. */
+/**
+ * Pass 1: the picture's light at a quarter of its size. Over the wet ground the brightest and the darkest of its four readings are left out: a drop of the rain,
+ * a pixel wide, came into four places of this picture, and the stone there, so much darker than what is round it, was drawn as four dark dots round the drop (`joint`).
+ */
 export const WET_SMALL_FRAGMENT = /* glsl */ `
 precision highp float;
 varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform vec2 texel;
 ${LIGHT_GLSL}${PACK_GLSL}
-vec3 lightAt(vec2 o) { return wetLight(texture2D(textureSampler, vUV + o * texel).rgb); }
 void main(void) {
-  gl_FragColor = vec4(wetPack(0.25 * (lightAt(vec2(-1.0, -1.0)) + lightAt(vec2(1.0, -1.0)) + lightAt(vec2(-1.0, 1.0)) + lightAt(vec2(1.0, 1.0)))), 1.0);
+  vec3 sum = vec3(0.0);
+  vec3 most = vec3(0.0);
+  vec3 least = vec3(9.0);
+  float ground = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec4 c = texture2D(textureSampler, vUV + vec2(i == 0 || i == 2 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0) * texel);
+    ground += step(abs(c.a - ${WET_MARK.rim.toFixed(5)}), ${(WET_MARK.stone - WET_MARK.rim + MARK_HALF).toFixed(5)});
+    c.rgb = wetLight(c.rgb);
+    sum += c.rgb;
+    most = max(most, c.rgb);
+    least = min(least, c.rgb);
+  }
+  gl_FragColor = vec4(wetPack(ground > 2.5 ? 0.5 * max(sum - most - least, 0.0) : 0.25 * sum), 1.0);
 }
 `;
 
