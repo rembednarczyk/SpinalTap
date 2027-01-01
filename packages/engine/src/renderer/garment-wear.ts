@@ -70,6 +70,11 @@ export class GarmentWear {
     return this.wearers.get(who)?.worn.get(id)?.mesh ?? null;
   }
 
+  /** Every mesh of the garments a character wears, with what they leave of the cloth under them. */
+  meshesOf(who: object): AbstractMesh[] {
+    return [...(this.wearers.get(who)?.worn.values() ?? [])].flatMap((w) => GarmentAssets.meshesOf(w));
+  }
+
   /** Everything off, the character gone. */
   drop(who: object): void {
     const w = this.wearers.get(who);

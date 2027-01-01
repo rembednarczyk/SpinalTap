@@ -1,3 +1,4 @@
+import { toonSourceOf } from "./model-library";
 import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core";
 import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
 import { COAT_OUTLINE_WIDTH, IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
@@ -51,6 +52,8 @@ export class GarmentDresser {
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
     assets: GarmentAssets,
     tintOf: (key: PaletteKey) => string | null,
+    /** What a character wears has changed. */
+    private readonly onClothes: (rig: CharacterRig) => void = () => undefined,
   ) {
     this.hair = new HairUnderHats(scene);
     this.wear = new GarmentWear(assets, tintOf, onMeshes, (rig) => this.clearOf(rig as CharacterRig));
@@ -67,6 +70,18 @@ export class GarmentDresser {
 
   /** The arms hang clear of what is worn now (G-2098). */
   private clearOf(rig: CharacterRig): void {
+    this.armsClearOf(rig);
+    this.onClothes(rig);
+  }
+
+  /** What a belt goes over: the model's own clothes and skin that show, and the garments on it. */
+  clothesOf(rig: CharacterRig): AbstractMesh[] {
+    const own = (this.bodies.get(rig) ?? []).filter((m) => m.isEnabled(false) && ["skin", "torso", "legs", "tie"].includes(toonSourceOf(m)?.source.part ?? ""));
+    const shells = (this.attached.get(rig) ?? []).map((a) => a.mesh).filter((m) => m.skeleton);
+    return [...own, ...shells, ...this.wear.meshesOf(rig)];
+  }
+
+  private armsClearOf(rig: CharacterRig): void {
     const meshes = this.bodies.get(rig);
     if (!meshes) return;
     const shells = (this.attached.get(rig) ?? []).filter((a) => a.mesh.skeleton);
