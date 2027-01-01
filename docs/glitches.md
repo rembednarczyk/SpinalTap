@@ -4327,7 +4327,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1638 Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przodem w pasie aut
 - Ważność: S4 · Zasięg: rondo Dmowskiego, Al. Unii Lubelskiej
 - Opis: Przy G-1631 (chopina-fix 74220c98): koniec pasa trolejbusu Al. Unii Lubelskiej przy rondzie Dmowskiego ma przód pojazdu w pasie aut; przewód w OSM idzie dalej przez rondo, ale rondo nie ma pasa trolejbusu (rodzina G-1614: TROLLEY_RINGS).
-- Status: zgłoszone
+- Status: w PR (#2255); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Pomiar przy G-2288 (1.01): trolejbus stojący na końcu trasy przy (1098; 266) i auta, które ocierają się o niego w pasie.
 
@@ -6472,21 +6472,22 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2325 Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu pełznąć
 - Ważność: S3 · Zasięg: Grodzka d/0, ziarno 8, s 87-94: 7 m w ok. 140 s; 74 z 79 nieukończonych ustawień sondy
 - Opis: Znalezione przy G-2305-2307 (1.01), jest też na main: lookAhead w traffic-yield.ts:276 (fwd < -st.half.l - BODY) i ten sam próg w systems/ai/van-way.ts liczą człowieka dotykającego tylnego zderzaka jako stojącego na drodze.
-- Status: zgłoszone
+- Status: w PR (#2255); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (traffic-yield, ai/van-way)
 - Kontrola #2249 (1.01): to samo na Grodzkiej d/0 s 60, ziarno 42, Seki z boku albo za autem: trzech przechodniów przy tyle auta przez 64-90 s, auto pełznie.
 
 ### G-2326 Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o niego
 - Ważność: S3 · Zasięg: (598; 380), razem z (1098; 266) z G-1638: 20 najechań w 123 przebiegach z G-2288, wcześniej 13
 - Opis: Pomiar przy G-2288 (1.01): trolejbus dojeżdża do końca trasy i stoi w pasie, gdy Seki patrzy; auto jadące tym pasem zahacza o niego. Rodzina G-1638 i G-1614: pas trolejbusu powinien iść dalej albo kończyć się poza pasem aut.
-- Status: zgłoszone
+- Status: w PR (#2255); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (content/traffic-net, traffic-merges)
 
 ### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
 - Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
 - Opis: Pomiar przy G-2288 (1.01), S/skrety/rondo-*.txt: auta na rondzie i na wlotach stoją ponad 40 s na oczach Seki. Zator był też wcześniej. Przyczyna nieustalona; sprawdzić razem ze stojącym trolejbusem (G-1638).
-- Status: zgłoszone
+- Status: później (potrzebna reguła pierwszeństwa na rondzie); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (systems/traffic-yield)
+- 1.01: po #2255 najechania na rondzie 36 na 0, ale zator ponad 40 s dalej w 5 z 14 ziaren. Przyczyna: auto na rondzie, trolejbus i auto na wlocie al. Tysiąclecia czekają na siebie w kręgu. Poprawka: pierwszeństwo jadących po rondzie przed wlotem; zmieni złote ślady.
 
 ### G-2328 Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim, dopóki Seki patrzy
 - Ważność: S3 · Zasięg: Cerkiewna przy al. Tysiąclecia, trasa 64, (912; 346); Seki 14 m przed rogiem po prawej: 4 z 8 ziaren
@@ -6572,6 +6573,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Test przyjęcia: lot za krawędź: stopa najwyżej 0,05 m w bryle podestu
+
+### G-2341 Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
+- Ważność: S4 · Zasięg: (704; 348), ziarno 7, ok. 50 s
+- Opis: Autor #2255 (1.01): jedyne najechanie, które zostało w 123 przebiegach 41 końców tras.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: ruch, ziarno 7, (704; 348): bez najechań przez 120 s
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

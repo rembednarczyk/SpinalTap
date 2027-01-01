@@ -7,16 +7,16 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 Glitche w naprawie i w PR (11):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
+- G-1638 · S4 · w PR · sim · Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przod…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2300 · S4 · w PR · packages/engine · Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
-- G-2301 · S4 · w PR · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
-- G-2302 · S4 · w PR · packages/sim · Chwyt można zacząć w trakcie przewrotu
 - G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
 - G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
 - G-2323 · S4 · w PR · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
 - G-2324 · S4 · w PR · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
+- G-2325 · S3 · w PR · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
+- G-2326 · S3 · w PR · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -101,7 +101,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (998: ID · ważność · status · pakiet · tytuł)
+## Glitche (996: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -744,7 +744,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-1629 · S4 · zgłoszone · sim · Trolejbus czeka do 30 s na pierwszeństwo przy wyjeździe z ronda Cybulskiego
 - G-1632 · S4 · zgłoszone · tools (osm-import) · Chopina po scaleniu main: nowe klucze height-under-nmpt i lamp-on-orto-carriage…
 - G-1637 · S4 · zgłoszone · e2e · Spec vehicle-shots nie wczytuje zbliżenia veh-cyber-hi
-- G-1638 · S4 · zgłoszone · sim · Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przod…
+- G-1638 · S4 · w PR · sim · Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przod…
 - G-1641 · S3 · zgłoszone · tools (osm-import) · Probostwo: ukośny pas chodnika 0,5 m przez jezdnię
 - G-1642 · S4 · zgłoszone · tools (osm-import) · Mełgiewska południowa strona bez chodnika, jezdnia wprost do trawy
 - G-1649 · S4 · zgłoszone · sim · standsForBody: części !goesFirst i bodiesMeet bez testu
@@ -1067,9 +1067,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2297 · S4 · zgłoszone · packages/engine · Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
 - G-2298 · S4 · zgłoszone · map · Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopł…
 - G-2299 · S4 · zgłoszone · packages/engine · Z bronią w dłoni ręka Seki wchodzi w ciało do 4 cm przy przerwanym przewrocie
-- G-2300 · S4 · w PR · packages/engine · Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
-- G-2301 · S4 · w PR · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
-- G-2302 · S4 · w PR · packages/sim · Chwyt można zacząć w trakcie przewrotu
 - G-2303 · S4 · częściowo · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
 - G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
@@ -1084,9 +1081,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
 - G-2323 · S4 · w PR · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
 - G-2324 · S4 · w PR · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
-- G-2325 · S3 · zgłoszone · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
-- G-2326 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
-- G-2327 · S3 · zgłoszone · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
+- G-2325 · S3 · w PR · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
+- G-2326 · S3 · w PR · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
+- G-2327 · S3 · później · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
 - G-2328 · S3 · zgłoszone · packages/sim (systems/traffic-yield, po… · Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim…
 - G-2329 · S4 · zgłoszone · packages/sim (systems/traffic-drive) · Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
 - G-2330 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Siedem końców pasów bez dalszej jazdy, choć droga biegnie dalej
@@ -1100,6 +1097,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2338 · S4 · potwierdzone · engine · W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
 - G-2339 · S4 · zgłoszone · engine · Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
 - G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
+- G-2341 · S4 · zgłoszone · sim · Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
