@@ -3,7 +3,7 @@ import type { World } from "miniplex";
 import type { Entity } from "../../world/components";
 import { DECK_HEADROOM, type GroundDeck } from "../../world/deck";
 import { type GroundField, groundOf } from "../../world/ground";
-import { STEP_HEIGHT } from "../movement-system";
+import { STEP_HEIGHT } from "../step";
 import { clipTo } from "./straight-walk";
 
 /*

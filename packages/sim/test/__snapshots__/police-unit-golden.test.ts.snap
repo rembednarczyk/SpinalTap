@@ -36,25 +36,25 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call near her,
   "loaded": {
     "arrive": {
       "events": "",
-      "hash": "1067003270663def",
+      "hash": "95264927b02c87ac",
       "stages": "0:arrive@1 0:dismount@31",
       "steps": 91,
     },
     "dismount": {
       "events": "",
-      "hash": "434475964dd0f218",
+      "hash": "6a3e8437586a027e",
       "stages": "0:dismount@1",
       "steps": 91,
     },
     "engage": {
       "events": "",
-      "hash": "b8278ab8eaac55bc",
+      "hash": "8011a8b351b4d823",
       "stages": "0:engage@1",
       "steps": 91,
     },
     "remount": {
       "events": "",
-      "hash": "9f37ffbdcf5ad836",
+      "hash": "782e775835333205",
       "stages": "0:remount@1",
       "steps": 91,
     },
@@ -66,16 +66,16 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call near her,
     },
     "return": {
       "events": "",
-      "hash": "6979856963a3b172",
+      "hash": "b17a2cb60b3509e8",
       "stages": "0:return-@1",
       "steps": 91,
     },
   },
   "played": {
     "events": "PoliceSiren 2",
-    "hash": "3f779a2368ecc366",
-    "stages": "0:respond@1 0:arrive@367 0:dismount@427 0:engage@548 0:remount@1029 0:return@1495 0:return-@1496 0:off@1698",
-    "steps": 1698,
+    "hash": "c5ed6e401373b211",
+    "stages": "0:respond@1 0:arrive@367 0:dismount@427 0:engage@548 0:remount@1029 0:return@1372 0:return-@1373 0:off@1576",
+    "steps": 1576,
   },
 }
 `;
@@ -85,9 +85,9 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call with no w
   "loaded": {},
   "played": {
     "events": "PoliceSiren 7",
-    "hash": "9c0ae0047977a5dd",
-    "stages": "0:respond@1 0:arrive@1130 0:dismount@1190 0:engage@1311 0:remount@1371 0:off@1702",
-    "steps": 1702,
+    "hash": "502ed8af50e3431b",
+    "stages": "0:respond@1 0:arrive@1130 0:dismount@1190 0:engage@1311 0:remount@1371 0:off@1708",
+    "steps": 1708,
   },
 }
 `;
@@ -154,16 +154,16 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken o
   "loaded": {
     "on": {
       "events": "",
-      "hash": "a9c76b87beeda068",
+      "hash": "8dfbef6853c46e1e",
       "stages": "0:engage@1",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 1",
-    "hash": "b5aa966085d09e0f",
-    "stages": "0:respond@1 0:arrive@217 0:dismount@277 0:engage@398 0:remount@998 0:return@1682 0:off@1683",
-    "steps": 1683,
+    "hash": "9b6cfef0dfe12523",
+    "stages": "0:respond@1 0:arrive@217 0:dismount@277 0:engage@398 0:remount@998 0:return@1683 0:off@1684",
+    "steps": 1684,
   },
 }
 `;
@@ -173,14 +173,14 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken o
   "loaded": {
     "on": {
       "events": "",
-      "hash": "0bd70551ea628e77",
+      "hash": "2ec501e264466218",
       "stages": "0:dismount@1 0:engage@24",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 2",
-    "hash": "f0349dad189bc399",
+    "hash": "7d89d5653c9ca882",
     "stages": "0:respond@1 0:arrive@323 0:dismount@383 0:engage@504 0:engage!@880",
     "steps": 3600,
   },
@@ -192,16 +192,16 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken o
   "loaded": {
     "on": {
       "events": "",
-      "hash": "44d2255a03bd35b8",
+      "hash": "7101c13b60bbf6c4",
       "stages": "0:dismount@1 0:engage@24",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 2, PoliceJoined 1",
-    "hash": "20699c1af57dd193",
-    "stages": "0:respond@1 0:arrive@323 0:dismount@383 0:engage@504 0:remount@1104 0:return@1497 0:off@1498",
-    "steps": 1498,
+    "hash": "0641fa5dd0c862f8",
+    "stages": "0:respond@1 0:arrive@323 0:dismount@383 0:engage@504 0:remount@1104 0:return@1446 0:off@1447",
+    "steps": 1447,
   },
 }
 `;
@@ -211,16 +211,16 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken o
   "loaded": {
     "on": {
       "events": "",
-      "hash": "4562dc0a0533c0ec",
+      "hash": "86cbc79a4d1b1acd",
       "stages": "0:engage@1",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 1",
-    "hash": "6b502994b927aa7d",
-    "stages": "0:respond@1 0:arrive@209 0:dismount@269 0:engage@390 0:remount@1080 0:return@1748 0:off@1749",
-    "steps": 1749,
+    "hash": "5f8d2f544a1618a6",
+    "stages": "0:respond@1 0:arrive@209 0:dismount@269 0:engage@390 0:remount@1080 0:return@1749 0:off@1750",
+    "steps": 1750,
   },
 }
 `;
@@ -230,16 +230,16 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken o
   "loaded": {
     "on": {
       "events": "",
-      "hash": "b2d1704853520900",
+      "hash": "27a1582c46b22e72",
       "stages": "0:engage@1",
       "steps": 61,
     },
   },
   "played": {
     "events": "",
-    "hash": "7aa0e85eac017a06",
-    "stages": "0:respond@1 0:arrive@95 0:dismount@155 0:engage@276 0:remount@1080 0:return@1911 0:off@1912",
-    "steps": 1912,
+    "hash": "15a86a97206cb361",
+    "stages": "0:respond@1 0:arrive@95 0:dismount@155 0:engage@276 0:remount@1080 0:return@1908 0:off@1909",
+    "steps": 1909,
   },
 }
 `;
@@ -249,16 +249,16 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken o
   "loaded": {
     "on": {
       "events": "",
-      "hash": "c9ff6927521e5b35",
+      "hash": "8e83356bd15d5938",
       "stages": "0:dismount@1 0:engage@32",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 2, PoliceWarning 1",
-    "hash": "51d6104144c57e25",
-    "stages": "0:respond@1 0:arrive@331 0:dismount@391 0:engage@512 0:remount@1112 0:return@1565 0:off@1566",
-    "steps": 1566,
+    "hash": "e056bb369634eed2",
+    "stages": "0:respond@1 0:arrive@331 0:dismount@391 0:engage@512 0:remount@1112 0:return@1476 0:off@1477",
+    "steps": 1477,
   },
 }
 `;
@@ -287,20 +287,20 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt of seed
   "loaded": {
     "leaving": {
       "events": "",
-      "hash": "08a6a6e04a483326",
+      "hash": "d685b25de9590899",
       "stages": "0:remount@1 1:remount@1",
       "steps": 61,
     },
     "sentOn": {
       "events": "",
-      "hash": "74a05ed2d086a28f",
+      "hash": "d4e446e1e7824e52",
       "stages": "0:remount@1 1:respond@1",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 27",
-    "hash": "9e21a0fb9725e245",
+    "hash": "2e5994e359419d03",
     "stages": "0:respond@59 1:respond@59 0:arrive@1435 0:dismount@1495 1:arrive@1557 0:engage@1616 1:dismount@1617 1:engage@1738 0:remount@1799 1:remount@1799 0:off@1975 0:respond@1979 0:arrive@3103 0:dismount@3163 0:engage@3284 1:return@3720 1:off@3721 0:remount@3884 0:remount!@4331 0:off@4456",
     "steps": 4456,
   },
@@ -312,21 +312,21 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt of seed
   "loaded": {
     "leaving": {
       "events": "",
-      "hash": "b4c72bc29c1769e4",
+      "hash": "4bd9ec78f74de302",
       "stages": "0:remount@1 1:remount@1",
       "steps": 61,
     },
     "sentOn": {
       "events": "",
-      "hash": "a0a29b8ba45b1f87",
+      "hash": "bbf8211bf0f80a6d",
       "stages": "0:respond@1 1:respond!@1",
       "steps": 61,
     },
   },
   "played": {
     "events": "PoliceSiren 26",
-    "hash": "1d977685566090fa",
-    "stages": "0:respond@59 1:respond@59 1:arrive@819 1:dismount@879 0:arrive@940 0:dismount@1000 1:engage@1000 0:engage@1121 0:remount@1182 1:remount@1182 1:off@1355 1:respond!@1379 0:respond@1413 1:respond@1607 0:arrive@2141 0:dismount@2201 0:engage@2322 0:remount@2922 1:arrive@3587 1:dismount@3647 1:engage@3768 1:remount@4368",
+    "hash": "207cba67a012b5e9",
+    "stages": "0:respond@59 1:respond@59 1:arrive@819 1:dismount@879 0:arrive@940 0:dismount@1000 1:engage@1000 0:engage@1121 0:remount@1182 1:remount@1182 1:off@1354 1:respond!@1379 0:respond@1414 1:respond@1607 0:arrive@2142 0:dismount@2202 0:engage@2323 0:remount@2923 1:arrive@3587 1:dismount@3647 1:engage@3768 1:remount@4368",
     "steps": 4800,
   },
 }
@@ -344,7 +344,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the road block (
   },
   "played": {
     "events": "PoliceSiren 10",
-    "hash": "f1394e6a865ddda4",
+    "hash": "3a35ed6ffd4260cc",
     "stages": "0:respond@1 1:respond@1 2:respond@1 2:arrive@231 2:dismount@430 2:engage@551",
     "steps": 720,
   },
