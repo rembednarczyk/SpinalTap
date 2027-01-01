@@ -142,8 +142,15 @@ describe("a lane's end turned into the lane it meets (G-2288)", () => {
   it("a lane whose way on starts at its end runs straight on into it, no turn of it", () => {
     const r = turned(side(), lane("on", [[0, 0], [0, 80]]));
     expect(r.then).toEqual({ route: 1, s: expect.closeTo(6, 6) });
-    expect(r.turns).toBeUndefined();
+    expect("turns" in r).toBe(false);
     expect(r.arcs).toHaveLength(1);
+  });
+
+  it.each([
+    [7.5, true],
+    [8.5, false],
+  ])("a lane %f m off the end of one coming at it by 30 degrees, 8 m at most: merged into %s", (off, yes) => {
+    expect(turned(lane("side", [[-30, -52], [0, 0]]), lane("beside", [[off, -60], [off, 80]])).then !== undefined).toBe(yes);
   });
 
   it("a turn round at a dead end still comes back to its start by its own end", () => {

@@ -36,8 +36,8 @@ const TURN_SWERVE = 0.1;
 /** How far back from its end a turn may start, and how far along the lane it may come in (m). */
 const TURN_CUTS = [0, 1, 2, 3, 4, 5, 6];
 const TURN_ALONG = Array.from({ length: 11 }, (_, k) => 2 + k);
-/** The two together, the shortest turn first, of two as short the one that cuts less off its own lane. */
-const TURN_TRIES = TURN_CUTS.flatMap((cut) => TURN_ALONG.map((along) => [cut, along] as const)).sort((a, b) => a[0] + a[1] - b[0] - b[1] || a[0] - b[0]);
+/** The two together, the turn that gives up the least of its own lane first, of those the one that comes in soonest. */
+const TURN_TRIES = TURN_CUTS.flatMap((cut) => TURN_ALONG.map((along) => [cut, along] as const));
 
 /** The arc from `r`'s end into `o` at arc length `s` of `o` or further, or null. */
 const mergeArc = (r: TrafficRoute, o: TrafficRoute, s: number): { arc: Pt[]; at: number } | null => {

@@ -8,6 +8,7 @@
   "packages/sim/test/police-patrol.test.ts",
   "packages/sim/test/police-over-tiles.test.ts",
   "packages/sim/test/traffic-bodies.test.ts",
+  "packages/sim/test/traffic-crossing-turns.test.ts",
   "packages/sim/test/police-lanes.test.ts",
   "packages/sim/test/traffic-tiles.test.ts"
  ],
