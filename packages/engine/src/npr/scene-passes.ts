@@ -29,7 +29,7 @@ export const buildScenePasses = (scene: Scene, camera: Camera, { materials, qual
   if (materials.cityLook.wet && tier.lineArt) new WetMirrorPass(scene, camera, { materials, quality, depth: () => lineArt?.geometryBuffer ?? null });
   paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan, ambient: () => materials.currentRig.ambient });
   if (!tier.lineArt) return null;
-  lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials) });
+  lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials), sheet: materials.sheet });
   lineArt.geometryBuffer.renderTransparentMeshes = false;
   leafWindInDepth(lineArt.geometryBuffer, materials.wind);
   return lineArt;

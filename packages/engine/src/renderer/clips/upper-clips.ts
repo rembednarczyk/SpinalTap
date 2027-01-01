@@ -9,7 +9,6 @@ import { UPPERS, gaitFull } from "./gait-uppers";
 import type { LegClip } from "./leg-clip";
 import { clipShare, gaitOf, legWeights, limpOf, runOf, turnTowards } from "./leg-pose";
 import { armTurns, rotationOf } from "./pose-lay";
-import { inLandingRoll } from "./roll-at";
 import { smooth } from "../character-poses";
 import { outBy } from "../arm-out";
 
@@ -128,8 +127,8 @@ export const poseUpper = (rig: CharacterRig, speed: number, moving: number, dt: 
   const free = armsFree(rig);
   const to = clipShare(rig, speed) * Math.min(1, moving) * free * (1 - limpOf(rig.hurt ?? 0)) * f.share;
   s.w = follow(s.w, to, dt * EASE);
-  // Arms that are taken, by a gun or a blow, take the chest with them; a landing's roll has the back, upside down in the middle of it (G-2303).
-  s.chest = follow(s.chest, inLandingRoll(rig) ? 0 : to, dt * (free > 0 ? LEANS : EASE));
+  // Arms that are taken, by a gun or a blow, take the chest with them.
+  s.chest = follow(s.chest, to, dt * (free > 0 ? LEANS : EASE));
   const w = smooth(s.w);
   s.sprint = speed >= UNDER_WAY ? Math.max(0, rig.body.rotation.x - rig.stoop) : follow(s.sprint, 0, dt * SPRINT_GOES);
   const lean = Quaternion.RotationAxis(Vector3.Right(), leanOf(rig, upper.look.stoop, leant) - SPRINT_LEAN * s.sprint);
