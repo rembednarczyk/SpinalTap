@@ -1,0 +1,97 @@
+{
+  "opis": "G-2344, G-2343, G-2345: droga wokół stojących aut liczona leniwie, cel w szparze przy aucie, wysiadanie po wolnej stronie.",
+  "mutacje": [
+    {
+      "nazwa": "narożniki na wysokości strażnika, nie na gruncie",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "y: from.y - aboveGround(ctx.world, at)",
+      "zamiana": "y: from.y",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odcinki w kolejności długości od strażnika, bez reszty drogi",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "least: cost + Math.max(0, apart(corners[at]!, last) - (onward ? IN_CELLS : 0))",
+      "zamiana": "least: cost",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cel bliżej auta niż ciało bez dojścia",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "(last && g(b)) || BODY_RADIUS",
+      "zamiana": "BODY_RADIUS",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ]
+    },
+    {
+      "nazwa": "róg także dla celu przy aucie, nie tylko w nim",
+      "plik": "packages/sim/src/systems/ai/round-cars.ts",
+      "tekst": "g(last) === 0",
+      "zamiana": "g(last) < BODY_RADIUS",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/round-cars.test.ts",
+        "packages/sim/test/strike-between-cars.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odległość od bryły zawsze do końca szukania",
+      "plik": "packages/sim/src/world/vehicle/door-approach.ts",
+      "tekst": "if (Math.max(g1, g2) - near >=",
+      "zamiana": "if (length < 0 && Math.max(g1, g2) - near >=",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/vehicle-exit-prompt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drzwi zawsze własne",
+      "plik": "packages/sim/src/world/police-doors.ts",
+      "tekst": "return !free(own) && free(other) ? other : own;",
+      "zamiana": "return own;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "płot między wozem a strażnikiem się nie liczy",
+      "plik": "packages/sim/src/world/police-doors.ts",
+      "tekst": " && !walls.some((g) => goesThrough(g, car, p))",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drzwi drugiego strażnika w miejscu pierwszego",
+      "plik": "packages/sim/src/world/police-doors.ts",
+      "tekst": "return { x: car.position.x + at.x + off.x, z: car.position.z + at.z + off.z };",
+      "zamiana": "return { x: car.position.x + at.x, z: car.position.z + at.z };",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klip wysiadania z przedniego fotela zamiast z tylnego",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "x: seat.x + off.x",
+      "zamiana": "x: seat.x",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-crew-fence.test.ts"
+      ]
+    }
+  ]
+}
