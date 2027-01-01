@@ -1,0 +1,71 @@
+diff --git a/packages/sim/test/police-turn-held.test.ts b/packages/sim/test/police-turn-held.test.ts
+index 25cff665c..b39ed80c4 100644
+--- a/packages/sim/test/police-turn-held.test.ts
++++ b/packages/sim/test/police-turn-held.test.ts
+@@ -147,8 +147,9 @@ describe("a unit held up where its way turns back (G-2290)", () => {
+   /**
+    * On lane 118, called to `to` m along it, she 3.2 m off the point (-304, -226) at `deg` once it gets there, and stands till `leaves` its stage: when (s after
+    * that) its crew is out, both of them are within 2 m of the call's place, and how near it stopped; the longest it stood; its crew's seats as it drove off, and where.
++   * `go` runs it on to `seconds` from its start, or till it is `done`.
+    */
+-  const onLane118 = (deg: number, to: number, seconds: number, leaves?: PoliceUnit["stage"]) => {
++  const lane118 = (deg: number, to: number, leaves?: PoliceUnit["stage"]) => {
+     const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+     const home = beside(118, TRAFFIC_ROUTES[118]!.length - 15, 8);
+     // Where she looks on from once she has left it: a car nobody sees is back on its beat at once.
+@@ -161,8 +162,12 @@ describe("a unit held up where its way turns back (G-2290)", () => {
+     const her = sim.player()!;
+     const spot = ground(-304 + 3.2 * Math.sin((deg * Math.PI) / 180), -226 + 3.2 * Math.cos((deg * Math.PI) / 180), 0.05);
+     const at = { stood: -1, out: -1, there: -1, near: -1, pushed: 0, seats: "", drove: 0 };
+-    let [left, from] = [false, { x: 0, z: 0 }];
+-    for (let i = 0; i < seconds * 60 && at.drove < 15; i++) {
++    let [left, from, i] = [false, { x: 0, z: 0 }, 0];
++    const go = (seconds: number, done = () => at.drove >= 15) => {
++      for (; i < seconds * 60 && !done(); i++) tick();
++      return { ...at, hits };
++    };
++    const tick = (): void => {
+       const c = carOf(sim)?.position;
+       if (at.stood < 0 && c && Math.hypot(c.x + 304, c.z + 226) <= 1.5) {
+         teleportPlayer(sim, spot, Math.atan2(c.x - spot.x, c.z - spot.z));
+@@ -173,7 +178,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
+       }
+       sim.step();
+       const [u, car] = [unitOf(sim), carOf(sim)?.position];
+-      if (!u || !car) continue;
++      if (!u || !car) return;
+       if (at.stood >= 0 && !left) at.pushed = Math.max(at.pushed, Math.hypot(her.position.x - spot.x, her.position.z - spot.z));
+       left ||= at.stood >= 0 && u.stage === leaves;
+       const crew = crewOf(sim);
+@@ -181,17 +186,27 @@ describe("a unit held up where its way turns back (G-2290)", () => {
+       if (at.there < 0 && crew.length === 2 && crew.every((g) => Math.hypot(g.position.x - call.x, g.position.z - call.z) < 2)) at.there = i / 60 - at.stood;
+       if (u.stage !== "return") from = { x: car.x, z: car.z };
+       else [at.seats, at.drove] = [u.seats.join(), Math.hypot(car.x - from.x, car.z - from.z)];
+-    }
+-    return { ...at, hits };
++    };
++    return { at, go };
+   };
++  const onLane118 = (deg: number, to: number, seconds: number) => lane118(deg, to).go(seconds);
++
++  // One run of 90 s, its two halves apart: together they are over half a test's time on a slow machine.
++  let walk: ReturnType<typeof lane118> | undefined;
++  const theWalk = () => (walk ??= lane118(240, 48, "remount"));
+ 
+-  it("by her standing by it at (-304, -226) its crew walks 56 m to its call and back, and it drives off with both", () => {
+-    const run = onLane118(240, 48, 120, "remount");
++  it("by her standing by it at (-304, -226) its crew gets out and walks 56 m to its call", () => {
++    const { at, go } = theWalk();
++    const run = go(120, () => at.there >= 0);
+     expect(run.out).toBeGreaterThan(16);
+     expect(run.out).toBeLessThan(20);
+     expect(run.near).toBeGreaterThan(40);
+     expect(run.there).toBeGreaterThan(run.out);
+     expect(run.there).toBeLessThan(run.out + 32);
++  });
++
++  it("and back, and it drives off with both", () => {
++    const run = theWalk().go(120);
+     expect([run.seats, run.hits]).toEqual(["in,in", []]);
+     expect(run.pushed).toBeLessThan(0.05);
+     expect(run.drove).toBeGreaterThanOrEqual(15);

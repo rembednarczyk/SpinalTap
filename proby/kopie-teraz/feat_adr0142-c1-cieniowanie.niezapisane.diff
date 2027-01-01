@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
-index 6ff2f3185..3d9cd0ec2 100644
+index 6ff2f3185..44e4d9137 100644
 --- a/packages/engine/src/npr/figure-neon.ts
 +++ b/packages/engine/src/npr/figure-neon.ts
 @@ -15,6 +15,8 @@ import type { NeonField } from "./neon-field";
@@ -23,7 +23,7 @@ index 6ff2f3185..3d9cd0ec2 100644
 +    /** The second light lies on the other side of the figure: from which turn to that side on, how much of the paint goes to it, and within so much of the way round it goes over. */
 +    side: { from: 0.6, share: 0.62, turn: 0.12, cloth: 0.55, hair: 0.25 },
 +    /** Hair, of cards, has its rim from a greater turn on, and whole: the cards' own turning broke it into crumbs. */
-+    hair: 0.12,
++    hair: 0.03,
 +    /** The crowd's rim, whose boxes are rounded there. */
 +    crowd: 0.6,
 +  },
