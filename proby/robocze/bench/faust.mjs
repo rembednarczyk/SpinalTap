@@ -1,0 +1,5 @@
+import {createRequire} from 'module';const F=await import('../tb/fw/package/dist/esm/index.js');
+const root=new URL('../tb/fw/package/',import.meta.url).pathname;
+const m=await F.instantiateFaustModuleFromFile(root+'libfaust-wasm/libfaust-wasm.js');const lib=new F.LibFaust(m);console.log('faust',lib.version());const c=new F.FaustCompiler(lib);
+const codes={modal32:`import("stdfaust.lib"); exc=ba.pulse(12000); process = exc <: par(i,32,pm.modeFilter(120*(1+i*1.37),0.5,1/32)) :> _;`,szum4:`import("stdfaust.lib"); process=no.noise<:par(i,4,fi.resonbp(300+i*400,2,1)):>_;`};
+for(const k in codes){const g=new F.FaustMonoDspGenerator();await g.compile(c,k,codes[k],'-ftz 2');console.log(k,'wasm B',g.factory.code.length,'json',g.factory.json.length);const p=await g.createOfflineProcessor(48000,128);const r=[];for(let i=0;i<4;i++){const a=performance.now();p.render([],48000*20);r.push(performance.now()-a)}console.log(k,(Math.min(...r)/200).toFixed(3)+'% rdzenia',codes[k].includes('pm.')?'':'' )}

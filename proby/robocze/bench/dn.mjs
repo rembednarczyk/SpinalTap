@@ -1,0 +1,5 @@
+import './srv.mjs';import {createRequire} from 'module';
+const {chromium}=createRequire('/home/user/SpinalTap/node_modules/.pnpm/playwright-core@1.63.0/node_modules/playwright-core/')('playwright-core');
+const b=await chromium.launch({executablePath:process.env.EXE,args:['--no-sandbox']});const p=await b.newPage();await p.goto('http://localhost:8765/');
+console.log(await p.evaluate(async()=>{const out=[];for(const dn of[0,1]){const c=new OfflineAudioContext(1,480000,48000);await c.audioWorklet.addModule('/dn.js');const n=new AudioWorkletNode(c,'dn',{numberOfInputs:0,processorOptions:{dn}});let v;n.port.onmessage=e=>v=e.data;n.connect(c.destination);const a=performance.now();await c.startRendering();const t=performance.now()-a;await new Promise(r=>setTimeout(r,200));out.push({dn,ms:t.toFixed(1),v})}
+ const ac=new AudioContext();out.push({stats:!!ac.playbackStats,rqs:ac.renderQuantumSize,base:ac.baseLatency,coi:crossOriginIsolated});try{const h=new AudioContext({renderSizeHint:512});out.push({rqs512:h.renderQuantumSize})}catch(e){out.push(e.message)}return out}));await b.close();process.exit()
