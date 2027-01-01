@@ -242,7 +242,7 @@ const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, 
  * off their bodies along its own lane, a bend's too: a trolleybus landed at its stop on Aleja Tysiąclecia 13 m before a car
  * at 11.7 m/s, and it drove into it.
  */
-const clearBehind = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, s: number, at: Pose, speed: number): boolean => {
+export const clearBehind = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, s: number, at: Pose, speed: number): boolean => {
   const landed: Vehicle = { ...self, position: { ...self.position, x: at.x, z: at.z }, yaw: Math.atan2(at.tx, at.tz), vehicle: { ...self.vehicle, s, aside: 0 } };
   for (const o of live.values()) {
     if (o === self || o.vehicle.v <= 0) continue;
@@ -254,14 +254,15 @@ const clearBehind = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, s: num
 };
 
 /**
- * May `v` jump back onto its timetable at `back`, `s` along its lane, driving there at `speed` (spawn-point validation, as
+ * May `v` jump back onto its timetable at `s` along its lane, driving there at `speed` (spawn-point validation, as
  * `admit`)? Out of the player's sight where it leaves and where it lands, onto no other vehicle (a queue
  * held up ahead, a junction, would stack its vehicles in one place) nor too close before one (G-2341), round no body (G-951) and in no car
  * with physics (G-1187: it landed in her car left in its lane, and in a patrol car on a call she watched).
  * Otherwise it drives on after its timetable and tries again on the next step.
  */
-export const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle, player: Entity | null, s: number, back: Pose, speed: number): boolean => {
+export const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle, player: Entity | null, s: number, speed: number): boolean => {
   const st = v.vehicle;
+  const back = lanePose(TRAFFIC_ROUTES[st.route]!, s);
   const radius = radiusOf(ctx, st);
   if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back, speed) || !clearBehind(live, v, s, back, speed) || !clearOfBodies(ctx, back, st.half, speed, reactionOf(st))) return false;
   const y = roadY(ctx, TRAFFIC_ROUTES[st.route]!, back.x, back.z);

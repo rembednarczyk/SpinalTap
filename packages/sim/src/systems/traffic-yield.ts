@@ -95,7 +95,7 @@ const yieldAtCrossing = (self: Vehicle, o: Vehicle, pose: { x: number; z: number
   if (theirs < -clear || theirs > CROSS_LOOK) return Infinity;
   const onIt = Math.abs(theirs) < clear;
   // Already on its way in over a roundabout's lanes it clears them before one that still stops short of it (`goesFirst`, G-2327).
-  if (!onIt && onEntry(st.route, st.s) && !onEntry(o.vehicle.route, o.vehicle.s) && !cannotStop(o, theirs - clear)) return Infinity;
+  if (onEntry(st.route, st.s) && !onEntry(o.vehicle.route, o.vehicle.s) && !cannotStop(o, theirs - clear)) return Infinity;
   const nearer = theirs < mine - CROSS_MARGIN || (Math.abs(theirs - mine) <= CROSS_MARGIN && o.id < self.id);
   // One turning out of its lane's end gives way to the one along the street it turns into, nearer or not (G-2288),
   // unless it already stands in that one's way: then the nearer goes, and it clears the street.
@@ -355,8 +355,7 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
     hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));
   }
-  const round = roomBeforeRound(self, live.values(), FOLLOW_GAP);
-  if (round < Infinity) hold(out, Math.sqrt(2 * BRAKE * round));
+  hold(out, Math.sqrt(2 * BRAKE * roomBeforeRound(self, live.values(), FOLLOW_GAP)));
   // The cars with physics, the player's left standing or driven and Tessen's on a call: as the vehicle ahead.
   hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t, { points: mine, step: WAY_STEP }));
   hold(out, roomBeforeStanding(ctx, self, far, BRAKE));

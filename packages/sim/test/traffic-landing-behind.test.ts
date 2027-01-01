@@ -2,8 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
+import { halfSize, lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
 import { reactionOf } from "../src/world/driver-profile";
+import { entriesOf } from "../src/systems/traffic-round-entries";
+import { clearBehind } from "../src/systems/traffic-spawn";
+import { bodiesMeet } from "../src/systems/traffic-bodies";
 import { teleportPlayer } from "./helpers";
 
 /**
@@ -86,4 +89,28 @@ describe("a vehicle landing on its timetable leaves the one behind it room to st
     expect(lands(near, 0, 0), "standing").toBe(true);
     expect(lands(near, 0, 10, 3.3), "in the lane beside").toBe(true);
   });
+});
+
+/** Landing on a roundabout across the way of one coming in on it: that one needs its whole stopping way, however fast the other lands. */
+it("one driving up across the landing one's way needs its whole stopping way, the landing one itself none (G-2341)", () => {
+  type Driven = Parameters<typeof clearBehind>[1];
+  const grafa = TRAFFIC_ROUTES.findIndex((r) => r.use === "cars" && r.street === "Emanuela Grafa" && r.id.includes("Rondo"));
+  const at = (id: number, route: number, s: number, v: number): Driven => {
+    const p = lanePose(TRAFFIC_ROUTES[route]!, s);
+    return { id, position: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, vehicle: { route, index: 0, guest: false, half: halfSize("sedan"), s, v, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null } } as unknown as Driven;
+  };
+  const entry = entriesOf(grafa)[0]!;
+  // A lane round it that runs square across Grafa's where they meet.
+  const [ring, s] = [...entry.by].map(([b, [near]]) => [b, near + 3] as const).find(([b, q]) => {
+    const [p, r] = [lanePose(TRAFFIC_ROUTES[grafa]!, entry.from - 15), lanePose(TRAFFIC_ROUTES[b]!, q)];
+    return Math.abs(p.tx * r.tx + p.tz * r.tz) < 0.2;
+  })!;
+  const there = lanePose(TRAFFIC_ROUTES[ring]!, s);
+  const self = at(1, ring, s - 5, 8);
+  // At 10 m/s: 2.2 m, a second's 10 m and 8.3 m of braking; landing at 8 m/s takes none of it off.
+  const way = (back: number) => bodiesMeet(at(2, grafa, entry.from - back, 10), 45, at(3, ring, s, 0), 0)!.a;
+  const clear = (back: number) => clearBehind(new Map([self, at(2, grafa, entry.from - back, 10)].map((e) => [e.id, e])), self, s, there, 8);
+  const back = 15 + 2.2 + 10 + 100 / 12 - way(15);
+  expect(clear(back - 2)).toBe(false);
+  expect(clear(back + 2)).toBe(true);
 });
