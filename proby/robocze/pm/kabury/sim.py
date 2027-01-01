@@ -2,7 +2,7 @@
 import sys,json,numpy as np
 from PIL import Image
 sys.argv=[sys.argv[0]]+sys.argv[1:]
-import an
+_a=sys.argv; sys.argv=['x','shots/d1']; import an; sys.argv=_a
 from an import *
 def look(eye,to,fov,asp,n,f):
     z=to-eye; z/=np.linalg.norm(z); x=np.cross([0,1,0],z); x/=np.linalg.norm(x); y=np.cross(z,x)

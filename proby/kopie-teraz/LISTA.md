@@ -1,4 +1,4 @@
-- feat/adr0142-c1-cieniowanie: f6556502996d833fbbc53775432d6d774458c59b, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
+- feat/adr0142-c1-cieniowanie: 5cea42cf3e7bea60e26f108526fb8a14881af6c5, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0132-e14i-kabury: 2f41fddb2315b28e75d29e18305671c972925fda, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - fix/ladowanie-przewrot-2: 2f9909a93faf766e78b4787b3273f7d7709e8eb5, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
 - fix/obchodzenie-aut: 666c2197eeacd68a96533a8f6695562f44a083de, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut

@@ -1,0 +1,188 @@
+diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
+index 06d72d38e..097edd4c3 100644
+--- a/packages/engine/src/npr/toon-material.ts
++++ b/packages/engine/src/npr/toon-material.ts
+@@ -1,4 +1,4 @@
+-import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
++import type { BaseTexture, Material, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
+ import { type CityLook, shownLook } from "./city-look";
+ import { letClothGive } from "./cloth-dent";
+ import { mayCut } from "./cut-outs";
+@@ -29,7 +29,7 @@ export interface ImportedMaterialOptions {
+   /** Real alpha blending (glTF BLEND), for thin layers over an opaque surface. Wins over alphaTest. */
+   readonly alphaBlend?: boolean;
+   readonly doubleSided?: boolean;
+-  /** Stacking order of coplanar face layers (eye white < iris < highlight); 0 for the rest. */
++  /** Stacking order of coplanar face layers (eye white < iris < highlight); 0 for the rest, less than 0 behind them. */
+   readonly layer?: number;
+   /**
+    * Garment colour (ADR-0015 E7): the texture only gives the brightness and `base` the hue,
+@@ -42,6 +42,15 @@ export interface ImportedMaterialOptions {
+   readonly leggings?: Leggings | null;
+ }
+ 
++type ImportedInputs = Parameters<ToonMaterials["forImported"]>;
++const importedOf = new WeakMap<object, ImportedInputs>();
++
++/** An imported material's own look in another layer of depth (`ImportedMaterialOptions.layer`); any other material as it is. */
++export const inLayer = (materials: Pick<ToonMaterials, "forImported">, material: Material | null, layer: number): Material | null => {
++  const made = material && importedOf.get(material);
++  return made ? materials.forImported(made[0], made[1], made[2], { ...made[3], layer }) : material;
++};
++
+ /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
+ export type MaterialDrop = (key: string, material: ShaderMaterial) => boolean;
+ 
+@@ -149,6 +158,7 @@ export class ToonMaterials {
+         m.zOffset = -options.layer;
+         m.zOffsetUnits = -4 * options.layer;
+       }
++      importedOf.set(m, [base, texture, preset, options]);
+       return m;
+     });
+   }
+diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
+index 082417a54..1c07c28a0 100644
+--- a/packages/engine/src/renderer/garment-assets.ts
++++ b/packages/engine/src/renderer/garment-assets.ts
+@@ -1,6 +1,6 @@
+ import type { GarmentMeshId } from "@seki/core";
+ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
+-import type { ToonMaterials } from "../npr/toon-material";
++import { type ToonMaterials, inLayer } from "../npr/toon-material";
+ import { garmentRoom, hasDents, wornOf } from "./cloth-room";
+ import { filedOf } from "./filed-mesh";
+ import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
+@@ -74,6 +74,11 @@ const OVER_LEGS = 0.035;
+ 
+ /** Depth bias of the garment's material over the body (ADR-0086, second layer against clipping). */
+ const GARMENT_LAYER = 2;
++/**
++ * Under straps (ADR-0132 E14i) the garment has none, and the cloth under it goes back instead: the bias grows with how
++ * steep a fold is to the eye and with the distance, and a fold came through a strap 8 mm over it.
++ */
++const STRAPPED = { garment: 0, under: -3 } as const;
+ 
+ const translationOf = (inverseBind: Matrix): [number, number, number] => {
+   const t = Matrix.Invert(inverseBind).getTranslation();
+@@ -259,7 +264,7 @@ export class GarmentAssets {
+    * Null when the model has no VRoid top on a skeleton to follow. At once: awaiting the file in
+    * here would leave a gap for the model to change in (G-2141).
+    */
+-  wear(id: SkinnedGarmentId, template: GarmentTemplate, meshes: readonly AbstractMesh[], name: string, tint: string | null): WornGarment | null {
++  wear(id: SkinnedGarmentId, template: GarmentTemplate, meshes: readonly AbstractMesh[], name: string, tint: string | null, strapped = false): WornGarment | null {
+     const anchor = meshes.find((m) => m.skeleton && toonSourceOf(m)?.source.part === "skin" && m.getTotalVertices() > 0 && /body/i.test(m.name));
+     if (!anchor?.skeleton || anchor.isDisposed()) return null;
+     const fit = this.fitFor(id, template, meshes, anchor);
+@@ -283,7 +288,7 @@ export class GarmentAssets {
+     mesh.isPickable = false;
+     mesh.metadata = { garmentAsset: id };
+     roomToMove(mesh);
+-    this.paint(mesh, template, tint);
++    this.paint(mesh, template, tint, strapped);
+     const covers: readonly string[] = GARMENT_ASSETS[id].covers;
+     const hidden = meshes.filter((m) => {
+       const kind = coverKindOf(m);
+@@ -294,7 +299,9 @@ export class GarmentAssets {
+       return left && clothRemainder(this.scene, m, left, `${m.name}-${id}-rest`);
+     });
+     for (const m of hidden) m.setEnabled(false);
+-    return { id, mesh, hidden, rest };
++    const worn = { id, mesh, hidden, rest };
++    this.follow(worn, strapped);
++    return worn;
+   }
+ 
+   /** The new meshes a worn garment brings: itself and the uncovered rest of the cloth under it. */
+@@ -303,17 +310,19 @@ export class GarmentAssets {
+   }
+ 
+   /** The rest of each covered cloth takes its cloth's material again (a garment tint recolours the top). */
+-  follow(worn: WornGarment): void {
++  follow(worn: WornGarment, strapped = false): void {
+     worn.rest.forEach((r, i) => {
+-      const m = worn.hidden[i]!;
+-      if (r && r.material !== m.material) r.material = m.material;
++      if (!r) return;
++      const own = worn.hidden[i]!.material;
++      const material = strapped ? inLayer(this.materials, own, STRAPPED.under) : own;
++      if (r.material !== material) r.material = material;
+     });
+   }
+ 
+-  /** Paints the garment again, e.g. with another tint (null: its own colours). */
+-  paint(mesh: Mesh, template: GarmentTemplate, tint: string | null): void {
++  /** Paints the garment again, e.g. with another tint (null: its own colours); `strapped`: belts go over it. */
++  paint(mesh: Mesh, template: GarmentTemplate, tint: string | null, strapped = false): void {
+     const base = tint ?? template.source.base;
+-    mesh.material = this.materials.forImported(base, template.texture, "importedCharacter", { ...template.source, layer: GARMENT_LAYER, tint: tint !== null });
++    mesh.material = this.materials.forImported(base, template.texture, "importedCharacter", { ...template.source, layer: strapped ? STRAPPED.garment : GARMENT_LAYER, tint: tint !== null });
+   }
+ 
+   /** Takes the garment off: the hidden cloth shows again. */
+diff --git a/packages/engine/src/renderer/garment-wear.ts b/packages/engine/src/renderer/garment-wear.ts
+index f1f5fd14e..3590c7a87 100644
+--- a/packages/engine/src/renderer/garment-wear.ts
++++ b/packages/engine/src/renderer/garment-wear.ts
+@@ -1,5 +1,6 @@
+ import type { AppearanceDescriptor, PaletteKey } from "@seki/core";
+ import type { AbstractMesh } from "../babylon";
++import { kitOf } from "./carry-fit";
+ import { GarmentAssets, type SkinnedGarmentId, type WornGarment, isSkinnedGarment } from "./garment-assets";
+ 
+ /** What a look asks of the skinned garments: each one with the tint of its slot's garment. */
+@@ -14,6 +15,8 @@ interface Wearer {
+   /** Garments whose file failed: asked for again by its clock (G-2130). */
+   readonly later: Set<SkinnedGarmentId>;
+   wanted: Map<SkinnedGarmentId, string | null>;
++  /** Carries weapons, in belts that go over the garments (`carry-gear.ts`). */
++  strapped: boolean;
+ }
+ 
+ /**
+@@ -38,11 +41,12 @@ export class GarmentWear {
+     let w = this.wearers.get(who);
+     if (!w) {
+       if (!meshes) return;
+-      w = { meshes, worn: new Map(), coming: new Set(), later: new Set(), wanted: new Map() };
++      w = { meshes, worn: new Map(), coming: new Set(), later: new Set(), wanted: new Map(), strapped: false };
+       this.wearers.set(who, w);
+     }
+     if (w.meshes !== meshes) this.takeOffAll(w);
+     w.meshes = meshes;
++    w.strapped = kitOf(look) !== null;
+     w.wanted = new Map(meshes ? skinnedGarmentsOf(look).map((g) => [g.id, g.tint ? this.tintOf(g.tint) : null] as const) : []);
+     for (const [id, worn] of [...w.worn]) {
+       if (w.wanted.has(id)) continue;
+@@ -52,8 +56,8 @@ export class GarmentWear {
+     for (const [id, tint] of w.wanted) {
+       const worn = w.worn.get(id);
+       if (worn) {
+-        this.repaint(worn, tint);
+-        this.assets.follow(worn);
++        this.repaint(worn, tint, w.strapped);
++        this.assets.follow(worn, w.strapped);
+       }
+       else if (meshes && !w.coming.has(id) && !this.wait(who, w, id, name)) this.bring(who, w, id, name);
+     }
+@@ -111,7 +115,7 @@ export class GarmentWear {
+         // A character gone wants nothing (`drop`).
+         if (!w.meshes || !w.wanted.has(id)) return;
+         if (!template) return void this.wait(who, w, id, name);
+-        const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null);
++        const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null, w.strapped);
+         if (!worn) return;
+         w.worn.set(id, worn);
+         this.onMeshes(GarmentAssets.meshesOf(worn));
+@@ -133,9 +137,9 @@ export class GarmentWear {
+     return true;
+   }
+ 
+-  private repaint(worn: WornGarment, tint: string | null): void {
++  private repaint(worn: WornGarment, tint: string | null, strapped: boolean): void {
+     void this.assets.template(worn.id).then((t) => {
+-      if (t && !worn.mesh.isDisposed()) this.assets.paint(worn.mesh, t, tint);
++      if (t && !worn.mesh.isDisposed()) this.assets.paint(worn.mesh, t, tint, strapped);
+     });
+   }
+ 
