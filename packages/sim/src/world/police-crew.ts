@@ -53,13 +53,6 @@ export type Parked = Flat & { readonly yaw: number };
 /** The keys of the crews out of their cars: the heat's own do not send them home. */
 export const crewKeys = (d: PoliceDispatch): Set<string> => new Set(d.units.flatMap((u) => u.crew));
 
-/** Is `g` of a patrol car's crew out on a call? It keeps an eye on her then, unless the security hunts her (`ganger-perception`). */
-export const onCallCrew = (d: PoliceDispatch, g: Pick<Entity, "security">): boolean => {
-  if (!g.security || d.units.length === 0) return false;
-  const key = securityKey(g.security);
-  return d.units.some((u) => u.crew.includes(key));
-};
-
 /** The door of seat `i` of a car parked at `car` (0 the driver's, on the left). */
 const doorOf = (car: Parked, i: number): Flat => {
   const d = (bodySpec("tessen-hover").half.x + AT_DOOR) * (i === 0 ? 1 : -1);
