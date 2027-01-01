@@ -4324,13 +4324,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e
 - 19.12 G-1636: kabinę cyber z bliska spec wczytuje (cyber-wnetrze-dzien, cyber-wnetrze-bok-dzien), ujęć z zewnątrz nie (pokazuje wersję daleką).
 
-### G-1638 Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przodem w pasie aut
-- Ważność: S4 · Zasięg: rondo Dmowskiego, Al. Unii Lubelskiej
-- Opis: Przy G-1631 (chopina-fix 74220c98): koniec pasa trolejbusu Al. Unii Lubelskiej przy rondzie Dmowskiego ma przód pojazdu w pasie aut; przewód w OSM idzie dalej przez rondo, ale rondo nie ma pasa trolejbusu (rodzina G-1614: TROLLEY_RINGS).
-- Status: w PR (#2255); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Pomiar przy G-2288 (1.01): trolejbus stojący na końcu trasy przy (1098; 266) i auta, które ocierają się o niego w pasie.
-
 ### G-1641 Probostwo: ukośny pas chodnika 0,5 m przez jezdnię
 - Ważność: S3 · Zasięg: Probostwo, czechowka-1-2 (ok. 360,688)
 - Opis: Znalezione przy G-1633 (sonda nawierzchni na chopina-fix 8cc5e7c7): ukośny pas chodnika szerokości 0,5 m przecina jezdnię Probostwa; jest z przedłużeniami osi G-1546 i bez nich. Dane: scratchpad g1633-probe/.
@@ -6468,19 +6461,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: CI #2244 (1.01): budowa grafu pasów całego miasta w beforeAll; lokalnie 3,3 s, na obciążonej maszynie GitHuba ponad 10 s. Limitu nie podnosić: podzielić test na dwa pliki albo przyspieszyć makeLaneGraph (test clearOfParked na każdy węzeł).
 - Status: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-2325 Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu pełznąć
-- Ważność: S3 · Zasięg: Grodzka d/0, ziarno 8, s 87-94: 7 m w ok. 140 s; 74 z 79 nieukończonych ustawień sondy
-- Opis: Znalezione przy G-2305-2307 (1.01), jest też na main: lookAhead w traffic-yield.ts:276 (fwd < -st.half.l - BODY) i ten sam próg w systems/ai/van-way.ts liczą człowieka dotykającego tylnego zderzaka jako stojącego na drodze.
-- Status: w PR (#2255); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (traffic-yield, ai/van-way)
-- Kontrola #2249 (1.01): to samo na Grodzkiej d/0 s 60, ziarno 42, Seki z boku albo za autem: trzech przechodniów przy tyle auta przez 64-90 s, auto pełznie.
-
-### G-2326 Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o niego
-- Ważność: S3 · Zasięg: (598; 380), razem z (1098; 266) z G-1638: 20 najechań w 123 przebiegach z G-2288, wcześniej 13
-- Opis: Pomiar przy G-2288 (1.01): trolejbus dojeżdża do końca trasy i stoi w pasie, gdy Seki patrzy; auto jadące tym pasem zahacza o niego. Rodzina G-1638 i G-1614: pas trolejbusu powinien iść dalej albo kończyć się poza pasem aut.
-- Status: w PR (#2255); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (content/traffic-net, traffic-merges)
 
 ### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
 - Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
