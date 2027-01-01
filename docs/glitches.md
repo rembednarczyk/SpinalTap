@@ -6699,7 +6699,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2368 Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony, noga nie sięga celu
 - Ważność: S3 · Zasięg: kopnięcie Seki w sprincie, widok z trzeciej osoby
 - Opis: Zgłoszenie użytkownika 1.01. W move-clips.ts z klipu kickKnee gra w biegu sama lewa noga, prawa biegnie dalej swoim cyklem, a tułów ma 35% pochylenia klipu (RUN_LEAN), więc w chwili ciosu (0,3 s) postać wisi w siadzie z oboma kolanami w górze. Zasięg w symulacji to 1,9 m, kolano tyle nie sięga. Kierunek z próby na gałęzi feat/kopniecie-sprint: kickFlying także w sprincie (obie nogi, tułów i ramiona z klipu) i wybicie 0,25 m tylko w obrazie, od 0,06 s do 0,24 s po ciosie; ten sam klip w widoku z pierwszej osoby (view-kick.ts), kickKnee wychodzi z gry. Film dla użytkownika przed wejściem.
-- Status: potwierdzone
+- Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: w sprincie poza ciosu to kickFlying w obu widokach, stopa kopiąca w chwili ciosu co najmniej 0,8 m przed biodrami, skok głowy i bioder w klatce nie większy niż w kopnięciu ze skoku, po ciosie stopy wracają na ziemię
 - 1.01: druga wada tego samego kopnięcia: kopiąca stopa ma wciąż wysokość z klipu chodu, więc fullFeet ściąga biodra o ok. 20 cm, a przy zmianie szybkości puszcza je w klatce (18 cm). Dla kopnięcia po lądowaniu naprawia to liftFoot w full-pose.ts (#2260); przy zmianie kopnięcia objąć nim każde, obie stopy w kickFlying.
