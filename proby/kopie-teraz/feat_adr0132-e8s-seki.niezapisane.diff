@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
-index d81dd37f9..f99ee28e4 100644
+index d81dd37f9..42db71fdc 100644
 --- a/packages/engine/src/renderer/garment-assets.ts
 +++ b/packages/engine/src/renderer/garment-assets.ts
 @@ -3,8 +3,9 @@ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skele
@@ -84,7 +84,7 @@ index d81dd37f9..f99ee28e4 100644
 +        left = { indices: uncoveredTriangles(indices, (v) => may(v) && covered(v)), at: positions };
 +      } else {
 +        const shows = byOpening(fit.opening, positions);
-+        left = { indices: uncoveredTriangles(indices, (v) => covered(v) && !shows(v)), at: tuckedIn(positions, normals, covered) };
++        left = { indices: uncoveredTriangles(indices, (v) => covered(v) && !shows(v)), at: tuckedIn(positions, normals, indices, covered) };
 +      }
        fit.uncovered.set(indices, left);
      }

@@ -1,0 +1,603 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "21a49837c2e3378ec904bec292959fe68cf3e34b",
+ "baseline": {
+  "files": 9,
+  "tests": 97,
+  "unfinished": 0,
+  "failedFiles": [
+   "packages/sim/test/traffic-tiles.test.ts"
+  ],
+  "note": "",
+  "result": "pada",
+  "loadOnly": false,
+  "failed": [
+   "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges: AssertionError: expected [ [ '0_1', …(2) ], …(4) ] to deeply equal [ [ '0_1', …(2) ], …(3) ]"
+  ]
+ },
+ "rows": [
+  {
+   "name": "trolejbus skręca z końca pasa",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) joins the whole city's routes from the tiles, to the bit, and puts every point where the route made in the game does: AssertionError: expected [ { …(11) }, { …(8) }, …(127) ] to deeply equal [ { …(11) }, { …(8) }, …(127) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "1a4bbe1c8766e586"
+  },
+  {
+   "name": "skręt liczony od końca łuku",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges: AssertionError: expected [ [ '0_1', …(2) ], …(4) ] to deeply equal [ [ '0_1', …(2) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 26,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "77906db7b1bf3c79"
+  },
+  {
+   "name": "MIN_BEAT ×3",
+   "file": "packages/sim/src/content/police-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 41,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-patrol.test.ts > (file): Cannot read properties of undefined (reading 'unit')",
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges: AssertionError: expected [ [ '0_1', …(2) ], …(4) ] to deeply equal [ [ '0_1', …(2) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "d89b24cdc34f4ac6",
+   "auto": {
+    "constant": "MIN_BEAT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "TURN_REACH ×3",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) joins the whole city's routes from the tiles, to the bit, and puts every point where the route made in the game does: AssertionError: expected [ { …(11) }, { …(8) }, …(127) ] to deeply equal [ { …(11) }, { …(8) }, …(127) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "68c7f2291e7a67b2",
+   "auto": {
+    "constant": "TURN_REACH",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "CROSS_MARGIN ×3",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges: AssertionError: expected [ [ '0_1', …(2) ], …(4) ] to deeply equal [ [ '0_1', …(2) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 26,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "19dbc0de0ed2b05c",
+   "auto": {
+    "constant": "CROSS_MARGIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "lane-graph-make.ts:199 argument",
+   "file": "packages/sim/src/content/lane-graph-make.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) holds the patrol cars' graph of the whole city: its nodes and the edges out of each, in their order: AssertionError: expected [ …(846) ] to deeply equal [ …(846) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "4246993c4b36c001"
+  },
+  {
+   "name": "traffic-merges.ts:56 argument",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) joins the whole city's routes from the tiles, to the bit, and puts every point where the route made in the game does: AssertionError: expected [ { …(11) }, { …(8) }, …(127) ] to deeply equal [ { …(11) }, { …(8) }, …(127) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "9931ce1225c1d680"
+  },
+  {
+   "name": "traffic-merges.ts:75 warunek",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges: AssertionError: expected [ [ '0_1', …(2) ], …(4) ] to deeply equal [ [ '0_1', …(2) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "ad1e1777025603b0"
+  },
+  {
+   "name": "traffic-merges.ts:111 warunek",
+   "file": "packages/sim/src/content/traffic-merges.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) joins the whole city's routes from the tiles, to the bit, and puts every point where the route made in the game does: AssertionError: expected [ { …(11) }, { …(8) }, …(127) ] to deeply equal [ { …(11) }, { …(8) }, …(127) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 19,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "e5fef4e6dd9b871d"
+  },
+  {
+   "name": "traffic-yield.ts:98 argument",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 39,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-tiles.test.ts > the traffic's net read from the map tiles (ADR-0115 B3c5c) drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges: AssertionError: expected [ [ '0_1', …(2) ], …(4) ] to deeply equal [ [ '0_1', …(2) ], …(3) ]"
+    ]
+   },
+   "baselineFails": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/traffic-turns-made.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-junctions.test.ts",
+    "packages/sim/test/police-patrol.test.ts",
+    "packages/sim/test/police-over-tiles.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/police-lanes.test.ts",
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "05efbf05cca08c65"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Skręty na końcach pasów (G-2288): progi łuku z obu stron, pierwszeństwo jadących ulicą, graf radiowozów z końca własnego pasa i warty",
+  "mutacje": [
+   {
+    "nazwa": "trolejbus skręca z końca pasa",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "if (out[i]!.then || routes[i]!.use !== \"cars\") continue;",
+    "zamiana": "if (out[i]!.then) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skręt liczony od końca łuku",
+    "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "> arc[0] - v.vehicle.half.l",
+    "zamiana": "> arc[1] - v.vehicle.half.l",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ]
+   },
+   {
+    "nazwa": "MIN_BEAT ×3",
+    "plik": "packages/sim/src/content/police-reach.ts",
+    "tekst": "const MIN_BEAT = 150;",
+    "zamiana": "const MIN_BEAT = 450;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "auto": {
+     "constant": "MIN_BEAT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "TURN_REACH ×3",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "const TURN_REACH = 10.5;",
+    "zamiana": "const TURN_REACH = 31.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "auto": {
+     "constant": "TURN_REACH",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "CROSS_MARGIN ×3",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "const CROSS_MARGIN = 0.5;",
+    "zamiana": "const CROSS_MARGIN = 1.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "auto": {
+     "constant": "CROSS_MARGIN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "lane-graph-make.ts:199 argument",
+    "plik": "packages/sim/src/content/lane-graph-make.ts",
+    "tekst": "      const [a, b] = [pointAt(r.points, ownEnd(r)), pointAt(r.points, 0)];",
+    "zamiana": "      const [a, b] = [pointAt(r.points, 0), pointAt(r.points, 0)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/lane-graph-make.ts:199 ownEnd(r) → 0",
+     "symbol": "makeLaneGraph"
+    }
+   },
+   {
+    "nazwa": "traffic-merges.ts:56 argument",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "const clearOfSolidsAlong = (arc: readonly Pt[]): boolean => lineClear((d) => pointAt(arc, d), polylineLength(arc), LINE_ROOM, () => true);",
+    "zamiana": "const clearOfSolidsAlong = (arc: readonly Pt[]): boolean => lineClear((d) => pointAt(arc, 0), polylineLength(arc), LINE_ROOM, () => true);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-merges.ts:56 d → 0",
+     "symbol": "clearOfSolidsAlong"
+    }
+   },
+   {
+    "nazwa": "traffic-merges.ts:75 warunek",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "  const from = cut > 0 ? polylineLength(own) : r.length;",
+    "zamiana": "  const from = true ? polylineLength(own) : r.length;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-merges.ts:75 cut > 0 → true",
+     "symbol": "runningOn"
+    }
+   },
+   {
+    "nazwa": "traffic-merges.ts:111 warunek",
+    "plik": "packages/sim/src/content/traffic-merges.ts",
+    "tekst": "    if (out[i]!.then || taken.has(j)) continue;",
+    "zamiana": "    if (false || taken.has(j)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/content/traffic-merges.ts:111 out[i]!.then → false",
+     "symbol": "ontoLanes"
+    }
+   },
+   {
+    "nazwa": "traffic-yield.ts:98 argument",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "  const [out, outO] = [turnsOut(self, mine), turnsOut(o, theirs)];",
+    "zamiana": "  const [out, outO] = [turnsOut(self, 0), turnsOut(o, theirs)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-turns-made.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-junctions.test.ts",
+     "packages/sim/test/police-patrol.test.ts",
+     "packages/sim/test/police-over-tiles.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/police-lanes.test.ts",
+     "packages/sim/test/traffic-tiles.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-yield.ts:98 mine → 0",
+     "symbol": "yieldAtCrossing"
+    }
+   }
+  ]
+ }
+}

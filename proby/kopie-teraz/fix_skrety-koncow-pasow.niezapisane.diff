@@ -1,0 +1,72 @@
+diff --git a/packages/sim/test/police-map-on-call.test.ts b/packages/sim/test/police-map-on-call.test.ts
+index 571744928..2af549dc9 100644
+--- a/packages/sim/test/police-map-on-call.test.ts
++++ b/packages/sim/test/police-map-on-call.test.ts
+@@ -2,6 +2,7 @@ import { EMPTY_INPUT } from "@seki/core";
+ import { describe, expect, it } from "vitest";
+ import { Simulation, ground } from "../src";
+ import { LANE_GRAPH, TRAFFIC_ROUTES } from "../src/content/traffic";
++import { ownEnd } from "../src/content/traffic-lane";
+ import { stepStage } from "../src/systems/police-stages";
+ import { embody } from "../src/systems/police-unit-body";
+ import { type LanePath, laneRoute } from "../src/world/police-lanes";
+@@ -67,7 +68,7 @@ describe("a unit on a call by what the map has beside its way", () => {
+     const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+     const lane = TRAFFIC_ROUTES[9]!;
+     const spot = ground(164 + 1.6 * Math.sin(224 / 57.3), -211.1 + 1.6 * Math.cos(224 / 57.3), 0.05);
+-    teleportPlayer(sim, ground(lanePose(lane, lane.length - 25, 8).x, lanePose(lane, lane.length - 25, 8).z, 0.05), 0);
++    teleportPlayer(sim, ground(lanePose(lane, ownEnd(lane) - 25, 8).x, lanePose(lane, ownEnd(lane) - 25, 8).z, 0.05), 0);
+     for (let i = 0; i < 180; i++) sim.step();
+     const at = lanePose(lane, 20, 6);
+     sim.session.police.calls.push({ at: { x: at.x, y: 0, z: at.z }, kind: "secure", seconds: 60 });
+diff --git a/packages/sim/test/police-turn-short.test.ts b/packages/sim/test/police-turn-short.test.ts
+index 9cf568f50..2aca3b35e 100644
+--- a/packages/sim/test/police-turn-short.test.ts
++++ b/packages/sim/test/police-turn-short.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it } from "vitest";
+ import { Simulation, ground } from "../src";
+ import { TRAFFIC_ROUTES } from "../src/content/traffic";
++import { ownEnd } from "../src/content/traffic-lane";
+ import { parkedProp } from "../src/content/parked-cars";
+ import type { Entity } from "../src/world/components";
+ import { driveHeightAt } from "../src/world/drive-surface";
+@@ -127,7 +128,7 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
+   const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck") => {
+     const lane = TRAFFIC_ROUTES[route]!;
+     const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+-    const far = lanePose(lane, lane.length - 25, 8);
++    const far = lanePose(lane, ownEnd(lane) - 25, 8);
+     teleportPlayer(sim, ground(far.x, far.z, 0.05), 0);
+     for (let i = 0; i < 180; i++) sim.step();
+     const hits = hitsOf(sim);
+diff --git a/packages/sim/test/police-wait-by.test.ts b/packages/sim/test/police-wait-by.test.ts
+index 9fbc662b2..cd4e88085 100644
+--- a/packages/sim/test/police-wait-by.test.ts
++++ b/packages/sim/test/police-wait-by.test.ts
+@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
+ import { type Entity, type Simulation, ground } from "../src";
+ import { parkedProp } from "../src/content/parked-cars";
+ import { TRAFFIC_ROUTES } from "../src/content/traffic";
++import { ownEnd } from "../src/content/traffic-lane";
+ import { goBy } from "../src/world/police-beside";
+ import { driveHeightAt } from "../src/world/drive-surface";
+ import { propEntity } from "../src/world/factory";
+@@ -142,7 +143,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
+     const lane = TRAFFIC_ROUTES[82]!;
+     const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
+     const fold = foldNear(path, 0, path.length)!;
+-    const p = lanePose(lane, lane.length);
++    const p = lanePose(lane, ownEnd(lane));
+     const taxi = { x: p.x, z: p.z, vx: 0, vz: 0, w: 0.91, l: 2.3, yaw: p.yaw };
+     const at = (d: number, over: number) => goBy(carOn(path, fold + d, 1), path, fold + d, over, [taxi], []);
+     expect(at(5, -0.3)).toMatchObject({ over: expect.closeTo(-0.1, 6), most: 2 });
+@@ -231,7 +232,7 @@ describe("one waiting beside a unit's way (G-2203)", () => {
+     const lane = TRAFFIC_ROUTES[82]!;
+     const path = laneRoute({ route: 82, s: 200 }, { route: 82, s: 25 })!;
+     const s = foldNear(path, 0, path.length)! + 5;
+-    const p = lanePose(lane, lane.length);
++    const p = lanePose(lane, ownEnd(lane));
+     const i = stepped(path, s, 1, (sim) => {
+       const taxi = vehicleOn(sim, 190, { at: 0 });
+       Object.assign(taxi, { position: { ...taxi.position, x: p.x, z: p.z }, yaw: p.yaw });
