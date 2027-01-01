@@ -1,0 +1,77 @@
+{
+ "opis": "kontrola kolorów",
+ "testy": [
+  "packages/engine/test/sheet-tones.test.ts",
+  "packages/engine/test/sheet-light-pixel.test.ts",
+  "packages/engine/test/sheet-cast.test.ts",
+  "packages/engine/test/sheet-outline.test.ts",
+  "packages/engine/test/sheet-head.test.ts",
+  "packages/engine/test/sheet-neon.test.ts",
+  "packages/engine/test/sheet-neon-pixel.test.ts",
+  "packages/engine/test/sheet-ink.test.ts",
+  "packages/engine/test/crowd.test.ts",
+  "packages/engine/test/sheet-wiring.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "exposure 5 w dół",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "exposure: 5,",
+   "zamiana": "exposure: 2.6,"
+  },
+  {
+   "nazwa": "exposure 5 w górę",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "exposure: 5,",
+   "zamiana": "exposure: 15,"
+  },
+  {
+   "nazwa": "kontrast skóry jak ubrania",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "by: 1.7, skin: 0.5 }",
+   "zamiana": "by: 1.7, skin: 1.7 }"
+  },
+  {
+   "nazwa": "nasycenie ubrania 2,6",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "vivid: { cloth: 1.55,",
+   "zamiana": "vivid: { cloth: 2.6,"
+  },
+  {
+   "nazwa": "próg bieli od 0,3",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "pale: { at: [0.55, 0.8]",
+   "zamiana": "pale: { at: [0.3, 0.8]"
+  },
+  {
+   "nazwa": "biel 0,05 z powrotem 0,14 (drugi commit)",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "white: 0.05 }",
+   "zamiana": "white: 0.14 }"
+  },
+  {
+   "nazwa": "rozjaśnienie ciemnego całe szare",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "grey: 0.3,",
+   "zamiana": "grey: 1,"
+  },
+  {
+   "nazwa": "oko nasycane jak ubranie",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "sheetKind.x < 0.0 || drawn < 0.5",
+   "zamiana": "drawn < 0.5"
+  },
+  {
+   "nazwa": "jasna skóra jako biel",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "seen) * (1.0 - sheetSkin);\n  albedo = clamp",
+   "zamiana": "seen);\n  albedo = clamp"
+  },
+  {
+   "nazwa": "światło skóry sprzed zmiany",
+   "plik": "packages/engine/src/npr/sheet-tones.ts",
+   "tekst": "const SKIN = { light: [1.1, 1, 1.01]",
+   "zamiana": "const SKIN = { light: [1.04, 1, 0.95]"
+  }
+ ]
+}

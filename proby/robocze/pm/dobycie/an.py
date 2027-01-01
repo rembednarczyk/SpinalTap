@@ -18,9 +18,9 @@ for f in sorted(glob.glob(sys.argv[1]+'/*.json')):
     wr=[np.linalg.norm(np.array(a['ha'])-np.array(c['ha'])) for a,c in zip(rows[1:],rows)]
     el=[180-ang(np.array(o['el'])-o['sh'],np.array(o['ha'])-o['el']) for o in rows]
     w=slice(2,62)
-    print('%-22s dlon-chwyt dob %4.1f schow %4.1f cm | skok broni %4.1f cm (kl %d d %.2f) obrot %3.0f | zamiana %4.1f cm %3.0f st | nadg %4.1f cm/kl (d %.2f) | lokiec min %3.0f'%(n,100*gr[k],100*gr[k2-1],100*max(stp[w]),int(np.argmax(stp[w]))+3,rows[int(np.argmax(stp[w]))+3]['d'],max(rot[w]),100*stp[k-1],rot[k-1],100*max(wr[w]),rows[int(np.argmax(wr[w]))+3]['d'],min(el)))
+    print('%-20s chw %3.1f/%3.1f bron %4.1f@%.2f %2.0fst zam %3.1f nad %4.1f@%.2f lok %2.0f'%(n,100*gr[k],100*gr[k2-1],100*max(stp[w]),rows[int(np.argmax(stp[w]))+3]['d'],max(rot[w]),100*stp[k-1],100*max(wr[w]),rows[int(np.argmax(wr[w]))+3]['d'],min(el)),end='')
 
-    if any('fore' in o for o in rows):
-        o1=[o for o in rows[2:30] if 'fore' in o]
-        def bad(key): return ' '.join('%.2f:%d'%(o['d'],round(100*max(o[key]))) for o in o1 if key in o and max(o[key])>(-.02 if key!='gun' else -.005))
-        print('    d:cm w ciele, os przedr (grubosc ok 3.5) |',bad('fore'),'| ramie |',bad('up'),'| dlon |',bad('dlon'),'| bron |',bad('gun'))
+
+    o1=[o for o in rows[3:30] if 'fore' in o]
+    def bad(key,lim,i=None): return ' '.join('%.2f:%d'%(o['d'],round(100*(max(o[key]) if i is None else o[key][i]))) for o in o1 if key in o and (max(o[key]) if i is None else o[key][i])>lim)
+    g=max((o for o in o1 if 'gun' in o),key=lambda o:max(o['gun'])); print(' | najgl',int(np.argmax(g['gun'])),'/11',end=''); print(' | prz',bad('fore',-.02),'| dl',bad('dlon',-.01),'| br',bad('gun',.005))

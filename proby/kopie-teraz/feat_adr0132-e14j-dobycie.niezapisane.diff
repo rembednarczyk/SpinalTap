@@ -1,0 +1,128 @@
+diff --git a/packages/engine/src/renderer/draw-reach.ts b/packages/engine/src/renderer/draw-reach.ts
+index e80a434dc..ffb41b631 100644
+--- a/packages/engine/src/renderer/draw-reach.ts
++++ b/packages/engine/src/renderer/draw-reach.ts
+@@ -39,10 +39,6 @@ export interface ArmsNow {
+ 
+ /** The hand is on the grip from so much before the half of the draw, where the weapon changes its place, to so much after it. */
+ const ON_GRIP = 0.03;
+-/** The share of the way there over which the hand goes from the pose it had over to the clip's way. */
+-const OFF_POSE = 0.45;
+-/** From this share of the way up on, it goes over to the pose the weapon is held in. */
+-const INTO_POSE = 0.3;
+ /** The left hand comes to the fore-end from this share of the way up on. */
+ const LEFT_FROM = 0.45;
+ /** A hand turns against its forearm by so much: bent, and rolled about it (radians). What the grip asks over that, the weapon turns in the fist. */
+@@ -54,15 +50,38 @@ const LETS_GO = 9;
+ /** A handle stands so far from along the forearm towards the thumb in a fist that closes on it (radians). */
+ const HANDLE_TURN = 1.35;
+ 
++/** From which share of the way to which. */
++type Over = readonly [from: number, to: number];
++/** Half of a draw: over which shares of it the clip's end goes over to this figure's grip (right, up, ahead), and how much further out the way bows in its middle (the arm's lengths). */
++interface Half {
++  readonly to: readonly [Over, Over, Over];
++  readonly bow: Vec;
++}
++const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
++
+ /**
+- * The way the barrel and the top go between the place a weapon hangs and the pose it is held in (right, up, ahead):
+- * out of the holster along it, a long gun past the right side muzzle down, a blade over the right shoulder, its tip round behind.
++ * What the clips' ways need on the game's figures, whose weapons hang elsewhere than the clips' do. `off`: by this share
++ * of the way there the hand has left the pose it had; `into`: from this share of the way up it goes over to the pose the
++ * weapon is held in. `turns`: how the barrel and the top point between the place a weapon hangs and that pose. `ahead` -1:
++ * the clip's way before the body instead of behind it.
++ * Out of the holster along it; a long gun round the right side, behind the body before in over the back, muzzle down; a
++ * blade over the right shoulder, its tip round behind; a baton from the left hip, before the belly before over to it.
+  */
+-const TURNS: Readonly<Record<DrawWay, readonly (readonly [barrel: Vec, top: Vec])[]>> = {
+-  hip: [[[0.1, -0.9, 0.3], [0.1, 0.3, 0.95]]],
+-  back: [[[0.35, -0.92, 0.15], [0.6, 0.2, 0.75]]],
+-  shoulder: [[[0.1, -0.5, -0.85], [0.3, -0.85, 0.45]], [[0.45, 0.75, -0.5], [-0.1, -0.5, -0.85]]],
+-  belt: [[[-0.25, -0.6, 0.75], [0, 0.75, 0.6]]],
++const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly carry: Half; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
++  hip: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]] },
++  back: {
++    off: 0.45, into: 0.4, ahead: 1,
++    reach: { to: [[0.5, 1], [0.3, 1], [0.1, 0.7]], bow: [0.1, 0, -0.1] },
++    carry: { to: [[0, 0.55], [0, 0.9], [0.2, 0.85]], bow: [0.12, 0, 0] },
++    turns: [[[0.05, -0.85, 0.5], [0.5, 0.45, 0.72]]],
++  },
++  shoulder: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.1, -0.5, -0.85], [0.3, -0.85, 0.45]], [[0.45, 0.75, -0.5], [-0.1, -0.5, -0.85]]] },
++  belt: {
++    off: 0.45, into: 0.15, ahead: -1,
++    reach: { to: [[0.35, 1], [0.2, 1], [0.6, 1]], bow: [0, 0, 0.3] },
++    carry: { to: [[0.05, 0.9], [0, 1], [0, 0.6]], bow: [0, 0, 0] },
++    turns: [[[-0.25, -0.6, 0.75], [0, 0.75, 0.6]]],
++  },
+ };
+ type Vec = readonly [number, number, number];
+ 
+@@ -100,7 +119,7 @@ const mountTurn = ([barrel, top]: readonly [Vec, Vec]): Quaternion => {
+   z.subtractInPlace(y.scale(Vector3.Dot(z, y))).normalize();
+   return turnOf({ x: Vector3.Cross(y, z), y, z });
+ };
+-const VIA = Object.fromEntries(Object.entries(TURNS).map(([way, turns]) => [way, turns.map(mountTurn)])) as unknown as Record<DrawWay, readonly Quaternion[]>;
++const VIA = Object.fromEntries(Object.entries(WAYS).map(([way, { turns }]) => [way, turns.map(mountTurn)])) as unknown as Record<DrawWay, readonly Quaternion[]>;
+ 
+ /** From the first turn to the last past the ones between, as a Bezier curve goes. */
+ const alongTurns = (turns: readonly Quaternion[], t: number): Quaternion => {
+@@ -192,7 +211,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+   const toBody = fresh(rig.body).clone().invert();
+   const [stowed, ready] = [placeOf(w.stowed, toBody, fresh), placeOf(w.held, toBody, fresh)];
+   const clip = DRAW_CLIPS[w.way];
+-  const ahead = w.way === "belt" ? -1 : 1;
++  const { off, into, ahead, ...halves } = WAYS[w.way];
+   const long = arms.upper + arms.fore;
+   const chest = rig.chest?.rotationQuaternion ?? Quaternion.Identity();
+   const joints = [readTurn(rig.armR), readTurn(rig.elbowR), readTurn(rig.wristR)] as const;
+@@ -202,17 +221,21 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+   const t = smooth(going ? rig.drawn / (0.5 - ON_GRIP) : (rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
+   const linear = going ? clamp01(rig.drawn / (0.5 - ON_GRIP)) : clamp01((rig.drawn - 0.5 - ON_GRIP) / (0.5 - ON_GRIP));
+   // How far it is the pose's, before and after the way: 0 on it.
+-  const pose = going ? 1 - smooth(linear / OFF_POSE) : smooth((linear - INTO_POSE) / (1 - INTO_POSE));
++  const pose = going ? 1 - smooth(linear / off) : smooth((linear - into) / (1 - into));
+   const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], t);
+   const grip = centreOf(w, stowed.at, stowed.turn);
+   const { wrist, elbow } = knotAt(going ? clip.reach : clip.carry, t, long, ahead);
+   const end = knotAt(going ? clip.reach : clip.carry, going ? 1 : 0, long, ahead).wrist;
+-  const held = going ? smooth(t) : 1 - smooth(t);
++  const { to, bow } = going ? halves.reach : halves.carry;
++  const [hx, hy, hz] = to.map(([a, b]) => (going ? smooth((t - a) / (b - a)) : 1 - smooth((t - a) / (b - a)))) as [number, number, number];
++  wrist.addInPlace(v3(bow).scale(long * Math.sin(Math.PI * t)));
+   const pole = Vector3.Lerp(elbow, arms.elbowR.subtract(arms.shoulderR), pose);
+ 
+   let fingers = wrist.subtract(elbow).normalize();
+   let hand = handNow;
+   let at = arms.wristR;
++  /** How far an arm too short or too folded stays from there. */
++  let lack = Vector3.Zero();
+   let solved = null as ReturnType<typeof solveArm> | null;
+   // The wrist's limits go by the forearm, which goes by the hand: twice more and it settles.
+   for (let i = 0; i < 3; i++) {
+@@ -222,11 +245,13 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+       hand = fore.multiply(withinWrist(Quaternion.Inverse(fore).multiply(wanted)));
+     } else hand = wanted;
+     const onGrip = wristOn(w, arms, grip, hand).subtract(arms.shoulderR);
+-    const way = wrist.add(onGrip.subtract(end).scale(held));
++    const way = wrist.add(onGrip.subtract(end).multiplyByFloats(hx, hy, hz));
+     at = Vector3.Lerp(way, arms.wristR.subtract(arms.shoulderR), pose);
++    lack = at;
+     const least = Math.sqrt(arms.upper ** 2 + arms.fore ** 2 - 2 * arms.upper * arms.fore * Math.cos(ELBOW_LEAST));
+     if (at.length() < least) at = at.normalizeToNew().scale(least);
+     if (at.length() > long * 0.995) at = at.normalizeToNew().scale(long * 0.995);
++    lack = lack.subtract(at);
+     solved = solveArm(Vector3.Zero(), arms.upper, arms.fore, at, pole, frameOf(hand));
+     fingers = at.subtract(elbowOf(solved, arms)).normalize();
+   }
+@@ -238,8 +263,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+ 
+   // The weapon as the way has it, in the fist; what the arm lacks to the grip it makes up on the way.
+   const fist = at.add(arms.shoulderR).add(centreInHand(w, arms, hand));
+-  const left = grip.subtract(fist).scale(held);
+-  const origin = fist.add(left).subtract(centreOf(w, Vector3.Zero(), turn));
++  const origin = fist.add(lack.scale(1 - smooth(t * 2))).subtract(centreOf(w, Vector3.Zero(), turn));
+   const [origin1, turn1] = [Vector3.Lerp(ready.at, origin, share), Quaternion.Slerp(ready.turn, turn, share)];
+   drawnPlaces.set(rig, { origin: origin1, turn: turn1 });
+   if (w.grip) {

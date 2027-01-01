@@ -1,7 +1,7 @@
 #!/bin/bash
 # Ostateczny kod: wynik w plikach n-*
 cd /tmp/claude-0/s/999399459739/scratchpad/luk2; export RAD=60
-until [ -f s6.kod ]; do sleep 2; done
+
 P=-188,152 ZIARNA=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24 ./r.sh pomiar n-cicha24
 P="-340,-70;-438,-76;-105,-61;593,392;188,79;224,167;-361,67;456,-153;736,283" ZIARNA=1,2,3,4 ./r.sh pomiar n-miejsca1
 P="912,437;872,740;876,642;733,739;-86,300;388,766;340,701;-394,-245" ZIARNA=1,2,3,4 ./r.sh pomiar n-miejsca2

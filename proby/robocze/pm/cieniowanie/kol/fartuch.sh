@@ -1,6 +1,6 @@
 #!/bin/bash
 # fartuch.sh: jeden kadr słońca ze zmienionym shaderem; baza to runda 5 z kol/baza, na chwilę położona w worktree
-K=/tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie; N=/home/user/SpinalTap/.claude/worktrees/cien-kolor/packages/engine/src/npr; cd $K
+K=/tmp/claude-0/s/999399459739/scratchpad/pm/cieniowanie; N=/home/user/SpinalTap/.claude/worktrees/cien2/packages/engine/src/npr; cd $K
 mkdir -p kol/teraz; cp $N/toon-shader-light.ts $N/sheet-tones.ts kol/teraz/
 sed -i 's/R.replace("cien-kolor", "cien2")/R/' kol/zywa.mjs
 cp kol/baza/*.ts $N/; node kol/zywa.mjs 8793 > kol/zywa.log 2>&1 & Z=$!

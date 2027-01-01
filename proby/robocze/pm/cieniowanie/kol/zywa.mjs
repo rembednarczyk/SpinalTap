@@ -1,6 +1,6 @@
 // node zywa.mjs <port>: otwarta gra z obsadą, zlecenia HTTP (JSON). Adres gry i dist w zleceniu; ta sama para = ta sama strona.
 import { createServer } from "node:http"; import { mkdirSync, writeFileSync } from "node:fs"; import { dirname } from "node:path";
-const R = "/home/user/SpinalTap/.claude/worktrees/cien-kolor";
+const R = "/home/user/SpinalTap/.claude/worktrees/cien2";
 const { openGame, setHour } = await import(R + "/tools/zdjecia/src/game.ts"); const { swapTexts, setAsleep } = await import(R + "/tools/zdjecia/src/podmiana.ts"); const { openTextReader, readSources } = await import(R + "/tools/zdjecia/src/teksty.ts");
 let g = null, key = "", hour = null, readers = {}, texts = null;
 const { createServer: vite } = await import(R + "/node_modules/vite/dist/node/index.js");
