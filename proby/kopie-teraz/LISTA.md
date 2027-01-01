@@ -1,4 +1,4 @@
 - feat/adr0142-c1-cieniowanie: 5cea42cf3e7bea60e26f108526fb8a14881af6c5, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
-- feat/adr0132-e14i-kabury: f0df75f12a226b8c36419399ce9d5599455cd091, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
+- feat/adr0132-e14i-kabury: a4568750c6316b4e6a4859265eabdbe23eb2ceec, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - fix/ladowanie-przewrot-2: 4a80df22b7aefbcc7be1e253f9df04f5116bd8fd, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
