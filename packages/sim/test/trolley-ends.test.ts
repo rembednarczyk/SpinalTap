@@ -112,7 +112,10 @@ describe("the trolleybuses' lines that ended in the cars' lanes", () => {
     expect(LINES.reduce((n, r) => n + r.vehicles, 0)).toBe(16);
   });
 
-  it("none stands for a car to run into by Lubartowska in the morning rush (seed 7, 21 s in)", () => {
-    expect(driving(7, 598, 380).to(23).collisions).toBe(0);
+  // One run in two parts (G-1816): with the line ending there a car ran into its trolleybus 21 s in.
+  let rush: ReturnType<typeof driving> | undefined;
+  it.each([11, 23])("none stands for a car to run into by Lubartowska in the morning rush (seed 7): its first %i s", (seconds) => {
+    rush ??= driving(7, 598, 380);
+    expect(rush.to(seconds).collisions).toBe(0);
   });
 });
