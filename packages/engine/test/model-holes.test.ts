@@ -64,7 +64,7 @@ describe("the holes in the character files' textures (ADR-0132 E0)", () => {
     expect([...cut.values()]).toContain(false);
   });
 
-  it.each(GAME_MODEL_FILES.filter(isGenerated))("%s of the generator: cut is what its file calls cut out, which has holes, and nothing is blended", { timeout: 60_000 }, async (file) => {
+  it.each(GAME_MODEL_FILES.filter(isGenerated))("%s of the generator: cut is what its file calls cut out, which has holes, and nothing is blended", async (file) => {
     const holed = [...alphasOf(file)];
     expect(holed.map(([name]) => name)).toEqual(file === "seki.vrm" ? ["F00_B_Eye_Mech"] : []);
     for (const [name, low] of holed) expect(low, name).toBeLessThan(CUT_EDGE);
