@@ -231,6 +231,7 @@ describe("W-3's start save at level 12 (ADR-0082, G-909)", () => {
   });
 
   it("stands her on the ground by Genzō, and is the save a new game in the city gives (G-2317)", () => {
+    expect([W3_SLICE_SPOT.x, W3_SLICE_SPOT.z]).toEqual([2491.3, 384.2]);
     expect(W3_SLICE_SPOT.y).toBe(ground(W3_SLICE_SPOT.x, W3_SLICE_SPOT.z).y);
     const meta = { label: "a", objective: "b", savedAt: 0 } as unknown as SaveSnapshot["meta"];
     const made = (chunks?: []) => w3SliceSnapshot(Simulation.create({ seed: 5, ...(chunks ? { chunks } : {}) }).snapshot(null, "a", "b"), meta);

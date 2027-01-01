@@ -94,9 +94,11 @@ describe("the debug's teleport off the tiles in (G-2317)", () => {
   it("holds the game till the tiles there come, then puts her on the ground, and the game goes on", async () => {
     const { s, stream, reads, debug } = await playing();
     const tick = s.sim.tick;
-    debug.teleport(QUAY_STREET.x, QUAY_STREET.z, 1);
     const p = s.sim.player()!;
-    expect([p.position.x, p.position.z, p.yaw]).toEqual([QUAY_STREET.x, QUAY_STREET.z, 1]);
+    const { y } = p.position;
+    expect(y).not.toBe(0);
+    debug.teleport(QUAY_STREET.x, QUAY_STREET.z, 1, 0.2);
+    expect([p.position, p.yaw, p.prevYaw, p.pitch]).toEqual([{ x: QUAY_STREET.x, y, z: QUAY_STREET.z }, 1, 1, 0.2]);
     debug.step(5);
     expect(s.sim.tick).toBe(tick);
     await vi.waitFor(() => expect(stream.ready(QUAY_STREET)).toBe(true));
