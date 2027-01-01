@@ -48,29 +48,42 @@ const join = (into: Box, q: Box): void => {
   into.most = Math.max(into.most, q.most);
 };
 
+/** The cosine between two samples' headings. */
+const facingOf = (p: Sample, q: Sample): number => p.fx * q.fx + p.fz * q.fz;
+
+/** Samples by the square cell of side `cell` they lie in. */
+const cellsOf = (all: readonly Sample[], cell: number) => {
+  const out = new Map<string, { readonly cx: number; readonly cz: number; readonly at: Sample[] }>();
+  for (const p of all) {
+    const [cx, cz] = [Math.floor(p.x / cell), Math.floor(p.z / cell)];
+    const key = `${cx}:${cz}`;
+    const known = out.get(key);
+    if (known) known.at.push(p);
+    else out.set(key, { cx, cz, at: [p] });
+  }
+  return out;
+};
+
 /** The narrow places of bodies `pa` and `pb` (`bodyAt`) meeting at the samples `A` and `B` of two lanes, along the first's. */
 export const narrowsOf = (A: readonly Sample[], pa: Half, B: readonly Sample[], pb: Half): readonly Narrow[] => {
   const [room, oRoom] = [2 * pa.l + QUEUE_GAP, 2 * pb.l + QUEUE_GAP];
-  let boxes: Box[] = [];
-  // Bodies that touch lie no farther apart than both their half diagonals: each read against those of its cell and round it.
+  // Bodies that touch lie no farther apart than both their half diagonals: a cell's are read against those round it.
   const cell = Math.hypot(pa.l, pa.w) + Math.hypot(pb.l, pb.w);
-  const grid = new Map<string, Sample[]>();
-  const cellOf = (x: number, z: number): string => `${x}:${z}`;
-  for (const q of B) {
-    const k = cellOf(Math.floor(q.x / cell), Math.floor(q.z / cell));
-    grid.set(k, [...(grid.get(k) ?? []), q]);
-  }
-  for (const p of A)
-    for (let i = -1; i <= 1; i++)
-      for (let j = -1; j <= 1; j++)
-        for (const q of grid.get(cellOf(Math.floor(p.x / cell) + i, Math.floor(p.z / cell) + j)) ?? []) {
-          if (!meet(p, pa, q, pb)) continue;
-          const facing = p.fx * q.fx + p.fz * q.fz;
-          const one: Box = { from: p.s, to: p.s, oFrom: q.s, oTo: q.s, least: facing, most: facing };
-          const known = boxes.find((b) => near(b, one, room, oRoom));
-          if (known) join(known, one);
-          else boxes.push(one);
-        }
+  const [inA, inB] = [cellsOf(A, cell), cellsOf(B, cell)];
+  const cells = [...inA.values()].map(({ cx, cz, at }) => ({ at, round: [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => inB.get(`${cx + i}:${cz + j}`)?.at ?? [])) }));
+  // Lanes side by side going one way meet all along and never oncoming: most pairs end here, the headings alone read.
+  if (!cells.some(({ at, round }) => at.some((p) => round.some((q) => facingOf(p, q) <= ONCOMING && meet(p, pa, q, pb))))) return [];
+  let boxes: Box[] = [];
+  for (const { at, round } of cells)
+    for (const p of at)
+      for (const q of round) {
+        if (!meet(p, pa, q, pb)) continue;
+        const facing = facingOf(p, q);
+        const one: Box = { from: p.s, to: p.s, oFrom: q.s, oTo: q.s, least: facing, most: facing };
+        const known = boxes.find((b) => near(b, one, room, oRoom));
+        if (known) join(known, one);
+        else boxes.push(one);
+      }
   // Grown, two boxes may have come within a car of each other: joined until none is.
   for (let n = -1; n !== boxes.length; ) {
     n = boxes.length;
@@ -83,7 +96,7 @@ export const narrowsOf = (A: readonly Sample[], pa: Half, B: readonly Sample[], 
     boxes = kept;
   }
   // Facing each other all through it: lanes that cross or merge there take turns by their own rules (`yieldAtCrossing`).
-  return boxes.filter((b) => b.least <= ONCOMING && b.most < 0).map(({ from, to, oFrom, oTo }) => ({ from, to, oFrom, oTo }));
+  return boxes.filter((b) => b.least <= ONCOMING && b.most < 0).map(({ from, to, oFrom, oTo }) => ({ from, to, oFrom, oTo })).sort((p, q) => p.from - q.from);
 };
 
 /** Two lanes' narrow places: of their samples on the widest bodies' places those of each pair of bodies, read as they first come. */
