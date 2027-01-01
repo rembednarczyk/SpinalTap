@@ -1,5 +1,5 @@
-- feat/adr0143-fragment-bruk: 50c11f6b881fb87ce880fb5f7b68f048d8dffaa8, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
+- feat/adr0143-fragment-bruk: 3dee1c1377f702c9ff22f3be557b0a28dd6394b2, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
 - feat/adr0142-c1-cieniowanie: 8b2ffff6e5c6dd90ab99cd886b6a236cf9ffd490, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
-- fix/ludzie-grzezna: b69ac8961457cb28c74b76b316e369d366d49db2, worktree grzezna, odtworzenie: git fetch <plik> fix/ludzie-grzezna:fix/ludzie-grzezna
-- feat/adr0132-e8s-seki: 5fbffa61db0285c3221d1b7f22eefbf3d78cc8ef, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
-- fix/trolejbusy-konce: 3fd24fbc1a0e9996e9229dd0851a46cbfb99c584, worktree trolejbusy, odtworzenie: git fetch <plik> fix/trolejbusy-konce:fix/trolejbusy-konce
+- fix/ludzie-grzezna: 6cc2cdb6087b9e45a7a23d0a1ad2e317813db9e7, worktree grzezna, odtworzenie: git fetch <plik> fix/ludzie-grzezna:fix/ludzie-grzezna
+- feat/adr0132-e8s-seki: 53c476ed77ce7240a00e21694c96db65bf627800, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- fix/trolejbusy-konce: 17c7f5363c18ac418c1723a370fce476bf70922c, worktree trolejbusy, odtworzenie: git fetch <plik> fix/trolejbusy-konce:fix/trolejbusy-konce

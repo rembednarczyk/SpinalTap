@@ -1,0 +1,379 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b69ac8961457cb28c74b76b316e369d366d49db2",
+ "baseline": {
+  "files": 4,
+  "tests": 29,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "MOST 24",
+   "file": "packages/sim/src/systems/ai/near-ahead.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 15,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/near-ahead.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/near-ahead.test.ts > a walk's field made ahead is kept for the last few ways asked for, one asked for again among them: AssertionError: expected 3 to be less than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "da08347663d9e3b3"
+  },
+  {
+   "name": "AT_CORNER ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "f5b4ffa80294b92c",
+   "auto": {
+    "constant": "AT_CORNER",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LOOK_AGAIN ×0,5",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-post.test.ts > a guard whose post is in a block looks for a way from his door again every half second, and goes once there is one: AssertionError: expected 11 to be greater than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "dfd7ca9a618a283b",
+   "auto": {
+    "constant": "LOOK_AGAIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ganger-walk.ts:358 argument",
+   "file": "packages/sim/src/systems/ai/ganger-walk.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 22,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/near-ahead.test.ts > the crew's ways on foot from a car parking on route 54 are searched a slice a step: AssertionError: expected 78570 to be less than 30000",
+     "packages/sim/test/police-crew-post.test.ts > the crew's posts by a wall are where a body has room: both stand by the place on route 54 (44.24 to 30.68, 9.81 beside it, 0 up), and walk at no wall: AssertionError: expected 3.0999999999999996 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "954258daeaa33798"
+  },
+  {
+   "name": "round-cars.ts:109 warunek 2",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes by the steering's step from each corner, and with a car on all of them to the step from where he is: TypeError: Cannot read properties of null (reading 'z')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "f568269fa0a49439"
+  },
+  {
+   "name": "round-cars.ts:119 warunek",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 21,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes straight with none there, and round one across the way without touching it: AssertionError: expected 0 to be greater than 0.379"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "f27a8f919275ef14"
+  },
+  {
+   "name": "police-crew.ts:100 argument",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew-post.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/near-ahead.test.ts > the crew's ways on foot are looked for from 30 m before it parks, not before: AssertionError: expected 0.04917426231961741 to be greater than 28",
+     "packages/sim/test/police-crew-post.test.ts > the crew's posts by a wall are where a body has room: both stand by the place on route 54 (44.24 to 30.68, 9.81 beside it, 0 up), and walk at no wall: AssertionError: expected 17.649883916756306 to be less than 2.9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "341fd073acef6cc8"
+  },
+  {
+   "name": "police-crew.ts:242 argument",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 29,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-post.test.ts",
+    "packages/sim/test/near-ahead.test.ts",
+    "packages/sim/test/police-crew.test.ts"
+   ],
+   "key": "542b626c9f83253e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "runda 2: MOST, OFF, droga do celu, miejsca na gruncie",
+  "mutacje": [
+   {
+    "nazwa": "MOST 24",
+    "plik": "packages/sim/src/systems/ai/near-ahead.ts",
+    "tekst": "const MOST = 8;",
+    "zamiana": "const MOST = 24;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "AT_CORNER ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const AT_CORNER = 0.06;",
+    "zamiana": "const AT_CORNER = 0.03;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "auto": {
+     "constant": "AT_CORNER",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "LOOK_AGAIN ×0,5",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "const LOOK_AGAIN = 30;",
+    "zamiana": "const LOOK_AGAIN = 15;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "auto": {
+     "constant": "LOOK_AGAIN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ganger-walk.ts:358 argument",
+    "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+    "tekst": "    const { x, z } = roundCars(ctx, self.position, { x: goalX, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };",
+    "zamiana": "    const { x, z } = roundCars(ctx, self.position, { x: 0, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/ganger-walk.ts:358 goalX → 0",
+     "symbol": "GangerWalk"
+    }
+   },
+   {
+    "nazwa": "round-cars.ts:109 warunek 2",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "!fits(gaps, last)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/round-cars.ts:109 !fits(gaps, last) → false",
+     "symbol": "roundCars"
+    }
+   },
+   {
+    "nazwa": "round-cars.ts:119 warunek",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "  const first = corners.map((p): P2 | null => (apart(from, p) < AT_CORNER ? null : p));",
+    "zamiana": "  const first = corners.map((p): P2 | null => (true ? null : p));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/round-cars.ts:119 apart(from, p) < AT_CORNER → true",
+     "symbol": "roundCars"
+    }
+   },
+   {
+    "nazwa": "police-crew.ts:100 argument",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "r === 0 ? 1 : ROUND",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-crew.ts:100 r === 0 ? 1 : ROUND → 0",
+     "symbol": "roomSteps"
+    }
+   },
+   {
+    "nazwa": "police-crew.ts:242 argument",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "      to = roomBy(ctx, doorOnGround(ctx, parked, seats[i]!, e.position.y), { ...goal, y: u.call.at.y });",
+    "zamiana": "      to = roomBy(ctx, doorOnGround(ctx, parked, 0, e.position.y), { ...goal, y: u.call.at.y });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-post.test.ts",
+     "packages/sim/test/near-ahead.test.ts",
+     "packages/sim/test/police-crew.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-crew.ts:242 seats[i]! → 0",
+     "symbol": "crewWalk"
+    }
+   }
+  ]
+ }
+}

@@ -9,7 +9,7 @@ FK=[5,35,65,85];FH=174
 c=Image.new('RGB',(3*W,len(R)*(H+T)+2*(T+3*W//4*9//16)),'#15131a');d=ImageDraw.Draw(c)
 for i,(k,n,w) in enumerate(R):
     y=i*(H+T)
-    for j,(p,t) in enumerate(((w and f'wiz/{w}.png','wzór'),(f'zdj1/przed/{k}.png','przed'),(f'zdj6/po/{k}.png','po'))):
+    for j,(p,t) in enumerate(((w and f'wiz/{w}.png','wzór'),(f'zdj1/przed/{k}.png','przed'),(f'zdj8/po/{k}.png','po'))):
         d.text((j*W+8,y+4),f'{n}: {t}',font=f,fill='#e8e4f0')
         if p and os.path.exists(p): c.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),(j*W,y+T))
         else: d.text((j*W+8,y+T+150),'wizja nie ma odpowiednika tej kamery' if j==0 else 'BRAK',font=f,fill='#8a8494')

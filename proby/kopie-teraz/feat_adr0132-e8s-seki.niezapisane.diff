@@ -12,7 +12,7 @@ index f049f967d..85287a10b 100644
    const [ex, ey] = [elbow.x * c - elbow.y * n, elbow.x * n + elbow.y * c];
    let most = -Infinity;
 diff --git a/packages/engine/src/renderer/clips/lying-lift.ts b/packages/engine/src/renderer/clips/lying-lift.ts
-index 8f409c1e0..2d47e09ae 100644
+index 8f409c1e0..a533d3ae3 100644
 --- a/packages/engine/src/renderer/clips/lying-lift.ts
 +++ b/packages/engine/src/renderer/clips/lying-lift.ts
 @@ -18,12 +18,14 @@ const worn = new WeakMap<CharacterRig, readonly number[]>();
@@ -22,7 +22,7 @@ index 8f409c1e0..2d47e09ae 100644
 -/** The hips lie under the first share of their standing height, and are over the second as long as the feet carry the figure. */
 -const LOW = { lying: 0.25, up: 0.55 } as const;
 +/** The hips lie under the first share of their standing height, and are over the second as long as the feet carry the figure; one getting up is off the ground by the third, before its head comes down over its knees (ADR-0132 E8s). */
-+const LOW = { lying: 0.25, up: 0.55, rising: 0.42 } as const;
++const LOW = { lying: 0.25, up: 0.55, rising: 0.36 } as const;
 +const RISING: readonly LyingWay[] = ["woken", "knocked"];
  
  /** Raises the figure lying `way`, as far as its hips have come down, `w` of the way. */
