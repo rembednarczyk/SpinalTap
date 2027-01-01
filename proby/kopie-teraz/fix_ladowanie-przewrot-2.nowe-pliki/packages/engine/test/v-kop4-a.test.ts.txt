@@ -52,6 +52,6 @@ for (const fps of [60, 30]) {
 }
 it("sonda", async () => {
   const [i, n] = process.env.SH.split("/").map(Number);
-  for (const s of list.filter((_, k) => k % n === i)) await one(s);
+  for (const s of list.filter((q) => !process.env.SET || q.set === process.env.SET).filter((_, k) => k % n === i)) await one(s);
   appendFileSync(process.env.OUTP, buf.join("\n") + "\n");
 }, 1_500_000);

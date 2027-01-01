@@ -1,0 +1,274 @@
+diff --git a/packages/engine/src/renderer/garment-dress.ts b/packages/engine/src/renderer/garment-dress.ts
+index 0ed6beb0b..9715aac8b 100644
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -6,7 +6,7 @@ import { wearArmsOut } from "./arm-room";
+ import type { CharacterRig } from "./characters";
+ import { ADD_ONS } from "./garment-addons";
+ import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./garment-assets";
+-import { GarmentWear } from "./garment-wear";
++import { type Belts, GarmentWear } from "./garment-wear";
+ import { HairUnderHats } from "./hair-under";
+ import { type Hat, drawInBack, fitHat } from "./hat-shell";
+ import type { VariantHat } from "./model-dress";
+@@ -65,15 +65,15 @@ export class GarmentDresser {
+     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
+     assets: GarmentAssets,
+     tintOf: (key: PaletteKey) => string | null,
+-    /** What a character wears has changed. */
+-    private readonly onClothes: (rig: CharacterRig) => void = () => undefined,
++    private readonly belts: Belts<CharacterRig> = { off: () => undefined, on: () => undefined },
+   ) {
+     this.hair = new HairUnderHats(scene);
+-    this.wear = new GarmentWear(assets, tintOf, onMeshes, (rig) => this.clearOf(rig as CharacterRig));
++    this.wear = new GarmentWear(assets, tintOf, onMeshes, { off: (rig) => this.belts.off(rig as CharacterRig), on: (rig) => this.clearOf(rig as CharacterRig) });
+   }
+ 
+   /** Builds the character's garments again for its look, on the model while one is dressed. */
+   dress(rig: CharacterRig, name: string, look: AppearanceDescriptor, model: GarmentModel | null): void {
++    this.belts.off(rig);
+     standing(rig, () => this.attach(rig, name, look, model));
+     this.wear.sync(rig, name, look, model?.meshes ?? null);
+     if (model) this.bodies.set(rig, model.meshes);
+@@ -84,7 +84,7 @@ export class GarmentDresser {
+   /** The arms hang clear of what is worn now (G-2098). */
+   private clearOf(rig: CharacterRig): void {
+     this.armsClearOf(rig);
+-    this.onClothes(rig);
++    this.belts.on(rig);
+   }
+ 
+   /** What a belt goes over: the model's own clothes and skin that show, and the garments on it. */
+diff --git a/packages/engine/src/renderer/garment-wear.ts b/packages/engine/src/renderer/garment-wear.ts
+index 3590c7a87..8a1fe9b8a 100644
+--- a/packages/engine/src/renderer/garment-wear.ts
++++ b/packages/engine/src/renderer/garment-wear.ts
+@@ -7,6 +7,15 @@ import { GarmentAssets, type SkinnedGarmentId, type WornGarment, isSkinnedGarmen
+ export const skinnedGarmentsOf = (look: AppearanceDescriptor): { readonly id: SkinnedGarmentId; readonly tint: PaletteKey | null }[] =>
+   Object.values(look.garments).flatMap((g) => (g?.attachments ?? []).flatMap((a) => (isSkinnedGarment(a.mesh) ? [{ id: a.mesh, tint: g?.tint ?? null }] : [])));
+ 
++/**
++ * The belts over a character's clothes (ADR-0132 E14i) are triangles of its trousers: whatever is fitted to the clothes, or
++ * read off them for everyone in the same file, is so with the belts `off`; they go `on` over what is worn then.
++ */
++export interface Belts<Who> {
++  readonly off: (who: Who) => void;
++  readonly on: (who: Who) => void;
++}
++
+ interface Wearer {
+   meshes: readonly AbstractMesh[] | null;
+   readonly worn: Map<SkinnedGarmentId, WornGarment>;
+@@ -32,8 +41,8 @@ export class GarmentWear {
+     /** The colour of a garment tint (`GARMENT_TINT`), or null for the garment's own. */
+     private readonly tintOf: (key: PaletteKey) => string | null,
+     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
+-    /** A garment has arrived on a character. */
+-    private readonly onWorn: (who: object) => void = () => undefined,
++    /** `on`: what a character wears has changed. */
++    private readonly belts: Belts<object>,
+   ) {}
+ 
+   /** The character's look and model meshes now (null: no model); garments come and go to match. */
+@@ -115,11 +124,13 @@ export class GarmentWear {
+         // A character gone wants nothing (`drop`).
+         if (!w.meshes || !w.wanted.has(id)) return;
+         if (!template) return void this.wait(who, w, id, name);
++        this.belts.off(who);
+         const worn = this.assets.wear(id, template, w.meshes, name, w.wanted.get(id) ?? null, w.strapped);
+-        if (!worn) return;
+-        w.worn.set(id, worn);
+-        this.onMeshes(GarmentAssets.meshesOf(worn));
+-        this.onWorn(who);
++        if (worn) {
++          w.worn.set(id, worn);
++          this.onMeshes(GarmentAssets.meshesOf(worn));
++        }
++        this.belts.on(who);
+       })
+       .catch(() => w.coming.delete(id));
+   }
+diff --git a/packages/engine/src/renderer/loadout.ts b/packages/engine/src/renderer/loadout.ts
+index 758093e62..2d4346482 100644
+--- a/packages/engine/src/renderer/loadout.ts
++++ b/packages/engine/src/renderer/loadout.ts
+@@ -50,6 +50,10 @@ export interface Mounted {
+   readonly node: TransformNode;
+ }
+ 
++const show = (m: Mounted | undefined, on: boolean): void => {
++  if (m && m.node.isEnabled() !== on) m.node.setEnabled(on);
++};
++
+ /** An imported model dressed over the rig: its bones carry the gun and the garment add-ons. */
+ export interface DressedModel {
+   readonly retarget: HumanoidRetarget;
+@@ -153,7 +157,7 @@ export class Loadouts {
+     lite = false,
+   ) {
+     this.gear = new CarryGear(scene, lite);
+-    this.dress = new GarmentDresser(scene, materials, onMeshes, garments, (key) => GARMENT_TINT[key], (rig) => this.carry(rig));
++    this.dress = new GarmentDresser(scene, materials, onMeshes, garments, (key) => GARMENT_TINT[key], { off: (rig) => this.gear.takeOff(rig), on: (rig) => this.carry(rig) });
+   }
+ 
+   set(rig: CharacterRig, look: AppearanceDescriptor, name: string): void {
+@@ -219,14 +223,14 @@ export class Loadouts {
+     const drawn = rig.drawn >= 0.5;
+     const dressed = (s.model?.hand ?? null) !== null;
+     const stowed = (slot: WeaponSlot) => w.active !== slot || !drawn;
+-    this.show(s.mounted.hand, drawn && !dressed);
+-    this.show(s.mounted.model, drawn && dressed);
+-    this.show(s.mounted.hip, stowed("secondary"));
+-    this.show(s.mounted.stowedMelee, stowed("melee") && !s.seated);
++    show(s.mounted.hand, drawn && !dressed);
++    show(s.mounted.model, drawn && dressed);
++    show(s.mounted.hip, stowed("secondary"));
++    show(s.mounted.stowedMelee, stowed("melee") && !s.seated);
+     // On a ladder the long gun goes on the back, where the climbing hands leave it (G-282).
+     const inHands = longGunInHands(rig);
+-    this.show(s.mounted.back, stowed("primary") || (rig.grip !== null && w.active === "primary" && !inHands));
+-    this.show(s.mounted.long, inHands);
++    show(s.mounted.back, stowed("primary") || (rig.grip !== null && w.active === "primary" && !inHands));
++    show(s.mounted.long, inHands);
+     // A baton or blade in hand is cocked across the fist by the pose's wrist (melee-poses.ts); the
+     // curved blade by its chord, as its handle leaves the blade's line at MELEE_HOLD's angle. Under
+     // the melee clips the fist holds it as theirs does (ADR-0125 stage 2): the handle along the knuckles.
+@@ -364,10 +368,6 @@ export class Loadouts {
+     this.place(s, "model", long ? null : (s.model?.fist ?? null), active);
+   }
+ 
+-  private show(m: Mounted | undefined, on: boolean): void {
+-    if (m && m.node.isEnabled() !== on) m.node.setEnabled(on);
+-  }
+-
+   /** (Re)mounts the weapon of a place when its look changed. */
+   private place(s: State, place: Place, parent: TransformNode | null, look: WeaponLook | null): void {
+     const current = s.mounted[place];
+diff --git a/packages/engine/test/carry-gear.test.ts b/packages/engine/test/carry-gear.test.ts
+index 86cc99ec8..543a3d476 100644
+--- a/packages/engine/test/carry-gear.test.ts
++++ b/packages/engine/test/carry-gear.test.ts
+@@ -9,10 +9,13 @@ import { ToonMaterials } from "../src/npr/toon-material";
+ import type { CarryShape } from "../src/renderer/carry-shapes";
+ import { CarrySurface } from "../src/renderer/carry-surface";
+ import { buildCivilian, buildHeroine } from "../src/renderer/characters";
++import type { GarmentAssets } from "../src/renderer/garment-assets";
++import { GarmentWear } from "../src/renderer/garment-wear";
+ import { Loadouts } from "../src/renderer/loadout";
+ import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+ import { HumanoidRetarget } from "../src/renderer/model-rig";
+ import { buildPlate } from "../src/renderer/plate-carrier";
++import { readFigure } from "../src/renderer/upper-fit";
+ import { WeaponMounts } from "../src/renderer/weapon-mount";
+ 
+ /* Belts, holsters and slings on the game's own figures (ADR-0132 E14i), measured on their clothes at rest. */
+@@ -27,13 +30,18 @@ const armed = (weapons: Partial<Weapons>, garments: AppearanceDescriptor["garmen
+ const HEBI = { torso: GARMENT_CATALOG.hebi_jacket.look, legs: GARMENT_CATALOG.cargo_pants.look };
+ const VEST: AppearanceDescriptor["garments"] = { torso: { tint: "vest", attachments: [{ point: "chest", mesh: "vest-plate" }] } };
+ 
+-/** A cast file dressed as the game does it; `bent`: its body leans as the file comes, `tipped`: all of it does. */
+-const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, tipped = false, lite = false } = {}) => {
++/** The game's own files, off the disk. */
++const serveFiles = (): void => {
+   vi.stubGlobal("fetch", (url: string) => {
+     const path = url.replace(/^\.\//, "");
+     const b = read(new URL(`../../app/public/${path.startsWith("garments/") ? path : `models/${path}`}`, import.meta.url));
+     return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
+   });
++};
++
++/** A cast file dressed as the game does it; `bent`: its body leans as the file comes, `tipped`: all of it does. */
++const dress = async (file: string, look: AppearanceDescriptor, { bent = 0, tipped = false, lite = false } = {}) => {
++  serveFiles();
+   const scene = new Scene(new NullEngine());
+   const materials = new ToonMaterials(scene);
+   const library = new ModelLibrary(scene, materials);
+@@ -192,3 +200,88 @@ describe("belts and holsters on the game's figures", () => {
+     expect(d.loadouts.gear.trianglesOf(d.rig)).toBe(all);
+   });
+ });
++
++/** The game's own way to a figure: its clothes read (`readFigure`), then the look, then the model; the jacket's file comes last. */
++const streets = () => {
++  serveFiles();
++  const scene = new Scene(new NullEngine());
++  const materials = new ToonMaterials(scene);
++  const library = new ModelLibrary(scene, materials);
++  const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), () => {});
++  let count = 0;
++  const come = async (file: string, look: AppearanceDescriptor) => {
++    const name = `f${count++}`;
++    const model = await library.instantiate({ url: file }, name);
++    const rig = file === "seki.vrm" ? buildHeroine(scene, materials, name) : buildCivilian(scene, materials, name, false);
++    rig.armsOut = model.armsOut ?? rig.armsOut;
++    readFigure(model.meshes);
++    loadouts.set(rig, look, name);
++    loadouts.setModel(rig, { retarget: HumanoidRetarget.create(rig, model.root, model.prefix)!, meshes: model.meshes });
++    await loadouts.dress.settled();
++    return { rig, name };
++  };
++  const jacketOn = ({ name }: { name: string }) => {
++    const mesh = scene.getMeshByName(`${name}-jacket-techwear`) as Mesh;
++    const rest = scene.meshes.filter((m) => m.name.startsWith(name) && m.name.endsWith("-jacket-techwear-rest"));
++    return { at: Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)!), weights: Array.from(mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)!), rest: rest.map((m) => m.getTotalIndices()) };
++  };
++  return { scene, loadouts, come, jacketOn };
++};
++
++/** The farthest two sets of points are from each other (m). */
++const apart = (a: readonly number[], b: readonly number[]): number => {
++  expect(b).toHaveLength(a.length);
++  return a.reduce((most, x, i) => Math.max(most, Math.abs(x - b[i]!)), 0);
++};
++
++describe("clothes under belts are the clothes of an unarmed figure", () => {
++  const JACKET = { torso: GARMENT_CATALOG.hebi_jacket.look };
++  const ARMS: readonly (readonly [string, Partial<Weapons>])[] = [
++    ["seki.vrm", { primary: "rifle", secondary: "pistol", melee: "blade" }],
++    ["ganger.vrm", { primary: "smg", secondary: "pistol" }],
++  ];
++  for (const [file, weapons] of ARMS)
++    it(`${file}: the jacket and the arms held off it, on the armed one and on the next of the same file`, async () => {
++      const plain = streets();
++      const unarmed = await plain.come(file, armed({}, JACKET));
++      const want = plain.jacketOn(unarmed);
++      const now = streets();
++      const first = await now.come(file, armed(weapons, JACKET));
++      expect(now.loadouts.gear.trianglesOf(first.rig)).toBeGreaterThan(100);
++      const next = await now.come(file, armed({}, JACKET));
++      // Bought later: the belts are on when the jacket comes.
++      const later = streets();
++      const buyer = await later.come(file, armed(weapons));
++      later.loadouts.set(buyer.rig, armed(weapons, JACKET), buyer.name);
++      await later.loadouts.dress.settled();
++      expect(later.loadouts.gear.trianglesOf(buyer.rig)).toBeGreaterThan(100);
++      for (const [on, who] of [[now, first], [now, next], [later, buyer]] as const) {
++        const got = on.jacketOn(who);
++        expect(apart(want.at, got.at)).toBe(0);
++        expect(apart(want.weights, got.weights)).toBe(0);
++        expect(got.rest).toEqual(want.rest);
++        expect([who.rig.armsOut.walk, who.rig.armsOut.run]).toEqual([unarmed.rig.armsOut.walk, unarmed.rig.armsOut.run]);
++        expect(JSON.stringify(who.rig.armsOut.room)).toBe(JSON.stringify(unarmed.rig.armsOut.room));
++      }
++    });
++
++  it("the vest of a figure that gets its look again is where it was, and its belts are on", async () => {
++    const { scene, loadouts, come } = streets();
++    const look = armed({ primary: "rifle", secondary: "pistol" }, VEST);
++    const { rig, name } = await come("ganger.vrm", look);
++    const vest = () => Array.from(scene.getMeshByName(`${name}-vest-plate`)!.getVerticesData(VertexBuffer.PositionKind)!);
++    const [was, gear] = [vest(), loadouts.gear.trianglesOf(rig)];
++    loadouts.set(rig, { ...look }, name);
++    expect(apart(was, vest())).toBe(0);
++    expect(loadouts.gear.trianglesOf(rig)).toBe(gear);
++  });
++
++  it("the belts go back on where the jacket finds no body to go on", async () => {
++    const calls: string[] = [];
++    const assets = { template: () => Promise.resolve({}), again: () => null, wear: () => { calls.push("fit"); return null; } } as unknown as GarmentAssets;
++    const wear = new GarmentWear(assets, () => null, () => undefined, { off: () => calls.push("off"), on: () => calls.push("on") });
++    wear.sync({}, "c", armed({ secondary: "pistol" }, JACKET), []);
++    await wear.settled();
++    expect(calls).toEqual(["off", "fit", "on"]);
++  });
++});

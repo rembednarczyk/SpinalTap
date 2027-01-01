@@ -1,0 +1,20 @@
+diff --git a/packages/sim/src/systems/traffic-yield.ts b/packages/sim/src/systems/traffic-yield.ts
+index 0e181abb3..47f41d0e0 100644
+--- a/packages/sim/src/systems/traffic-yield.ts
++++ b/packages/sim/src/systems/traffic-yield.ts
+@@ -340,10 +340,12 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
+       // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on
+       // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.
+       const held = crossing < out.allowed && waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) && !standsForBody(o, self, reach);
+-      // Not held at the crossing, it gives way to a body: the two lanes of a street come round a sharp bend
++      // It gives way to a body: the two lanes of a street come round a sharp bend
+       // at right angles, their ways apart, each body swinging out across the corner; read only once one
+-      // had turned oncoming, it was too late to stop (G-1578). Not to one the crossing holds for it.
+-      hold(out, held ? crossing : giveWayToBody(self, o, reach, false, reachOf(o), () => heldAtCrossing(o, self)));
++      // had turned oncoming, it was too late to stop (G-1578). Not to one the crossing holds for it. Held there as well:
++      // round a bend the other's body sweeps its lane metres short of where their lines cross, and it stopped in its way.
++      if (held) hold(out, crossing);
++      hold(out, giveWayToBody(self, o, reach, false, reachOf(o), () => heldAtCrossing(o, self)));
+       continue;
+     }
+     // Beside it in another lane going its way: their bodies meet where one turns out across the other.

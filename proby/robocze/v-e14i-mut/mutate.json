@@ -1,0 +1,253 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-e14i-mut.json",
+ "ref": "HEAD",
+ "sha": "35c76959ffd4072e430a1ea83bdfebc36d796096",
+ "baseline": {
+  "files": 4,
+  "tests": 49,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "broń zostaje na kości zdjętego modelu",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "4762b6963db9a83b"
+  },
+  {
+   "name": "pas liczony na ukrytej tkaninie",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "ee7131bba4570127"
+  },
+  {
+   "name": "klucz bez ubrań",
+   "file": "packages/engine/src/renderer/carry-gear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 44,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures a ganger in the Hebi jacket: every strap is 34 mm wide and over the clothes, in as many draw calls: AssertionError: expected 240 to be greater than 300"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "9dfb3af3254fffed"
+  },
+  {
+   "name": "zwolniona siatka pasów użyta ponownie",
+   "file": "packages/engine/src/renderer/carry-gear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "69014f81b5835e6e"
+  },
+  {
+   "name": "pas bez przeliczenia po kurtce",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 35,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts moves holsters and the sling by the model's size and back when it comes off: AssertionError: expected 0.9 to be close to 0.8156250000000002, received difference is 0.08437499999999987, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "545b21c2c1ace05e"
+  },
+  {
+   "name": "pudło spodni bez pasów",
+   "file": "packages/engine/src/renderer/carry-gear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "a7880a5c4a0ea722"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v-e14i",
+  "mutacje": [
+   {
+    "nazwa": "broń zostaje na kości zdjętego modelu",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "    s.stowage.hang(1, null);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pas liczony na ukrytej tkaninie",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "(m) => m.isEnabled(false) && [\"skin\"",
+    "zamiana": "(m) => [\"skin\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klucz bez ubrań",
+    "plik": "packages/engine/src/renderer/carry-gear.ts",
+    "tekst": "clothes.filter((m) => m.name !== host.name).map((m) => m.getTotalIndices())",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zwolniona siatka pasów użyta ponownie",
+    "plik": "packages/engine/src/renderer/carry-gear.ts",
+    "tekst": "if (before && !before.geometry.isDisposed()) return before;",
+    "zamiana": "if (before) return before;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pas bez przeliczenia po kurtce",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "    this.onClothes(rig);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pudło spodni bez pasów",
+    "plik": "packages/engine/src/renderer/carry-gear.ts",
+    "tekst": "    host.buildBoundingInfo(Vector3.Minimize(minimum, box.minimum), Vector3.Maximize(maximum, box.maximum), host.worldMatrixFromCache);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   }
+  ]
+ }
+}
