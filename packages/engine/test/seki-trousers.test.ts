@@ -1,5 +1,6 @@
 import { GARMENT_CATALOG } from "@seki/core";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { Bone, MeshClass, Skeleton, VertexData } from "../src/babylon";
 import { clad, readArmsOut } from "../src/renderer/arm-room";
 import type { BodyRoom } from "../src/renderer/body-room";
 import type { CharacterModels } from "../src/renderer/character-models";
@@ -90,4 +91,24 @@ it("only she has no skin under her trousers; the others' bodies are read off the
     expect(clad(meshes, meshes.filter((m) => toonSourceOf(m)?.source.part === "skin")), who).toBe(who === "seki");
     scene.leave(d);
   }
+});
+
+it("cloth is a skirt's from half of its weight on the skirt's bones, not by a touch of it", () => {
+  const { scene: on } = scene.stage;
+  const clothWith = (share: number): boolean => {
+    const cloth = new MeshClass(`cloth-${share}`, on);
+    const data = new VertexData();
+    data.positions = [0, 0, 0, 1, 0, 0, 0, 1, 0];
+    data.indices = [0, 1, 2];
+    data.matricesIndices = [0, 1, 2].flatMap(() => [0, 1, 0, 0]);
+    data.matricesWeights = [0, 1, 2].flatMap(() => [share, 1 - share, 0, 0]);
+    data.applyToMesh(cloth);
+    cloth.skeleton = new Skeleton("bones", "bones", on);
+    for (const name of ["J_Sec_L_Skirt", "J_Bip_C_Hips"]) new Bone(name, cloth.skeleton);
+    const bare = clad([cloth], []);
+    cloth.skeleton.dispose();
+    cloth.dispose();
+    return bare;
+  };
+  expect([0.45, 0.55].map(clothWith)).toEqual([true, false]);
 });

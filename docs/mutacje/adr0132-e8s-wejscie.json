@@ -309,6 +309,119 @@
    "testy": [
     "packages/engine/test/fpp-hands.test.ts"
    ]
+  },
+  {
+   "nazwa": "dłoń w staniu w dół",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "still: 0.012",
+   "zamiana": "still: 0.006",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń w staniu w górę",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "still: 0.012",
+   "zamiana": "still: 0.036",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń w ruchu w dół",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "moving: 0.004",
+   "zamiana": "moving: 0.002",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń w ruchu w górę",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "moving: 0.004",
+   "zamiana": "moving: 0.012",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy chorej nodze w dół",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "bad: 2 }",
+   "zamiana": "bad: 1 }",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przy chorej nodze w górę",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "bad: 2 }",
+   "zamiana": "bad: 6 }",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szerokie spodnie przy chorej nodze w dół",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "wide: 0.01 }",
+   "zamiana": "wide: 0.005 }",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szerokie spodnie przy chorej nodze w górę",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "wide: 0.01 }",
+   "zamiana": "wide: 0.03 }",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zajęte ręce też wciskają",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "noSkirt && !rig.doing?.length ?",
+   "zamiana": "noSkirt ?",
+   "testy": [
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubranie ustępuje tylko klipowi chodu",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": "rig.gives && rig.dying === null && rig.roll === null ? 1 : turned",
+   "zamiana": "turned",
+   "testy": [
+    "packages/engine/test/seki-trousers.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ubranie ustępuje w przewrocie",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": " && rig.roll === null ? 1",
+   "zamiana": " ? 1",
+   "testy": [
+    "packages/engine/test/seki-trousers.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podniesienie przy wstawaniu schodzi później",
+   "plik": "packages/engine/src/renderer/clips/lying-lift.ts",
+   "tekst": "rising: 0.36",
+   "zamiana": "rising: 0.55",
+   "testy": [
+    "tools/animations/test/wysokosci.test.ts"
+   ]
   }
  ]
 }
