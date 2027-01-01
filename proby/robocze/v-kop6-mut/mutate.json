@@ -1,0 +1,243 @@
+{
+ "spec": "v-kop6-mut.json",
+ "ref": "HEAD",
+ "sha": "6882a43c086eb2cef1b3fdc546a5ba25a7ea4d8b",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "tylko kopniecie",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 23,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a heavy blow as she goes down into it takes its place too: AssertionError: expected 0.13349512780173847 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 115,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "ee008305798d9587"
+  },
+  {
+   "name": "tylko mocny cios",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks and lets go 0.06 s after she lands: the kick takes the place of the roll, her hips not down after the boot that kicks: AssertionError: expected 0.25940085794555545 to be less than 0.13"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 104,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "8dc199fa9c5f2eaa"
+  },
+  {
+   "name": "tylko w pierwszych 0,2 s",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 133,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "6326c6ac3d3c9236"
+  },
+  {
+   "name": "tylko po 0,12 s",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 23,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a heavy blow as she goes down into it takes its place too: AssertionError: expected 0.10441593996870113 to be less than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 101,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "2afa79329b85be98"
+  },
+  {
+   "name": "stopa od razu cala",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 128,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "0006ac650bca4eb8"
+  },
+  {
+   "name": "stopa w polowie",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 126,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "a938f517abacf796"
+  },
+  {
+   "name": "obie stopy",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 99,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 119,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "f8454a99e53ec9c5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 4 G-2303, miejsca poza lista autora",
+  "mutacje": [
+   {
+    "nazwa": "tylko kopniecie",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!rig.swing?.move || rig.swing.air",
+    "zamiana": "if (rig.swing?.move !== \"kick\" || rig.swing.air",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tylko mocny cios",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!rig.swing?.move || rig.swing.air",
+    "zamiana": "if (rig.swing?.move !== \"heavy\" || rig.swing.air",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tylko w pierwszych 0,2 s",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "|| landingRollAt(rig) === null) return;\n  calmOver(rig, KICK_IN)",
+    "zamiana": "|| (landingRollAt(rig) ?? 1) > 0.2) return;\n  calmOver(rig, KICK_IN)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tylko po 0,12 s",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "|| landingRollAt(rig) === null) return;\n  calmOver(rig, KICK_IN)",
+    "zamiana": "|| (landingRollAt(rig) ?? 0) < 0.12) return;\n  calmOver(rig, KICK_IN)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stopa od razu cala",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "liftFoot(rig, 0, w)",
+    "zamiana": "liftFoot(rig, 0, 1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stopa w polowie",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "liftFoot(rig, 0, w)",
+    "zamiana": "liftFoot(rig, 0, w * 0.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obie stopy",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "liftFoot(rig, 0, w);",
+    "zamiana": "{ liftFoot(rig, 0, w); liftFoot(rig, 1, w); }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   }
+  ]
+ }
+}

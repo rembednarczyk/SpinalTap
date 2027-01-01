@@ -1,0 +1,409 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-0146-mut.json",
+ "ref": "HEAD",
+ "sha": "a277e6b83a4ebdb26dd3ec14df1db60a1c276b16",
+ "baseline": {
+  "files": 4,
+  "tests": 42,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "gra eksportuje gen",
+   "file": "packages/engine/src/audio/engine-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 8,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > stage 1 of the generator leaves the game as it is (ADR-0146) is imported by no source of the game: AssertionError: expected [ Array(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "6eb8e16041d09200"
+  },
+  {
+   "name": "stała Math w gen",
+   "file": "packages/engine/src/audio/gen/modes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "unfinished": 7,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > stage 1 of the generator leaves the game as it is (ADR-0146) stands on no browser, no Babylon and nothing that differs between engines: AssertionError: /tmp/seki-dowod-4ZHizo/mutacje-a277e6b8/packages/engine/src/audio/gen/modes.ts: expected [ 'Math.SQRT2' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "fec699ca16c3681f"
+  },
+  {
+   "name": "OnePole na sztywno 48 kHz",
+   "file": "packages/engine/src/audio/gen/signal.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "34c2aa66aab381c0"
+  },
+  {
+   "name": "silnik na sztywno 48 kHz",
+   "file": "packages/engine/src/audio/gen/engine.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "86d439a70f02cdb0"
+  },
+  {
+   "name": "górna granica długości zderzenia",
+   "file": "packages/engine/src/audio/gen/impact.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "3c06d7fea30e4f50"
+  },
+  {
+   "name": "R6 pojemność x3",
+   "file": "packages/engine/src/audio/gen/presets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "unfinished": 10,
+    "failedFiles": [
+     "tools/dzwieki/test/modele.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/modele.test.ts > an engine from its build is louder pulling than coasting, and never silent or broken: AssertionError: expected 5.1796088877925825 to be greater than 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "596f247e4fdb0c60"
+  },
+  {
+   "name": "reszta 20 dB nad tonami",
+   "file": "tools/dzwieki/src/proba.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "58aa10a277c679fc"
+  },
+  {
+   "name": "różnica skrótów Chromium przemilczana",
+   "file": "tools/dzwieki/src/proba.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "2ca0ce5f093383b1"
+  },
+  {
+   "name": "strażnik NaN i szczytu wyłączony",
+   "file": "tools/dzwieki/src/proba.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "899ea98734b0a652"
+  },
+  {
+   "name": "dzisiejsza pętla bez opóźnienia obrotów",
+   "file": "tools/dzwieki/src/dzis.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 27,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/dzwieki/test/proba.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/dzwieki/test/proba.test.ts > the drive every engine plays is played by today's loop from 0.7 to 2.2 and, over the whole range, as many times faster as the engine: AssertionError: expected 0.043181818181650344 to be less than 0.002"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "tools/dzwieki/test/proba.test.ts",
+    "tools/dzwieki/test/modele.test.ts",
+    "tools/dzwieki/test/miary.test.ts",
+    "packages/engine/test/gen-math.test.ts"
+   ],
+   "key": "f3fe07fc1cc2c0e5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja ADR-0146 e1: miejsca spoza listy autora",
+  "mutacje": [
+   {
+    "nazwa": "gra eksportuje gen",
+    "plik": "packages/engine/src/audio/engine-loop.ts",
+    "tekst": "import { CarLoops } from \"./car-loops\";",
+    "zamiana": "import { CarLoops } from \"./car-loops\";\nexport * from \"./gen\";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stała Math w gen",
+    "plik": "packages/engine/src/audio/gen/modes.ts",
+    "tekst": "f *= exp(ln(2) / 2)",
+    "zamiana": "f *= Math.SQRT2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "OnePole na sztywno 48 kHz",
+    "plik": "packages/engine/src/audio/gen/signal.ts",
+    "tekst": "exp((-TAU * cutoff) / sampleRate)",
+    "zamiana": "exp((-TAU * cutoff) / 48000)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "silnik na sztywno 48 kHz",
+    "plik": "packages/engine/src/audio/gen/engine.ts",
+    "tekst": "const turn = rpm / 120 / sampleRate;",
+    "zamiana": "const turn = rpm / 120 / 48000;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "górna granica długości zderzenia",
+    "plik": "packages/engine/src/audio/gen/impact.ts",
+    "tekst": "0.3), 0, 1.5)",
+    "zamiana": "0.3), 0, 0.9)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "R6 pojemność x3",
+    "plik": "packages/engine/src/audio/gen/presets.ts",
+    "tekst": "displacement: 0.0035,",
+    "zamiana": "displacement: 0.0105,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "reszta 20 dB nad tonami",
+    "plik": "tools/dzwieki/src/proba.ts",
+    "tekst": "const RESIDUE_UNDER = 3;",
+    "zamiana": "const RESIDUE_UNDER = -20;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "różnica skrótów Chromium przemilczana",
+    "plik": "tools/dzwieki/src/proba.ts",
+    "tekst": "chromium.hashes[n] !== hashes[n]",
+    "zamiana": "chromium.hashes[n] === undefined",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "strażnik NaN i szczytu wyłączony",
+    "plik": "tools/dzwieki/src/proba.ts",
+    "tekst": "if (bad.length > 0)",
+    "zamiana": "if (bad.length > 99)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dzisiejsza pętla bez opóźnienia obrotów",
+    "plik": "tools/dzwieki/src/dzis.ts",
+    "tekst": "const FOLLOW = 0.05;",
+    "zamiana": "const FOLLOW = 0.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/dzwieki/test/proba.test.ts",
+     "tools/dzwieki/test/modele.test.ts",
+     "tools/dzwieki/test/miary.test.ts",
+     "packages/engine/test/gen-math.test.ts"
+    ]
+   }
+  ]
+ }
+}
