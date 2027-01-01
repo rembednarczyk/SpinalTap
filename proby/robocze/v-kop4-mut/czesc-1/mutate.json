@@ -1,0 +1,204 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3114ba91786db9940ca729fae21d1662138c1040",
+ "baseline": {
+  "files": 4,
+  "tests": 156,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "hops zostaje po końcu kopnięcia",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 134,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/kick-sprint.test.ts > her kick at a sprint (G-2368) hit in the middle of it, 60 frames a second, she comes down out of the hop and is not thrown: AssertionError: expected 0.3002247813683598 to be less than 0.17"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "89238f60a8ac7283"
+  },
+  {
+   "name": "po wylądowaniu biodra za stopami (NPC)",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 134,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 125,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "2f6162f0d9e1f807"
+  },
+  {
+   "name": "noga opada przed końcem wybicia",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 39,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts"
+   ],
+   "key": "d9bb1fe0a4a78901"
+  },
+  {
+   "name": "biodra wolne od razu w całości",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 134,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/kick-sprint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/kick-sprint.test.ts > her kick at a sprint (G-2368) the boot is out before her at the height of her hips as the blow lands, both off the ground: AssertionError: expected 0.20400669044073988 to be less than 0.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/kick-sprint.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "66e3985df4bd8849"
+  },
+  {
+   "name": "oko w górę także w kopnięciu z lotu",
+   "file": "packages/engine/src/camera/view-melee.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/fpp-kick.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fpp-kick.test.ts > her kick in first person (ADR-0125 4b2a) her kick at a sprint takes the eye up with her, 16 cm as the blow lands; one off the ground does not, nor with the camera's motion off: AssertionError: expected 0.15972222222222232 to be close to +0, received difference is 0.15972222222222232, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "a6e0dbbed8bf6f1f"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola G-2368",
+  "mutacje": [
+   {
+    "nazwa": "hops zostaje po końcu kopnięcia",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  else hops.delete(rig);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "po wylądowaniu biodra za stopami (NPC)",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "if ((flying && !sw.air) || outOfLanding.has(sw)) freeHips",
+    "zamiana": "if (flying && !sw.air) freeHips",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "noga opada przed końcem wybicia",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "Math.max(rig.airBlend, hopOf(sw) / HOP.high)",
+    "zamiana": "rig.airBlend",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "biodra wolne od razu w całości",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "if (s) s.free += (1 - s.free) * w;",
+    "zamiana": "if (s) s.free = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/kick-sprint.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "oko w górę także w kopnięciu z lotu",
+    "plik": "packages/engine/src/camera/view-melee.ts",
+    "tekst": "hopOf({ ...this.swing, own: true })",
+    "zamiana": "hopOf({ ...this.swing, own: true, air: false })",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   }
+  ]
+ }
+}

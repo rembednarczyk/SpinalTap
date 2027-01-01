@@ -68,7 +68,7 @@ const zlec = async (o, say) => {
   const t = Date.now(), sek = () => ((Date.now() - t) / 1000).toFixed(0) + " s";
   if (o.eval && g) { await setAsleep(g.page, false); say(JSON.stringify(await g.page.evaluate(o.eval))); return setAsleep(g.page, true); }
   const k = JSON.stringify([o.dist, o.par, o.rozmiar ?? [1280, 720]]);
-  if (k !== key && o.scena) { if (g) await g.stop(); g = null; key = ""; texts = o.shader ? await czytaj(R.replace("cien-kolor", "cien2")) : null; g = await openGame(o.dist, o.par, o.godzina, o.rozmiar ?? [1280, 720], say); key = k; hour = o.godzina; say("start " + sek()); }
+  if (k !== key && o.scena) { if (g) await g.stop(); g = null; key = ""; texts = o.shader ? await czytaj(R) : null; g = await openGame(o.dist, o.par, o.godzina, o.rozmiar ?? [1280, 720], say); key = k; hour = o.godzina; say("start " + sek()); }
   else await setAsleep(g.page, false);
   if (o.shader && texts) { const nowe = await czytaj(), pary = [...nowe].filter(([n, v]) => texts.has(n) && texts.get(n) !== v).map(([name, to]) => ({ name, from: texts.get(name), to })); if (pary.length) { const r = await swapTexts(g.page, pary); say(`podmiana ${r.programs} programów ${r.errors.join("\n")} ${sek()}`); if (r.errors.length) return; texts = nowe; } }
   if (hour !== o.godzina) { await setHour(g.page, o.godzina); hour = o.godzina; await g.page.evaluate(() => { window.__stand = null; }); }
