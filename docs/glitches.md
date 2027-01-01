@@ -6592,6 +6592,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (police-crew.ts)
 - Test przyjęcia: wozu przy płocie: obaj wysiadają po stronie wolnej i dochodzą
 
+### G-2346 Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego okna tuż po wczytaniu
+- Ważność: S4 · Zasięg: packages/app/src/city-cost*.ts, pace.ts
+- Opis: 1.01, telefon użytkownika: gra „uruchomiła się ponownie” osiem razy, a ekran nie mówił, że tak ma być (części wyglądu są wkompilowane, lookPage). Pierwsze okno ma tempo 6,68 zamiast ok. 1,6, więc „procesora po korekcie na tempo 109,4” nic nie znaczy. Naprawa: napis „wczytam stronę jeszcze N razy” i tempo mierzone po uspokojeniu, baza korekty z mediany.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

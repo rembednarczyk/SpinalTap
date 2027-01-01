@@ -100,7 +100,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (997: ID · ważność · status · pakiet · tytuł)
+## Glitche (998: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1098,6 +1098,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2343 · S4 · potwierdzone · packages/sim · Seki w szparze ok. 0,7 m między stojącym autem a ścianą jest nietykalna dla wro…
 - G-2344 · S3 · potwierdzone · packages/sim (round-cars.ts) · Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
 - G-2345 · S4 · potwierdzone · packages/sim (police-crew.ts) · Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
+- G-2346 · S4 · zgłoszone · packages/app · Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego o…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

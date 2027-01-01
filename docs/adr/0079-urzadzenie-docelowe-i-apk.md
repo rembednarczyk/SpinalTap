@@ -255,6 +255,22 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 - **Następny pomiar: `?koszt=moc`** (Rynek, jedno uruchomienie, 11 okien, ok. 5 min): kreska, okna, mokra ulica, mrok i światło neonów, każde między oknami z tą częścią, z tempem pętli i ostrzeżeniem, gdy telefon zwolni ponad 10 %. Mrok i neony liczone bez mokrej ulicy, bo ona ich potrzebuje.
 - **Mokra ulica** (`wet-mirror-pass.ts`) to 3,5–8,2 odczytu na piksel obrazu, czyli kilka razy mniej niż kreska. Do zdjęcia są tylko światło siatki tam, gdzie promień trafił w obraz (6 → 1–2 odczytów), i głębokość poza ulicą: razem 0,3–0,5 odczytu na piksel. Nie weszło, bo z tego samego powodu co wyżej ruszało 768–1687 pikseli odbicia.
 
+**Ósmy pomiar (`?koszt=moc`, części pełnej mocy, ten sam telefon, Rynek, 1.01).** `high`, 1833 × 616, Chrome 159, 62 Hz, bez tłumu, bez `elewacje`, wersja po #2255. 379 wywołań, 5,25 mln trójkątów, procesor 30–35 ms. Pętla wzorcowa 1,58–1,64 (ciepły telefon jak 29.12); tylko pierwsze okno 6,68, zmierzone zaraz po wczytaniu. Cztery bazy 46,5 / 49,6 / 48,0 / 50,5, średnio 48,7, p95 104–108, rozrzut 4,0, szum 2,3.
+
+| Część | Koszt klatki | Pewność |
+|---|---|---|
+| światło neonów (ściany, ulica, mgła) | 8,2 ms (39,9 bez niego i bez mokrej ulicy) | wyraźnie ponad szum |
+| kreska z buforem geometrii | 3,3 ms (29.12: 12,2) | nieco ponad szum |
+| mrok | 1,5 | w szumie |
+| okna | 0,9 | w szumie |
+| mokra ulica | 0,1 (-2,9 / 1,0 / 2,2) | w szumie |
+
+- **Nowy wygląd dalej nie mieści się w 33 ms:** 48,7 ms to ok. 20,5 kl./s, 2,3 ms więcej niż 29.12 (w granicach rozrzutu baz).
+- **Odchudzenie kreski (#2198, #2202) widać w jej koszcie, ale nie w całej klatce.** Okno bez kreski urosło z 34,7 do 44,7 ms, więc ok. 10 ms przybyło gdzie indziej. Przyczyna nieustalona; między pomiarami weszły m.in. okna F1, szyldy, flora z wiatrem, pełny ruch postaci i graffiti.
+- **Następny krok: światło neonów z tym samym obrazem.** Mgła neonów (`neonHaze`) czyta siatkę 3D w pętli w każdym rysowanym fragmencie, także w tych, które potem coś zasłania. Zwykła gra jest osobno od części `elewacje`, której ten pomiar nie obejmuje.
+- Suma zmierzonych części (ok. 14 ms) nie wystarczy do 33 ms bez mniejszej liczby pikseli (29.12: połowa pikseli -14,4 ms); ta decyzja należy do użytkownika, po zdjęciach.
+- Strona wczytuje się w tym pomiarze osiem razy, bo części są wkompilowane w shadery. Ekran tego nie zapowiada.
+
 - **E3g, E3h:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=karta` (co trzyma klatkę: ekran, karta, oboje czy `GpuPacer`, ile kosztuje bufor geometrii, a ile przebiegi kreski, i ile meble spoza kadru; 17 okien, 4 min 41 s, odpowiedzi na górze ekranu; `,ulica` stoi na Krakowskim zamiast na Rynku), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts` (reguła odpowiedzi: `city-cost-verdict.ts`), `packages/app/src/frame-gate.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.
 - **E3d:** pętla przy limicie 30 rysuje co drugą klatkę ekranu 60 Hz, a symulacja robi dalej 60 kroków na sekundę (test na atrapie zegara, tolerancja 1 krok na 10 s).
