@@ -10,7 +10,7 @@ import { furnitureInView } from "./furniture-in-view";
  * does to the graphics card in their place: a geometry buffer that stands still, only the furniture in view, two frames in
  * flight in place of three, a wait for each frame. In the order they go out together: the ink hands the scene's multisampling to the pass behind it before the effects leave the chain.
  */
-export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "still", "tiles", "two", "read"] as const;
+export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "mist", "furniture", "far", "resolution", "still", "tiles", "two", "read"] as const;
 export type CityPart = (typeof CITY_PARTS)[number];
 
 export interface CityCostDeps {
@@ -45,6 +45,7 @@ export class CityCost {
       case "outline": return this.outline();
       case "post": return this.post();
       case "wet": return this.wet();
+      case "mist": return this.mist();
       case "furniture": return this.hidden(FURNITURE);
       case "far": return this.hidden(FAR);
       case "resolution": return this.pixels();
@@ -144,6 +145,13 @@ export class CityCost {
       materials.setEnvironmentStrength(WET_PROBE_STRENGTH);
       materials.wet.setMirroring(true);
     };
+  }
+
+  /** The mist of the neons' light is neither drawn nor read; their light on the walls and the street stays. */
+  private mist(): () => void {
+    const { neon } = this.deps.renderer.materials;
+    neon.misty = false;
+    return () => void (neon.misty = true);
   }
 
   /** The meshes whose name fits, also those built meanwhile, out of every pass. */

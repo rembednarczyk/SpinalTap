@@ -1,0 +1,1 @@
+Mgła w świetle neonów liczy się raz na obraz zamiast przy każdej rysowanej powierzchni, więc telefon ma z nią mniej pracy, a obraz zostaje ten sam (tylko z `?look=full`); pomiar `?koszt=moc` podaje koszt samej mgły i mówi, ile razy strona się jeszcze wczyta (ADR-0079).
