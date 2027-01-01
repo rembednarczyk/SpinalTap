@@ -9,7 +9,7 @@ import { crewSeats } from "../src/world/police-seats";
 import { PARKED_INPUT } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
-import { crewOf, ctxOf, tenOClock, unitOf, until } from "./police-crew-scene";
+import { called, carOf, crewOf, ctxOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
 
 /*
  * A call's place by a wall (G-2318): a post of the crew's there has no room for a body, and the guard walked at it at his
@@ -38,5 +38,43 @@ describe("the crew's posts by a wall", () => {
       expect(Math.hypot(e.velocity!.x, e.velocity!.z)).toBeLessThan(0.1);
       expect(Math.hypot(e.position.x - unitOf(sim)!.call.at.x, e.position.z - unitOf(sim)!.call.at.z)).toBeLessThan(2.9);
     }
+  });
+});
+
+/** A call with a block `half` m each way round its place put there as the car parks: the guards' farthest from it, of where they are headed and of their doors. */
+const blocked = (half: number) => {
+  const sim = called(1);
+  expect(until(sim, () => stage(sim) === "arrive")).toBe(true);
+  const { at } = unitOf(sim)!.call;
+  const block = sim.world.add({ id: 9_990_002, position: { ...at }, solid: { min: { x: at.x - half, y: at.y - 1, z: at.z - half }, max: { x: at.x + half, y: at.y + 3, z: at.z + half } } } as never);
+  expect(until(sim, () => crewOf(sim).length === 2)).toBe(true);
+  const homes = () => crewOf(sim).map((g) => g.ai!.home);
+  const fromCall = () => homes().map((h) => Math.hypot(h.x - at.x, h.z - at.z));
+  const fromCar = () => homes().map((h) => Math.hypot(h.x - carOf(sim)!.position.x, h.z - carOf(sim)!.position.z));
+  return { sim, block, fromCall, fromCar };
+};
+
+describe("a guard whose post is in a block", () => {
+  it("stands by it up to 2 m off, and by his door with no room nearer", () => {
+    const near = blocked(1.2);
+    for (const d of near.fromCall()) {
+      expect(d).toBeGreaterThan(1.2 + 0.38);
+      expect(d).toBeLessThan(2 + 0.81);
+    }
+    for (const d of near.fromCar()) expect(d).toBeGreaterThan(2.5);
+    for (const d of blocked(2.9).fromCar()) expect(d).toBeLessThan(2);
+  });
+
+  it("looks for a way from his door again every half second, and goes once there is one", () => {
+    const { sim, block, fromCar } = blocked(2.9);
+    const tick = (): number => ctxOf(sim).tick;
+    // Out of their clips, and the block away just after the look at a tick of 90.
+    expect(until(sim, () => stage(sim) === "engage" && tick() % 90 === 5)).toBe(true);
+    for (const d of fromCar()) expect(d).toBeLessThan(2);
+    sim.world.remove(block);
+    const from = tick();
+    expect(until(sim, () => fromCar().every((d) => d > 3), 3)).toBe(true);
+    expect(tick() - from).toBeGreaterThan(20);
+    expect(tick() - from).toBeLessThan(30);
   });
 });
