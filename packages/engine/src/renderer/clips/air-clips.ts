@@ -85,7 +85,7 @@ export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: numb
   leaveLandingRoll(rig, air);
   const t = landingRollAt(rig);
   // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
-  if (t !== null) rig.landing = Math.min(rig.landing, rollCrouch(1, t));
+  rig.landing = Math.min(rig.landing, rollCrouch(1, t));
   return rollCrouch(stepRoll(rig, roll, crouch), t);
 };
 

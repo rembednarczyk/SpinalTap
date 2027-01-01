@@ -5,7 +5,7 @@
     { "nazwa": "łokieć w lądowaniu", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "Math.max(HEAD - head, -elbow)", "zamiana": "(HEAD - head)" },
     { "nazwa": "kucnięcie pod lądowaniem", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "rollCrouch(stepRoll(rig, roll, crouch), t)", "zamiana": "stepRoll(rig, roll, crouch)" },
     { "nazwa": "przysiad po lądowaniu znika naraz", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "if (!s.roll) rig.landing = 0;", "zamiana": "rig.landing = 0;" },
-    { "nazwa": "przysiad nie ustępuje przewrotowi", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "if (t !== null) rig.landing", "zamiana": "if (t === -1) rig.landing" },
+    { "nazwa": "przysiad nie ustępuje przewrotowi", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "rollCrouch(1, t)", "zamiana": "1" },
     { "nazwa": "zwolnienie bez przejścia", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "inLandingRoll(rig) && !landsInRoll(rig)", "zamiana": "inLandingRoll(rig)" },
     { "nazwa": "przejście w przewrocie", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "inLandingRoll(rig) && !landsInRoll(rig)", "zamiana": "false" },
     { "nazwa": "przejście tylko przy skoku", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "edge && !stopped && !landsInRoll(rig)", "zamiana": "edge && !stopped" },
