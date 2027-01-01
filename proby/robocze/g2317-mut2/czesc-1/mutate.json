@@ -1,0 +1,262 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "799c3afd02fffd7b773b35da8e7e171caa0aa4e1",
+ "baseline": {
+  "files": 33,
+  "tests": 269,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "start W-3: 10 cm nad gruntem",
+   "file": "packages/app/src/start-save.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "unfinished": 33,
+    "failedFiles": [
+     "packages/app/test/w3-start-save-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/w3-start-save-session.test.ts > W-3's start save at level 12 (ADR-0082, G-909) stands her on the ground by Genzō, and is the save a new game in the city gives (G-2317): AssertionError: expected -25.468 to be -25.568 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/w3-start-save-session.test.ts"
+   ],
+   "key": "2996c2a7b2d53073"
+  },
+  {
+   "name": "teleport: podana wysokość nieważna bez kafli",
+   "file": "packages/app/src/debug-api.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/tiles-jump-session.test.ts > the debug's teleport off the tiles in (G-2317) stands her at once on the ground of tiles in, and at the height given anywhere: AssertionError: expected -30.3 to be 12 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/app/test/tiles-jump-session.test.ts"
+   ],
+   "key": "7b3937f3b22e8014"
+  },
+  {
+   "name": "teleport: na czas czekania wysokość 0",
+   "file": "packages/app/src/debug-api.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/tiles-jump-session.test.ts > the debug's teleport off the tiles in (G-2317) holds the game till the tiles there come, then puts her on the ground, and the game goes on: AssertionError: expected [ { x: 2395, y: +0, z: 190 }, 1, …(2) ] to deeply equal [ { x: 2395, y: -0.5, z: 190 }, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/app/test/tiles-jump-session.test.ts"
+   ],
+   "key": "d8ed838f1456d28c"
+  },
+  {
+   "name": "debug-api.ts:178 argument 2",
+   "file": "packages/app/src/debug-api.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 32,
+    "tests": 57,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/tiles-jump-session.test.ts > the debug's teleport off the tiles in (G-2317) holds the game till the tiles there come, then puts her on the ground, and the game goes on: AssertionError: expected [ -22.9, -22.9 ] to deeply equal [ -30.3, -30.3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/app/test/npc-activity-preview.test.ts",
+    "packages/app/test/save-takedown.test.ts",
+    "packages/app/test/tiles-jump-session.test.ts",
+    "packages/app/test/aim-assist-session.test.tsx",
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/character-menu-ui.test.tsx",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/crouch-sprint-session.test.tsx",
+    "packages/app/test/day-trade-ui.test.tsx",
+    "packages/app/test/debug-wiring.test.ts",
+    "packages/app/test/frame-times.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/hud-ui.test.tsx",
+    "packages/app/test/inventory-health-ui.test.tsx",
+    "packages/app/test/inventory-ui.test.tsx",
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/levels-ui.test.tsx",
+    "packages/app/test/m3-lustro-ui.test.tsx",
+    "packages/app/test/pad-look-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/play-on-spot.test.ts",
+    "packages/app/test/posture-ui.test.tsx",
+    "packages/app/test/progress-ui.test.tsx",
+    "packages/app/test/reference-mode.test.ts",
+    "packages/app/test/takedown-touch-session.test.tsx",
+    "packages/app/test/title-messages-ui.test.tsx",
+    "packages/app/test/touch-fire-session.test.tsx",
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/city-cost-limit.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost.test.ts"
+   ],
+   "key": "4fa45177aeb31515"
+  },
+  {
+   "name": "debug-api.ts:185 warunek",
+   "file": "packages/app/src/debug-api.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 32,
+    "tests": 60,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/tiles-jump-session.test.ts > the debug's teleport off the tiles in (G-2317) leaves her where a later teleport put her before the tiles came: AssertionError: expected { x: 2395, y: -30.3, z: 190 } to be { x: 319.6, y: -0.5, z: -64.9 } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "packages/app/test/npc-activity-preview.test.ts",
+    "packages/app/test/save-takedown.test.ts",
+    "packages/app/test/tiles-jump-session.test.ts",
+    "packages/app/test/aim-assist-session.test.tsx",
+    "packages/app/test/breach-keys-session.test.tsx",
+    "packages/app/test/character-menu-ui.test.tsx",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/crouch-sprint-session.test.tsx",
+    "packages/app/test/day-trade-ui.test.tsx",
+    "packages/app/test/debug-wiring.test.ts",
+    "packages/app/test/frame-times.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/hud-ui.test.tsx",
+    "packages/app/test/inventory-health-ui.test.tsx",
+    "packages/app/test/inventory-ui.test.tsx",
+    "packages/app/test/key-conflicts-ui.test.tsx",
+    "packages/app/test/levels-ui.test.tsx",
+    "packages/app/test/m3-lustro-ui.test.tsx",
+    "packages/app/test/pad-look-session.test.tsx",
+    "packages/app/test/panel-keys-ui.test.tsx",
+    "packages/app/test/play-on-spot.test.ts",
+    "packages/app/test/posture-ui.test.tsx",
+    "packages/app/test/progress-ui.test.tsx",
+    "packages/app/test/reference-mode.test.ts",
+    "packages/app/test/takedown-touch-session.test.tsx",
+    "packages/app/test/title-messages-ui.test.tsx",
+    "packages/app/test/touch-fire-session.test.tsx",
+    "packages/app/test/ui-part-session.test.tsx",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/city-cost-limit.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/app/test/city-cost.test.ts"
+   ],
+   "key": "e60512247735c5e5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2317: start przy W-3 z tytułu i teleport uchwytu testowego nie czytają niewczytanego kafla; bilet metra mówi, że mapa stacji nie przyszła.",
+  "mutacje": [
+   {
+    "nazwa": "start W-3: 10 cm nad gruntem",
+    "plik": "packages/app/src/start-save.ts",
+    "tekst": "y: -25.568",
+    "zamiana": "y: -25.468",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/w3-start-save-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "teleport: podana wysokość nieważna bez kafli",
+    "plik": "packages/app/src/debug-api.ts",
+    "tekst": "if (y !== undefined || ",
+    "zamiana": "if (",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "teleport: na czas czekania wysokość 0",
+    "plik": "packages/app/src/debug-api.ts",
+    "tekst": "put(p.position.y);",
+    "zamiana": "put(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/app/test/tiles-jump-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "debug-api.ts:178 argument 2",
+    "plik": "packages/app/src/debug-api.ts",
+    "tekst": "  const ground = (): number => sim.streamer.ground.heightAt(x, z);",
+    "zamiana": "  const ground = (): number => sim.streamer.ground.heightAt(x, 0);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/app/src/debug-api.ts:178 z → 0",
+     "symbol": "teleport"
+    }
+   },
+   {
+    "nazwa": "debug-api.ts:185 warunek",
+    "plik": "packages/app/src/debug-api.ts",
+    "tekst": "p.position === held",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/app/src/debug-api.ts:185 p.position === held → true",
+     "symbol": "teleport"
+    }
+   }
+  ]
+ }
+}

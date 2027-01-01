@@ -1,20 +1,17 @@
 # feat: nowa Seki wchodzi do gry (ADR-0132 E8s)
 
-Seki ma nowy model według wzoru użytkownika: bob, twarz z szarymi oczami, wszczepy na głowie, krtani i karku, szerokie spodnie z ochraniaczami i nowe buty. Stara Seki wychodzi z gry w całości, razem z ikoną. Mori po przebudzeniu mówi o trzech parach portów, płycie na krtani i czujnikach nad uszami.
+Seki ma nowy model według wzoru użytkownika: bob, szare oczy, wszczepy na głowie, krtani i karku, szerokie spodnie z ochraniaczami, nowe buty. Stara wychodzi z gry razem z ikoną. Mori po przebudzeniu mówi o jej portach, płycie na krtani i czujnikach.
 
-Dla gracza zmienia się też:
-- włosy w biegu unoszą się łagodniej i widać porty na karku;
-- kamizelka balistyczna to osobna bryła z płytami i taśmami;
-- ubranie Seki wgniata się pod ręką, a długa broń przy biodrze omija klatkę piersiową.
+Zmienia się też: włosy w biegu unoszą się łagodniej, kamizelka to osobna bryła, ubranie Seki wgniata się pod ręką, długa broń przy biodrze omija pierś. Zapis i złoty hash bez zmian.
 
-Zapis (schemat 70) i złoty hash bez zmian.
+**Koszt** (main → gałąź): wywołania 417 → 401, tekstury 346 → 320, czas klatki w szumie.
 
-**Koszt** (ta sama ulica, main i gałąź na przemian): wywołania 417 → 401, trójkąty 4,90 → 4,87 mln, tekstury 346 → 320, czas klatki bez różnicy większej niż szum.
+**Czerwone:** `arm-limp` Seki, dłoń od spodni przy utykaniu: 60,5 i 64,3 mm przy limicie 57.
 
-**Dowód.** Własna lista mutacji: 60 z 60 w ostatniej rundzie (przebiegi 53113588279 i 53117173443), typy i lint: 0 błędów. Migawki Rynku wymienione, zmienia się w nich tylko Seki.
+**Luźniejsze, do zgody:** `garment-assets` 0,97 (było 0,99), `fpp-hands` od 300 punktów i 2 siatki (500 i 1), `model-textures` ponad 4 tekstury (5), `arm-flung` do 8 cm.
 
-**Czerwone:** `arm-limp` Seki, lewa dłoń od spodni przy utykaniu 2,45 i 2,65 m/s: 60,5 i 64,3 mm przy limicie 57.
+**Inne zmienione miary:** ręce Seki mierzone od wgniecionego ubrania; `arm-clearance` bez przedramienia we własnym luźnym rękawie (wszyscy); `hair-under` hełm 0,871 (0,902); `model-start` 39 MiB (42); `model-holes` dopuszcza wycięcia w pliku Seki, limit 60 s; `ustawienie.json` (14 ruchów) i `wiernosc.json` (7) zapisane na nowo; bez `seki-skirt` i `model-shorts`.
 
-**Luźniejsze niż na main, do zgody:** `garment-assets` (0,97 zamiast 0,99), `fpp-hands` (dłoń od 300 punktów zamiast 500, 2 siatki zamiast 1), `model-textures` (ponad 4 tekstury zamiast ponad 5), `arm-flung` (dłonie z karabinem do 8 cm dalej).
+**Dowód:** @@MUT@@
 
-**Zostaje:** w kurtce Hebi czarne kropki i kreska pod pachą w sprincie. **Nie sprawdzono:** prawdziwy telefon.
+**Zostaje:** kropki i kreska pod pachą w kurtce Hebi w sprincie, drobniejsze żółte łatki na jej rękawie. **Nie sprawdzono:** telefon.

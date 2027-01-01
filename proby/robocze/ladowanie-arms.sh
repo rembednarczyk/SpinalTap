@@ -1,0 +1,1 @@
+cd $1; cp /tmp/claude-0/s/999399459739/scratchpad/ladowanie-v-arms.test.ts packages/engine/test/v-arms.test.ts; rm -f $2; export VITEST_MAX_WORKERS=2; OUTP=$2 /home/user/bin/seki-heavy timeout 400 pnpm exec vitest run packages/engine/test/v-arms.test.ts > $2.log 2>&1; rm packages/engine/test/v-arms.test.ts; tail -4 $2.log | head -2

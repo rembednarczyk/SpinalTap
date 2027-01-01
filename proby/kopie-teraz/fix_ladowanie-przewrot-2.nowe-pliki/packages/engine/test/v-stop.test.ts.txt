@@ -11,6 +11,7 @@ import { arenaFloor, arenaPoint } from "../../app/src/arena/place";
 
 declare const process: { env: Record<string, string | undefined> };
 const out = (s: string): void => appendFileSync(process.env.OUTP!, `${s}\n`);
+(globalThis as any).TR = process.env.TRACE ? out : null;
 const scenes = new Map<boolean, ReturnType<typeof armScene>>();
 beforeAll(async () => { for (const full of [true, false]) { const s = armScene(full); scenes.set(full, s); await s.warm(); } }, 120_000);
 afterAll(() => { for (const s of scenes.values()) s.stage.scene.getEngine().dispose(); disposeModelScenes(); });
@@ -69,7 +70,7 @@ const play = (full: boolean, fps: number, sc: Sc, id: number): Promise<string> =
     if (told.grab) grabs++;
     if (told.moves?.roll !== undefined && !rolls) rolls = (k / 60).toFixed(2);
     for (const e of fx.splice(0)) {
-      if (e.kind === "melee") startSwing(rig, e.strike, e.windup, e.recovery, { ...(e.move ? { move: e.move } : {}), own: true });
+      if (e.kind === "melee" && process.env.TRACE) out(JSON.stringify(e)); if (e.kind === "melee") startSwing(rig, e.strike, e.windup, e.recovery, { ...(e.move ? { move: e.move } : {}), own: true });
       if (e.kind === "stagger") startStagger(rig, e.duration);
       if (e.kind === "weapon") setWeaponDrawn(rig, e.drawn, e.instant);
     }

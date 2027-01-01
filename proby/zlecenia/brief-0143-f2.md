@@ -27,3 +27,18 @@ Nie ruszaj: `npr/toon-shader*.ts`, `npr/sheet-tones.ts`, `npr/line-art.ts` (gał
 - Arkusz: wizja, przed, po w jednym rzędzie na kadr, podpisy po polsku. Bez materiałów użytkownika (/root/wzor-seki, /root/.claude/uploads): arkusze trafiają do publicznej kopii.
 - Film 8-10 s marszu po deptaku w deszczu, obok siebie przed i po: migotanie odbić, kropek i pary.
 - Koszt klatki bez karty na `low` i `high`, przed i po, z rozrzutem. Cel: `low` nie drożej niż dziś, `high` najwyżej +3 %. Czasu na karcie i telefonu nie zmierzysz, napisz to wprost.
+
+## Runda 3: mocniejsze odbicia akwarium (decyzja użytkownika 1.01: „Wzmocnij odbicia akwarium przy Neon Koi”)
+Stan wyjściowy: gałąź feat/adr0143-fragment-bruk, 73d7325da (PR #2256, wstrzymany). Poprawki po poprzedniej ocenie za mocno wygasiły akwarium w bruku.
+Pomiar orkiestratora, kadr `prog`, 1280x720, wycinek x 330-830, y 600-718; turkus = B > 1,5 R, G > 1,4 R, nasycenie > 0,3:
+| obraz | turkus o L > 0,35 | p90 L | najjaśniejsze 5% RGB |
+|---|---|---|---|
+| wizja | 19,7% | 0,60 | 127/186/195 |
+| main | 23,8% | 0,70 | 44/232/248 |
+| przyjęty 3dee1c137 | 24,3% | 0,71 | 62/233/247 |
+| dziś 73d7325da | 9,7% | 0,55 | 134/190/204 |
+1. **Cel:** turkus o L > 0,35 na 18-23% wycinka, p90 L 0,58-0,64, najjaśniejsze 5% w granicach ±15 od wizji. Zostaje barwa, wraca zasięg i siła. Kandydaci: `POND.street` (`gives` 0,8, `pale` 0,35), a dla samego akwarium łagodniejsze ciemne pasy (`bands.dark` 0,74 na 0,55) i `lit` (0,88 na 0,76). Pełne szyby akwarium w bruku mają być czytelne jako pionowe plamy jak w wizji, bez kropek i kratki.
+2. Zmiana działa tylko na odbicie akwarium. Witryny, lampiony, latarnie, środek ulicy, mgła i para zostają jak w 73d7325da (różnica najwyżej 1%).
+3. Telefon (`low`, kadr tel-koi) i widoki z boku (koi, ulica-wsch, ulica-zach): to samo akwarium też wyraźniejsze, bez przepalenia. Cień: L < 0,12 w prog nie spada poniżej 34,8% (limit 5 punktów od 39,8).
+4. **Testy:** w `wet-trace.test.ts` przywróć progi z main (1 i 0,05), obniżone w tej gałęzi do 0,75 i 0,03; na luzowanie nie ma zgody. Jeżeli sam obraz ich nie dotyka, dziel wynik przez wkład smug (`strip`), jak sąsiednie testy, i sprawdź mutacją, że próg dalej coś łapie.
+Arkusz ark3.png: wizja | main | 73d7325da | po, kadry prog, koi, ulica-wsch, ulica-zach, zdobienia, tel-koi, plus powiększenie kałuży przed Neon Koi i tabela jak wyżej. Krótki marsz przed akwarium (klatki) na migotanie.
