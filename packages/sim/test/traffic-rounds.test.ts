@@ -229,10 +229,15 @@ it("where their lines cross, one on its way in goes on before a nearer one that 
   const e = entriesOf(unii)[0]!;
   const car = at(unii, e.from + 2.5, 3);
   const beside = (v: number) => allowed(car, at(INNER, e.by.get(INNER)![0] - 8, v));
-  // At 9 m/s² the other stops short of it from some 11.5 m/s.
   expect(beside(0)).toBe(Infinity);
   expect(beside(10.8)).toBe(Infinity);
   expect(beside(12.2)).toBeLessThan(6);
+  // The trolleybus and one 4.3 m short of its way: at 9 m/s² that one stops from 7.7 m/s.
+  const swing = entriesOf(TROLLEY).find((e) => e.by.has(OUTER))!;
+  const bus = at(TROLLEY, swing.from + 0.5, 3);
+  const near = (v: number) => allowed(bus, at(OUTER, swing.by.get(OUTER)![0] - 1, v));
+  expect(near(7)).toBe(Infinity);
+  expect(near(8.5)).toBeLessThan(6);
 });
 
 it("as they drive: one going round drives on past one that waits, the one coming in brakes to where it stops", () => {
