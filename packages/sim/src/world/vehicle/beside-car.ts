@@ -98,8 +98,20 @@ export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
 /** Her body fits all the way `from` -> `to`, as at its end (`fits`): room past something thin is no way there (G-2172). */
 export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean => gaps.every((g) => fitsPiece(g, from, to));
 
+/** The part of a way from `p` on by `d` between `lo` and `hi`, in shares of it: where it goes in and where out. */
+const enters = (p: number, d: number, lo: number, hi: number): number => (d === 0 ? (p < lo || p > hi ? Infinity : -Infinity) : Math.min((lo - p) / d, (hi - p) / d));
+const leaves = (p: number, d: number, lo: number, hi: number): number => (d === 0 ? Infinity : Math.max((lo - p) / d, (hi - p) / d));
+
+/** Does the way a -> b stay out of the box with `d` m round it: no need to ask how far off what is in it (G-2344)? */
+export const passesBy = ({ min, max }: Aabb, a: P2, b: P2, d: number): boolean => {
+  const [dx, dz] = [b.x - a.x, b.z - a.z];
+  const [x0, x1, z0, z1] = [min.x - d, max.x + d, min.z - d, max.z + d];
+  return Math.max(0, enters(a.x, dx, x0, x1), enters(a.z, dz, z0, z1)) > Math.min(1, leaves(a.x, dx, x0, x1), leaves(a.z, dz, z0, z1));
+};
+
 /** The same past one gap, or with `near` no nearer than that (m). */
-export const fitsPiece = (g: Gap, from: P2, to: P2, near = BODY_RADIUS): boolean => !comesWithin(g, from, to, Math.min(BODY_RADIUS, near, g(from)) - TOUCH);
+export const fitsPiece = (g: Gap, from: P2, to: P2, near = BODY_RADIUS): boolean =>
+  (!!g.box && passesBy(g.box, from, to, BODY_RADIUS)) || !comesWithin(g, from, to, Math.min(BODY_RADIUS, near, g(from)) - TOUCH);
 
 /** The step a gap's slope is read over (m). */
 const SLOPE = 1e-4;
