@@ -1,72 +1,70 @@
-diff --git a/packages/sim/src/systems/ai/ganger-walk.ts b/packages/sim/src/systems/ai/ganger-walk.ts
-index 564b80113..7b26aff5f 100644
---- a/packages/sim/src/systems/ai/ganger-walk.ts
-+++ b/packages/sim/src/systems/ai/ganger-walk.ts
-@@ -1,3 +1,4 @@
-+import { roundCars as roundCarsMain } from "./zz-main-round-cars";
- import { MOST_UNSTICK_STEPS, type Vec3 } from "@seki/core";
- import { aboveGround, groundOf, heightApart } from "../../world/ground";
- import type { SimContext } from "../../world/context";
-@@ -355,7 +356,8 @@ export class GangerWalk {
-     const { ctx, self } = this.at;
-     if (!ctx || !self) return;
-     // Round the cars that stand on the way, which the steering's solids have not (G-2323); with no way by them, at them as ever.
--    const { x, z } = roundCars(ctx, self.position, { x: goalX, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };
-+    const { x, z } = ((globalThis as any).process.env.R2_MAIN ? roundCarsMain : roundCars)(ctx, self.position, { x: goalX, z: goalZ }, this.led) ?? { x: goalX, z: goalZ };
-+    (globalThis as any).__rc?.push([goalX, goalZ, this.led?.x, this.led?.z, x, z, self.position.x, self.position.z]);
-     this.led = null;
-     const dx = x - self.position.x;
-     const dz = z - self.position.z;
 diff --git a/packages/sim/src/systems/ai/round-cars.ts b/packages/sim/src/systems/ai/round-cars.ts
-index d0f94bfb6..4b114188e 100644
+index d0f94bfb6..136db5953 100644
 --- a/packages/sim/src/systems/ai/round-cars.ts
 +++ b/packages/sim/src/systems/ai/round-cars.ts
-@@ -35,7 +35,9 @@ const AT_CORNER = 0.06;
-  * A body gets into a gap this near the cars by it (m): a car pushes it off to its radius, across where it stands farther in
-  * than that, and the 0.065 m one who runs comes on in a step is to be more than it is in the car's side, or it is pushed back out.
+@@ -32,12 +32,12 @@ const OFF = 0.45;
+  */
+ const AT_CORNER = 0.06;
+ /**
+- * A body gets into a gap this near the cars by it (m): a car pushes it off to its radius, across where it stands farther in
+- * than that, and the 0.065 m one who runs comes on in a step is to be more than it is in the car's side, or it is pushed back out.
++ * A body against what is on the other side of a gap gets in this near a car (m): the car pushes it off to its radius, across
++ * where it stands farther in than that, and back out of the gap where the 0.065 m one who runs comes on in a step is less.
   */
 -const SQUEEZE = 0.32;
-+const SQUEEZE = 0.31;
+-/** A goal nearer a car than this stands by its side (m): a car pushes her off to a body's radius, now a hair under and now over it. */
+-const BESIDE = 0.4;
++const SQUEEZE = 0.315;
 +/** A wall, which pushes nobody aside but stops him, he goes by this far off it (m): a hair over a body's radius. */
 +const OFF_WALL = BODY_RADIUS + 0.003;
- /** A goal nearer a car than this stands by its side (m): a car pushes her off to a body's radius, now a hair under and now over it. */
- const BESIDE = 0.4;
  /** On the way into a gap he is pushed about by less than this (m): so near its line he goes on, not back to the mouth. */
-@@ -118,23 +120,26 @@ const alongPiece = (p: P2, a: P2, b: P2): P2 | null => {
+ const AISLE = 0.12;
+ /** In there he heads for the line this far on (m): at a slant for its end he came at the mouth too far off its middle to get in. */
+@@ -118,23 +118,30 @@ const alongPiece = (p: P2, a: P2, b: P2): P2 | null => {
  
  /**
   * The gap between a car and something else that `goal` stands in, too narrow for a body (G-2343): its `mouths`, past the car's
 - * ends and in the middle between the two there, and the `ways` in, from those of them that a body gets along to it from. None
-+ * ends and there in the middle between two cars, or close by a wall, and the `ways` in, from those of them that a body gets along to it from. None
-  * told from where he stands: in by one place and not by the next, he turned at the mouth for as long as she stood there. Null
-  * for a goal in none, with room off the car.
+- * told from where he stands: in by one place and not by the next, he turned at the mouth for as long as she stood there. Null
+- * for a goal in none, with room off the car.
++ * ends, there in the middle between two cars or close by a wall, and the `ways` in, from those of them by which a body gets
++ * along to it. None told from where he stands: in by one place and not by the next, he turned at the mouth for as long as she
++ * stood there. Null for a goal in none, with room off the car.
   */
 -const squeezeAt = (cars: readonly Standing[], all: readonly Gap[], goal: P2): { readonly mouths: readonly P2[]; readonly ways: readonly P2[] } | null => {
 -  const near = cars.filter((c) => c.gap(goal) > 0 && c.gap(goal) < BESIDE);
 +const squeezeAt = (cars: readonly Standing[], solids: readonly Gap[], goal: P2): { readonly mouths: readonly P2[]; readonly ways: readonly P2[] } | null => {
-+  const near = cars.filter((c) => c.gap(goal) < BESIDE);
++  const beside = cars.filter((c) => c.gap(goal) < OFF);
    // By the nearest: by two cars the mouths are as near her, and he went to and fro between them.
-   const car = near.find((c) => near.every((d) => c.gap(goal) <= d.gap(goal)));
+-  const car = near.find((c) => near.every((d) => c.gap(goal) <= d.gap(goal)));
++  const car = beside.find((c) => beside.every((d) => c.gap(goal) <= d.gap(goal)));
 +  const gaps = cars.map((c) => c.gap);
 +  const all = [...gaps, ...solids];
    const by = car?.by(goal);
    if (!car || !by || fits(all, by.off)) return null;
-   const mouths = by.ends.map(({ at, on }) => {
+-  const mouths = by.ends.map(({ at, on }) => {
 -    const [here, there] = [car.gap(at), Math.min(...all.filter((g) => g !== car.gap).map((g) => g(at)))];
 -    const k = Math.min((here + there) / 2, OFF) - here;
-+    const here = car.gap(at);
-+    const others = gaps.filter((g) => g !== car.gap).map((g) => (here + g(at)) / 2);
-+    const k = Math.min(OFF, ...others, ...solids.map((g) => here + g(at) - OFF_WALL)) - here;
-     return { x: at.x + by.out.x * k + on.x * OFF, z: at.z + by.out.z * k + on.z * OFF };
-   }).filter((p) => fits(all, p));
+-    return { x: at.x + by.out.x * k + on.x * OFF, z: at.z + by.out.z * k + on.z * OFF };
+-  }).filter((p) => fits(all, p));
 -  const room = offThem(all, all.map((_, k) => (k < cars.length ? SQUEEZE : BODY_RADIUS)), goal);
 -  return { mouths, ways: room ? mouths.filter((p) => fitsPast(all, p, goal, goal, SQUEEZE)) : [] };
-+  const room = offThem(all, [...gaps.map(() => SQUEEZE), ...solids.map(() => BODY_RADIUS)], goal);
-+  return { mouths, ways: room ? mouths.filter((p) => fitsPast(gaps, p, goal, goal, SQUEEZE) && fitsPast(solids, p, goal, goal)) : [] };
++  const near = all.map((g) => (g === car.gap ? SQUEEZE : BODY_RADIUS));
++  const room = (p: P2): boolean => offThem(all, near, p) !== null;
++  const [mouths, ways]: [P2[], P2[]] = [[], []];
++  for (const { at, on } of by.ends) {
++    const here = car.gap(at);
++    const k = Math.min(OFF, ...all.flatMap((g, i) => (g === car.gap ? [] : [i < cars.length ? (here + g(at)) / 2 : here + g(at) - OFF_WALL]))) - here;
++    const p = { x: at.x + by.out.x * k + on.x * OFF, z: at.z + by.out.z * k + on.z * OFF };
++    if (!fits(all, p)) continue;
++    mouths.push(p);
++    if (room(goal) && room(at) && fitsPast(gaps, p, goal, goal, SQUEEZE) && fitsPast(solids, p, goal, goal)) ways.push(p);
++  }
++  return { mouths, ways };
  };
  
  /** Where the walk leads on from a place, and how far it is from there on (m). */
-@@ -161,10 +166,9 @@ type Piece = { readonly at: number; readonly from: P2; readonly cost: number; re
+@@ -161,10 +168,9 @@ type Piece = { readonly at: number; readonly from: P2; readonly cost: number; re
  
  /**
   * The first piece of the shortest way from `from` over the `corners` to `last`, the last of them, or with `onward` to where that
@@ -80,7 +78,7 @@ index d0f94bfb6..4b114188e 100644
   */
  const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b: P2) => boolean, onward: ((p: P2) => Onward | null) | null, stand: P2 | null): P2 | null => {
    const left: Piece[] = [];
-@@ -199,9 +203,9 @@ const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b:
+@@ -199,9 +205,9 @@ const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b:
  
  /**
   * Where one at `from` heads on his way to `to`: `to` itself with no car standing in the way, else the first corner of the way
@@ -93,7 +91,12 @@ index d0f94bfb6..4b114188e 100644
   *
   * A step of the steering's way round the walls to a `goal` farther on is another from every place: taken from where he is for
   * all of the way, it had him turn back at one corner for the other, and there for the first, for good (G-2318). So each
-@@ -217,12 +221,12 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
+@@ -213,16 +219,16 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
+   const gaps = cars.map((c) => c.gap);
+   const last = goal ?? to;
+   const inCar = gaps.some((g) => g(last) === 0);
+-  if ((to !== last || !gaps.some((g) => g(last) < BESIDE)) && fitsPast(gaps, from, to, last)) return to;
++  if ((to !== last || !gaps.some((g) => g(last) < OFF)) && fitsPast(gaps, from, to, last)) return to;
    // The walls and the parked cars there, as wide as a body: the steering's straight walk is a line, and led him by a corner with a wall 0.3 m off it.
    const { walls, parked } = solidGaps(ctx, from, CARS_NEAR + QUEUE, from.y);
    const all = [...gaps, ...walls, ...parked];
@@ -111,7 +114,7 @@ index d0f94bfb6..4b114188e 100644
      const on = alongPiece(from, w, last);
      if (on && straight(from, on)) return on;
    }
-@@ -230,7 +234,7 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
+@@ -230,7 +236,7 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
    const corners = [...cars.flatMap((c) => c.corners).filter((p) => fits(all, p)), ...(gap?.mouths ?? [])];
    let stand: P2 | null = null;
    if (shut) for (const p of corners) if (!stand || apart(p, last) < apart(stand, last)) stand = p;
@@ -120,13 +123,40 @@ index d0f94bfb6..4b114188e 100644
    // With a car on the steering's step from every corner too, the way to the step from here at least.
    return firstPiece(from, goal || shut ? corners : [...corners, last], last, open, onward, stand) ?? (goal && roundCars(ctx, from, to));
  };
+diff --git a/packages/sim/test/round-cars.test.ts b/packages/sim/test/round-cars.test.ts
+index 22bf673f7..9e0de3059 100644
+--- a/packages/sim/test/round-cars.test.ts
++++ b/packages/sim/test/round-cars.test.ts
+@@ -112,6 +112,24 @@ describe("the walk round the cars standing on the way", () => {
+     expect(step({ x: 1.2, z: 20 })).not.toEqual({ x: 1.2, z: 5 });
+   });
+ 
++  it("gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343)", () => {
++    const near = (x: number, z: number) => ({ x: expect.closeTo(x, 2), z: expect.closeTo(z, 2) });
++    /** Two cars side by side, `wide` m between them, its middle at x 0: where one at `from` heads on his way to one in there at `to`. */
++    const gap = (wide: number, from: P, to: P = { x: 0, z: 6 }, ...more: Partial<Entity>[]) => roundCars(ctxWith(car(-1 - wide / 2, 6), car(1 + wide / 2, 6), ...more), at(from.x, from.z), to)!;
++    const mouth = { x: 0, z: 3.25 };
++    // By the mouth first, though she stands nearer one of the cars; then along the middle, from as far off it as the cars push him.
++    expect(gap(0.7, { x: 0.5, z: 0 }, { x: 0.03, z: 6 })).toEqual(near(0, 3.25));
++    expect(gap(0.7, { x: 0.11, z: 3.4 })).toEqual(near(0, 3.6));
++    expect(gap(0.7, { x: 0.13, z: 3.2 })).toEqual(near(0, 3.25));
++    expect(gap(0.7, { x: 0, z: 5.9 })).toEqual(near(0, 6));
++    // A centimetre narrower the cars push him back out: he goes to the mouth, and stays at it.
++    expect(gap(0.69, { x: 0.5, z: 0 })).toEqual(near(0, 3.25));
++    expect(gap(0.69, mouth)).toEqual(at(mouth.x, mouth.z));
++    expect(gap(0.69, { x: 0.11, z: 3.4 })).toEqual(near(0, 3.25));
++    // Wide enough by her and not at the mouth on his side, he goes in by the other.
++    expect(gap(0.72, mouth, undefined, car(-2.4, 3.6))).not.toEqual(near(0, 3.45));
++  });
++
+   it("goes by the side with room for a body between the car and a wall, and has no way with none", () => {
+     const right = wall(1.6, 2, -2, 14);
+     const { p, left } = walk(ctxWith(car(0, 6), right), { x: 0.6, z: 0 }, { x: 0.6, z: 12 });
 diff --git a/packages/sim/test/strike-between-cars.test.ts b/packages/sim/test/strike-between-cars.test.ts
-index db3c444d9..243cbc12c 100644
+index db3c444d9..78dabecf9 100644
 --- a/packages/sim/test/strike-between-cars.test.ts
 +++ b/packages/sim/test/strike-between-cars.test.ts
-@@ -1,48 +1,75 @@
-+import { writeFileSync } from "node:fs";
- import { EMPTY_INPUT } from "@seki/core";
+@@ -2,47 +2,91 @@ import { EMPTY_INPUT } from "@seki/core";
  import { describe, expect, it } from "vitest";
  import { type Entity, Simulation, gangerEntity } from "../src";
  import { ground } from "../src/content/lublin/terrain";
@@ -210,14 +240,30 @@ index db3c444d9..243cbc12c 100644
 +  return { blow: -1, turns, left: left() };
  };
  
--describe("she in a gap by a car, narrower than a body", () => {
+ describe("she in a gap by a car, narrower than a body", () => {
 -  it.each([["car"], ["wall"]] as const)("is come up to and struck there from any side: 0.7 m between it and a %s", (other) => {
 -    for (const from of [[0, -7], [6, 1], [-6, -4]] as const) expect(firstBlow(0.7, other, from), `from ${from}`).toBeGreaterThan(0);
--  });
-+describe("x", () => {
-+  it("y", () => {
-+    const out: string[] = [];
-+    for (const cars of [1, 2, 4, 6]) for (const wide of [0.5, 0.6, 0.7]) for (const askew of [0, 0.03]) out.push([cars, wide, askew, ...FROM.map((f) => { const r = comeAt({ cars, wide, askew, seconds: 8 }, f); return `${r.blow}/${r.turns}/${r.left.toFixed(2)}`; })].join("  "));
-+    writeFileSync(process.env.R2_OUT!, out.join(String.fromCharCode(10)));
-+  }, 120000);
++  it.each([[1, "the wall"], [2, "two cars"], [4, "four"], [6, "six"]] as const)("is come up to and struck there from any side: 0.7 m and more by %i, %s", (cars) => {
++    for (const wide of [0.7, 0.82]) for (const from of FROM) {
++      const { blow, turns } = comeAt({ wide, cars }, from);
++      expect(blow, `${wide} m, from ${from}`).toBeGreaterThan(0);
++      expect(turns, `${wide} m, from ${from}`).toBeLessThan(3);
++    }
++  });
++
++  it.each([[2], [4], [6]])("too narrow for him to get in, is waited for at its mouth, not walked at through the cars: by %i cars", (cars) => {
++    for (const wide of [0.5, 0.6, 0.69]) for (const from of FROM) {
++      const { left, turns } = comeAt({ wide, cars, seconds: 4 }, from);
++      expect(left, `${wide} m, from ${from}`).toBeLessThan(2.8);
++      expect(turns, `${wide} m, from ${from}`).toBeLessThan(2);
++    }
++  });
++
++  it.each([[2], [4], [6]])("is struck once the cars have pushed her along it to him: askew by %i", (cars) => {
++    for (const wide of [0.5, 0.6]) for (const from of FROM) {
++      const { blow, turns } = comeAt({ wide, cars, askew: 0.03 }, from);
++      expect(blow, `${wide} m, from ${from}`).toBeGreaterThan(0);
++      expect(turns, `${wide} m, from ${from}`).toBeLessThan(2);
++    }
+   });
  });

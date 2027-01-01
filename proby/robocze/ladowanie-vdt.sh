@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; cd $1; cp $S/ladowanie-v-dt.test.ts packages/engine/test/v-dt.test.ts; rm -f $2; OUTP=$2 VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy timeout 500 pnpm exec vitest run packages/engine/test/v-dt.test.ts > $2.log 2>&1; echo KONIEC $? >> $2.log

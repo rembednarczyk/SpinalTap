@@ -15,7 +15,7 @@ if (mode === "build") {
 }
 const [shotsFile, out, ...names] = rest;
 const pub = join(b, "packages/app/public");
-const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".wasm": "application/wasm" };
+const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".glb": "model/gltf-binary", ".wasm": "application/wasm" };
 const srv = createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, "http://x").pathname); const f = [join(a, u === "/" ? "index.html" : u), join(pub, u)].find((p) => existsSync(p) && statSync(p).isFile()); if (!f) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[extname(f)] ?? "application/octet-stream" }); r.end(readFileSync(f)); });
 await new Promise((d) => srv.listen(0, "127.0.0.1", d));
 const req = createRequire(join(b, "package.json"));
@@ -26,7 +26,7 @@ try {
   const pg = await br.newPage({ viewport: { width: 1400, height: 800 } });
   const seen = new Set(); pg.on("console", (m) => { if (m.type() === "error" && !seen.has(m.text())) { seen.add(m.text()); if (seen.size < 8) console.log("con:", m.text().slice(0, 300)); } });
   pg.on("pageerror", (e) => console.log("ERR", e.message.slice(0, 400)));
-  await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.waitForFunction(() => window.kab, null, { timeout: 90000 });
+  await pg.goto(`http://127.0.0.1:${srv.address().port}/${process.env.QS ?? ""}`); await pg.waitForFunction(() => window.kab, null, { timeout: 90000 });
   const shots = JSON.parse(readFileSync(shotsFile));
   for (const [n, s] of Object.entries(shots)) { if (names.length && !names.includes(n)) continue; const t = Date.now(); const u = await pg.evaluate((q) => window.kab.shot(q), s); writeFileSync(join(out, `${n}.png`), Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); console.log(n, Date.now() - t, "ms", JSON.stringify(await pg.evaluate(() => window.kab.stats()))); if (process.env.MIARA) for (const m of await pg.evaluate(() => window.kab.measure())) console.log("  ", JSON.stringify(m)); }
 } finally { await br.close(); srv.close(); }
