@@ -306,7 +306,7 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
   for (const o of live.values()) {
     if (o === self || outOfReach(self, o, far, slack)) continue;
     // Coming through a narrow place: one drives through the whole of it, the other waits before it (G-2375).
-    const narrow = isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, reach);
+    const narrow = isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, reach, live);
     if (narrow !== null) {
       hold(out, Math.sqrt(2 * BRAKE * narrow));
       continue;

@@ -131,16 +131,25 @@ export const narrowsBetween = (a: Vehicle, b: Vehicle): readonly Narrow[] => {
   return out;
 };
 
+/** Does another of `self`'s lane drive ahead of it, not yet past `to` along it? One coming the other way waits for it alone. */
+const drivesAhead = (self: Vehicle, to: number, live: ReadonlyMap<unknown, Vehicle>): boolean => {
+  const { route, s } = self.vehicle;
+  for (const { vehicle: v } of live.values()) if (v.route === route && v.v > 0 && v.s > s && v.s <= to) return true;
+  return false;
+};
+
 /**
  * How far `self` may drive for `o` coming through a narrow place within `reach` ahead (m): up to just before it where
  * `o` is on it or goes first (`goesFirst`: one that can no longer stop, the nearer, the lower id), Infinity where
  * `self` does, so `o` waits outside it and no other rule need hold `self` for `o`. Before who is first, one whose body is
  * already in the other's way through goes: that one cannot get by it. One that would go first but stands is not held by
  * `self`, and may not drive on for long (behind the player's car left on the bend, in a queue): with room by it, it lets
- * `self` by and stays till `self` has driven on. Null: none decides between them (none near, one is past it, both already
- * on it, one turns out of its lane's end there or stepped aside off its lane, one stands), and the other rules do.
+ * `self` by and stays till `self` has driven on. Not one before the place standing for another of `self`'s lane that drives
+ * through (`live`): its turn comes next, or a column would keep it there. Null: none decides between them (none near, one
+ * is past it, both already on it, one turns out of its lane's end there or stepped aside off its lane, one stands), and the
+ * other rules do.
  */
-export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number): number | null => {
+export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number, live: ReadonlyMap<unknown, Vehicle>): number | null => {
   const [st, ot] = [self.vehicle, o.vehicle];
   if (st.aside !== 0 || ot.aside !== 0) return null;
   let room: number | null = null;
@@ -160,7 +169,7 @@ export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number): numb
     }
     if (mine <= 0 && theirs <= 0) return null;
     const first = inMine === inTheirs ? goesFirst(self, mine, o, theirs) : inTheirs;
-    if (!first && oStands && !inMine) continue;
+    if (!first && oStands && !inMine && (theirs <= 0 || !drivesAhead(self, n.to, live))) continue;
     room = Math.min(room ?? Infinity, first ? Infinity : Math.max(0, mine - STOP_SHORT));
   }
   return room;

@@ -72,15 +72,15 @@
     {
       "nazwa": "one that stands holds the other way for good (the player's car on the bend)",
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
-      "tekst": "    if (!first && oStands && !inMine) continue;\n",
+      "tekst": "    if (!first && oStands && !inMine && (theirs <= 0 || !drivesAhead(self, n.to, live))) continue;\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "one that stands holds nobody, no room by it either",
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
-      "tekst": "oStands && !inMine) continue",
-      "zamiana": "oStands) continue",
+      "tekst": "oStands && !inMine && (theirs",
+      "zamiana": "oStands && (theirs",
       "oczekiwanie": "pada"
     },
     {
@@ -114,8 +114,8 @@
     {
       "nazwa": "one that stands at one place leaves the others unread",
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
-      "tekst": "    if (!first && oStands && !inMine) continue;\n",
-      "zamiana": "    if (!first && oStands && !inMine) return null;\n",
+      "tekst": "    if (!first && oStands && !inMine && (theirs <= 0 || !drivesAhead(self, n.to, live))) continue;\n",
+      "zamiana": "    if (!first && oStands && !inMine && (theirs <= 0 || !drivesAhead(self, n.to, live))) return null;\n",
       "oczekiwanie": "pada"
     },
     {
@@ -200,6 +200,55 @@
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
       "tekst": " && !(stands ? inTheirs : inMine)) {",
       "zamiana": ") {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "a column keeps the one waiting for it before the place",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "(theirs <= 0 || !drivesAhead(self, n.to, live))",
+      "zamiana": "true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one on it, with room by it, holds the column",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "(theirs <= 0 || !drivesAhead(self, n.to, live))",
+      "zamiana": "!drivesAhead(self, n.to, live)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one of the other lane counts as driving ahead",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "v.route === route && v.v > 0",
+      "zamiana": "v.v > 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one standing ahead counts as driving",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "v.v > 0 && v.s > s",
+      "zamiana": "v.s > s",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one past the place counts as driving through it",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": " && v.s <= to) return true",
+      "zamiana": ") return true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one behind counts as driving ahead",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "v.s > s && v.s <= to",
+      "zamiana": "v.s <= to",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "the street's other vehicles not given to the rule",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "roomBeforeNarrow(self, o, reach, live)",
+      "zamiana": "roomBeforeNarrow(self, o, reach, new Map())",
       "oczekiwanie": "pada"
     }
   ]

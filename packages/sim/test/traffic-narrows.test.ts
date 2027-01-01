@@ -104,6 +104,8 @@ const at = (id: number, route: number, s: number, v: number, model: VehicleModel
   const vehicle = { route, index: 0, guest: false, half: halfSize(model), s, v, aside, blocked: 0, horn: 0, panic: null, patrol: null, damage: 0 };
   return { id, position: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, velocity: { x: 0, y: 0, z: 0 }, vehicle } as unknown as V;
 };
+/** `roomBeforeNarrow` with the two alone on the street, or with `more` of its vehicles. */
+const roomFor = (self: V, o: V, reach: number, ...more: readonly V[]): number | null => roomBeforeNarrow(self, o, reach, new Map([self, o, ...more].map((v) => [v.id, v])));
 const bend = (model: VehicleModel) => narrowsBetween(at(1, UP, 0, 0, model), at(2, DOWN, 0, 0, model));
 
 describe("the turns at Chmielna's bend (G-2375)", () => {
@@ -135,19 +137,19 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
 
   it("one on it goes on, the other waits a metre before it", () => {
     const [on, comes] = [at(2, UP, n.from + 1, 3), at(1, DOWN, n.oFrom - 10, 8)];
-    expect(roomBeforeNarrow(on, comes, 20)).toBe(Infinity);
-    expect(roomBeforeNarrow(comes, on, 20)).toBeCloseTo(9, 9);
-    expect(roomBeforeNarrow(at(1, DOWN, n.oFrom - 0.5, 0), on, 20)).toBe(0);
+    expect(roomFor(on, comes, 20)).toBe(Infinity);
+    expect(roomFor(comes, on, 20)).toBeCloseTo(9, 9);
+    expect(roomFor(at(1, DOWN, n.oFrom - 0.5, 0), on, 20)).toBe(0);
     // Past it, it holds nobody; to its very end it does.
-    expect(roomBeforeNarrow(comes, at(2, UP, n.to - 0.01, 3), 20)).toBeCloseTo(9, 9);
-    expect(roomBeforeNarrow(comes, at(2, UP, n.to + 0.01, 3), 20)).toBeNull();
-    expect(roomBeforeNarrow(at(2, UP, n.to + 0.01, 3), comes, 20)).toBeNull();
+    expect(roomFor(comes, at(2, UP, n.to - 0.01, 3), 20)).toBeCloseTo(9, 9);
+    expect(roomFor(comes, at(2, UP, n.to + 0.01, 3), 20)).toBeNull();
+    expect(roomFor(at(2, UP, n.to + 0.01, 3), comes, 20)).toBeNull();
   });
 
   it("of two coming up to it the nearer goes first, the lower id when as near, never both nor neither", () => {
     const rooms = (a: number, b: number): readonly (number | null)[] => {
       const [p, q] = [at(1, UP, n.from - a, 4), at(2, DOWN, n.oFrom - b, 4)];
-      return [roomBeforeNarrow(p, q, 20), roomBeforeNarrow(q, p, 20)];
+      return [roomFor(p, q, 20), roomFor(q, p, 20)];
     };
     expect(rooms(12, 6)).toEqual([expect.closeTo(11, 9), Infinity]);
     expect(rooms(6, 12)).toEqual([Infinity, expect.closeTo(11, 9)]);
@@ -156,27 +158,39 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
 
   it("one that stands on it, held by something else, lets by a vehicle there is room for, and holds one there is none for", () => {
     const [place] = bend("hatchback") as readonly [Narrow];
-    const room = (s: number, v: number) => roomBeforeNarrow(at(1, DOWN, place.oFrom - 3, 4, "hatchback"), at(2, UP, s, v, "hatchback"), 20);
+    const room = (s: number, v: number) => roomFor(at(1, DOWN, place.oFrom - 3, 4, "hatchback"), at(2, UP, s, v, "hatchback"), 20);
     // Two metres in there is room by it, seven in none; driving on, it has its turn wherever it is.
     expect([room(place.from + 2, 0), room(place.from + 7, 0)]).toEqual([null, expect.closeTo(2, 9)]);
     expect(room(place.from + 2, 0.01)).toBeCloseTo(2, 9);
     // Read through the whole place, past the reach: a van standing at its far end is in the way too.
-    expect(roomBeforeNarrow(at(1, DOWN, n.oFrom - 3, 4), at(2, UP, n.from + 1, 0), 10)).toBeCloseTo(2, 9);
+    expect(roomFor(at(1, DOWN, n.oFrom - 3, 4), at(2, UP, n.from + 1, 0), 10)).toBeCloseTo(2, 9);
   });
 
   it("one that stands before it, held by something else, holds nobody, the nearer or not", () => {
     const comes = at(2, DOWN, n.oFrom - 8, 4);
-    expect(roomBeforeNarrow(comes, at(1, UP, n.from - 3, 0), 20)).toBeNull();
-    expect(roomBeforeNarrow(comes, at(1, UP, n.from - 3, 0.01), 20)).toBeCloseTo(7, 9);
+    expect(roomFor(comes, at(1, UP, n.from - 3, 0), 20)).toBeNull();
+    expect(roomFor(comes, at(1, UP, n.from - 3, 0.01), 20)).toBeCloseTo(7, 9);
     // It waits itself once the other is on it.
-    expect(roomBeforeNarrow(at(1, UP, n.from - 3, 0), at(2, DOWN, n.oFrom + 1, 4), 20)).toBeCloseTo(2, 9);
+    expect(roomFor(at(1, UP, n.from - 3, 0), at(2, DOWN, n.oFrom + 1, 4), 20)).toBeCloseTo(2, 9);
+  });
+
+  it("one that stands before it for another driving through goes next, not the column behind that one", () => {
+    const [comes, stands] = [at(2, DOWN, n.oFrom - 8, 4), at(1, UP, n.from - 1, 0)];
+    const room = (s: number, v: number, route = DOWN) => roomFor(comes, stands, 20, at(3, route, s, v));
+    expect(room(n.oTo - 0.01, 4)).toBeCloseTo(7, 9);
+    expect(room(n.oFrom - 7.99, 0.01)).toBeCloseTo(7, 9);
+    // Nobody ahead drives: past it, behind, standing, or on the other lane.
+    expect([room(n.oTo + 0.01, 4), room(n.oFrom - 8.01, 4), room(n.oTo - 10, 0), room(n.to - 10, 4, UP)]).toEqual([null, null, null, null]);
+    // On it, with room by it, the one that stands lets the column by all the same.
+    const [place] = bend("hatchback") as readonly [Narrow];
+    expect(roomFor(at(2, DOWN, place.oFrom - 8, 4, "hatchback"), at(1, UP, place.from + 2, 0, "hatchback"), 20, at(3, DOWN, place.oTo - 1, 4, "hatchback"))).toBeNull();
   });
 
   it("one that stands on it with room by it stays till the other, already in it or past stopping before it, has driven by", () => {
     const [place] = bend("hatchback") as readonly [Narrow];
     const rooms = (s: number, v: number, from: number, oV: number): readonly (number | null)[] => {
       const [stands, comes] = [at(1, UP, place.from + s, v, "hatchback"), at(2, DOWN, place.oFrom + from, oV, "hatchback")];
-      return [roomBeforeNarrow(stands, comes, 20), roomBeforeNarrow(comes, stands, 20)];
+      return [roomFor(stands, comes, 20), roomFor(comes, stands, 20)];
     };
     expect(rooms(1, 0, 0.5, 3)).toEqual([0, Infinity]);
     // 0.4 m short of where it would stop before it: too late at 3 m/s, in time at 2, and then the one standing may go on.
@@ -190,7 +204,7 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     const [place] = bend("van") as readonly [Narrow];
     const rooms = (short: number): readonly (number | null)[] => {
       const [waits, goes] = [at(1, DOWN, place.oFrom - 0.98, 0.3, "van"), at(2, UP, place.from - short, 1.3, "van")];
-      return [roomBeforeNarrow(waits, goes, 20), roomBeforeNarrow(goes, waits, 20)];
+      return [roomFor(waits, goes, 20), roomFor(goes, waits, 20)];
     };
     expect(rooms(0.1)).toEqual([0, Infinity]);
     expect(rooms(0.4)).toEqual([Infinity, 0]);
@@ -198,7 +212,7 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
 
   it("of two places ahead the one it waits before holds it, first at the other or passed over there", () => {
     const [near, far] = bend("sedan") as readonly [Narrow, Narrow];
-    const room = (s: number, o: number, v: number) => roomBeforeNarrow(at(1, UP, s, 4, "sedan"), at(2, DOWN, o, v, "sedan"), 60);
+    const room = (s: number, o: number, v: number) => roomFor(at(1, UP, s, 4, "sedan"), at(2, DOWN, o, v, "sedan"), 60);
     expect(room(near.from - 3, far.oFrom + 3, 4)).toBeCloseTo(far.from - near.from + 2, 9);
     // Nearer to the first than it, but standing on the second: no room by it there.
     expect(room(near.from - 24.5, far.oFrom + 5, 0)).toBeCloseTo(far.from - near.from + 23.5, 9);
@@ -206,11 +220,11 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
 
   it("is read within its reach alone, and not where one stepped aside or both are on it", () => {
     const [far, o] = [at(1, UP, n.from - 15, 4), at(2, DOWN, n.oFrom - 3, 4)];
-    expect(roomBeforeNarrow(far, o, 15.01)).toBeCloseTo(14, 9);
-    expect(roomBeforeNarrow(far, o, 14.99)).toBeNull();
-    expect(roomBeforeNarrow(at(1, UP, n.from - 15, 4, "delivery", 0.3), o, 20)).toBeNull();
-    expect(roomBeforeNarrow(far, at(2, DOWN, n.oFrom - 3, 4, "delivery", 0.3), 20)).toBeNull();
-    expect(roomBeforeNarrow(at(1, UP, n.from + 1, 4), at(2, DOWN, n.oFrom + 1, 4), 20)).toBeNull();
+    expect(roomFor(far, o, 15.01)).toBeCloseTo(14, 9);
+    expect(roomFor(far, o, 14.99)).toBeNull();
+    expect(roomFor(at(1, UP, n.from - 15, 4, "delivery", 0.3), o, 20)).toBeNull();
+    expect(roomFor(far, at(2, DOWN, n.oFrom - 3, 4, "delivery", 0.3), 20)).toBeNull();
+    expect(roomFor(at(1, UP, n.from + 1, 4), at(2, DOWN, n.oFrom + 1, 4), 20)).toBeNull();
   });
 
   it("is the junction's where a lane ends in its turn out into the other's street: Sądowa's into Spokojna (G-2288)", () => {
@@ -220,19 +234,23 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect(pairs.length).toBeGreaterThan(0);
     for (const { a, b, place } of pairs) {
       const [turning, street] = [at(1, a, place.from - 3, 2), at(2, b, place.oFrom - 6, 8)];
-      expect([roomBeforeNarrow(turning, street, 20), roomBeforeNarrow(street, turning, 20)]).toEqual([null, null]);
+      expect([roomFor(turning, street, 20), roomFor(street, turning, 20)]).toEqual([null, null]);
     }
   });
 
   it("holds the one waiting as its driver looks ahead, and not the one going through for the one that waits", () => {
     const ctx = { world: new World<Entity>() } as unknown as SimContext;
-    const look = (v: V, o: V) => lookAhead(ctx, v, new Map([[v.id, v], [o.id, o]]), lanePose(TRAFFIC_ROUTES[v.vehicle.route]!, v.vehicle.s)).allowed;
+    const look = (v: V, o: V, ...more: readonly V[]) => lookAhead(ctx, v, new Map([v, o, ...more].map((k) => [k.id, k])), lanePose(TRAFFIC_ROUTES[v.vehicle.route]!, v.vehicle.s)).allowed;
     const [waits, goes] = [at(1, UP, n.from - 1, 0), at(2, DOWN, n.oFrom + 1, 6)];
     expect(look(waits, goes)).toBe(0);
     expect(look(goes, waits)).toBe(Infinity);
     // Nor by where their bodies would meet, both driving on: read alone, that stopped the one on it for the one waiting.
     expect(look(at(2, DOWN, n.oFrom + 28, 3), waits)).toBe(Infinity);
     expect(look(at(1, UP, n.from - 4, 4), goes)).toBeCloseTo(Math.sqrt(2 * 6 * 3), 6);
+    // The next of a column waits for the one whose turn comes once the column's first is through.
+    const [next, turn] = [at(2, DOWN, n.oFrom - 4, 2), at(1, UP, n.from - 1, 0)];
+    expect(look(next, turn)).toBeGreaterThan(6.5);
+    expect(look(next, turn, at(3, DOWN, n.oTo - 1, 6))).toBeCloseTo(Math.sqrt(2 * 6 * 3), 6);
     // A wreck on it waits for nobody and nobody for it: the rules of going round it stay.
     const wreck = at(2, DOWN, n.oFrom + 1, 0);
     wreck.vehicle.damage = 1;
