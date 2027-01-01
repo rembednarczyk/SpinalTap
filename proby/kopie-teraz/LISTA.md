@@ -1,4 +1,4 @@
-- feat/adr0142-c1-cieniowanie: 64f53499ea81297e112201bd080e8c6b09b5b654, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
+- feat/adr0142-c1-cieniowanie: 1ab1d24a462e0417fc7b433b4155f6594ecbe310, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
 - feat/adr0132-e14i-kabury: 00cc51bda79c5604f7135278baeccd2ef6211211, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - feat/kopniecie-sprint: 54de6dc8bc599fdb2dd3287194a53eb1803be546, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint

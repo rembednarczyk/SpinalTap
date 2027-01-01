@@ -1,0 +1,351 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-e14i2-mut.json",
+ "ref": "HEAD",
+ "sha": "00cc51bda79c5604f7135278baeccd2ef6211211",
+ "baseline": {
+  "files": 4,
+  "tests": 53,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "model do puli z pasami",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 53,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the trousers of a figure that goes are the file's again, for the next in them: AssertionError: expected Geometry{ delayLoadState: +0, …(17) } to be Geometry{ delayLoadState: +0, …(17) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "45899086f7722586"
+  },
+  {
+   "name": "przemalowanie bez warstwy pasów",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the jacket already on goes back under the straps of a weapon that comes, and forward when it goes: AssertionError: expected [ [ -2 ], [ 3 ] ] to deeply equal [ [ +0 ], [ 3 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "1ad81e7f6664f29b"
+  },
+  {
+   "name": "reszta tkaniny bez warstwy przy zmianie stroju",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the jacket already on goes back under the straps of a weapon that comes, and forward when it goes: AssertionError: expected [ [ +0 ], [ +0 ] ] to deeply equal [ [ +0 ], [ 3 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "b8e4fa0ac098faa2"
+  },
+  {
+   "name": "uzbrojenie nieodczytane ze stroju",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the jacket under straps is not drawn nearer than it is, and the cloth under it farther: AssertionError: expected [ -2 ] to deeply equal [ +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "1c10df1be6da2a29"
+  },
+  {
+   "name": "zdjęcie nie wraca siatki",
+   "file": "packages/engine/src/renderer/carry-gear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures Seki, a rifle over a sheath: every strap is 34 mm wide and over the clothes, in as many draw calls: AssertionError: expected -0.02989015493105484 to be greater than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "1604f6aca0684f18"
+  },
+  {
+   "name": "kurtka nierozpoznana",
+   "file": "packages/engine/src/renderer/carry-gear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures a ganger in the Hebi jacket: every strap is 34 mm wide and over the clothes, in as many draw calls: AssertionError: expected 240 to be greater than 300"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "dfd9a4c6d581b489"
+  },
+  {
+   "name": "pas liczony bez osłon",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the vest and the strap over it are the same on a figure that bent over as its file came: TypeError: Cannot read properties of undefined (reading 'getVerticesData')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "0ea819bc9f40cebb"
+  },
+  {
+   "name": "pas bez ubrań doczytanych",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 48,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures a ganger in the Hebi jacket: every strap is 34 mm wide and over the clothes, in as many draw calls: AssertionError: expected 240 to be greater than 300"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "808419ca9200023a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v-e14i2",
+  "mutacje": [
+   {
+    "nazwa": "model do puli z pasami",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "    this.gear.takeOff(rig);\n    s.stowage.hang(1, null);",
+    "zamiana": "    s.stowage.hang(1, null);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przemalowanie bez warstwy pasów",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "this.repaint(worn, tint, w.strapped);",
+    "zamiana": "this.repaint(worn, tint, false);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "reszta tkaniny bez warstwy przy zmianie stroju",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "this.assets.follow(worn, w.strapped);",
+    "zamiana": "this.assets.follow(worn, false);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "uzbrojenie nieodczytane ze stroju",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "w.strapped = kitOf(look) !== null;",
+    "zamiana": "w.strapped = false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zdjęcie nie wraca siatki",
+    "plik": "packages/engine/src/renderer/carry-gear.ts",
+    "tekst": "    draw(w.host, w.bare, w.drawn);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kurtka nierozpoznana",
+    "plik": "packages/engine/src/renderer/carry-gear.ts",
+    "tekst": "clothes.some((m) => isGarment(m))",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pas liczony bez osłon",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "return [...own, ...shells, ...this.wear.meshesOf(rig)];",
+    "zamiana": "return [...own, ...this.wear.meshesOf(rig)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pas bez ubrań doczytanych",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "return [...own, ...shells, ...this.wear.meshesOf(rig)];",
+    "zamiana": "return [...own, ...shells];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   }
+  ]
+ }
+}

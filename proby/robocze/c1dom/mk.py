@@ -18,7 +18,7 @@ prog('uniesienie ciemnej tkaniny',l,'dark: [0.04, 0.24]','dark: [0.02, 0.12]','d
 prog('lampa z całej postaci',l,'body: 1.2 }','body: 0.6 }','body: 3.6 }')
 prog('nasady włosów',l,'roots: 0.5,','roots: 0.25,','roots: 1.5,')
 prog('przejście klucza',l,'turn: 0.08,','turn: 0.004,','turn: 3,')
-m('nasady także na ubraniu','npr/toon-shader.ts','sheetKind == vec2(0.0) ?','sheetKind.x == 0.0 ?')
+m('nasady także na ubraniu','npr/toon-shader.ts','abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ?','abs(sheetKind.x) > 0.0 ?')
 m('bez barwy sRGB',l,'), sheetGamma);','), 0.0);')
 m('bez barw rysunku',l,'sheetFilm * (1.0','0.0 * (1.0')
 prog('jasne barwy pliku zostają','npr/sheet-tones.ts','bright: [0.62, 0.78]','bright: [0.31, 0.39]','bright: [1.86, 2.34]')
