@@ -20,13 +20,13 @@ export type Way = readonly [Vec3, Vec3];
 /** The fields being made in a world, by what they are made for. */
 const jobs = new WeakMap<World<Entity>, Map<string, Slices<Field | null>>>();
 /** As many at most, the one asked for longest ago dropped: of ways nobody asks for any more. */
-export const MOST = 8;
+const MOST = 8;
 
 /**
  * What a step spends on it, in cells gone through: under 15 ms by a bank, where each cell asks for the slope of the ground
  * (some 7 µs), and 2 ms on the level. A sixth of a chase's (`PLAN_WORK`), which has nobody's getting out to wait for.
  */
-export const AHEAD_WORK = 2000;
+const AHEAD_WORK = 2000;
 export interface Spending {
   left: number;
 }

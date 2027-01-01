@@ -17,11 +17,11 @@ import { straightWalk } from "./steering";
  */
 
 /** Cars this near are walked round (m): farther ones may be gone before he gets there. */
-export const CARS_NEAR = 8;
+const CARS_NEAR = 8;
 /** Cars whose middles are nearer than this stand in one queue (m): bumper to bumper, no body gets between them. */
-export const QUEUE = 7;
+const QUEUE = 7;
 /** A car slower than this stands (m/s). */
-export const STANDS = 0.3;
+const STANDS = 0.3;
 /** How far off a car's box its corners are passed (m): over a body's radius, as her way to a door (`CLEAR`). */
 const OFF = 0.45;
 /**

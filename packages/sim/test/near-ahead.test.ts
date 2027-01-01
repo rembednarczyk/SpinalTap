@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { AHEAD_WORK, MOST, type Way, aStep, nearAhead } from "../src/systems/ai/near-ahead";
+import { type Way, aStep, nearAhead } from "../src/systems/ai/near-ahead";
 import { NEAR_WINDOW, memoOf } from "../src/systems/ai/nav-field";
 import { nearBuilds, walkLength } from "../src/systems/ai/steering";
 import { embody } from "../src/systems/police-unit-body";
@@ -35,6 +35,8 @@ const byLane118 = (): Simulation => {
   memo.fields.clear();
   return sim;
 };
+/** What a step spends (cells), and the ways kept being made. */
+const [WORK, KEPT] = [2000, 8];
 /** A slice ends with a row of the raster: this much over at most. */
 const ROWS = 2 * NEAR_WINDOW.cells;
 
@@ -58,8 +60,8 @@ describe("a walk's field made ahead", () => {
     const { steps, most } = make([HERE, there()]);
     expect(steps).toBeGreaterThan(20);
     expect(steps).toBeLessThan(80);
-    expect(most).toBeGreaterThanOrEqual(AHEAD_WORK);
-    expect(most).toBeLessThanOrEqual(AHEAD_WORK + ROWS);
+    expect(most).toBeGreaterThanOrEqual(WORK);
+    expect(most).toBeLessThanOrEqual(WORK + ROWS);
     const before = units();
     const length = walkLength(sim.world, HERE, there());
     expect(units()).toBe(before);
@@ -87,28 +89,47 @@ describe("a walk's field made ahead", () => {
   });
 
   it("is kept for the last few ways asked for, one asked for again among them", () => {
-    const goals = Array.from({ length: MOST + 1 }, (_, k): Vec3 => ({ ...there(), x: there().x - 8, z: there().z - 1 - k }));
+    const goals = Array.from({ length: KEPT + 1 }, (_, k): Vec3 => ({ ...there(), x: there().x - 8, z: there().z - 1 - k }));
     const alone = make([HERE, { ...goals[0]!, z: goals[0]!.z + 1 }]).steps;
     expect(alone).toBeGreaterThan(5);
-    for (const g of goals.slice(0, MOST)) make([HERE, g], 3);
+    for (const g of goals.slice(0, KEPT)) make([HERE, g], 3);
     // The first again, so the second is the oldest when one more comes.
     make([HERE, goals[0]!], 1);
-    make([HERE, goals[MOST]!], 1);
+    make([HERE, goals[KEPT]!], 1);
     const [kept, dropped] = [make([HERE, goals[0]!]).steps, make([HERE, goals[1]!]).steps];
     expect(kept).toBeLessThan(dropped);
   });
 });
 
+/** A car on its last `back` m to `s` m along lane `route`, called to `side` m beside it at `t` m. */
+const parking = (route: number, s: number, t: number, side: number, back: number) => {
+  const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 1 }, undefined, "off", "off");
+  const lane = TRAFFIC_ROUTES[route]!;
+  const [a, place] = [lanePose(lane, s - back, 0), lanePose(lane, t, side)];
+  teleportPlayer(sim, ground(a.x - 30 * a.tx, a.z - 30 * a.tz, 0.05), Math.atan2(-a.tx, -a.tz));
+  for (let i = 0; i < 40; i++) sim.step();
+  const path = laneRoute({ route, s: s - back }, { route, s })!;
+  sim.session.police.units.push({ unit: 0, id: patrolId(0), call: { at: ground(place.x, place.z), kind: "secure", seconds: 6 }, stage: "respond", path, along: 1, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] } as never);
+  embody(ctxOf(sim), unitOf(sim)!, 0);
+  return { sim };
+};
+
 describe("the crew's ways on foot", () => {
+  it("are looked for from 30 m before it parks, not before", () => {
+    const { sim } = parking(63, 54.48, 34.53, -8.4, 50);
+    let left = Infinity;
+    for (let i = 0; i < 60 * 30 && left === Infinity; i++) {
+      const [u, before] = [unitOf(sim)!, nearBuilds(sim.world).units];
+      const at = u.path.length - u.along;
+      sim.step();
+      if (nearBuilds(sim.world).units > before) left = at;
+    }
+    expect(left).toBeLessThanOrEqual(30.5);
+    expect(left).toBeGreaterThan(28);
+  });
+
   it.each([[54, 44.24, 30.68, 9.81], [44, 31.06, 62, 5.6], [63, 34.48, 14.53, -8.4]])("from a car parking on route %i are searched a slice a step", (route, s, t, side) => {
-    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 1 }, undefined, "off", "off");
-    const lane = TRAFFIC_ROUTES[route]!;
-    const [a, place] = [lanePose(lane, s - 20, 0), lanePose(lane, t, side)];
-    teleportPlayer(sim, ground(a.x - 30 * a.tx, a.z - 30 * a.tz, 0.05), Math.atan2(-a.tx, -a.tz));
-    for (let i = 0; i < 40; i++) sim.step();
-    const path = laneRoute({ route, s: s - 20 }, { route, s })!;
-    sim.session.police.units.push({ unit: 0, id: patrolId(0), call: { at: ground(place.x, place.z), kind: "secure", seconds: 6 }, stage: "respond", path, along: 1, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] } as never);
-    embody(ctxOf(sim), unitOf(sim)!, 0);
+    const { sim } = parking(route, s, t, side, 20);
     const most: Record<string, number> = {};
     let [out, work] = [0, 0];
     for (let i = 0; i < 60 * 30 && unitOf(sim) && carOf(sim); i++) {

@@ -161,7 +161,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     const hits = hitsOf(sim);
     const her = sim.player()!;
     const spot = ground(-304 + 3.2 * Math.sin((deg * Math.PI) / 180), -226 + 3.2 * Math.cos((deg * Math.PI) / 180), 0.05);
-    const at = { stood: -1, out: -1, there: -1, near: -1, pushed: 0, seats: "", drove: 0, searched: 0 };
+    const at = { stood: -1, out: -1, there: -1, near: -1, pushed: 0, seats: "", drove: 0, searched: 0, looked: -1 };
     let [left, from, i] = [false, { x: 0, z: 0 }, 0];
     const go = (seconds: number, done = () => at.drove >= 15) => {
       for (; i < seconds * 60 && !done(); i++) tick();
@@ -179,6 +179,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
       const before = nearBuilds(sim.world).units;
       sim.step();
       at.searched = Math.max(at.searched, nearBuilds(sim.world).units - before);
+      if (at.stood >= 0 && at.looked < 0 && nearBuilds(sim.world).units > before) at.looked = i / 60 - at.stood;
       const [u, car] = [unitOf(sim), carOf(sim)?.position];
       if (!u || !car) return;
       if (at.stood >= 0 && !left) at.pushed = Math.max(at.pushed, Math.hypot(her.position.x - spot.x, her.position.z - spot.z));
@@ -207,6 +208,9 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     expect(run.there).toBeLessThan(run.out + 32);
     // Their ways there and back searched a slice a step, a field of 25 600 cells at most at once (G-2322).
     expect(run.searched).toBeLessThan(30_000);
+    // From 5 s before they may get out.
+    expect(run.out - run.looked).toBeGreaterThan(4.5);
+    expect(run.out - run.looked).toBeLessThan(7);
   });
 
   it("and back, and it drives off with both", () => {

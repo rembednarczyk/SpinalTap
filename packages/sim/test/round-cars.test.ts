@@ -1,6 +1,6 @@
 import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
-import { CARS_NEAR, QUEUE, STANDS, roundCars } from "../src/systems/ai/round-cars";
+import { roundCars } from "../src/systems/ai/round-cars";
 import { BODY_RADIUS } from "../src/content/walker-size";
 import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";
@@ -24,13 +24,13 @@ const at = (x: number, z: number) => ({ x, y: 0, z });
 /** How far a point is from a car's box facing north. */
 const off = (p: P, c: P): number => Math.hypot(Math.max(0, Math.abs(p.x - c.x) - HALF.w), Math.max(0, Math.abs(p.z - c.z) - HALF.l));
 
-/** Walks from `from` at 3.1 m/s for `s` seconds: where he is, and how near he came to the cars' boxes. */
-const walk = (ctx: SimContext, from: P, to: P, cars: P[] = [], s = 20) => {
+/** Walks from `from` at `pace` m/s for `s` seconds: where he is, and how near he came to the cars' boxes. */
+const walk = (ctx: SimContext, from: P, to: P, cars: P[] = [], s = 20, pace = 3.1) => {
   let [p, near] = [{ ...from }, Infinity];
   for (let i = 0; i < s * 60; i++) {
     const q = roundCars(ctx, at(p.x, p.z), to) ?? p;
     const d = Math.hypot(q.x - p.x, q.z - p.z);
-    const k = d < 1e-6 ? 0 : Math.min(1, 3.1 / 60 / d);
+    const k = d < 1e-6 ? 0 : Math.min(1, pace / 60 / d);
     p = { x: p.x + (q.x - p.x) * k, z: p.z + (q.z - p.z) * k };
     for (const c of cars) near = Math.min(near, off(p, c));
   }
@@ -44,21 +44,24 @@ describe("the walk round the cars standing on the way", () => {
     const { left, near } = walk(ctxWith(car(c.x, c.z)), { x: 0, z: 0 }, { x: 0, z: 20 }, [c]);
     expect(left).toBeLessThan(0.06);
     expect(near).toBeGreaterThan(BODY_RADIUS - 1e-3);
+    // Close by its corner, not a body's width wide of it, and no step past the corner and back at a run.
+    expect(near).toBeLessThan(0.5);
+    expect(walk(ctxWith(car(c.x, c.z)), { x: 0, z: 0 }, { x: 0, z: 20 }, [c], 5, 6.5).left).toBeLessThan(0.06);
   });
 
   it("takes for one on the way a car that stands, near enough, on his floor", () => {
     const goal = { x: 0, z: 30 };
     const bent = (c: Partial<Entity>): boolean => roundCars(ctxWith(c), at(0, 0), goal)!.x !== 0;
-    expect([bent(car(0, 6, 0, STANDS - 0.01)), bent(car(0, 6, 0, STANDS + 0.01))]).toEqual([true, false]);
-    expect([bent(car(0, CARS_NEAR - 0.1)), bent(car(0, CARS_NEAR + 0.1))]).toEqual([true, false]);
+    expect([bent(car(0, 6, 0, 0.29)), bent(car(0, 6, 0, 0.31))]).toEqual([true, false]);
+    expect([bent(car(0, 7.9)), bent(car(0, 8.1))]).toEqual([true, false]);
     expect([bent(car(0, 6, 0, 0, 1.7)), bent(car(0, 6, 0, 0, 1.9))]).toEqual([true, false]);
   });
 
   it("sees the whole queue from its first car: the way round it is the same at 8 m from the next one", () => {
     // The second car, over 8 m off, shuts the gate past the first: seen, there is no way; farther behind it, it is not looked at yet.
     const gate = (d: number) => roundCars(ctxWith(car(0, 5), car(0, 5 + d), wall(-30, -1.6, 11, 11.5), wall(1.6, 30, 11, 11.5)), at(0.1, 0), { x: 0, z: 20 });
-    expect(gate(QUEUE - 0.1)).toBeNull();
-    expect(gate(QUEUE + 0.1)).not.toBeNull();
+    expect(gate(6.9)).toBeNull();
+    expect(gate(7.1)).not.toBeNull();
     const cars = [{ x: 0, z: 5 }, { x: -2.5, z: 9.4 }, { x: -2.4, z: 4.6 }];
     const { left, near } = walk(ctxWith(...cars.map((c) => car(c.x, c.z))), { x: 0, z: -1 }, { x: -1, z: 16 }, cars);
     expect(left).toBeLessThan(0.06);

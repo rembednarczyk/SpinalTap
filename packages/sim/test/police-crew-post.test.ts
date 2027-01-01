@@ -61,6 +61,8 @@ describe("a guard whose post is in a block", () => {
       expect(d).toBeGreaterThan(1.2 + 0.38);
       expect(d).toBeLessThan(2 + 0.81);
     }
+    // The nearest of the twelve places a ring, the rings a quarter of a metre apart, on the car's side.
+    for (const d of near.fromCall()) expect(d).toBeCloseTo(1.747, 2);
     for (const d of near.fromCar()) expect(d).toBeGreaterThan(2.5);
     for (const d of blocked(2.9).fromCar()) expect(d).toBeLessThan(2);
   });
