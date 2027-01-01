@@ -1,0 +1,87 @@
+{
+ "opis": "sheetOf poza klasą (ADR-0142 C1, runda 2 kontroli)",
+ "testy": [
+  "packages/engine/test/sheet-tones.test.ts",
+  "packages/engine/test/sheet-light-pixel.test.ts",
+  "packages/engine/test/sheet-cast.test.ts",
+  "packages/engine/test/sheet-outline.test.ts",
+  "packages/engine/test/sheet-head.test.ts",
+  "packages/engine/test/sheet-neon.test.ts",
+  "packages/engine/test/sheet-neon-pixel.test.ts",
+  "packages/engine/test/sheet-ink.test.ts",
+  "packages/engine/test/crowd.test.ts",
+  "packages/engine/test/sheet-wiring.test.ts",
+  "packages/engine/test/figure-neon.test.ts",
+  "packages/engine/test/figure-neon-wiring.test.ts",
+  "packages/engine/test/neon-wiring.test.ts",
+  "packages/engine/test/koi-pond.test.ts",
+  "packages/engine/test/hair-under.test.ts",
+  "packages/engine/test/moon-shadow-figures.test.ts",
+  "packages/engine/test/moon-shadow-cache.test.ts",
+  "packages/app/test/model-manifest.test.ts",
+  "packages/app/test/game-renderer.test.ts",
+  "packages/app/test/boot-params.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "sheet zawsze",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "return on && p.fill ?",
+   "zamiana": "return p.fill ?"
+  },
+  {
+   "nazwa": "sheet nie tylko dla postaci",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "return on && p.fill ?",
+   "zamiana": "return on ?"
+  },
+  {
+   "nazwa": "ubranie bez tonu cloth",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "isWorn(preset) ? \"cloth\" : (tone",
+   "zamiana": "false ? \"cloth\" : (tone"
+  },
+  {
+   "nazwa": "ton z pliku pominięty",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "(tone ?? presetTone(preset))",
+   "zamiana": "presetTone(preset)"
+  },
+  {
+   "nazwa": "ton z presetu pominięty",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "(tone ?? presetTone(preset))",
+   "zamiana": "(tone ?? \"cloth\")"
+  },
+  {
+   "nazwa": "cień z pliku pominięty",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "presetTone(preset)), shade, film }",
+   "zamiana": "presetTone(preset)), shade: null, film }"
+  },
+  {
+   "nazwa": "film pominięty",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "presetTone(preset)), shade, film }",
+   "zamiana": "presetTone(preset)), shade, film: false }"
+  },
+  {
+   "nazwa": "materiał własny bez sheet",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "sheet: sheetOf(this.sheet, preset), mirrors",
+   "zamiana": "sheet: sheetOf(false, preset), mirrors"
+  },
+  {
+   "nazwa": "materiał z pliku bez sheet",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "= sheetOf(this.sheet, preset, options)",
+   "zamiana": "= sheetOf(false, preset, options)"
+  },
+  {
+   "nazwa": "materiał z pliku bez opcji",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "= sheetOf(this.sheet, preset, options)",
+   "zamiana": "= sheetOf(this.sheet, preset)"
+  }
+ ]
+}
