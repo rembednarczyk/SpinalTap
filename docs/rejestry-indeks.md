@@ -5,14 +5,13 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (11):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2300 · S4 · w PR · packages/engine · Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
 - G-2301 · S4 · w PR · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
 - G-2302 · S4 · w PR · packages/sim · Chwyt można zacząć w trakcie przewrotu
-- G-2303 · S4 · w PR · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
 - G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
@@ -102,7 +101,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (996: ID · ważność · status · pakiet · tytuł)
+## Glitche (997: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1071,7 +1070,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2300 · S4 · w PR · packages/engine · Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
 - G-2301 · S4 · w PR · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
 - G-2302 · S4 · w PR · packages/sim · Chwyt można zacząć w trakcie przewrotu
-- G-2303 · S4 · w PR · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2303 · S4 · częściowo · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
 - G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
@@ -1099,6 +1098,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2336 · S4 · zgłoszone · sim · W trakcie przewrotu można podnieść ciało
 - G-2337 · S4 · potwierdzone · engine · Potrącona na zjeździe Seki skacze o 0,26-0,32 m po 0,30 s lotu
 - G-2338 · S4 · potwierdzone · engine · W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
+- G-2339 · S4 · zgłoszone · engine · Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

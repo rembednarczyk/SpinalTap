@@ -6404,8 +6404,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2303 Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - Ważność: S4 · Zasięg: twarde lądowanie w biegu
 - Opis: Autor #2240 (31.12), tak samo na main.
-- Status: w PR (#2252); wcześniej: zgłoszone
+- Status: częściowo (gałąź fix/ladowanie-przewrot, 589988b71; czeka na decyzję o ruchu rąk); wcześniej: w PR (#2252); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
+- 1.01: dwie kontrole. Przewrót po lądowaniu nie wchodzi już w ziemię i nie wisi do 0,5 m nad nią, ale ramiona Seki idą do 29 stopni inaczej (ganger do 47), a puszczenie ruchu albo kucnięcie 0,03-0,07 s po lądowaniu daje skok 0,33-0,53 m w klatce (cut-blow.ts switched(), roll-at.ts COMES). Bez zmiany tułowia w upper-clips.ts u Seki do 19 stopni i 0,14 m, u gangera zostaje skok 0,31 m. Sonda: v-stop.test.ts. Wyjęte z #2252.
 
 ### G-2311 Pasek kamizelki Seki odstaje od ciała na krawędzi
 - Ważność: S4 · Zasięg: model Seki, kamizelka
@@ -6575,6 +6576,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Test przyjęcia: przewrót na schodach w górę i w dół: stopa najwyżej 0,05 m w stopniu
+
+### G-2339 Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
+- Ważność: S4 · Zasięg: Seki, twarde lądowanie z przytrzymanym kucnięciem
+- Opis: Autor #2252 (1.01), tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: lądowanie w kucnięciu: żaden staw głębiej niż 0,03 m
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
