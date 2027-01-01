@@ -1,5 +1,5 @@
 diff --git a/packages/sim/test/police-map-on-call.test.ts b/packages/sim/test/police-map-on-call.test.ts
-index 571744928..2af549dc9 100644
+index 571744928..01fa853f8 100644
 --- a/packages/sim/test/police-map-on-call.test.ts
 +++ b/packages/sim/test/police-map-on-call.test.ts
 @@ -2,6 +2,7 @@ import { EMPTY_INPUT } from "@seki/core";
@@ -10,8 +10,13 @@ index 571744928..2af549dc9 100644
  import { stepStage } from "../src/systems/police-stages";
  import { embody } from "../src/systems/police-unit-body";
  import { type LanePath, laneRoute } from "../src/world/police-lanes";
-@@ -67,7 +68,7 @@ describe("a unit on a call by what the map has beside its way", () => {
-     const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+@@ -64,10 +65,11 @@ describe("a unit on a call by what the map has beside its way", () => {
+   });
+ 
+   it("back from Kapucyńska's corner, turned back sooner for her there, it straightens out by the kerb's bollard and touches nothing (G-2233)", () => {
+-    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
++    // The seed puts its patrol on the lane 30 m before the corner (2101 till the lane went on into Narutowicza, G-2288).
++    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2173 }, undefined, "off", "off");
      const lane = TRAFFIC_ROUTES[9]!;
      const spot = ground(164 + 1.6 * Math.sin(224 / 57.3), -211.1 + 1.6 * Math.cos(224 / 57.3), 0.05);
 -    teleportPlayer(sim, ground(lanePose(lane, lane.length - 25, 8).x, lanePose(lane, lane.length - 25, 8).z, 0.05), 0);
@@ -19,8 +24,29 @@ index 571744928..2af549dc9 100644
      for (let i = 0; i < 180; i++) sim.step();
      const at = lanePose(lane, 20, 6);
      sim.session.police.calls.push({ at: { x: at.x, y: 0, z: at.z }, kind: "secure", seconds: 60 });
+diff --git a/packages/sim/test/police-road-scenes.ts b/packages/sim/test/police-road-scenes.ts
+index 94d9c7834..9795c5536 100644
+--- a/packages/sim/test/police-road-scenes.ts
++++ b/packages/sim/test/police-road-scenes.ts
+@@ -2,6 +2,7 @@ import { type Vec3, angleTo, hm } from "@seki/core";
+ import { expect } from "vitest";
+ import { Simulation, ground, type Entity } from "../src";
+ import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
++import { ownEnd } from "../src/content/traffic-lane";
+ import { patrolAt, patrolBeats, patrolId, patrolPlan } from "../src/world/police-patrol";
+ import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
+ import type { Car } from "./strike-helpers";
+@@ -16,7 +17,7 @@ export const SEED = 3;
+ export const KAPUCYNSKA = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Kapucyńska")!.unit;
+ const ROUTE = TRAFFIC_ROUTES[patrolPlan(SEED, KAPUCYNSKA).route]!;
+ /** Her car at 60% of the beat's lane's way, heading along it: the patrol comes up from behind. */
+-const HER_S = ROUTE.length * 0.6;
++const HER_S = ownEnd(ROUTE) * 0.6;
+ const [P, Q] = [pointAt(ROUTE.points, HER_S), pointAt(ROUTE.points, HER_S + 1)];
+ export const HEADING = Math.atan2(Q.x - P.x, Q.z - P.z);
+ /** Her car's place `side` m off the lane (to its left). */
 diff --git a/packages/sim/test/police-turn-short.test.ts b/packages/sim/test/police-turn-short.test.ts
-index 9cf568f50..2aca3b35e 100644
+index 9cf568f50..818f5617e 100644
 --- a/packages/sim/test/police-turn-short.test.ts
 +++ b/packages/sim/test/police-turn-short.test.ts
 @@ -1,6 +1,7 @@
@@ -31,15 +57,40 @@ index 9cf568f50..2aca3b35e 100644
  import { parkedProp } from "../src/content/parked-cars";
  import type { Entity } from "../src/world/components";
  import { driveHeightAt } from "../src/world/drive-surface";
-@@ -127,7 +128,7 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
-   const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck") => {
+@@ -124,10 +125,10 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
+   });
+ 
+   /** A call round a lane's end, `who` standing `d` m off the point at `deg`: when the unit is there (s, -1 never in 34 s), how far it pushed them (m) and its hits. */
+-  const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck") => {
++  const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck", seed = 2101) => {
      const lane = TRAFFIC_ROUTES[route]!;
-     const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+-    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
 -    const far = lanePose(lane, lane.length - 25, 8);
++    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed }, undefined, "off", "off");
 +    const far = lanePose(lane, ownEnd(lane) - 25, 8);
      teleportPlayer(sim, ground(far.x, far.z, 0.05), 0);
      for (let i = 0; i < 180; i++) sim.step();
      const hits = hitsOf(sim);
+@@ -156,15 +157,16 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)",
+   };
+ 
+   // On Kapucyńska its lane bends by the point: the way across from there leaves it by less than a turn back, driven round wide into her.
++  // The seed puts its patrol on the lane 30 m before the point, as 2101 did till the lane went on into Narutowicza (G-2288).
+   it.each([
+     { on: "Plac Zamkowy", route: 60, x: 735.3, z: 285.9, deg: 72, d: 2, who: "her" },
+-    { on: "Kapucyńska", route: 9, x: 164, z: -211.1, deg: 0, d: 3, who: "her" },
++    { on: "Kapucyńska", route: 9, x: 164, z: -211.1, deg: 0, d: 3, who: "her", seed: 2173 },
+     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 144, d: 2, who: "her" },
+     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 324, d: 4, who: "her" },
+     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 0, d: 2, who: "walker" },
+     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 144, d: 3, who: "wreck" },
+-  ] as const)("on $on it gets to its call by $who standing $d m off its point at $deg degrees, touching nobody", ({ route, x, z, deg, d, who }) => {
+-    const out = drive(route, x, z, deg, d, who);
++  ] as const)("on $on it gets to its call by $who standing $d m off its point at $deg degrees, touching nobody", ({ route, x, z, deg, d, who, ...more }) => {
++    const out = drive(route, x, z, deg, d, who, "seed" in more ? more.seed : undefined);
+     expect(out.there).toBeGreaterThan(0);
+     expect(out).toMatchObject({ hits: 0, health: 100 });
+     expect(out.pushed).toBeLessThan(0.05);
 diff --git a/packages/sim/test/police-wait-by.test.ts b/packages/sim/test/police-wait-by.test.ts
 index 9fbc662b2..cd4e88085 100644
 --- a/packages/sim/test/police-wait-by.test.ts
@@ -70,3 +121,73 @@ index 9fbc662b2..cd4e88085 100644
      const i = stepped(path, s, 1, (sim) => {
        const taxi = vehicleOn(sim, 190, { at: 0 });
        Object.assign(taxi, { position: { ...taxi.position, x: p.x, z: p.z }, yaw: p.yaw });
+diff --git a/packages/sim/test/traffic-signal-drive.test.ts b/packages/sim/test/traffic-signal-drive.test.ts
+index 07f5ef5a8..1950027c8 100644
+--- a/packages/sim/test/traffic-signal-drive.test.ts
++++ b/packages/sim/test/traffic-signal-drive.test.ts
+@@ -17,6 +17,9 @@ import { port } from "./strike-helpers";
+ 
+ type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
+ 
++/** Farther than this in one step (m) no car drives: it was put there. */
++const JUMP = 2;
++
+ const turnOf = (from: number, to: number): number => {
+   const d = (to - from) % (2 * Math.PI);
+   return d > Math.PI ? d - 2 * Math.PI : d <= -Math.PI ? d + 2 * Math.PI : d;
+@@ -32,7 +35,7 @@ describe("the street cars' turn signals in the morning rush (ADR-0134 stage 3)",
+     const { p, transforms } = port();
+     const sync = new RenderSync(p);
+     // Each car's signal run now: its side, and its heading's turn summed over it.
+-    const runs = new Map<EntityId, { side: TurnSignal; yaw: number; turn: number; trolley: boolean }>();
++    const runs = new Map<EntityId, { side: TurnSignal; yaw: number; turn: number; x: number; z: number; trolley: boolean }>();
+     const done: { side: TurnSignal; turn: number }[] = [];
+     let shown = 0;
+     for (let t = 0; t < 20 * 60; t++) {
+@@ -44,15 +47,18 @@ describe("the street cars' turn signals in the morning rush (ADR-0134 stage 3)",
+         const side = v.vehicle.signal ?? 0;
+         expect(transforms.get(v.id)?.signal ?? 0).toBe(side);
+         if (side !== 0) shown++;
++        // Gone at its lane's end out of her sight and on again at its start (G-2288: some now end in a turn): no signal put out.
++        const last = runs.get(v.id);
++        if (last && Math.hypot(v.position.x - last.x, v.position.z - last.z) > JUMP) runs.delete(v.id);
+         const run = runs.get(v.id);
+         if (run && run.side === side) {
+           run.turn += turnOf(run.yaw, v.yaw);
+-          run.yaw = v.yaw;
++          [run.yaw, run.x, run.z] = [v.yaw, v.position.x, v.position.z];
+           continue;
+         }
+         if (run && !run.trolley) done.push({ side: run.side, turn: run.turn });
+         if (side === 0) runs.delete(v.id);
+-        else runs.set(v.id, { side, yaw: v.yaw, turn: 0, trolley: v.view?.kind === "vehicle" && v.view.model === "trolleybus" });
++        else runs.set(v.id, { side, yaw: v.yaw, turn: 0, x: v.position.x, z: v.position.z, trolley: v.view?.kind === "vehicle" && v.view.model === "trolleybus" });
+       }
+     }
+     expect(shown).toBeGreaterThan(0);
+diff --git a/packages/sim/test/traffic-tiles.test.ts b/packages/sim/test/traffic-tiles.test.ts
+index d501e3fb3..393e379a5 100644
+--- a/packages/sim/test/traffic-tiles.test.ts
++++ b/packages/sim/test/traffic-tiles.test.ts
+@@ -104,18 +104,20 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
+     expect(states[0]!.part).not.toBe(states[0]!.whole);
+   });
+ 
+-  it("drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges", () => {
++  it("drives a route only with every tile it lies on: the five pieces under 5 m at the tiles' edges", () => {
+     const short: { piece: RoutePiece; tile: string }[] = [];
+     for (const id of TILES) for (const piece of layerOf(id).pieces) if (piece.to - piece.from < 5) short.push({ piece, tile: id });
+     // Plac Zamkowy into Kowalska (2.57 m in 2_0), Lubartowska into Królewska (2.32 m in 2_-1, 3.86 m in 1_-1); with the
+     // Czechówka valley (ADR-0114 E5) the turns at two dead ends over a tile's edge: Karmelicka's 1 m past z = 160, the
+     // map's edge till then (3.06 m in 0_1). Bolesława Prusa's turn at its dead end on x = 100 (3.17 m in 0_1) is gone
+     // since Niecała (ADR-0114, 17.12): Prusa runs on west into Dolna 3 Maja and Chmielna, one route over -1_1, 0_1, 0_2.
++    // Plac Zamkowy's end turning into the lane by the castle (G-2288) lies 2.65 m over the edge of 2_1.
+     expect(short.map((s) => [s.tile, s.piece.route.split(">")[0], Math.round((s.piece.to - s.piece.from) * 100) / 100]).sort()).toEqual([
+       ["0_1", "Karmelicka#krakowskie-1-1.3:f+Karmelicka#krakowskie-1-1.3:b", 3.06],
+       ["1_-1", "Lubartowska#krakowskie-2-0.0:b", 3.86],
+       ["2_-1", "Lubartowska#krakowskie-2-0.0:b", 2.32],
+       ["2_0", "Plac Zamkowy#podzamcze-1-0.1:f", 2.57],
++      ["2_1", "Plac Zamkowy#podzamcze-0-0.8:b", 2.65],
+     ]);
+     for (const { piece, tile } of short) {
+       const reader = over(TILES.filter((id) => id !== tile));
