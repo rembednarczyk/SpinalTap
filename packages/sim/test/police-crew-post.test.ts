@@ -28,18 +28,20 @@ const crewAt = (route: number, s: number, t: number, side: number, up = 0) => {
 };
 
 describe("the crew's posts by a wall", () => {
-  // The last three: his way to the place bends round a corner with his own car at it, he turned back and forth behind it; a
-  // place a bank off the posts' level, and one the call has on the height of a deck over it, were another floor's, and both stayed by their doors.
+  // The last four: his way to the place bends round a corner with his own car at it, he turned back and forth behind it; a
+  // place a bank off the posts' level, and one the call has on the height of a deck over it, were another floor's, and both stayed by their doors;
+  // and a place a wall cuts one of the posts off from, the nearest he gets to over 2.5 m off it.
   it.each([
     [54, 44.24, 30.68, 9.81, 0],
     [44, 21.06, 52, 5.6, 0],
     [24, 185.93, 222.78, 8.24, 0],
     [36, 664.77, 675.88, -9.11, 0],
     [44, 21.06, 52, 5.6, 1.9],
+    [22, 71.95, 47.67, 6.81, 0],
   ])("are where a body has room: both stand by the place on route %i (%f to %f, %f beside it, %f up), and walk at no wall", (route, s, t, side, up) => {
     const sim = crewAt(route, s, t, side, up);
     expect(until(sim, () => unitOf(sim)?.stage === "engage", 30)).toBe(true);
-    for (let i = 0; i < 20 * 60; i++) sim.step();
+    for (let i = 0; i < 24 * 60; i++) sim.step();
     const crew = crewOf(sim);
     expect(crew).toHaveLength(2);
     for (const e of crew) {
@@ -73,7 +75,7 @@ const blocked = (half: number) => {
 };
 
 describe("a guard whose post is in a block", () => {
-  it("stands by it up to 2 m off, and by his door with no room nearer", () => {
+  it("stands by it up to 3 m off, and by his door with no room nearer", () => {
     const near = blocked(1.2);
     for (const d of near.fromCall()) {
       expect(d).toBeGreaterThan(1.2 + 0.38);
@@ -82,11 +84,11 @@ describe("a guard whose post is in a block", () => {
     // The nearest of the twelve places a ring, the rings a quarter of a metre apart, on the car's side.
     for (const d of near.fromCall()) expect(d).toBeCloseTo(1.747, 2);
     for (const d of near.fromCar()) expect(d).toBeGreaterThan(2.5);
-    for (const d of blocked(2.9).fromCar()) expect(d).toBeLessThan(2);
+    for (const d of blocked(3.6).fromCar()) expect(d).toBeLessThan(2);
   });
 
   it("looks for a way from his door again every half second, and goes once there is one", () => {
-    const { sim, block, fromCar } = blocked(2.9);
+    const { sim, block, fromCar } = blocked(3.6);
     const tick = (): number => ctxOf(sim).tick;
     // Out of their clips, and the block away just after the look at a tick of 90.
     expect(until(sim, () => stage(sim) === "engage" && tick() % 90 === 5)).toBe(true);
