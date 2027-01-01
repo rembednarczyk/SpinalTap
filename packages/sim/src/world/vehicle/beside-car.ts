@@ -7,7 +7,7 @@ import { BODY } from "../factory";
 import { solidIndexOf } from "../solid-index";
 import { closestXZ, collidersOf } from "../solids";
 import { driveModeOf } from "./drive-mode";
-import { approachPath, comesWithin, doorSpot, goesThrough, leastAlong } from "./door-approach";
+import { approachPath, doorSpot, goesThrough, leastAlong } from "./door-approach";
 import { type V3, attitude, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import { worldGround } from "./world-car";
@@ -27,7 +27,7 @@ export type Gap = (p: P2) => number;
 const TOUCH = 1e-6;
 
 /** The distance from a box of half-sizes (hx to its right, hz ahead) at `at`, heading `yaw`. */
-export const carGap = (at: P2, yaw: number, hx: number, hz: number): Gap => {
+const boxGap = (at: P2, yaw: number, hx: number, hz: number): Gap => {
   const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
   return (p) => {
     const [dx, dz] = [p.x - at.x, p.z - at.z];
@@ -63,11 +63,11 @@ export const solidGaps = (ctx: SimContext, at: P2, reach: number, y: number): { 
 export const carGaps = (ctx: SimContext, y: number, self: EntityId | null): Gap[] => {
   const out: Gap[] = [];
   for (const v of ctx.world.with("vehicle")) {
-    if (v.id !== self && Math.abs(v.position.y - y) < BODY.height) out.push(carGap(v.position, v.yaw, v.vehicle.half.w, v.vehicle.half.l));
+    if (v.id !== self && Math.abs(v.position.y - y) < BODY.height) out.push(boxGap(v.position, v.yaw, v.vehicle.half.w, v.vehicle.half.l));
   }
   for (const e of ctx.world.with("car") as Iterable<Entity & { car: CarState }>) {
     const half = bodySpec(e.car.model).half;
-    if (e.id !== self && Math.abs(floorOf(e) - y) < BODY.height) out.push(carGap(e.position, e.yaw, half.x, half.z));
+    if (e.id !== self && Math.abs(floorOf(e) - y) < BODY.height) out.push(boxGap(e.position, e.yaw, half.x, half.z));
   }
   return out;
 };
@@ -83,10 +83,8 @@ export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
   gaps.every((g) => g(p) >= (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH);
 
 /** Her body fits all the way `from` -> `to`, as at its end (`fits`): room past something thin is no way there (G-2172). */
-export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean => gaps.every((g) => fitsPiece(g, from, to));
-
-/** The same past one gap, or with `near` no nearer than that (m). */
-export const fitsPiece = (g: Gap, from: P2, to: P2, near = BODY_RADIUS): boolean => !comesWithin(g, from, to, Math.min(BODY_RADIUS, near, g(from)) - TOUCH);
+export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean =>
+  gaps.every((g) => leastAlong(g, from, to) >= Math.min(BODY_RADIUS, g(from)) - TOUCH);
 
 /** The step a gap's slope is read over (m). */
 const SLOPE = 1e-4;

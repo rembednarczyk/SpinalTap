@@ -64,7 +64,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > coming and going as
 {
   "cars": "82 at most, 148 came, 145 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1, TimeSkipped 2",
-  "hashes": "15bbe2bd8852 5dcda6f0ddb5",
+  "hashes": "979d0f4701e3 24eb76e8b0af",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 480,
 }
@@ -92,9 +92,9 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > lanes side by side 
 
 exports[`the traces of the street's traffic (ADR-0133, H5) > passers-by before its nose (seed 1) 1`] = `
 {
-  "cars": "88 at most, 94 came, 6 went",
+  "cars": "89 at most, 95 came, 6 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1, Landed 1",
-  "hashes": "3b800ae2bc28",
+  "hashes": "52d146a7d76e",
   "seen": "stood 181, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 240,
 }
@@ -134,8 +134,8 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > shots in the rush (
 {
   "cars": "64 at most, 72 came, 9 went",
   "events": "CyberwareCapacityChanged 1, Disturbance 3, InteriorLeft 1",
-  "hashes": "5f309fda425c e2cc0c4409e7",
-  "seen": "stood 710, held 0, stopped by a shot 600, fleeing 840, guests 0, aside 0.00 left 0.00 right",
+  "hashes": "56a27d56731f 4952fa529870",
+  "seen": "stood 757, held 0, stopped by a shot 600, fleeing 840, guests 0, aside 0.00 left 0.00 right",
   "steps": 360,
 }
 `;
@@ -144,7 +144,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush by the mar
 {
   "cars": "62 at most, 65 came, 6 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "4c9932cbb79c",
+  "hashes": "ebbf135d8b73",
   "seen": "stood 181, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 240,
 }
@@ -152,10 +152,10 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush by the mar
 
 exports[`the traces of the street's traffic (ADR-0133, H5) > the rush in a queue on the avenue (seed 1) 1`] = `
 {
-  "cars": "87 at most, 91 came, 4 went",
+  "cars": "88 at most, 92 came, 4 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "be11aa9aa707",
-  "seen": "stood 28, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "hashes": "e8272d54c97f",
+  "seen": "stood 20, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 180,
 }
 `;
@@ -214,8 +214,8 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the world slowed an
 {
   "cars": "40 at most, 55 came, 16 went",
   "events": "AbilityActivated 1, AbilityEnded 1, InteractionFocusChanged 2, VehicleHorned 1",
-  "hashes": "648a06a77a47 e65821be48ed 5330d143f9b0",
-  "seen": "stood 249, held 262, stopped by a shot 0, fleeing 0, guests 463, aside 0.00 left 0.93 right",
+  "hashes": "648a06a77a47 e65821be48ed f40f1abe7f85",
+  "seen": "stood 249, held 265, stopped by a shot 0, fleeing 0, guests 463, aside 0.00 left 0.93 right",
   "steps": 900,
 }
 `;

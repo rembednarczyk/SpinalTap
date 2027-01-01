@@ -2,7 +2,7 @@ import type { Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../../world/components";
 import { type GroundField, MAX_WALK_SLOPE, groundOf, heightApart } from "../../world/ground";
-import { STEP_HEIGHT } from "../step";
+import { STEP_HEIGHT } from "../movement-system";
 import { type Detour, FAR, FLEE_FAR_WINDOW, FLEE_WINDOW, type Field, NEAR_WINDOW, type Window, distOf, downhill, fieldFor, grow, growThrough, nearest, outsideWindow } from "./nav-field";
 import { CLEARANCE, NAV_CELL, ON_FLIGHT, type Raster, byLedge, cellCentre, cellIndex, cellRange, pastLedgeOnWay } from "./nav-raster";
 import { wallOnWay } from "./nav-walls";

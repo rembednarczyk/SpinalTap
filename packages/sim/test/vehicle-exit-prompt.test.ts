@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comesWithin, goesThrough, leastAlong } from "../src/world/vehicle/door-approach";
+import { goesThrough, leastAlong } from "../src/world/vehicle/door-approach";
 import { type CarScene, besideCar } from "./push-player-scene";
 import { press } from "./strike-helpers";
 
@@ -103,29 +103,6 @@ describe("a way through a footprint", () => {
     expect(by).toBeGreaterThan(200);
     // The full search looks 83 times each.
     expect(asked / 2000).toBeLessThan(7);
-  });
-  it("is told nearer than a body as the full search tells it, in a few looks (G-2344)", () => {
-    let [within, clear, asked] = [0, 0, 0];
-    for (let i = 0; i < 2000; i++) {
-      const turn = i * 2.399963;
-      const [a, b] = [{ x: Math.cos(i) * 2.5, z: Math.sin(i) * 2.5 }, { x: Math.cos(turn) * 4, z: Math.sin(turn) * 4 }];
-      const { g, asked: looks } = box({ x: 0.2, z: 0.1 }, 0.9, i % 2 ? 1.6 : 0.05);
-      const full = leastAlong(g, a, b) < 0.38;
-      looks.n = 0;
-      expect(comesWithin(g, a, b, 0.38), `way ${i}`).toBe(full);
-      asked += looks.n;
-      if (full) within++;
-      else clear++;
-    }
-    expect(within).toBeGreaterThan(200);
-    expect(clear).toBeGreaterThan(200);
-    expect(asked / 2000).toBeLessThan(10);
-  });
-  it("is nearer than a body at either end alone, and no nearer where it only comes up to one (G-2344)", () => {
-    const { g } = box({ x: 0, z: 0 }, 0.5, 1);
-    const [by, off] = [{ x: 0.8, z: 0 }, { x: 3.5, z: 0.9 }];
-    expect([comesWithin(g, by, off, 0.3 + 1e-6), comesWithin(g, off, by, 0.3 + 1e-6)]).toEqual([true, true]);
-    expect([comesWithin(g, by, off, 0.3 - 1e-6), comesWithin(g, off, by, 0.3 - 1e-6)]).toEqual([false, false]);
   });
   it("touches it with either end alone: slantwise off a side, or up to it", () => {
     const { g } = box({ x: 0, z: 0 }, 0.5, 1);

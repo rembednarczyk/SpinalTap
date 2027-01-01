@@ -91,26 +91,6 @@ export const goesThrough = (g: (p: P2) => number, a: P2, b: P2): boolean => {
   return Math.min(at(0), at(1), at((lo + hi) / 2)) === 0;
 };
 
-/**
- * Does the way a -> b come nearer to `g` than `near` (m): `leastAlong` against it, told as `goesThrough` is as soon as a point of
- * the way does, or none can. Asked of every piece of a walk round a queue of cars (G-2344).
- */
-export const comesWithin = (g: (p: P2) => number, a: P2, b: P2, near: number): boolean => {
-  const at = (k: number): number => g({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
-  const length = Math.hypot(b.x - a.x, b.z - a.z);
-  let [lo, hi] = [0, 1];
-  for (let i = 0; i < 40; i++) {
-    const [m1, m2] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
-    const [g1, g2] = [at(m1), at(m2)];
-    if (Math.min(g1, g2) < near) return true;
-    // Every point left is within two thirds of what is left of the way from either; those dropped are no nearer than one asked.
-    if (Math.max(g1, g2) - near >= ((hi - lo) * length * 2) / 3) return false;
-    if (g1 < g2) hi = m2;
-    else lo = m1;
-  }
-  return Math.min(at(0), at(1), at((lo + hi) / 2)) < near;
-};
-
 const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z), 0);
 
 /**
@@ -145,6 +125,21 @@ const waysRound = (car: CarState, from: P2, to: P2): P2[][] => {
   for (const end of [l, -l]) for (const sx of [-1, 1]) ways.push([me, { x: sx * w, z: end }, to], [me, { x: -sx * w, z: end }, { x: sx * w, z: end }, to]);
   const byLength = ways.filter(clear).sort((a, b) => length(a) - length(b));
   return byLength.map((way) => way.slice(1).map((p) => inWorld(car, p.x, p.z)));
+};
+
+/** The shortest of `waysRound`, or straight there when the box shuts them all. */
+const wayRound = (car: CarState, from: P2, to: P2): P2[] => waysRound(car, from, to)[0] ?? [inWorld(car, to.x, to.z)];
+
+/**
+ * Where a patrol car's crew member at `from` heads for now on its way to `to` (ADR-0116 stage 5b2):
+ * the first point of its way round the car's box (its own door on the car's other side, or its post
+ * across the car) farther than `reach` off it, as a path is followed by its next waypoint once at
+ * one (a guard stops within some 0.3 m of where it heads); `to` itself when the way is clear. The
+ * guards' walk goes round walls, not round a car.
+ */
+export const nextRound = (car: CarState, from: P2, to: P2, reach: number): P2 => {
+  const way = wayRound(car, from, inFrame(car, to));
+  return way.find((p, i) => i === way.length - 1 || Math.hypot(p.x - from.x, p.z - from.z) > reach) ?? to;
 };
 
 /** The way she faces at the door: the car's side (the clip's facing at its start); at the other seat's door, the other way. */

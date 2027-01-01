@@ -5,7 +5,7 @@ import type { Entity } from "../../world/components";
 import { groundOf } from "../../world/ground";
 import { solidIndexOf } from "../../world/solid-index";
 import { type Collider, collidersOf } from "../../world/solids";
-import { STEP_HEIGHT } from "../step";
+import { STEP_HEIGHT } from "../movement-system";
 import { type NavMemo, heldRaster, recall, remember } from "./nav-memo";
 import { navShare, shapesKey, sharedGround, through } from "./nav-share";
 import { CLEARANCE, type Field, LEDGE, NAV_CELL, ON_LEDGE, type Raster, STEPS, type Slices, WALL_DIAGONAL, cellIndex, finish, pastLedge, rasterise, walled } from "./nav-raster";

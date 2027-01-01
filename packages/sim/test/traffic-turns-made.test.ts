@@ -1,8 +1,7 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import type * as LaneRoom from "../src/content/lane-room";
 import type * as Junctions from "../src/content/traffic-junctions";
-import { tightest } from "../src/content/traffic-junctions";
-import { type TrafficRoute, ownEnd, pointAt, routeLoops, slice } from "../src/content/traffic-lane";
+import { type TrafficRoute, ownEnd, pointAt, routeLoops } from "../src/content/traffic-lane";
 
 /**
  * What makes a lane's end a turn into another's lane (G-2288), on lanes of a plain with no street under them: its numbers from both sides.
@@ -131,23 +130,13 @@ describe("a lane's end turned into the lane it meets (G-2288)", () => {
     expect(both.slice(0, 2).map((r) => r.then!.route)).toEqual([2, 2]);
   });
 
-  it("no turn back the way it came, none for a ring, a delivery van or a lane already going on", () => {
+  it("no turn back the way it came, none for a trolleybus, a ring, a delivery van or a lane already going on", () => {
     expect(turned(side(), lane("south", [[3, 60], [3, -60]])).then).toBeUndefined();
+    expect(turned(side({ use: "trolley" }), east(5, 100, { use: "trolley" })).then).toBeUndefined();
     expect(turned(side({ use: "deliveries" }), east(5, 100, { use: "deliveries" })).then).toBeUndefined();
     expect(turned(side({ ring: true }), east(5)).then).toBeUndefined();
     expect(turned(side(), east(5, 100, { ring: true })).then).toBeUndefined();
     expect(turned(side({ then: { route: 1, s: 0 } }), east(5)).then).toEqual({ route: 1, s: 0 });
-  });
-
-  it("a trolleybus into another trolleybus line alone, no tighter than 8 m (G-2326)", () => {
-    const bus = { use: "trolley" } as const;
-    const r = turned(side(bus), east(5, 100, bus));
-    expect(tightest(slice(r.points, ...r.arcs!.at(-1)!))).toBeGreaterThan(7.9);
-    expect(turned(side(bus), east(5)).then).toBeUndefined();
-    expect(turned(side(), east(5, 100, bus)).then).toBeUndefined();
-    // Nearer there is room for a car's turn, not for a bus's.
-    expect(turned(side(), east(1)).then).toBeDefined();
-    expect(turned(side(bus), east(1, 100, bus)).then).toBeUndefined();
   });
 
   it("a lane whose way on starts at its end runs straight on into it, no turn of it", () => {

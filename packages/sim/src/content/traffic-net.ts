@@ -60,15 +60,9 @@ const TROLLEY_STREETS: ReadonlySet<string> = new Set([
 /**
  * The roundabouts the lines go round from one of the network's streets to the next (plan §6): without Rondo Cybulskiego
  * Mełgiewska's lanes ended at its mouths inside the map, and their trolleybuses stood there in the cars' lane while she
- * watched (G-1614). Short, so not under `MIN_TROLLEY`: their lanes only carry the lines on (`lineAlong`). Each from the
- * street whose line comes in to the one it goes out along, by OSM's wires (`trolley_wire=yes`): at Rondo Dmowskiego from
- * Aleja Unii Lubelskiej (w230519119) round the eastern side (w330086795) into Lwowska (w60610291), the map's edge 47 m on
- * (G-1638). Its western side's wires (w184191188) come from Lwowska southbound, which has no line in the game.
+ * watched (G-1614). Short, so not under `MIN_TROLLEY`: their lanes only carry the lines on (`lineAlong`).
  */
-const TROLLEY_RINGS: ReadonlyMap<string, { readonly from: string; readonly to: string }> = new Map([
-  ["Rondo Porucznika Henryka Cybulskiego", { from: "Mełgiewska", to: "Mełgiewska" }],
-  ["Rondo Romana Dmowskiego", { from: "Aleja Unii Lubelskiej", to: "Lwowska" }],
-]);
+const TROLLEY_RINGS: ReadonlySet<string> = new Set(["Rondo Porucznika Henryka Cybulskiego"]);
 const TROLLEY_SPEED = 8.5;
 const TROLLEY_SPACING = 420;
 /** A line of the network kept clear of the streets where the network breaks off (G-1631); it goes on round `TROLLEY_RINGS`. */
@@ -235,9 +229,8 @@ export const chainIdsOf = (routeId: string): string[] => [...routeId.matchAll(/#
 
 /**
  * The stretch of a one-way carriageway a trolleybus line runs along, or null for none. A roundabout carries the lines
- * from the point where the street they come in by ends on it to the one where the street they go out by starts (Rondo
- * Cybulskiego: Mełgiewska in at its western point, out east at its southern); that street carries them on however short it
- * is (Lwowska, 47 m to the map's edge, G-1638). Any other carries them all along but for a
+ * from the point where a street of the network ends on it to its end, where the next street of the line goes on (Rondo
+ * Cybulskiego: Mełgiewska in at its western point, out east at its southern). A street carries them all along but for a
  * stub at the map's edge shorter than `MIN_TROLLEY` past the point where another street of the network starts from it
  * or before the point where one ends on it: the line turns off or comes on there (westbound Mełgiewska into Aleja
  * Andersa, G-1614; eastbound from Andersa, G-1630). OSM hangs the wires the same way: none on Mełgiewska west of Andersa.
@@ -246,14 +239,11 @@ const lineAlong = (c: RoadChain, all: readonly RoadChain[], len: number): readon
   const pts = c.points;
   const lines = all.filter((q) => q !== c && TROLLEY_STREETS.has(q.name));
   const meets = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05;
-  const ring = TROLLEY_RINGS.get(c.name);
-  if (ring) {
-    const k = pts.findIndex((p) => lines.some((q) => q.name === ring.from && meets(p, q.points[q.points.length - 1]!)));
-    const out = pts.findIndex((p, i) => i > k && lines.some((q) => q.name === ring.to && meets(p, q.points[0]!)));
-    return k < 0 || out < 0 ? null : pts.slice(k, out + 1);
+  if (TROLLEY_RINGS.has(c.name)) {
+    const k = pts.findIndex((p, i) => i < pts.length - 1 && lines.some((q) => meets(p, q.points[q.points.length - 1]!)));
+    return k < 0 ? null : pts.slice(k);
   }
-  if (!TROLLEY_STREETS.has(c.name)) return null;
-  if (len < MIN_TROLLEY) return all.some((q) => TROLLEY_RINGS.get(q.name)?.to === c.name && q.points.some((p) => meets(p, pts[0]!))) ? pts : null;
+  if (!TROLLEY_STREETS.has(c.name) || len < MIN_TROLLEY) return null;
   const atEdge = (p: Pt) => !deepInMap(p[0], p[1]);
   let [from, to] = [0, pts.length - 1];
   for (let k = 1; atEdge(pts[0]!) && k < to && polylineLength(pts.slice(0, k + 1)) < MIN_TROLLEY; k++) {
@@ -294,9 +284,9 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
     const offsets = (c.oneway ? c.lanes >= 2 : true) && half >= 2.6 ? [1.6, -1.6] : [parkingShift(c.points, roadHalfWidth(c, 1, NARROW_Q), roadHalfWidth(c, -1, NARROW_Q))];
     offsets.forEach((off, n) => out.push(routeOf(`${id}:${n}`, c.name, "cars", offsetLine(c.points, off), road.speed, cars(len))));
     const line = lineAlong(c, all, len);
-    // A whole street's line has a trolleybus at least. One along part of it or a stub (a roundabout, the way off it) by its own
+    // A whole street's line has a trolleybus at least. One along part of it (a roundabout, the way off a stub) by its own
     // length only, none on a few metres: they would crowd the route it joins, which weighs each lane's density (`compose`).
-    const own = trolley && line === c.points ? Math.max(1, Math.round(len / TROLLEY_SPACING)) : Math.round(polylineLength(line ?? []) / TROLLEY_SPACING);
+    const own = line === c.points ? Math.max(1, Math.round(len / TROLLEY_SPACING)) : Math.round(polylineLength(line ?? []) / TROLLEY_SPACING);
     // A street's line keeps its ends off the streets where the network breaks off (G-1631); a roundabout's runs between two of the network's.
     const lane = line && (TROLLEY_RINGS.has(c.name) ? offsetLine(line, offsets[0]!) : trolleyLine(offsetLine(line, offsets[0]!), c, all));
     if (lane) out.push(routeOf(`${id}:t`, c.name, "trolley", lane, TROLLEY_SPEED, own));

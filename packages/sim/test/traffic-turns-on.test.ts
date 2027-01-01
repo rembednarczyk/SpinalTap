@@ -49,9 +49,7 @@ describe("a car lane ending at a street that runs on past it (G-2288)", () => {
   });
 
   it("each turns along an arc of 4 m and more, bending one way, on the carriageway, and comes in heading the lane's way", () => {
-    // 37 car lanes and Aleja Tysiąclecia's trolleybus line (G-2326).
-    expect(turns.length).toBe(38);
-    expect(turns.filter(({ r }) => r.use === "trolley").map(({ r }) => r.street)).toEqual(["Aleja Tysiąclecia"]);
+    expect(turns.length).toBe(37);
     for (const { r, then, o, arc } of turns) {
       const pts = slice(r.points, arc[0], arc[1]);
       expect(arc[1], r.id).toBeCloseTo(r.length, 2);
