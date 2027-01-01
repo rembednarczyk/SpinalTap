@@ -35,8 +35,10 @@ describe("a pixel's mist out of the tiles", () => {
   });
 
   it("is the first tile's nearer and the last one's further on", () => {
-    expect(at(900, 300, 2)).toEqual(at(900, 300, 10));
-    expect(at(900, 300, 400)).toEqual(at(900, 300, 96));
+    const near = (v: number[]): number[] => v.map((n) => expect.closeTo(n, 6) as number);
+    expect(at(900, 300, 2)).toEqual(near(at(900, 300, 10)));
+    expect(at(900, 300, 400)).toEqual(near(at(900, 300, 96)));
+    expect(at(900, 300, 400)[0]).toBeGreaterThan(2 * at(900, 300, 2)[0]!);
   });
 
   it("is of this eye alone, and only once the tiles are drawn", () => {
@@ -49,9 +51,10 @@ describe("the tiles", () => {
   it("hold the mist on the way through each place, its root's share of the most", () => {
     const asked: number[][] = [];
     const scatter = "uniform float mark;\nvec3 neonScatter(vec3 ray, float dist) { return tell(ray, dist); }";
-    const program = glslProgram(`vec4 gl_FragColor;\n${mistTilesFragment(scatter, MOST)}`, [], { tell: (ray: Value, dist: Value) => (asked.push([...(ray as number[]), dist as number]), [MOST, MOST / 4, 0]) });
-    const draw = (x: number, y: number, tile: number): void => void program.call("main", [], { gl_FragCoord: [x + 0.5, tile * up + y + 0.5, 0, 1], lens: [0.5, 2, 0, 0.1], toWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], cameraPosition: [0, 0, 0], mark: 0 });
-    draw(0, 0, 0);
+    const program = glslProgram(mistTilesFragment(scatter, MOST), [], { tell: (ray: Value, dist: Value) => (asked.push([...(ray as number[]), dist as number]), [MOST, MOST / 4, 0]) });
+    const draw = (x: number, y: number, tile: number): number[] => program.call("main", [], { gl_FragColor: [0, 0, 0, 0], gl_FragCoord: [x + 0.5, tile * up + y + 0.5, 0, 1], lens: [0.5, 2, 0, 0.1], toWorld: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] as unknown as Value, cameraPosition: [0, 0, 0], mark: 0 }).out["gl_FragColor"] as number[];
+    // The light's share of the most, and its root: 1 and a half.
+    expect(draw(0, 0, 0)).toEqual([1, 0.5, 0, 1].map((v) => expect.closeTo(v, 6) as number));
     draw(across - 1, up - 1, deep - 1);
     const way = (x: number, y: number): number[] => [x, y, 1].map((v) => expect.closeTo(v / Math.hypot(x, y, 1), 5) as number);
     // The picture's corners: the lens turned over, its shift taken off.
