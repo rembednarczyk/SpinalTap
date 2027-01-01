@@ -101,7 +101,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (997: ID · ważność · status · pakiet · tytuł)
+## Glitche (998: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1099,6 +1099,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2337 · S4 · potwierdzone · engine · Potrącona na zjeździe Seki skacze o 0,26-0,32 m po 0,30 s lotu
 - G-2338 · S4 · potwierdzone · engine · W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
 - G-2339 · S4 · zgłoszone · engine · Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
+- G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

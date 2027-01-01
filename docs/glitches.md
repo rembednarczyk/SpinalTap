@@ -6584,6 +6584,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: lądowanie w kucnięciu: żaden staw głębiej niż 0,03 m
 
+### G-2340 W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
+- Ważność: S4 · Zasięg: Seki, przewrót albo skok za krawędź
+- Opis: Kontrola #2252 (1.01), symulacja areny, tak samo na main (0,51-0,64 m pod podłogą podestu).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+- Test przyjęcia: lot za krawędź: stopa najwyżej 0,05 m w bryle podestu
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
