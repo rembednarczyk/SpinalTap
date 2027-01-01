@@ -3,8 +3,8 @@ from importlib import import_module
 m=import_module('mk-slad'); N=88; films={}
 def shot(f,b,st,cues=None,aims=(34,54),drawn=False,total=N):
     s=m.one(f,b,st); g=s['figs'][0]; g={**g,'drawn':drawn}
-    s['figs']=[{**g,'at':[.55,0,0],'yaw':.6},{**g,'at':[-.55,0,0],'yaw':-1.57}]; del s['trace']
-    s.update({'from':[0,1.35,5.2],'to':[0,.98,0],'fov':.4,'w':640,'h':720,'total':total,'cues':cues or [{'at':6,'drawn':True},{'at':58,'drawn':False}],'keep':list(range(total))})
+    s['figs']=[{**g,'at':[.58,0,0],'yaw':.6},{**g,'at':[-.3,0,0],'yaw':-1.57}]; del s['trace']
+    s.update({'from':[-.08,1.35,5.2],'to':[-.08,.98,0],'fov':.455,'w':640,'h':720,'total':total,'cues':cues or [{'at':6,'drawn':True},{'at':58,'drawn':False}],'keep':list(range(total))})
     if b!='ostrze' and b!='palka': s['aims']=aims
     return s
 for b in('pistolet','karabin','ostrze','palka'):

@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { it } from "vitest";
 import { VertexBuffer, LoadAssetContainerAsync } from "../src/babylon";
+import "@babylonjs/loaders/glTF/2.0";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import * as head from "../src/renderer/head-form";
@@ -9,36 +10,36 @@ import * as fringe from "../src/renderer/fringe-shade";
 import { readSourceMaterial } from "../src/renderer/source-material";
 import { GAME_MODEL_FILES, modelScene, serveModels } from "./game-models";
 import { vi } from "vitest";
+
+import * as oldFringe from "../src/renderer/zz-fringe-old";
+import * as oldHead from "../src/renderer/zz-head-old";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+const bytesOf = (t) => t._texture?._bufferView ?? t.getInternalTexture()?._bufferView;
+const load = async (url) => LoadAssetContainerAsync(new Uint8Array(await (await fetch(url)).arrayBuffer()), modelScene(), { pluginExtension: ".glb" });
 it("probe", { timeout: 200000 }, async () => {
   serveModels();
   const out = [];
-  for (const url of GAME_MODEL_FILES) {
-    const scene = modelScene();
-    const lib = new ModelLibrary(scene, new ToonMaterials(scene, { sheet: false }));
-    const res = await (await fetch(url)).arrayBuffer();
-    const c = await LoadAssetContainerAsync(new Uint8Array(res), scene, { pluginExtension: ".glb" });
-    const t0 = performance.now();
-    const shades = fringe.fringeShades(c);
-    const t1 = performance.now();
-    const rows = [...shades].map(([m, t]) => { const b = t._texture?._bufferView ?? t.getInternalTexture()?._bufferView; let n = 0; for (const v of b ?? []) if (v !== 128) n++; return [m.name, m.material.name, b?.length, n, m.getTotalVertices(), m.getIndices().length]; });
-    const before = new Map(c.meshes.filter((m) => m.getTotalVertices() > 0).map((m) => [m, Array.from(m.getVerticesData(VertexBuffer.NormalKind) ?? [])]));
-    const t2 = performance.now();
-    head.roundHeads(c);
-    const t3 = performance.now();
-    // seam: body skin corners at the head's
-    const skin = [...before.keys()].filter((m) => m.material && readSourceMaterial(m.material).part === "skin");
-    const heads = skin.filter((m) => /\bface(\b|_)/i.test(m.name) || /_face_/i.test(m.material.name)), bodies = skin.filter((m) => !heads.includes(m));
-    const key = (p, i) => [0, 1, 2].map((k) => Math.round(p[3 * i + k] * 1e5)).join();
-    const seam = [];
-    for (const h of heads) for (const b of bodies) {
-      const p = h.getVerticesData("position"), q = b.getVerticesData("position"), nh = h.getVerticesData("normal"), nb = b.getVerticesData("normal"), ob = before.get(b), oh = before.get(h);
-      const at = new Map([...new Set(h.getIndices())].map((i) => [key(p, i), i]));
-      let n = 0, was = 0, now = 0, max = 0;
-      const ang = (a, i, c, j) => Math.acos(Math.max(-1, Math.min(1, a[3 * i] * c[3 * j] + a[3 * i + 1] * c[3 * j + 1] + a[3 * i + 2] * c[3 * j + 2]))) * 57.3;
-      for (const i of new Set(b.getIndices())) { const j = at.get(key(q, i)); if (j === undefined) continue; n++; was += ang(ob, i, oh, j); const a = ang(nb, i, nh, j); now += a; max = Math.max(max, a); }
-      seam.push([h.name, b.name, n, was / n, now / n, max]);
-    }
-    out.push({ url, fringe: t1 - t0, heads: t3 - t2, rows, seam, meshes: before.size });
+  for (let round = 0; round < 2; round++) for (const url of GAME_MODEL_FILES) {
+    const [a, b] = [await load(url), await load(url)];
+    const time = (f) => { const t = performance.now(); const v = f(); return [v, Math.round(performance.now() - t)]; };
+    const [sa, ta] = time(() => oldFringe.fringeShades(a));
+    const [sb, tb] = time(() => fringe.fringeShades(b));
+    const [, ha] = time(() => oldHead.roundHeads(a));
+    const [, hb] = time(() => head.roundHeads(b));
+    const rows = [];
+    a.meshes.forEach((m, i) => {
+      if (!sa.has(m)) return;
+      const x = bytesOf(sa.get(m)), y = sb.get(b.meshes[i]) ? bytesOf(sb.get(b.meshes[i])) : null;
+      let lost = 0, more = 0, worst = 0;
+      for (let k = 0; k < x.length; k++) { const q = y ? y[k] : 128; if (x[k] === q) continue; if (x[k] !== 128) lost++; else more++; worst = Math.max(worst, x[k] !== 128 ? Math.abs(x[k] - q) : 0); }
+      // what it covers, and of that what differs
+      const big = { at: [-9, -9, -9, 9, -9, -9, 0, 9, -9].map((v) => v), faces: [0, 1, 2] };
+      rows.push([m.name, y ? "map" : "none", "own texel changed", lost, "by", worst, "outside", more]);
+    });
+    let normals = 0;
+    a.meshes.forEach((m, i) => { const x = m.getVerticesData?.("normal"), y = b.meshes[i].getVerticesData?.("normal"); if (!x) return; for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) { normals++; break; } });
+    out.push({ url, fringe: ta + " -> " + tb, heads: ha + " -> " + hb, maps: new Set(sa.values()).size + " -> " + new Set(sb.values()).size, normals, rows: round ? rows : [] });
+    a.dispose(); b.dispose();
   }
-  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/c4/sonda-c4.json", JSON.stringify(out, null, 1));
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/c4/sonda-c4.json", JSON.stringify(out));
 });
