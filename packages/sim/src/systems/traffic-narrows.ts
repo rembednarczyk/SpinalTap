@@ -73,26 +73,24 @@ export const narrowsOf = (A: readonly Sample[], pa: Half, B: readonly Sample[], 
   const cells = [...inA.values()].map(({ cx, cz, at }) => ({ at, round: [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => inB.get(`${cx + i}:${cz + j}`)?.at ?? [])) }));
   // Lanes side by side going one way meet all along and never oncoming: most pairs end here, the headings alone read.
   if (!cells.some(({ at, round }) => at.some((p) => round.some((q) => facingOf(p, q) <= ONCOMING && meet(p, pa, q, pb))))) return [];
+  const add = (to: Box[], b: Box): void => {
+    const known = to.find((k) => near(k, b, room, oRoom));
+    if (known) join(known, b);
+    else to.push(b);
+  };
   let boxes: Box[] = [];
   for (const { at, round } of cells)
     for (const p of at)
       for (const q of round) {
         if (!meet(p, pa, q, pb)) continue;
         const facing = facingOf(p, q);
-        const one: Box = { from: p.s, to: p.s, oFrom: q.s, oTo: q.s, least: facing, most: facing };
-        const known = boxes.find((b) => near(b, one, room, oRoom));
-        if (known) join(known, one);
-        else boxes.push(one);
+        add(boxes, { from: p.s, to: p.s, oFrom: q.s, oTo: q.s, least: facing, most: facing });
       }
   // Grown, two boxes may have come within a car of each other: joined until none is.
   for (let n = -1; n !== boxes.length; ) {
     n = boxes.length;
     const kept: Box[] = [];
-    for (const b of boxes) {
-      const known = kept.find((k) => near(k, b, room, oRoom));
-      if (known) join(known, b);
-      else kept.push(b);
-    }
+    for (const b of boxes) add(kept, b);
     boxes = kept;
   }
   // Facing each other all through it: lanes that cross or merge there take turns by their own rules (`yieldAtCrossing`).

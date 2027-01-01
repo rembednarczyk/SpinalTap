@@ -69,6 +69,27 @@ describe("where two oncoming vehicles do not fit side by side (G-2375)", () => {
     expect(gap(counts[two]!)).toBeGreaterThan(room);
     expect(gap(counts[two]!)).toBeLessThanOrEqual(room + 1);
   });
+
+  it("leaves a car its room along either of the two lanes, and is the same place in whatever order the lane is read", () => {
+    // The other way round: the lane that swings in is the first now.
+    const swings = (apart: number) => line(60, 0, -1, 0, 60).map((p) => ({ ...p, z: p.x > 40 || p.x < 40 - apart ? 1.5 : 9 }));
+    const east = line(0, 0, 1, 0, 60);
+    expect([5, 12].map((apart) => narrowsOf(swings(apart), body, east, body).length)).toEqual([1, 2]);
+    expect([5, 12].map((apart) => narrowsOf(east, body, swings(apart), body).length)).toEqual([1, 2]);
+    // Its two ends first, its middle last: two places until the middle joins them.
+    const west = line(60, 1, -1, 0, 60);
+    const mixed = [...east.slice(0, 12), ...east.slice(-12), ...east.slice(12, -12)];
+    expect(narrowsOf(mixed, body, west, body)).toEqual(narrowsOf(east, body, west, body));
+    expect(narrowsOf(east, body, west, body)).toHaveLength(1);
+  });
+
+  it("leaves a crossing farther along the same two lanes to the crossing's own turns", () => {
+    const a = (120 * Math.PI) / 180;
+    const both = [...line(20, 1, -1, 0, 10), ...line(80 - 10 * Math.cos(a), -10 * Math.sin(a), Math.cos(a), Math.sin(a), 20, 50)];
+    const found = narrowsOf(line(0, 0, 1, 0, 100), body, both, body);
+    expect(found).toHaveLength(1);
+    expect(found[0]!.to).toBeLessThan(40);
+  });
 });
 
 /** The lanes round Chmielna's bend, by where they run there: down from Bolesława Prusa and the other way. */
@@ -98,6 +119,12 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     // The same place from the other side, and none of a lane with itself.
     expect(narrowsBetween(at(2, DOWN, 0, 0), at(1, UP, 0, 0))).toEqual([{ from: n.oFrom, to: n.oTo, oFrom: n.from, oTo: n.to }]);
     expect(narrowsBetween(at(1, UP, 0, 0), at(2, UP, 50, 0))).toEqual([]);
+  });
+
+  it("is read by the widest body of each lane: two trolleybuses share two places on Krakowskie Przedmieście", () => {
+    const lanes = TRAFFIC_ROUTES.flatMap((t, i) => (t.use === "trolley" && projectOn(t.points, -429, -76).d < 3.5 ? [i] : []));
+    const places = lanes.flatMap((a) => lanes.flatMap((b) => (a < b ? [narrowsBetween(at(1, a, 0, 0, "trolleybus"), at(2, b, 0, 0, "trolleybus")).length] : [])));
+    expect(places).toContain(2);
   });
 
   it("one on it goes on, the other waits a metre before it", () => {
