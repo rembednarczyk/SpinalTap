@@ -6694,6 +6694,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: w podanych scenach skok głowy i bioder do 0,20 m na klatkę przy 60 kl./s i 0,35 m przy 30, staw najwyżej 3 cm pod ziemią
+- 1.01, 19:00: kopnięcie i mocny cios kończą przewrót jak unik (c11963c74): 304 kopnięcia i 128 kopnięć z trafieniem najwyżej 0,2 cm gorzej niż main. Zostaje mocny cios: stopa w pojedynczych chwilach do 15 cm w ziemi (main do 10), oraz kopnięcie zaczęte jeszcze w locie (0,30 m na klatkę przy 60 kl./s, main do 1,95).
 
 ### G-2368 Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony, noga nie sięga celu
 - Ważność: S3 · Zasięg: kopnięcie Seki w sprincie, widok z trzeciej osoby
@@ -6701,6 +6702,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: w sprincie poza ciosu to kickFlying w obu widokach, stopa kopiąca w chwili ciosu co najmniej 0,8 m przed biodrami, skok głowy i bioder w klatce nie większy niż w kopnięciu ze skoku, po ciosie stopy wracają na ziemię
+- 1.01: druga wada tego samego kopnięcia: kopiąca stopa ma wciąż wysokość z klipu chodu, więc fullFeet ściąga biodra o ok. 20 cm, a przy zmianie szybkości puszcza je w klatce (18 cm). Dla kopnięcia po lądowaniu naprawia to liftFoot w full-pose.ts (#2260); przy zmianie kopnięcia objąć nim każde, obie stopy w kickFlying.
 
 ### G-2369 Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:409 i 450)
 - Ważność: S3 · Zasięg: kamizelka kuloodporna na postaciach
@@ -6715,6 +6717,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: rękojeść pałki do 15 mm od kurtki, strzelba w kucaniu do 50 mm, pas widoczny na całym obwodzie w kucaniu i biegu
+
+### G-2371 Kopnięcie w trakcie uniku rzuca ciałem: 0,69 m na klatkę przy 60 kl./s, 1,22 m przy 30
+- Ważność: S3 · Zasięg: kopnięcie zaczęte w uniku (przewrocie na ziemi)
+- Opis: Pomiar przy kontroli #2260, na main tak samo: kopnięcie 0,35 s po początku uniku. Podobna przyczyna jak w przewrocie po lądowaniu: kopnięcie kładzie się na klipie przewrotu. Kierunek: cios zaczyna się po uniku albo unik kończy się przejściem o ograniczonej szybkości jak w strikeOutOfLanding (air-clips.ts).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: kopnięcie w 0,05-0,8 s uniku: głowa i biodra najwyżej 0,15 m na klatkę przy 60 kl./s i 0,3 przy 30
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
