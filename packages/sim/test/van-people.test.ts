@@ -196,6 +196,12 @@ describe("what a delivery van reads before it", () => {
       expect(allowed(-VAN.l + 0.01, by, who)).toBe(0);
     }
   });
+
+  it("is nobody past how far it looks, 4 m before its nose as it stands", () => {
+    const who = { passerby: { lane: {} } } as unknown as Partial<Entity>;
+    expect(allowed(VAN.l + 4.05, 0, who)).toBe(Infinity);
+    expect(allowed(VAN.l + 3.95, 0, who)).toBeLessThan(Infinity);
+  });
 });
 
 describe("the places residents stand and sit at", () => {
