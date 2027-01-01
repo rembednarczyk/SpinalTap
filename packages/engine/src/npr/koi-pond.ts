@@ -22,7 +22,7 @@ export const POND = {
   /** The bar's door between its windows, in the wall's own metres: its middle along it, its frame's half width and its frame's top. The frame has no underside, so the wall in it shows as a slit over the door: dark, not water. */
   door: { u: 10.8, half: 1.24, top: 1.76 },
   /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; where along it its panes are, with no pier, door or lamp in them: what lies in their face is the aquarium's whatever its colour, the carp too; how many times its light it gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour its water loses and the tint of the carp on the stone, which blurs their red away, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
-  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], panes: [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]], gives: { stone: 3.5, water: 0.79 }, pale: 0.1, carp: [1.95, 0.85, 0.68], bands: { dark: 0.85, more: 0.15 }, phone: 1.65 },
+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], panes: [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]], gives: { stone: 3.5, water: 0.82 }, pale: 0.1, carp: [2.15, 0.95, 0.75], bands: { dark: 0.85, more: 0.15 }, phone: 1.6 },
 } as const;
 
 /** The seconds the fish swim by. */
