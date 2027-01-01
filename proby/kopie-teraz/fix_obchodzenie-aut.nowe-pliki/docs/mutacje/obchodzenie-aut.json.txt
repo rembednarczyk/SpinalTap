@@ -1,0 +1,5 @@
+{
+  "opis": "G-2344, G-2343, G-2345: droga wokół stojących aut liczona leniwie, cel w szparze przy aucie, wysiadanie po wolnej stronie",
+  "testy": ["packages/sim/test/round-cars.test.ts"],
+  "mutacje": []
+}
