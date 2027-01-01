@@ -8,12 +8,12 @@ import { SETTLE_FRAMES } from "../src/npr/shadow-maps";
 /** Seen only by the moon camera: the main view does not count in the meshes' render counters. */
 const SHADOW_ONLY = 0x10000000;
 
-const setup = () => {
+const setup = (apart = false) => {
   const scene = new Scene(new NullEngine({ renderWidth: 320, renderHeight: 200, textureSize: 512, deterministicLockstep: false, lockstepMaxSteps: 1 }));
   const view = new FreeCamera("view", new Vector3(0, 30, -30), scene);
   view.setTarget(Vector3.Zero());
   scene.activeCamera = view;
-  const shadow = new MoonShadow(scene, NIGHT_RIG, 28, 256);
+  const shadow = new MoonShadow(scene, NIGHT_RIG, 28, 256, apart);
   const building = MeshBuilder.CreateBox("building", { size: 4 }, scene);
   building.position.set(3, 2, 3);
   shadow.addStaticCaster(building);
@@ -59,6 +59,22 @@ describe("moon shadow keeps the static casters between frames (plan 14.11, step 
       t.frame(at);
     }
     expect(t.dynamics()).toBe(40);
+  });
+
+  it("apart (the sheet shading, ADR-0142): a map of its own for the statics from the first frame on, walking too", () => {
+    const t = setup(true);
+    t.frame(new Vector3(0, 0, 0));
+    const split = () => (t.shadow as unknown as { maps: { split: boolean } }).maps.split;
+    expect([split(), t.dynamics()]).toEqual([true, 1]);
+    for (let i = 0; i < 10; i++) t.frame(new Vector3(0, 0, 0));
+    const before = t.statics();
+    for (let i = 1; i <= 5; i++) {
+      t.frame(new Vector3(i * 0.5, 0, 0));
+      expect(split()).toBe(true);
+    }
+    expect([t.statics(), t.dynamics()]).toEqual([before + 5, 16]);
+    for (let i = 0; i < 20; i++) t.frame(new Vector3(2.5, 0, 0));
+    expect(t.statics()).toBe(before + 5);
   });
 
   it("moving the square by a texel draws the statics again, every frame it moves", () => {

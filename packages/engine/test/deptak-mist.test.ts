@@ -27,7 +27,7 @@ describe("the steam out of the manholes", () => {
     texture2D: (_, at) => [grain(...(at as [number, number])), 0, 0, 0],
   });
   const call = (name: string, args: readonly Value[], eye: V3, time = 0, much = 1): number[] =>
-    program.call(name, args, { neonMist: 0, neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], grains: 0, neonAir: [STREET, 8, 1, 96], neonSteam: [time, much, 0, 0], cameraPosition: [...eye] }).value as number[];
+    program.call(name, args, { neonMist: 0, grains: 0, neonAir: [STREET, 8, 1, 96], neonSteam: [time, much, 0, 0], cameraPosition: [...eye] }).value as number[];
   /** Looked at along x from \`off\` metres before a column, \`up\` metres over its foot and \`aside\` of its middle line. */
   const card = (k: number, o: { off?: number; up?: number; aside?: number; behind?: number } = {}): number[] => {
     const [x, z, tall] = COLUMNS[k]!;

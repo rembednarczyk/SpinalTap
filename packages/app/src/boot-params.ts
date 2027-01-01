@@ -55,6 +55,8 @@ export interface BootParams {
    * paint until it is decided on with the whole look in place, the fronts until P3a is accepted, and the neons' light on the people until the user has seen it. Null: the player's look.
    */
   readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean; readonly neons: boolean; readonly wet: boolean; readonly figures: boolean } | null;
+  /** `?shading=sheet`: the characters in the new shading, flat patches of light and shade as on an animator's sheet (ADR-0142). Null: today's. */
+  readonly shading: "sheet" | null;
   /**
    * `?tekstury=ktx2|zwykle`: the characters' textures, compressed in the graphics card or as they are (ADR-0076); wins over
    * the saved setting. The crowd trial without it takes them as they are, so its measurements compare whatever is saved.
@@ -172,6 +174,7 @@ export const bootParams = (search: string): BootParams => {
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
     look: lookOf(params.get("look")),
+    shading: oneOf(["sheet"], params.get("shading")),
     textures: texturesOf(params.get("tekstury")) ?? (crowdTrial ? "standard" : null),
     crowdTrial,
     cost,
@@ -180,8 +183,9 @@ export const bootParams = (search: string): BootParams => {
 };
 
 /** What of the renderer's options the address tries out, each left out where the address does not name it. */
-export const tryOuts = ({ cover, look, fullMotion }: Pick<BootParams, "cover" | "look"> & Partial<Pick<BootParams, "fullMotion">>): { coverPreview?: NonNullable<BootParams["cover"]>; fullMotion?: false; look?: NonNullable<BootParams["look"]> } => ({
+export const tryOuts = ({ cover, look, shading, fullMotion }: Pick<BootParams, "cover" | "look"> & Partial<Pick<BootParams, "fullMotion" | "shading">>): { coverPreview?: NonNullable<BootParams["cover"]>; fullMotion?: false; look?: NonNullable<BootParams["look"]>; shading?: "sheet" } => ({
   ...(cover ? { coverPreview: cover } : {}),
   ...(fullMotion === false ? { fullMotion } : {}),
   ...(look ? { look } : {}),
+  ...(shading ? { shading } : {}),
 });

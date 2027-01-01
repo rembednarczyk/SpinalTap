@@ -91,26 +91,6 @@ export const goesThrough = (g: (p: P2) => number, a: P2, b: P2): boolean => {
   return Math.min(at(0), at(1), at((lo + hi) / 2)) === 0;
 };
 
-/**
- * Does the way a -> b come nearer to `g` than `near` (m): `leastAlong` against it, told as `goesThrough` is as soon as a point of
- * the way does, or none can. Asked of every piece of a walk round a queue of cars (G-2344).
- */
-export const comesWithin = (g: (p: P2) => number, a: P2, b: P2, near: number): boolean => {
-  const at = (k: number): number => g({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
-  const length = Math.hypot(b.x - a.x, b.z - a.z);
-  let [lo, hi] = [0, 1];
-  for (let i = 0; i < 40; i++) {
-    const [m1, m2] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
-    const [g1, g2] = [at(m1), at(m2)];
-    if (Math.min(g1, g2) < near) return true;
-    // Every point left is within two thirds of what is left of the way from either; those dropped are no nearer than one asked.
-    if (Math.max(g1, g2) - near >= ((hi - lo) * length * 2) / 3) return false;
-    if (g1 < g2) hi = m2;
-    else lo = m1;
-  }
-  return Math.min(at(0), at(1), at((lo + hi) / 2)) < near;
-};
-
 const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z), 0);
 
 /**
