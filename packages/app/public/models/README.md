@@ -7,7 +7,7 @@ i użycie komercyjne dozwolone, bez wymogu atrybucji); `ganger.vrm` (Base_Male),
 
 | Plik | Źródło | Licencja | Rola |
 |---|---|---|---|
-| `seki.vrm` | AvatarSample_D (千駄ヶ谷渋) | VRoid Hub 1.0 | Seki |
+| `seki.vrm` | generator postaci (`tools/blender/characters/seki`, ADR-0132 E8s) na ciele i szkielecie AvatarSample_D (千駄ヶ谷渋, `chars/seki/baza.vrm`); twarz, włosy, ubranie, wszczepy i tekstury własne | VRoid Hub 1.0 | Seki; ten sam plik co `tools/blender/characters/chars/seki/seki-obraz.vrm` |
 | `kaito.vrm` | Sakurada Fumiriya (桜田 史利矢) | VRoid Hub 1.0 | Kaito, fixer |
 | `ganger.vrm` | Base_Male | CC0 | gangerzy Hebi |
 | `civilian.vrm` | Sendagaya Shino (千駄ヶ谷篠) | VRoid Hub 1.0 | cywile |
