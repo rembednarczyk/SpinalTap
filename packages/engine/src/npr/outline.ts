@@ -32,10 +32,10 @@ const DEPTH_STEPS = 2 ** 24;
 
 /**
  * The line round the frame of a pair of glasses (ADR-0142), its most (m): thinner than a pixel from two metres, the frame alone went out in dashes. As wide round it as
- * `px` of a pixel (720 lines), so a frame of a millimetre and a half stays a whole line; past `far` (m, from, to) it is gone, or the glasses were a black blot.
+ * `px` of a pixel (720 lines), so a frame of a millimetre and a half stays a whole line (half a pixel each side was a row of dots from two metres); past `far` (m, from, to) it is gone, or the glasses were a black blot.
  */
 export const SHEET_GLASS_WIDTH = 0.0025;
-const GLASS = { px: 0.5, far: [3.2, 5], behind: 0.003 } as const;
+const GLASS = { px: 0.75, far: [3.2, 5], behind: 0.003 } as const;
 
 type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly part?: string | null; readonly alphaBlend?: boolean } } } | null;
 

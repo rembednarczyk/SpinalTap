@@ -14,8 +14,8 @@ import type { LightingRig } from "./lighting";
 
 /** The define of the pass and of the materials, which mark the characters and the lights. */
 export const PAINTED_INK = "PAINTED_INK";
-/** The alpha the scene's target holds: 1 the world, `figure` a character, `firm` a thing drawn in the characters' line, `glow` a light. */
-export const INK_MARK = { figure: 0.875, firm: 0.925, glow: 0 } as const;
+/** The alpha the scene's target holds: 1 the world, `figure` a character, `gleam` a gleam on its glasses, which has no line (sheet shading, ADR-0142), `firm` a thing drawn in the characters' line, `glow` a light. */
+export const INK_MARK = { figure: 0.875, gleam: 0.83, firm: 0.925, glow: 0 } as const;
 /**
  * Reading the marks back. A pixel on an edge holds a mix of two, in halves or in quarters: `QualityTier.msaa` asks for two
  * samples and the driver may give four. The depth and the normals have one sample, so half of every edge lies on such pixels,
@@ -23,12 +23,13 @@ export const INK_MARK = { figure: 0.875, firm: 0.925, glow: 0 } as const;
  * over `world` the bare world; down to `figure` a character's edge before the world; down to `tinge` the world with a
  * quarter of a light in it; below, a light, but for the character's own edge before a light (`mixes`, each give or take its
  * second number). Under `pure` nothing else has a part in the pixel. `firm` reads as a figure in all of its mixes as well;
- * from `person` down a pixel is a character's alone.
+ * from `person` down a pixel is a character's alone, and from `gleam` down it is a gleam's.
  */
 export const INK_READ = {
   world: 0.985,
   person: 0.9,
   figure: 0.8,
+  gleam: 0.86,
   tinge: 0.7,
   mixes: [[INK_MARK.figure * 0.75, 0.04], [INK_MARK.figure * 0.5, 0.03], [INK_MARK.figure * 0.25, 0.015]],
   pure: 0.1,
@@ -48,6 +49,9 @@ export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
   gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : duskFirm(kept, dist) > 0.0 ? ${INK_MARK.firm} : 1.0);
 #else
   gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : 1.0);
+#endif
+#ifdef SHEET
+  if (dot(vNormal, vNormal) < 0.5) gl_FragColor.a = ${INK_MARK.gleam};
 #endif
 `;
 
@@ -229,6 +233,11 @@ float inkPerson(float alpha) {
   return step(${f(INK_READ.figure)}, alpha) * step(alpha, ${f(INK_READ.person)});
 }
 
+/** Whether a mark is that of a gleam on a pair of glasses. */
+float inkGleam(float alpha) {
+  return inkPerson(alpha) * step(alpha, ${f(INK_READ.gleam)});
+}
+
 /** The characters' line, today's: x the line, y how much of it is an outline, z how bright it is behind that, w whether it is a character's. */
 vec4 figureLine(vec3 n, float d, float alpha) {
   vec2 o = texel * lineParams.x;
@@ -277,13 +286,15 @@ vec4 figureLine(vec3 n, float d, float alpha) {
       vec2 to = i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y);
       float lock = depthAt(vUV + to);
       float drop = d - lock - max(lock - depthAt(vUV + to * 2.0), 0.0);
-      if (lock <= 0.0 || drop < ${f(INK.hem.drop[0])} || inkTurn(n, vUV + to) > 0.5) continue;
+      if (lock <= 0.0 || drop < ${f(INK.hem.drop[0])} || inkTurn(n, vUV + to) > 0.5 || inkGleam(markAt(vUV + to)) > 0.5) continue;
       vec3 a = sceneAt(vUV - to), b = sceneAt(vUV + to * 2.0);
       crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(${f(INK.hem.lock[0])}, ${f(INK.hem.lock[1])}, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(0.03, 0.08, a.r - a.g) * (1.0 - smoothstep(0.03, 0.08, b.r - b.g)));
     }
   }
 #endif
 #ifdef SHEET_INK
+  crease *= 1.0 - inkGleam(alpha);
+  outline *= 1.0 - inkGleam(alpha);
   // Skin from afar: a face a few pixels high has its eyes and its mouth, a turn of its planes is a stain there.
   vec3 own = sceneAt(vUV);
   crease *= 1.0 - ${f(INK.bare.less)} * person * smoothstep(${f(INK.bare.from[0])}, ${f(INK.bare.from[1])}, d) * smoothstep(0.03, 0.08, own.r - own.g) * smoothstep(0.0, 0.03, own.g - own.b);
