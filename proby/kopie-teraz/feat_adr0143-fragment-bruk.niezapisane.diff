@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
-index d0b266fc1..168b745ac 100644
+index d0b266fc1..645dfabf7 100644
 --- a/packages/engine/src/npr/koi-pond.ts
 +++ b/packages/engine/src/npr/koi-pond.ts
 @@ -21,8 +21,8 @@ export const POND = {
@@ -8,8 +8,8 @@ index d0b266fc1..168b745ac 100644
    door: { u: 10.8, half: 1.24, top: 1.76 },
 -  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how much of its light its water gives there and how much of its colour it loses: at full it outshone the bar. */
 -  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: 0.8, pale: 0.35 },
-+  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how much of its light its water gives there, how much of its colour it loses (at full it outshone the bar), and the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`): its panes are to be read in the stone. */
-+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: { stone: 3.2, water: 0.72 }, pale: 0.1, bands: { dark: 0.85, more: 0.15 } },
++  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how many times its light its water gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour it loses, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: { stone: 3.5, water: 0.84 }, pale: 0.14, bands: { dark: 0.85, more: 0.15 }, phone: 1.9 },
  } as const;
  
  /** The seconds the fish swim by. */
@@ -28,3 +28,38 @@ index e34e4f390..05cc3ab48 100644
    }
  ${grid ? `  light = max(light, air * ${f(L.faint.more)} * smoothstep(${L.faint.past.map(f).join(", ")}, hit) * (1.0 - smoothstep(${L.faint.far.map(f).join(", ")}, away)) * smoothstep(${L.faint.from.map(f).join(", ")}, wetNoise(vec2(atan(look.y, look.x) * ${f(L.faint.many)}, away * ${f(L.faint.long)})) * (0.7 + 0.6 * roll)));
  ` : ""}  gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
+diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
+index 9ba8f4573..fa34c3ced 100644
+--- a/packages/engine/src/renderer/mapcity/neon-sources.ts
++++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
+@@ -3,10 +3,12 @@ import { DUSK_LOOK } from "../../npr/dusk-look";
+ import type { NeonSource } from "../../npr/neon-field";
+ import { shopLight, shopWide, warmFront } from "../../npr/shop-fronts";
+ import { onClinicWall } from "../../npr/worn-mark";
++import { POND } from "../../npr/koi-pond";
+ import type { MeshSink } from "../mesh-sink";
+ import type { WetPane } from "../../npr/wet-panes";
+ import { type FacadeFrame, type Wall, hiddenWall, seedBin } from "./facade-frame";
+ import { doorwaysOn } from "./facade-plan";
++import { pondReach } from "./koi-wall";
+ import { ROD_SEED } from "./neon-curtain";
+ import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
+ 
+@@ -210,13 +212,16 @@ export const shopSources = (frames: readonly FacadeFrame[], countsOn: CountsOn =
+   });
+ };
+ 
++/** Is the front from `from` metres on along its wall one of the aquarium's? */
++const pondFront = (f: FacadeFrame, w: Wall, from: number): boolean => from < (pondReach(f, w, w.bay * shopWide(seedBin(f.style.seed))) ?? 0);
++
+ /** The panes of the lit shop fronts, for a wet street that mirrors them without a pass (ADR-0143 P1c): as `facadeGlass` cuts them out of the wall. */
+ export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): WetPane[] =>
+   litFronts(frames, countsOn).flatMap(({ f, w, from, to, light }, i) => {
+     const half = 0.45 * (to - from);
+     if (half < 0.3 || f.ground < 1.6) return [];
+     const t = (0.5 * (from + to)) / w.length;
+-    return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: linear(light), seed: i % 97 }];
++    return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: pondFront(f, w, from) ? (linear(light).map((c) => c * POND.street.phone) as unknown as Colour) : linear(light), seed: i % 97 }];
+   });
+ 
+ /** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, those of the street as high as its point light and those of the wall right by it, or a lamp's one; `light` is what it has for the point lights. */

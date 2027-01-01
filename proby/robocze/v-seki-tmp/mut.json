@@ -1,0 +1,119 @@
+{
+ "opis": "weryfikator: wejście Seki, miejsca nieobjęte przez autora",
+ "testy": [],
+ "mutacje": [
+  {
+   "nazwa": "broń długa nie pyta ciała (podłączenie)",
+   "plik": "packages/engine/src/renderer/two-hand-hold.ts",
+   "tekst": "recoilBack(rig), rig.armsOut?.room);",
+   "zamiana": "recoilBack(rig));",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/chest-stock.test.ts",
+    "packages/engine/test/two-hand-hold.test.ts",
+    "packages/engine/test/two-hand-motion.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/reload-motion.test.ts",
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wgniecenie poza klipem nie zapisane",
+   "plik": "packages/engine/src/renderer/upper-fit.ts",
+   "tekst": "Math.max(turned, kicked, w)",
+   "zamiana": "Math.max(turned, kicked)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "oko Seki bez wycięcia",
+   "plik": "packages/engine/src/renderer/model-holes.ts",
+   "tekst": "|_Body_|Eye_Mech/",
+   "zamiana": "|_Body_/",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-holes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pas między rzędami kurtki niewidziany",
+   "plik": "packages/engine/src/renderer/cloth-room.ts",
+   "tekst": "[-0.03, -0.015, 0, 0.015, 0.03] as const",
+   "zamiana": "[0] as const",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/cloth-room.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/seki-trousers.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń na udzie nie wciska spodni",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "(s.rig.armsOut.noSkirt ? -GIVES.still : 0)",
+   "zamiana": "0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odstęp kurtki 8 mm jak dotąd",
+   "plik": "packages/engine/src/renderer/garment-fit.ts",
+   "tekst": "GARMENT_LIFT = 0.0095",
+   "zamiana": "GARMENT_LIFT = 0.008",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/garment-assets.test.ts"
+   ]
+  },
+  {
+   "nazwa": "środek fartucha znów średnią punktów",
+   "plik": "packages/engine/src/renderer/model-apron.ts",
+   "tekst": "  centre.addInPlace(right.scale((left + far) / 2 - Vector3.Dot(centre, right)));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-frame.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wzrost w kamerze po staremu",
+   "plik": "packages/engine/src/camera/body-fade.ts",
+   "tekst": "FIGURE_HEIGHT = 1.65",
+   "zamiana": "FIGURE_HEIGHT = 1.68",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/seki-eyes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przedramię bez ustępowania ubrania",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "(TOUCH.fore * room.arm.loose - (noSkirt ? GIVES.still : 0))",
+   "zamiana": "(TOUCH.fore * room.arm.loose)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "reszta bluzy bez pudełka całej",
+   "plik": "packages/engine/src/renderer/garment-cover.ts",
+   "tekst": "  mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ]
+  }
+ ]
+}
