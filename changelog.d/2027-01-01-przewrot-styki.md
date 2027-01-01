@@ -1,0 +1,1 @@
+W trakcie przewrotu i w ogłuszeniu nie da się już zacząć chwytu. Cios zaraz po przerwanym przewrocie nie przerzuca głowy, a potrącony w osłonie wpada w lot z pozy, w której był (G-2300, G-2301, G-2302).
