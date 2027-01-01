@@ -6,8 +6,7 @@ import { LADDER_TOP_TIME } from "../world/ladder-top";
 import { inCreationOrder } from "../world/ordering";
 import { solidIndexOf } from "../world/solid-index";
 import { playerHeld } from "../world/takedown";
-import { groundAt } from "./movement-system";
-import { SNAP_DOWN } from "./step";
+import { SNAP_DOWN, groundAt } from "./movement-system";
 import { playerStatsOf } from "../world/player-stats";
 
 /**

@@ -5,10 +5,13 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (3):
+Glitche w naprawie i w PR (6):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2305 · S3 · w naprawie · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- G-2306 · S4 · w naprawie · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
+- G-2307 · S4 · w naprawie · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -93,7 +96,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (991: ID · ważność · status · pakiet · tytuł)
+## Glitche (988: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1049,8 +1052,10 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2284 · S4 · później · packages/engine · Auto dostawcze wygląda jak sportowe coupe
 - G-2286 · S4 · zgłoszone · tools · Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
 - G-2287 · S4 · zgłoszone · packages/sim, packages/engine (renderer) · Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez par…
+- G-2288 · S3 · potwierdzone · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
 - G-2289 · S4 · zgłoszone · packages/sim (world/police-turn) · Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
-- G-2290 · S3 · częściowo · packages/sim (world/police-turn, police… · Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
+- G-2290 · S3 · zgłoszone · packages/sim (world/police-turn, police… · Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
+- G-2291 · S3 · zgłoszone · packages/sim (world/police-driver, poli… · Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje prz…
 - G-2292 · S4 · zgłoszone · packages/engine · Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
 - G-2293 · S4 · zgłoszone · packages/engine · Pojedyncze szarpnięcia dłoni i kolana przy wstawaniu i zatrzymaniu obsady
 - G-2294 · S4 · zgłoszone · packages/engine · Zatrzymanie Seki ze sprintu nie ma testu głowy
@@ -1063,6 +1068,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2301 · S4 · zgłoszone · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
 - G-2302 · S4 · zgłoszone · packages/sim · Chwyt można zacząć w trakcie przewrotu
 - G-2303 · S4 · zgłoszone · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2305 · S3 · w naprawie · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- G-2306 · S4 · w naprawie · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
+- G-2307 · S4 · w naprawie · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
 - G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
 - G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
@@ -1072,19 +1080,11 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2317 · S4 · zgłoszone · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
 - G-2318 · S4 · zgłoszone · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
+- G-2320 · S4 · zgłoszone · tools · Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
 - G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
 - G-2322 · S4 · zgłoszone · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
 - G-2323 · S4 · zgłoszone · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
 - G-2324 · S4 · zgłoszone · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
-- G-2325 · S3 · zgłoszone · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
-- G-2326 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
-- G-2327 · S3 · zgłoszone · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
-- G-2328 · S3 · zgłoszone · packages/sim (systems/traffic-yield, po… · Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim…
-- G-2329 · S4 · zgłoszone · packages/sim (systems/traffic-drive) · Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
-- G-2330 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Siedem końców pasów bez dalszej jazdy, choć droga biegnie dalej
-- G-2331 · S4 · zgłoszone · tools/osm-import · Brak wyspy na wylocie Cerkiewnej, auta jadą przez jej miejsce
-- G-2332 · S4 · zgłoszone · packages/sim (content/traffic-merges) · Skręt ze Słowikowskiego prowadzi auto krawędzią jezdni
-- G-2333 · S4 · zgłoszone · packages/sim (content/territory-groups,… · Hebi z Grodzkiej po pościgu nie wraca na miejsce i znów zatrzymuje dostawę
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1359,7 +1359,7 @@ Decyzje z 7 dni do 23.12 (69):
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
 
-## Topografia (454: ID · miejsce · status)
+## Topografia (452: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1813,5 +1813,3 @@ Decyzje z 7 dni do 23.12 (69):
 - T-454 · Stare Miasto/Podwale, zygzak w888479969 (753,7; −149,5) → (768,9; −144,1), ogro… · do poprawy
 - T-455 · Podwale w40052391 przy stopie schodów w174897217, (671; −202,5) · do poprawy razem z szerokością schodów
 - T-456 · Całe miasto, graffiti ADR-0143 P3i (PR #2246), zastępuje część o graffiti w T-1… · celowe
-- T-457 · Końce pasów: Żołnierzy Niepodległej w107667221 (-123; 49), Kościuszki w17460067… · do poprawy
-- T-458 · Podzamcze, wylot Cerkiewnej na al. Tysiąclecia, wyspa w821985787 (910..918; 340… · do poprawy
