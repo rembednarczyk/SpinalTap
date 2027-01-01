@@ -5,10 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (8):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2365 · S3 · w naprawie · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
+- G-2366 · S3 · w naprawie · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - G-2368 · S3 · w naprawie · packages/engine · Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony,…
 - G-2371 · S3 · w naprawie · packages/engine · Kopnięcie w trakcie uniku rzuca ciałem: 0,69 m na klatkę przy 60 kl./s, 1,22 m…
 - G-2375 · S3 · w PR · packages/sim · Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93;…
@@ -1105,8 +1107,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2362 · S3 · zgłoszone · packages/engine · Mgła neonów gasi kolory dalekich ulic poza deptakiem
 - G-2363 · S3 · zgłoszone · packages/sim · Po dalekim przeniesieniu na Nabrzeże błąd „tile is not loaded” przy odczycie pu…
 - G-2364 · S4 · zgłoszone · packages/engine · Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
-- G-2365 · S3 · zgłoszone · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
-- G-2366 · S3 · zgłoszone · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
+- G-2365 · S3 · w naprawie · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
+- G-2366 · S3 · w naprawie · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - G-2367 · S4 · zgłoszone · packages/engine · Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
 - G-2368 · S3 · w naprawie · packages/engine · Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony,…
 - G-2369 · S3 · zgłoszone · packages/engine · Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:40…
