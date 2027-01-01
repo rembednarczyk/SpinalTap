@@ -6562,6 +6562,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: w przewrocie nie ma podniesienia ciała ani jego podpowiedzi, wracają po nim
 
+### G-2337 Potrącona na zjeździe Seki skacze o 0,26-0,32 m po 0,30 s lotu
+- Ważność: S4 · Zasięg: potrącenie na zjeździe 10% przy 14 m/s, także na stojąco
+- Opis: Kontrola #2252 (1.01): ciało jest trzymane nie niżej niż w chwili uderzenia i puszczane naraz po CAUGHT (ragdolls.ts, show). Na main 0,20 m. Na płaskim i na zjeździe 5% skoku nie ma. Propozycja: wygaszać trzymanie razem z przejściem.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+- Test przyjęcia: potrącenie na zjeździe 10% przy 14 m/s: głowa i biodra najwyżej 0,15 m na klatkę ponad ruch lotu
+
+### G-2338 W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
+- Ważność: S4 · Zasięg: Seki, przewrót na schodach; po lądowaniu na schodach w górę do 0,26 m
+- Opis: Kontrola #2252 (1.01), symulacja areny: zwykły przewrót tak samo na main, po lądowaniu na main 0,13 m (ciało wisiało wyżej), po #2252 0,26 m.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+- Test przyjęcia: przewrót na schodach w górę i w dół: stopa najwyżej 0,05 m w stopniu
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

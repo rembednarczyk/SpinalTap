@@ -97,7 +97,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (994: ID · ważność · status · pakiet · tytuł)
+## Glitche (996: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1092,6 +1092,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2334 · S4 · zgłoszone · sim/engine · Cios zaczęty w środku przewrotu przerzuca głowę Seki do 1,9 m w jednej klatce
 - G-2335 · S4 · zgłoszone · engine · Lądowanie od razu w przewrót przesuwa ciało Seki o 0,27-0,36 m w jednej klatce
 - G-2336 · S4 · zgłoszone · sim · W trakcie przewrotu można podnieść ciało
+- G-2337 · S4 · potwierdzone · engine · Potrącona na zjeździe Seki skacze o 0,26-0,32 m po 0,30 s lotu
+- G-2338 · S4 · potwierdzone · engine · W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
