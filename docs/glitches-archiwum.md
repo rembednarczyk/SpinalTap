@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2323 Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
+- Ważność: S4 · Zasięg: wezwania stay 4 29 1777 40, stay 5 30 311 40, stay 5 30 1777 220
+- Opis: 3 z 19 pełnych przebiegów załogi w #2244. Drugi dochodzi, wóz odjeżdża. Podobne do G-2318.
+- Status: naprawione (1.01, 2253 scalony); wcześniej: w PR (#2253); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-2325 Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu pełznąć
 - Ważność: S3 · Zasięg: Grodzka d/0, ziarno 8, s 87-94: 7 m w ok. 140 s; 74 z 79 nieukończonych ustawień sondy
 - Opis: Znalezione przy G-2305-2307 (1.01), jest też na main: lookAhead w traffic-yield.ts:276 (fwd < -st.half.l - BODY) i ten sam próg w systems/ai/van-way.ts liczą człowieka dotykającego tylnego zderzaka jako stojącego na drodze.
