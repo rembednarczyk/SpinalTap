@@ -1,0 +1,325 @@
+diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
+index 899dbec28..4591426bb 100644
+--- a/packages/engine/src/npr/figure-neon.ts
++++ b/packages/engine/src/npr/figure-neon.ts
+@@ -16,7 +16,7 @@ import { otherLightAt } from "./neon-other";
+ export const FIGURE_NEON = "FIGURE_NEON";
+ export const FIGURE_NEON_CROWD = "FIGURE_NEON_CROWD";
+ export const FIGURE_NEON_UNIFORMS = ["figureNeonFrom", "figureNeonHue", "figureNeonAt", "crowdNeonAt", "crowdNeonHue"] as const;
+-/** The second light, of another hue (the sheet shading, ADR-0142): the way to it round the figure (rad) and its colour times its strength. */
++/** The second light, of another hue (the sheet shading, ADR-0142): which side of the figure it is on as the eye has it (-1..1, 0 going over) and its colour times its strength. */
+ export const FIGURE_NEON_SIDE_UNIFORMS = ["figureNeonSide", "crowdNeonSide"] as const;
+ 
+ export const FIGURE_NEON_LOOK = {
+@@ -51,10 +51,15 @@ export const FIGURE_NEON_LOOK = {
+    */
+   sheet: {
+     from: [0.3, 0.34], share: 0.3, bright: 1.15, rim: 0.85,
++    /** On skin it is a breath of it on the planes, which stay skin, and whole in a patch down its own side: from which turn to that side on, and how much. */
++    skin: { share: 0.12, from: 0.66, side: 0.7 },
+     /** What dark skin and dark cloth get of it whatever their paint is, and the share of the patch on cloth. */
+     least: 0.14, cloth: 0.7,
+-    /** The second light lies on the other side of the figure: from which turn to that side on, how much of the paint goes to it, and within so much of the way round it goes over. */
+-    side: { from: 0.6, share: 0.62, turn: 0.12, cloth: 0.55, hair: 0.25 },
++    /**
++     * The second light lies on the other side of the figure: from which turn to that side on and how much of the paint goes to it. The side is the eye's, and it is
++     * kept until the eye has gone round so far past the middle (`keep`): then the patch goes out at the one edge and comes in from the other, `pace` of the way a second; at once when it is another camera's eye (the cosine of its turn in a frame under `cut`).
++     */
++    side: { from: 0.5, share: 0.62, cloth: 0.55, hair: 0.25, keep: 0.35, pace: 1.6, cut: 0.85 },
+     /** Hair, of cards, has its rim from a greater turn on, and whole: the cards' own turning broke it into crumbs. */
+     hair: 0.08,
+     /** The crowd's rim, whose boxes are rounded there. */
+@@ -138,16 +143,13 @@ vec3 figureNeonLit(vec3 color, vec3 hue) {
+   const vec3 eye = vec3(${pair(SEEN)});
+   return hue * min((dot(color, eye) * ${f(L.sheet.bright)} + ${f(L.sheet.least)}) / max(dot(hue, eye), 0.35), 1.0);
+ }
+-/** The second light: a flat patch down the side of the figure the first one is not on, whichever way it is seen. */
+-vec3 figureNeonAside(vec3 color, vec3 n, float held) {
+-  float most = max(figureNeonSide.y, max(figureNeonSide.z, figureNeonSide.w));
++/** A flat patch down one side of the figure as the eye has it, from = the turn it begins at; going over to the other side it narrows to the edge. */
++float figureNeonPatch(vec3 n, float side, float from) {
+   vec3 way = normalize(vec3(cameraPosition.x - vWorldPos.x, 0.0, cameraPosition.z - vWorldPos.z) + 1e-4);
+-  vec3 across = vec3(way.z, 0.0, -way.x);
+-  float side = dot(vec3(cos(figureNeonSide.x), 0.0, sin(figureNeonSide.x)) - figureNeonFrom.xyz, across);
+-  float turn = dot(n, normalize(across * side / (abs(side) + ${f(L.sheet.side.turn)}) + way * 0.12 + vec3(0.0, 0.12, 0.0)));
++  float turn = dot(n, vec3(way.z, 0.0, -way.x)) * (side < 0.0 ? -1.0 : 1.0);
+   float soft = max(0.012, fwidth(turn) * 0.7);
+-  float patch1 = smoothstep(${f(L.sheet.side.from)} - soft, ${f(L.sheet.side.from)} + soft, turn);
+-  return mix(color, figureNeonLit(color, figureNeonSide.yzw / max(most, 0.001)), patch1 * held * most * ${f(L.sheet.side.share)});
++  float at = mix(1.03, from, min(abs(side), 1.0));
++  return smoothstep(at - soft, at + soft, turn);
+ }
+ #endif
+ /** A character's colour with the neons' light on it; cloth = without its rim, paint = its own, toEye = dot(normal, to the eye). */
+@@ -167,9 +169,13 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
+   vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
+ #ifdef SHEET
+   pale = max(pale, sheetSkin);
+-  lit = mix(lit, figureNeonLit(lit, figureNeonHue), smoothstep(${pair(L.sheet.from)}, toward) * mix(${f(L.sheet.cloth)}, 1.0, pale) * held * ${f(L.sheet.share)});
++  lit = mix(lit, figureNeonLit(lit, figureNeonHue), smoothstep(${pair(L.sheet.from)}, toward) * mix(mix(${f(L.sheet.cloth)}, 1.0, pale) * ${f(L.sheet.share)}, ${f(L.sheet.skin.share)}, sheetSkin) * held);
++  lit = mix(lit, figureNeonLit(lit, figureNeonHue), figureNeonPatch(n, -figureNeonSide.x, ${f(L.sheet.skin.from)}) * sheetSkin * ${f(L.sheet.skin.side)});
++  // An eye is no edge: the white stays white.
++  if (sheetKind.x < -0.5) return mix(color, lit, s);
+   float hair = (1.0 - sheetSkin) * step(sheetKind.y, 0.0);
+-  lit = figureNeonAside(lit, n, held * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
++  float most2 = max(figureNeonSide.y, max(figureNeonSide.z, figureNeonSide.w));
++  lit = mix(lit, figureNeonLit(lit, figureNeonSide.yzw / max(most2, 0.001)), figureNeonPatch(n, figureNeonSide.x, ${f(L.sheet.side.from)}) * most2 * held * ${f(L.sheet.side.share)} * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
+ #endif
+   float away = smoothstep(${pair(L.rim.over)}, dist);
+   vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
+@@ -260,10 +266,11 @@ export const figureLightAt = (field: Pick<NeonField, "lightAt">, at: Place, hue:
+   return { x: x / len, y: h / len, z: z / len, s: t * t * (3 - 2 * t), r, g, b };
+ };
+ 
+-/** The second light on a figure: the way to it (x, z), its colour times its strength; eased as the first is. */
++/** The second light on a figure: the way to it (x, z), which side of it that is as the eye has it (-1..1), its colour times its strength; eased as the first is. */
+ export interface SideLight {
+   x: number;
+   z: number;
++  lean: number;
+   r: number;
+   g: number;
+   b: number;
+@@ -276,7 +283,7 @@ export const sideLightAt = (field: Pick<NeonField, "signAt" | "around">, at: Pla
+   const [r, g, b] = figureHueAt({ signAt: () => [...o.color] }, at);
+   const t = Math.min(1, Math.max(0, (o.s - L.strength[0]) / (L.strength[1] - L.strength[0])));
+   const s = t * t * (3 - 2 * t);
+-  return { x: o.x, z: o.z, r: r * s, g: g * s, b: b * s };
++  return { x: o.x, z: o.z, lean: 0, r: r * s, g: g * s, b: b * s };
+ };
+ 
+ interface Followed {
+@@ -284,6 +291,10 @@ interface Followed {
+   /** The second light, and where it goes (the sheet shading alone). */
+   side?: SideLight;
+   aside?: SideLight;
++  /** The side it has been on last. */
++  onSide?: number;
++  /** Where the eye was round it (rad). */
++  round?: number;
+   at: { x: number; z: number };
+   /** Its colour, where it was asked for and how long ago (s). */
+   hue: Hue;
+@@ -310,6 +321,8 @@ export class FigureNeon {
+     private readonly indoors: (at: Place) => boolean,
+     /** The second light is read as well (the sheet shading). */
+     private readonly sides = false,
++    /** Where the eye is. */
++    private readonly eye: () => { readonly x: number; readonly z: number } | null = () => null,
+   ) {}
+ 
+   /** The second light on `who`, after `follow`; none without the sheet shading. */
+@@ -317,13 +330,30 @@ export class FigureNeon {
+     return this.lit.get(who)?.side ?? null;
+   }
+ 
+-  private followSide(who: object, at: Place, night: number, asked: boolean, k: number): void {
++  /** Which side of the first light the second one is on, as the eye has it; `was`: the side it has been on, kept a good way past the middle. */
++  private sideOfEye(at: Place, first: FigureLight, to: SideLight, was: number): number {
++    const e = this.eye();
++    const [dx, dz] = [to.x - first.x, to.z - first.z];
++    const [wx, wz] = e ? [e.x - at.x, e.z - at.z] : [0, 1];
++    const s = (dx * wz - dz * wx) / (Math.hypot(dx, dz) * Math.hypot(wx, wz) || 1);
++    return was * s < -L.sheet.side.keep || was === 0 ? Math.sign(s) || 1 : Math.sign(was);
++  }
++
++  private followSide(who: object, at: Place, night: number, asked: boolean, k: number, dt = 0): void {
+     const it = this.lit.get(who)!;
+     if (asked) it.aside = sideLightAt(this.field, at);
+-    const to = it.aside ?? { x: 0, z: 1, r: 0, g: 0, b: 0 };
++    const to = it.aside ?? { x: 0, z: 1, lean: 0, r: 0, g: 0, b: 0 };
+     const now = (it.side ??= { ...to, r: 0, g: 0, b: 0 });
+     for (const c of ["x", "z"] as const) now[c] += (to[c] - now[c]) * k;
+     for (const c of ["r", "g", "b"] as const) now[c] += (to[c] * night - now[c]) * k;
++    const e = this.eye();
++    const round = e ? Math.atan2(e.z - at.z, e.x - at.x) : 0;
++    // A cut to another camera is no turn of this one.
++    const cut = it.onSide === undefined || Math.cos(round - it.round!) < L.sheet.side.cut;
++    it.round = round;
++    it.onSide = this.sideOfEye(at, it.now, now, cut ? 0 : it.onSide!);
++    const way = it.onSide - now.lean, step = k >= 1 || cut ? 2 : dt * L.sheet.side.pace;
++    now.lean += Math.sign(way) * Math.min(Math.abs(way), step);
+   }
+ 
+   /** The light on `who`, standing at `at`, `dt` seconds after the last frame; at once in a still (0), at the first sight and after a jump. */
+@@ -353,7 +383,7 @@ export class FigureNeon {
+     for (const c of ["x", "y", "z", "r", "g", "b"] as const) now[c] += (to[c] - now[c]) * turn;
+     now.s += (to.s - now.s) * k;
+     if (now.s < 0.002 && to.s <= 0) now.s = 0;
+-    if (this.sides) this.followSide(who, at, out ? night : 0, out && stale, k);
++    if (this.sides) this.followSide(who, at, out ? night : 0, out && stale, k, dt);
+     return now;
+   }
+ 
+@@ -370,7 +400,7 @@ export class FigureNeon {
+     effect.setFloat4("figureNeonFrom", light.x / len, light.y / len, light.z / len, light.s);
+     effect.setFloat3("figureNeonHue", light.r, light.g, light.b);
+     effect.setFloat2("figureNeonAt", at.x, at.z);
+-    if (this.sides) effect.setFloat4("figureNeonSide", side ? Math.atan2(side.z, side.x) : 0, side?.r ?? 0, side?.g ?? 0, side?.b ?? 0);
++    if (this.sides) effect.setFloat4("figureNeonSide", side?.lean ?? 0, side?.r ?? 0, side?.g ?? 0, side?.b ?? 0);
+   }
+ }
+ 
+@@ -408,7 +438,7 @@ export class CrowdNeon {
+       this.at.splice(o, 4, it?.x ?? 1e6, it?.z ?? 1e6, l.x / len, l.z / len);
+       this.hue.splice(o, 4, l.r * l.s, l.g * l.s, l.b * l.s, l.y / len);
+       const a = it?.side;
+-      this.side.splice(o, 4, a ? Math.atan2(a.z, a.x) : 0, a?.r ?? 0, a?.g ?? 0, a?.b ?? 0);
++      this.side.splice(o, 4, a?.lean ?? 0, a?.r ?? 0, a?.g ?? 0, a?.b ?? 0);
+     }
+   }
+ }
+diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
+index 7dd7ca2b0..d4febe900 100644
+--- a/packages/engine/src/npr/outline.ts
++++ b/packages/engine/src/npr/outline.ts
+@@ -23,16 +23,24 @@ const COAT_OUTLINE_WIDTH = 0.003;
+ /** The drawn line of a character in the sheet shading (ADR-0142): a pixel at three metres, whole where the screen's own line goes out in dashes. */
+ export const SHEET_OUTLINE_WIDTH = 0.003;
+ 
+-type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly alphaBlend?: boolean } } } | null;
++/** The same round the hair (ADR-0142): of locks, which have no outline of their own, pushed out from the head and behind every lock, so what stands out is the line of the whole hairdress. */
++export const SHEET_HAIR_WIDTH = 0.0035;
++/** How far behind its own place that line lies, in steps of the depth buffer: the thickness of a lock at two metres. */
++const HAIR_BEHIND = 2500;
++
++type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly part?: string | null; readonly alphaBlend?: boolean } } } | null;
+ 
+ /** Cloth is a closed shape though VRoid marks it two-sided and cut out: on the sheet it has its line, which only cards (hair) go without. */
+ const isCloth = (d: Drawn): boolean => (d?.toonSource?.source?.tone === "cloth" || isWorn(d?.toonSource?.preset ?? "")) && !d?.toonSource?.source?.alphaBlend;
++/** The locks; not the brows and the lashes, whose tone is the hair's. */
++const isHair = (d: Drawn): boolean => d?.toonSource?.source?.part === "hair";
+ 
+ export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
+   for (const m of meshes) {
+     const data = m.metadata as Drawn;
+     if (m.getTotalVertices() === 0) continue;
+     if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
++    else if (enabled && width === SHEET_OUTLINE_WIDTH && isHair(data)) applyOutline(m, SHEET_HAIR_WIDTH);
+     else if (enabled && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
+   }
+ };
+@@ -45,9 +53,10 @@ export const drawSheetLinesBehind = (scene: Scene): void => {
+   const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
+   lines.render = (subMesh, batch, useOverlay, pass) => {
+     const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial();
+-    if (useOverlay || !material || mesh.outlineWidth !== SHEET_OUTLINE_WIDTH) return whole(subMesh, batch, useOverlay, pass);
++    if (useOverlay || !material || (mesh.outlineWidth !== SHEET_OUTLINE_WIDTH && mesh.outlineWidth !== SHEET_HAIR_WIDTH)) return whole(subMesh, batch, useOverlay, pass);
+     const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
+-    engine.setState(true, 0, false, clockwise, false);
++    const hair = mesh.outlineWidth === SHEET_HAIR_WIDTH;
++    engine.setState(!hair, 0, false, clockwise, false, undefined, hair ? HAIR_BEHIND : 0);
+     whole(subMesh, batch, useOverlay, pass);
+     engine.setState(material.backFaceCulling, 0, false, clockwise, material.cullBackFaces);
+   };
+diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
+index caf9a583f..3762280ed 100644
+--- a/packages/engine/src/npr/sheet-tones.ts
++++ b/packages/engine/src/npr/sheet-tones.ts
+@@ -15,7 +15,7 @@ export const SHEET_SAMPLER = "sheetSampler";
+ 
+ type Rgb = readonly [number, number, number];
+ 
+-/** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes; `kind`: 1 on skin, and how much a dark paint is lifted. */
++/** What a tone multiplies the paint by: in the light, in the shade and in the deepest shade; `edge`: how much of the light from behind it takes; `kind`: 1 on skin and -1 on an eye, and how much a dark paint is lifted. */
+ export interface SheetPaint {
+   readonly light: Rgb;
+   readonly shade: Rgb;
+@@ -29,7 +29,7 @@ export const SHEET_TONES = {
+   skin: { light: [1.04, 1, 0.95], shade: [0.86, 0.72, 0.71], deep: [0.7, 0.53, 0.54], edge: 1, kind: [1, 0] },
+   cloth: { light: [1, 1, 1], shade: [0.55, 0.58, 0.72], deep: [0.36, 0.39, 0.53], edge: 1, kind: [0, 0.07] },
+   hair: { light: [1.03, 1, 0.97], shade: [0.55, 0.53, 0.67], deep: [0.38, 0.38, 0.52], edge: 1, kind: [0, 0] },
+-  eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0, kind: [0, 0] },
++  eye: { light: [1, 1, 1], shade: [0.85, 0.83, 0.89], deep: [0.75, 0.74, 0.8], edge: 0, kind: [-1, 0] },
+ } as const satisfies Record<string, SheetPaint>;
+ 
+ export type SheetTone = keyof typeof SHEET_TONES;
+diff --git a/packages/engine/src/npr/toon-neon.ts b/packages/engine/src/npr/toon-neon.ts
+index 16dcea6c8..a19e75239 100644
+--- a/packages/engine/src/npr/toon-neon.ts
++++ b/packages/engine/src/npr/toon-neon.ts
+@@ -69,7 +69,7 @@ export class ToonNeon {
+   ) {
+     this.air = { x: 0, y: lite ? NEON_AIR_LOOK.steps.lite : NEON_AIR_LOOK.steps.full, z: 0, w: 0 };
+     this.field = on ? new NeonField(lite, (...box) => this.solids(...box), (x, z) => this.upload(x, z), (x, z) => this.heightAt(x, z), wet) : null;
+-    this.figures = this.field && figures ? new FigureNeon(this.field, () => this.night, ({ x, y, z }) => this.solids(x, z, x, z).some(({ ring, top }) => y < top && within(ring, x, z)), sides) : null;
++    this.figures = this.field && figures ? new FigureNeon(this.field, () => this.night, ({ x, y, z }) => this.solids(x, z, x, z).some(({ ring, top }) => y < top && within(ring, x, z)), sides, () => scene.activeCamera?.globalPosition ?? null) : null;
+   }
+ 
+   apply(m: ShaderMaterial): void {
+diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
+index 6d6d85cad..e96b47e53 100644
+--- a/packages/engine/src/npr/toon-shader-light.ts
++++ b/packages/engine/src/npr/toon-shader-light.ts
+@@ -12,7 +12,7 @@ export const SHEET_LOOK = {
+   /** The sun crossing the line of sight takes the key over from one side to the other within so much of its way: no jump as the camera turns. */
+   turn: 0.08,
+   /** The two hard edges: the turn to the key under which a surface is in the shade, and away from it past which in the deep one. */
+-  edge: { shade: 0.12, deep: 0.62 },
++  edge: { shade: 0.24, deep: 0.62 },
+   /** How many of the shade map's 255 levels over or under 128 move the edge by a whole turn. */
+   map: 80,
+   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
+@@ -52,7 +52,7 @@ uniform vec3 sheetDeep;
+ uniform float sheetEdge;
+ /** 1 when the texture comes decoded from sRGB: the paint is mixed and shown as it was painted. */
+ uniform float sheetGamma;
+-/** x: 1 on skin, y: how much a dark paint is lifted. */
++/** x: 1 on skin, -1 on an eye, y: how much a dark paint is lifted. */
+ uniform vec2 sheetKind;
+ /** How much of skin a point is (the crowd's by its colour). */
+ float sheetSkin = 0.0;
+@@ -90,7 +90,12 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
+   vec3 sideWay = vec3(eyeWay.z, 0.0, -eyeWay.x);
+   float across = dot(sun, sideWay);
+   sideWay *= across / (abs(across) + ${f(S.turn)});
++  // The crowd's boxes: a key from above laid the edge aslant across a flat wall, a level one lays it upright.
++#ifdef SHEET_VERTEX_TONE
++  float turn = max(dot(normalize(vec3(n.x, 0.0, n.z) + 1e-4), normalize(eyeWay * ${f(S.key.eye)} + sideWay * ${f(S.key.side)})), n.y * 2.0 - 1.0);
++#else
+   float turn = dot(n, normalize(eyeWay * ${f(S.key.eye)} + sideWay * ${f(S.key.side)} + vec3(0.0, ${f(S.key.up)}, 0.0)));
++#endif
+ #ifdef SHEET_MAP
+   turn += (texture2D(sheetSampler, vUV).r * 255.0 - 128.0) / ${f(S.map)};
+ #endif
+@@ -169,7 +174,7 @@ export const LIGHT_FLASH_GLSL = /* glsl */ `  if (flashLight.w > 0.0) {
+ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
+   // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
+   float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
+-  sheetSkin = sheetKind.x;
++  sheetSkin = max(sheetKind.x, 0.0);
+ #ifdef SHEET_VERTEX_TONE
+   // Skin and cloth on one material: skin is what is painted warm, not dark and not too clear.
+   float warm = smoothstep(0.05, 0.09, albedo.r - albedo.g) * smoothstep(0.02, 0.05, albedo.g - albedo.b) * smoothstep(0.3, 0.38, albedo.r) * (1.0 - smoothstep(0.55, 0.65, 1.0 - albedo.b / max(albedo.r, 0.01)));
+@@ -209,6 +214,11 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
+   back *= 1.0 - duskNow.x;
+ #endif
+   color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
++  // The white of an eye is white, whatever its file's shine makes of it.
++  if (sheetKind.x < -0.5) {
++    float top = max(color.r, max(color.g, color.b));
++    color = mix(color, max(color, vec3(top * 0.85)), smoothstep(0.55, 0.7, top) * step(color.r, color.g));
++  }
+ #ifdef DUSK
+   color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)));
+ #endif
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index 17bebeff3..05288d8a1 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -16,6 +16,7 @@ import { markSolid } from "../npr/cut-outs";
+ import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
+ import { leggingsOn } from "./model-coverings";
+ import type { PresetName } from "../npr/presets";
++import { roundHeads } from "./head-form";
+ import { fringeShades } from "./fringe-shade";
+ import { type SourceMaterial, readSourceMaterial } from "./source-material";
+ import { importedWith, type ToonMaterials } from "../npr/toon-material";
+@@ -170,6 +171,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
+   const read = new Set<BaseTexture>();
+   let nextDataId = 0;
+   const shades = materials.sheet ? fringeShades(container) : null;
++  if (materials.sheet) roundHeads(container);
+   const lining = container.meshes.map((m) => (m.material ? readSourceMaterial(m.material).lining : null)).find((l) => l !== null);
+   for (const mesh of container.meshes) {
+     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
