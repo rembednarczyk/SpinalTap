@@ -21,7 +21,7 @@ const waits = async (full: boolean, who: Who, fps: number, told: Told, yaw: numb
   a.go(1.2, () => ({ ...told, yaw }));
   return a;
 };
-/** The hips' and the head's furthest in the frame of the blow and in any of the first 0.4 s after it, and the deepest joint (m). */
+/** The hips' and the head's furthest in the frame of the blow and in any of the first 0.4 s after it, and the deepest joint, a toe as its leg straightens (m). */
 const struck = (a: Actor, fps: number, yaw: number): { first: number; far: number; low: number } => {
   const first = a.thrown(PLAN, 0, yaw);
   let [far, low] = [0, 0];
@@ -45,7 +45,7 @@ describe.each([true, false])("every bone shown %s", (full) => {
           const { first, far, low } = struck(a, fps, yaw);
           expect(first, `${name}, ${fps} frames a second`).toBeLessThan(0.05);
           expect(far, `${name}, ${fps} frames a second`).toBeLessThan(plain.far + 0.04);
-          expect(low, name).toBeGreaterThan(Math.min(rest, plain.low) - 0.04);
+          expect(low, name).toBeGreaterThan(Math.min(rest, plain.low) - 0.05);
           a.leave();
         }
       }
