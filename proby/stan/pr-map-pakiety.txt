@@ -1,3 +1,2 @@
 2260|/home/user/SpinalTap/.claude/worktrees/ladowanie
 2263|/home/user/SpinalTap/.claude/worktrees/dzwieki-e1
-2264|/home/user/SpinalTap/.claude/worktrees/kabury

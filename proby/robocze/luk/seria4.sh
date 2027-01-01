@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/luk
+VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy timeout 840 pnpm exec vitest run packages/sim/test/traffic-golden.test.ts packages/sim/test/determinism.test.ts packages/sim/test/traffic-narrows-drive.test.ts packages/sim/test/traffic-junction-meets.test.ts > /tmp/claude-0/s/999399459739/scratchpad/luk/zlote.log 2>&1; echo $? > /tmp/claude-0/s/999399459739/scratchpad/luk/zlote.kod

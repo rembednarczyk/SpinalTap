@@ -19,7 +19,7 @@ M=[
 ('oko wisi po trafieniu',V+'view-melee.ts','const DOWN = 2;','const DOWN = 0.2;',T('fpp-kick')),
 ('wybicie oka także z bronią w ręce',V+'view-melee.ts','this.swing && this.fists ? hopOf','this.swing ? hopOf',T('fpp-kick')),
 ]
-out={'opis':'G-2368: kopnięcie ze skoku także w sprincie, z wybiciem tylko w obrazie.','testy':[],'mutacje':[]}
+out={'opis':'G-2368: kopnięcie ze skoku także w sprincie, z wybiciem tylko w obrazie.','testy':T('kick-sprint','move-clips','fpp-kick'),'mutacje':[]}
 for n,p,a,b,t in M:
     c=open(W+p,encoding='utf-8').read().count(a); print(c,n) if c!=1 else None
     out['mutacje'].append({'nazwa':n,'plik':p,'tekst':a,'zamiana':b,'oczekiwanie':'pada','testy':t})
