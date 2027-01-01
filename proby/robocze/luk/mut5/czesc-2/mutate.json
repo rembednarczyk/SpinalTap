@@ -1,0 +1,512 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5f480342492587ed07a5fa22dacc514f0d19a1a0",
+ "baseline": {
+  "files": 4,
+  "tests": 36,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "a lane read with itself (none on the map meets itself oncoming)",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 3,
+    "tests": 20,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "c71aa34cbddd483c"
+  },
+  {
+   "name": "SAMPLE ×0,5",
+   "file": "packages/sim/src/systems/traffic-body-stretches.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 36,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > where two oncoming vehicles do not fit side by side (G-2375) is the whole stretch the two lanes run closer than both bodies and their gap, none a centimetre wider: AssertionError: expected 5.5 to be 5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "4607b3f3df8e9bcd",
+   "auto": {
+    "constant": "SAMPLE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "STOP_SHORT ×0,5",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) one on it goes on, the other waits a metre before it: AssertionError: expected 10 to be close to 9, received difference is 1, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "cc1866dacfc0566f",
+   "auto": {
+    "constant": "STOP_SHORT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "traffic-body-stretches.ts:157 argument",
+   "file": "packages/sim/src/systems/traffic-body-stretches.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) is read off the lanes and the bodies: delivery vans share one place through the bend, hatchbacks less of it: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "0b827c622ea0eea7"
+  },
+  {
+   "name": "traffic-narrows.ts:58 działanie",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > where two oncoming vehicles do not fit side by side (G-2375) is the whole stretch the two lanes run closer than both bodies and their gap, none a centimetre wider: AssertionError: expected 10 to be 5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "bc7c3e29ff1d437f"
+  },
+  {
+   "name": "traffic-narrows.ts:72 argument 2",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > where two oncoming vehicles do not fit side by side (G-2375) is the whole stretch the two lanes run closer than both bodies and their gap, none a centimetre wider: TypeError: Cannot read properties of undefined (reading 'from')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "e4fd81bd802b6243"
+  },
+  {
+   "name": "traffic-narrows.ts:85 warunek 2",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 34,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > where two oncoming vehicles do not fit side by side (G-2375) is the whole stretch the two lanes run closer than both bodies and their gap, none a centimetre wider: AssertionError: expected +0 to be 5 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "d8dbfc91633b132f"
+  },
+  {
+   "name": "traffic-narrows.ts:109 warunek 2",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 36,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "6146128f2d2be787"
+  },
+  {
+   "name": "traffic-narrows.ts:125 warunek",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 36,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows-drive.test.ts"
+    ],
+    "note": "",
+    "result": "limit",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows-drive.test.ts > oncoming traffic on Chmielna's narrow bend (G-2375) seed 6, its first 27 s: no two vehicles meet: Error: Test timed out in 20000ms."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 157,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "4f2e0affcda0cf62"
+  },
+  {
+   "name": "traffic-narrows.ts:147 warunek 2",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 36,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) one on it goes on, the other waits a metre before it: AssertionError: expected Infinity to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "09df24b947dfa9ab"
+  },
+  {
+   "name": "traffic-yield.ts:309 argument",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 20,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) holds the one waiting as its driver looks ahead, and not the one going through for the one that waits: AssertionError: expected Infinity to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts"
+   ],
+   "key": "d3d0bf1b3f6bd8f9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2375: wąski przejazd z geometrii pasów, kolejność na nim i pamięć par tras; mutacje równoważne zmieniają tylko koszt",
+  "mutacje": [
+   {
+    "nazwa": "a lane read with itself (none on the map meets itself oncoming)",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "if (ra === rb) return null;",
+    "zamiana": "",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SAMPLE ×0,5",
+    "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+    "tekst": "const SAMPLE = 0.5;",
+    "zamiana": "const SAMPLE = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "auto": {
+     "constant": "SAMPLE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "STOP_SHORT ×0,5",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "const STOP_SHORT = 1;",
+    "zamiana": "const STOP_SHORT = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "auto": {
+     "constant": "STOP_SHORT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "traffic-body-stretches.ts:157 argument",
+    "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+    "tekst": "    return [...samples(route).values()].flat().filter((p) => on.has(p.s)).sort((p, q) => p.s - q.s);",
+    "zamiana": "    return [...samples(0).values()].flat().filter((p) => on.has(p.s)).sort((p, q) => p.s - q.s);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-body-stretches.ts:157 route → 0",
+     "symbol": "meetingSamples"
+    }
+   },
+   {
+    "nazwa": "traffic-narrows.ts:58 działanie",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "    const [cx, cz] = [Math.floor(p.x / cell), Math.floor(p.z / cell)];",
+    "zamiana": "    const [cx, cz] = [Math.floor(p.x * cell), Math.floor(p.z / cell)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-narrows.ts:58 / → *",
+     "symbol": "cellsOf"
+    }
+   },
+   {
+    "nazwa": "traffic-narrows.ts:72 argument 2",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "  const [inA, inB] = [cellsOf(A, cell), cellsOf(B, cell)];",
+    "zamiana": "  const [inA, inB] = [cellsOf(A, cell), cellsOf(B, 0)];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-narrows.ts:72 cell → 0",
+     "symbol": "narrowsOf"
+    }
+   },
+   {
+    "nazwa": "traffic-narrows.ts:85 warunek 2",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "!meet(p, pa, q, pb)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-narrows.ts:85 !meet(p, pa, q, pb) → false",
+     "symbol": "narrowsOf"
+    }
+   },
+   {
+    "nazwa": "traffic-narrows.ts:109 warunek 2",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "ra === rb",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-narrows.ts:109 ra === rb → false",
+     "symbol": "pairOf"
+    }
+   },
+   {
+    "nazwa": "traffic-narrows.ts:125 warunek",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "pair === undefined",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-narrows.ts:125 pair === undefined → true",
+     "symbol": "narrowsBetween"
+    }
+   },
+   {
+    "nazwa": "traffic-narrows.ts:147 warunek 2",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "st.s > n.to",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-narrows.ts:147 st.s > n.to → false",
+     "symbol": "roomBeforeNarrow"
+    }
+   },
+   {
+    "nazwa": "traffic-yield.ts:309 argument",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "    const narrow = isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, reach);",
+    "zamiana": "    const narrow = isWreck(o.vehicle) ? null : roomBeforeNarrow(self, o, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-yield.ts:309 reach → 0",
+     "symbol": "lookAhead"
+    }
+   }
+  ]
+ }
+}

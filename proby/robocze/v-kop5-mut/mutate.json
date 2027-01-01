@@ -1,0 +1,408 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-kop5-mut.json",
+ "ref": "HEAD",
+ "sha": "c11963c74eeea2175f1fdb9bf364a5b258b6ef1d",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "1 bez calmOver",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks in it, 60 frames a second: nothing throws her head or her hips: AssertionError: kicks 0.25 s after she lands: expected 0.4103582977005301 to be less than 0.26"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 139,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "8c44b05c02d2fc3e"
+  },
+  {
+   "name": "2 przewrót trwa",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks and lets go 0.06 s after she lands: the kick takes the place of the roll, her hips not down after the boot that kicks: AssertionError: expected 0.20070052708236147 to be less than 0.13"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 136,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "96a7d31b59245735"
+  },
+  {
+   "name": "3 stopa nie zwolniona",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks in it, 60 frames a second: nothing throws her head or her hips: AssertionError: kicks 0.3 s after she lands: expected 0.26111456108820347 to be less than 0.26"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 138,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "e4ab82e8f9f80da5"
+  },
+  {
+   "name": "4 cios z lotu też",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 137,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "1a976b139c3644ae"
+  },
+  {
+   "name": "5 każdy cios",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 129,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "66e7a23249b07ec1"
+  },
+  {
+   "name": "6 KICK_IN wolniej",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 126,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "176bb8d3e13c899a"
+  },
+  {
+   "name": "7 KICK_IN szybciej",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks in it, 60 frames a second: nothing throws her head or her hips: AssertionError: kicks 0.25 s after she lands: expected 0.29208902622949845 to be less than 0.26"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 110,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "52fdc4c7b761c4f3"
+  },
+  {
+   "name": "8 druga stopa",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks in it, 60 frames a second: nothing throws her head or her hips: AssertionError: kicks 0.3 s after she lands: expected 0.2713084161121667 to be less than 0.26"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 95,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "e0523342422f10be"
+  },
+  {
+   "name": "9 niżej nad ziemią",
+   "file": "packages/engine/src/renderer/clips/full-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) she kicks 0.28 s after she lands: the kick takes the place of the roll, her hips not down after the boot that kicks: AssertionError: expected 0.17849296037625692 to be less than 0.13"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 113,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "7170fdf1d0da25f1"
+  },
+  {
+   "name": "10 każde kopnięcie",
+   "file": "packages/engine/src/renderer/clips/move-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 159,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 144,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/move-clips.test.ts",
+    "packages/engine/test/roll-blow.test.ts",
+    "packages/engine/test/fpp-kick.test.ts"
+   ],
+   "key": "e32705b407c8d15f"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 3 G-2303",
+  "mutacje": [
+   {
+    "nazwa": "1 bez calmOver",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  calmOver(rig, KICK_IN);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "2 przewrót trwa",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  calmOver(rig, KICK_IN);\n  states.get(rig)!.landed = null;\n",
+    "zamiana": "  calmOver(rig, KICK_IN);\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "3 stopa nie zwolniona",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  outOfLanding.add(rig.swing);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "4 cios z lotu też",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "|| rig.swing.air || landingRollAt",
+    "zamiana": "|| landingRollAt",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "5 każdy cios",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!rig.swing?.move || rig.swing.air",
+    "zamiana": "if (!rig.swing || rig.swing.air",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "6 KICK_IN wolniej",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "KICK_IN = 7.2",
+    "zamiana": "KICK_IN = 3.6",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "7 KICK_IN szybciej",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "KICK_IN = 7.2",
+    "zamiana": "KICK_IN = 21.6",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "8 druga stopa",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "liftFoot(rig, 0, w)",
+    "zamiana": "liftFoot(rig, 1, w)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "9 niżej nad ziemią",
+    "plik": "packages/engine/src/renderer/clips/full-pose.ts",
+    "tekst": "OFF_GROUND = 1;",
+    "zamiana": "OFF_GROUND = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   },
+   {
+    "nazwa": "10 każde kopnięcie",
+    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+    "tekst": "if (outOfLanding.has(sw)) liftFoot",
+    "zamiana": "if (sw) liftFoot",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/move-clips.test.ts",
+     "packages/engine/test/roll-blow.test.ts",
+     "packages/engine/test/fpp-kick.test.ts"
+    ]
+   }
+  ]
+ }
+}

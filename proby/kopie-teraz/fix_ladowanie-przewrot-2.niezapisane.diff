@@ -1,0 +1,14 @@
+diff --git a/docs/mutacje/przewrot-ladowanie.json b/docs/mutacje/przewrot-ladowanie.json
+index b61b5bd5b..72e57514f 100644
+--- a/docs/mutacje/przewrot-ladowanie.json
++++ b/docs/mutacje/przewrot-ladowanie.json
+@@ -34,7 +34,7 @@
+     {"nazwa": "zwolniona druga stopa", "plik": "packages/engine/src/renderer/clips/move-clips.ts", "tekst": "liftFoot(rig, 0, w)", "zamiana": "liftFoot(rig, 1, w)", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+     {"nazwa": "kopnięcie: przejście wolniej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "KICK_IN = 7.2", "zamiana": "KICK_IN = 3.6", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+     {"nazwa": "kopnięcie: przejście szybciej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "KICK_IN = 7.2", "zamiana": "KICK_IN = 21.6", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+-    {"nazwa": "kopiąca stopa: ×0,5", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 0.5;", "testy": ["packages/engine/test/roll-landing.test.ts"]},
+-    {"nazwa": "kopiąca stopa: ×3", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 3;", "testy": ["packages/engine/test/roll-landing.test.ts"]}
++    {"nazwa": "kopiąca stopa niżej", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 0.5;", "testy": ["packages/engine/test/roll-landing.test.ts"]},
++    {"nazwa": "kopiąca stopa wyżej", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 3;", "testy": ["packages/engine/test/roll-landing.test.ts"]}
+   ]
+ }
