@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/999399459739/scratchpad; for w in HEAD 54de6d origin; do cd $S/v-kop5-$w; rm -f $S/v-kop5-sim-$w.txt; for f in 60 30; do OUTP=$S/v-kop5-sim-$w.txt FULL=true FPS=$f VITEST_MAX_WORKERS=1 SEKI_COVERAGE=off timeout 420 node_modules/.bin/vitest run packages/engine/test/v-kop5-s.test.ts > $S/v-kop5-sim-$w.$f.log 2>&1 & done; wait; echo KONIEC-SIM $w; done

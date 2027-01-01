@@ -1,0 +1,176 @@
+diff --git a/docs/mutacje/adr0142-cieniowanie.json b/docs/mutacje/adr0142-cieniowanie.json
+index 5ede34e40..bf9940b9e 100644
+--- a/docs/mutacje/adr0142-cieniowanie.json
++++ b/docs/mutacje/adr0142-cieniowanie.json
+@@ -10,6 +10,13 @@
+   "packages/engine/test/sheet-neon-pixel.test.ts",
+   "packages/engine/test/sheet-ink.test.ts",
+   "packages/engine/test/crowd.test.ts",
++  "packages/engine/test/sheet-wiring.test.ts",
++  "packages/engine/test/figure-neon.test.ts",
++  "packages/engine/test/figure-neon-wiring.test.ts",
++  "packages/engine/test/neon-wiring.test.ts",
++  "packages/engine/test/koi-pond.test.ts",
++  "packages/engine/test/hair-under.test.ts",
++  "packages/engine/test/moon-shadow-figures.test.ts",
+   "packages/engine/test/moon-shadow-cache.test.ts",
+   "packages/app/test/model-manifest.test.ts",
+   "packages/app/test/game-renderer.test.ts",
+@@ -454,6 +461,24 @@
+    "tekst": "if (this.apart) {",
+    "zamiana": "if (false) {"
+   },
++  {
++   "nazwa": "kark od środka szyi w dół",
++   "plik": "packages/engine/src/renderer/head-form.ts",
++   "tekst": "own: 0.3, back: 0.02 }",
++   "zamiana": "own: 0.3, back: 0.006 }"
++  },
++  {
++   "nazwa": "kark od środka szyi w górę",
++   "plik": "packages/engine/src/renderer/head-form.ts",
++   "tekst": "own: 0.3, back: 0.02 }",
++   "zamiana": "own: 0.3, back: 0.06 }"
++  },
++  {
++   "nazwa": "kark jak przód szyi",
++   "plik": "packages/engine/src/renderer/head-form.ts",
++   "tekst": "/ back + 1)), [x, y, z]",
++   "zamiana": "/ back + 99)), [x, y, z]"
++  },
+   {
+    "nazwa": "szyja od dołu w dół",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+diff --git a/packages/engine/src/renderer/head-form.ts b/packages/engine/src/renderer/head-form.ts
+index fd0f7579d..2c7368426 100644
+--- a/packages/engine/src/renderer/head-form.ts
++++ b/packages/engine/src/renderer/head-form.ts
+@@ -18,8 +18,8 @@ const HEAD = {
+   chin: [1.12, 0.95],
+   /** How much of the hair's normals is the egg's, and how much bigger the hair's own egg is. */
+   hair: { share: 1, over: 1.15 },
+-  /** The neck of a head in the body's own skin, by the lowest point of that head (from, to) and off the middle (m), and how much of its normals is its own. */
+-  neck: { from: -0.1, to: 0.11, wide: 0.13, own: 0.3 },
++  /** The neck of a head in the body's own skin, by the lowest point of that head (from, to) and off the middle (m), how much of its normals is its own, and how far behind its middle they are all its own again (m). */
++  neck: { from: -0.1, to: 0.11, wide: 0.13, own: 0.3, back: 0.02 },
+   /** How long the normals of a loose sheet on a pair of glasses are. */
+   sheet: 0.01,
+ } as const;
+@@ -95,15 +95,18 @@ export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, o
+ 
+ /**
+  * The normals of a neck turned to the front (`ahead` along z), `low`: the lowest point of its head. Between the plates of an implant the signs' light lay on it in strips;
+- * turned so, it has none from the front and one patch from the side.
++ * turned so, it has none from the front and one patch from the side. The nape, behind the middle of what `faces` use there, keeps its own: turned away from who looks at it, it was all shade.
+  */
+-export const neckNormals = (at: ArrayLike<number>, own: ArrayLike<number>, low: number, ahead: number): Float32Array => {
+-  const out = Float32Array.from(own), { from, to, wide, own: share } = HEAD.neck;
+-  for (let o = 0; o + 2 < at.length; o += 3) {
+-    if (at[o + 1]! < low + from || at[o + 1]! > low + to || Math.abs(at[o]!) > wide) continue;
+-    const n = unit(own[o]! * share, own[o + 1]! * share, ahead);
+-    for (const k of [0, 1, 2] as const) out[o + k] = n[k];
+-  }
++export const neckNormals = (at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, low: number, ahead: number): Float32Array => {
++  const out = Float32Array.from(own), { from, to, wide, own: share, back } = HEAD.neck;
++  const neck: number[] = [];
++  each(at, faces, (x, y, _, i) => void (y >= low + from && y <= low + to && Math.abs(x) <= wide && neck.push(i)));
++  const depth = neck.map((i) => ahead * at[3 * i + 2]!), middle = (Math.min(...depth) + Math.max(...depth)) / 2;
++  neck.forEach((i, k) => {
++    const turned = Math.min(1, Math.max(0, (depth[k]! - middle) / back + 1)), [x, y, z] = [own[3 * i]!, own[3 * i + 1]!, own[3 * i + 2]!];
++    const front = unit(x * share, y * share, ahead), mix = (a: number, b: number): number => a + (b - a) * turned;
++    out.set(unit(mix(x, front[0]), mix(y, front[1]), mix(z, front[2])), 3 * i);
++  });
+   return out;
+ };
+ 
+@@ -140,7 +143,7 @@ export const roundHeads = (container: AssetContainer): void => {
+   if (hair.length > 0 && head.length > 0) {
+     let low = Infinity;
+     for (const m of head) each(data(m).at, data(m).faces, (_, y) => (low = Math.min(low, y)));
+-    for (const m of body) give(m, (own) => neckNormals(data(m).at, own, low, mean(head) > mean(hair) ? 1 : -1));
++    for (const m of body) give(m, (own) => neckNormals(data(m).at, data(m).faces, own, low, mean(head) > mean(hair) ? 1 : -1));
+   }
+   if (face.length === 0 || hair.length === 0) return;
+   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
+diff --git a/packages/engine/test/sheet-cast.test.ts b/packages/engine/test/sheet-cast.test.ts
+index ba42a367a..eb81a6b55 100644
+--- a/packages/engine/test/sheet-cast.test.ts
++++ b/packages/engine/test/sheet-cast.test.ts
+@@ -65,7 +65,7 @@ describe("the cast in the sheet shading", () => {
+     expect([...widths.get("eye")!, ...widths.get("mouth")!]).toEqual([0, 0]);
+   });
+ 
+-  it("has its hair over the skin in depth, brows in their own layer, and the heroine's neck turned to the front", async () => {
++  it("has its hair over the skin in depth, brows in their own layer, and the heroine's neck turned to the front but for its nape", async () => {
+     const all = await cast();
+     for (const m of all.flat()) {
+       const { part, tone, layer } = toonSourceOf(m)!.source;
+@@ -74,9 +74,13 @@ describe("the cast in the sheet shading", () => {
+       else if (tone !== "hair") expect(m.material!.zOffsetUnits).toBe(0);
+     }
+     const neck = all[0]!.filter((m) => toneOf(m) === "skin").map((m) => ({ at: m.getVerticesData(VertexBuffer.PositionKind)!, n: m.getVerticesData(VertexBuffer.NormalKind)!, used: new Set(m.getIndices()!) }));
+-    const front = neck.flatMap(({ at, n, used }) => [...used].filter((i) => Math.abs(at[3 * i]!) < 0.06 && at[3 * i + 1]! > 1.3 && at[3 * i + 1]! < 1.38).map((i) => n[3 * i + 2]!));
++    const facing = (on: (z: number) => boolean) => neck.flatMap(({ at, n, used }) => [...used].filter((i) => Math.abs(at[3 * i]!) < 0.06 && at[3 * i + 1]! > 1.3 && at[3 * i + 1]! < 1.38 && on(at[3 * i + 2]!)).map((i) => n[3 * i + 2]!));
++    const [front, nape] = [facing((z) => z < 0), facing((z) => z > 0.045)];
+     expect(front.length).toBeGreaterThan(20);
+     expect(Math.max(...front)).toBeLessThan(-0.9);
++    // The nape is seen from behind, and turned to the front it was all shade.
++    expect(nape.length).toBeGreaterThan(10);
++    expect(Math.min(...nape)).toBeGreaterThan(0);
+   });
+ 
+   it("is lit by an egg for a head: the hair's normals are of one length and turn with its place, and a face has the shade of its fringe", async () => {
+diff --git a/packages/engine/test/sheet-head.test.ts b/packages/engine/test/sheet-head.test.ts
+index 40cbe5583..fec25851b 100644
+--- a/packages/engine/test/sheet-head.test.ts
++++ b/packages/engine/test/sheet-head.test.ts
+@@ -44,11 +44,21 @@ describe("the egg of a head", () => {
+ 
+ describe("the neck of a head in the body's own skin", () => {
+   it("is turned to the front from 10 cm under the head's lowest point to 11 over it, 13 cm to a side", () => {
+-    const one = (x: number, y: number, ahead = -1) => Array.from(neckNormals([x, y, 0], [1, 0, 0], 1.35, ahead));
++    const one = (x: number, y: number, ahead = -1) => Array.from(neckNormals([x, y, 0], [0], [1, 0, 0], 1.35, ahead));
+     for (const [x, y] of [[0.12, 1.26], [-0.12, 1.45]] as const) expect(one(x, y)[2]).toBeCloseTo(-1 / Math.hypot(1, 0.3), 6);
+     expect(one(0, 1.3, 1)[2]).toBeGreaterThan(0.9);
+     for (const [x, y] of [[0, 1.24], [0, 1.47], [0.14, 1.35], [-0.14, 1.35]] as const) expect(one(x, y)).toEqual([1, 0, 0]);
+   });
++  it("is so on its front half alone: the nape has its own normals again 2 cm behind its middle, and what no face uses counts for nothing", () => {
++    const z = [-0.08, 0, 0.01, 0.019, 0.021, 0.08, 5];
++    const n = neckNormals(z.flatMap((v) => [0, 1.35, v]), [0, 1, 2, 3, 4, 5], z.flatMap(() => [1, 0, 0]), 1.35, -1);
++    const ahead = z.map((_, i) => -n[3 * i + 2]!);
++    expect([ahead[0], ahead[1]]).toEqual([expect.closeTo(1 / Math.hypot(1, 0.3), 6), expect.closeTo(1 / Math.hypot(1, 0.3), 6)]);
++    expect(ahead[2]).toBeGreaterThan(0.5);
++    expect(ahead[2]).toBeLessThan(0.9);
++    expect(ahead[3]).toBeGreaterThan(0.01);
++    expect(ahead.slice(4).map(Math.abs)).toEqual([0, 0, 0]);
++  });
+ });
+ 
+ /** A square of `half` metres about (x, y) at `z`, its texture over it. */
+diff --git a/packages/engine/test/sheet-neon.test.ts b/packages/engine/test/sheet-neon.test.ts
+index 486cc64a6..8993a589d 100644
+--- a/packages/engine/test/sheet-neon.test.ts
++++ b/packages/engine/test/sheet-neon.test.ts
+@@ -22,6 +22,8 @@ describe("the other light at a place", () => {
+     expect(otherLightAt(signs([PINK, 0, 3, 0.9]), 0, 0, 0, GREY).s).toBe(0.9);
+     const clear = (low: number) => otherLightAt(signs([[low, 1, 1], 0, 3, 1] as const), 0, 0, 0, PINK).s;
+     expect([clear(0.48), clear(0.52)]).toEqual([1, 0]);
++    // A sign that is out has no hue either.
++    expect(otherLightAt(signs([[0, 0, 0], 0, 3, 1] as const), 0, 0, 0, PINK).s).toBe(0);
+   });
+   it("is unlike from 0.7 apart on", () => {
+     // From pure red a green of so much is as far.
+@@ -39,6 +41,13 @@ describe("the second light on a figure", () => {
+     expect(top(sideLightAt(field((from + to) / 2), ORIGIN))).toBeCloseTo(0.5, 5);
+   });
+ 
++  it("is read where the figure stands, at its chest", () => {
++    const asked: number[][] = [];
++    const f = { signAt: (...at: number[]) => (asked.push(at), [...PINK]), around: (...at: unknown[]) => void asked.push(at.slice(0, 3) as number[]) } as unknown as Pick<NeonField, "signAt" | "around">;
++    sideLightAt(f, { x: 7, y: 2, z: -3 });
++    expect(asked).toEqual([[7, 2 + FIGURE_NEON_LOOK.read.up, -3], [7, 2 + FIGURE_NEON_LOOK.read.up, -3]]);
++  });
++
+   const scene = (eye: { x: number; z: number }, sides = true) => {
+     const f = { ...field(1), lightAt: () => [0, 0, 0, 1] } as unknown as NeonField;
+     return new FigureNeon(f, () => 1, () => false, sides, () => eye);
