@@ -16,7 +16,9 @@ def one(f,b,st,**k):
     if f in('gang','pol','str'):
         w={**w,'primary':w['primary'] if w['active']=='primary' else None,'melee':w['melee'] if w['active']=='melee' else None}
     return {"trace":1,"all":1,"figs":[{"view":v,"look":{"garments":g,"implants":[],"weapons":w},"at":[0,0,0],"yaw":0,**ST[st]}],"from":[0,1.2,4],"to":[0,1,0],"fov":.5,"w":320,"h":320,"total":70,"cues":[{"at":2,"drawn":True},{"at":36,"drawn":False}],**k}
+DL={'pistolet':(.04,.16),'karabin':(.28,.51),'strzelba':(.16,.58),'pm':(.08,.32),'ostrze':(.1,.6),'palka':(.1,.43)}
 if __name__=='__main__':
-    for f,b,st in [('seki','pistolet','stoi'),('seki','pistolet','kuca'),('seki','karabin','stoi'),('seki','karabin','kuca'),('seki','ostrze','stoi'),('seki','palka','stoi'),('seki','palka','kuca'),('seki','pm','stoi'),('seki','strzelba','stoi'),('kurtka','pistolet','stoi'),('kurtka','karabin','stoi'),('gang','pistolet','stoi'),('gang','palka','stoi'),('pol','karabin','stoi'),('str','pm','stoi')]:
+    for f,b,st in [('seki','pistolet','stoi'),('seki','pistolet','kuca'),('seki','karabin','stoi'),('seki','karabin','kuca'),('seki','ostrze','stoi'),('seki','palka','stoi'),('seki','palka','kuca'),('seki','pm','stoi'),('seki','strzelba','stoi'),('kurtka','pistolet','stoi'),('kurtka','karabin','stoi'),('gang','pistolet','stoi'),('gang','palka','stoi'),('pol','karabin','stoi'),('str','pm','stoi'),('seki','karabin','bieg'),('seki','pistolet','bieg'),('seki','palka','bieg'),('seki','ostrze','bieg'),('seki','ostrze','kuca'),('gang','pistolet','kuca'),('pol','karabin','kuca')]:
         out[f'{f}-{b}-{st}']=one(f,b,st,names=(f=='seki' and b=='pistolet' and st=='stoi'))
+    for n,q in out.items(): q['body']=DL[n.split('-')[1]]
     json.dump(out,open('slad0.json','w'))

@@ -15,8 +15,9 @@ fix: przewrót po twardym lądowaniu toczy się po ziemi (G-2303)
 **Granice:**
 - cios pięścią w pierwszych 0,15 s zwykłego uniku: 0,18-0,24 m przy 60 kl./s (main zwykle 0,12-0,14)
 - policjant w dawnym ruchu (`?ruch=dawny`), trafiony 0,4 s po lądowaniu: 0,17 m (main 0,14)
-- przy mocnym ciosie stopa chwilami wchodzi w ziemię do 15 cm (main do 10), G-2367
+- przy mocnym ciosie stopa chwilami wchodzi w ziemię do 19 cm (main do 14), G-2367
+- mocny cios w pierwszych 0,07 s po lądowaniu: do 0,19 m przy 60 kl./s, w pojedynczych chwilach do 10 cm gorzej niż main, G-2367
 - kopnięcie zaczęte w locie tuż przed lądowaniem nadal skacze do 0,77 m przy 60 kl./s (main 0,63), G-2367
-- unik w trakcie kopnięcia po przewrocie: do 1,23 m (main 1,39), G-2371
+- unik w trakcie kopnięcia albo mocnego ciosu po przewrocie: do 1,36 m przy 60 kl./s i 2,11 m przy 30 (main 1,39 i 2,12), G-2371
 
 **Nie sprawdzono:** obrazu w przeglądarce; pełne e2e liczy CI.
