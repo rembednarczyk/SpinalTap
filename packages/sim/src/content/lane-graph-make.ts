@@ -109,7 +109,7 @@ const meetings = (a: TrafficRoute, b: TrafficRoute, as: Samples, bs: Samples): {
 /** Is (x, z) clear of the parked cars (`clearOfParked`)? Told, not imported: the cars are laid off the lanes of the net this is made for. */
 export type OffParked = (x: number, z: number, room: number) => boolean;
 
-type Turn = { readonly s: number; readonly t: number; readonly arc: Pt[]; readonly length: number };
+export type Turn = { readonly s: number; readonly t: number; readonly arc: Pt[]; readonly length: number };
 
 /**
  * The arcs from route `a` at `s` back into route `b` at `t` on by the cuts of `pairs`, the least cut first: those that drive forwards,
@@ -130,7 +130,7 @@ function* arcsOf(a: TrafficRoute, s: number, b: TrafficRoute, t: number, pairs: 
 }
 
 /** The first of a meeting's `arcs` `room` m at least from the map's solids and the parked cars (G-2163, G-2168), by the room asked. */
-const firstClear = (arcs: Generator<Turn>, offParked: OffParked): ((room: number) => Turn | null) => {
+export const firstClear = (arcs: Generator<Turn>, offParked: OffParked): ((room: number) => Turn | null) => {
   const found: Turn[] = [];
   return (room) => {
     for (let i = 0; ; i++) {
