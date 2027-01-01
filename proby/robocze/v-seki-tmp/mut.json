@@ -1,6 +1,5 @@
 {
  "opis": "weryfikator: wejście Seki, miejsca nieobjęte przez autora",
- "testy": [],
  "mutacje": [
   {
    "nazwa": "broń długa nie pyta ciała (podłączenie)",

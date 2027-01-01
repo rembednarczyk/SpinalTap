@@ -1,7 +1,16 @@
 diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index d6abe5f63..d289c411d 100644
+index d6abe5f63..de9ed8474 100644
 --- a/packages/engine/src/renderer/clips/cut-blow.ts
 +++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -38,7 +38,7 @@ const HEAD_CALM = 1.2;
+ /** A pose far from the next one (`calmOver`: a roll, a cover) gives way so soon at the earliest (s). */
+ const CALM_FADE = 0.2;
+ /** Stopped or struck in a landing's roll, the head and the hips go over into it no faster than this (m/s): a little faster than the roll has them go. */
+-const ROLL_IN = 7.2;
++const ROLL_IN = 6;
+ /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
+ const BLOW = 0.2;
+ const READY = 0.75;
 @@ -427,7 +427,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
        const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
        const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;

@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/koi-pond.ts b/packages/engine/src/npr/koi-pond.ts
-index d0b266fc1..645dfabf7 100644
+index d0b266fc1..87f1236d0 100644
 --- a/packages/engine/src/npr/koi-pond.ts
 +++ b/packages/engine/src/npr/koi-pond.ts
 @@ -21,8 +21,8 @@ export const POND = {
@@ -9,7 +9,7 @@ index d0b266fc1..645dfabf7 100644
 -  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how much of its light its water gives there and how much of its colour it loses: at full it outshone the bar. */
 -  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: 0.8, pale: 0.35 },
 +  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how many times its light its water gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour it loses, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
-+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: { stone: 3.5, water: 0.84 }, pale: 0.14, bands: { dark: 0.85, more: 0.15 }, phone: 1.9 },
++  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: { stone: 3.5, water: 0.83 }, pale: 0.2, bands: { dark: 0.85, more: 0.15 }, phone: 1.9 },
  } as const;
  
  /** The seconds the fish swim by. */
