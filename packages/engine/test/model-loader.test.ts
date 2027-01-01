@@ -63,8 +63,7 @@ describe("ModelLibrary", () => {
   it("loads a file once and hands out independent instances", async () => {
     const { ModelLibrary, pickAnimation, toonSourceOf } = await import("../src/renderer/model-library");
     const scene = new Scene(new NullEngine());
-    // The shading from before the sheet's, which has a hull of its own (`sheet-cast.test.ts`).
-    const materials = new ToonMaterials(scene, undefined, null, undefined, true, false);
+    const materials = new ToonMaterials(scene);
     const library = new ModelLibrary(scene, materials);
     const spec = { url: triangleGltf(), scale: 1.5 };
     const [a, b] = await Promise.all([library.instantiate(spec, "a"), library.instantiate(spec, "b")]);
