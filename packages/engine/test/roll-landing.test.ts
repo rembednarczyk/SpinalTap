@@ -239,6 +239,13 @@ describe("the roll of a hard landing (G-2303)", () => {
     }
   });
 
+  // A few per cent of the roll left under the kick, and hips that went the roll's way with the kick's legs: either of the two fails all four.
+  it.each([["kicks and lets go", 0.06, 0.2], ["kicks and lets go", 0.1, 0.2], ["kicks", 0.02, 0.125], ["kicks", 0.08, 0.125]] as const)("she %s %f s after she lands: nothing of the roll under the kick throws her head as it goes over", async (deed, at, most) => {
+    const a = await jumps.actor(true, "seki", 60);
+    expect(does(a, 60, KICKS[deed]!, at).far).toBeLessThan(most);
+    a.leave();
+  });
+
   const dodgers = WHOSE.flatMap((who) => [true, false].flatMap((full) => ([60, 30] as const).flatMap((fps) => DODGES.filter(([slows]) => slows || who === "seki").map(([slows, ats]) => [who, full, fps, slows, ats] as const))));
   it.each(dodgers)("a %s, every bone shown %s, %i frames a second, slowed %s, dodges out of it: the head and the hips go over into the dodge, and are down with it", async (who, full, fps, slows, ats) => {
     for (const at of ats) {

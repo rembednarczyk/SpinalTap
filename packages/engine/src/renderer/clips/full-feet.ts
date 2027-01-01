@@ -8,7 +8,7 @@ import { fullClears } from "./full-share";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
 import { ROLL_TIME } from "./roll-clips";
-import { rollAt } from "./roll-at";
+import { rollAt, rollCovered } from "./roll-at";
 import { calmLeft } from "./cut-blow";
 import { getsUp, heldBack } from "./takedown-clips";
 
@@ -158,7 +158,7 @@ const LAST = 0.2;
 /** As what is left of a pose cut short goes from a quarter to nothing its feet come to their clip's heights: leaning still, she was pulled down to them by 40 cm. */
 const FOOTS = [0.75, 1] as const;
 /** In a roll or on its way out of one cut short, or of a cover gone: the hips go as that pose has them, not after the feet. */
-const ownWay = (rig: CharacterRig): boolean => rollAt(rig) !== null || calmLeft(rig) > 0;
+const ownWay = (rig: CharacterRig): boolean => (rollAt(rig) !== null && !rollCovered(rig)) || calmLeft(rig) > 0;
 /** How high a getting up last had the hips (m). */
 const risen = new WeakMap<CharacterRig, number>();
 /** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */

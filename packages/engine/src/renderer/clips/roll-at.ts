@@ -19,3 +19,9 @@ const COMES = 0.12;
 export const landsInRoll = (rig: CharacterRig): boolean => inLandingRoll(rig) && landingRollAt(rig)! < COMES;
 /** Seconds into the roll the figure is in, null outside one. */
 export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landingRollAt(rig);
+
+/** Those whose landing's roll lies under a kick's clip, from where that has all of her until the kick is over. */
+const covered = new WeakSet<CharacterRig>();
+export const coverRoll = (rig: CharacterRig, whole: boolean): void => void (whole && inLandingRoll(rig) ? covered.add(rig) : covered.delete(rig));
+/** Kicking in a landing's roll, the hips go after the feet as out of one: the roll's way, with the kick's legs, put them 28 cm down and let them up again in a frame (G-2303). */
+export const rollCovered = (rig: CharacterRig): boolean => covered.has(rig) && inLandingRoll(rig) && rig.roll === null;
