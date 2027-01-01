@@ -274,7 +274,7 @@ describe("the models' shadows", () => {
     if (!isGenerated(url)) expect(t.draws(face.map((p) => p.mesh))).toSatisfy(NEVER);
     const rest = parts.filter((p) => !face.includes(p));
     // The generator's file has the face's skin and the hands' under one material, the features painted on it.
-    for (const kept of [/Face_00_SKIN$/, ...(isGenerated(url) ? [] : [/Body_00_SKIN$/]), /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
+    for (const kept of [...(isGenerated(url) ? [/(Face|Body)_00_SKIN$/] : [/Face_00_SKIN$/, /Body_00_SKIN$/]), /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
     expect(rest.filter((p) => !p.mesh.isEnabled()).map((p) => p.material)).toEqual([]);
     expect(t.draws(rest.map((p) => p.mesh))).toSatisfy(ONCE);
   });

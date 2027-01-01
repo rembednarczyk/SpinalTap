@@ -71,8 +71,8 @@ const gltfOf = (b: Uint8Array): { gltf: Gltf; bin: number } => {
   return { gltf: JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as Gltf, bin: 20 + length + 8 };
 };
 
-/** Whether a file is one of the generator's (ADR-0132): one picture under all of a named character, the face's features painted on its skin, no layers of VRoid's. */
-export const isGenerated = (url: string): boolean => gltfOf(readModelFile(url)).gltf.images.length === 1;
+/** Whether a file is one of the generator's (ADR-0132): at most five materials, the face's features painted on its skin or solid, no layers of VRoid's. */
+export const isGenerated = (url: string): boolean => gltfOf(readModelFile(url)).gltf.materials.length <= 5;
 
 /** Pixels of a picture by its header: a PNG's IHDR follows the 8-byte signature and the chunk's own; a WebP is the generator's, lossy (VP8) or not (VP8L). */
 const pixelsAt = (view: DataView, at: number): number => {

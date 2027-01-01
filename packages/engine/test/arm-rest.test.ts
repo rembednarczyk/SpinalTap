@@ -75,7 +75,7 @@ describe("hurt, standing, the whole of its clip", () => {
     scene.leave(d);
   });
 
-  it("seki: in a skirt the arms hang by the body, not held away", async () => {
+  it("seki: the arms hang by the body, not held away", async () => {
     const d = await scene.dressed("seki");
     scene.go(d, HURT, 60);
     const { out } = scene.watch(d, HURT, 64, 8);

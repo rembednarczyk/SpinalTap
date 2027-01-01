@@ -138,8 +138,8 @@ describe("garment assets (ADR-0086)", () => {
         expect(left / all, m.name).toBeGreaterThan(0.2);
         expect(left / all, m.name).toBeLessThan(0.6);
       }
-      // One mesh of 4833 triangles (the jacket cut at the hips, user 20.11) on the bones of the model (its J_Bip_, and the J_Sec_ of the cloth it lies on), in the gang's green.
-      expect(jacket!.getIndices()!.length / 3).toBe(4833);
+      // One mesh of 3911 triangles (the jacket cut at the hips, user 20.11, without its lining, ADR-0132 E8s) on the bones of the model (its J_Bip_, and the J_Sec_ of the cloth it lies on), in the gang's green.
+      expect(jacket!.getIndices()!.length / 3).toBe(3911);
       const bones = new Set<string>();
       const idx = jacket!.getVerticesData(VertexBuffer.MatricesIndicesKind)!;
       const w = jacket!.getVerticesData(VertexBuffer.MatricesWeightsKind)!;
@@ -164,13 +164,51 @@ describe("garment assets (ADR-0086)", () => {
     expect(facesOut(MeshBuilder.CreateBox("box", { size: 1 }, scene))).toBe(1);
     const rests = scene.meshes.filter((m) => m.name.endsWith("-jacket-techwear-rest")) as Mesh[];
     expect(rests.length).toBeGreaterThan(1);
-    for (const m of [...rests, ...tops(model.meshes)] as Mesh[]) expect(facesOut(m), m.name).toBeGreaterThan(0.99);
+    for (const m of tops(model.meshes) as Mesh[]) expect(facesOut(m), m.name).toBeGreaterThan(0.99);
+    // What is left of a cloth is a part of it: the few turned triangles in its folds weigh more there, but none is added.
+    const turned = (m: Mesh): number => Math.round((1 - facesOut(m)) * (m.getIndices()!.length / 3));
+    for (const m of rests) {
+      expect(turned(m), m.name).toBeLessThanOrEqual(turned(scene.getMeshByName(m.name.replace("-jacket-techwear-rest", "")) as Mesh));
+      expect(facesOut(m), m.name).toBeGreaterThan(0.97);
+    }
   });
 
   it.each(["seki.vrm", "ganger.vrm"])("%s: the jacket is lit from its outer side, as what is worn beside it (G-2012)", async (file) => {
     const { jacket } = await dress(file, HEBI);
     // The rest is the lining at its edges, whose normals the file turns the other way.
     expect(facesOut(jacket!)).toBeGreaterThan(0.95);
+  });
+
+  it("seki.vrm: under the jacket her collar goes whole, her sweatshirt goes on in under the flaps, and its hem over the trousers is as it hangs", async () => {
+    const { scene, model, jacket } = await dress("seki.vrm", HEBI);
+    const top = Math.max(...Array.from(jacket!.getVerticesData(VertexBuffer.PositionKind)!).filter((_, i) => i % 3 === 1));
+    const legs = model.meshes.filter((m) => toonSourceOf(m)?.source.part === "legs").flatMap((m) => [...(m.getVerticesData(VertexBuffer.PositionKind) ?? [])]);
+    const near = (x: number, h: number, z: number): boolean => {
+      for (let i = 0; i < legs.length; i += 3) if (Math.hypot(legs[i]! - x, legs[i + 1]! - h, legs[i + 2]! - z) < 0.033) return true;
+      return false;
+    };
+    const seen = { high: 0, drawn: 0, in: 0, hem: 0 };
+    for (const m of tops(model.meshes)) {
+      const rest = scene.getMeshByName(`${m.name}-jacket-techwear-rest`)!;
+      const [was, now] = [m.getVerticesData(VertexBuffer.PositionKind)!, rest.getVerticesData(VertexBuffer.PositionKind)!];
+      const places = new Set(Array.from({ length: was.length / 3 }, (_, v) => [0, 1, 2].map((a) => was[v * 3 + a]!.toFixed(5)).join()));
+      seen.drawn += rest.getIndices()!.length / 3;
+      for (let v = 0; v < now.length / 3; v++) {
+        const [x, h, z] = [now[v * 3]!, now[v * 3 + 1]!, now[v * 3 + 2]!];
+        if (h > top - 0.085) seen.high++;
+        if (places.has([x, h, z].map((c) => c.toFixed(5)).join())) continue;
+        seen.in++;
+        if (near(x, h, z)) seen.hem++;
+      }
+    }
+    // Her collar left out of it: 601 points by the jacket's top, 288 of the sweatshirt and the shoulders with it gone.
+    expect(seen.high).toBeLessThan(450);
+    // Triangles drawn: 849 with the cloth hidden up to the flaps' edge.
+    expect(seen.drawn).toBeGreaterThan(980);
+    expect(seen.drawn).toBeLessThan(1300);
+    expect(seen.hem).toBe(0);
+    // 193 with three times as much of it taken for the hem.
+    expect(seen.in).toBeGreaterThan(203);
   });
 
   it("ganger.vrm: hides the skin of the arms and the torso under the jacket, draws the hands, the neck and the legs", async () => {
@@ -317,7 +355,7 @@ describe("garment assets (ADR-0086)", () => {
     const [a, b] = await Promise.all([assets.template("jacket-techwear"), assets.template("jacket-techwear")]);
     expect(a).toBe(b);
     expect(a!.geometry.bones.every((n) => n.startsWith("J_Bip_"))).toBe(true);
-    expect(a!.geometry.indices.length / 3).toBe(4833);
+    expect(a!.geometry.indices.length / 3).toBe(3911);
     // A jacket, not a coat (user 20.11): its hem a hand under the hips bone, not at the knees (0.45 m under it until then).
     const g = a!.geometry;
     const hips = g.bind[g.bones.indexOf("J_Bip_C_Hips")]![1];
