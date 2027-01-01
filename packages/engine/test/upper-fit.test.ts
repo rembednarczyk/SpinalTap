@@ -256,6 +256,7 @@ describe("the arms of a figure", () => {
     expect(d.rig.upper).toBe(own);
     wearOver(d.rig, [thick]);
     const once = d.rig.upper!;
+    expect(givesAlways(d.rig)).toBeUndefined();
     expect(once.cloth.fore).toBeCloseTo(own.cloth.fore + 0.01, 4);
     expect(once.cloth.hand).toBeCloseTo(Math.max(0.04, own.cloth.fore + 0.01), 4);
     // A centimetre at the end of an arm of some 60 is a degree.
