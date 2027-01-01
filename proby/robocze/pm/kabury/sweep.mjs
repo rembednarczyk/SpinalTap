@@ -7,7 +7,7 @@ await new Promise((d) => srv.listen(0, "127.0.0.1", d));
 const { chromium } = createRequire(join(b, "package.json"))("@playwright/test");
 const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try { const pg = await br.newPage(); pg.on("pageerror", (e) => console.log("ERR", e.message.slice(0, 300))); await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.waitForFunction(() => window.kab, null, { timeout: 90000 });
-  const s = JSON.parse(readFileSync(f))[name]; s.figs = s.figs.slice(0, 1); s.w = 64; s.h = 64; s.steps = 12;
-  for (const B of JSON.parse(list)) { const r = await pg.evaluate(async ([q, B]) => { Object.assign(globalThis.__BACK ??= {}, B); window.kab.renderer.characters.kit.loadouts.gear.made = new WeakMap(); await window.kab.shot(q); return window.kab.measure()[0]; }, [s, B]);
-    console.log(JSON.stringify(B), "ostrze", JSON.stringify(r.sheath), "wlosy", r.melee?.hair, "| dluga", JSON.stringify(r.gun), "wlosy", r.back?.hair, "pas", JSON.stringify(r.gap)); }
+  const s = JSON.parse(readFileSync(f))[name]; s.figs = (process.env.POZY ? [{}, { speed: 4.5 }, { crouch: 1 }] : [{}]).map((p, i) => ({ ...s.figs[0], ...p, yaw: 0, at: [i * 2, 0, 0] })); s.w = 64; s.h = 64; s.steps = 30;
+  for (const B of JSON.parse(list)) { const R = await pg.evaluate(async ([q, B]) => { if (B.CH) { globalThis.__CH.splice(0, 9, ...B.CH); } Object.assign(globalThis.__BACK ??= {}, B); window.kab.renderer.characters.kit.loadouts.gear.made = new WeakMap(); await window.kab.shot(q); return window.kab.measure(); }, [s, B]);
+    console.log(JSON.stringify(B)); for (const r of R) console.log("   ostrze", JSON.stringify(r.sheath), "wl", r.melee?.hair, "| dluga", JSON.stringify(r.gun), "wl", r.back?.hair, "| pas", JSON.stringify(r.gap), process.env.BAD ? JSON.stringify(r.bad) : ""); }
 } finally { await br.close(); srv.close(); }

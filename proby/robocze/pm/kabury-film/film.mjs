@@ -1,0 +1,40 @@
+// node shoot.mjs build <worktree> <dist> | shoot <dist> <worktree> <shots.json> <outdir> [names...]
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
+import { join, extname } from "node:path";
+const [mode, a, b, ...rest] = process.argv.slice(2);
+const W = new URL(".", import.meta.url).pathname;
+if (mode === "build") {
+  const req = createRequire(join(a, "tools/character-preview/package.json"));
+  const { build } = await import(req.resolve("vite").replace(/index\.cjs$/, "dist/node/index.js"));
+  await build({ configFile: false, root: join(W, "page"), base: "./", publicDir: false, logLevel: "error",
+    resolve: { alias: [{ find: /^@seki\/(core|sim|engine|ui|narrative|persistence)$/, replacement: `${a}/packages/$1/src/index.ts` }, { find: "@seki/sim/map-tiles", replacement: `${a}/packages/sim/src/content/lublin/tiles.ts` }, { find: "@seki/sim/lublin", replacement: `${a}/packages/sim/src/content/lublin/index.ts` }, { find: "@app", replacement: `${a}/packages/app/src` }] },
+    build: { target: "es2022", outDir: b, emptyOutDir: true, minify: false, chunkSizeWarningLimit: 99999 } });
+  console.log("ok", b); process.exit(0);
+}
+const [shotsFile, out, ...names] = rest;
+const pub = join(b, "packages/app/public");
+const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".wasm": "application/wasm" };
+const srv = createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, "http://x").pathname); const f = [join(a, u === "/" ? "index.html" : u), join(pub, u)].find((p) => existsSync(p) && statSync(p).isFile()); if (!f) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[extname(f)] ?? "application/octet-stream" }); r.end(readFileSync(f)); });
+await new Promise((d) => srv.listen(0, "127.0.0.1", d));
+const req = createRequire(join(b, "package.json"));
+const { chromium } = req("@playwright/test");
+const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+mkdirSync(out, { recursive: true });
+try {
+  const pg = await br.newPage({ viewport: { width: 1400, height: 800 } });
+  const seen = new Set(); pg.on("console", (m) => { if (m.type() === "error" && !seen.has(m.text())) { seen.add(m.text()); if (seen.size < 8) console.log("con:", m.text().slice(0, 300)); } });
+  pg.on("pageerror", (e) => console.log("ERR", e.message.slice(0, 400)));
+  await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.waitForFunction(() => window.kab, null, { timeout: 90000 });
+  const shots = JSON.parse(readFileSync(shotsFile));
+  for (const [n, s] of Object.entries(shots)) {
+    if (names.length && !names.includes(n)) continue;
+    const t = Date.now(); mkdirSync(join(out, n), { recursive: true }); let q = 0;
+    for (let f = 0; f < s.total; f += 24) {
+      const pics = await pg.evaluate(([a, b, c]) => window.kab.film(a, b, c), [s, f, Math.min(s.total, f + 24)]);
+      for (const u of pics) writeFileSync(join(out, n, String(s.keep[q++]).padStart(4, "0") + ".jpg"), Buffer.from(u.split(",")[1], "base64"));
+    }
+    console.log(n, q, "klatek", Math.round((Date.now() - t) / 1000), "s");
+  }
+} finally { await br.close(); srv.close(); }

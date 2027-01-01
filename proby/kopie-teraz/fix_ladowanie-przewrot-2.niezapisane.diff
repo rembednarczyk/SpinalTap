@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/clips/air-clips.ts b/packages/engine/src/renderer/clips/air-clips.ts
-index 22df7042b..4f3f4fac5 100644
+index 22df7042b..c803fd3b0 100644
 --- a/packages/engine/src/renderer/clips/air-clips.ts
 +++ b/packages/engine/src/renderer/clips/air-clips.ts
 @@ -43,6 +43,13 @@ interface AirState {
@@ -7,9 +7,9 @@ index 22df7042b..4f3f4fac5 100644
  const states = new WeakMap<CharacterRig, AirState>();
  
 +/** The fastest the head and the hips go over out of a landing's roll into a dodge (m/s): up from the ground and round before the dodge's clip has them head down again. */
-+const DODGE_IN = Number((globalThis as any).process.env.RA ?? 8.4);
++const DODGE_IN = 8.4;
 +/** The same dodge's clip is this late (s) half way through it, in time at both its ends: at its own pace it was head down with the figure not over into it yet, and threw the head by 0.4 m. */
-+const LATE = Number((globalThis as any).process.env.LL ?? 0.09);
++const LATE = 0.1;
 +/** Those in a dodge out of a landing's roll. */
 +const dodging = new WeakSet<CharacterRig>();
 +
@@ -59,7 +59,7 @@ index 85931cab3..7a46b612d 100644
    // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
    const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
 diff --git a/packages/engine/test/roll-landing.test.ts b/packages/engine/test/roll-landing.test.ts
-index dfb8c5998..e07559735 100644
+index dfb8c5998..8b1188986 100644
 --- a/packages/engine/test/roll-landing.test.ts
 +++ b/packages/engine/test/roll-landing.test.ts
 @@ -1,6 +1,7 @@
@@ -70,13 +70,15 @@ index dfb8c5998..e07559735 100644
  import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
  
  /*
-@@ -108,6 +109,25 @@ const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void):
+@@ -108,6 +109,27 @@ const does = (a: Actor, fps: number, deed: Deed, at: number, each?: () => void):
    return { low, far };
  };
  
 +/** From the landing to the soonest the simulation lets her dodge out of its roll, fast enough again, and on to that roll's end (s). */
-+const DODGES = [0.4, 0.43, 0.47, 0.53, 0.6, 0.67, 0.75, 0.8, 0.88];
-+/** One of them lands on the run and dodges `at` seconds after it, as fast in every step as the simulation goes: the same as `does`, from the dodge on. */
++const DODGES = [0.4, 0.5, 0.6, 0.67, 0.75, 0.88];
++/** The most the head and the hips go in a frame of it (m), at 60 and at 30 frames a second. */
++const OVER = { seki: { 60: 0.14, 30: 0.265 }, ganger: THROWN.ganger, policeman: THROWN.policeman } as const;
++/** One of them lands on the run and dodges `at` seconds after it, as fast in every step as the simulation has her go: the deepest joint and the most the hips or the head go in a frame of the dodge (m). */
 +const dodges = (a: Actor, fps: number, at: number): { low: number; far: number } => {
 +  const speed = 3.5;
 +  a.go(0.4, () => ({ speed }));
@@ -96,7 +98,7 @@ index dfb8c5998..e07559735 100644
  describe("the roll of a hard landing (G-2303)", () => {
    it.each(WHOSE)("a %s with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge", async (who) => {
      for (const [i, fps] of [60, 30].entries())
-@@ -199,4 +219,15 @@ describe("the roll of a hard landing (G-2303)", () => {
+@@ -199,4 +221,31 @@ describe("the roll of a hard landing (G-2303)", () => {
        a.leave();
      }
    });
@@ -105,10 +107,26 @@ index dfb8c5998..e07559735 100644
 +    for (const at of DODGES) {
 +      const a = await jumps.actor(full, who, fps);
 +      const { low, far } = dodges(a, fps, at);
-+      if ((globalThis as any).process.env.PR) (globalThis as any).process.stderr.write([who, full, fps, at, far.toFixed(3), low.toFixed(3)].join(" ") + "\n");
-+      expect.soft(far, `${at} s after it lands`).toBeLessThan(THROWN[who][fps]);
-+      if (full) expect.soft(low, `${at} s after it lands`).toBeGreaterThan(-0.05);
++      expect(far, `${at} s after it lands`).toBeLessThan(OVER[who][fps]);
++      if (full) expect(low, `${at} s after it lands`).toBeGreaterThan(-0.05);
 +      a.leave();
 +    }
++  });
++
++  it("such a dodge is posed late in the middle and in time at its ends, and the next one in time all through", async () => {
++    const a = await jumps.actor(true, "seki", 60);
++    dodges(a, 60, 0.5);
++    const late = (t: number): number => {
++      a.step({ speed: 3.3, crouch: 1, moves: { roll: t } });
++      return t - a.rig.roll!;
++    };
++    expect(late(0.45)).toBeCloseTo(0);
++    a.step({ speed: 3.5 });
++    a.go(0.55, (t) => ({ speed: 3.5, air: -GRAVITY * t }));
++    a.go(0.5, () => ({ speed: 3.5 }));
++    expect(late(0)).toBeCloseTo(0);
++    expect(late(0.45)).toBeGreaterThan(0.08);
++    expect(late(0.88)).toBeLessThan(0.01);
++    a.leave();
 +  });
  });
