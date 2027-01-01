@@ -1,0 +1,5 @@
+cd /home/user/SpinalTap/.claude/worktrees/rondo
+VITEST_MAX_WORKERS=2 pnpm dowod packages/sim/test/traffic-round-drive.test.ts --no-lock --out /tmp/claude-0/s/999399459739/scratchpad/rondo/dowod-2327 --files packages/sim/src/content/traffic.ts packages/sim/src/systems/traffic-bodies.ts packages/sim/src/systems/traffic-body-stretches.ts packages/sim/src/systems/traffic-drive.ts packages/sim/src/systems/traffic-round-entries.ts packages/sim/src/systems/traffic-rounds.ts packages/sim/src/systems/traffic-spawn.ts packages/sim/src/systems/traffic-yield.ts packages/sim/src/world/components/vehicle.ts packages/sim/src/world/traffic.ts 
+VITEST_MAX_WORKERS=2 pnpm dowod packages/sim/test/traffic-landing-behind.test.ts --no-lock --out /tmp/claude-0/s/999399459739/scratchpad/rondo/dowod-2341 --files packages/sim/src/systems/traffic-spawn.ts packages/sim/src/systems/traffic-drive.ts
+VITEST_MAX_WORKERS=2 pnpm dowod packages/sim/test/trolley-stop-after-turn.test.ts --no-lock --out /tmp/claude-0/s/999399459739/scratchpad/rondo/dowod-2342 --files packages/sim/src/systems/traffic-drive.ts
+echo koniec

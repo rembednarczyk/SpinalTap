@@ -3,4 +3,4 @@
 - feat/adr0132-e14i-kabury: 65e097a04029f4180d4c0a3d1239ba504311dcee, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - feat/kopniecie-sprint: 54de6dc8bc599fdb2dd3287194a53eb1803be546, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/ladowanie-przewrot-2: 54de6dc8bc599fdb2dd3287194a53eb1803be546, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- fix/rondo-pierwszenstwo: 4f2856eebf591447ef1ac38dea773d8a7ee03616, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo
+- fix/rondo-pierwszenstwo: 958a0527cfddb1b0c7db702fa4d229cd337e0627, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

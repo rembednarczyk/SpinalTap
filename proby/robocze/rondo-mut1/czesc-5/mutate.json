@@ -1,0 +1,870 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4f2856eebf591447ef1ac38dea773d8a7ee03616",
+ "baseline": {
+  "files": 15,
+  "tests": 82,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "przecięcie: także przed wjeżdżającym",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "f3c3f36b04f9bb46"
+  },
+  {
+   "name": "kierunkowskaz gościa bez rozkładu",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "02b3824d893fde81"
+  },
+  {
+   "name": "obok: niższy numer zawsze pierwszy",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "10cc9f9a654df10e"
+  },
+  {
+   "name": "REACH_CELLS ×0,5",
+   "file": "packages/sim/src/systems/traffic-body-stretches.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "a070c63a0dc89053",
+   "auto": {
+    "constant": "REACH_CELLS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FIRST ×0,5",
+   "file": "packages/sim/src/systems/traffic-round-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "96fbd2d9b6b94dbe",
+   "auto": {
+    "constant": "FIRST",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PATIENCE ×0,5",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 60,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout having waited 8 s, goes before one that can still slow for it gently, not before one there or too near: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "92f11cc0d83f4602",
+   "auto": {
+    "constant": "PATIENCE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SPARE ×0,5",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 22,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout waits short of its lanes for one going round that would be there before it is across: AssertionError: expected Infinity to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "8f258c3acbc78588",
+   "auto": {
+    "constant": "SPARE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MERGE_COS ×0,5",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "dfbd88449e44d544",
+   "auto": {
+    "constant": "MERGE_COS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "traffic-bodies.ts:264 warunek",
+   "file": "packages/sim/src/systems/traffic-bodies.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 23,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-round-drive.test.ts > nobody drives into another on it, nor stands 40 s, in the first 60 s: AssertionError: expected 45.2 to be less than 40",
+     "packages/sim/test/traffic-turns-out.test.ts > a car turning out of its lane's end in her sight (G-2288) waits for one coming along Szkolna, which keeps its pace: AssertionError: the one on Szkolna: expected 2.1151656429316215 to be greater than 6.272"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "f7a5785bb61a54b0"
+  },
+  {
+   "name": "traffic-drive.ts:72 argument",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 23,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-resync-landing.test.ts > a vehicle jumping back onto its timetable (G-1187) does not land in the player's sight though it leaves out of it: it waits until she looks away: AssertionError: jumps in her sight per seed 1, 0, 1: expected 1 to be +0 // Object.is equality",
+     "packages/sim/test/traffic-turns-out.test.ts > a car turning out of its lane's end in her sight (G-2288) one 54 m down Szkolna keeps its pace past the one that stopped for it: AssertionError: expected 4 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "218df7bef1bd30af"
+  },
+  {
+   "name": "traffic-round-entries.ts:19 argument",
+   "file": "packages/sim/src/systems/traffic-round-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "16a42417df9a3a95"
+  },
+  {
+   "name": "traffic-spawn.ts:249 warunek",
+   "file": "packages/sim/src/systems/traffic-spawn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "ac73e34cd18f2695"
+  },
+  {
+   "name": "traffic-yield.ts:358 argument",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 15,
+    "tests": 82,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/traffic-landing-behind.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts",
+    "packages/sim/test/traffic-round-drive.test.ts",
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts",
+    "packages/sim/test/traffic-bodies.test.ts",
+    "packages/sim/test/traffic-crossing-turns.test.ts",
+    "packages/sim/test/traffic-turns-out.test.ts",
+    "packages/sim/test/traffic-turns-on.test.ts",
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-signal-drive.test.ts",
+    "packages/sim/test/traffic-near.test.ts",
+    "packages/sim/test/traffic-headway.test.ts"
+   ],
+   "key": "eb964ee4df9914d4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Pierwszeństwo na rondzie, lądowanie przed autem z tyłu, przystanek po skręcie (G-2327, G-2341, G-2342): podłączenia i strażnicy.",
+  "mutacje": [
+   {
+    "nazwa": "przecięcie: także przed wjeżdżającym",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": " && !onEntry(o.vehicle.route, o.vehicle.s)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kierunkowskaz gościa bez rozkładu",
+    "plik": "packages/sim/src/systems/traffic-drive.ts",
+    "tekst": "(!st.guest || st.phase != null)",
+    "zamiana": "!st.guest",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obok: niższy numer zawsze pierwszy",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "return v.id > o.id || bodiesMeet(o, e.to - o.vehicle.s + gap, v, toLine(v, mine)) === null;",
+    "zamiana": "return v.id > o.id;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ]
+   },
+   {
+    "nazwa": "REACH_CELLS ×0,5",
+    "plik": "packages/sim/src/systems/traffic-body-stretches.ts",
+    "tekst": "const REACH_CELLS = 2;",
+    "zamiana": "const REACH_CELLS = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "auto": {
+     "constant": "REACH_CELLS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FIRST ×0,5",
+    "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+    "tekst": "const FIRST = 2;",
+    "zamiana": "const FIRST = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "auto": {
+     "constant": "FIRST",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "PATIENCE ×0,5",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "const PATIENCE = 8;",
+    "zamiana": "const PATIENCE = 4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "auto": {
+     "constant": "PATIENCE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "SPARE ×0,5",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "const SPARE = 0.5;",
+    "zamiana": "const SPARE = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "auto": {
+     "constant": "SPARE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "MERGE_COS ×0,5",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "const MERGE_COS = 0.7;",
+    "zamiana": "const MERGE_COS = 0.35;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "auto": {
+     "constant": "MERGE_COS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "traffic-bodies.ts:264 warunek",
+    "plik": "packages/sim/src/systems/traffic-bodies.ts",
+    "tekst": "on !== onB",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-bodies.ts:264 on !== onB → true",
+     "symbol": "goesFirst"
+    }
+   },
+   {
+    "nazwa": "traffic-drive.ts:72 argument",
+    "plik": "packages/sim/src/systems/traffic-drive.ts",
+    "tekst": "  const own = planOf(ctx.seed, st);",
+    "zamiana": "  const own = planOf(0, st);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-drive.ts:72 ctx.seed → 0",
+     "symbol": "drive"
+    }
+   },
+   {
+    "nazwa": "traffic-round-entries.ts:19 argument",
+    "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+    "tekst": "  const known = rounds.get(route);",
+    "zamiana": "  const known = rounds.get(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-round-entries.ts:19 route → 0",
+     "symbol": "roundsOf"
+    }
+   },
+   {
+    "nazwa": "traffic-spawn.ts:249 warunek",
+    "plik": "packages/sim/src/systems/traffic-spawn.ts",
+    "tekst": "    const ahead = Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS ? (speed * speed) / (2 * BRAKE) : 0;",
+    "zamiana": "    const ahead = true ? (speed * speed) / (2 * BRAKE) : 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-spawn.ts:249 Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS → true",
+     "symbol": "clearBehind"
+    }
+   },
+   {
+    "nazwa": "traffic-yield.ts:358 argument",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "  const round = roomBeforeRound(self, live.values(), FOLLOW_GAP);",
+    "zamiana": "  const round = roomBeforeRound(self, live.values(), 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/traffic-landing-behind.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts",
+     "packages/sim/test/traffic-round-drive.test.ts",
+     "packages/sim/test/traffic-landing-gap.test.ts",
+     "packages/sim/test/traffic-resync-landing.test.ts",
+     "packages/sim/test/traffic-bodies.test.ts",
+     "packages/sim/test/traffic-crossing-turns.test.ts",
+     "packages/sim/test/traffic-turns-out.test.ts",
+     "packages/sim/test/traffic-turns-on.test.ts",
+     "packages/sim/test/traffic-driver-profile.test.ts",
+     "packages/sim/test/traffic-signal-drive.test.ts",
+     "packages/sim/test/traffic-near.test.ts",
+     "packages/sim/test/traffic-headway.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/traffic-yield.ts:358 FOLLOW_GAP → 0",
+     "symbol": "lookAhead"
+    }
+   }
+  ]
+ }
+}

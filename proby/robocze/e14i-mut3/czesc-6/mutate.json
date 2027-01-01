@@ -1,0 +1,585 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "65e097a04029f4180d4c0a3d1239ba504311dcee",
+ "baseline": {
+  "files": 5,
+  "tests": 81,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szerokość pasa biodrowego w górę",
+   "file": "packages/engine/src/renderer/carry-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 63,
+    "unfinished": 45,
+    "failedFiles": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-fit.test.ts > what a figure carries its weapons in the baton's ring, 27 mm round, lies 2 mm over the belt: AssertionError: expected 0.001221343546978084 to be close to 0.002, received difference is 0.000778656453021916, but expected 0.000049999999999999996",
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures Seki, a rifle over a sheath: every strap is 34 mm wide and over the clothes, in as many draw calls: AssertionError: expected 0.10000000000000014 to be close to 0.034, received difference is 0.06600000000000014, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b468392dc7776312"
+  },
+  {
+   "name": "łącznik pałki: szerokość w górę",
+   "file": "packages/engine/src/renderer/carry-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 63,
+    "unfinished": 34,
+    "failedFiles": [
+     "packages/engine/test/carry-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-fit.test.ts > what a figure carries its weapons in the baton hangs on the left behind the belt's middle, clear of a jacket's hem, and a tab joins its ring to the belt: AssertionError: expected 0.09 to be close to 0.03, received difference is 0.06, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "da6d32dbfd6f0429"
+  },
+  {
+   "name": "grubość broni długiej w górę",
+   "file": "packages/engine/src/renderer/carry-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 63,
+    "unfinished": 33,
+    "failedFiles": [
+     "packages/engine/test/carry-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-fit.test.ts > what a figure carries its weapons in the sheath lies on the back, filled out to the small of it, and the long gun over it: AssertionError: expected -0.16623324900865552 to be greater than -0.15000000000000002"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "9c20934ce10d6846"
+  },
+  {
+   "name": "kamizelka krojona w pochyleniu",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 68,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the vest and the strap over it are the same on a figure that bent over as its file came: AssertionError: expected 0.11960578176944026 to be less than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "fbc3c9d033ce4ceb"
+  },
+  {
+   "name": "SLIM ×3",
+   "file": "packages/engine/src/renderer/carry-fit.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 63,
+    "unfinished": 39,
+    "failedFiles": [
+     "packages/engine/test/carry-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-fit.test.ts > what a figure carries its weapons in the handgun hangs on the right, its holster on the trousers and its muzzle a little off them: AssertionError: expected 0.24080657375378225 to be less than 0.215"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "f3d55c98e05a431c",
+   "auto": {
+    "constant": "SLIM",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SEEK ×3",
+   "file": "packages/engine/src/renderer/carry-shapes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 63,
+    "unfinished": 54,
+    "failedFiles": [
+     "packages/engine/test/carry-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-fit.test.ts > a strap round the clothes goes over what stands up to 7 cm off the clothes beside its middle, and not over what is 10 cm off them: AssertionError: expected 0.10709976383827621 to be less than 0.008"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "7063083f5930b5b9",
+   "auto": {
+    "constant": "SEEK",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "GARMENT_LAYER ×3",
+   "file": "packages/engine/src/renderer/garment-assets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 68,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the jacket under straps is not drawn nearer than it is, and the cloth under it farther: AssertionError: expected [ -6 ] to deeply equal [ -2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "ef147fe5cedd8c71",
+   "auto": {
+    "constant": "GARMENT_LAYER",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "carry-shapes.ts:20 wywołanie",
+   "file": "packages/engine/src/renderer/carry-shapes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 63,
+    "unfinished": 59,
+    "failedFiles": [
+     "packages/engine/test/carry-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-fit.test.ts > a strap round the clothes lies 6 mm over them where they touch it, 5.5 mm over a jacket, 34 mm wide: TypeError: Cannot read properties of undefined (reading 'add')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "fee5632bcdffb008"
+  },
+  {
+   "name": "character-views.ts:423 wywołanie",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 68,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/carry-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-wiring.test.ts > belts and holsters in the game the blade comes off the back at the wheel and by its horn, and is there again on the way out: AssertionError: expected [ true, true, true, true, true ] to deeply equal [ true, false, true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "b944759df7327591"
+  },
+  {
+   "name": "garment-dress.ts:47 wywołanie",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 68,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the vest and the strap over it are the same on a figure that bent over as its file came: AssertionError: expected 0.21080122058707607 to be less than 0.0001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "6bed41fcb549d53c"
+  },
+  {
+   "name": "garment-wear.ts:60 argument",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 81,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures the jacket already on goes back under the straps of a weapon that comes, and forward when it goes: AssertionError: expected [ [ +0 ], [ +0 ] ] to deeply equal [ [ +0 ], [ 3 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "de4ec38997e1aa59"
+  },
+  {
+   "name": "stowage.ts:36 argument",
+   "file": "packages/engine/src/renderer/stowage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 68,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/carry-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-wiring.test.ts > belts and holsters in the game without a model the weapons hang at the rig's own hips, one on each side, and behind it: AssertionError: expected [ +0, 0.9, 0.025 ] to deeply equal [ 0.165, 0.9, 0.025 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/carry-fit.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
+   ],
+   "key": "a299f23d0dc6b56b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E14i: wymiary pasów, kabury, łącznika pałki i pochwy w obie strony, kamizelka na pochylonej postaci, kierownica, głębia kurtki pod pasem",
+  "mutacje": [
+   {
+    "nazwa": "szerokość pasa biodrowego w górę",
+    "plik": "packages/engine/src/renderer/carry-fit.ts",
+    "tekst": "overCoat: 0.045, width: 0.034 }",
+    "zamiana": "overCoat: 0.045, width: 0.1 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "łącznik pałki: szerokość w górę",
+    "plik": "packages/engine/src/renderer/carry-fit.ts",
+    "tekst": "tab: { wide: 0.03,",
+    "zamiana": "tab: { wide: 0.09,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "grubość broni długiej w górę",
+    "plik": "packages/engine/src/renderer/carry-fit.ts",
+    "tekst": "long: 0.0225 } as const",
+    "zamiana": "long: 0.0675 } as const",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kamizelka krojona w pochyleniu",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "  rig.body.rotation.setAll(0);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SLIM ×3",
+    "plik": "packages/engine/src/renderer/carry-fit.ts",
+    "tekst": "const SLIM = 0.7;",
+    "zamiana": "const SLIM = 2.1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "auto": {
+     "constant": "SLIM",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SEEK ×3",
+    "plik": "packages/engine/src/renderer/carry-shapes.ts",
+    "tekst": "const SEEK = 0.07;",
+    "zamiana": "const SEEK = 0.21;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "auto": {
+     "constant": "SEEK",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "GARMENT_LAYER ×3",
+    "plik": "packages/engine/src/renderer/garment-assets.ts",
+    "tekst": "const GARMENT_LAYER = 2;",
+    "zamiana": "const GARMENT_LAYER = 6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "auto": {
+     "constant": "GARMENT_LAYER",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "carry-shapes.ts:20 wywołanie",
+    "plik": "packages/engine/src/renderer/carry-shapes.ts",
+    "tekst": "this.at.push(p);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/carry-shapes.ts:20 this.at.push(p); → (usunięte)",
+     "symbol": "CarryShape"
+    }
+   },
+   {
+    "nazwa": "character-views.ts:423 wywołanie",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "this.kit.loadouts.sitAtWheel(v.rig, t.car?.act === \"drive\" || t.car?.act === \"horn\");",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-views.ts:423 this.kit.loadouts.sitAtWheel(v.rig, t.car?.act === \"drive\" || t.car?.a… → (usunięte)",
+     "symbol": "CharacterViews"
+    }
+   },
+   {
+    "nazwa": "garment-dress.ts:47 wywołanie",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "rig.root.rotation.set(0, rig.root.rotation.y, 0);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-dress.ts:47 rig.root.rotation.set(0, rig.root.rotation.y, 0); → (usunięte)",
+     "symbol": "standing"
+    }
+   },
+   {
+    "nazwa": "garment-wear.ts:60 argument",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "        this.assets.follow(worn, w.strapped);",
+    "zamiana": "        this.assets.follow(worn, !w.strapped);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-wear.ts:60 w.strapped → !w.strapped",
+     "symbol": "GarmentWear"
+    }
+   },
+   {
+    "nazwa": "stowage.ts:36 argument",
+    "plik": "packages/engine/src/renderer/stowage.ts",
+    "tekst": "    this.holsterR = node(\"holsterR\", rig.body, hip.x, hip.y, hip.z);",
+    "zamiana": "    this.holsterR = node(\"holsterR\", rig.body, 0, hip.y, hip.z);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-fit.test.ts",
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/carry-wiring.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/upper-fit.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/stowage.ts:36 hip.x → 0",
+     "symbol": "Stowage"
+    }
+   }
+  ]
+ }
+}
