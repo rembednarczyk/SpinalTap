@@ -6,7 +6,8 @@
   "packages/engine/test/sheet-wiring.test.ts",
   "packages/app/test/game-renderer.test.ts",
   "packages/app/test/boot-params.test.ts",
-  "packages/app/test/character-textures.test.ts"
+  "packages/app/test/character-textures.test.ts",
+  "tools/character-preview/test/args.test.ts"
  ],
  "mutacje": [
   {
@@ -180,14 +181,14 @@
   {
    "nazwa": "lalka zawsze w nowym",
    "plik": "packages/engine/src/renderer/preview-stage.ts",
-   "tekst": "undefined, true, this.options.sheetShading)",
-   "zamiana": "undefined, true)"
+   "tekst": "undefined, undefined, this.options.sheetShading)",
+   "zamiana": "undefined, undefined)"
   },
   {
    "nazwa": "lalka zawsze w dawnym",
    "plik": "packages/engine/src/renderer/preview-stage.ts",
-   "tekst": "undefined, true, this.options.sheetShading)",
-   "zamiana": "undefined, true, false)"
+   "tekst": "undefined, undefined, this.options.sheetShading)",
+   "zamiana": "undefined, undefined, false)"
   },
   {
    "nazwa": "strona nie podaje cieniowania lalce",
