@@ -17,3 +17,10 @@ Raport poprzednika: pole `d` wyniku w /tmp/claude-0/-home-user/ddc6f520-6741-5c4
 9. Opis S/pr-seki-wejscie.md do 1500 znaków bez znaczników do wpisania, wiersz w ADR-0132, changelog.d.
 
 Commity małe, bez pusha (push robi orkiestrator). Przerwij przed granicą kontekstu na gotowym commicie i napisz „DALEJ: …”.
+
+## Wyniki CI dla 467aa61c6 (orkiestrator, 1.01 ok. 07:55)
+12 z 17 zielone. Logi: S/seki-wejscie/ci1/. Padają tylko:
+- `arm-close` „seki standing” 11,9° przy 11°; `ustawienie` 7 ruchów; `wysokosci` wstawanie-powalony -1,12 (wszystko znane, punkty 1 i 2);
+- `tools/blender/test/character-card.test.ts`: karty postaci cytują kwestie, które ta zmiana przesunęła albo zmieniła (`chars/mori/karta.json`: m3-echo.ink:101 nowy tekst, :102 jest teraz w linii 103, i inne `linia`). Popraw cytaty i numery linii w kartach na dzisiejszy tekst; treści kwestii nie ruszaj;
+- `test_the_housing_is_darker_than_lit_skin_by_12_to_15` widoczny w tym samym logu: sprawdź, czy to osobny błąd, czy komunikat testu z celowo zepsutą kartą;
+- e2e `models.spec.ts:145` (Rynek z ludźmi, migawka): nowy obraz z artefaktu, obejrzeć przed wpisaniem. Pozostałe migawki przeszły.

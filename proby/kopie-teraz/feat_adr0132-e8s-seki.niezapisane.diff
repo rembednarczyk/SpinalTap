@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 37afc9324..832b2e385 100644
+index 37afc9324..353f29f59 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
 @@ -109,6 +109,8 @@ interface Side {
@@ -24,14 +24,17 @@ index 37afc9324..832b2e385 100644
  };
  /** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
  const turnFor = (lack: number, sign: number, lever: number): number => {
-@@ -207,7 +209,9 @@ const RUNS = { from: 1.6, over: 1.4 } as const;
+@@ -205,9 +207,11 @@ const RUNS = { from: 1.6, over: 1.4 } as const;
+  * Limping, an arm goes round the thigh of the bad leg, the left, and back in so many times faster, and further out by
+  * so much (radians): held out of its way for the whole stride, the arms stood off the body (G-2104). Beside
   * that leg it leaves less room for the folds of the hip by such a share, and none for a skirt's, which lies nearer to
-  * the thigh than the table has it, by so much (m).
+- * the thigh than the table has it, by so much (m).
++ * the thigh than the table has it, by so much (m); wide trousers with no skin under them by `wide`.
   */
 -const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01 } as const;
-+const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01, wide: Number(process.env.L ?? 0.028) } as const;
-+/** Wide clothes with no skin under them (Seki's) give way so far under an arm hanging still or resting on the thigh (m); walking, it goes past the stiff belt over them. */
-+const GIVES = { still: Number(process.env.G ?? 0.012), moving: Number(process.env.M ?? 0.004) } as const;
++const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01, wide: 0.01 } as const;
++/** Wide clothes with no skin under them (Seki's, ADR-0132 E8s) give way so far (m) to an arm that stands still or lies on them, so far to a hand passing by, whose forearm goes past the stiff belt, and so many times more to one beside the bad leg. */
++const GIVES = { still: 0.012, moving: 0.004, bad: 2 } as const;
  /**
   * How far an arm limps along when its figure does so far (`drags`), and so far as fast as a jog (`limp`). The right one,
   * a limping one's at any pace (`pacedArm`), comes in to a short skirt or trousers at once; beside a long skirt both make
@@ -44,7 +47,7 @@ index 37afc9324..832b2e385 100644
      readTurns(s, w, 0);
      const fast = fullClears(rig) ? LETS_BACK_FULL : LETS_BACK;
      layTurns(s, letBack(shown[side]!, whole, dt, fast), letBack(shown[side + 2]!, folded, dt, fast));
-@@ -431,7 +435,7 @@ export const clearCutArms = (rig: CharacterRig, dt: number): void => {
+@@ -431,29 +435,31 @@ export const clearCutArms = (rig: CharacterRig, dt: number): void => {
  
  /** Hangs the free arms by the body and turns them out of it and the clothes. `speed`: how fast it goes (m/s). Call once the whole pose is laid, before the retarget. */
  export const clearArms = (rig: CharacterRig, speed: number, dt: number): void => {
@@ -53,7 +56,12 @@ index 37afc9324..832b2e385 100644
    if (!room || !rig.reach || rig.dying !== null) return;
    // A gait's own clip has the arms: they are its, and the clothes give way (`upper-clips.ts`).
    const left = 1 - upperShown(rig);
-@@ -443,17 +447,19 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+   if (left <= 0) return;
+   const { size, hipY, build, down, ahead } = readFigure(rig, room, rig.reach);
+   // A runner's forearm goes past the clothes, it does not lie on them.
+-  const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
++  const pad = (TOUCH.fore * room.arm.loose - (noSkirt ? GIVES.still : 0)) * (1 - eased((speed - RUNS.from) / RUNS.over));
+   const still = Math.max(0, 1 - speed / STANDING);
    let shown = states.get(rig);
    if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
    shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
@@ -63,14 +71,14 @@ index 37afc9324..832b2e385 100644
    // Running hurt, the thighs come too fast for it, and the left arm is not a jogger's.
    const limp = drags * (1 - jog);
    const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - Math.max(limp, jog * (1 - hurt))) + ROOM.jog * jog * (1 - hurt);
-+  const nearer = noSkirt ? GIVES.moving * (1 - shown.still) * (1 - hurt) : 0;
++  const nearer = noSkirt ? GIVES.moving * (1 - shown.still) : 0;
    const rush = ROOM.rush * drags * limpPace(jog);
    for (const side of [0, 1] as const) {
      shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
      // Beside the bad leg.
      const bad = side === 0 ? limp : 0;
 -    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, room.flare)) - bad * LIMPS.skirt * room.flare, off: off + rush * (side === 0 ? room.long : 1), pad, hurt: rig.hurt ?? 0, limp, drags: dragOf(side, room.long, drags, limp), bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
-+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, noSkirt ? 1 : room.flare)) - bad * (noSkirt ? LIMPS.wide : LIMPS.skirt * room.flare), off: off - nearer + rush * (side === 0 ? room.long : 1), gives, pad, hurt: rig.hurt ?? 0, limp, drags: dragOf(side, room.long, drags, limp), bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, noSkirt ? 1 : room.flare)) - bad * (noSkirt ? LIMPS.wide : LIMPS.skirt * room.flare), off: off - nearer * (side === 0 ? 1 + GIVES.bad * drags : 1 - drags * limpPace(jog)) + rush * (side === 0 ? room.long : 1), gives, pad, hurt: rig.hurt ?? 0, limp, drags: dragOf(side, room.long, drags, limp), bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
      shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
      const rests = shown.rests[side] * shown.free[side];
      const hung = hangArm(s, shown, (shown.free[side] - rests) * left, speed, dt);
@@ -86,6 +94,19 @@ index ab8e38bc4..60f933c70 100644
      rig.chest?.dispose();
      delete rig.chest;
      delete rig.headY;
+diff --git a/packages/engine/src/renderer/cloth-room.ts b/packages/engine/src/renderer/cloth-room.ts
+index af9a27472..24e094e05 100644
+--- a/packages/engine/src/renderer/cloth-room.ts
++++ b/packages/engine/src/renderer/cloth-room.ts
+@@ -15,7 +15,7 @@ const OFF_LEGS = 0.012;
+ /** ... and what is worn over them all further than either. */
+ const OFF_CLOTHES = 0.016;
+ /** ... and off those as they are, where they have no skin under them to be pressed in to (Seki from the generator, her belt). */
+-const OFF_WORN = 0.008;
++const OFF_WORN = 0.006;
+ /** ... looked for so far (m) up and down too: a belt lies between two rows of a jacket's points. */
+ const WORN_ROWS = [-0.03, -0.015, 0, 0.015, 0.03] as const;
+ /** A vertex with more of its weight than this on an arm is a sleeve's and does not give way. */
 diff --git a/packages/engine/src/renderer/upper-fit.ts b/packages/engine/src/renderer/upper-fit.ts
 index 75a6cf06e..f7a5c8e44 100644
 --- a/packages/engine/src/renderer/upper-fit.ts
@@ -167,28 +188,36 @@ index 5e4fbb107..1475f7cdc 100644
 +  gives?: UpperFit;
  }
 diff --git a/packages/engine/test/arm-jog.test.ts b/packages/engine/test/arm-jog.test.ts
-index 6951c9361..48e24364f 100644
+index 6951c9361..e14a1fa7f 100644
 --- a/packages/engine/test/arm-jog.test.ts
 +++ b/packages/engine/test/arm-jog.test.ts
-@@ -152,7 +152,7 @@ it("seki reloading at a jog: the free hand goes for the magazine as it does in a
+@@ -151,8 +151,7 @@ it("seki reloading at a jog: the free hand goes for the magazine as it does in a
+   };
    const [walk, jog] = [reached(1.4), reached(3.5)];
    expect(walk.ahead).toBeGreaterThan(0.2);
-   // With her own, longer arms 30 mm; 20 with the ones of the shared file (ADR-0132 E8s).
+-  // With her own, longer arms 30 mm; 20 with the ones of the shared file (ADR-0132 E8s).
 -  expect(Math.abs(jog.ahead - walk.ahead)).toBeLessThan(0.032);
 +  expect(Math.abs(jog.ahead - walk.ahead)).toBeLessThan(0.02);
    expect(Math.abs(jog.bend - walk.bend)).toBeLessThan(5);
    scene.leave(d);
  });
-@@ -163,7 +163,7 @@ describe("limping", () => {
-    * the bad leg's thigh: on main 20 to 27 mm off a skirt, but 25 to 58 mm deep in it once a stride, and 62 to 80 off trousers (Seki is in trousers too since ADR-0132 E8s). The right: on main 21 to 44 and 34 to 72.
+@@ -160,12 +159,12 @@ it("seki reloading at a jog: the free hand goes for the magazine as it does in a
+ describe("limping", () => {
+   /**
+    * How far off the clothes each hand is on average at most (m), and the upper arm out (degrees). The left goes round
+-   * the bad leg's thigh: on main 20 to 27 mm off a skirt, but 25 to 58 mm deep in it once a stride, and 62 to 80 off trousers (Seki is in trousers too since ADR-0132 E8s). The right: on main 21 to 44 and 34 to 72.
++   * the bad leg's thigh: on main 20 to 27 mm off a skirt, but 25 to 58 mm deep in it once a stride, and 62 to 80 off trousers. The right: on main 21 to 44 and 34 to 72.
     */
    const NEAR: Readonly<Record<string, readonly [left: number, right: number, out: number]>> = {
 -    seki: [0.046, 0.039, 24], mei: [0.034, 0.033, 25], hina: [0.027, 0.0255, 25], hana: [0.053, 0.041, 29], ume: [0.057, 0.031, 18], tetsu: [0.062, 0.036, 17], kaito: [0.055, 0.034, 17], kurosawa: [0.077, 0.041, 28.5],
 +    seki: [0.036, 0.033, 24], mei: [0.034, 0.033, 25], hina: [0.027, 0.0255, 25], hana: [0.053, 0.041, 29], ume: [0.057, 0.031, 18], tetsu: [0.062, 0.036, 17], kaito: [0.055, 0.034, 17], kurosawa: [0.077, 0.041, 28.5],
    };
-   /** The deepest each may be (m): the skirt swings into Hana's right hand for a frame, on main 54 mm; Seki's left is 7.5 mm in the swinging leg of her wide trousers for one. */
+-  /** The deepest each may be (m): the skirt swings into Hana's right hand for a frame, on main 54 mm; Seki's left is 7.5 mm in the swinging leg of her wide trousers for one. */
++  /** The deepest each may be (m): the skirt swings into Hana's right hand for a frame, on main 54 mm. */
    const HAND = 0.006;
-@@ -177,7 +177,7 @@ describe("limping", () => {
+   it.each(CAST)("%s: the arms stand off the body no further than they have to", async (cast) => {
+     const d = await figure(cast);
+@@ -177,7 +176,7 @@ describe("limping", () => {
      expect(seen.mean[1]).toBeLessThan(right);
      expect(seen.out[0]).toBeLessThan(out);
      expect(seen.out[1]).toBeLessThan(17);
@@ -198,12 +227,15 @@ index 6951c9361..48e24364f 100644
      for (const side of [0, 1] as const) {
        expect(seen.fore[side], seen.into[side]).toBeLessThan(HAND);
 diff --git a/packages/engine/test/arm-limp.test.ts b/packages/engine/test/arm-limp.test.ts
-index 0a66a7740..27ab26ca9 100644
+index 0a66a7740..17a8a93d7 100644
 --- a/packages/engine/test/arm-limp.test.ts
 +++ b/packages/engine/test/arm-limp.test.ts
-@@ -55,7 +55,7 @@ describe("limping at a jog", () => {
+@@ -53,9 +53,9 @@ describe("limping at a jog", () => {
+   ] as const;
+   /** The furthest the right wrist may go in a frame at each pace (m): as on main, but Ume's, 40 to 42 mm there, 5 to 14 mm deep in her skirt. */
    const JUMP: Readonly<Record<string, readonly number[]>> = { seki: [0.043, 0.05, 0.058, 0.071], hana: [0.055, 0.047, 0.055, 0.069], kaito: [0.075, 0.06, 0.068, 0.094], ume: [0.048, 0.046, 0.045, 0.045] };
-   /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right, no nearer either. Seki: in wide trousers, between a skirt and a man's trousers (ADR-0132 E8s). */
+-  /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right, no nearer either. Seki: in wide trousers, between a skirt and a man's trousers (ADR-0132 E8s). */
++  /** And how far off the clothes the hands may be on average (m): the left, which goes round the bad leg's thigh, at each pace, and the right, no nearer either. */
    const NEAR: Readonly<Record<string, { readonly left: readonly number[]; readonly right: readonly [number, number] }>> = {
 -    seki: { left: [0.073, 0.074, 0.082, 0.087], right: [0.0435, 0.065] },
 +    seki: { left: [0.057, 0.057, 0.072, 0.082], right: [0.0435, 0.06] },
@@ -211,10 +243,19 @@ index 0a66a7740..27ab26ca9 100644
      kaito: { left: [0.094, 0.091, 0.093, 0.098], right: [0.0435, 0.052] },
      ume: { left: [0.087, 0.089, 0.091, 0.094], right: [0.0335, 0.057] },
 diff --git a/packages/engine/test/arm-load.test.ts b/packages/engine/test/arm-load.test.ts
-index 059bcec92..b9af5d968 100644
+index 059bcec92..3bb296840 100644
 --- a/packages/engine/test/arm-load.test.ts
 +++ b/packages/engine/test/arm-load.test.ts
-@@ -190,7 +190,7 @@ describe("a jacket put on in the game (G-2098)", () => {
+@@ -180,8 +180,6 @@ describe("a jacket put on in the game (G-2098)", () => {
+   it.each([...JACKETS.map(([id, { look }]) => ["seki", id, look] as const), ["ganger", "hebi_jacket", GARMENT_CATALOG.hebi_jacket.look] as const])("%s in `%s`: the clip's arms are out of it as it gives way", async (who, _, look) => {
+     const d = await inJacket(who, look);
+     const arms = ArmClearance.of(d.meshes, d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""), undefined, pressedIn);
+-    // Its elbow in its own side by 7 mm for a few frames, over her wider shoulders (ADR-0132 E8s).
+-    const techwear = d.meshes.some((m) => m.name.includes("jacket-techwear"));
+     for (const speed of [1.4, 3.5, 5.5]) {
+       scene.go(d, { speed }, 45);
+       expect(upperShown(d.rig)).toBe(1);
+@@ -190,7 +188,7 @@ describe("a jacket put on in the game (G-2098)", () => {
          const { hand, fore } = arms.read();
          for (const side of [0, 1] as const) {
            expect(hand[side].depth, `${speed} m/s, ${hand[side].of} into ${hand[side].into}`).toBeLessThan(0.012);
@@ -224,21 +265,26 @@ index 059bcec92..b9af5d968 100644
        }
      }
 diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
-index d5fdf433c..4218d1142 100644
+index d5fdf433c..288f2156a 100644
 --- a/packages/engine/test/arm-rest.test.ts
 +++ b/packages/engine/test/arm-rest.test.ts
-@@ -38,7 +38,7 @@ describe("hurt, standing, the whole of its clip", () => {
+@@ -37,8 +37,8 @@ describe("hurt, standing, the whole of its clip", () => {
+   const CLIPS = { 1: 181, 7: 153, 2: 280 } as const;
    /** The most a wrist goes in a frame (m): on main 58, 110 and 13 mm. */
    const JUMP = { 1: 0.045, 7: 0.075, 2: 0.03 } as const;
-   /** Deeper than that without an ugly pose, for a frame or a few, hand and forearm: at the deepest bend a hoodie's sleeve in its own front (Seki's loose one 7 mm, ADR-0132 E8s) and Ume's hand by her knee (main: 31 mm for 11 frames), hers in the skirt as she comes up. */
+-  /** Deeper than that without an ugly pose, for a frame or a few, hand and forearm: at the deepest bend a hoodie's sleeve in its own front (Seki's loose one 7 mm, ADR-0132 E8s) and Ume's hand by her knee (main: 31 mm for 11 frames), hers in the skirt as she comes up. */
 -  const BUT: Readonly<Record<string, readonly [number, number]>> = { "kurosawa 1": [HAND, 0.034], "kurosawa 7": [HAND, 0.034], "ume 1": [0.022, 0.012], "seki 1": [HAND, 0.008], "hana 7": [HAND, 0.045], "mei 7": [HAND, 0.014] };
++  /** Deeper than that without an ugly pose, for a frame or a few, hand and forearm: at the deepest bend the hoodie's sleeve in its own front and Ume's hand by her knee (main: 31 mm for 11 frames), hers in the skirt as she comes up. */
 +  const BUT: Readonly<Record<string, readonly [number, number]>> = { "kurosawa 1": [HAND, 0.034], "kurosawa 7": [HAND, 0.034], "ume 1": [0.022, 0.012], "hana 7": [HAND, 0.045], "mei 7": [HAND, 0.014] };
    it.each([
      ["kaito", 1], ["kurosawa", 1], ["tetsu", 1], ["hana", 1], ["seki", 1], ["ume", 1],
      ["kaito", 7], ["kurosawa", 7], ["tetsu", 7], ["hana", 7], ["mei", 7],
-@@ -81,7 +81,7 @@ describe("hurt, standing, the whole of its clip", () => {
+@@ -79,9 +79,9 @@ describe("hurt, standing, the whole of its clip", () => {
+     const d = await scene.dressed("seki");
+     scene.go(d, HURT, 60);
      const { out } = scene.watch(d, HURT, 64, 8);
-     // Degrees; the second 2 in the skirt she had, 7 in wide trousers with shoulders 1.5 cm further apart (ADR-0132 E8s).
+-    // Degrees; the second 2 in the skirt she had, 7 in wide trousers with shoulders 1.5 cm further apart (ADR-0132 E8s).
++    // Degrees; 24 and 6 with 3 cm of room for the forearm.
      expect(out[0]).toBeLessThan(20);
 -    expect(out[1]).toBeLessThan(8);
 +    expect(out[1]).toBeLessThan(4);
@@ -284,3 +330,67 @@ index 0154272c9..601f58fea 100644
    };
  
    /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. `fights`: as an enemy, only those kick. */
+diff --git a/packages/engine/test/seki-trousers.test.ts b/packages/engine/test/seki-trousers.test.ts
+index 0c724ed99..fe1be6fdf 100644
+--- a/packages/engine/test/seki-trousers.test.ts
++++ b/packages/engine/test/seki-trousers.test.ts
+@@ -3,9 +3,11 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+ import { clad, readArmsOut } from "../src/renderer/arm-room";
+ import type { BodyRoom } from "../src/renderer/body-room";
+ import type { CharacterModels } from "../src/renderer/character-models";
+-import { armBoneOf, isHeadBone } from "../src/renderer/model-rig";
++import type { CharacterRig } from "../src/renderer/character-rig";
++import { type HumanoidRetarget, armBoneOf, isHeadBone } from "../src/renderer/model-rig";
+ import { toonSourceOf } from "../src/renderer/model-library";
+-import { armScene } from "./arm-scene";
++import { pressCloth } from "../src/renderer/upper-fit";
++import { type Doing, armScene } from "./arm-scene";
+ 
+ /* Seki in wide trousers on the skeleton of a figure in a skirt (ADR-0132 E8s): her arms hang as beside trousers, not out past a skirt. */
+ 
+@@ -14,6 +16,9 @@ beforeAll(scene.warm, 20_000);
+ afterAll(() => scene.stage.scene.getEngine().dispose());
+ afterEach(() => vi.unstubAllGlobals());
+ 
++const modelsOf = () => (scene.stage.views as unknown as { models: CharacterModels }).models;
++const retargetOf = (rig: CharacterRig) => (modelsOf() as unknown as { dressed: Map<CharacterRig, { retarget: HumanoidRetarget }> }).dressed.get(rig)!.retarget;
++
+ const way = new Float64Array(3);
+ const beside = (room: BodyRoom): number[] => [0.3, 0.4, 0.5].map((down) => room.distance(0.2, down, 0, way));
+ 
+@@ -49,6 +54,35 @@ it("her clothes give way 1 mm under the arms, and not in a jacket, whose hem sta
+   scene.leave(d);
+ });
+ 
++/** How far the clothes of one give way to her arms now, 0..1. */
++const pressed = (d: Awaited<ReturnType<typeof scene.dressed>>): number => d.meshes.find((m) => toonSourceOf(m)?.source.part === "torso")!.skeleton!.bones.find((b) => b.name === "dent-left")!.getLocalMatrix().m[15]!;
++
++it("her clothes give way to her arms in every pose, in a jacket too, another's to a gait's clip alone, and hers to none as she rolls or falls dead", async () => {
++  const [seki, mei] = [await scene.dressed("seki"), await scene.dressed("mei", 2)];
++  const poses: readonly Doing[] = [{}, { with: { hurt: 1 } }, { activity: "sit" }];
++  for (const pose of poses) {
++    scene.go(seki, pose, 40);
++    scene.go(mei, pose, 40);
++    expect([pressed(seki), pressed(mei)]).toEqual([1, 0]);
++  }
++  scene.leave(mei);
++  scene.stage.views.setAppearance(seki.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] });
++  for (let i = 0; i < 400 && !seki.rig.gives!.under; i++) await new Promise((ok) => setTimeout(ok, 0));
++  expect(seki.rig.gives).toBe(seki.rig.upper);
++  scene.go(seki, {}, 40);
++  expect(pressed(seki)).toBe(1);
++  for (const key of ["roll", "dying"] as const) {
++    const was = seki.rig[key];
++    seki.rig[key] = 0.5;
++    pressCloth(seki.rig, retargetOf(seki.rig), 1);
++    expect(pressed(seki), key).toBe(0);
++    seki.rig[key] = was;
++    pressCloth(seki.rig, retargetOf(seki.rig), 1);
++    expect(pressed(seki), key).toBe(1);
++  }
++  scene.leave(seki);
++});
++
+ it("only she has no skin under her trousers; the others' bodies are read off their own", async () => {
+   for (const [i, who] of ["seki", "mei", "hana", "ume", "tetsu", "kaito", "kurosawa"].entries()) {
+     const d = await scene.dressed(who, 10 + i);
