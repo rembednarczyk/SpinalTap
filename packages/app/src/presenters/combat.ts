@@ -63,16 +63,13 @@ export const presentCombat: Presenter = ({ bus, render, audio, ui, isPlayer }) =
   // Melee (ADR-0019): the swing plays over the simulation's timing; the whoosh comes as it lands.
   bus.on("MeleeSwing", (e) => render.playEffect({ kind: "melee", entityId: e.entityId, strike: e.strike, windup: e.windup, recovery: e.recovery, ...(e.move ? { move: e.move } : {}) })),
   bus.on("MeleeStrike", (e) => {
-    // A fist and a kick move the air and thud on a body; the blade's hiss and chop are the weapons' (the user's request of 1.01).
-    const bare = e.look === "fists";
-    audio.play(bare ? "swing-fist" : "swing");
+    audio.play("swing");
     // A blow that lands knocks (user notes of 18.11); a miss is the whoosh alone.
-    if (e.hits > 0) audio.play(bare ? "impact-fist" : "impact-melee");
+    if (e.hits > 0) audio.play("impact-melee");
   }),
   bus.on("AttackBlocked", (e) => {
     render.playEffect({ kind: "block", entityId: e.defenderId, parried: e.parried, at: e.at });
-    // A parry keeps its ring, fists or not: it tells that the attacker stands stunned.
-    audio.play(e.parried ? "parry" : e.bare ? "block-fist" : "block");
+    audio.play(e.parried ? "parry" : "block");
   }),
   bus.on("Staggered", (e) => render.playEffect({ kind: "stagger", entityId: e.entityId, duration: e.duration })),
   bus.on("ReloadStarted", (e) => {

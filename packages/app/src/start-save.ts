@@ -12,7 +12,7 @@ import {
   setAlias,
   xpForLevel,
 } from "@seki/core";
-import { GENZO_SPOT, playerStatsOf } from "@seki/sim";
+import { GENZO_SPOT, ground, playerStatsOf } from "@seki/sim";
 
 /**
  * W-3's start save (ADR-0082, user decision 15.11: "the slice's start save at level 12", G-909).
@@ -37,12 +37,8 @@ export const W3_SLICE_KIT = {
   medkits: 3,
 } as const;
 
-/**
- * Where she starts: where the W-3 session tests stand to talk to Genzō, facing him (yaw 0 is north, +z). The height is
- * the ground's there, written out (a test holds them together, as `MAP_BOOT_AT`): the save is made on the title screen,
- * where the quay's tiles are not in, and only its load brings them in (G-2317).
- */
-export const W3_SLICE_SPOT = { x: GENZO_SPOT.x + 0.3, y: -25.568, z: GENZO_SPOT.z - 1.8, yaw: 0 } as const;
+/** Where she starts: where the W-3 session tests stand to talk to Genzō, facing him (yaw 0 is north, +z). */
+export const W3_SLICE_SPOT = { x: GENZO_SPOT.x + 0.3, z: GENZO_SPOT.z - 1.8, yaw: 0 } as const;
 
 const atSliceLevel = (item: ItemInstance): ItemInstance => (hasItemLevel(item.def) ? { ...item, level: W3_SLICE_LEVEL } : item);
 
@@ -72,17 +68,17 @@ export const w3SliceDomain = (domain: DomainState): DomainState => {
 /**
  * The start save from a new game's snapshot (`Simulation.create(...).snapshot`): the slice's
  * domain, the player by Genzō at full health of her level, the rest of the city from the content
- * (no saved people, no chunks: those round her load), the story as a new game's. Reads nothing of the map.
+ * (no saved people, no chunks: those round her load), the story as a new game's.
  */
 export const w3SliceSnapshot = (base: SaveSnapshot, meta: SaveSnapshot["meta"]): SaveSnapshot => {
   const player = base.entities.find((e) => e.key === "player");
   if (!player) throw new Error("a new game's snapshot without the player");
   const domain = w3SliceDomain(base.domain);
-  const { x, y, z, yaw } = W3_SLICE_SPOT;
+  const at = ground(W3_SLICE_SPOT.x, W3_SLICE_SPOT.z);
   const hp = playerStatsOf(domain).maxHp;
   return {
     ...base,
-    entities: [{ ...player, position: { x, y, z }, yaw, pitch: 0, hp }],
+    entities: [{ ...player, position: at, yaw: W3_SLICE_SPOT.yaw, pitch: 0, hp }],
     streaming: { loadedChunks: [] },
     doors: [],
     domain,

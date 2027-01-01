@@ -91,7 +91,7 @@ describe("NPCs in a fist fight (ADR-0125 stage 4a)", () => {
     expect(thug.melee!.guard).toBe(true);
     expect(thug.melee!.parry).toBe(0);
     run(calm, ticks(FISTS.combo[0]!.windup) + 2);
-    expect(mine).toEqual([expect.objectContaining({ attackerId: calm.player()!.id, defenderId: NPC, parried: false, bare: true })]);
+    expect(mine).toEqual([expect.objectContaining({ attackerId: calm.player()!.id, defenderId: NPC, parried: false })]);
   });
 
   it("its guard does not face a jab from behind: the blow lands in full", () => {

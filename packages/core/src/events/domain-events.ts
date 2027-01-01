@@ -123,10 +123,10 @@ export interface DomainEvents {
   // Melee (ADR-0019).
   /** A swing started; it lands after `windup` seconds and is followed by `recovery`. `move`: a blow outside the combo (ADR-0125 4b2a), absent for one of it. */
   MeleeSwing: { entityId: EntityId; strike: number; windup: number; recovery: number; move?: MeleeMove };
-  /** A swing landed: `hits` bodies taken (0 for a miss); `look`: of what it struck with, the bare fists too. */
-  MeleeStrike: { entityId: EntityId; strike: number; hits: number; look: WeaponLook };
-  /** A guard met an attack; a parried melee blow did no damage and stunned the attacker. `bare`: one of the two has bare fists, so nothing rings. */
-  AttackBlocked: { attackerId: EntityId; defenderId: EntityId; parried: boolean; kind: "melee" | "projectile"; at: Vec3; bare?: boolean };
+  /** A swing landed: `hits` bodies taken (0 for a miss). */
+  MeleeStrike: { entityId: EntityId; strike: number; hits: number };
+  /** A guard met an attack; a parried melee blow did no damage and stunned the attacker. */
+  AttackBlocked: { attackerId: EntityId; defenderId: EntityId; parried: boolean; kind: "melee" | "projectile"; at: Vec3 };
   /** Knocked off balance: whatever it was doing (a swing, a guard) is cut short. */
   Staggered: { entityId: EntityId; duration: number; cause: "hit" | "parry" };
   // Jumps, falls and ladders (ADR-0021).

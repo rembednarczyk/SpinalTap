@@ -44,7 +44,7 @@ describe("melee presentation (ADR-0019)", () => {
   it("plays the swing on the rig, the whoosh as it lands, the guard and the stagger", () => {
     const { bus, cues, effects } = setup();
     bus.emit("MeleeSwing", { entityId: NPC, strike: 1, windup: 0.5, recovery: 0.3 });
-    bus.emit("MeleeStrike", { entityId: NPC, strike: 1, hits: 1, look: "baton" });
+    bus.emit("MeleeStrike", { entityId: NPC, strike: 1, hits: 1 });
     bus.emit("AttackBlocked", { attackerId: NPC, defenderId: PLAYER, parried: false, kind: "melee", at: { x: 0, y: 1.25, z: 0 } });
     bus.emit("AttackBlocked", { attackerId: NPC, defenderId: PLAYER, parried: true, kind: "melee", at: { x: 0, y: 1.25, z: 0 } });
     bus.emit("Staggered", { entityId: NPC, duration: 1.2, cause: "parry" });

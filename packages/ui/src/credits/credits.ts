@@ -184,9 +184,6 @@ export const CREDITS: readonly Credit[] = [
   { id: "ylmir-rain-loopable", section: "audio", title: "Rain (loopable)", author: "Ylmir", url: "https://opengameart.org/content/rain-loopable", license: "CC0-1.0", files: ["audio/rain-loop.ogg"], changed: false },
   // In place of synthesized cues (user's request of 18.11): trimmed, mono, normalized (audio README).
   { id: "kenney-rpg-sounds", section: "audio", title: "RPG Sound Pack", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/50-rpg-sound-effects", license: "CC0-1.0", files: [...ogg("impact-melee", 0), ...ogg("swing", 0, 1), ...ogg("block", 0), ...ogg("parry", 0), ...ogg("jump-cloth", 0, 1), ...ogg("land-step", 0, 1), ...ogg("land-hard", 0), ...ogg("charge-clamp", 0)], changed: true },
-  // Bare fists (1.01, the user's request): punches to a body and a stick through the air, in place of a knife's.
-  { id: "independent-nu-hits", section: "audio", title: "37 hits/punches", author: "Independent.nu", url: "https://opengameart.org/content/37-hitspunches", license: "CC0-1.0", files: [...ogg("punch-body", 0, 1, 2, 3), ...ogg("punch-guard", 0)], changed: true },
-  { id: "artisticdude-swishes", section: "audio", title: "Swishes Sound Pack", author: "artisticdude", url: "https://opengameart.org/content/swishes-sound-pack", license: "CC0-1.0", files: [...ogg("swing-fist", 0, 1, 2)], changed: true },
   { id: "ezduzziteh-alarm", section: "audio", title: "Alarm", author: "ezduzziteh", url: "https://opengameart.org/content/alarm-1", license: "CC0-1.0", files: ["audio/alarm-klaxon-000.ogg"], changed: true },
   { id: "aquinn-sirens", section: "audio", title: "Sirens and Alarm Noise", author: "aquinn", url: "https://opengameart.org/content/sirens-and-alarm-noise", license: "CC0-1.0", files: ["audio/alarm-siren-000.ogg"], changed: true },
   // The car she drives (ADR-0097, 21.11): the horn, the doors, the engine's start and stop, its loop pitched with the revs.
