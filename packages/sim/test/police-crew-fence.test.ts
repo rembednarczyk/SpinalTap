@@ -10,7 +10,7 @@ import { detourStep, nearBuilds } from "../src/systems/ai/steering";
 import type { SimContext } from "../src/world/context";
 import { FLAT_GROUND } from "../src/world/ground";
 import { solidIndexOf } from "../src/world/solid-index";
-import { doorsAhead } from "../src/world/police-crew";
+import { doorsAhead, placesAhead } from "../src/world/police-crew";
 import { crewDoor, doorNow, doorOf, inBy } from "../src/world/police-doors";
 import { laneRoute } from "../src/world/police-lanes";
 import { patrolId } from "../src/world/police-patrol";
@@ -118,6 +118,22 @@ describe("the ways back to the car's doors", () => {
     const made = units();
     crewOf(sim).forEach((e, i) => detourStep(sim.world, e.position, { ...inBy(car, doorNow(ctx, car, i)), y: u.call.at.y }));
     expect(units()).toBe(made);
+  });
+});
+
+describe("the crew's places by the call", () => {
+  it("are looked for before the car's doors open, and with all made every 15 steps (G-2344)", () => {
+    const sim = called(1);
+    expect(until(sim, () => stage(sim) === "arrive")).toBe(true);
+    const [u, { position, yaw }, ctx] = [unitOf(sim)!, carOf(sim)!, ctxOf(sim)];
+    const asked = (tick: number): number => {
+      const before = solidIndexOf(sim.world).stats.queries;
+      placesAhead({ ...ctx, tick }, u, { x: position.x, z: position.z, yaw }, position.y);
+      return solidIndexOf(sim.world).stats.queries - before;
+    };
+    const from = ctx.tick + 1000;
+    for (let t = from; t < from + 400; t++) asked(t);
+    expect([asked(from + 1000) > 0, asked(from + 1014), asked(from + 1015) > 0]).toEqual([true, 0, true]);
   });
 });
 
