@@ -67,9 +67,9 @@ export class BodyRoom {
   /** What of the forearm is looked up, from the elbow. */
   readonly foreSpots: readonly (ArmSpot & { readonly thick: number })[];
 
-  /** `bare`: the body alone, whose hips are no skirt. */
-  static of(columns: BodyColumns, arm: ArmShape, bare = false): BodyRoom {
-    const distances = columns.distances();
+  /** `bare`: no skirt, the body alone or trousers; `under`: how far inside what was read it is (m). */
+  static of(columns: BodyColumns, arm: ArmShape, bare = false, under = 0): BodyRoom {
+    const distances = columns.distances().map((d) => Math.min(FAR, d + under));
     if (bare) return new BodyRoom(distances, arm, 0, 0);
     const wrist = arm.upper + arm.fore.down;
     const wider = columns.width(wrist) - columns.width(arm.upper);

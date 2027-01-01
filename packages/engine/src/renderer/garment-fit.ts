@@ -15,6 +15,11 @@
  *    does: the garment's own weights come from another figure and let the shoulders and the
  *    armpits through when the arms come down from the bind pose (user notes of 19.11). The legs'
  *    skin lends none: a jacket's hem below the hips keeps its own weights instead of parting with each leg.
+ * 4. Evening out: beside the armpit one vertex's nearest skin is the arm's and its neighbour's the chest's,
+ *    so the cloth tore into teeth there and the ink drew black specks down the sleeve's seam (ADR-0132 E8s).
+ *    A vertex whose weights are `TORN` from a neighbour's takes half of its neighbours' mean, `EVEN_ROUNDS` times, across
+ *    the file's split seams too. The rest stays with the skin under it, and so
+ *    does the front: there an open jacket's edge evened out let the skin of the armpit through.
  */
 
 /** A garment as its file gives it: per vertex 3 floats of position and normal, 4 bone slots. */
@@ -62,7 +67,7 @@ export interface FittedGarment {
 }
 
 /** How far a garment stands off the body at least, in metres: under the toon line's width. */
-export const GARMENT_LIFT = 0.008;
+export const GARMENT_LIFT = 0.0095;
 /** How far from a garment vertex the body is looked for: farther, the garment hangs free. */
 const REACH = 0.06;
 const CELL = 0.03;
@@ -71,6 +76,10 @@ const PUSH_ROUNDS = 6;
 /** A garment vertex this near the skin moves with it alone; out to `TRANSFER_REACH` (the grid's reach) the two blend. */
 export const TRANSFER_FULL = 0.025;
 export const TRANSFER_REACH = REACH;
+/** Rounds of evening the lent weights out between neighbours: more would let the sleeve follow the chest. */
+const EVEN_ROUNDS = 3;
+/** The share of the weight on other bones than the neighbour's from which the cloth between the two tears. */
+const TORN = 0.4;
 
 /** A garment bone's index in the cast skeleton, or that of its nearest ancestor the cast has. */
 const targetBoneOf = (g: GarmentGeometry, target: TargetSkeleton): number[] => {
@@ -187,7 +196,7 @@ export const fitGarment = (g: GarmentGeometry, target: TargetSkeleton, body: Bod
     }
     for (const m of moved) if (m > 0) pushed++;
     deepest = Math.max(0, ...moved);
-    if (body.joints && body.weights) transferWeights(positions, joints, weights, grid, body);
+    if (body.joints && body.weights) evenWeights(g, joints, weights, transferWeights(positions, joints, weights, grid, body));
   }
   return { positions, normals: g.normals, joints, weights, pushed, deepest };
 };
@@ -199,11 +208,12 @@ const mainBone = (joints: Float32Array, weights: Float32Array, v: number): numbe
   return joints[v * 4 + k]!;
 };
 
-/** Step 3: the garment's vertices near the skin take its weights (see the file's comment). */
-const transferWeights = (positions: Float32Array, joints: Float32Array, weights: Float32Array, grid: BodyGrid, body: BodySurface): void => {
+/** Step 3: the garment's vertices near the skin take its weights (see the file's comment). Which ones on the back took them wholly. */
+const transferWeights = (positions: Float32Array, joints: Float32Array, weights: Float32Array, grid: BodyGrid, body: BodySurface): ReadonlySet<number> => {
   const bp = body.positions;
   const bj = body.joints!;
   const bw = body.weights!;
+  const whole = new Set<number>();
   for (let v = 0; v < positions.length / 3; v++) {
     const [x, y, z] = [positions[v * 3]!, positions[v * 3 + 1]!, positions[v * 3 + 2]!];
     const b = grid.nearest(x, y, z);
@@ -211,6 +221,7 @@ const transferWeights = (positions: Float32Array, joints: Float32Array, weights:
     const d = Math.hypot(bp[b * 3]! - x, bp[b * 3 + 1]! - y, bp[b * 3 + 2]! - z);
     const f = d <= TRANSFER_FULL ? 1 : Math.max(0, 1 - (d - TRANSFER_FULL) / (TRANSFER_REACH - TRANSFER_FULL));
     if (f <= 0) continue;
+    if (f === 1 && body.normals[b * 3 + 2]! > 0) whole.add(v);
     const mix = new Map<number, number>();
     for (let k = 0; k < 4; k++) {
       const own = weights[v * 4 + k]! * (1 - f);
@@ -218,11 +229,48 @@ const transferWeights = (positions: Float32Array, joints: Float32Array, weights:
       const lent = bw[b * 4 + k]! * f;
       if (lent > 0) mix.set(bj[b * 4 + k]!, (mix.get(bj[b * 4 + k]!) ?? 0) + lent);
     }
-    const top = [...mix].sort((a, c) => c[1] - a[1]).slice(0, 4);
-    const total = top.reduce((sum, [, w]) => sum + w, 0);
-    for (let k = 0; k < 4; k++) {
-      joints[v * 4 + k] = top[k]?.[0] ?? 0;
-      weights[v * 4 + k] = top[k] ? top[k]![1] / total : 0;
-    }
+    putWeights(joints, weights, v, mix);
   }
+  return whole;
+};
+
+/** The four largest of `mix` as a vertex's weights. */
+const putWeights = (joints: Float32Array, weights: Float32Array, v: number, mix: ReadonlyMap<number, number>): void => {
+  const top = [...mix].sort((a, c) => c[1] - a[1]).slice(0, 4);
+  const total = top.reduce((sum, [, w]) => sum + w, 0);
+  for (let k = 0; k < 4; k++) {
+    joints[v * 4 + k] = top[k]?.[0] ?? 0;
+    weights[v * 4 + k] = top[k] ? top[k]![1] / total : 0;
+  }
+};
+
+/** Step 4: the lent weights evened out where they tear; vertices the file split at one place count as one. */
+const evenWeights = (g: GarmentGeometry, joints: Float32Array, weights: Float32Array, lent: ReadonlySet<number>): void => {
+  const places = new Map<string, number>();
+  const placeOf = Array.from({ length: g.positions.length / 3 }, (_, v) => {
+    const key = [0, 1, 2].map((a) => Math.round(g.positions[v * 3 + a]! * 1e5)).join();
+    if (!places.has(key)) places.set(key, places.size);
+    return places.get(key)!;
+  });
+  const beside = Array.from({ length: places.size }, () => new Set<number>());
+  for (let i = 0; i < g.indices.length; i++) {
+    const [v, w] = [g.indices[i]!, g.indices[i % 3 === 2 ? i - 2 : i + 1]!];
+    if (!lent.has(v) || !lent.has(w) || placeOf[v] === placeOf[w]) continue;
+    beside[placeOf[v]!]!.add(placeOf[w]!);
+    beside[placeOf[w]!]!.add(placeOf[v]!);
+  }
+  let now = beside.map(() => new Map<number, number>());
+  for (const v of lent) for (let k = 0; k < 4; k++) if (weights[v * 4 + k]! > 0) now[placeOf[v]!]!.set(joints[v * 4 + k]!, weights[v * 4 + k]!);
+  const apart = (a: ReadonlyMap<number, number>, b: ReadonlyMap<number, number>): number =>
+    [...new Set([...a.keys(), ...b.keys()])].reduce((sum, k) => sum + Math.abs((a.get(k) ?? 0) - (b.get(k) ?? 0)), 0) / 2;
+  const torn = new Set(now.flatMap((own, p) => ([...beside[p]!].some((q) => apart(own, now[q]!) > TORN) ? [p] : [])));
+  for (let round = 0; round < EVEN_ROUNDS; round++) {
+    now = now.map((own, p) => {
+      if (!torn.has(p)) return own;
+      const mix = new Map([...own].map(([b, w]) => [b, w / 2]));
+      for (const q of beside[p]!) for (const [b, w] of now[q]!) mix.set(b, (mix.get(b) ?? 0) + w / 2 / beside[p]!.size);
+      return mix;
+    });
+  }
+  for (const v of lent) if (torn.has(placeOf[v]!)) putWeights(joints, weights, v, now[placeOf[v]!]!);
 };

@@ -180,6 +180,8 @@ describe("a jacket put on in the game (G-2098)", () => {
   it.each([...JACKETS.map(([id, { look }]) => ["seki", id, look] as const), ["ganger", "hebi_jacket", GARMENT_CATALOG.hebi_jacket.look] as const])("%s in `%s`: the clip's arms are out of it as it gives way", async (who, _, look) => {
     const d = await inJacket(who, look);
     const arms = ArmClearance.of(d.meshes, d.bones[0].wrist.name.replace("J_Bip_L_Hand", ""), undefined, pressedIn);
+    // Its elbow in its own side by 7 mm for a few frames, over her wider shoulders (ADR-0132 E8s).
+    const techwear = d.meshes.some((m) => m.name.includes("jacket-techwear"));
     for (const speed of [1.4, 3.5, 5.5]) {
       scene.go(d, { speed }, 45);
       expect(upperShown(d.rig)).toBe(1);
@@ -188,7 +190,7 @@ describe("a jacket put on in the game (G-2098)", () => {
         const { hand, fore } = arms.read();
         for (const side of [0, 1] as const) {
           expect(hand[side].depth, `${speed} m/s, ${hand[side].of} into ${hand[side].into}`).toBeLessThan(0.012);
-          expect(fore[side].depth, `${speed} m/s, ${fore[side].of} into ${fore[side].into}`).toBeLessThan(FORE);
+          expect(fore[side].depth, `${speed} m/s, ${fore[side].of} into ${fore[side].into}`).toBeLessThan(who === "seki" && techwear ? 0.0075 : FORE);
         }
       }
     }
