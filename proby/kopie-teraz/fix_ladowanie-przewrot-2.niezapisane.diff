@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/clips/air-clips.ts b/packages/engine/src/renderer/clips/air-clips.ts
-index 52c17dfe1..f50cb99f2 100644
+index 52c17dfe1..a88304473 100644
 --- a/packages/engine/src/renderer/clips/air-clips.ts
 +++ b/packages/engine/src/renderer/clips/air-clips.ts
 @@ -4,7 +4,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
@@ -7,18 +7,32 @@ index 52c17dfe1..f50cb99f2 100644
  import { calmOver } from "./cut-blow";
  import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollCrouch, rollWeight, stepRoll } from "./roll-clips";
 -import { landingRollAt, setLandingRoll } from "./roll-at";
-+import { landingRollAt, setLandingRoll, takeRollEnd } from "./roll-at";
++import { landingRollAt, outOfLanding, setLandingRoll } from "./roll-at";
  
  /*
   * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
-@@ -100,6 +100,7 @@ const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | nul
+@@ -98,10 +98,21 @@ const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | nul
+   return roll !== null && dodging.has(rig) ? roll - LATE * Math.sin((Math.PI * roll) / ROLL_TIME) : roll;
+ };
  
++/** The fastest the head and the hips go over out of a landing's roll into a kick (m/s). */
++const KICK_IN = 7.2;
++/** So does a kick begun on the ground: with the roll still under it the hips went the roll's way with the kick's legs, 28 cm in a frame, and a hit gave her back to it, 2 m in a frame (G-2303). One begun in the air goes into the roll as it ends. */
++const kickOutOfLanding = (rig: CharacterRig): void => {
++  if (rig.swing?.move !== "kick" || rig.swing.air || landingRollAt(rig) === null) return;
++  calmOver(rig, KICK_IN);
++  states.get(rig)!.landed = null;
++  outOfLanding.add(rig.swing);
++};
++
  /** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
  export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
-+  if (takeRollEnd(rig)) states.get(rig)!.landed = null;
    leaveLandingRoll(rig, air);
    const dodge = dodgeOutOfLanding(rig, roll);
++  kickOutOfLanding(rig);
    const t = landingRollAt(rig);
+   // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
+   rig.landing = Math.min(rig.landing, rollCrouch(1, t));
 diff --git a/packages/engine/src/renderer/clips/full-feet.ts b/packages/engine/src/renderer/clips/full-feet.ts
 index 8b17d9d07..008d0b677 100644
 --- a/packages/engine/src/renderer/clips/full-feet.ts
@@ -41,36 +55,53 @@ index 8b17d9d07..008d0b677 100644
  /** How high a getting up last had the hips (m). */
  const risen = new WeakMap<CharacterRig, number>();
  /** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */
+diff --git a/packages/engine/src/renderer/clips/full-pose.ts b/packages/engine/src/renderer/clips/full-pose.ts
+index 99c03edb1..a0a999f02 100644
+--- a/packages/engine/src/renderer/clips/full-pose.ts
++++ b/packages/engine/src/renderer/clips/full-pose.ts
+@@ -137,6 +137,14 @@ export const layKept = (rig: CharacterRig, kept: FullKept, w: number): void => {
+   for (const side of [0, 1] as const) s.low[side] += (kept.low[side] - s.low[side]) * w;
+ };
+ 
++/** High enough (leg lengths) that the hips do not go down after a foot. */
++const OFF_GROUND = 1;
++/** A pose lifts a foot off the ground, `w` of the way: the gait under it had the hips go down 20 cm to put the boot that kicks on the ground. */
++export const liftFoot = (rig: CharacterRig, side: 0 | 1, w: number): void => {
++  const s = shown.get(rig);
++  if (s) s.low[side] += (OFF_GROUND - s.low[side]) * w;
++};
++
+ /** The feet and the toes of a frame's legs, and how high a gait has the hips. */
+ export const layFeet = (rig: CharacterRig, f: FullTurns | null, w: number, rise = 0): void => {
+   if (!rig.full || w <= 0) return;
 diff --git a/packages/engine/src/renderer/clips/move-clips.ts b/packages/engine/src/renderer/clips/move-clips.ts
-index a51decfe1..16f0847f8 100644
+index a51decfe1..8c00d8d4a 100644
 --- a/packages/engine/src/renderer/clips/move-clips.ts
 +++ b/packages/engine/src/renderer/clips/move-clips.ts
-@@ -11,7 +11,7 @@ import { offToes } from "../toes-up";
+@@ -9,9 +9,10 @@ import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
+ import { UPRIGHT, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
+ import { offToes } from "../toes-up";
  import { footUnder, standOn } from "./ground";
++import { liftFoot } from "./full-pose";
  import { poseLeg } from "./leg-pose";
  import { layPose, rotationOf } from "./pose-lay";
 -import { coverRoll, landingRollAt } from "./roll-at";
-+import { endLandingRoll, landingRollAt } from "./roll-at";
++import { kicksOutOfLanding } from "./roll-at";
  import { endTaunt } from "./taunt-clip";
  
  /*
-@@ -119,10 +119,14 @@ export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recove
-   return ease * (id === "kickFlying" ? Math.max(air, 1 - smooth((elapsed - windup) / AIR_OUT)) : 1 - air);
- };
+@@ -121,9 +122,7 @@ export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recove
  
-+/** Kicks begun on the ground in a landing's roll. */
-+const landedKicks = new WeakSet<Swing>();
-+
  const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
    if (rig.dying !== null) return 0;
-+  if (sw.move === "kick" && !sw.air && landingRollAt(rig) !== null) landedKicks.add(sw);
-   // In a landing's roll she is on the ground: the last few per cent of her jump left some of the roll under the kick, and upside down that went over to its other side, the head 28 cm in a frame (G-2303).
+-  // In a landing's roll she is on the ground: the last few per cent of her jump left some of the roll under the kick, and upside down that went over to its other side, the head 28 cm in a frame (G-2303).
 -  const air = id !== "kickFlying" && landingRollAt(rig) !== null ? 0 : rig.airBlend;
-+  const air = landedKicks.has(sw) && rig.lastAir === null ? 0 : rig.airBlend;
-   return moveEase(id, sw.elapsed, sw.windup, sw.recovery, air) * (1 - rig.climbBlend) * (1 - rig.knockout);
+-  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, air) * (1 - rig.climbBlend) * (1 - rig.knockout);
++  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
  };
  
-@@ -145,15 +149,13 @@ const RUN_LEAN = 0.35;
+ /**
+@@ -145,15 +144,11 @@ const RUN_LEAN = 0.35;
   */
  export const poseMove = (rig: CharacterRig, still: number, down: number): number => {
    const sw = rig.swing;
@@ -83,16 +114,28 @@ index a51decfe1..16f0847f8 100644
    const id = moveClipOf(sw.move, sw.own ?? false, sw.air);
    const w = moveWeight(rig, sw, id);
 -  if (covers && w > 0.999) coverRoll(rig, true);
-+  // Kicking on the ground she is out of the roll she landed in, as in a dodge: left under the kick, it had the hips go its way with the kick's legs, 28 cm down and up in a frame, and hit then she was thrown back into it by 2 m (G-2303). One begun in the air gives her back to it.
-+  if (sw.move === "kick" && !sw.air && w > 0.999) endLandingRoll(rig);
    if (w < 1e-3) return 0;
    const t = moveTime(id, sw.elapsed, sw.windup, sw.recovery);
    const under = footUnder(rig);
+@@ -171,6 +166,7 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
+   const unlean = Quaternion.Inverse(rotationOf(rig.body));
+   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
+   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
++  if (kicksOutOfLanding(sw)) liftFoot(rig, 0, w);
+   offToes(rig, w * (flying ? 1 : still));
+   if (!flying) plant(rig, under, w, still);
+   return x;
 diff --git a/packages/engine/src/renderer/clips/roll-at.ts b/packages/engine/src/renderer/clips/roll-at.ts
-index 22d533a8f..8743e4d48 100644
+index 22d533a8f..12b7ec0a7 100644
 --- a/packages/engine/src/renderer/clips/roll-at.ts
 +++ b/packages/engine/src/renderer/clips/roll-at.ts
-@@ -20,8 +20,8 @@ export const landsInRoll = (rig: CharacterRig): boolean => inLandingRoll(rig) &&
+@@ -1,4 +1,4 @@
+-import type { CharacterRig } from "../character-rig";
++import type { CharacterRig, Swing } from "../character-rig";
+ 
+ /*
+  * Where a figure is in a roll, the dodge's (`roll-clips.ts`) or a hard landing's (`air-clips.ts`), for whatever lays a pose
+@@ -20,8 +20,6 @@ export const landsInRoll = (rig: CharacterRig): boolean => inLandingRoll(rig) &&
  /** Seconds into the roll the figure is in, null outside one. */
  export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landingRollAt(rig);
  
@@ -101,8 +144,6 @@ index 22d533a8f..8743e4d48 100644
 -export const coverRoll = (rig: CharacterRig, whole: boolean): void => void (whole && inLandingRoll(rig) ? covered.add(rig) : covered.delete(rig));
 -/** Kicking in a landing's roll, the hips go after the feet as out of one: the roll's way, with the kick's legs, put them 28 cm down and let them up again in a frame (G-2303). */
 -export const rollCovered = (rig: CharacterRig): boolean => covered.has(rig) && inLandingRoll(rig) && rig.roll === null;
-+/** Those out of a landing's roll before its time: `air-clips.ts` leaves it at the next frame. */
-+const ended = new WeakSet<CharacterRig>();
-+export const endLandingRoll = (rig: CharacterRig): void => void (landings.delete(rig) && ended.add(rig));
-+/** Whether the roll was ended since this was last asked. */
-+export const takeRollEnd = (rig: CharacterRig): boolean => ended.delete(rig);
++/** Kicks that took the place of a landing's roll (`air-clips.ts`). */
++export const outOfLanding = new WeakSet<Swing>();
++export const kicksOutOfLanding = (sw: Swing): boolean => outOfLanding.has(sw);

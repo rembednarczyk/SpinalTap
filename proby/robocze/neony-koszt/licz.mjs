@@ -77,7 +77,8 @@ for (const co of (process.env.TYLKO ?? 'przed,po').split(',')) {
           const [a] = await pix(), [a2] = await pix(), w = oko.w;
           for (const m of mats) m.setVector4('neonEye', { x: 0, y: 0, z: 0, w: 0 });
           const [b, bp] = await pix(); for (const m of mats) m.setVector4('neonEye', oko); const [a3] = await pix();
-          return { w, oko: { ...oko }, szum: por(a, a2), szum3: por(a2, a3), kafle: por(a2, b), bp };
+          const c2 = b.slice(); let ruch = 0; for (let i = 0; i < a.length; i += 4) { let m = 0; for (let k = 0; k < 3; k++) m = Math.max(m, Math.abs(a[i + k] - a2[i + k]), Math.abs(a2[i + k] - a3[i + k]), Math.abs(a[i + k] - a3[i + k])); if (m > 1) { ruch++; c2[i] = a2[i]; c2[i + 1] = a2[i + 1]; c2[i + 2] = a2[i + 2]; } }
+          return { w, ruchome: `${(400 * ruch / a.length).toFixed(2)}%`, nieruchomeKafleWobecPetli: por(a2, c2), bp };
         });
         writeFileSync(`${process.env.OUT}/${q}-${n}-petla.png`, Buffer.from(d.bp.split(',')[1], 'base64')); delete d.bp;
         W.push({ q, n, ...d }); console.log(q, n, JSON.stringify(d));

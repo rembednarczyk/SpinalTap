@@ -1,0 +1,95 @@
+diff --git a/packages/engine/src/npr/mist-tiles.ts b/packages/engine/src/npr/mist-tiles.ts
+index 4bb42cf36..2517f0fab 100644
+--- a/packages/engine/src/npr/mist-tiles.ts
++++ b/packages/engine/src/npr/mist-tiles.ts
+@@ -8,7 +8,7 @@ export const MIST_TILES = {
+   /** Places across the picture and up it in a tile, the first and the last on its very edges, and the tiles, one over another. */
+   across: 96,
+   up: 64,
+-  deep: 16,
++  deep: 32,
+   /** The distances of the first and of the last tile (m): nearer there is no mist, further on it is the same (`NEON_AIR_LOOK`). */
+   from: 10,
+   to: 96,
+diff --git a/packages/engine/test/deptak-mist.test.ts b/packages/engine/test/deptak-mist.test.ts
+index d670e07ea..d88890f07 100644
+--- a/packages/engine/test/deptak-mist.test.ts
++++ b/packages/engine/test/deptak-mist.test.ts
+@@ -27,7 +27,7 @@ describe("the steam out of the manholes", () => {
+     texture2D: (_, at) => [grain(...(at as [number, number])), 0, 0, 0],
+   });
+   const call = (name: string, args: readonly Value[], eye: V3, time = 0, much = 1): number[] =>
+-    program.call(name, args, { neonMist: 0, grains: 0, neonAir: [STREET, 8, 1, 96], neonSteam: [time, much, 0, 0], cameraPosition: [...eye] }).value as number[];
++    program.call(name, args, { neonMist: 0, neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], grains: 0, neonAir: [STREET, 8, 1, 96], neonSteam: [time, much, 0, 0], cameraPosition: [...eye] }).value as number[];
+   /** Looked at along x from \`off\` metres before a column, \`up\` metres over its foot and \`aside\` of its middle line. */
+   const card = (k: number, o: { off?: number; up?: number; aside?: number; behind?: number } = {}): number[] => {
+     const [x, z, tall] = COLUMNS[k]!;
+diff --git a/packages/engine/test/neon-air.test.ts b/packages/engine/test/neon-air.test.ts
+index 6bb1a3e03..a99d18105 100644
+--- a/packages/engine/test/neon-air.test.ts
++++ b/packages/engine/test/neon-air.test.ts
+@@ -19,7 +19,7 @@ const read: number[][] = [];
+ const texture = (_: Value, at: Value): Value => (read.push([...(at as number[])]), [...held(at as number[])]);
+ const program = glslProgram(NEON_AIR_GLSL, [NEON, "MAP_GROUND", "FACADE", NEON_AIR], { texture, texture2D: texture });
+ const call = (name: string, args: readonly Value[], globals: Record<string, Value> = {}): number[] =>
+-  program.call(name, args, { neonMist: 0, neonOnStreet: 0, neonAir: [0, 8, 1, 1000], cameraPosition: [0, 0, 0], neonBehind: [1, 1, 1], streetDrawn: 1, ...globals }).value as number[];
++  program.call(name, args, { neonMist: 0, neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], neonOnStreet: 0, neonAir: [0, 8, 1, 1000], cameraPosition: [0, 0, 0], neonBehind: [1, 1, 1], streetDrawn: 1, ...globals }).value as number[];
+ 
+ const WHITE: Rgb = [1, 1, 1];
+ const PINK: Rgb = [1, 0.05, 0.25];
+@@ -295,6 +295,7 @@ describe("a pixel of the street", () => {
+ });
+ 
+ describe("the mist before a pixel", () => {
++  // Without tiles: the pixel reads the grid on its own way (`mist-tiles.ts`).
+   const FAR = { vWorldPos: [0, 1, 0], cameraPosition: [0, 1, 90], neonAir: [0, 8, 1, 96], duskNow: [1, 0, 0, 0] };
+   const mist = (): number[] => by(PINK, 0.2);
+   const pixel = (defines: readonly string[], w: Record<string, unknown> = {}): number[] => toonPixel({ defines, with: { ...FAR, ...w } as never, mist }).slice(0, 3);
+diff --git a/packages/engine/test/neon-street.test.ts b/packages/engine/test/neon-street.test.ts
+index aa0035924..f3460103e 100644
+--- a/packages/engine/test/neon-street.test.ts
++++ b/packages/engine/test/neon-street.test.ts
+@@ -260,7 +260,7 @@ describe("the mist's uniform and the steam", () => {
+   const made = (lite = false) => {
+     const neon = new ToonNeon({ getEngine: () => ({}) } as unknown as Scene, true, lite);
+     let v = { x: 0, y: 0, z: 0, w: 0 };
+-    neon.apply({ options: { defines: [NEON_AIR], samplers: [NEON_AIR_SAMPLER] }, setVector4: (name: string, to: typeof v) => (expect(["neonAir", "neonSteam"]).toContain(name), name === "neonAir" && (v = to)) } as unknown as ShaderMaterial);
++    neon.apply({ options: { defines: [NEON_AIR], samplers: [NEON_AIR_SAMPLER] }, setVector4: (name: string, to: typeof v) => (expect(["neonAir", "neonSteam", "neonEye", "neonPixel"]).toContain(name), name === "neonAir" && (v = to)) } as unknown as ShaderMaterial);
+     let ms = 0;
+     return { neon, now: () => v, frame: (dt: number, x: number, street: number, slice = 1e9) => neon.update(dt, { x, z: 8 }, street, slice, () => ms++) };
+   };
+@@ -308,7 +308,7 @@ describe("the mist's uniform and the steam", () => {
+     const { neon } = made();
+     const set: string[] = [];
+     const apply = (defines: string[]) => (set.splice(0), neon.apply({ options: { defines, samplers: [] }, setVector4: (name: string) => set.push(name) } as unknown as ShaderMaterial), [...set]);
+-    expect([apply([NEON]), apply([NEON_AIR]), apply([NEON, NEON_AIR]), apply([])]).toEqual([["neonAt"], ["neonAir", "neonSteam"], ["neonAt", "neonAir", "neonSteam"], []]);
++    expect([apply([NEON]), apply([NEON_AIR]), apply([NEON, NEON_AIR]), apply([])]).toEqual([["neonAt"], ["neonAir", "neonSteam", "neonEye", "neonPixel"], ["neonAt", "neonAir", "neonSteam", "neonEye", "neonPixel"], []]);
+     new ToonNeon({} as Scene, false, false).apply(null as never);
+   });
+ 
+diff --git a/packages/engine/test/toon-pixel.ts b/packages/engine/test/toon-pixel.ts
+index 1b02008db..9fee7c733 100644
+--- a/packages/engine/test/toon-pixel.ts
++++ b/packages/engine/test/toon-pixel.ts
+@@ -32,7 +32,7 @@ const PLAIN: Record<string, unknown> = {
+   baseColor: [0.5, 0.5, 0.5], emissiveColor: [0, 0, 0], shadeColor: [0.6, 0.6, 0.8], sunDir: [0, 0, 1], sunColor: [0.3, 0.35, 0.5], ambientColor: [0.3, 0.25, 0.4],
+   rimColor: [1, 1, 1], rimStrength: 0.4, rimTint: [1, 0.54, 0.84, 0.55], gloss: 0, windows: 0, fill: 0, fillColor: [0.3, 0.3, 0.3], fogColor: [0.1, 0.09, 0.15], fogDensity: 0,
+   pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
+-  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonSteam: [0, 0, 0, 0], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
++  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonSteam: [0, 0, 0, 0], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
+ };
+ const programs = new Map<string, GlslProgram>();
+ /** The body of a stroke that leaves a wall's brightness alone. */
+diff --git a/packages/engine/test/wet-light.test.ts b/packages/engine/test/wet-light.test.ts
+index e82b3bd8d..a3f886324 100644
+--- a/packages/engine/test/wet-light.test.ts
++++ b/packages/engine/test/wet-light.test.ts
+@@ -131,7 +131,7 @@ const read: number[][] = [];
+ const texture = (_: Value, at: Value): Value => (read.push([...(at as number[])]), held());
+ const program = glslProgram(NEON_AIR_GLSL, [NEON, "MAP_GROUND", NEON_AIR, WET_MIRROR], { texture, texture2D: texture });
+ const call = (name: string, args: readonly Value[], globals: Record<string, Value> = {}): number[] =>
+-  program.call(name, args, { neonMist: 0, neonOnStreet: 0, neonAir: [0, 8, 1, 1000], neonSteam: [0, 0, 0, 0], cameraPosition: [0, 0, 0], streetDrawn: 1, ...globals }).value as number[];
++  program.call(name, args, { neonMist: 0, neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], gl_FragCoord: [0, 0, 0, 1], neonOnStreet: 0, neonAir: [0, 8, 1, 1000], neonSteam: [0, 0, 0, 0], cameraPosition: [0, 0, 0], streetDrawn: 1, ...globals }).value as number[];
+ 
+ describe("the stone under the neons' light on the wet street", () => {
+   const stone = (o: { color?: Rgb; hue?: Rgb; light?: number }): number[] => call("neonStreet", [[...(o.color ?? [0, 0, 0])], [...(o.hue ?? WHITE).map((c) => c * (o.light ?? 0)), o.light ?? 0], 1]);
