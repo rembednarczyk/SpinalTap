@@ -1,0 +1,90 @@
+diff --git a/packages/engine/src/npr/neon-air.ts b/packages/engine/src/npr/neon-air.ts
+index 2fa5d2e9a..da1bc5f22 100644
+--- a/packages/engine/src/npr/neon-air.ts
++++ b/packages/engine/src/npr/neon-air.ts
+@@ -45,7 +45,7 @@ export const NEON_AIR_LOOK = {
+   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
+   wet: { night: "#563a70", dark: 4.3, knee: 24, full: 0.3, clear: 0.62, strong: 0.05, pools: 1, glints: 1 },
+   /** On the wet street by night so much of the moon's light and of its cast shadow goes over to one even light, this share of the moon's: the cables' and the lanterns' shadows lay on the brighter stone like creepers. */
+-  moon: { share: 0.8, even: 0.45 },
++  moon: { share: 0.7, even: 0.4 },
+   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
+   puffs: { least: 0.76, more: 3.4, most: 0.26 },
+   /**
+diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
+index e3748d5cc..9f13b5bd7 100644
+--- a/packages/engine/src/npr/wet-mirror.ts
++++ b/packages/engine/src/npr/wet-mirror.ts
+@@ -83,8 +83,6 @@ export const WET_MIRROR_LOOK = {
+   under: 0.3,
+   /** And so much more of its own light the stone loses where the reflection outshines it: the colours stay clear of its violet. */
+   yields: 0.6,
+-  /** How much brighter the stone is at a grazing look, where its film shines: far off and seen from low down, not under the feet. */
+-  sheen: 0.35,
+   /** The game's picture is the screen's: a light at white was so many times brighter before the film. */
+   white: 0.62,
+   /** How dark a joint of the paving still makes what it mirrors. */
+@@ -483,7 +481,7 @@ void main(void) {
+   float drawn = clamp((dot(stone, vec3(1.0)) + 0.002) / (dot(wetUnpack(texture2D(smallSampler, vUV).rgb), vec3(1.0)) + 0.002), ${f(L.joint)}, 1.0);
+   vec3 seen = wetUnpack(m.rgb / m.a) * share * ${f(L.gain)};
+   float over = dot(seen, ${EYE});
+-  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) * (1.0 + ${f(L.sheen)} * pow(1.0 + ray.y / away, 5.0)) * (1.0 - ${f(L.yields)} * over / (over + dot(stone, ${EYE}) + 0.002)) + seen * drawn;
++  vec3 light = stone * (1.0 - ${f(L.under * 0.7)} * share) * (1.0 - ${f(L.yields)} * over / (over + dot(stone, ${EYE}) + 0.002)) + seen * drawn;
+   vec3 p = toWorld[3].xyz + ray;
+   float on = 0.0;
+   for (int i = 0; i < ${MAX_LAMP_STREAKS}; i++) if (lamps[i].w > 0.0) on = max(on, lamps[i].w * wetCircle(distance(p.xz, lamps[i].xz), lamps[i].y - p.y, away * texel.y / max(-ray.y / away, 0.05)));
+diff --git a/packages/engine/test/wet-look.ts b/packages/engine/test/wet-look.ts
+index 1d58fb049..a5114cfd9 100644
+--- a/packages/engine/test/wet-look.ts
++++ b/packages/engine/test/wet-look.ts
+@@ -40,8 +40,8 @@ export const share = (water: number, down: number): number => {
+   const graze = (1 - Math.min(1, Math.max(0, down))) ** 3;
+   return mix(0.08 + 0.6 * graze, 0.19 + 0.78 * graze, water) * mix(0.36, 1, water);
+ };
+-/** What is left of the stone's own light under so much (`much`) of what it mirrors, `seen` as bright there: it shines at a grazing look and gives way to what outshines it. */
+-export const left = (stone: C, seen: number, much: number, down: number): number => (1 - 0.21 * much) * (1 + 0.35 * (1 - down) ** 5) * (1 - (0.6 * seen) / (seen + dot(stone, EYES) + 0.002));
++/** What is left of the stone's own light under so much (`much`) of what it mirrors, `seen` as bright there: it gives way to what outshines it. */
++export const left = (stone: C, seen: number, much: number): number => (1 - 0.21 * much) * (1 - (0.6 * seen) / (seen + dot(stone, EYES) + 0.002));
+ /** The screen's colour of a light: over 0.6 it nears white. */
+ export const screen = (c: C): number[] => {
+   const top = Math.max(...c);
+diff --git a/packages/engine/test/wet-mix.test.ts b/packages/engine/test/wet-mix.test.ts
+index 89be554e7..822bf07c3 100644
+--- a/packages/engine/test/wet-mix.test.ts
++++ b/packages/engine/test/wet-mix.test.ts
+@@ -15,7 +15,7 @@ const place = (scene: WetScene, u: number, v: number) => {
+ };
+ 
+ describe("the wet street with its reflection", () => {
+-  it("has as much of it as the water, the look and the wetness leave, over a stone 21% of that darker, brighter at a grazing look and giving way to it, less in the haze", () => {
++  it("has as much of it as the water, the look and the wetness leave, over a stone 21% of that darker and giving way to it, less in the haze", () => {
+     for (const mark of [STONE, RIM, WATER]) for (const [u, v] of [[0.3, 0.1], [0.5, 0.3], [0.7, 0.42]] as const) for (const [wetness, haze] of [[1, 0], [0.4, 0.05]] as const) {
+       const scene: WetScene = { boxes: [], stone: OWN, mark: () => mark, wetness, haze };
+       const { p, away, down } = place(scene, u, v);
+@@ -23,7 +23,7 @@ describe("the wet street with its reflection", () => {
+       const much = share(water, down) * wetness * Math.exp(-((away * haze) ** 2));
+       const [stone, round] = [linear(OWN), light(OWN)];
+       const drawn = Math.min(1, Math.max(0.3, (stone.reduce((a, b) => a + b) + 0.002) / (round.reduce((a, b) => a + b) + 0.002)));
+-      const to = screen(stone.map((x, i) => x * left(stone, dot(LIT, EYES) * much, much, down) + LIT[i]! * much * drawn));
++      const to = screen(stone.map((x, i) => x * left(stone, dot(LIT, EYES) * much, much) + LIT[i]! * much * drawn));
+       expect(mixed(scene, u, v, LIT), `${mark} ${u} ${wetness}`).toEqual([...to.map((x) => near(x)), 1]);
+     }
+   });
+@@ -40,7 +40,7 @@ describe("the wet street with its reflection", () => {
+     const much = share(1, down);
+     const own = (x: number): number => x ** 2.2;
+     const lit = (x: number): number => 4 * much * Math.min(1, Math.max(0.3, (3 * own(x) + 0.002) / (3 * light([0.5])[0]! + 0.002)));
+-    [joint, half, slab].forEach((x, i) => { const o = [0.05, 0.35, 0.5][i]!; expect(x).toBeCloseTo(screen([own(o) * left([own(o), own(o), own(o)], 4 * EYES[0] * much, much, down) + lit(o), 0, 0])[0]! ** 2.2, 4); });
++    [joint, half, slab].forEach((x, i) => { const o = [0.05, 0.35, 0.5][i]!; expect(x).toBeCloseTo(screen([own(o) * left([own(o), own(o), own(o)], 4 * EYES[0] * much, much) + lit(o), 0, 0])[0]! ** 2.2, 4); });
+     expect(lit(0.05) / (4 * much)).toBeCloseTo(0.3, 6);
+     expect(lit(0.35) / (4 * much)).toBeGreaterThan(0.35);
+   });
+@@ -60,7 +60,7 @@ describe("the wet street with its reflection", () => {
+       const much = share(mark === WATER ? 1 : 0, down);
+       const stone = linear(OWN);
+       const drawn = (stone.reduce((a, b) => a + b) + 0.002) / (light(OWN).reduce((a, b) => a + b) + 0.002);
+-      expect(out.slice(0, 3)).toEqual(screen(stone.map((x, i) => x * left(stone, dot([0.5, 0.2, 0.3].map((c) => 7 * (c / 0.6) ** 3), EYES) * much, much, down) + 7 * ([0.5, 0.2, 0.3][i]! / 0.6) ** 3 * much * drawn)).map((x) => near(x, 5)));
++      expect(out.slice(0, 3)).toEqual(screen(stone.map((x, i) => x * left(stone, dot([0.5, 0.2, 0.3].map((c) => 7 * (c / 0.6) ** 3), EYES) * much, much) + 7 * ([0.5, 0.2, 0.3][i]! / 0.6) ** 3 * much * drawn)).map((x) => near(x, 5)));
+     }
+   });
+ 

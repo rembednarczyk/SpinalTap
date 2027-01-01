@@ -1,7 +1,16 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 37afc9324..353f29f59 100644
+index 37afc9324..a5451b319 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -52,7 +52,7 @@ const spots: ArmSpot[] = [];
+ const [points, plumb] = [Array.from({ length: SPOTS }, () => new Vector3()), Array.from({ length: SPOTS }, () => new Vector3())];
+ 
+ /** The hand's come first. */
+-const thickOf = (room: BodyRoom, i: number): number => (i < HAND_SPOTS ? HAND_THICK : room.foreSpots[i - HAND_SPOTS]!.thick);
++const thickOf = ({ room, gives, hurt }: Side, i: number): number => (i < HAND_SPOTS ? HAND_THICK - gives : room.foreSpots[i - HAND_SPOTS]!.thick - gives * hurt);
+ 
+ const readTurn = (n: CharacterRig["armL"], out: Quaternion): Quaternion =>
+   n.rotationQuaternion ? out.copyFrom(n.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(n.rotation.x, n.rotation.y, n.rotation.z, out);
 @@ -109,6 +109,8 @@ interface Side {
    readonly off: number;
    /** It comes out of the body to its own side, not the nearest way. */
@@ -11,19 +20,15 @@ index 37afc9324..353f29f59 100644
    /** The room a forearm that does not hang has to the clothes (m). */
    readonly pad: number;
    /** How far it is hurt (0..1). */
-@@ -140,10 +142,10 @@ const readArm = ({ rig, side }: Side): void => {
- };
- 
- /** How much further out a spot of the thickness `thick`, so far from the shoulder, has to be (m); the way there goes to `away`. */
--const lackAt = ({ room, hipY, side, sign, build, down, ahead }: Side, x: number, y: number, z: number, thick: number): number => {
-+const lackAt = ({ room, hipY, side, sign, build, down, ahead, gives }: Side, x: number, y: number, z: number, thick: number): number => {
-   // A bent back took the shoulders off the hips, not off the chest.
-   const bent = Math.min(1, Math.max(0, -y / hipY));
--  return thick - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
-+  return thick - gives - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
- };
- /** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
- const turnFor = (lack: number, sign: number, lever: number): number => {
+@@ -179,7 +181,7 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
+     const p = plumb[i]!;
+     const [x, y] = [p.x - elbow.x, p.y - elbow.y];
+     const wy = ey + x * nf + y * cf;
+-    const lack = lackAt(s, ex + x * cf - y * nf, wy, p.z, thickOf(room, i) + (i < HAND_SPOTS ? s.off + s.folds : ROOM.fore + ROOM.hurt * s.hurt));
++    const lack = lackAt(s, ex + x * cf - y * nf, wy, p.z, thickOf(s, i) + (i < HAND_SPOTS ? s.off + s.folds : ROOM.fore + ROOM.hurt * s.hurt));
+     most = Math.max(most, turnFor(lack, sign, (aboutElbow ? ey : 0) - wy));
+   }
+   if (s.bag) most = Math.max(most, bagLacks(s, ex, ey, cf, nf, aboutElbow));
 @@ -205,9 +207,11 @@ const RUNS = { from: 1.6, over: 1.4 } as const;
   * Limping, an arm goes round the thigh of the bad leg, the left, and back in so many times faster, and further out by
   * so much (radians): held out of its way for the whole stride, the arms stood off the body (G-2104). Beside
@@ -33,11 +38,29 @@ index 37afc9324..353f29f59 100644
   */
 -const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01 } as const;
 +const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01, wide: 0.01 } as const;
-+/** Wide clothes with no skin under them (Seki's, ADR-0132 E8s) give way so far (m) to an arm that stands still or lies on them, so far to a hand passing by, whose forearm goes past the stiff belt, and so many times more to one beside the bad leg. */
++/** Wide clothes with no skin under them (Seki's, ADR-0132 E8s) give way so far (m) to a hand on a thigh or beside one that stands still and does nothing else, and to the forearm of one bent over a wound, its belt being stiff, so far to a hand passing by, whose forearm goes past the stiff belt, and so many times more to one beside the bad leg. */
 +const GIVES = { still: 0.012, moving: 0.004, bad: 2 } as const;
  /**
   * How far an arm limps along when its figure does so far (`drags`), and so far as fast as a jog (`limp`). The right one,
   * a limping one's at any pace (`pacedArm`), comes in to a short skirt or trousers at once; beside a long skirt both make
+@@ -279,7 +283,7 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
+     let clear = true;
+     for (let i = 0; i < to; i++) {
+       const p = points[i]!;
+-      const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + (i < HAND_SPOTS ? TOUCH.hand + s.folds : (1 - hung) * s.pad));
++      const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s, i) + (i < HAND_SPOTS ? TOUCH.hand + s.folds : (1 - hung) * s.pad));
+       if (lacks <= 0) continue;
+       clear = false;
+       // The least turn that moves the spot that far that way.
+@@ -343,7 +347,7 @@ const RESTS = 6;
+ /** How much further off the thigh a hand resting on it (`at`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
+ const liftLacking = (s: Side, at: OnThigh, size: number): number => {
+   // On trousers the palm lies, a wide skirt is off the thigh and swings.
+-  const thick = s.room.flare < 0.5 ? 0 : HAND_THICK;
++  const thick = s.room.flare < 0.5 ? (s.rig.armsOut.noSkirt ? -GIVES.still : 0) : HAND_THICK;
+   let most = -Infinity;
+   for (const spot of s.hand) {
+     const p = spotOnThigh(at, s.side, spot, size, tip);
 @@ -416,7 +420,7 @@ export const clearFallingArms = (rig: CharacterRig, w: number, dt: number): void
    let shown = falling.get(rig);
    if (!shown) falling.set(rig, (shown = Array.from({ length: 4 }, () => Quaternion.Identity())));
@@ -65,7 +88,7 @@ index 37afc9324..353f29f59 100644
    let shown = states.get(rig);
    if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
    shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
-+  const gives = noSkirt ? GIVES.still * shown.still : 0;
++  const gives = noSkirt && !rig.doing ? GIVES.still * shown.still : 0;
    const [jog, hurt] = [eased(jogShown(rig)), limpOf(rig.hurt ?? 0)];
    const drags = hurt * (1 - shown.still);
    // Running hurt, the thighs come too fast for it, and the left arm is not a jogger's.
@@ -300,6 +323,27 @@ index d5fdf433c..288f2156a 100644
      const d = await scene.dressed(who);
      const sit: Doing = { activity: "sit" };
      scene.go(d, sit, 45);
+diff --git a/packages/engine/test/arm-room.test.ts b/packages/engine/test/arm-room.test.ts
+index ede46c5a6..400a470de 100644
+--- a/packages/engine/test/arm-room.test.ts
++++ b/packages/engine/test/arm-room.test.ts
+@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
+ import { armLean } from "../src/renderer/arm-room";
+ import type { CharacterDescriptor } from "../src/renderer/character-views";
+ import { setWeaponDrawn } from "../src/renderer/characters";
++import { pressedIn } from "./dented";
+ import { ArmClearance, type Reading } from "./arm-clearance";
+ import { STAND, fingerStage } from "./finger-measure";
+ import { serveModels } from "./game-models";
+@@ -62,7 +63,7 @@ const dressed = async (cast: string, seed: number = SEEDS[0]) => {
+   const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never) && !m.name.endsWith("-cane"));
+   // A model back from the pool keeps the names it was made with.
+   const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
+-  return { id, rig, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
++  return { id, rig, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", ""), undefined, rig.gives && pressedIn) };
+ };
+ 
+ interface Worst {
 diff --git a/packages/engine/test/arm-scene.ts b/packages/engine/test/arm-scene.ts
 index 0154272c9..601f58fea 100644
 --- a/packages/engine/test/arm-scene.ts

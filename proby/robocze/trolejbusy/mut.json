@@ -1,0 +1,5 @@
+{"opis":"trolejbusy: linie dalej i tyl auta","mutacje":[
+{"nazwa":"trolejbus nie skreca","plik":"packages/sim/src/content/traffic-merges.ts","tekst":"if (out[i]!.then) continue;\n    const turn","zamiana":"if (out[i]!.then || routes[i]!.use !== \"cars\") continue;\n    const turn","testy":["packages/sim/test/trolley-ends.test.ts"]},
+{"nazwa":"pelny trolejbus na lacznikach","plik":"packages/sim/src/content/traffic-net.ts","tekst":"const own = trolley && line === c.points","zamiana":"const own = line === c.points","testy":["packages/sim/test/trolley-ends.test.ts"]},
+{"nazwa":"linia przy krawedzi nie laczy sie","plik":"packages/sim/src/content/traffic-junctions.ts","tekst":"r.use === \"trolley\" || (r.use","zamiana":"(r.use","testy":["packages/sim/test/trolley-ends.test.ts"]}
+]}
