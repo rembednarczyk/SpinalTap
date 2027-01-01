@@ -25,3 +25,8 @@ writeFileSync(f,JSON.stringify(S)); }
 const P=[["stoiA",a,{}],["biegA",a,{speed:4.5}],["kucA",a,{crouch:1}],["ranA",a,{extra:{hurt:.8}}],["stoiB",b,{}],["kucB",b,{crouch:1}]];
 S.sw={figs:P.map(([n,look,o],i)=>({n,view:H,look,yaw:-1.57,at:[(2.5-i)*1.1,0,0],...o})),from:[0,1.15,6.2],to:[0,.8,0],fov:.32,w:1800,h:600,steps:47};
 writeFileSync(f,JSON.stringify(S)); }
+
+{ const S=JSON.parse(readFileSync(f)); const e1={kind:"enemy",preset:"ganger",look:3}; const pb=A(null,"pistol","baton","secondary",hebi);
+S.hebi2={figs:[[0,1001],[.6,1000],[1.57,1003],[3.14,1012],[-1.57,1011],[-2.2,262580162]].map(([yaw,id],i)=>({view:i%2?e:e1,look:pb,yaw,id,at:[(2.5-i)*.85,0,0]})),from:[0,1.25,6.2],to:[0,.95,0],fov:.24,w:1800,h:560};
+S.pochyl={figs:[-1,-1.57,-2.35,3.14,2.2].map((yaw,i)=>({view:e,look:A("smg",null,null,"primary",hebi),yaw,id:262580162+i*0,silent:true,at:[(2-i)*1.05,0,0]})).map((x,i)=>({...x,id:i===1?262580162:[1003,0,1006,1011,1028][i]||1003})),from:[0,1.35,6.2],to:[0,1.05,0],fov:.2,w:1800,h:640,steps:5};
+writeFileSync(f,JSON.stringify(S)); }

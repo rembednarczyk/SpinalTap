@@ -1,4 +1,3 @@
 2256|/home/user/SpinalTap/.claude/worktrees/bruk
 2260|/home/user/SpinalTap/.claude/worktrees/ladowanie
 2261|/home/user/SpinalTap/.claude/worktrees/obchodzenie
-2262|/home/user/SpinalTap/.claude/worktrees/seki-biodra

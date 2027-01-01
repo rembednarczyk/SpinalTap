@@ -5,7 +5,7 @@
 - pod ścianą Neon Koi światło zamiast czarnego pasa, krąg latarni bez ostrego brzegu;
 - na końcu deptaka ciepła mgła i trzy słupy pary. Telefon ma mgłę z trzech próbek zamiast czterech, bez pary.
 
-Światło, odbicia i latarnie zmieniają się na mokrych ulicach całego miasta, para i zasłona mgły głównie na deptaku.
+Światło, odbicia i latarnie zmieniają się na mokrych ulicach całego miasta. Trzy słupy pary stoją tylko na deptaku, a ciepła mgła i jej zasłona działają na komputerze nocą przy każdej długiej ulicy (zasłona od 48 m), także bez deszczu; najmocniej widać to na Podzamczu, gdzie dalekie neony bledną.
 
 **Dowód** (S/pm/fbruk).
 - Arkusz wzór | przyjęty | po: `ark-koniec.png`, kadry `d6`.
