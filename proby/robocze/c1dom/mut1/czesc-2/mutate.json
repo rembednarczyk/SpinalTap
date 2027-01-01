@@ -1,0 +1,1101 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "77db6ba08645bae9ad27c8736611681d624b8fe0",
+ "baseline": {
+  "files": 13,
+  "tests": 132,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cień tkaniny 0,36 w górę",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 99,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the patches of light and shade of a cloth end at 0.36 turned to the key and at 0.62 from it, and are flat between: AssertionError: expected [ 0.20919584560542268, …(2) ] to deeply equal [ 0.3803560829189503, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "877578c2c3e68b07"
+  },
+  {
+   "name": "mapa cienia 80 poziomów w górę",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 67,
+    "unfinished": 31,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the paint takes the shade painted into the file: 80 levels move the edge by a whole turn, and under 4 there is a drawn line, whole from 14: AssertionError: expected [ 0.19017804145947514, …(2) ] to deeply equal [ 0.10459792280271134, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "8e2884bce2433fcf"
+  },
+  {
+   "name": "nasady włosów w górę",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "03fec6b8d675c94d"
+  },
+  {
+   "name": "cień włosów pliku film",
+   "file": "packages/engine/src/npr/sheet-tones.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 111,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/sheet-tones.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-tones.test.ts > the shades of a tone on a file painted for today's shading leave the hair less blue and the jacket lighter, and every other tone as it is: AssertionError: expected 0.67 to be less than 0.67"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "175171164ca37067"
+  },
+  {
+   "name": "neon na twarzy od 0,58 w górę",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 89,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/sheet-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-neon-pixel.test.ts > the second light's patch on a face begins at 0.58 by the cheekbone and 0.2 later at the eye and the jaw: AssertionError: expected 1 to be close to 0.58, received difference is 0.42000000000000004, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "2434cf136f50acd5"
+  },
+  {
+   "name": "przejście 1,6 na sekundę w górę",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-neon.test.ts > the second light on a figure keeps its side until the eye is a good way past the middle, and then goes over at 1.6 a second; at once when the camera cuts: AssertionError: expected 0.07999999999999996 to be close to 0.02666666666666667, received difference is 0.05333333333333329, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "67b6641b46760d3d"
+  },
+  {
+   "name": "czystość barwy w dół",
+   "file": "packages/engine/src/npr/neon-other.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 83,
+    "unfinished": 36,
+    "failedFiles": [
+     "packages/engine/test/sheet-neon.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-neon.test.ts > the other light at a place is any clear one where the first has no hue, and a colour has one from half of its brightest channel on: AssertionError: expected [ 1, 1 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "128a189445486a0a"
+  },
+  {
+   "name": "włosy nad twarzą do 5-8 cm w dół",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 127,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/sheet-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-ink.test.ts > hair over a face has a line on the skin beside it, up to 5 cm off it and none from 8 on: AssertionError: expected [ +0, 1, +0, +0 ] to deeply equal [ +0, 1, 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "6cf836b6d0320f7e"
+  },
+  {
+   "name": "oprawki 0,75 piksela w górę",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the line round a pair of glasses is as wide as three quarters of a pixel of 720 lines, 2.5 mm at most, and gone between 3.2 and 5 m: AssertionError: expected 0.0025 to be close to 0.0010416666666666667, received difference is 0.0014583333333333334, but expected 5e-9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "3ad8bad69ae1e0fb"
+  },
+  {
+   "name": "szyja od dołu w dół",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 120,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/sheet-head.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-head.test.ts > the neck of a head in the body's own skin is turned to the front from 10 cm under the head's lowest point to 11 over it, 13 cm to a side: AssertionError: expected +0 to be close to -0.9578262852211513, received difference is 0.9578262852211513, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "c37761cd2523452f"
+  },
+  {
+   "name": "podbródek w dół",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 73,
+    "unfinished": 37,
+    "failedFiles": [
+     "packages/engine/test/sheet-head.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-head.test.ts > the egg of a head turns a face as it does down to the chin, where the neck's own normals come back: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "2d429c5e0ba56700"
+  },
+  {
+   "name": "IMPORTED_OUTLINE_WIDTH ×0,5",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "1745f37b4737fa9c",
+   "auto": {
+    "constant": "IMPORTED_OUTLINE_WIDTH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MAX_POINT_LIGHTS ×0,5",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "a629732d5413f2ca",
+   "auto": {
+    "constant": "MAX_POINT_LIGHTS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "neon-field.ts:472 wywołanie",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "938c2c0e6f7b8c82"
+  },
+  {
+   "name": "shadow-maps.ts:114 warunek",
+   "file": "packages/engine/src/npr/shadow-maps.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 77,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/moon-shadow-cache.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/moon-shadow-cache.test.ts > moon shadow keeps the static casters between frames (plan 14.11, step 6) apart (the sheet shading, ADR-0142): a map of its own for the statics from the first frame on, walking too: AssertionError: expected 36 to be 16 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "41f49689986897ea"
+  },
+  {
+   "name": "toon-material.ts:110 warunek",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "2c6d3e9c6ad0b47d"
+  },
+  {
+   "name": "crowd-puppet.ts:86 argument",
+   "file": "packages/engine/src/renderer/crowd-puppet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 60,
+    "unfinished": 31,
+    "failedFiles": [
+     "packages/engine/test/crowd.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crowd.test.ts > residents' looks and figures (ADR-0041) a figure stands on the ground at its height; an umbrella rises above the head: AssertionError: expected 0.3992152870234489 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "ad0950e25488a35d"
+  },
+  {
+   "name": "model-library.ts:183 warunek",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 132,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/sheet-cast.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-cast.test.ts > the cast in the sheet shading has the line of the head's hair, of its glasses and of the cloth and skin each in its width, and none in the eyes and the mouth: TypeError: widths.get is not a function or its return value is not iterable"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-tones.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-neon.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/moon-shadow-cache.test.ts",
+    "packages/app/test/model-manifest.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "36033c585db7242a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Nowe cieniowanie postaci za ?shading=sheet (ADR-0142 C1 i C2): progi z obu stron i miejsca podłączenia, których narzędzie nie widzi, bo stoją w tekście shadera albo w obiektach",
+  "mutacje": [
+   {
+    "nazwa": "cień tkaniny 0,36 w górę",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "shade: 0.36,",
+    "zamiana": "shade: 0.9,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa cienia 80 poziomów w górę",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "map: 80,",
+    "zamiana": "map: 240,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nasady włosów w górę",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "roots: 0.5,",
+    "zamiana": "roots: 1.5,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cień włosów pliku film",
+    "plik": "packages/engine/src/npr/sheet-tones.ts",
+    "tekst": "hair: [0.55, 0.51, 0.61], cloth",
+    "zamiana": "hair: [0.55, 0.53, 0.67], cloth",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "neon na twarzy od 0,58 w górę",
+    "plik": "packages/engine/src/npr/figure-neon.ts",
+    "tekst": "face: { from: 0.58",
+    "zamiana": "face: { from: 0.95",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przejście 1,6 na sekundę w górę",
+    "plik": "packages/engine/src/npr/figure-neon.ts",
+    "tekst": "pace: 1.6",
+    "zamiana": "pace: 4.8",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "czystość barwy w dół",
+    "plik": "packages/engine/src/npr/neon-other.ts",
+    "tekst": "clear: 0.5",
+    "zamiana": "clear: 0.25",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "włosy nad twarzą do 5-8 cm w dół",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "lock: [0.05, 0.08]",
+    "zamiana": "lock: [0.025, 0.04]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "oprawki 0,75 piksela w górę",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "px: 0.75",
+    "zamiana": "px: 2.25",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyja od dołu w dół",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "neck: { from: -0.1,",
+    "zamiana": "neck: { from: -0.05,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podbródek w dół",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "chin: [1.12, 0.95]",
+    "zamiana": "chin: [0.56, 0.47]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ]
+   },
+   {
+    "nazwa": "IMPORTED_OUTLINE_WIDTH ×0,5",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "const IMPORTED_OUTLINE_WIDTH = 0.006;",
+    "zamiana": "const IMPORTED_OUTLINE_WIDTH = 0.003;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "auto": {
+     "constant": "IMPORTED_OUTLINE_WIDTH",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "MAX_POINT_LIGHTS ×0,5",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "const MAX_POINT_LIGHTS = 8;",
+    "zamiana": "const MAX_POINT_LIGHTS = 4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "auto": {
+     "constant": "MAX_POINT_LIGHTS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "neon-field.ts:472 wywołanie",
+    "plik": "packages/engine/src/npr/neon-field.ts",
+    "tekst": "this.around(x, y, z, (s, light) => {\n      const f = light ** 3 * F.wet.tell[s.by ?? \"neon\"];\n      for (const c of [0, 1, 2] as const) out[c] += s.color[c] * f;\n    });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/neon-field.ts:472 this.around(x, y, z, (s, light) => { const f = light ** 3 * F.wet.tell… → (usunięte)",
+     "symbol": "NeonField"
+    }
+   },
+   {
+    "nazwa": "shadow-maps.ts:114 warunek",
+    "plik": "packages/engine/src/npr/shadow-maps.ts",
+    "tekst": "      if (!this.split) this.layout(true);",
+    "zamiana": "      if (true) this.layout(true);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/shadow-maps.ts:114 !this.split → true",
+     "symbol": "ShadowMaps"
+    }
+   },
+   {
+    "nazwa": "toon-material.ts:110 warunek",
+    "plik": "packages/engine/src/npr/toon-material.ts",
+    "tekst": "    if (sheet) drawSheetLinesBehind(scene);",
+    "zamiana": "    if (true) drawSheetLinesBehind(scene);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/toon-material.ts:110 sheet → true",
+     "symbol": "ToonMaterials"
+    }
+   },
+   {
+    "nazwa": "crowd-puppet.ts:86 argument",
+    "plik": "packages/engine/src/renderer/crowd-puppet.ts",
+    "tekst": "    const i = [a, b, cc, d].map((p) => this.vertex(p, lean(p, facing), part, c));",
+    "zamiana": "    const i = [a, b, cc, d].map((p) => this.vertex(p, lean(p, facing), 0, c));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/crowd-puppet.ts:86 part → 0",
+     "symbol": "FigureBuilder"
+    }
+   },
+   {
+    "nazwa": "model-library.ts:183 warunek",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "named.tone === \"skin\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-tones.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-neon.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/moon-shadow-cache.test.ts",
+     "packages/app/test/model-manifest.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-library.ts:183 named.tone === \"skin\" → true",
+     "symbol": "convertModelMaterials"
+    }
+   }
+  ]
+ }
+}

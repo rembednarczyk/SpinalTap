@@ -1,7 +1,7 @@
 // Odczyty i nadmiar rysowania przebiegu obrazu na piksel, oraz ten sam kadr z kaflami mgły i bez nich. args: jakosc kadry [WxH] [ab]
 import { writeFileSync } from 'node:fs';
 const { openGame, shoot, cameraNamed, chromium } = await import(process.env.ZDJECIA_LIB);
-const [q, kadry, rozm = '1833x616', ab = '', godz = '22'] = process.argv.slice(2);
+const [q, kadry, rozm = '1833x616', ab = '', godz = '22', tylko = 'przed,po'] = process.argv.slice(2);
 const WLASNE = { rynek: { eye: { x: 531, y: 3, z: -53 }, at: { x: 560, y: 6, z: -80 } }, krakowskie: { eye: { x: 360, y: 1.7, z: -88 }, at: { x: 400, y: 2.5, z: -92 } } };
 const kamera = (n) => (WLASNE[n] ? { ...cameraNamed('mega'), ...WLASNE[n], fov: 60, shift: 0, seki: undefined } : cameraNamed(n));
 const R = rozm.split('x').map(Number);
@@ -59,9 +59,9 @@ const hak = () => {
   };
 };
 const start = chromium.launch.bind(chromium);
-chromium.launch = async (...a) => { const b = await start(...a), nowa = b.newPage.bind(b); b.newPage = async (...x) => { const p = await nowa(...x); if (!ab) await p.addInitScript(hak); p.on('console', (m) => { if (/LICZ|rror/.test(m.text())) console.log('[strona]', m.text().slice(0, 400)); }); return p; }; return b; };
+chromium.launch = async (...a) => { const b = await start(...a), nowa = b.newPage.bind(b); b.newPage = async (...x) => { const p = await nowa(...x); if (!ab || ab === 'licz') await p.addInitScript(hak); p.on('console', (m) => { if (/LICZ|rror/.test(m.text())) console.log('[strona]', m.text().slice(0, 400)); }); return p; }; return b; };
 const W = [];
-for (const co of (process.env.TYLKO ?? 'przed,po').split(',')) {
+for (const co of (process.env.TYLKO ?? tylko).split(',')) {
   if ((ab === 'ab' && co === 'przed') || (ab === 'main' && co === 'po')) continue;
   const dist = co === 'po' ? process.env.DIST_PO : process.env.DIST_PRZED; if (!dist) continue;
   const g = await openGame(dist, `quality=${q}&weather=clear&crowd=off&traffic=off&models=off&look=full`, Number(godz), R);

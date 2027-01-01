@@ -1,7 +1,7 @@
 - feat/adr0142-c1-cieniowanie: 64f53499ea81297e112201bd080e8c6b09b5b654, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0146-e1-proba: a277e6b83a4ebdb26dd3ec14df1db60a1c276b16, worktree dzwieki-e1, odtworzenie: git fetch <plik> feat/adr0146-e1-proba:feat/adr0146-e1-proba
-- feat/adr0132-e14i-kabury: eef8670e360ac20be817db14d07b884f0ddeb5cd, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
+- feat/adr0132-e14i-kabury: 00cc51bda79c5604f7135278baeccd2ef6211211, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - feat/kopniecie-sprint: 54de6dc8bc599fdb2dd3287194a53eb1803be546, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
-- fix/ladowanie-przewrot-2: 0f5c7a06ce36d7fcf320def20d96d35c541b776b, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- perf/neony-lzej: 06da340a200d16f8f5ecc0a959c59d6af5ce8317, worktree neony-koszt, odtworzenie: git fetch <plik> perf/neony-lzej:perf/neony-lzej
+- fix/ladowanie-przewrot-2: c11963c74eeea2175f1fdb9bf364a5b258b6ef1d, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
+- perf/neony-lzej: cd307d5c9a16cf50620e0e1dc0bc168cbe27e0d2, worktree neony-koszt, odtworzenie: git fetch <plik> perf/neony-lzej:perf/neony-lzej
 - fix/rondo-pierwszenstwo: 23f2008f3105cbb3b40787af57f6f355939658b2, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

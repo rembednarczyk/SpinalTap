@@ -1,0 +1,226 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "00cc51bda79c5604f7135278baeccd2ef6211211",
+ "baseline": {
+  "files": 2,
+  "tests": 26,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pasy zostają na spodniach przy doczytaniu kurtki",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > clothes under belts are the clothes of an unarmed figure seki.vrm: the jacket and the arms held off it, on the armed one and on the next of the same file: AssertionError: expected 0.028130166232585907 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "10b006b0ceea1122"
+  },
+  {
+   "name": "garment-dress.ts:87 wywołanie",
+   "file": "packages/engine/src/renderer/garment-dress.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures Seki, a rifle over a sheath: every strap is 34 mm wide and over the clothes, in as many draw calls: TypeError: Cannot read properties of null (reading 'faces')",
+     "packages/engine/test/loadout.test.ts > Loadouts moves holsters and the sling by the model's size and back when it comes off: AssertionError: expected 0.9 to be close to 0.8156250000000002, received difference is 0.08437499999999987, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "ec8d6bc65a8d2959"
+  },
+  {
+   "name": "garment-wear.ts:133 wywołanie",
+   "file": "packages/engine/src/renderer/garment-wear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/carry-gear.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/carry-gear.test.ts > belts and holsters on the game's figures a ganger in the Hebi jacket: every strap is 34 mm wide and over the clothes, in as many draw calls: TypeError: Cannot read properties of null (reading 'faces')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "224f01e8599e78b1"
+  },
+  {
+   "name": "loadout.ts:227 wywołanie",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts moves the active weapon into the hand, or the model's hand when dressed: AssertionError: expected [] to deeply equal [ 'hero-model-pistol' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "14b5bd6ab6a756b4"
+  },
+  {
+   "name": "loadout.ts:229 warunek",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/loadout.test.ts > Loadouts carries the melee weapon on the left hip until it is drawn: AssertionError: expected [ 'hero-stowedMelee-baton' ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/loadout.test.ts"
+   ],
+   "key": "3d9f9d3baed29431"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "E14i runda 2: pasy zdjęte przed dopasowaniem odzieży",
+  "mutacje": [
+   {
+    "nazwa": "pasy zostają na spodniach przy doczytaniu kurtki",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "        this.belts.off(who);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ]
+   },
+   {
+    "nazwa": "garment-dress.ts:87 wywołanie",
+    "plik": "packages/engine/src/renderer/garment-dress.ts",
+    "tekst": "this.belts.on(rig);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-dress.ts:87 this.belts.on(rig); → (usunięte)",
+     "symbol": "GarmentDresser"
+    }
+   },
+   {
+    "nazwa": "garment-wear.ts:133 wywołanie",
+    "plik": "packages/engine/src/renderer/garment-wear.ts",
+    "tekst": "this.belts.on(who);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-wear.ts:133 this.belts.on(who); → (usunięte)",
+     "symbol": "GarmentWear"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:227 wywołanie",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "show(s.mounted.model, drawn && dressed);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:227 show(s.mounted.model, drawn && dressed); → (usunięte)",
+     "symbol": "Loadouts"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:229 warunek",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "stowed(\"melee\")",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/carry-gear.test.ts",
+     "packages/engine/test/loadout.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:229 stowed(\"melee\") → true",
+     "symbol": "Loadouts"
+    }
+   }
+  ]
+ }
+}
