@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (7):
+Glitche w naprawie i w PR (12):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
@@ -13,6 +13,11 @@ Glitche w naprawie i w PR (7):
 - G-2301 · S4 · w PR · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
 - G-2302 · S4 · w PR · packages/sim · Chwyt można zacząć w trakcie przewrotu
 - G-2303 · S4 · w PR · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
+- G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
+- G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
+- G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
+- G-2323 · S4 · w PR · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
+- G-2324 · S4 · w PR · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -1072,14 +1077,14 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
 - G-2314 · S4 · zgłoszone · packages/sim · Przechodzień ruszający ze stopni tuż przy krawędzi pomostu Zamkowej czasem staj…
 - G-2315 · S4 · zgłoszone · packages/engine · Schody do Sądu Okręgowego kończą się przy ścianie bez narysowanego wejścia
-- G-2316 · S4 · zgłoszone · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
+- G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
 - G-2317 · S4 · zgłoszone · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- G-2318 · S4 · zgłoszone · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
+- G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
 - G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
-- G-2322 · S4 · zgłoszone · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
-- G-2323 · S4 · zgłoszone · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
-- G-2324 · S4 · zgłoszone · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
+- G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
+- G-2323 · S4 · w PR · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
+- G-2324 · S4 · w PR · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 - G-2325 · S3 · zgłoszone · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
 - G-2326 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
 - G-2327 · S3 · zgłoszone · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s

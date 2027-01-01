@@ -6441,7 +6441,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2316 Tłum staje na ponad 2 s w siedmiu miejscach torów
 - Ważność: S4 · Zasięg: stare-miasto-1-1-0 (624; 30), krakowskie-2-1-square-2 i targ-stalls przy murku (414,5; 81–95), targ-square (436; 80)
 - Opis: Pomiar autora #2247, tak samo na main; przyczyna nieustalona. Pomiary: S/przejscia.
-- Status: zgłoszone
+- Status: w PR (#2253), częściowo; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
@@ -6453,7 +6453,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2318 Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - Ważność: S4 · Zasięg: (−313; −204) przy wezwaniu na trasie 118 i (86,5; 308)
 - Opis: Kontrola #2244: idą z pełną prędkością, a przesuwają się coraz wolniej wzdłuż ściany i nie dochodzą na miejsce. Nawigacja pieszych, poza zmianą z #2244.
-- Status: zgłoszone
+- Status: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2319 Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
@@ -6471,19 +6471,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2322 Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kroku
 - Ważność: S4 · Zasięg: world/police-crew.ts, trasa 118
 - Opis: Pomiar autora #2244 (koszt3.txt): jednorazowo w nowym miejscu, kolejne poniżej 1 ms. Możliwe widoczne przycięcie. Kierunek: rozłożyć szukanie na kroki.
-- Status: zgłoszone
+- Status: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2323 Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
 - Ważność: S4 · Zasięg: wezwania stay 4 29 1777 40, stay 5 30 311 40, stay 5 30 1777 220
 - Opis: 3 z 19 pełnych przebiegów załogi w #2244. Drugi dochodzi, wóz odjeżdża. Podobne do G-2318.
-- Status: zgłoszone
+- Status: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2324 Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 - Ważność: S4 · Zasięg: packages/sim/test/police-over-tiles.test.ts:87, limit hooka 10 s
 - Opis: CI #2244 (1.01): budowa grafu pasów całego miasta w beforeAll; lokalnie 3,3 s, na obciążonej maszynie GitHuba ponad 10 s. Limitu nie podnosić: podzielić test na dwa pliki albo przyspieszyć makeLaneGraph (test clearOfParked na każdy węzeł).
-- Status: zgłoszone
+- Status: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2325 Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu pełznąć
