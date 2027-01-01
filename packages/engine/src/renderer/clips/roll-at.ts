@@ -13,5 +13,9 @@ export const setLandingRoll = (rig: CharacterRig, t: number | null): void => voi
 export const landingRollAt = (rig: CharacterRig): number | null => landings.get(rig) ?? null;
 /** Past the frame it lands in: into that the figure goes over from its fall. */
 export const inLandingRoll = (rig: CharacterRig): boolean => (landingRollAt(rig) ?? 0) > 0;
+/** Seconds a landing's roll takes to have all of the figure, as the dodge's (`roll-clips.ts`). */
+const COMES = 0.12;
+/** Into a landing's roll, its clip still coming in: the simulation slows the figure for it a frame or two after the landing's, and nearly upright it goes over into that as from any other run. */
+export const landsInRoll = (rig: CharacterRig): boolean => inLandingRoll(rig) && landingRollAt(rig)! < COMES;
 /** Seconds into the roll the figure is in, null outside one. */
 export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landingRollAt(rig);

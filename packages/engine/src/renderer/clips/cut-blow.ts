@@ -5,7 +5,7 @@ import { onToes, putOnToes } from "../toes-up";
 import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
-import { inLandingRoll } from "./roll-at";
+import { inLandingRoll, landsInRoll } from "./roll-at";
 import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
@@ -345,8 +345,8 @@ const GAIT = 1;
 const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | "legs" | null => {
   // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one, a shorter one too, starts from upright (G-2074).
   if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return "now";
-  // A landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
-  if (inLandingRoll(rig)) return null;
+  // Once its clip is in, a landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
+  if (inLandingRoll(rig) && !landsInRoll(rig)) return null;
   if (Math.abs(speed - s.speed) > GAIT) return "now";
   const sw = rig.swing;
   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
@@ -402,7 +402,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     // With a weapon it goes over in none, but out of a run or the steps to a stand: those would go on past the blow.
     const running = longer && !rig.fists && (gait || !!s.cut?.steps);
     const quick = short || running;
-    const only = (edge && !stopped) || (longer && !running);
+    // Slowed as it goes into a landing's roll it goes over however little it jumps: the clip coming in over that took the head 19 cm in a frame.
+    const only = (edge && !stopped && !landsInRoll(rig)) || (longer && !running);
     const now = only ? jointsOf(rig, s.at[0]) : null;
     const shown = jointsIn(s.nodes, s.last, s.at[1]);
     const hit = low && rig.stagger > 0 !== s.stagger > 0;

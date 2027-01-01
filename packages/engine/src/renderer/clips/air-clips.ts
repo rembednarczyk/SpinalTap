@@ -83,7 +83,10 @@ const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
 /** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
 export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
   leaveLandingRoll(rig, air);
-  return rollCrouch(stepRoll(rig, roll, crouch), landingRollAt(rig));
+  const t = landingRollAt(rig);
+  // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
+  if (t !== null) rig.landing = Math.min(rig.landing, rollCrouch(1, t));
+  return rollCrouch(stepRoll(rig, roll, crouch), t);
 };
 
 /**
@@ -105,8 +108,8 @@ export const airFrame = (rig: CharacterRig, dt: number, speed: number): AirFrame
   } else if (s.lastAir !== null && -s.lastAir >= HARD_LANDING && rig.climbBlend < 0.5) {
     s.landed = 0;
     s.roll = s.airSpeed >= LANDING_ROLL_SPEED;
-    // The clip's crouch takes the place of the procedural dip.
-    rig.landing = 0;
+    // The clip's crouch takes the place of the procedural dip; a roll's comes in from it (`stepRolls`).
+    if (!s.roll) rig.landing = 0;
   } else if (s.landed !== null) s.landed += dt;
   s.lastAir = rig.lastAir;
   setLandingRoll(rig, s.roll && s.landed !== null && s.landed < ROLL_TIME ? s.landed : null);
