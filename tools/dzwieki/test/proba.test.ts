@@ -37,13 +37,15 @@ describe("the trial's sounds", () => {
   const revs = { rate: 1, seconds: 0.5, rpm: [3000, 3600], torque: [300, 300] };
 
   it("are the same samples each time, whatever makes them (Node and Chromium: `pnpm dzwieki proba`)", () => {
-    const hashes = Object.fromEntries(["zderzenie-5kJ-budowa", "zderzenie-20kJ-tony", "silnik-budowa", "silnik-v8", "wentylator-duzy", "dron-maly"].map((n) => [n, hashOf(make(n, revs)).slice(0, 16)]));
+    const hashes = Object.fromEntries(["zderzenie-5kJ-budowa", "zderzenie-20kJ-tony", "silnik-budowa", "silnik-v8", "wentylator-maly", "wentylator-duzy", "dron-maly", "dron-duzy"].map((n) => [n, hashOf(make(n, revs)).slice(0, 16)]));
     expect(hashes).toMatchInlineSnapshot(`
       {
+        "dron-duzy": "33e5776d0e253574",
         "dron-maly": "ae0be0f38c9df85e",
         "silnik-budowa": "3634562f088d8f09",
         "silnik-v8": "e2e0d248b6f41e95",
         "wentylator-duzy": "4c3055100f8aa236",
+        "wentylator-maly": "3c5b27e10d5a06b3",
         "zderzenie-20kJ-tony": "91ec9ad34dbe3c3c",
         "zderzenie-5kJ-budowa": "26eb5fcb3ed3e0b1",
       }
@@ -55,6 +57,10 @@ describe("the trial's sounds", () => {
     expect(() => make("silnik-v12", revs)).toThrow("silnik-v12");
     const x = Float32Array.from({ length: 20_000 }, (_, i) => i / 7);
     expect(Buffer.from(bytesOf(x), "base64").equals(Buffer.from(x.buffer))).toBe(true);
+    // A part of a longer buffer is hashed and handed over as itself.
+    expect(hashOf(x.subarray(5))).toBe(hashOf(x.slice(5)));
+    expect(hashOf(x.subarray(5))).not.toBe(hashOf(x.slice(0, -5)));
+    expect(bytesOf(x.subarray(5))).toBe(bytesOf(x.slice(5)));
   });
 
   it("stand beside the recording the game plays for that energy", () => {
