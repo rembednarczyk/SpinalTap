@@ -1,5 +1,6 @@
 **Co się zmienia dla gracza.** Tylko pod `?look=full` (ADR-0143, porcja F2; obraz przyjęty 1.01). Ulica od kliniki do Neon Koi nocą w deszczu:
-- odbicia bez ciemnych kropek i kratki, witryny i akwarium w bruku spokojniejsze;
+- odbicia bez ciemnych kropek i kratki, witryny w bruku spokojniejsze;
+- akwarium Neon Koi świeci w bruku mocniej, z czytelnymi szybami i łososiowymi karpiami, także na telefonie i z boku;
 - mokry kamień jaśniejszy, na środku ulicy słabe smugi światła;
 - pod ścianą Neon Koi światło zamiast czarnego pasa, krąg latarni bez ostrego brzegu;
 - na końcu deptaka ciepła mgła i trzy słupy pary. Telefon ma mgłę z trzech próbek zamiast czterech, bez pary.

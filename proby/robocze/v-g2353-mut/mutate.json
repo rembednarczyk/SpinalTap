@@ -1,0 +1,97 @@
+{
+ "spec": "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-g2353-mut.json",
+ "ref": "HEAD",
+ "sha": "ba7fafe5152c169bcbb2802f1a8660863dde9b27",
+ "baseline": {
+  "files": 2,
+  "tests": 35,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bare zawsze true",
+   "file": "packages/sim/src/systems/melee-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/sim/test/ads-melee.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/ads-melee.test.ts > guard and parry (ADR-0019) a guard raised early takes a quarter of the blow and slows the walk: AssertionError: expected [ { attackerId: 4000, …(5) } ] to deeply equal [ ObjectContaining{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/fists.test.ts",
+    "packages/sim/test/ads-melee.test.ts"
+   ],
+   "key": "2cec78ec9a6bcada"
+  },
+  {
+   "name": "bez piesci atakujacego",
+   "file": "packages/sim/src/systems/melee-system.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 35,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/fists.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/fists.test.ts > fists on the melee slot (ADR-0125) a thug's fists on her baton ring no more than his baton on her fists: AssertionError: expected Set{ false } to deeply equal Set{ true }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/fists.test.ts",
+    "packages/sim/test/ads-melee.test.ts"
+   ],
+   "key": "fb1f6353e7329e01"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v G-2353",
+  "mutacje": [
+   {
+    "nazwa": "bare zawsze true",
+    "plik": "packages/sim/src/systems/melee-system.ts",
+    "tekst": "const bare = weapon.look === \"fists\" || meleeWeaponOf(t)?.look === \"fists\";",
+    "zamiana": "const bare = weapon.look === \"fists\" || meleeWeaponOf(t)?.look !== \"rifle\";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fists.test.ts",
+     "packages/sim/test/ads-melee.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez piesci atakujacego",
+    "plik": "packages/sim/src/systems/melee-system.ts",
+    "tekst": "const bare = weapon.look === \"fists\" || ",
+    "zamiana": "const bare = ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/fists.test.ts",
+     "packages/sim/test/ads-melee.test.ts"
+    ]
+   }
+  ]
+ }
+}
