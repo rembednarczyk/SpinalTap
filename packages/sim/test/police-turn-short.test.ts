@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { ownEnd } from "../src/content/traffic-lane";
 import { parkedProp } from "../src/content/parked-cars";
 import type { Entity } from "../src/world/components";
 import { driveHeightAt } from "../src/world/drive-surface";
@@ -125,10 +124,10 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
   });
 
   /** A call round a lane's end, `who` standing `d` m off the point at `deg`: when the unit is there (s, -1 never in 34 s), how far it pushed them (m) and its hits. */
-  const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck", seed = 2101) => {
+  const drive = (route: number, x: number, z: number, deg: number, d: number, who: "her" | "walker" | "wreck") => {
     const lane = TRAFFIC_ROUTES[route]!;
-    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed }, undefined, "off", "off");
-    const far = lanePose(lane, ownEnd(lane) - 25, 8);
+    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 2101 }, undefined, "off", "off");
+    const far = lanePose(lane, lane.length - 25, 8);
     teleportPlayer(sim, ground(far.x, far.z, 0.05), 0);
     for (let i = 0; i < 180; i++) sim.step();
     const hits = hitsOf(sim);
@@ -157,16 +156,15 @@ describe("somebody standing where a unit's way turns back at a point (G-2202)", 
   };
 
   // On Kapucyńska its lane bends by the point: the way across from there leaves it by less than a turn back, driven round wide into her.
-  // The seed puts its patrol on the lane 30 m before the point, as 2101 did till the lane went on into Narutowicza (G-2288).
   it.each([
     { on: "Plac Zamkowy", route: 60, x: 735.3, z: 285.9, deg: 72, d: 2, who: "her" },
-    { on: "Kapucyńska", route: 9, x: 164, z: -211.1, deg: 0, d: 3, who: "her", seed: 2173 },
+    { on: "Kapucyńska", route: 9, x: 164, z: -211.1, deg: 0, d: 3, who: "her" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 144, d: 2, who: "her" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 324, d: 4, who: "her" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 0, d: 2, who: "walker" },
     { on: "Szewska", route: 105, x: 428.4, z: 199.2, deg: 144, d: 3, who: "wreck" },
-  ] as const)("on $on it gets to its call by $who standing $d m off its point at $deg degrees, touching nobody", ({ route, x, z, deg, d, who, ...more }) => {
-    const out = drive(route, x, z, deg, d, who, "seed" in more ? more.seed : undefined);
+  ] as const)("on $on it gets to its call by $who standing $d m off its point at $deg degrees, touching nobody", ({ route, x, z, deg, d, who }) => {
+    const out = drive(route, x, z, deg, d, who);
     expect(out.there).toBeGreaterThan(0);
     expect(out).toMatchObject({ hits: 0, health: 100 });
     expect(out.pushed).toBeLessThan(0.05);

@@ -38,8 +38,7 @@ describe("a walker in a delivery van's way", () => {
   const walker = (x: number, z: number, y = 0): Walker =>
     ({ id: 7, position: { x, y, z }, velocity: { x: 9, y: 9, z: 9 }, yaw: 0, body: { radius: 0.35, height: 1.7 }, passerby: { waypoint: { x: 1, y: 0, z: 1 }, lane: { lane: crowdLanes()[0]!.id, phase: 0, speed: 1.2, dir: 1, shift: 0, avoid: 0, rejoin: null } } }) as unknown as Walker;
   let tick = 0;
-  const CLOCK = { domain: { clock: { seconds: 0 } } };
-  const step = (w: Walker, ...vans: V[]): boolean => makeWayForVan({ tick: ++tick, world: vansWorld(vans), state: CLOCK } as unknown as SimContext, w, SIM_DT);
+  const step = (w: Walker, ...vans: V[]): boolean => makeWayForVan({ tick: ++tick, world: vansWorld(vans) } as unknown as SimContext, w);
   let reads = 0;
   const vansWorld = (vans: V[]) => ({ with: () => (reads++, vans) });
   const touch = VAN.w + 0.35 + 0.1;
@@ -73,7 +72,7 @@ describe("a walker in a delivery van's way", () => {
 
   it("looks the vans up once a step for all walkers, and anew the next", () => {
     const world = vansWorld([van()]);
-    const at = (t: number): void => void makeWayForVan({ tick: t, world, state: CLOCK } as unknown as SimContext, walker(5, 1), SIM_DT);
+    const at = (t: number): void => void makeWayForVan({ tick: t, world } as unknown as SimContext, walker(5, 1));
     reads = 0;
     at(1001);
     at(1001);

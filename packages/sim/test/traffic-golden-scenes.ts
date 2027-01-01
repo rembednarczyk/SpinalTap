@@ -268,7 +268,7 @@ const wreckOn = (seed: number, route: number, s: number, first: number, aside = 
     if (i === seconds(first + 1)) teleportPlayer(sim, sim.player()!.position, yaw + Math.PI);
   });
 };
-export const wreckTwoLanes = (seed: number): Golden => wreckOn(seed, SOLIDARNOSCI, 360, 6.5);
+export const wreckTwoLanes = (seed: number): Golden => wreckOn(seed, SOLIDARNOSCI, 400, 6.5);
 export const wreckNarrow = (seed: number): Golden => wreckOn(seed, PROBOSTWO, 100, 4, 0.5);
 
 /** Her cars left standing in a lane before the street fills, passers-by standing in the lane beside, the lane's cars coming up behind one of them. */

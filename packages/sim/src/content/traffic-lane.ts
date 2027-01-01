@@ -261,11 +261,8 @@ export const stitch = (id: string, pieces: readonly RoutePiece[], vehicles: numb
   };
 };
 
-/** Where a route's own lane ends along it (m): short of the arc it runs on along into another's middle (G-1597, G-2288), else its end. */
-export const ownEnd = (r: Pick<TrafficRoute, "length" | "arcs" | "then">): number => (r.then && r.then.s > 0 ? (r.arcs?.at(-1)?.[0] ?? r.length) : r.length);
-
 /** Does a lane come back to where it starts: a ring, or a turn round at a dead end back to the street's mouth? */
 export const routeLoops = (r: TrafficRoute): boolean => {
-  const [a, b] = [pointAt(r.points, 0), pointAt(r.points, ownEnd(r))];
+  const [a, b] = [pointAt(r.points, 0), pointAt(r.points, r.length)];
   return r.ring === true || Math.hypot(a.x - b.x, a.z - b.z) < LOOP_GAP;
 };
