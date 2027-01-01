@@ -112,6 +112,29 @@ describe("the walk round the cars standing on the way", () => {
     expect(step({ x: 1.2, z: 20 })).not.toEqual({ x: 1.2, z: 5 });
   });
 
+  it("gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343)", () => {
+    const near = (x: number, z: number) => ({ x: expect.closeTo(x, 2), z: expect.closeTo(z, 2) });
+    /** Two cars side by side, `wide` m between them, its middle at x 0: where one at `from` heads on his way to one in there at `to`. */
+    const gap = (wide: number, from: P, to: P = { x: 0, z: 6 }, ...more: Partial<Entity>[]) => roundCars(ctxWith(car(-1 - wide / 2, 6), car(1 + wide / 2, 6), ...more), at(from.x, from.z), to)!;
+    const mouth = { x: 0, z: 3.25 };
+    // By the mouth first, though she stands nearer one of the cars; then along the middle, from as far off it as the cars push him.
+    expect(gap(0.7, { x: 0.5, z: 0 }, { x: 0.03, z: 6 })).toEqual(near(0, 3.25));
+    expect(gap(0.7, { x: 0.11, z: 3.4 })).toEqual(near(0, 3.6));
+    expect(gap(0.7, { x: 0.13, z: 3.2 })).toEqual(near(0, 3.25));
+    expect(gap(0.7, { x: 0, z: 5.9 })).toEqual(near(0, 6));
+    // A centimetre narrower the cars push him back out: he goes to the mouth on his side, as near her as the other, and stays at it.
+    for (const z of [6, 5.9, 6.1]) {
+      const first = gap(0.69, { x: 0.5, z: 0 }, { x: 0, z });
+      expect([Math.abs(first.x), first.z], `she at ${z}`).toEqual([expect.toSatisfy((x: number) => x < 0.11), expect.closeTo(3.25, 2)]);
+      expect(gap(0.69, mouth, { x: 0, z })).toEqual(at(mouth.x, mouth.z));
+    }
+    expect(gap(0.69, { x: 0.5, z: 0 }, { x: 0, z: 6.2 }).x).toBeGreaterThan(1);
+    // Wide enough by her and not at the mouth on his side, one car askew, he goes round to the other; the other way askew, in.
+    const askew = (yaw: number) => roundCars(ctxWith(car(-1.36, 6), car(1.36, 6, yaw)), at(mouth.x, mouth.z), { x: 0, z: 6 })!;
+    expect(Math.abs(askew(0.03).x)).toBeGreaterThan(1);
+    expect(askew(-0.03)).toEqual({ x: expect.closeTo(0, 1), z: expect.closeTo(3.45, 1) });
+  });
+
   it("goes by the side with room for a body between the car and a wall, and has no way with none", () => {
     const right = wall(1.6, 2, -2, 14);
     const { p, left } = walk(ctxWith(car(0, 6), right), { x: 0.6, z: 0 }, { x: 0.6, z: 12 });
