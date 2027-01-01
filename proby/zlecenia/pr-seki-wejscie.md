@@ -1,17 +1,20 @@
 # feat: nowa Seki wchodzi do gry (ADR-0132 E8s)
 
-Seki ma nowy model według wzoru użytkownika: bob, twarz z szarymi oczami, wszczepy na głowie, krtani i karku, szerokie spodnie z ochraniaczami i nowe buty. Stara Seki wychodzi z gry w całości, razem z ikoną aplikacji. Mori po przebudzeniu mówi o trzech parach portów, płycie na krtani i czujnikach nad uszami.
+Seki ma nowy model według wzoru użytkownika: bob, twarz z szarymi oczami, wszczepy na głowie, krtani i karku, szerokie spodnie z ochraniaczami i nowe buty. Stara Seki wychodzi z gry w całości, razem z ikoną. Mori po przebudzeniu mówi o trzech parach portów, płycie na krtani i czujnikach nad uszami.
 
 Dla gracza zmienia się też:
-- włosy w biegu unoszą się łagodniej, a na karku widać porty;
-- kurtka Hebi nie wpuszcza bluzy, paska ani spodni, kołnierz bluzy znika pod nią cały;
+- włosy w biegu unoszą się łagodniej i widać porty na karku;
 - kamizelka balistyczna to osobna bryła z płytami i taśmami;
-- długa broń przy biodrze omija klatkę piersiową, ręce wiszą obok szerokich spodni.
+- ubranie Seki wgniata się pod ręką, a długa broń przy biodrze omija klatkę piersiową.
 
-Zapis bez zmian (schemat 70), złoty hash bez zmian.
+Zapis (schemat 70) i złoty hash bez zmian.
 
-**Dowód.** Testy progów z obu stron: `garment-opening.test.ts`, `garment-assets.test.ts`, `chest-stock.test.ts`, `seki-trousers.test.ts`. Mutacje: `docs/mutacje/adr0132-e8s-wejscie.json`. <WYNIK MUTACJI I BRAMEK DO WPISANIA>
+**Koszt** (ta sama ulica, main i gałąź na przemian): wywołania 417 → 401, trójkąty 4,90 → 4,87 mln, tekstury 346 → 320, czas klatki bez różnicy większej niż szum.
 
-**Limity testów rąk** są jak na main: ubranie Seki wgniata się pod ręką w każdej pozie. Czerwone zostają dwa przypadki `arm-limp` (utykanie 2,45 i 2,65 m/s): lewa dłoń 61 i 64 mm od spodni przy limicie 57.
+**Dowód.** Mutacje, przebieg 53113588279: 122 ze 137; reszta w raporcie. Typy i lint: 0 błędów. Migawki Rynku wymienione, zmienia się w nich tylko Seki.
 
-**Nie sprawdzono.** Prawdziwy telefon; gangerzy w Hebi w grze przed i po; czarne kropki na rękawach Hebi zostają.
+**Czerwone:** `arm-limp` Seki, lewa dłoń od spodni przy utykaniu 2,45 i 2,65 m/s: 60,5 i 64,3 mm przy limicie 57.
+
+**Luźniejsze niż na main, do zgody:** `garment-assets` (0,97 zamiast 0,99), `fpp-hands` (500 punktów zamiast 300, 2 siatki zamiast 1), tekstury Seki (5 zamiast 4), `arm-flung` (dłonie z karabinem do 8 cm dalej).
+
+**Zostaje:** w kurtce Hebi czarne kropki i kreska pod pachą w sprincie. **Nie sprawdzono:** prawdziwy telefon.

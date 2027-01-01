@@ -1,0 +1,116 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-trol-mut2.json",
+ "ref": "HEAD",
+ "sha": "6e77ab52fb5cadd26d9698d0cbd3ee57c416056a",
+ "baseline": {
+  "files": 1,
+  "tests": 9,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rondo: wyjazd dowolna ulica",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "a3866f027faba0a4"
+  },
+  {
+   "name": "krotki odcinek z kazdego ronda",
+   "file": "packages/sim/src/content/traffic-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "8898910bd1090805"
+  },
+  {
+   "name": "auta laczone przy krawedzi",
+   "file": "packages/sim/src/content/traffic-junctions.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-tiles.test.ts"
+   ],
+   "key": "30e95266fb18f149"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "w2",
+  "mutacje": [
+   {
+    "nazwa": "rondo: wyjazd dowolna ulica",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "q.name === ring.to && meets",
+    "zamiana": "meets",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krotki odcinek z kazdego ronda",
+    "plik": "packages/sim/src/content/traffic-net.ts",
+    "tekst": "TROLLEY_RINGS.get(q.name)?.to === c.name &&",
+    "zamiana": "TROLLEY_RINGS.has(q.name) &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ]
+   },
+   {
+    "nazwa": "auta laczone przy krawedzi",
+    "plik": "packages/sim/src/content/traffic-junctions.ts",
+    "tekst": "r.use === \"trolley\" || (r.use",
+    "zamiana": "r.use === \"trolley\" || r.use === \"cars\" || (r.use",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-tiles.test.ts"
+    ]
+   }
+  ]
+ }
+}

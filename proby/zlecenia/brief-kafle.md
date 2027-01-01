@@ -1,0 +1,10 @@
+# Zlecenie: krok gry nie rzuca błędu niewczytanego kafla (G-2317)
+Zasady: S/brief-rules.md (S=/tmp/claude-0/s/999399459739/scratchpad). Worktree /home/user/SpinalTap/.claude/worktrees/kafle, gałąź fix/kafle-niewczytane od origin/main. Praca LEKKA.
+Wpis: `awk "/^### G-2317 /{f=1;print;next} /^### /{f=0} f" /home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/glitches.md`. Mechanizm kafli: ADR-0114, `packages/sim/src/content/lublin/tile-registry.ts` (`notLoaded`, linia 48), `content/lane-graph.ts:105`.
+1. **Najpierw pytanie: czy trafia na to gracz?** Sprawdź każdą drogę, którą Seki zmienia miejsce szybciej, niż idzie: metro, wczytanie zapisu na nabrzeżu i przy brzegu mapy, szybka podróż, początek rozdziałów, śmierć i powrót, jazda autem z pełną prędkością przez granicę kafli przy wolnym doczytywaniu. Dla każdej: kto czeka na kafle, co się dzieje, gdy kafel przychodzi późno albo pobranie się nie uda. Tabela: droga | czy może rzucić błąd | dowód.
+2. Jeśli tak: napraw u źródła, tak żeby gra czekała na kafle (jak robi to dziś start i metro), a nie przez połykanie wyjątku. Brak połączenia ma dać komunikat i ponowienie, bez zatrzymania kroku. Nowy tekst dla gracza tylko wtedy, gdy nie ma już takiego w i18n; wtedy PL i EN wpisz w raporcie do zgody.
+3. Jeśli dotyczy tylko uchwytu testowego `__seki.teleport`: uchwyt czeka na kafle tak jak gra, test, i nic poza tym.
+4. Przejrzyj czytelników kafli, którzy mogą sięgnąć dalej niż `CONTENT_REACH`: czy jakiś krok systemu czyta kafel, którego wczytywanie nie gwarantuje (rodzina: `baked-terrain.test.ts`). Znaleziska poza zakresem tylko opisz.
+**Kolizje:** #2253 (fix/ludzie-grzezna) i #2255 (fix/trolejbusy-konce) zmieniają `content/{traffic-*,lane-graph-make,parked-fit,crowd}.ts`, `systems/{traffic-yield,police-stages}.ts`, `systems/ai/*`: nie ruszaj ich. Schemat zapisu zostaje 70.
+Złote ślady mają zostać bez zmian; gdy się zmienią, zatrzymaj się i opisz.
+**Oddaj:** commity bez pusha, test, który pada bez zmiany, mutacje (`S/mutacje-ci.md`), `S/pr-kafle.md`, changelog.d, raport do 1500 znaków.
