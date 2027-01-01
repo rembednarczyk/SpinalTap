@@ -39,14 +39,17 @@ describe("hurt, standing, the whole of its clip", () => {
   const JUMP = { 1: 0.045, 7: 0.075, 2: 0.03 } as const;
   /** Deeper than that without an ugly pose, for a frame or a few, hand and forearm: at the deepest bend the hoodie's sleeve in its own front and Ume's hand by her knee (main: 31 mm for 11 frames), hers in the skirt as she comes up. */
   const BUT: Readonly<Record<string, readonly [number, number]>> = { "kurosawa 1": [HAND, 0.034], "kurosawa 7": [HAND, 0.034], "ume 1": [0.022, 0.012], "hana 7": [HAND, 0.045], "mei 7": [HAND, 0.014] };
+  /** All of Seki's clothes give way, so her clip takes four times as long to measure: in two runs, the second from the frame the first ends at. */
+  const HALF = 92;
   it.each([
-    ["kaito", 1], ["kurosawa", 1], ["tetsu", 1], ["hana", 1], ["seki", 1], ["ume", 1],
-    ["kaito", 7], ["kurosawa", 7], ["tetsu", 7], ["hana", 7], ["mei", 7],
-    ["kaito", 2], ["hana", 2],
-  ] as const)("%s, id %d: no hand in the body, no wrist jumps", async (who, id) => {
+    ["kaito", 1, 0, CLIPS[1]], ["kurosawa", 1, 0, CLIPS[1]], ["tetsu", 1, 0, CLIPS[1]], ["hana", 1, 0, CLIPS[1]], ["ume", 1, 0, CLIPS[1]],
+    ["seki", 1, 0, HALF], ["seki", 1, HALF, CLIPS[1]],
+    ["kaito", 7, 0, CLIPS[7]], ["kurosawa", 7, 0, CLIPS[7]], ["tetsu", 7, 0, CLIPS[7]], ["hana", 7, 0, CLIPS[7]], ["mei", 7, 0, CLIPS[7]],
+    ["kaito", 2, 0, CLIPS[2]], ["hana", 2, 0, CLIPS[2]],
+  ] as const)("%s, id %d, frames %d to %d: no hand in the body, no wrist jumps", async (who, id, from, to) => {
     const d = await scene.dressed(who, id);
-    scene.go(d, HURT, 30);
-    const seen = scene.watch(d, HURT, CLIPS[id], id === 2 ? 14 : 4);
+    scene.go(d, HURT, 30 + from);
+    const seen = scene.watch(d, HURT, to - from, id === 2 ? 14 : 4);
     for (const side of [0, 1] as const) {
       const [hand, fore] = BUT[`${who} ${id}`] ?? [HAND, FORE];
       expect(seen.hand[side], seen.into[side]).toBeLessThan(hand);
