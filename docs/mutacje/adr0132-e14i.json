@@ -2,7 +2,10 @@
   "opis": "ADR-0132 E14i: wymiary pasów, kabury, łącznika pałki i pochwy w obie strony, kamizelka na pochylonej postaci, kierownica, głębia kurtki pod pasem",
   "testy": [
     "packages/engine/test/carry-fit.test.ts",
-    "packages/engine/test/carry-gear.test.ts"
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/upper-fit.test.ts"
   ],
   "mutacje": [
     {

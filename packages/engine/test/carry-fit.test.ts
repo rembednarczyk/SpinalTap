@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppearanceDescriptor } from "@seki/core";
-import { type Matrix, Vector3 } from "../src/babylon";
+import { Matrix, Vector3 } from "../src/babylon";
 import { type CarryKit, inHand, kitOf, layCarry } from "../src/renderer/carry-fit";
 import { CarryShape, type Loop, type Stuff, layLoop } from "../src/renderer/carry-shapes";
 import { CarrySurface, type Flat, mixed, outlineOf, reachOf } from "../src/renderer/carry-surface";
@@ -102,6 +102,50 @@ describe("a strap round the clothes", () => {
     expect(ahead(open(1.05))).toBeLessThan(0.112);
   });
 
+  it("goes down into a hollow of 5 cm, and straight over one of 6.5", () => {
+    // 40 cm square, ahead of it a hollow 12 cm wide at its floor and 28 at its brim.
+    const hollow = (deep: number) => trunk({
+      size: (_, turn) => {
+        const [side, ahead] = [Math.abs(Math.sin(turn)), Math.cos(turn)];
+        if (side > Math.abs(ahead)) return [0.2 / side, 0.2 / side];
+        const off = (Math.atan2(side, ahead) * 180) / Math.PI;
+        const r = (0.2 - (ahead > 0 ? deep * Math.max(0, Math.min(1, (35 - off) / 11)) : 0)) / Math.abs(ahead);
+        return [r, r];
+      },
+    });
+    const ahead = (deep: number) => most(loop(hollow(deep), { pieces: 60 }).places.map((p) => (Math.abs(p.at.x) < 0.02 ? p.at.z : -1)));
+    expect(ahead(0.05)).toBeLessThan(0.165);
+    expect(ahead(0.065)).toBeGreaterThan(0.2);
+  });
+
+  it("goes over what stands up to 7 cm off the clothes beside its middle, and not over what is 10 cm off them", () => {
+    const beside = (radius: number, up: number) => {
+      const surface = round();
+      wrap(surface, { from: 1 + up - 0.0005, to: 1 + up + 0.0005, row: 0.001, size: () => [radius, radius] });
+      return least(loop(surface).places.map((p) => offRound(p.at, 0.15)));
+    };
+    expect(beside(0.2, 0.01)).toBeGreaterThan(0.05);
+    expect(beside(0.25, 0.01)).toBeLessThan(0.008);
+    // Cloth 3 mm past its edge holds it up too, 7 mm past it does not.
+    expect(beside(0.16, 0.0205)).toBeGreaterThan(0.014);
+    expect(beside(0.16, 0.0245)).toBeLessThan(0.008);
+  });
+
+  it("has half its pieces at the two ends of a flat body, where it bends, with little over a quarter of its length there", () => {
+    const surface = new CarrySurface();
+    // Two sides 40 cm long, joined by half rounds of 5 cm.
+    const ring = [0, 1].flatMap((end) => Array.from({ length: 25 }, (_, i) => {
+      const [turn, way] = [(i / 24) * Math.PI, end ? -1 : 1];
+      return [way * (0.2 + 0.05 * Math.sin(turn)), way * 0.05 * Math.cos(turn)] as const;
+    }));
+    const n = ring.length;
+    surface.add([0.9, 0.95, 1.05, 1.1].flatMap((y) => ring.map(([x, z]) => ({ at: new Vector3(x, y, z), on: only(HIPS), outer: false }))),
+      [0, 1, 2].flatMap((r) => ring.flatMap((_, i) => { const [a, b] = [r * n + i, r * n + ((i + 1) % n)]; return [[a, b, b + n], [a, b + n, a + n]] as [number, number, number][]; })));
+    const ends = loop(surface, { pieces: 96 }).places.filter((p) => Math.abs(p.at.x) > 0.2).length;
+    expect(ends).toBeGreaterThan(42);
+    expect(ends).toBeLessThan(54);
+  });
+
   it("goes round nothing where there is nothing", () => {
     expect(layLoop(new CarryShape(), new CarrySurface(), { origin: Vector3.Zero(), across: UP, width: 0.034, pieces: 24, edges: false, over: "tight" })).toBeNull();
   });
@@ -151,6 +195,53 @@ describe("what a figure carries its weapons in", () => {
     }
     const lean = (coat: boolean) => { const { hip } = layCarry(trunk({ outer: coat }), { ...KIT, pistol: "pistol" }, { ...FIGURE, coat }); return at(hip!.at, 0, -0.15, 0.04).x - at(hip!.at, 0, 0.02, 0.04).x; };
     expect(lean(true)).toBeGreaterThan(lean(false) + 0.17 * 0.05);
+    expect(lean(true)).toBeLessThan(0.17 * 0.2);
+  });
+
+  /** Points of `stuff` in the measures of the thing that hangs there. */
+  const inFrame = (shape: CarryShape, stuff: Stuff, hung: Matrix) => of(shape, stuff).map((p) => Vector3.TransformCoordinates(p, Matrix.Invert(hung)));
+  /** A trunk with flat sides, 30 cm wide at the belt, its sides going out by `slope` downward. */
+  const flatSided = (slope = 0) => trunk({
+    from: 0.6,
+    size: (y, turn) => {
+      const wide = 0.15 + (0.95 - y) * slope;
+      const r = Math.min(wide / Math.max(1e-6, Math.abs(Math.sin(turn))), 0.25 / Math.max(1e-6, Math.abs(Math.cos(turn))));
+      return [r, r];
+    },
+  });
+
+  it("the holster is 0.7 as thick at the muzzle as at its top", () => {
+    const [top] = inHand("pistol", -0.03, 0);
+    // Of plain faces, with no bevel.
+    const { shape, hip } = layCarry(flatSided(), { ...KIT, pistol: "pistol" }, FIGURE, true);
+    const leather = inFrame(shape, "leather", hip!.at);
+    const thick = (y: number) => { const row = leather.filter((p) => Math.abs(p.y - y) < 1e-4).map((p) => p.x); return most(row) - least(row); };
+    expect(thick(least(leather.map((p) => p.y)))).toBeCloseTo(0.031 * 0.7, 4);
+    expect(thick(top)).toBeCloseTo(0.031, 4);
+  });
+
+  it("the baton's ring, 27 mm round, lies 2 mm over the belt", () => {
+    const { shape, melee } = layCarry(flatSided(), { ...KIT, melee: "baton" }, FIGURE);
+    const belt = most(of(shape, "strap").filter((p) => Math.abs(p.z + 0.03) < 0.03).map((p) => -p.x));
+    expect(-at(melee!.at, 0, inHand("baton", -0.19, 0)[0], 0).x - belt - 0.027).toBeCloseTo(0.002, 4);
+  });
+
+  it("over hips that widen the holster leans 0.13 at most, over its own 0.08, and the baton half of that", () => {
+    const leanOf = (m: Matrix) => { const [a, b] = [at(m, 0, 0, 0), at(m, 0, -0.1, 0)]; return Math.atan2(Math.abs(b.x) - Math.abs(a.x), a.y - b.y); };
+    const gun = (slope: number) => leanOf(layCarry(flatSided(slope), { ...KIT, pistol: "pistol" }, FIGURE).hip!.at);
+    expect(gun(0.5)).toBeCloseTo(0.13 + 0.08, 3);
+    expect(gun(0)).toBeCloseTo(0.08, 3);
+    expect(leanOf(layCarry(flatSided(0.5), { ...KIT, melee: "baton" }, FIGURE).melee!.at)).toBeCloseTo(0.065, 3);
+  });
+
+  it("the sheath is filled out to a hollow back, by 3 cm at most", () => {
+    const pad = (deep: number) => {
+      const { shape, melee } = layCarry(trunk({ size: (y, turn) => [0.15, Math.cos(turn) < 0 ? 0.1 - deep * Math.max(0, Math.min(1, (0.19 - Math.abs(y - 1.03)) / 0.04)) : 0.1] }), { ...KIT, melee: "blade" }, FIGURE);
+      return -least(inFrame(shape, "leather", melee!.at).map((p) => p.x)) - 0.0115;
+    };
+    expect(pad(0.08)).toBeCloseTo(0.03, 5);
+    expect(pad(0.01)).toBeGreaterThan(0.018);
+    expect(pad(0.01)).toBeLessThan(0.028);
   });
 
   it("the baton hangs on the left behind the belt's middle, clear of a jacket's hem, and a tab joins its ring to the belt", () => {
