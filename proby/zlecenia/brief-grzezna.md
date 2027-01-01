@@ -12,3 +12,12 @@ Każdy glitch: osobny commit, test, który pada bez poprawki, pomiar przed i po 
 **Kolizje, nie ruszaj:** seki-gra i cien2 (packages/engine), przewrot (`takedown-system.ts`, przewrót). `van-way.ts` i `van-round.ts` świeżo z #2249: zmiana tylko, gdy konieczna, z ponownym `van-wedge` i `van-posts`.
 **Złote ślady:** nie wpisujesz; lista, wartości i przyczyna w `S/grzezna/slady.txt`.
 **Oddaj:** `S/pr-grzezna.md` (ok. 1500 znaków, „Naprawia: …”), changelog.d, mutacje z `--auto-linie --base origin/main`, raport do 1500 znaków. Gdy nie zdążysz ze wszystkim, oddaj punkty 1, 2 i 5, resztę wypisz.
+
+## Wyniki CI pierwszej wersji (#2253, 6892e2dbd, 1.01 06:20): do naprawy w rundzie 2
+Logi: S/grzezna/ci1/*.log. Na main te testy są zielone (4e50d2bc3), więc to zmiany tej gałęzi. Progów i asercji nie luzować.
+1. `police-block.test.ts` > level 3 on Al. Tysiąclecia, ziarna 1, 3, 7: załoga blokady nie stoi na swoim miejscu za autem, zanim Seki dojedzie.
+2. `flight-chase.test.ts` > schody z wiaduktu Zamkowej (G-255): `expected null not to be null` dla (742; 163) → (725,5; 167) i (731,8; 161,9) → (730,4; 164,6), czyli nie ma już przejścia. Podejrzane: nowe warunki w `step-bands.ts`, `crowd.ts`, `ganger-walk.ts`.
+3. `police-abandoned.test.ts` > poziom 1 i 3: następne auto pościgu (unit 5) nie rusza w ciągu sekundy, gdy załoga poprzedniego nie żyje.
+4. `baked-terrain.test.ts` > tabela kafla 0_1: treść czyta dwa kafle więcej niż tabela. Sprawdź, czy te dwa kafle są naprawdę potrzebne (dziesięć linijek na kafel to dłuższe wczytywanie), i dopiero wtedy `pnpm map:bake`.
+5. 11 śladów `police-unit-golden`: zostają dla orkiestratora, ale lista ma odpowiadać ostatecznemu kodowi.
+Przed oddaniem lokalnie: te cztery pliki oraz wszystkie `packages/sim/test/police-*.test.ts`, `flight-*`, `crowd-*` i `baked-*`, w partiach po 3-4 pliki.

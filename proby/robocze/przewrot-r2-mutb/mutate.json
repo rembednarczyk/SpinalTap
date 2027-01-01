@@ -1,0 +1,282 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/przewrot-r2-mutb.json",
+ "ref": "HEAD",
+ "sha": "681ef6ae83030d46c1b4d8dbea06e4b69fc37ca3",
+ "baseline": {
+  "files": 10,
+  "tests": 280,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stepRoll 0",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 176,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/cover-turned.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cover-turned.test.ts > out of a cover he is up as soon as the simulation has him, half way in or all the way, and 0.4 s after it is gone: AssertionError: expected 0.40899884700775146 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/air-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/characters.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-changes.test.ts"
+   ],
+   "key": "5bf84234976c4681"
+  },
+  {
+   "name": "dip zostaje",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 280,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/air-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/characters.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-changes.test.ts"
+   ],
+   "key": "229ccf4f7906b0d2"
+  },
+  {
+   "name": "edge",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 141,
+    "unfinished": 84,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) baton 2: the head and the legs jump neither from a stand nor thrown on the run: AssertionError: a leg, 0 to 0 m/s, phase 0, frame 2: expected 0.16021718871899537 to be less than 0.151"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/air-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/characters.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-changes.test.ts"
+   ],
+   "key": "d4e8ab248467619d"
+  },
+  {
+   "name": "stopped",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 280,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 53,
+   "tests": [
+    "packages/engine/test/air-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/characters.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-changes.test.ts"
+   ],
+   "key": "a114c92a0d700aa6"
+  },
+  {
+   "name": "landsIn poza",
+   "file": "packages/engine/src/renderer/clips/roll-at.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 10,
+    "tests": 141,
+    "unfinished": 60,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) the arms go at the blow's own speed till 0.06 s after it lands, and come back no faster than 15 cm a frame: AssertionError: baton 1: expected 0.15482251898366278 to be less than 0.15",
+     "packages/engine/test/gait-changes.test.ts > a gamepad's stick let go over a few frames (G-2070) slowed to a walk in three frames the legs go on: held back for every bit of it they went a quarter less: AssertionError: expected 0.03708970469304823 to be greater than 0.038"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/air-clips.test.ts",
+    "packages/engine/test/roll-clips.test.ts",
+    "packages/engine/test/roll-cut.test.ts",
+    "packages/engine/test/ground-cut.test.ts",
+    "packages/engine/test/cover-turned.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/characters.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/blow-changes.test.ts"
+   ],
+   "key": "95633212368179a4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "r2b",
+  "mutacje": [
+   {
+    "nazwa": "stepRoll 0",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "return rollCrouch(stepRoll(rig, roll, crouch), t);",
+    "zamiana": "stepRoll(rig, roll, crouch);\n  return rollCrouch(0, t);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/air-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/ground-cut.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/characters.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-changes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dip zostaje",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!s.roll) rig.landing = 0;",
+    "zamiana": "if (rig.landing < 0) rig.landing = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/air-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/ground-cut.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/characters.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-changes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "edge",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "(edge && !stopped && !landsInRoll(rig))",
+    "zamiana": "(!stopped && !landsInRoll(rig))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/air-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/ground-cut.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/characters.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-changes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "stopped",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "(edge && !stopped && !landsInRoll(rig))",
+    "zamiana": "(edge && !landsInRoll(rig))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/air-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/ground-cut.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/characters.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-changes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "landsIn poza",
+    "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+    "tekst": "inLandingRoll(rig) && landingRollAt(rig)! < COMES",
+    "zamiana": "landingRollAt(rig)! < COMES",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/air-clips.test.ts",
+     "packages/engine/test/roll-clips.test.ts",
+     "packages/engine/test/roll-cut.test.ts",
+     "packages/engine/test/ground-cut.test.ts",
+     "packages/engine/test/cover-turned.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/characters.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/blow-changes.test.ts"
+    ]
+   }
+  ]
+ }
+}

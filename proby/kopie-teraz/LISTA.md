@@ -1,5 +1,5 @@
 - feat/adr0143-fragment-bruk: ca81218aa0b1a8e596647d46183542f93eb8b879, worktree bruk, odtworzenie: git fetch <plik> feat/adr0143-fragment-bruk:feat/adr0143-fragment-bruk
 - feat/adr0142-c1-cieniowanie: 8b2ffff6e5c6dd90ab99cd886b6a236cf9ffd490, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - fix/ludzie-grzezna: 6892e2dbd1972e9a840fe98632a6678a0ac4f1d2, worktree grzezna, odtworzenie: git fetch <plik> fix/ludzie-grzezna:fix/ludzie-grzezna
-- fix/przewrot-styki: 681ef6ae83030d46c1b4d8dbea06e4b69fc37ca3, worktree przewrot, odtworzenie: git fetch <plik> fix/przewrot-styki:fix/przewrot-styki
-- feat/adr0132-e8s-seki: 4f28f60ff3ae4d15dbf8000db171f9ac5b09e250, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki
+- fix/przewrot-styki: 589988b711b617f68d9212ad0d48a8123c33deae, worktree przewrot, odtworzenie: git fetch <plik> fix/przewrot-styki:fix/przewrot-styki
+- feat/adr0132-e8s-seki: 610136e7cdfb5d0cb5db3a3329f0e04f6692a9d5, worktree seki-gra, odtworzenie: git fetch <plik> feat/adr0132-e8s-seki:feat/adr0132-e8s-seki

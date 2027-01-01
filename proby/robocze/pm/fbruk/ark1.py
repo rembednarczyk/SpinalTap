@@ -11,5 +11,5 @@ for i,(k,n,w) in enumerate(R):
     for j,(p,t) in enumerate(((w and f'wiz/{w}.png','wzór'),(f'zdj1/przed/{k}.png','przed'),(f'zdj1/po/{k}.png','po'))):
         d.text((j*W+8,y+4),f'{n}: {t}',font=f,fill='#e8e4f0')
         if p and os.path.exists(p): c.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),(j*W,y+T))
-        else: d.text((j*W+8,y+T+150),'wizja nie ma tego kadru' if j==0 else 'BRAK',font=f,fill='#8a8494')
+        else: d.text((j*W+8,y+T+150),'wizja nie ma odpowiednika tej kamery' if j==0 else 'BRAK',font=f,fill='#8a8494')
 c.save('ark1.png');print(c.size)
