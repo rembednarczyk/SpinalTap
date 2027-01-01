@@ -39,7 +39,7 @@ Skok, kucnięcie i skaner mają to samo miejsce w spokoju i w walce. Zmiana kame
 | tytuł i treść zadania, pieniądze, dzień i godzina, alias, punkty życia liczbą, poziom i doświadczenie | warstwa „na żądanie” (przytrzymane M, którego dotknięcie dalej otwiera mapę, albo przytrzymany przycisk menu); treść nowego zadania pokazuje się sama na 6 s, zmiana pieniędzy i doświadczenia na 3 s |
 | dotknięcie zadania otwiera dziennik, dotknięcie zegara okno czekania (13.11) | tak samo w warstwie „na żądanie” |
 | gwiazdki poszukiwania | trzy małe czerwone znaki przy minimapie, przygasają przy szukaniu |
-| łuki wykrycia przy celowniku | zostają, w nowych kolorach |
+| łuki rozpoznania przy celowniku (użytkownik 1.01: „te w sumie były wygodne”) | zostają w tym samym miejscu także bez wyjętej broni: kierunek, wypełnienie i znak `?` / `…` / `!`. Po pełnym wykryciu łuk spływa na linię i staje się zębem wroga, więc jeden wróg nie ma dwóch znaków naraz; gdy wróg zgubi Seki i szuka, ząb wraca do łuku z `…` |
 | celownik i znaki trafienia, liczby obrażeń | zostają; w spokoju bez broni celownik to kropka |
 | apteczka, zryw, zdolność | znaki na końcach linii na komputerze, przyciski na telefonie; łuk odnowienia na obwodzie |
 | wzmocnienia, przebranie, przeciążony wszczep, warunek premii, lista zaczepów | małe znaki nad linią, treść w warstwie „na żądanie” |
