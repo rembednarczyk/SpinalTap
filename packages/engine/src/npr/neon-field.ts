@@ -59,7 +59,7 @@ export const NEON_FIELD = {
    * the amber of the lamps and the fronts goes by `rose` over to `blush`: together they made it sand.
    */
   wet: {
-    street: { neon: 2.2, own: 1.3, venue: 2.4, shop: 2.4, lamp: 0.2, rod: 1.2 },
+    street: { neon: 2.2, own: 1.3, venue: 4.5, shop: 2.4, lamp: 0.2, rod: 1.2 },
     tell: { neon: 3, own: 400, venue: 1, shop: 3, lamp: 1, rod: 3 },
     warm: { street: 0.9, tell: 0.3 },
     near: [2.2, 4.4],
