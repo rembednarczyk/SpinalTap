@@ -100,6 +100,14 @@ describe("the picture with the tiles of the mist", () => {
     expect(share(2)).toBeLessThan(0.02);
   });
 
+  it("has room in a tile for the strongest mist there is, a phone's bluer one too", () => {
+    const way = glslProgram(`uniform vec3 cameraPosition;\n${NEON_SCATTER_GLSL}`, [WET_MIRROR], { texture: () => [0, 0, 1, 1] });
+    const most = [8, 3].map((steps) => Math.max(...(way.call("neonScatter", [[1, 0, 0], 96], globals(steps)).value as number[])));
+    expect(Math.max(...most)).toBeLessThanOrEqual(MIST_MOST);
+    expect(Math.max(...most)).toBeGreaterThan(0.8 * MIST_MOST);
+    expect(most[1]).toBeGreaterThan(NEON_AIR_LOOK.puffs.most);
+  });
+
   it("asks for the tiles less than one reading a pixel of a phone's picture, from where the mist begins to where it ends", () => {
     expect(across * up * deep * NEON_AIR_LOOK.steps.full).toBeLessThan(W * H);
     expect([MIST_TILES.from, MIST_TILES.to]).toEqual([NEON_AIR_LOOK.near[0], NEON_AIR_LOOK.far]);

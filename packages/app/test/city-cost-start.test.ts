@@ -173,6 +173,7 @@ describe("the run of the full look's parts on its pages", () => {
     let line: string[] = [];
     let took = 0;
     const told: (string | undefined)[] = [];
+    let first: string[] | null = null;
     while (next !== null && pages.length < 20) {
       const href: string = next;
       next = null;
@@ -193,19 +194,21 @@ describe("the run of the full look's parts on its pages", () => {
         await Promise.resolve();
         const text = panel()!.querySelector("pre")!.textContent!.split("\n");
         if (text[0]!.startsWith("Nie ruszaj")) told[pages.length - 1] = text[3];
+        if (text[0]!.startsWith("Nie ruszaj")) first ??= text.slice(1, 3);
       }
       pace.ms += slower;
       took += p.at.now;
       shown = panel()!.querySelector("pre")!.textContent!.split("\n");
       line = panel()!.dataset.line!.split(" | ");
     }
-    return { pages, shown, line, took, told };
+    return { pages, shown, line, took, told, first };
   };
 
   it("measures the ink without a loading, then a page a look, and tells what each part costs", async () => {
-    const { pages, shown, line, took, told } = await runPages("?koszt=moc");
+    const { pages, shown, line, took, told, first } = await runPages("?koszt=moc");
     const dry = "kreska,okna,wieze,mrok,neony";
     expect(pages).toEqual(["0 full", "5 kreska,wieze,mrok,neony,mokro", "6 full", `7 ${dry}`, "8 kreska,okna,wieze,neony", `9 ${dry}`, "10 kreska,okna,wieze,mrok", `11 ${dry}`, "12 full"]);
+    expect(first).toEqual(["1 z 13: baza, ustalanie, 7 s", "zostało 3:35"]);
     // What was said on the first page before its windows were over, and on the last one.
     expect([told[0], told.at(-1)]).toEqual(["Strona wczyta się sama jeszcze tyle razy: 8. Tak ma być.", undefined]);
     expect(shown[1]).toBe("W pełnej mocy kosztują: kreska 12.0 ms, mokra ulica 5.0 (5.0 / 5.0 / 5.0), światło neonów 4.0 (sama mgła 1.5), mrok 3.0, okna 2.0 (szum 1.6); neony i mrok liczone bez mokrej ulicy.");

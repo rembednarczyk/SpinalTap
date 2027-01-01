@@ -1,11 +1,11 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { InternalTexture, InternalTextureSource } from "@babylonjs/core/Materials/Textures/internalTexture";
 import { describe, expect, it } from "vitest";
-import { type BaseTexture, FreeCamera, type Matrix, type ProceduralTexture, Scene, Vector3 } from "../src/babylon";
+import { type BaseTexture, FreeCamera, type Matrix, type ProceduralTexture, Scene, ShaderStore, Vector3 } from "../src/babylon";
 import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
 import { NIGHT_RIG } from "../src/npr/lighting";
-import { MIST_TILES, MIST_TILES_SAMPLER } from "../src/npr/mist-tiles";
-import { NEON_AIR_SAMPLER } from "../src/npr/neon-air";
+import { MIST_TILES, MIST_TILES_SAMPLER, mistTilesFragment } from "../src/npr/mist-tiles";
+import { MIST_MOST, NEON_AIR_SAMPLER, NEON_SCATTER_GLSL } from "../src/npr/neon-air";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { WET_MIRROR } from "../src/npr/wet-mirror";
@@ -37,6 +37,8 @@ describe("the tiles of the neons' mist", () => {
     expect(tiles.anisotropicFilteringLevel).toBe(1);
     expect((materials.get("mapGround") as unknown as Held)._textures[MIST_TILES_SAMPLER]).toBe(tiles);
     expect(held._textures[NEON_AIR_SAMPLER]).toBe(facade._textures[NEON_AIR_SAMPLER]);
+    // Drawn as shares of the same most light the surfaces read them by.
+    expect(ShaderStore.ShadersStore["sekiMistTilesFragmentShader"]).toBe(mistTilesFragment(NEON_SCATTER_GLSL, MIST_MOST));
     // The mist's height, readings and reach are those the surfaces go by.
     expect(held._vectors4["neonAir"]).toBe(facade._vectors4["neonAir"]);
   });

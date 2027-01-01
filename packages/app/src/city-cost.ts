@@ -137,7 +137,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
     },
     close: (variant) => {
       tag.now = null;
-      const window = windowOf(host, meter, variant, pace);
+      const window = windowOf(host, meter, variant);
       // Once more: as the first window opens the page may still be busy with its own start, and a loop it breaks into is no pace.
       windows.push({ ...window, pace: pace === null ? null : Math.min(pace, paced()) });
     },
@@ -188,9 +188,9 @@ const meterOf = ({ stage, renderer, session, params }: CityCostHost, start: numb
   return { gl, meter, tag };
 };
 
-const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: CostVariant, pace: number | null = null): CostWindow => {
+const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: CostVariant): CostWindow => {
   const { drawCalls, activeTriangles } = probe.sample();
-  return { ...meter.sample(), variant, pace, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
+  return { ...meter.sample(), variant, pace: null, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
 };
 
 const machineOf = ({ stage, quality, params }: CityCostHost, gpuTime: boolean): CostMachine => ({
