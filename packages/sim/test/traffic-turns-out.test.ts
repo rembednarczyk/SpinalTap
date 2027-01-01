@@ -169,6 +169,10 @@ describe("who turns out of its lane's end, and who goes first (G-2288)", () => {
     const [out, along] = [at(1, RIGHT.from, turn - 1, 2), at(2, on.route, on.s - 20, 8)];
     expect(goesFirst(out, 4, along, 15)).toBe(false);
     expect(goesFirst(along, 15, out, 4)).toBe(true);
+    // Read where they meet, not where it is: 5 m before its turn it gives way for there already.
+    const comes = at(1, RIGHT.from, turn - 5, 2);
+    expect(goesFirst(comes, 5, along, 15)).toBe(false);
+    expect(goesFirst(along, 15, comes, 5)).toBe(true);
     const stands = at(1, RIGHT.from, turn + 1, 0);
     expect(goesFirst(stands, 0.9, along, 15)).toBe(false);
     expect(goesFirst(along, 15, stands, 0.9)).toBe(true);
