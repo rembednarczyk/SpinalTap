@@ -5,6 +5,7 @@ import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { isEngaged, noteViolence } from "../world/street";
 import { offHerFeet } from "../world/on-foot";
+import { rolling } from "../world/roll";
 import { playerHeld } from "../world/takedown";
 import { bagPastBody, freshDowned } from "../world/bodies";
 import { dealDamage } from "../world/deal-damage";
@@ -70,12 +71,13 @@ const reachOf = (ctx: SimContext, player: Entity, e: Target, perks: PerkRanks): 
 /**
  * Whom the player could take down now: the nearest NPC with a weapon (or a civilian) and health
  * in reach, from behind, or from any side when it is stunned or unaware of her. Ties go to the
- * older entity. Nobody while she cannot act, carries a body, hangs on a ladder or a ledge, or is
- * in the air.
+ * older entity. Nobody while she cannot act, carries a body, hangs on a ladder or a ledge, is in
+ * the air, rolls or is staggered (G-2302); the slow walk after a hard landing leaves her hands free.
  */
 export const takedownCandidate = (ctx: SimContext, player: Entity): { target: Target; distance: number } | null => {
   // Not with a body on her shoulder either: both hands are full (stage 3).
   if (playerHeld(ctx) || offHerFeet(ctx) || ctx.session.carrying !== null || player.climb || player.mantle || player.fall !== undefined) return null;
+  if (rolling(player) || (player.melee?.stagger ?? 0) > 0) return null;
   let best: { target: Target; distance: number } | null = null;
   const perks = ctx.state.domain.progression.perks;
   for (const e of inCreationOrder(ctx.world.with("health"))) {

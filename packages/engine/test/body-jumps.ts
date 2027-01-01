@@ -4,6 +4,7 @@ import { setWeaponDrawn } from "../src/renderer/character-animation";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { armScene, worldOf } from "./arm-scene";
 import { STAND } from "./finger-measure";
+import { type Plan, centreAt, struckTransform } from "./struck-plan";
 import { disposeModelScenes } from "./game-models";
 
 /*
@@ -50,6 +51,7 @@ export const bodyJumps = () => {
     setWeaponDrawn(rig, false, true);
     const bone = (name: string): TransformNode => rig.root.getDescendants(false).find((q): q is TransformNode => q.name.endsWith(`J_Bip_${name}`))!;
     const nodes = [bone("C_Hips"), bone("C_Head")];
+    const joints = rig.root.getDescendants(false).filter((q): q is TransformNode => q.name.includes("J_Bip_"));
     const at = new Vector3();
     let was: Vector3[] = [];
     /** One frame, put `aside` metres aside before it: how far the hips or the head went in it, whichever further (m). */
@@ -69,7 +71,29 @@ export const bodyJumps = () => {
       for (let k = 1; k <= Math.round(seconds * fps); k++) far = Math.max(far, step(told(k * dt)));
       return far;
     };
-    return { rig, step, go, hips: () => was[HIPS]!, head: () => was[HEAD]!, leave: () => stage.views.despawn(id, false) };
+    /** A frame of the throw `p`, `t` seconds into it: how far the hips or the head went in it past the throw's own way (m). */
+    const flies = (p: Plan, t: number, told: Transform | null): number => {
+      const before = was.map((n) => n.add(at));
+      const [c, last] = [centreAt(p, t), centreAt(p, Math.max(0, t - dt))];
+      const gone = new Vector3(c.x - last.x, 0, c.z - last.z);
+      const { position } = told ?? struckTransform(p, t);
+      at.set(position.x, position.y, position.z);
+      if (told) stage.views.move(id, told);
+      stage.views.update(dt);
+      was = nodes.map((n) => worldOf(n).subtract(at));
+      return Math.max(...was.map((n, i) => Vector3.Distance(n.add(at), before[i]!.add(gone))));
+    };
+    /** A frame of it from where she stands at the origin. */
+    const thrown = (p: Plan, t: number, yaw = 0): number => flies(p, t, { ...struckTransform(p, t), yaw });
+    /** Killed in the step that struck it: the simulation takes it out before a frame of the throw is shown. Its frames after that. */
+    const killed = (p: Plan): ((t: number) => number) => {
+      stage.views.move(id, struckTransform(p, 0));
+      stage.views.despawn(id, true);
+      return (t) => flies(p, t, null);
+    };
+    /** How high the lowest joint is (m). */
+    const low = (): number => Math.min(...joints.map((n) => worldOf(n).y)) - at.y;
+    return { rig, at, step, go, thrown, killed, low, hips: () => was[HIPS]!, head: () => was[HEAD]!, leave: () => stage.views.despawn(id, false) };
   };
   return { open, close, actor };
 };
