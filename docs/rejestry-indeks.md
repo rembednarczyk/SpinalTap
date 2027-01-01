@@ -101,7 +101,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (996: ID · ważność · status · pakiet · tytuł)
+## Glitche (997: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1098,6 +1098,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2339 · S4 · zgłoszone · engine · Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
 - G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
 - G-2341 · S4 · zgłoszone · sim · Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
+- G-2342 · S4 · zgłoszone · sim · Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1372,7 +1373,7 @@ Decyzje z 7 dni do 23.12 (69):
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
 
-## Topografia (454: ID · miejsce · status)
+## Topografia (455: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1828,3 +1829,4 @@ Decyzje z 7 dni do 23.12 (69):
 - T-456 · Całe miasto, graffiti ADR-0143 P3i (PR #2246), zastępuje część o graffiti w T-1… · celowe
 - T-457 · Końce pasów: Żołnierzy Niepodległej w107667221 (-123; 49), Kościuszki w17460067… · do poprawy
 - T-458 · Podzamcze, wylot Cerkiewnej na al. Tysiąclecia, wyspa w821985787 (910..918; 340… · do poprawy
+- T-459 · Podzamcze, al. Tysiąclecia w739432831 > Lubartowska w154656414 (604,8; 378,9)…(… · celowe

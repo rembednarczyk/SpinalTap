@@ -6488,6 +6488,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później (potrzebna reguła pierwszeństwa na rondzie); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (systems/traffic-yield)
 - 1.01: po #2255 najechania na rondzie 36 na 0, ale zator ponad 40 s dalej w 5 z 14 ziaren. Przyczyna: auto na rondzie, trolejbus i auto na wlocie al. Tysiąclecia czekają na siebie w kręgu. Poprawka: pierwszeństwo jadących po rondzie przed wlotem; zmieni złote ślady.
+- Kontrola #2255: wobec main najechania 14 na 0, zator ponad 40 s w 5 z 14 ziaren tak samo przed i po.
 
 ### G-2328 Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim, dopóki Seki patrzy
 - Ważność: S3 · Zasięg: Cerkiewna przy al. Tysiąclecia, trasa 64, (912; 346); Seki 14 m przed rogiem po prawej: 4 z 8 ziaren
@@ -6580,6 +6581,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: ruch, ziarno 7, (704; 348): bez najechań przez 120 s
+- Kontrola #2255: trolejbus trasy 13 wskakuje na rozkład na przystanku (s 574,8) ok. 13 m przed autem jadącym 11,7 m/s. mayLand i freeFor w systems/traffic-spawn.ts nie liczą drogi hamowania auta z tyłu. Poza tym w 17 minutach z ziaren 1-10 i 12: dwa razy trolejbus 36 z trolejbusem 13 przy (588; 372) i raz auta tras 50 i 51 przy (580; 382), przyczyna nieustalona; 12 dalszych ziaren 0.
+
+### G-2342 Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
+- Ważność: S4 · Zasięg: trasa 59 po #2255, przystanek s 292,3
+- Opis: Kontrola #2255, z czytania kodu: po skręcie jedzie jako gość bez rozkładu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: trolejbus po skręcie staje na przystanku nowej ulicy
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
