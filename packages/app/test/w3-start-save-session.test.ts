@@ -1,11 +1,12 @@
 import { writeFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { type AudioPort, DIFFICULTY_PRESETS, INITIAL_PROGRESSION, SAVE_SCHEMA_VERSION, contractAlarmFlag, contractTag, xpForLevel } from "@seki/core";
+import { type AudioPort, DIFFICULTY_PRESETS, INITIAL_PROGRESSION, SAVE_SCHEMA_VERSION, type SaveSnapshot, contractAlarmFlag, contractTag, xpForLevel } from "@seki/core";
 import { STORY_SOURCES } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence, decodeSave } from "@seki/persistence";
-import { EYE_HEIGHT, type Entity, GENZO_SPOT, IdAllocator, SIM_HZ, W3_Y, lineOfSight, playerStatsOf, stateHash } from "@seki/sim";
+import { EYE_HEIGHT, type Entity, GENZO_SPOT, IdAllocator, SIM_HZ, Simulation, W3_Y, ground, lineOfSight, playerStatsOf, stateHash } from "@seki/sim";
 import { DEFAULT_SETTINGS, W3_SLICE_SLOT, createUiStore, translateText } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { W3_SLICE_SPOT, w3SliceSnapshot } from "../src/start-save";
 import { FakeRender, frame, setup, steps, teleport, withKaitoPistol } from "./story-helpers";
 
 /**
@@ -227,6 +228,13 @@ describe("W-3's start save at level 12 (ADR-0082, G-909)", () => {
     expect(stateHash(session.sim.snapshot(null, "t", ""))).toBe(hash);
     // Genzō offers W-3 to her where she stands.
     expect(acceptSabotage(session, ui).kind).toBe("sabotage");
+  });
+
+  it("stands her on the ground by Genzō, and is the save a new game in the city gives (G-2317)", () => {
+    expect(W3_SLICE_SPOT.y).toBe(ground(W3_SLICE_SPOT.x, W3_SLICE_SPOT.z).y);
+    const meta = { label: "a", objective: "b", savedAt: 0 } as unknown as SaveSnapshot["meta"];
+    const made = (chunks?: []) => w3SliceSnapshot(Simulation.create({ seed: 5, ...(chunks ? { chunks } : {}) }).snapshot(null, "a", "b"), meta);
+    expect(JSON.stringify(made([]))).toBe(JSON.stringify(made()));
   });
 
   it("takes the setup's difficulty and the session's seed, and labels the slot in the player's language", async () => {
