@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { VEHICLE_SIZE } from "@seki/core";
 import { ROAD_CHAINS } from "../src/content/lublin/roads";
-import { TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, pointAt, projectOn } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, type TrafficRoute, chainIdsOf, pointAt, projectOn, trafficRoutes } from "../src/content/traffic";
 import { tightest } from "../src/content/traffic-junctions";
 import { slice } from "../src/content/traffic-lane";
 import { driving } from "./traffic-drive";
@@ -73,6 +73,9 @@ describe("the trolleybuses' lane ends (G-1631)", () => {
  * way for as long as she watched: 20 meetings in 123 minutes at the lanes' ends of G-2288, every one with such a trolleybus.
  */
 describe("the trolleybuses' lines that ended in the cars' lanes", () => {
+  // As the code makes them, not as the map's tiles hold them (`traffic-tiles.test.ts` checks the two are the same).
+  const MADE = trafficRoutes();
+  const LINES = MADE.filter((r) => r.use === "trolley" && !r.ring);
   const line = (street: string, chain: string) => LINES.find((r) => r.street === street && chainIdsOf(r.id).includes(chain))!;
   const TYSIACLECIA = line("Aleja Tysiąclecia", "podzamcze-0-0.11");
   const UNII = line("Aleja Unii Lubelskiej", "podzamcze-2-0.8");
@@ -84,7 +87,7 @@ describe("the trolleybuses' lines that ended in the cars' lanes", () => {
   });
 
   it("Aleja Tysiąclecia's turns right into Lubartowska's northbound one, no tighter than a 12 m bus turns (G-2326)", () => {
-    const onto = TRAFFIC_ROUTES[TYSIACLECIA.then!.route]!;
+    const onto = MADE[TYSIACLECIA.then!.route]!;
     expect([onto.use, onto.street]).toEqual(["trolley", "Lubartowska"]);
     const [from, to] = TYSIACLECIA.turns!.at(-1)!;
     expect(to).toBeCloseTo(TYSIACLECIA.length, 6);
