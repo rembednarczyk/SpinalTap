@@ -25,7 +25,7 @@ const BACK = 0.6;
 const LEFT = 2;
 /** So long (s) at one place, within so much of it (m), a walker on its way by a van is wedged between it and a wall (G-2307). */
 const [WEDGED, HERE] = [1.5, 0.3];
-/** A van the player has held this long stands for good (s): it had its time to go round (`PASS_AFTER`), and people go by it (G-2306). */
+/** A van the player, or a wreck, has held this long stands for good (s): it had its time to go round (`PASS_AFTER`), and people go by it (G-2306). */
 const STANDS = 4;
 /** How far on a walker's route is read for the van it stands at, and how finely (m): reckoning. */
 const [AHEAD, STRIDE] = [4, 0.5];
