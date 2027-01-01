@@ -9,8 +9,10 @@ import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
 import { UPRIGHT, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
 import { offToes } from "../toes-up";
 import { footUnder, standOn } from "./ground";
+import { liftFoot } from "./full-pose";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
+import { outOfLanding } from "./roll-at";
 import { endTaunt } from "./taunt-clip";
 
 /*
@@ -164,6 +166,8 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
+  // Any kick on the run has the hips so, but another one is not touched here (G-2368).
+  if (outOfLanding.has(sw)) liftFoot(rig, 0, w);
   offToes(rig, w * (flying ? 1 : still));
   if (!flying) plant(rig, under, w, still);
   return x;
