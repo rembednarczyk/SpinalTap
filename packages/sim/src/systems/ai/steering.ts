@@ -235,6 +235,19 @@ export const detourStep = (world: World<Entity>, from: Vec3, goal: Vec3, win: Wi
   return d ? followDetour(d, from) : null;
 };
 
+/**
+ * How far one at `from` walks to `goal` on this floor (m): straight, or round by the near window as `detourStep` leads; Infinity with no way there,
+ * outside that window too (he would walk straight at it, up to the first wall).
+ */
+export const walkLength = (world: World<Entity>, from: Vec3, goal: Vec3): number => {
+  if (heightApart(world, goal, from) > SAME_FLOOR) return Infinity;
+  if (straightWalk(world, from, goal)) return Math.hypot(goal.x - from.x, goal.z - from.z);
+  const field = outsideWindow(NEAR_WINDOW, from, goal) ? null : (planDetour(world, from, goal)?.field ?? null);
+  const start = field ? startOf(field, from) : -1;
+  // Half cells to metres.
+  return field && start >= 0 ? (distOf(field, start) * NAV_CELL) / 2 : Infinity;
+};
+
 /** How many cells cell `c` lies in from the edge of its raster: the edge's cells are 0. */
 const inFromEdge = (r: Raster, c: number): number => {
   const ix = c % r.cells;
