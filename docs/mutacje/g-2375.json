@@ -44,8 +44,8 @@
     {
       "nazwa": "the one on it does not go first",
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
-      "tekst": "goesFirst(self, mine, o, theirs) ? Infinity",
-      "zamiana": "goesFirst(o, theirs, self, mine) ? Infinity",
+      "tekst": "const first = goesFirst(self, mine, o, theirs);",
+      "zamiana": "const first = goesFirst(o, theirs, self, mine);",
       "oczekiwanie": "pada"
     },
     {
@@ -67,6 +67,76 @@
       "plik": "packages/sim/src/systems/traffic-narrows.ts",
       "tekst": "if (mine <= 0 && theirs <= 0) return null;",
       "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one that stands holds the other way for good (the player's car on the bend)",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "if (!first && ot.v === 0 && !bodiesMeet(self, n.to - st.s, o, 0)) continue;",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one that stands holds nobody, no room by it either",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": " && !bodiesMeet(self, n.to - st.s, o, 0)) continue;",
+      "zamiana": ") continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one that moves slowly counts as standing",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "ot.v === 0 &&",
+      "zamiana": "ot.v < 0.05 &&",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one that moves counts as standing",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "ot.v === 0 && ",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "room by it read within the reach alone",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "bodiesMeet(self, n.to - st.s, o, 0)",
+      "zamiana": "bodiesMeet(self, reach, o, 0)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one that stands read as far as it would drive",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "bodiesMeet(self, n.to - st.s, o, 0)",
+      "zamiana": "bodiesMeet(self, n.to - st.s, o, 6)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "one that stands at one place leaves the others unread",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "o, 0)) continue;",
+      "zamiana": "o, 0)) return null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "the farthest place it waits before, or none",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "Math.min(room ?? Infinity, first",
+      "zamiana": "Math.max(room ?? 0, first",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "the other's size left out of the memory",
+      "plik": "packages/sim/src/systems/traffic-narrows.ts",
+      "tekst": "`${ha.l}:${ha.w}:${hb.l}:${hb.w}`",
+      "zamiana": "`${ha.l}:${ha.w}`",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "the one going first held by the other rules too",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "if (narrow !== null) {",
+      "zamiana": "if (narrow !== null && narrow < Infinity) {",
       "oczekiwanie": "pada"
     }
   ]

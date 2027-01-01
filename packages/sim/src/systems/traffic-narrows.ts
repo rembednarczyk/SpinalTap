@@ -1,6 +1,6 @@
 import { routesLeftCheck } from "../content/traffic";
 import type { VehicleState } from "../world/components";
-import { type Vehicle, goesFirst, turnsOut } from "./traffic-bodies";
+import { type Vehicle, bodiesMeet, goesFirst, turnsOut } from "./traffic-bodies";
 import { type Sample, bodyAt, halfOf, meet, meetingSamples } from "./traffic-body-stretches";
 
 /**
@@ -134,8 +134,10 @@ export const narrowsBetween = (a: Vehicle, b: Vehicle): readonly Narrow[] => {
 /**
  * How far `self` may drive for `o` coming through a narrow place within `reach` ahead (m): up to just before it where
  * `o` is on it or goes first (`goesFirst`: one that can no longer stop, the nearer, the lower id), Infinity where
- * `self` does, so `o` waits outside it and no other rule need hold `self` for `o`. Null: none decides between them (none
- * near, one is past it, both already on it, one turns out of its lane's end there or stepped aside off its lane), and the
+ * `self` does, so `o` waits outside it and no other rule need hold `self` for `o`. One that would go first but stands is
+ * not held by `self`, and may not drive on for long (behind the player's car left on the bend, in a queue): `self` waits
+ * for it only where it stands on the place and leaves no room by it. Null: none decides between them (none near, one is
+ * past it, both already on it, one turns out of its lane's end there or stepped aside off its lane, one stands), and the
  * other rules do.
  */
 export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number): number | null => {
@@ -148,7 +150,9 @@ export const roomBeforeNarrow = (self: Vehicle, o: Vehicle, reach: number): numb
     // On the turn a lane ends in it is the junction's: one turning out gives way to the street by `lookAhead`'s rules (G-2288).
     if (turnsOut(self, n.to - st.s) || turnsOut(o, n.oTo - ot.s)) continue;
     if (mine <= 0 && theirs <= 0) return null;
-    room = Math.min(room ?? Infinity, goesFirst(self, mine, o, theirs) ? Infinity : Math.max(0, mine - STOP_SHORT));
+    const first = goesFirst(self, mine, o, theirs);
+    if (!first && ot.v === 0 && !bodiesMeet(self, n.to - st.s, o, 0)) continue;
+    room = Math.min(room ?? Infinity, first ? Infinity : Math.max(0, mine - STOP_SHORT));
   }
   return room;
 };

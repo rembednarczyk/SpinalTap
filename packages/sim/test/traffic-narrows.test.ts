@@ -122,6 +122,11 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect(narrowsBetween(at(1, UP, 0, 0), at(2, UP, 50, 0))).toEqual([]);
   });
 
+  it("is read for both bodies: a van's with a hatchback coming is less than with another van", () => {
+    const withA = (model: VehicleModel) => narrowsBetween(at(1, UP, 0, 0, "delivery"), at(2, DOWN, 0, 0, model))[0]!;
+    expect(withA("hatchback").to).toBeLessThan(withA("delivery").to - 5);
+  });
+
   it("is read by the widest body of each lane: two trolleybuses share two places on Krakowskie Przedmieście", () => {
     const lanes = TRAFFIC_ROUTES.flatMap((t, i) => (t.use === "trolley" && projectOn(t.points, -429, -76).d < 3.5 ? [i] : []));
     const places = lanes.flatMap((a) => lanes.flatMap((b) => (a < b ? [narrowsBetween(at(1, a, 0, 0, "trolleybus"), at(2, b, 0, 0, "trolleybus")).length] : [])));
@@ -147,6 +152,32 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect(rooms(12, 6)).toEqual([expect.closeTo(11, 9), Infinity]);
     expect(rooms(6, 12)).toEqual([Infinity, expect.closeTo(11, 9)]);
     expect(rooms(9, 9)).toEqual([Infinity, expect.closeTo(8, 9)]);
+  });
+
+  it("one that stands on it, held by something else, lets by a vehicle there is room for, and holds one there is none for", () => {
+    const [place] = bend("hatchback") as readonly [Narrow];
+    const room = (s: number, v: number) => roomBeforeNarrow(at(1, DOWN, place.oFrom - 3, 4, "hatchback"), at(2, UP, s, v, "hatchback"), 20);
+    // Two metres in there is room by it, seven in none; driving on, it has its turn wherever it is.
+    expect([room(place.from + 2, 0), room(place.from + 7, 0)]).toEqual([null, expect.closeTo(2, 9)]);
+    expect(room(place.from + 2, 0.01)).toBeCloseTo(2, 9);
+    // Read through the whole place, past the reach: a van standing at its far end is in the way too.
+    expect(roomBeforeNarrow(at(1, DOWN, n.oFrom - 3, 4), at(2, UP, n.from + 1, 0), 10)).toBeCloseTo(2, 9);
+  });
+
+  it("one that stands before it, held by something else, holds nobody, the nearer or not", () => {
+    const comes = at(2, DOWN, n.oFrom - 8, 4);
+    expect(roomBeforeNarrow(comes, at(1, UP, n.from - 3, 0), 20)).toBeNull();
+    expect(roomBeforeNarrow(comes, at(1, UP, n.from - 3, 0.01), 20)).toBeCloseTo(7, 9);
+    // It waits itself once the other is on it.
+    expect(roomBeforeNarrow(at(1, UP, n.from - 3, 0), at(2, DOWN, n.oFrom + 1, 4), 20)).toBeCloseTo(2, 9);
+  });
+
+  it("of two places ahead the one it waits before holds it, first at the other or passed over there", () => {
+    const [near, far] = bend("sedan") as readonly [Narrow, Narrow];
+    const room = (s: number, o: number, v: number) => roomBeforeNarrow(at(1, UP, s, 4, "sedan"), at(2, DOWN, o, v, "sedan"), 60);
+    expect(room(near.from - 3, far.oFrom + 3, 4)).toBeCloseTo(far.from - near.from + 2, 9);
+    // Nearer to the first than it, but standing on the second: no room by it there.
+    expect(room(near.from - 24.5, far.oFrom + 5, 0)).toBeCloseTo(far.from - near.from + 23.5, 9);
   });
 
   it("is read within its reach alone, and not where one stepped aside or both are on it", () => {
@@ -175,6 +206,8 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     const [waits, goes] = [at(1, UP, n.from - 1, 0), at(2, DOWN, n.oFrom + 1, 6)];
     expect(look(waits, goes)).toBe(0);
     expect(look(goes, waits)).toBe(Infinity);
+    // Nor by where their bodies would meet, both driving on: read alone, that stopped the one on it for the one waiting.
+    expect(look(at(2, DOWN, n.oFrom + 28, 3), waits)).toBe(Infinity);
     expect(look(at(1, UP, n.from - 4, 4), goes)).toBeCloseTo(Math.sqrt(2 * 6 * 3), 6);
     // A wreck on it waits for nobody and nobody for it: the rules of going round it stay.
     const wreck = at(2, DOWN, n.oFrom + 1, 0);
