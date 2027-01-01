@@ -1,0 +1,211 @@
+{
+ "opis": "Nowe cieniowanie postaci u gracza (ADR-0142 C4): liczby koloru, które przeżywały kontrolę, osiem podłączeń z G-2379, lalka z G-2378 i domyślna wartość silnika",
+ "testy": [
+  "packages/engine/test/sheet-colour-pixel.test.ts",
+  "packages/engine/test/sheet-links.test.ts",
+  "packages/engine/test/sheet-wiring.test.ts",
+  "packages/app/test/game-renderer.test.ts",
+  "packages/app/test/boot-params.test.ts",
+  "packages/app/test/character-textures.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "exposure 5 w dół",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "exposure: 5,",
+   "zamiana": "exposure: 2.6,"
+  },
+  {
+   "nazwa": "exposure 5 w górę",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "exposure: 5,",
+   "zamiana": "exposure: 15,"
+  },
+  {
+   "nazwa": "kontrast skóry jak ubrania",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "by: 1.7, skin: 0.5 }",
+   "zamiana": "by: 1.7, skin: 1.7 }"
+  },
+  {
+   "nazwa": "kontrast skóry w dół",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "by: 1.7, skin: 0.5 }",
+   "zamiana": "by: 1.7, skin: 0.2 }"
+  },
+  {
+   "nazwa": "kontrast ubrania w dół",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "by: 1.7, skin",
+   "zamiana": "by: 0.85, skin"
+  },
+  {
+   "nazwa": "kontrast ubrania w górę",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "by: 1.7, skin",
+   "zamiana": "by: 3.4, skin"
+  },
+  {
+   "nazwa": "nasycenie ubrania 2,6",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "vivid: { cloth: 1.55,",
+   "zamiana": "vivid: { cloth: 2.6,"
+  },
+  {
+   "nazwa": "nasycenie ubrania 1",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "vivid: { cloth: 1.55,",
+   "zamiana": "vivid: { cloth: 1,"
+  },
+  {
+   "nazwa": "nasycenie skóry 1,55",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "skin: 1 },\n  /** Its",
+   "zamiana": "skin: 1.55 },\n  /** Its"
+  },
+  {
+   "nazwa": "biel 0,05 w górę 0,14",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "white: 0.05 }",
+   "zamiana": "white: 0.14 }"
+  },
+  {
+   "nazwa": "biel 0,05 w dół 0",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "white: 0.05 }",
+   "zamiana": "white: 0.001 }"
+  },
+  {
+   "nazwa": "rozjaśnienie ciemnego całe szare",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "grey: 0.3,",
+   "zamiana": "grey: 1,"
+  },
+  {
+   "nazwa": "rozjaśnienie ciemnego we własnym kolorze",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "grey: 0.3,",
+   "zamiana": "grey: 0.1,"
+  },
+  {
+   "nazwa": "oko nasycane jak ubranie",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "sheetKind.x < 0.0 || drawn < 0.5",
+   "zamiana": "drawn < 0.5"
+  },
+  {
+   "nazwa": "światło skóry sprzed zmiany",
+   "plik": "packages/engine/src/npr/sheet-tones.ts",
+   "tekst": "const SKIN = { light: [1.1, 1, 1.01]",
+   "zamiana": "const SKIN = { light: [1.04, 1, 0.95]"
+  },
+  {
+   "nazwa": "lampa 0,68 w górę",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "round: 0.68, body",
+   "zamiana": "round: 2.04, body"
+  },
+  {
+   "nazwa": "lampa 0,68 w dół",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "round: 0.68, body",
+   "zamiana": "round: 0.34, body"
+  },
+  {
+   "nazwa": "mapa cienia z pliku zwolniona",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "if (source.shade && materials.sheet) read.add",
+   "zamiana": "if (false && source.shade) read.add"
+  },
+  {
+   "nazwa": "mapa cienia trzymana także w dawnym",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "if (source.shade && materials.sheet) read.add",
+   "zamiana": "if (source.shade) read.add"
+  },
+  {
+   "nazwa": "mapa cienia z pliku nieczytana",
+   "plik": "packages/engine/src/renderer/source-material.ts",
+   "tekst": "shade: (m?.ambientTexture ?? null) as Texture | null",
+   "zamiana": "shade: null"
+  },
+  {
+   "nazwa": "mapa cienia grzywki zostaje po pliku",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "  if (shades) container.textures.push(...shades.values());\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "neon bez oka kamery",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "() => scene.activeCamera?.globalPosition ?? null",
+   "zamiana": "() => null"
+  },
+  {
+   "nazwa": "neon postaci bez drugiego światła",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "within(ring, x, z)), sides, ()",
+   "zamiana": "within(ring, x, z)), false, ()"
+  },
+  {
+   "nazwa": "tłum bez drugiego światła z widoku",
+   "plik": "packages/engine/src/renderer/crowd-views.ts",
+   "tekst": "lights.follow(m, p, dt), lights.sideOf(m))",
+   "zamiana": "lights.follow(m, p, dt))"
+  },
+  {
+   "nazwa": "mapy cienia razem mimo arkusza",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "tier.shadowMap, this.materials.sheet)",
+   "zamiana": "tier.shadowMap, false)"
+  },
+  {
+   "nazwa": "mapy cienia osobno także w dawnym",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "tier.shadowMap, this.materials.sheet)",
+   "zamiana": "tier.shadowMap, true)"
+  },
+  {
+   "nazwa": "gra nie oddaje ?shading=dawne",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "tier.lineArt, options.sheetShading)",
+   "zamiana": "tier.lineArt)"
+  },
+  {
+   "nazwa": "silnik domyślnie w dawnym",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "readonly sheet = true,",
+   "zamiana": "readonly sheet = false,"
+  },
+  {
+   "nazwa": "lalka zawsze w nowym",
+   "plik": "packages/engine/src/renderer/preview-stage.ts",
+   "tekst": "undefined, true, this.options.sheetShading)",
+   "zamiana": "undefined, true)"
+  },
+  {
+   "nazwa": "lalka zawsze w dawnym",
+   "plik": "packages/engine/src/renderer/preview-stage.ts",
+   "tekst": "undefined, true, this.options.sheetShading)",
+   "zamiana": "undefined, true, false)"
+  },
+  {
+   "nazwa": "strona nie podaje cieniowania lalce",
+   "plik": "packages/app/src/main.tsx",
+   "tekst": "quality: renderQuality, sheetShading: boot.sheetShading }",
+   "zamiana": "quality: renderQuality }"
+  },
+  {
+   "nazwa": "adres dawne nieczytany",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "params.get(\"shading\") !== \"dawne\"",
+   "zamiana": "true"
+  },
+  {
+   "nazwa": "adres bez opcji dla silnika",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "  ...(sheetShading === false ? { sheetShading } : {}),\n",
+   "zamiana": ""
+  }
+ ]
+}
