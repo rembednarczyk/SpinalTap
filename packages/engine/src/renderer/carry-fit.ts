@@ -53,8 +53,8 @@ const STRAP = { width: 0.034, shoulder: 0.8, hip: 0.07 } as const;
 const FULL = { pieces: 24, overCoat: 38, edges: true, bevel: 0.005 } as const;
 const LITE = { pieces: 14, overCoat: 18, edges: false, bevel: 0 } as const;
 type Detail = typeof FULL | typeof LITE;
-/** How a weapon lies on the back: turned from straight down, its middle this far down the strap's from the strap's own (rad, m): clear of the hair. */
-const BACK = { blade: { turn: 0.66, lower: 0.11 }, long: { turn: 0.68, lower: 0.13 } } as const;
+/** How a weapon lies on the back: turned from straight down, its middle this far down the strap's from the strap's own (rad, m): clear of the hair; a long gun alone steeper than over a sheath. */
+const BACK = { blade: { turn: 0.66, lower: 0.11 }, long: { turn: 0.68, lower: 0.13 }, alone: { turn: 0.5, lower: 0.1 } } as const;
 /** Half the thickness of each thing that lies on the body, its case with it (m). */
 const THICK = { pistol: 0.0155, revolver: 0.0205, baton: 0.024, blade: 0.016, long: 0.026 } as const;
 /** A holster's thickness at the muzzle against its top. */
@@ -324,7 +324,8 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
   }
   if (kit.long && span && sling) {
     const parts = span.map(([[x0, y0], [x1, y1]]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => inHand(kit.long!, x!, y!)));
-    back = { at: onBack(surface, downTo(-1, BACK.long.turn), sling.middle.add(UP.scale(-BACK.long.lower)), [-1, 0], parts, THICK.long), on: "chest" };
+    const way = sheath ? BACK.long : BACK.alone;
+    back = { at: onBack(surface, downTo(-1, way.turn), sling.middle.add(UP.scale(-way.lower)), [-1, 0], parts, THICK.long), on: "chest" };
   }
   const hip = handgun && belt ? holster(shape, surface, handgun, belt, f, detail) : null;
   if (kit.melee === "baton" && belt) melee = batonRing(shape, surface, belt, f);

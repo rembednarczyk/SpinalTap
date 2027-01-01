@@ -59,7 +59,7 @@ const SUNK = 0.003;
 const SEEK = 0.07;
 const GIVE = 0.06;
 /** The most a strap comes in or out along its length, for one: a tight one, and a belt over a jacket's folds. */
-const SLOPE = { tight: 0.6, folds: 1 } as const;
+const SLOPE = { tight: 0.6, folds: 0.7 } as const;
 
 interface Place {
   at: Vector3;
@@ -123,6 +123,8 @@ const layOn = (band: Place[], under: CarrySurface, { origin, across, width, brid
       lift[i] = Math.max(lift[i]!, lift[(i + 1) % n]! - step);
       lift[(i + 1) % n] = Math.max(lift[(i + 1) % n]!, lift[i]! - step);
     }
+  // It goes over the small folds, with no wave at its edge.
+  const flat = lift.map((l, i) => Math.max(l, (lift[(i + 1) % n]! + lift[(i + n - 1) % n]!) / 2));
   // Over a gap the strap goes with what it lies on at both its ends.
   const nearest = (i: number, way: 1 | -1) => {
     for (let k = 0; k < n; k++) if (!bare[(i + way * k + n * 2) % n]) return { k, on: middles[(i + way * k + n * 2) % n]!.on };
@@ -133,7 +135,7 @@ const layOn = (band: Place[], under: CarrySurface, { origin, across, width, brid
     return a && b ? mixed([[a.on, b.k + 0.001], [b.on, a.k + 0.001]]) : new Map([[0, 1]]);
   });
   band.forEach((p, i) => {
-    p.at = p.at.add(p.out.scale(lift[i]!));
+    p.at = p.at.add(p.out.scale(flat[i]!));
     // The bones of a strap change slowly along it: it is stiffer than the cloth.
     p.on = mixed([-1, 0, 1].map((k) => [on[(i + k + n) % n]!, 2 - Math.abs(k)] as const));
   });

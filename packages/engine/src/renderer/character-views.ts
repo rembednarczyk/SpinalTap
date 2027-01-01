@@ -420,6 +420,7 @@ export class CharacterViews implements FxActors {
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);
+      this.kit.loadouts.sitAtWheel(v.rig, t.car?.act === "drive" || t.car?.act === "horn");
       // Struck by a car (ADR-0118 stage 2): the ragdoll led by the throw's track, over the clip.
       this.ragdolls.follow(v.rig, t, dt);
       roomFor(this.models, v.rig, t, dt);

@@ -79,6 +79,8 @@ interface State {
   readonly name: string;
   /** Where the weapons put away hang. */
   readonly stowage: Stowage;
+  /** At the wheel of a car (`sitAtWheel`). */
+  seated: boolean;
   readonly mounted: Partial<Record<Place, Mounted>>;
   /** Visible implants (optics at the temples, rings on the right forearm). */
   implants: Mesh[];
@@ -157,7 +159,7 @@ export class Loadouts {
   set(rig: CharacterRig, look: AppearanceDescriptor, name: string): void {
     let s = this.states.get(rig);
     if (!s) {
-      s = { look, name, stowage: new Stowage(rig, name, this.scene), mounted: {}, implants: [], model: null, dropped: null };
+      s = { look, name, stowage: new Stowage(rig, name, this.scene), seated: false, mounted: {}, implants: [], model: null, dropped: null };
       this.states.set(rig, s);
       const waiting = this.pending.get(rig);
       this.pending.delete(rig);
@@ -220,7 +222,7 @@ export class Loadouts {
     this.show(s.mounted.hand, drawn && !dressed);
     this.show(s.mounted.model, drawn && dressed);
     this.show(s.mounted.hip, stowed("secondary"));
-    this.show(s.mounted.stowedMelee, stowed("melee"));
+    this.show(s.mounted.stowedMelee, stowed("melee") && !s.seated);
     // On a ladder the long gun goes on the back, where the climbing hands leave it (G-282).
     const inHands = longGunInHands(rig);
     this.show(s.mounted.back, stowed("primary") || (rig.grip !== null && w.active === "primary" && !inHands));
@@ -381,13 +383,22 @@ export class Loadouts {
     dressWeapon(holder, look, { scene: this.scene, materials: this.materials, mounts: this.mounts, onMeshes: this.onMeshes });
   }
 
+  /** At the wheel the blade and the baton are off, with the sheath and the ring: they would go through the seat and the floor of the car (ADR-0132 E14i). */
+  sitAtWheel(rig: CharacterRig, seated: boolean): void {
+    const s = this.states.get(rig);
+    if (!s || s.seated === seated) return;
+    s.seated = seated;
+    if (s.look.weapons.melee) this.carry(rig);
+  }
+
   /** Belts and holsters over what the character wears now, and the weapons put away in them (ADR-0132 E14i). */
   private carry(rig: CharacterRig): void {
     const s = this.states.get(rig);
     if (!s) return;
     this.gear.takeOff(rig);
     const clothes = s.model ? this.dress.clothesOf(rig) : [];
-    s.stowage.hang(s.model?.fit ?? 1, clothes.length > 0 ? this.gear.wear(rig, s.look, clothes, rig.body) : null);
+    const look = s.seated ? { ...s.look, weapons: { ...s.look.weapons, melee: null } } : s.look;
+    s.stowage.hang(s.model?.fit ?? 1, clothes.length > 0 ? this.gear.wear(rig, look, clothes, rig.body) : null);
   }
 
   /** Implants that show (ADR-0015 `implants`): optics glow beside the eyes, arms ring the right forearm. */
