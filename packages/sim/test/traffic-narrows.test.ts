@@ -245,7 +245,7 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     expect(look(waits, goes)).toBe(0);
     expect(look(goes, waits)).toBe(Infinity);
     // Nor by where their bodies would meet, both driving on: read alone, that stopped the one on it for the one waiting.
-    expect(look(at(2, DOWN, n.oFrom + 28, 3), waits)).toBe(Infinity);
+    expect(look(at(2, DOWN, n.oFrom + 36, 3), at(1, UP, n.from - 2, 0))).toBe(Infinity);
     expect(look(at(1, UP, n.from - 4, 4), goes)).toBeCloseTo(Math.sqrt(2 * 6 * 3), 6);
     // The next of a column waits for the one whose turn comes once the column's first is through.
     const [next, turn] = [at(2, DOWN, n.oFrom - 4, 2), at(1, UP, n.from - 1, 0)];
