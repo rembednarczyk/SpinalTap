@@ -8,11 +8,11 @@ import { SHEET_TONES } from "./sheet-tones";
 /** The numbers of the sheet shading (ADR-0142). */
 export const SHEET_LOOK = {
   /** Where the key stands, round the figure: towards the eye, to the sun's side of it, and up. */
-  key: { eye: 0.64, side: 0.6, up: 0.5 },
+  key: { eye: 0.64, side: 0.6, up: 0.42 },
   /** The sun crossing the line of sight takes the key over from one side to the other within so much of its way: no jump as the camera turns. */
   turn: 0.08,
-  /** The two hard edges: the turn to the key under which a surface is in the shade, and away from it past which in the deep one. */
-  edge: { shade: 0.12, deep: 0.62 },
+  /** The two hard edges: the turn to the key under which a surface is in the shade (skin and hair later: a third of a face, not half), and away from it past which in the deep one. */
+  edge: { shade: 0.36, skin: 0.1, deep: 0.62 },
   /** How many of the shade map's 255 levels over or under 128 move the edge by a whole turn. */
   map: 80,
   /** The sum of the lights is brought under white: how fast it fills, and how much of its hue goes to white in the sky's light and in a lamp's. */
@@ -52,7 +52,7 @@ uniform vec3 sheetDeep;
 uniform float sheetEdge;
 /** 1 when the texture comes decoded from sRGB: the paint is mixed and shown as it was painted. */
 uniform float sheetGamma;
-/** x: 1 on skin, y: how much a dark paint is lifted. */
+/** x: 1 on skin, -1 on an eye, y: how much a dark paint is lifted. */
 uniform vec2 sheetKind;
 /** How much of skin a point is (the crowd's by its colour). */
 float sheetSkin = 0.0;
@@ -90,7 +90,12 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
   vec3 sideWay = vec3(eyeWay.z, 0.0, -eyeWay.x);
   float across = dot(sun, sideWay);
   sideWay *= across / (abs(across) + ${f(S.turn)});
+  // The crowd's boxes: a key from above laid the edge aslant across a flat wall, a level one lays it upright.
+#ifdef SHEET_VERTEX_TONE
+  float turn = max(dot(normalize(vec3(n.x, 0.0, n.z) + 1e-4), normalize(eyeWay * ${f(S.key.eye)} + sideWay * ${f(S.key.side)})), n.y * 2.0 - 1.0);
+#else
   float turn = dot(n, normalize(eyeWay * ${f(S.key.eye)} + sideWay * ${f(S.key.side)} + vec3(0.0, ${f(S.key.up)}, 0.0)));
+#endif
 #ifdef SHEET_MAP
   turn += (texture2D(sheetSampler, vUV).r * 255.0 - 128.0) / ${f(S.map)};
 #endif
@@ -98,8 +103,9 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
   vec2 thrown = moonShadow();
   // Read by the leaves' light (\`leaf-light.ts\`), whose code the crowd's material has too.
   float moonCast = min(thrown.x, thrown.y);
+  float shadeAt = sheetKind.y > 0.0 ? ${f(S.edge.shade)} : ${f(S.edge.skin)};
   float own = max(0.012, fwidth(dot(n, sun)) * 0.7);
-  float moon = smoothstep(${f(S.edge.shade)} - soft, ${f(S.edge.shade)} + soft, turn) * mix(1.0, thrown.y, smoothstep(-own, own, dot(n, sun) - ${f(S.own)}));
+  float moon = smoothstep(shadeAt - soft, shadeAt + soft, turn) * mix(1.0, thrown.y, smoothstep(-own, own, dot(n, sun) - ${f(S.own)}));
   float deep = smoothstep(${f(S.edge.deep)} - soft, ${f(S.edge.deep)} + soft, -turn) * (1.0 - moon);
   vec3 lit = ambientColor + sunColor * mix(${f(S.shaded)}, 1.0, thrown.x) + fillColor * fill * ${f(S.fill)};
   float skyLit = max(lit.r, max(lit.g, lit.b));
@@ -169,7 +175,7 @@ export const LIGHT_FLASH_GLSL = /* glsl */ `  if (flashLight.w > 0.0) {
 export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
   // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
   float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
-  sheetSkin = sheetKind.x;
+  sheetSkin = max(sheetKind.x, 0.0);
 #ifdef SHEET_VERTEX_TONE
   // Skin and cloth on one material: skin is what is painted warm, not dark and not too clear.
   float warm = smoothstep(0.05, 0.09, albedo.r - albedo.g) * smoothstep(0.02, 0.05, albedo.g - albedo.b) * smoothstep(0.3, 0.38, albedo.r) * (1.0 - smoothstep(0.55, 0.65, 1.0 - albedo.b / max(albedo.r, 0.01)));

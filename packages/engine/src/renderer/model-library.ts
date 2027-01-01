@@ -16,6 +16,7 @@ import { markSolid } from "../npr/cut-outs";
 import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
 import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
+import { roundHeads } from "./head-form";
 import { fringeShades } from "./fringe-shade";
 import { type SourceMaterial, readSourceMaterial } from "./source-material";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
@@ -170,6 +171,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
   const read = new Set<BaseTexture>();
   let nextDataId = 0;
   const shades = materials.sheet ? fringeShades(container) : null;
+  if (materials.sheet) roundHeads(container);
   const lining = container.meshes.map((m) => (m.material ? readSourceMaterial(m.material).lining : null)).find((l) => l !== null);
   for (const mesh of container.meshes) {
     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
