@@ -106,6 +106,6 @@ export interface VanPass {
   side: 1 | -1;
   /** Wedged, it goes the other way along the van than it went. */
   turned: boolean;
-  /** Its own way along a van that stands for the player: 1 on past its nose, -1 past its tail; null until it stands so. */
-  on: 1 | -1 | null;
+  /** Its own way along a van that stands for the player: 1 on past its nose, -1 past its tail. */
+  readonly on: 1 | -1;
 }

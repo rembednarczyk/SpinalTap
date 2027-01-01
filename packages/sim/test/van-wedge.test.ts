@@ -6,7 +6,7 @@ import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { SIM_DT } from "../src/step-rate";
 import { makeWayForVan } from "../src/systems/ai/van-way";
 import type { SimContext } from "../src/world/context";
-import { laneGeom, lanePoint } from "../src/world/crowd-lanes";
+import { laneGeom, lanePoint, nearestArc } from "../src/world/crowd-lanes";
 import { CIVIL } from "../src/world/driver-profile";
 import { halfSize, lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
@@ -23,9 +23,21 @@ const VAN = halfSize("delivery");
 /** The rules read here: a body, the room a van drives by one at and a little more (`traffic-yield.ts`, `van-way.ts`) (m). */
 const FREE = VAN.w + 0.38 + 0.35 + 0.05;
 const KRAKOWSKIE = TRAFFIC_ROUTES.findIndex((r) => r.id === "Krakowskie Przedmieście#krakowskie-0-0.8:d");
-const LANE = crowdLanes()[0]!;
-/** The van stands on the walker's own route, heading along it. */
-const HERE = lanePoint(laneGeom(LANE), 20);
+/**
+ * The van stands on the walker's own route, heading along it: where the route goes the other way than at its start and than
+ * nearest to where either of the walker's coordinates is nought, so its way is read off where it is.
+ */
+const [LANE, HERE] = (() => {
+  for (const lane of crowdLanes()) {
+    const g = laneGeom(lane);
+    for (let s = 0; s < g.length; s += 5) {
+      const p = lanePoint(g, s);
+      const others = [0, nearestArc(g, 0, p.z), nearestArc(g, p.x, 0)].map((o) => lanePoint(g, o));
+      if (Math.abs(p.tx) > 0.3 && Math.abs(p.tz) > 0.3 && others.every((o) => o.tx * p.tx + o.tz * p.tz < -0.5)) return [lane, p] as const;
+    }
+  }
+  throw new Error("no such route");
+})();
 
 const van = (o: Partial<V["vehicle"]> = {}): V =>
   ({ id: 9, position: ground(HERE.x, HERE.z), yaw: Math.atan2(HERE.tx, HERE.tz), vehicle: { route: KRAKOWSKIE, half: VAN, damage: 0, v: 0, blocked: 0, ...o } }) as unknown as V;
@@ -87,6 +99,17 @@ describe("a walker wedged between a delivery van and a wall (G-2307)", () => {
     expect(at(VAN.l - 0.02)).toBeGreaterThan(0.9);
   });
 
+  it("beside the van again, as it was about to cross, it goes aside on the side it is on", () => {
+    for (const side of [1, -1]) {
+      const w = walker(VAN.l + 0.3, side * 1.2);
+      // On its own side first.
+      expect(step(w)!.right * side).toBeGreaterThan(0.9);
+      expect(after(w, 3.4).right * side).toBeLessThan(-0.9);
+      w.position = spot(VAN.l - 0.3, side * 1.4);
+      expect(step(w)!.right * side).toBeGreaterThan(0.9);
+    }
+  });
+
   it("across the nose it goes on until the van has room on that side, and waits there facing the van", () => {
     const w = walker(VAN.l + 0.3, 1.2);
     after(w, 3.4);
@@ -132,6 +155,23 @@ describe("a walker by a delivery van that stands for the player (G-2306)", () =>
         expect(go(van({ blocked: 3.9 }))).toEqual({ along: 0, right: 0 });
         expect(go(van({ blocked: 4.1, v: 0.1 }))).toEqual({ along: 0, right: 0 });
       }
+  });
+
+  it("on a route across the van's way, the way along it that the route leans to", () => {
+    const yaw = Math.atan2(HERE.tx, HERE.tz);
+    const read = { x: 0, z: 0 };
+    for (const turn of [-1.3, -0.9, 0.9, 1.3]) {
+      const v = { ...stands, yaw: yaw + turn } as V;
+      const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
+      if (tx * HERE.tx < 0) read.x++;
+      if (tz * HERE.tz < 0) read.z++;
+      const w = walker(0, 0);
+      w.position = { ...w.position, x: HERE.x + tz * 1.45, z: HERE.z - tx * 1.45 };
+      step(w, v);
+      expect(w.velocity.x * tx + w.velocity.z * tz).toBeGreaterThan(0.9);
+    }
+    // Neither of the two alone says which way.
+    expect(Math.min(read.x, read.z)).toBeGreaterThan(0);
   });
 
   it("close by its side it goes along it and off it, before it first aside", () => {

@@ -64,13 +64,13 @@ const wayAlong = (self: Walker, tx: number, tz: number): 1 | -1 => {
 
 /**
  * Counts how long the walker has not got on. Once wedged it goes the other way along the van, and wedged so too it tries
- * from the start again: `before` the van's nose, to the other side of it.
+ * from the start again to the other side of it, in reach only before the van's nose (`makeWayForVan`).
  */
-const watchWedge = (by: VanPass, p: Vec3, before: boolean, dt: number): void => {
+const watchWedge = (by: VanPass, p: Vec3, dt: number): void => {
   if (Math.hypot(p.x - by.x, p.z - by.z) > HERE) [by.x, by.z, by.held] = [p.x, p.z, 0];
   else by.held += dt;
   if (by.held <= WEDGED) return;
-  if (by.turned && before) by.side = by.side === 1 ? -1 : 1;
+  if (by.turned) by.side = by.side === 1 ? -1 : 1;
   [by.held, by.turned] = [0, !by.turned];
 };
 
@@ -95,25 +95,22 @@ export const makeWayForVan = (ctx: SimContext, self: Walker, dt: number): boolea
     return false;
   }
   w.van = van.id;
-  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, on: null });
-  // Only before its nose is the other side in reach.
-  const before = at.fwd > l;
-  if (!before) by.side = at.lat < 0 ? -1 : 1;
+  const by = (w.by ??= { x: self.position.x, z: self.position.z, held: 0, side: at.lat < 0 ? -1 : 1, turned: false, on: wayAlong(self, at.tx, at.tz) });
+  // Beside the van it is on the side it is on: the other is in reach only before its nose.
+  if (at.fwd <= l) by.side = at.lat < 0 ? -1 : 1;
   const { side } = by;
   const off = at.lat * side;
   const roomy = off >= half + BODY + SIDE_MARGIN + SPARE;
   const stands = van.vehicle.blocked > STANDS && van.vehicle.v === 0;
   if (roomy && !stands) {
-    by.held = 0;
     self.velocity = { x: 0, y: 0, z: 0 };
     self.yaw = Math.atan2(-at.tz * side, at.tx * side);
     return true;
   }
-  watchWedge(by, self.position, before, dt);
+  watchWedge(by, self.position, dt);
   // Beside a van that stands, along it, and no nearer its side; before it, or a van that drives on, aside.
   const past = stands && off >= half + (self.body?.radius ?? BODY);
-  if (past) by.on ??= wayAlong(self, at.tx, at.tz);
-  const [out, on] = past ? [roomy ? 0 : BACK, by.on ?? -1] : [1, -BACK];
+  const [out, on] = past ? [roomy ? 0 : BACK, by.on] : [1, -BACK];
   const [aside, along] = [out * by.side, by.turned ? -on : on];
   const v = w.speed / Math.hypot(aside, along);
   self.velocity = { x: (at.tz * aside + at.tx * along) * v, y: 0, z: (-at.tx * aside + at.tz * along) * v };

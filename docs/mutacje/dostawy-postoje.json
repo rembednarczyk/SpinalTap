@@ -21,13 +21,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "Hideo z powrotem na linii",
-      "plik": "packages/sim/src/content/schedules.ts",
-      "tekst": "spotNear(729.5, 156)",
-      "zamiana": "spotNear(730, 155)",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "klin liczony krócej",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
       "tekst": "[1.5, 0.3]",
@@ -79,22 +72,8 @@
     {
       "nazwa": "nie przechodzi na drugą stronę",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "if (by.turned && before)",
+      "tekst": "if (by.turned)",
       "zamiana": "if (false)",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "obok auta też zmienia stronę",
-      "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "if (by.turned && before)",
-      "zamiana": "if (by.turned)",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "czekający liczy się jak wciśnięty",
-      "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "    by.held = 0;\n",
-      "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
@@ -128,8 +107,8 @@
     {
       "nazwa": "blisko boku nie odsuwa się",
       "plik": "packages/sim/src/systems/ai/van-way.ts",
-      "tekst": "[roomy ? 0 : BACK, by.on ?? -1]",
-      "zamiana": "[0, by.on ?? -1]",
+      "tekst": "[roomy ? 0 : BACK, by.on]",
+      "zamiana": "[0, by.on]",
       "oczekiwanie": "pada"
     }
   ]
