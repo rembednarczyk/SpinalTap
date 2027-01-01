@@ -256,6 +256,35 @@ describe("the roll of a hard landing (G-2303)", () => {
     a.leave();
   });
 
+  /** Falls with the heavy blow or the kick begun `before` seconds from the ground, lands and lets go of the run `stop` seconds after it: what it goes in the landing's own frame, the most after that, and the deepest joint (m). */
+  const swingsDown = (a: Actor, fps: number, move: "heavy" | "kick", before: number, stop: number): { own: number; far: number; low: number } => {
+    Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+    a.go(0.4, () => ({ speed: 3.5 }));
+    a.go(0.55 - before, (t) => ({ speed: 3.5, air: -GRAVITY * t }));
+    const { strike, windup, recovery } = move === "kick" ? KICK : HEAVY;
+    startSwing(a.rig, strike, windup, recovery, { own: true, move });
+    a.go(before, (t) => ({ speed: 3.5, air: -GRAVITY * (0.55 - before + t) }));
+    let [own, far, low] = [0, 0, 0];
+    for (let k = 0; k < fps; k++) {
+      const t = k / fps;
+      const gone = a.step({ speed: t > stop - 1e-6 ? 0 : landed({ name: "", speed: 3.5, fall: 0, slows: true }, t, STEP) });
+      if (k > 0) far = Math.max(far, gone);
+      else own = gone;
+      low = Math.min(low, a.low());
+    }
+    return { own, far, low };
+  };
+  it.each((["heavy", "kick"] as const).flatMap((move) => ([60, 30] as const).flatMap((fps) => [0.03, 0.08, 0.18, 0.27].map((before) => [move, fps, before] as const))))("a %s begun in the fall, %i frames a second, %s s from the ground, takes the roll's place, whenever she lets go of the run", async (move, fps, before) => {
+    for (const stop of [0.1, 0.2, 0.25, 0.35, Infinity]) {
+      const a = await jumps.actor(true, "seki", fps);
+      const { own, far, low } = swingsDown(a, fps, move, before, stop);
+      expect(far, `lets go ${stop} s after`).toBeLessThan(move === "kick" ? KICKED[fps] : 0.18);
+      expect(own, `lets go ${stop} s after: the landing's own frame`).toBeLessThan(0.3);
+      expect(low, `lets go ${stop} s after`).toBeGreaterThan(-0.16);
+      a.leave();
+    }
+  });
+
   it.each([[60, 0.18], [30, 0.3]] as const)("hit in the middle of such a kick, %i frames a second, she is not thrown back into the roll", async (fps, most) => {
     for (const at of [0.04, 0.09]) {
       const a = await jumps.actor(true, "seki", fps);

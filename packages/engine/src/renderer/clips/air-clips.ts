@@ -100,9 +100,9 @@ const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | nul
 
 /** The fastest the head and the hips go over out of a landing's roll into a kick or a heavy blow (m/s). */
 const KICK_IN = 7.2;
-/** A kick or a heavy blow begun on the ground takes its place too: with the roll still under it the hips went the roll's way with the kick's legs, 28 cm in a frame, and a hit gave her back to it, 2 m in a frame (G-2303). One begun in the air goes into the roll as it ends. */
+/** A kick or a heavy blow takes its place too, begun on the ground or in the fall: with the roll still under it the hips went the roll's way with the kick's legs, 28 cm in a frame, and a hit gave her back to it, 2 m in a frame (G-2303). */
 const strikeOutOfLanding = (rig: CharacterRig): void => {
-  if (!rig.swing?.move || rig.swing.air || landingRollAt(rig) === null) return;
+  if (!rig.swing?.move || landingRollAt(rig) === null) return;
   calmOver(rig, KICK_IN);
   states.get(rig)!.landed = null;
   outOfLanding.add(rig.swing);

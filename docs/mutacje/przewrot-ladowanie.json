@@ -36,6 +36,7 @@
     {"nazwa": "kopnięcie: przejście szybciej", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "KICK_IN = 7.2", "zamiana": "KICK_IN = 21.6", "testy": ["packages/engine/test/roll-landing.test.ts"]},
     {"nazwa": "kopiąca stopa niżej", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 0.25;", "testy": ["packages/engine/test/roll-landing.test.ts"]},
     {"nazwa": "kopiąca stopa: połowa", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 0.5;", "testy": ["packages/engine/test/roll-landing.test.ts"], "oczekiwanie": "przechodzi"},
-    {"nazwa": "kopiąca stopa wyżej", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 3;", "testy": ["packages/engine/test/roll-landing.test.ts"], "oczekiwanie": "przechodzi"}
+    {"nazwa": "kopiąca stopa wyżej", "plik": "packages/engine/src/renderer/clips/full-pose.ts", "tekst": "OFF_GROUND = 1;", "zamiana": "OFF_GROUND = 3;", "testy": ["packages/engine/test/roll-landing.test.ts"], "oczekiwanie": "przechodzi"},
+    { "nazwa": "cios z lotu zostaje na przewrocie", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "if (!rig.swing?.move || landingRollAt", "zamiana": "if (!rig.swing?.move || rig.swing.air || landingRollAt" }
   ]
 }
