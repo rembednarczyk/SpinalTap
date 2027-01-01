@@ -3,6 +3,7 @@ import { EMPTY_INPUT, type MapTilePort } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
+import { FixedStepLoop } from "@seki/sim";
 import { MapTileStream, openMapTiles } from "@seki/sim/map-tiles";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
@@ -37,7 +38,7 @@ const titleOver = async (at: { readonly x: number; readonly z: number }, port: M
   const { createDebugApi } = await import("../src/debug-api");
   const ui = createUiStore();
   const s = new GameSession({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui, story: STORY_SOURCE, seed: () => 41, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high", traffic: "high", tiles: stream });
-  const debug = createDebugApi(s, ui, { paused: false }, () => ({}) as never, () => {});
+  const debug = createDebugApi(s, ui, new FixedStepLoop({ now: () => 0 }, { update() {}, render() {} }), () => ({}) as never, () => {});
   return { s, ui, stream, reads, debug };
 };
 
@@ -93,9 +94,11 @@ describe("the debug's teleport off the tiles in (G-2317)", () => {
   it("holds the game till the tiles there come, then puts her on the ground, and the game goes on", async () => {
     const { s, stream, reads, debug } = await playing();
     const tick = s.sim.tick;
-    debug.teleport(QUAY_STREET.x, QUAY_STREET.z, 1);
     const p = s.sim.player()!;
-    expect([p.position.x, p.position.z, p.yaw]).toEqual([QUAY_STREET.x, QUAY_STREET.z, 1]);
+    const { y } = p.position;
+    expect(y).not.toBe(0);
+    debug.teleport(QUAY_STREET.x, QUAY_STREET.z, 1, 0.2);
+    expect([p.position, p.yaw, p.prevYaw, p.pitch]).toEqual([{ x: QUAY_STREET.x, y, z: QUAY_STREET.z }, 1, 1, 0.2]);
     debug.step(5);
     expect(s.sim.tick).toBe(tick);
     await vi.waitFor(() => expect(stream.ready(QUAY_STREET)).toBe(true));

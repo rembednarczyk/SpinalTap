@@ -170,6 +170,25 @@ export interface RendererReads {
   readonly citySettled: () => boolean;
 }
 
+/** Puts her at the place, on the ground of the map (ADR-0045) unless a height is given (a deck, a roof). */
+const teleport = ({ sim, tiles }: GameSession, { x, z, yaw, pitch }: { x: number; z: number; yaw: number; pitch: number }, y?: number): void => {
+  const p = sim.player();
+  if (!p) return;
+  const put = (height: number): void => void (p.position = p.prevPosition = { x, y: height, z });
+  const ground = (): number => sim.streamer.ground.heightAt(x, z);
+  if (y !== undefined || !tiles || tiles.ready({ x, z })) put(y ?? ground());
+  else {
+    // At her own height till the ground there can be read: no step is taken before that (`SessionLoop.holding`).
+    put(p.position.y);
+    const held = p.position;
+    tiles.bring({ x, z }).then(() => {
+      if (p.position === held) put(ground());
+    }, console.error);
+  }
+  p.yaw = p.prevYaw = yaw;
+  p.pitch = pitch;
+};
+
 export const createDebugApi = (
   session: GameSession,
   ui: UiStore,
@@ -228,26 +247,7 @@ export const createDebugApi = (
     const memory = session.tiles?.inMemory?.();
     return memory ? { ...memory, heldFrames: session.heldFrames } : null;
   },
-  teleport(x, z, yaw = 0, pitch = 0, y) {
-    const p = session.sim.player();
-    if (!p) return;
-    const put = (height: number): void => void (p.position = p.prevPosition = { x, y: height, z });
-    // On the ground of the map (ADR-0045) unless a height is given (a deck, a roof).
-    const { tiles, sim } = session;
-    const ground = (): number => sim.streamer.ground.heightAt(x, z);
-    if (y !== undefined || !tiles || tiles.ready({ x, z })) put(y ?? ground());
-    else {
-      // At her own height till the ground there can be read: no step is taken before that (`SessionLoop.holding`).
-      put(p.position.y);
-      const held = p.position;
-      tiles.bring({ x, z }).then(() => {
-        if (p.position === held) put(ground());
-      }, console.error);
-    }
-    p.yaw = yaw;
-    p.prevYaw = yaw;
-    p.pitch = pitch;
-  },
+  teleport: (x, z, yaw = 0, pitch = 0, y) => teleport(session, { x, z, yaw, pitch }, y),
   jump(domain) {
     // A snapshot the player could not save (in a grip, a ride, a panel) loads into a game that
     // drifts from this one (G-256, G-253): a test would start from a state no load can give.
