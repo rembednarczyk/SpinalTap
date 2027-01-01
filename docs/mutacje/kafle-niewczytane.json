@@ -1,0 +1,13 @@
+{
+  "opis": "G-2317: start przy W-3 z tytułu i teleport uchwytu testowego nie czytają niewczytanego kafla; bilet metra mówi, że mapa stacji nie przyszła.",
+  "mutacje": [
+    { "nazwa": "start W-3: 10 cm nad gruntem", "plik": "packages/app/src/start-save.ts", "tekst": "y: -25.568", "zamiana": "y: -25.468", "oczekiwanie": "pada", "testy": ["packages/app/test/w3-start-save-session.test.ts"] },
+    { "nazwa": "start W-3: 10 cm pod gruntem", "plik": "packages/app/src/start-save.ts", "tekst": "y: -25.568", "zamiana": "y: -25.668", "oczekiwanie": "pada", "testy": ["packages/app/test/w3-start-save-session.test.ts"] },
+    { "nazwa": "start W-3: nowa gra nad chunkami miasta", "plik": "packages/app/src/controllers/start-save-controller.ts", "tekst": "chunks: [], ", "zamiana": "", "oczekiwanie": "pada", "testy": ["packages/app/test/tiles-jump-session.test.ts"] },
+    { "nazwa": "teleport: bez czekania na kafle", "plik": "packages/app/src/debug-api.ts", "tekst": "|| tiles.ready({ x, z })", "zamiana": "|| true", "oczekiwanie": "pada", "testy": ["packages/app/test/tiles-jump-session.test.ts"] },
+    { "nazwa": "teleport: czeka też nad wczytanymi kaflami", "plik": "packages/app/src/debug-api.ts", "tekst": "|| tiles.ready({ x, z })", "zamiana": "", "oczekiwanie": "pada", "testy": ["packages/app/test/tiles-jump-session.test.ts"] },
+    { "nazwa": "teleport: podana wysokość nieważna bez kafli", "plik": "packages/app/src/debug-api.ts", "tekst": "if (y !== undefined || ", "zamiana": "if (", "oczekiwanie": "pada", "testy": ["packages/app/test/tiles-jump-session.test.ts"] },
+    { "nazwa": "teleport: późne kafle cofają następny teleport", "plik": "packages/app/src/debug-api.ts", "tekst": "if (p.position === held) put(ground());", "zamiana": "put(ground());", "oczekiwanie": "pada", "testy": ["packages/app/test/tiles-jump-session.test.ts"] },
+    { "nazwa": "bilet: bez komunikatu o mapie", "plik": "packages/app/src/controllers/metro-controller.ts", "tekst": "          this.deps.toast?.(translate(locale, \"metro.refused\"), translate(locale, \"metro.refusal.map\"));\n", "zamiana": "", "oczekiwanie": "pada", "testy": ["packages/app/test/late-ticket-session.test.ts"] }
+  ]
+}
