@@ -3,7 +3,6 @@ import { type AbstractMesh, type Mesh, MeshBuilder, Quaternion, type Scene, Tran
 import { fadeFigure } from "../npr/body-dither";
 import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
-import { CarryGear } from "./carry-gear";
 import type { CharacterRig } from "./characters";
 import { FACTION_COLORS } from "./faction-colors";
 import { GarmentAssets, isSkinnedGarment } from "./garment-assets";
@@ -17,7 +16,6 @@ import { meleeWrist } from "./melee-poses";
 import { opticsLight } from "./optics-light";
 import { longGunInHands } from "./two-hand-hold";
 import { type GunKind, LONG_GUN, MELEE_HOLD, WEAPON_MODEL, type WeaponMounts, isGunKind, isMeleeKind, muzzleInMount } from "./weapon-mount";
-import { Stowage } from "./stowage";
 import { dressWeapon } from "./weapon-dress";
 
 /** The node's world matrix now, its parents' first: the rig moved this frame, before the scene renders. */
@@ -40,6 +38,15 @@ type Place = "hand" | "hip" | "stowedMelee" | "back" | "model" | "long";
  * to the palm side, and up, so that the closed fingers go round the middle of the grip.
  */
 const IN_FIST = { side: -0.018, ahead: 0.035, up: 0.01 };
+
+/**
+ * The blade is carried on the back (the baton hangs in the left hip holster): its holder sits
+ * on the sling, turned against the long gun's diagonal so the two cross, the handle over the
+ * right shoulder for the right hand, the blade flat on the back and a little off it, clear of the
+ * gun. It rides `lift` metres up its own line, so the handle stands over the shoulder and the
+ * tip ends at the hip, not at the knee.
+ */
+const BLADE_ON_BACK = { z: -0.035, turn: -1.4, lift: 0.12 } as const;
 
 /** The plain gun's own boxes in a figure's hand and on its hip, which a weapon's model takes the place of. */
 export const gunBoxesOf = (rig: CharacterRig): readonly TransformNode[] =>
@@ -77,10 +84,11 @@ interface OnModel {
 interface State {
   look: AppearanceDescriptor;
   readonly name: string;
-  /** Where the weapons put away hang. */
-  readonly stowage: Stowage;
-  /** At the wheel of a car (`sitAtWheel`). */
-  seated: boolean;
+  readonly holsterR: TransformNode;
+  readonly holsterL: TransformNode;
+  readonly back: TransformNode;
+  /** Positions of the holsters and the sling on the rig, before fitting them to a model's size. */
+  readonly stowage: readonly { readonly node: TransformNode; readonly at: Vector3 }[];
   readonly mounted: Partial<Record<Place, Mounted>>;
   /** Visible implants (optics at the temples, rings on the right forearm). */
   implants: Mesh[];
@@ -141,8 +149,6 @@ export class Loadouts {
   private readonly pending = new Map<CharacterRig, DressedModel>();
   /** The garments: rigid add-ons, shells of the model's cloth and skinned garment assets (ADR-0086). */
   readonly dress: GarmentDresser;
-  /** Belts, holsters and slings under the weapons (ADR-0132 E14i). */
-  readonly gear: CarryGear;
 
   constructor(
     private readonly scene: Scene,
@@ -150,16 +156,34 @@ export class Loadouts {
     private readonly mounts: WeaponMounts,
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
     garments: GarmentAssets = new GarmentAssets(scene, materials),
-    lite = false,
   ) {
-    this.gear = new CarryGear(scene, lite);
-    this.dress = new GarmentDresser(scene, materials, onMeshes, garments, (key) => GARMENT_TINT[key], (rig) => this.carry(rig));
+    this.dress = new GarmentDresser(scene, materials, onMeshes, garments, (key) => GARMENT_TINT[key]);
   }
 
   set(rig: CharacterRig, look: AppearanceDescriptor, name: string): void {
     let s = this.states.get(rig);
     if (!s) {
-      s = { look, name, stowage: new Stowage(rig, name, this.scene), seated: false, mounted: {}, implants: [], model: null, dropped: null };
+      const node = (n: string, x: number, y: number, z: number) => {
+        const t = new TransformNode(`${name}-${n}`, this.scene);
+        t.parent = rig.body;
+        t.position.set(x, y, z);
+        return t;
+      };
+      // Holsters on their own nodes: the rig's gunHip bone is folded to zero while drawn.
+      const hip = rig.gunHip?.position ?? { x: 0.165, y: rig.head.position.y * 0.56, z: 0.025 };
+      const holsterR = node("holsterR", hip.x, hip.y, hip.z);
+      holsterR.rotation.y = Math.PI;
+      const holsterL = node("holsterL", -hip.x, hip.y + 0.05, -0.02);
+      holsterL.rotation.set(0.15, 0, 0.12);
+      // Across the back, muzzle down to the left, like a sling.
+      const sling = node("sling", 0, rig.head.position.y * 0.8, -0.15);
+      sling.rotation.set(0, 0, 0.7);
+      // A hand mount puts the gun's top towards +Z; turned about the barrel, the gun lies flat on the back.
+      const back = new TransformNode(`${name}-back`, this.scene);
+      back.parent = sling;
+      back.rotation.y = Math.PI / 2;
+      const stowage = [holsterR, holsterL, sling].map((n) => ({ node: n, at: n.position.clone() }));
+      s = { look, name, holsterR, holsterL, back, stowage, mounted: {}, implants: [], model: null, dropped: null };
       this.states.set(rig, s);
       const waiting = this.pending.get(rig);
       this.pending.delete(rig);
@@ -185,6 +209,7 @@ export class Loadouts {
     if (s.model?.model === model) return;
     this.dropModel(rig, s);
     if (model) s.model = this.onModel(rig, model, s.name);
+    this.fitStowage(s);
     this.arm(rig, s);
     this.tint(s);
     this.implant(rig, s);
@@ -222,7 +247,7 @@ export class Loadouts {
     this.show(s.mounted.hand, drawn && !dressed);
     this.show(s.mounted.model, drawn && dressed);
     this.show(s.mounted.hip, stowed("secondary"));
-    this.show(s.mounted.stowedMelee, stowed("melee") && !s.seated);
+    this.show(s.mounted.stowedMelee, stowed("melee"));
     // On a ladder the long gun goes on the back, where the climbing hands leave it (G-282).
     const inHands = longGunInHands(rig);
     this.show(s.mounted.back, stowed("primary") || (rig.grip !== null && w.active === "primary" && !inHands));
@@ -292,7 +317,9 @@ export class Loadouts {
     s.implants = [];
     this.dress.dispose(rig);
     this.dropModel(rig, s);
-    s.stowage.dispose();
+    s.holsterR.dispose();
+    s.holsterL.dispose();
+    s.back.parent?.dispose();
     this.states.delete(rig);
   }
 
@@ -335,8 +362,6 @@ export class Loadouts {
     if (!m) return;
     s.mounted.model?.node.dispose();
     delete s.mounted.model;
-    this.gear.takeOff(rig);
-    s.stowage.hang(1, null);
     this.dress.dropModel(rig);
     for (const holder of [m.hand, m.forearm]) {
       if (!holder) continue;
@@ -358,9 +383,9 @@ export class Loadouts {
     const long = rig.grip !== null;
     this.place(s, "hand", long ? null : rig.gunHand, active);
     this.place(s, "long", long ? rig.gunHold : null, active);
-    this.place(s, "hip", s.stowage.holsterR, kept("secondary"));
-    this.place(s, "stowedMelee", w.melee === "blade" ? s.stowage.blade : s.stowage.holsterL, kept("melee"));
-    this.place(s, "back", s.stowage.back, kept("primary"));
+    this.place(s, "hip", s.holsterR, kept("secondary"));
+    this.place(s, "stowedMelee", w.melee === "blade" ? (s.back.parent as TransformNode) : s.holsterL, kept("melee"));
+    this.place(s, "back", s.back, kept("primary"));
     this.place(s, "model", long ? null : (s.model?.fist ?? null), active);
   }
 
@@ -377,28 +402,27 @@ export class Loadouts {
     if (!parent || !look) return;
     const holder = new TransformNode(`${s.name}-${place}-${look}`, this.scene);
     holder.parent = parent;
+    if (place === "stowedMelee" && look === "blade") {
+      const turn = Quaternion.RotationAxis(new Vector3(0, 0, 1), BLADE_ON_BACK.turn);
+      // Up its own line (the handle is +Y of a hand mount), then off the back.
+      holder.position.copyFrom(new Vector3(0, BLADE_ON_BACK.lift, 0).applyRotationQuaternion(turn));
+      holder.position.z = BLADE_ON_BACK.z;
+      // Turned on the back first, then laid flat about its own length.
+      holder.rotationQuaternion = turn.multiply(Quaternion.RotationAxis(new Vector3(0, 1, 0), Math.PI / 2));
+    }
     holder.setEnabled(false);
     const mounted: Mounted = { look, node: holder };
     s.mounted[place] = mounted;
     dressWeapon(holder, look, { scene: this.scene, materials: this.materials, mounts: this.mounts, onMeshes: this.onMeshes });
   }
 
-  /** At the wheel the blade and the baton are off, with the sheath and the ring: they would go through the seat and the floor of the car (ADR-0132 E14i). */
-  sitAtWheel(rig: CharacterRig, seated: boolean): void {
-    const s = this.states.get(rig);
-    if (!s || s.seated === seated) return;
-    s.seated = seated;
-    if (s.look.weapons.melee) this.carry(rig);
-  }
-
-  /** Belts and holsters over what the character wears now, and the weapons put away in them (ADR-0132 E14i). */
-  private carry(rig: CharacterRig): void {
-    const s = this.states.get(rig);
-    if (!s) return;
-    this.gear.takeOff(rig);
-    const clothes = s.model ? this.dress.clothesOf(rig) : [];
-    const look = s.seated ? { ...s.look, weapons: { ...s.look.weapons, melee: null } } : s.look;
-    s.stowage.hang(s.model?.fit ?? 1, clothes.length > 0 ? this.gear.wear(rig, look, clothes, rig.body) : null);
+  /**
+   * Holsters and the sling hang on the rig body at the rig's proportions; a taller or shorter
+   * model moves them by the same ratio as its head height, so the gun stays at its hip.
+   */
+  private fitStowage(s: State): void {
+    const fit = s.model?.fit ?? 1;
+    for (const { node, at } of s.stowage) node.position.copyFrom(at).scaleInPlace(fit);
   }
 
   /** Implants that show (ADR-0015 `implants`): optics glow beside the eyes, arms ring the right forearm. */

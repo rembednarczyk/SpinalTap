@@ -3,10 +3,12 @@ import { DUSK_LOOK } from "../../npr/dusk-look";
 import type { NeonSource } from "../../npr/neon-field";
 import { shopLight, shopWide, warmFront } from "../../npr/shop-fronts";
 import { onClinicWall } from "../../npr/worn-mark";
+import { POND } from "../../npr/koi-pond";
 import type { MeshSink } from "../mesh-sink";
 import type { WetPane } from "../../npr/wet-panes";
 import { type FacadeFrame, type Wall, hiddenWall, seedBin } from "./facade-frame";
 import { doorwaysOn } from "./facade-plan";
+import { pondReach } from "./koi-wall";
 import { ROD_SEED } from "./neon-curtain";
 import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 
@@ -210,13 +212,19 @@ export const shopSources = (frames: readonly FacadeFrame[], countsOn: CountsOn =
   });
 };
 
+/** Is the front from `from` metres on along its wall one of the aquarium's? */
+const pondFront = (f: FacadeFrame, w: Wall, from: number): boolean => from < (pondReach(f, w, w.bay * shopWide(seedBin(f.style.seed))) ?? 0);
+
 /** The panes of the lit shop fronts, for a wet street that mirrors them without a pass (ADR-0143 P1c): as `facadeGlass` cuts them out of the wall. */
 export const shopPanes = (frames: readonly FacadeFrame[], countsOn: CountsOn): WetPane[] =>
   litFronts(frames, countsOn).flatMap(({ f, w, from, to, light }, i) => {
     const half = 0.45 * (to - from);
     if (half < 0.3 || f.ground < 1.6) return [];
     const t = (0.5 * (from + to)) / w.length;
-    return [{ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color: linear(light), seed: i % 97 }];
+    const color = linear(light);
+    const pane: WetPane = { x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t, y: f.b.base + 0.45, top: f.b.base + f.ground - 0.85, half, nx: w.nx, nz: w.nz, color, seed: i % 97 };
+    const { light: more, wide, stone } = POND.street.phone;
+    return [pondFront(f, w, from) ? { ...pane, half: half * wide, color: [color[0] * more, color[1] * more, color[2] * more], stone } : pane];
   });
 
 /** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, those of the street as high as its point light and those of the wall right by it, or a lamp's one; `light` is what it has for the point lights. */

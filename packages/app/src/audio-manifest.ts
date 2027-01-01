@@ -109,6 +109,10 @@ const SOUNDS = {
     "impact-melee": { urls: ["impact-melee-000.ogg"], gain: 0.5, pitch: 0.08, send: 0.15 },
     swing: { urls: range("swing-", ["000", "001"]), gain: 0.35, pitch: 0.08, send: 0.1 },
     block: { urls: ["block-000.ogg"], gain: 0.45, pitch: 0.06, send: 0.3 },
+    // Bare fists and kicks (the user's request of 1.01): a stick through the air without the blade's hiss, punches to a body, one dull on a guard.
+    "swing-fist": { urls: range("swing-fist-", ["000", "001", "002"]), gain: 0.35, pitch: 0.08, send: 0.08 },
+    "impact-fist": { urls: range("punch-body-", ["000", "001", "002", "003"]), gain: 0.42, pitch: 0.07, send: 0.12 },
+    "block-fist": { urls: ["punch-guard-000.ogg"], gain: 0.5, pitch: 0.08, send: 0.12 },
     parry: { urls: ["parry-000.ogg"], gain: 0.45, pitch: 0.04, send: 0.45, layerSynth: true },
     // Jumps and landings (ADR-0021): cloth on take-off, a step and a bag's drop over the synth's low thud.
     jump: { urls: range("jump-cloth-", ["000", "001"]), gain: 0.3, pitch: 0.08, send: 0.05 },

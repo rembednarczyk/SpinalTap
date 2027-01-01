@@ -1,8 +1,9 @@
 import type { EntityId, Vec3 } from "@seki/core";
-import { TRAFFIC_ROUTES, TURN_SPEED } from "../content/traffic";
+import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute } from "../content/traffic";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { HURRY, type TrafficTime } from "./traffic-clock";
 import { pushOut, pushPlayerOut } from "./traffic-push";
+import { queueAtRound } from "./traffic-rounds";
 import { giveWayToSirens } from "./traffic-siren";
 import { hurryCap, turnBrakeWay } from "./traffic-headway";
 import { wayRoundClear } from "./traffic-solids";
@@ -14,7 +15,7 @@ import { roundPlayer } from "./traffic-wrecks";
 import { BODY, BRAKE, PASS_AFTER, type Vehicle, WRECK_RULES, lookAhead } from "./traffic-yield";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { lanePose, timetable } from "../world/traffic";
+import { lanePose, plannedFrom, timetable } from "../world/traffic";
 import { ON_TIME, following, planOf } from "../world/police-patrol";
 import { enginePower } from "../world/vehicle/damage";
 
@@ -54,11 +55,22 @@ const coin = (id: EntityId, tick: number): boolean => ((Math.imul(id, 2654435761
 /** The traffic's numbers going round the player on the street, no further aside than `MAX_ASIDE` (G-1857, `roundPlayer`). */
 const PLAYER_RULES = { ...WRECK_RULES, body: BODY, most: MAX_ASIDE };
 
+/** How gently a trolleybus slows for a stop (m/s²), and how close it stands at one (m): rule of the game. */
+const STOP_BRAKE = 3;
+const AT_STOP = 0.5;
+/** The most a guest at `s` may drive to stand at its lane's next stop, its timetable at `due` not past it yet (m/s); Infinity: none to stand at. */
+const paceToStop = (lane: TrafficRoute, s: number, due: number): number => {
+  const stop = lane.stops.find((at) => at > s - AT_STOP);
+  return stop === undefined || due > stop ? Infinity : Math.sqrt(2 * STOP_BRAKE * Math.max(0, stop - s));
+};
+
 /** One step of one vehicle: its timetable, what is in its way, a shot, the player; then on along the lane. */
 export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player: Entity | null, shots: readonly Vec3[], time: TrafficTime): void => {
   const st = v.vehicle;
   const lane = TRAFFIC_ROUTES[st.route]!;
-  const plan = planOf(ctx.seed, st);
+  // A trolleybus on another line as a guest keeps that line's timetable from where it came onto it, for its stops (G-2342).
+  const own = planOf(ctx.seed, st);
+  const plan = st.guest && st.phase != null ? { ...own, phase: st.phase } : own;
   const dt = time.dt;
   const tt = timetable(plan, time.clock);
   // A wreck stands where it stopped (ADR-0130 §3): no timetable, no fright, no horn, no step aside.
@@ -75,7 +87,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   const before = turnBrakeWay(st.v, TURN_SPEED, BRAKE * 1.5, TURN_BRAKE);
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - before && st.s < b) === true;
   const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
-  if (back && !wreck && mayLand(ctx, live, v, player, back, Math.min(st.v, tt.v))) {
+  if (back && !wreck && mayLand(ctx, live, v, player, tt.s, back, Math.min(st.v, tt.v))) {
     st.s = tt.s;
     lag = 0;
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.
@@ -85,7 +97,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   // BEHIND_MAX runs the timetable on at the day's pace, and hurrying after it drove the car at 0.78, not 0.6.
   const chase = time.slowed ? Math.min(0, lag) : lag;
   // Never over its lane's limit, a bold driver's share over it (art. 20 PoRD, ADR-0133 question 2: `hurryCap`).
-  let want = st.guest ? plan.speed : Math.max(0, Math.min(hurryCap(plan.speed, HURRY, lane.use, st.driver ?? CIVIL), tt.v + GAIN * chase));
+  let want = st.guest ? Math.min(plan.speed, paceToStop(lane, st.s, tt.s)) : Math.max(0, Math.min(hurryCap(plan.speed, HURRY, lane.use, st.driver ?? CIVIL), tt.v + GAIN * chase));
   // A patrol's crew does not take fright at a shot (its call comes in stage 5 of ADR-0116).
   if (!wreck && !st.panic && !st.patrol && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
     const kind = coin(v.id, ctx.tick) ? "stop" : "flee";
@@ -106,6 +118,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   // Tessen's cars with their sirens on (ADR-0116 stage 5c): one coming up behind, over to the right; one crossing its way, a stop short of it.
   const pull = giveWayToSirens(ctx, lane, st.s, lanePose(lane, st.s), v.position.y, st.half, MAX_ASIDE);
   if (pull) want = Math.min(want, pull.cap);
+  queueAtRound(v, dt);
   const ahead = lookAhead(ctx, v, live, pose);
   st.horn = Math.max(0, st.horn - dt);
   if (ahead.player !== null && ahead.allowed < 0.5) st.blocked += dt;
@@ -151,8 +164,10 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
     // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-1008).
     // In her sight always on into it, as over the whole city (k1583 D6): the traffic's ring holds that route whole
     // `LOAD_AHEAD` before its lane comes within range (ADR-0115 B3c6d2); one not whole is a ghost's error naming it.
-    if (lane.then) [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
-    else [st.s, st.v] = [lane.length - 0.01, 0];
+    if (lane.then) {
+      [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
+      st.phase = TRAFFIC_ROUTES[st.route]!.stops.length > 0 ? plannedFrom(planOf(ctx.seed, st), st.s, time.clock).phase : null;
+    } else [st.s, st.v] = [lane.length - 0.01, 0];
   }
   const on = TRAFFIC_ROUTES[st.route]!;
   const next = lanePose(on, st.s, st.aside);
@@ -164,7 +179,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   // Its indicators for the picture (ADR-0134 stage 3): read off where it is now, the drive does not read them. Its next
   // bend is found once as it comes onto the stretch before it, then only read (a search every step cost the traffic).
   st.bend = nextBend(on, st.s, st.bend ?? null);
-  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: !st.guest && !st.patrol, next: st.bend });
+  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: (!st.guest || st.phase != null) && !st.patrol, next: st.bend });
   if (player) pushPlayerOut(ctx, player, v);
   for (const b of ahead.near) pushOut(b, v);
 };
