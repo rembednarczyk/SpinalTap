@@ -5,17 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (10):
+Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2303 · S4 · w naprawie · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
-- G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
 - G-2317 · S2 · w PR #2257 · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
-- G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
-- G-2323 · S4 · w PR · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
-- G-2324 · S4 · w PR · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -100,7 +95,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (998: ID · ważność · status · pakiet · tytuł)
+## Glitche (999: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1071,14 +1066,13 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
 - G-2314 · S4 · zgłoszone · packages/sim · Przechodzień ruszający ze stopni tuż przy krawędzi pomostu Zamkowej czasem staj…
 - G-2315 · S4 · zgłoszone · packages/engine · Schody do Sądu Okręgowego kończą się przy ścianie bez narysowanego wejścia
-- G-2316 · S4 · w PR · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
+- G-2316 · S4 · częściowo · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
 - G-2317 · S2 · w PR #2257 · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- G-2318 · S4 · w PR · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
+- G-2318 · S4 · częściowo · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
 - G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
-- G-2322 · S4 · w PR · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
-- G-2323 · S4 · w PR · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
-- G-2324 · S4 · w PR · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
+- G-2322 · S4 · częściowo · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
+- G-2324 · S4 · częściowo · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 - G-2327 · S3 · później · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
 - G-2328 · S3 · zgłoszone · packages/sim (systems/traffic-yield, po… · Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim…
 - G-2329 · S4 · zgłoszone · packages/sim (systems/traffic-drive) · Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
@@ -1099,6 +1093,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2344 · S3 · potwierdzone · packages/sim (round-cars.ts) · Obchodzenie kolejki stojących aut kosztuje do 44 ms na strażnika w kroku
 - G-2345 · S4 · potwierdzone · packages/sim (police-crew.ts) · Strażnik, którego drzwi radiowozu wypadają w płocie, nie dochodzi na wezwanie
 - G-2346 · S4 · zgłoszone · packages/app · Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego o…
+- G-2347 · S3 · zgłoszone · packages/app · Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą ka…
+- G-2348 · S4 · zgłoszone · packages/app · Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

@@ -6417,7 +6417,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2316 Tłum staje na ponad 2 s w siedmiu miejscach torów
 - Ważność: S4 · Zasięg: stare-miasto-1-1-0 (624; 30), krakowskie-2-1-square-2 i targ-stalls przy murku (414,5; 81–95), targ-square (436; 80)
 - Opis: Pomiar autora #2247, tak samo na main; przyczyna nieustalona. Pomiary: S/przejscia.
-- Status: w PR (#2253), częściowo; wcześniej: zgłoszone
+- Status: częściowo (#2253); wcześniej: w PR (#2253), częściowo; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
@@ -6430,7 +6430,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2318 Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - Ważność: S4 · Zasięg: (−313; −204) przy wezwaniu na trasie 118 i (86,5; 308)
 - Opis: Kontrola #2244: idą z pełną prędkością, a przesuwają się coraz wolniej wzdłuż ściany i nie dochodzą na miejsce. Nawigacja pieszych, poza zmianą z #2244.
-- Status: w PR (#2253); wcześniej: zgłoszone
+- Status: częściowo (#2253); wcześniej: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2319 Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
@@ -6448,13 +6448,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2322 Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kroku
 - Ważność: S4 · Zasięg: world/police-crew.ts, trasa 118
 - Opis: Pomiar autora #2244 (koszt3.txt): jednorazowo w nowym miejscu, kolejne poniżej 1 ms. Możliwe widoczne przycięcie. Kierunek: rozłożyć szukanie na kroki.
-- Status: w PR (#2253); wcześniej: zgłoszone
+- Status: częściowo (#2253); wcześniej: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2324 Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 - Ważność: S4 · Zasięg: packages/sim/test/police-over-tiles.test.ts:87, limit hooka 10 s
 - Opis: CI #2244 (1.01): budowa grafu pasów całego miasta w beforeAll; lokalnie 3,3 s, na obciążonej maszynie GitHuba ponad 10 s. Limitu nie podnosić: podzielić test na dwa pliki albo przyspieszyć makeLaneGraph (test clearOfParked na każdy węzeł).
-- Status: w PR (#2253); wcześniej: zgłoszone
+- Status: częściowo (#2253: szybszy graf ulic; do potwierdzenia czasem testów w CI); wcześniej: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 - 1.01: ta sama przyczyna zatrzymała CI #2256: beforeAll w police-over-tiles.test.ts (mainGraph) przekroczył 10 s na wolnej maszynie GitHuba; lokalnie graf z main 3,3 s. Szybszy graf jest w #2253.
 
@@ -6590,6 +6590,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2346 Pomiar ?koszt=moc nie zapowiada ośmiu wczytań strony i liczy tempo pierwszego okna tuż po wczytaniu
 - Ważność: S4 · Zasięg: packages/app/src/city-cost*.ts, pace.ts
 - Opis: 1.01, telefon użytkownika: gra „uruchomiła się ponownie” osiem razy, a ekran nie mówił, że tak ma być (części wyglądu są wkompilowane, lookPage). Pierwsze okno ma tempo 6,68 zamiast ok. 1,6, więc „procesora po korekcie na tempo 109,4” nic nie znaczy. Naprawa: napis „wczytam stronę jeszcze N razy” i tempo mierzone po uspokojeniu, baza korekty z mediany.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2347 Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą kafle mapy
+- Ważność: S3 · Zasięg: ok. x = 739, kafle 9_0, 9_1, 10_0, 10_1
+- Opis: Kontrola #2257, tak samo przed zmianą: ekran z nazwami kafli i ponowieniem pojawia się dopiero po 4 nieudanych próbach; połączenie bez bajtu odpada po 30 s, więc ok. 2 minut obraz stoi bez komunikatu. Naprawa: napis o wczytywaniu mapy po ok. 1 s stania i wcześniejsze pobieranie w kierunku jazdy.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2348 Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
+- Ważność: S4 · Zasięg: kiosk metra
+- Opis: Kontrola #2257: po kupnie biletu okno znika i do przyjścia kafli nic się nie pokazuje; przejazd rusza po ich przyjściu. Przy okazji test polskiego komunikatu metro.refusal.map, kierunku W3_SLICE_SPOT.yaw oraz teleportu testowego, po którym Seki spada, gdy kafle przyjdą dopiero z ponowienia.
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
 
