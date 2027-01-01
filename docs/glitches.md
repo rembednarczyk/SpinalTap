@@ -6329,12 +6329,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-turn)
 - Po rundzie 2 #2230 objazd po 10 s na końcu Słowikowskiego: 0,78 i 1,45 kJ, poniżej progu 2 kJ. Do tego zawracanie przy (143; -98) z Seki 3,2 m od punktu: 1,9 i 1,3 kJ.
+- Po #2244 otarć w sondzie jest 10 zamiast 12, wszystkie poniżej progu 2 kJ.
 
 ### G-2290 Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
 - Ważność: S3 · Zasięg: trasy 29, 30 i 82 oraz p304 240 3.2 (177 s bez ruchu)
 - Opis: Druga kontrola #2230 (31.12): wóz staje przed Seki przy zawracaniu i nie rusza, dopóki ona stoi. Tak samo przed #2230. Objazd po 10 s z #2230 działa tylko przy omijaniu na drodze, nie przy samym zawracaniu.
-- Status: zgłoszone
+- Status: częściowo (#2244): załoga wysiada i idzie pieszo, gdy do wezwania jest najwyżej 60 m; dalej wóz nadal stoi; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim (world/police-turn, police-round)
+- Po #2244 w sondzie zostaje 35 postojów dłuższych niż 20 s, m.in. p304 240, oraz 15 postojów za autem z ruchu bez udziału Seki.
 
 ### G-2292 Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
 - Ważność: S4 · Zasięg: Sachiko i Kiku w biegu z pełnym ruchem, do 18 m od kamery

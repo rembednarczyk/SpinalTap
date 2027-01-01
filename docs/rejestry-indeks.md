@@ -96,7 +96,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (988: ID · ważność · status · pakiet · tytuł)
+## Glitche (987: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1054,8 +1054,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2287 · S4 · zgłoszone · packages/sim, packages/engine (renderer) · Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez par…
 - G-2288 · S3 · potwierdzone · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
 - G-2289 · S4 · zgłoszone · packages/sim (world/police-turn) · Radiowóz przy zawracaniu na końcu Słowikowskiego lekko ociera się o ścianę
-- G-2290 · S3 · zgłoszone · packages/sim (world/police-turn, police… · Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
-- G-2291 · S3 · zgłoszone · packages/sim (world/police-driver, poli… · Radiowóz wychodzi z ostrego zakrętu przy (294; 122) 3,5 m obok pasa i staje prz…
+- G-2290 · S3 · częściowo · packages/sim (world/police-turn, police… · Radiowóz na wezwaniu stoi bez końca, gdy Seki stoi 2 m od punktu zawracania
 - G-2292 · S4 · zgłoszone · packages/engine · Długa spódnica wydyma się w biegu jak balon (Sachiko, Kiku)
 - G-2293 · S4 · zgłoszone · packages/engine · Pojedyncze szarpnięcia dłoni i kolana przy wstawaniu i zatrzymaniu obsady
 - G-2294 · S4 · zgłoszone · packages/engine · Zatrzymanie Seki ze sprintu nie ma testu głowy
