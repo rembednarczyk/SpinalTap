@@ -1,7 +1,7 @@
 import { type AbstractMesh, type Mesh, MeshClass, type Scene, VertexBuffer } from "../babylon";
 import { plainWeights } from "../npr/cloth-dent";
 import { BodyGrid } from "./garment-fit";
-import { roomToMove } from "./pose-room";
+import { roomAsOf } from "./pose-room";
 
 /**
  * The model's cloth under a garment (ADR-0086, first layer against clipping): the triangles of its
@@ -118,6 +118,9 @@ export const clothRemainder = (scene: Scene, cloth: AbstractMesh, { indices, at,
   mesh.material = cloth.material;
   mesh.metadata = cloth.metadata as unknown;
   mesh.isPickable = false;
-  roomToMove(mesh);
+  // The box of the whole cloth, room and all: a figure's meshes may share one, wider than the cloth's own (`shareBodyBox`).
+  const { minimum, maximum } = cloth.getBoundingInfo();
+  mesh.buildBoundingInfo(minimum, maximum, mesh.worldMatrixFromCache);
+  roomAsOf(mesh, cloth);
   return mesh;
 };
