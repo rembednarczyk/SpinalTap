@@ -6623,12 +6623,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (1.01), do naprawy
 - Pakiet właściciela: engine
 
-### G-2353 Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie tasaka
-- Ważność: S3 · Zasięg: każda walka wręcz bez broni, także kopnięcia i osiłki Hebi
-- Opis: Zgłoszenie użytkownika (1.01): „Zmień sam dźwięk walki na pięści - póki co mają dźwięk ostrza podczas uderzeń”. Zdarzenie MeleeStrike nie mówiło, czym zadano cios, więc dźwięk miał jeden zamach (knifeSlice) i jedno trafienie (chop) dla wszystkiego, a garda z pięści dzwoniła jak garnek.
-- Status: w PR #2258 (1.01), czeka na CI i kontrolę; wcześniej: w naprawie (1.01), gałąź fix/dzwiek-piesci
-- Pakiet właściciela: packages/app, packages/engine/src/audio
-
 ### G-2354 Opuszczenie gołych pięści gra nagranie chowania noża
 - Ważność: S4 · Zasięg: każde wyjście z gardy bez broni
 - Opis: WeaponToggled z drawn=false w packages/app/src/presenters/combat.ts nie patrzy na broń i gra holster-000/001.ogg (knife-sheathe). Podniesienie pięści gra weapon-switch (lekka blacha). Znalezione przy kontroli #2258 z kodu, bez odsłuchu. Naturalne miejsce: ADR-0146 etap 12.

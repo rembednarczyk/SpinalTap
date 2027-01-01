@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2353 Walka na pięści brzmi jak ostrze: każdy cios odtwarza zamach noża i uderzenie tasaka
+- Ważność: S3 · Zasięg: każda walka wręcz bez broni, także kopnięcia i osiłki Hebi
+- Opis: Zgłoszenie użytkownika (1.01): „Zmień sam dźwięk walki na pięści - póki co mają dźwięk ostrza podczas uderzeń”. Zdarzenie MeleeStrike nie mówiło, czym zadano cios, więc dźwięk miał jeden zamach (knifeSlice) i jedno trafienie (chop) dla wszystkiego, a garda z pięści dzwoniła jak garnek.
+- Status: naprawione (1.01, 2258 scalony); wcześniej: w PR #2258 (1.01), czeka na CI i kontrolę; wcześniej: w naprawie (1.01), gałąź fix/dzwiek-piesci
+- Pakiet właściciela: packages/app, packages/engine/src/audio
+
 ### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
 - Ważność: S2 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
 - Opis: Kontrola #2246, tak samo na main: chunk nabrzeze-0-0: its tile is not loaded, streets read (map tile 9_0), także po 30 s ponawiania. Najpierw sprawdzić, czy trafia na to gracz (metro, wczytanie zapisu, szybka jazda); jeśli tak, ważność rośnie.
