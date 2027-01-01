@@ -47,7 +47,7 @@ Gotowych modeli tych zabytków na licencji CC0 nie ma; modele ze Sketchfaba są 
 | O1 | Skan „zabytek bez przepisu”: lista budynków z `isLandmark` bez przepisu, z bazą od dnia wdrożenia | S | nic | `tools/glitch-scan` |
 | O2 | Przepis ogólny: kościół i cerkiew | M | O1 | nowy `landmarks/general.ts`, `match.ts` |
 | O3 | Przepis ogólny: gmach publiczny i kamienica zabytkowa | M | O2 | jak wyżej |
-| N1 (zrobione 1.01, #2246) | Rejestr zabytków NID: 143 domy z rejestru nie mają śladów zużycia (G-2253, #2212). Graffiti z nich zniknęło (użytkownik, 31.12: „Zdjąć z 99 i całkowicie przerysować”), nadbudowy 2077 zostają; zrobione w P3i z ADR-0143, razem z 11 domami wątpliwymi | S | 0143 P3i | `tools/osm-import/src/{register,props-decals}.ts`, `data/nid/register.json` |
+| N1 | Rejestr zabytków NID; część gotowa: 143 domy z rejestru nie mają śladów zużycia (G-2253, #2212). Graffiti z nich znika (użytkownik, 31.12: „Zdjąć z 99 i całkowicie przerysować”), nadbudowy 2077 zostają; robi to P3i w ADR-0143, razem z 11 domami wątpliwymi | S | 0143 P3i | `tools/osm-import/src/{register,props-decals}.ts`, `data/nid/register.json` |
 | D1 | Dominikanie: Bazylika w66286338 i klasztor r2366732 z otwartym wirydarzem | L | G-079 (wirydarze), G-633 | `structures.ts`, `recipes.ts` |
 
 Kolejność: po Kaplicy i Donżonie oraz gruncie Starego Miasta idzie T1. B1 i O1 są małe i mogą iść między nimi. D1 na końcu.

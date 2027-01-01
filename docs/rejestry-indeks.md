@@ -5,13 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (3):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2305 · S3 · w naprawie · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
-- G-2306 · S4 · w naprawie · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
-- G-2307 · S4 · w naprawie · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -96,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (988: ID · ważność · status · pakiet · tytuł)
+## Glitche (976: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1049,7 +1046,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2274 · S4 · zgłoszone · packages/engine · Trafienie w przewrocie obraca szyję Seki o 57-63 stopnie w jednej klatce
 - G-2275 · S4 · zgłoszone · packages/engine · Trzy miejsca pełnego ruchu Seki bez testu
 - G-2281 · S4 · później · packages/sim (interiors.ts), packages/e… · Cokoły portalu kliniki zatrzymują postać tam, gdzie kolumn nie widać, a na tele…
+- G-2283 · S3 · potwierdzone · packages/sim · Auto dostawcze i pieszy blokują się nawzajem na ulicach pieszych
 - G-2284 · S4 · później · packages/engine · Auto dostawcze wygląda jak sportowe coupe
+- G-2285 · S4 · zgłoszone · packages/sim · Objazd stojącej Seki przez dostawę nie zna mebli ulicy
 - G-2286 · S4 · zgłoszone · tools · Podgląd pokazuje stary wzór ścian po zmianie kodu wzoru
 - G-2287 · S4 · zgłoszone · packages/sim, packages/engine (renderer) · Przechodnie z otwartym parasolem przy bezchmurnej pogodzie, a w deszczu bez par…
 - G-2288 · S3 · potwierdzone · packages/sim (world/police-*, systems/t… · Radiowóz na wezwaniu i auto ruchu na końcu Słowikowskiego czekają na siebie bez…
@@ -1068,23 +1067,9 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2301 · S4 · zgłoszone · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
 - G-2302 · S4 · zgłoszone · packages/sim · Chwyt można zacząć w trakcie przewrotu
 - G-2303 · S4 · zgłoszone · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
-- G-2305 · S3 · w naprawie · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
-- G-2306 · S4 · w naprawie · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
-- G-2307 · S4 · w naprawie · packages/sim · Przechodzień wciśnięty między nos auta dostawczego a bryłę zatrzymuje je na dob…
-- G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
-- G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
-- G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
-- G-2314 · S4 · zgłoszone · packages/sim · Przechodzień ruszający ze stopni tuż przy krawędzi pomostu Zamkowej czasem staj…
-- G-2315 · S4 · zgłoszone · packages/engine · Schody do Sądu Okręgowego kończą się przy ścianie bez narysowanego wejścia
-- G-2316 · S4 · zgłoszone · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
-- G-2317 · S4 · zgłoszone · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- G-2318 · S4 · zgłoszone · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
-- G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
-- G-2320 · S4 · zgłoszone · tools · Naklejka „MOKRO ALE MIŁO” ma niepotrzebny podtekst
-- G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
-- G-2322 · S4 · zgłoszone · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
-- G-2323 · S4 · zgłoszone · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
-- G-2324 · S4 · zgłoszone · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
+- G-2304 · S4 · zgłoszone · packages/sim · Test zaparkowanych aut (tile-registry-parked) przekracza próg czasu na wolnym r…
+- G-2305 · S3 · zgłoszone · packages/sim · Dostawa na Grodzkiej d/0 staje na dobre przed posterunkiem Hebi
+- G-2306 · S4 · zgłoszone · packages/sim · Przechodnie zastygają przy aucie, które stoi przed Seki
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1359,7 +1344,7 @@ Decyzje z 7 dni do 23.12 (69):
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
 
-## Topografia (452: ID · miejsce · status)
+## Topografia (451: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1812,4 +1797,3 @@ Decyzje z 7 dni do 23.12 (69):
 - T-453 · Całe miasto, grunt pod biegami schodów z OSM (`step-bands.ts`, `step-landings.t… · celowe
 - T-454 · Stare Miasto/Podwale, zygzak w888479969 (753,7; −149,5) → (768,9; −144,1), ogro… · do poprawy
 - T-455 · Podwale w40052391 przy stopie schodów w174897217, (671; −202,5) · do poprawy razem z szerokością schodów
-- T-456 · Całe miasto, graffiti ADR-0143 P3i (PR #2246), zastępuje część o graffiti w T-1… · celowe

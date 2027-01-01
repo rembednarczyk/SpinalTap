@@ -28,12 +28,11 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
 | 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 10, wąska) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
 | 253 | zrobione | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny, drzwi i trzy drzewa (#2236, 31.12) | M | nic | engine/ui/tools |
-| 253a | zrobione | 0143 P3g-2 | drzewa: wiatr, płynne przejścia, korony z daleka (#2242, #2243, 31.12) | M | nic | engine |
 | 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
 | 255 | zrobione 31.12 (#2234) | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
 | 256 | ciężkie | 0143 F4 | wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń | M | F1, F2 | engine/ui/tools |
 | 257 | ciężkie | 0143 ocena 2 | druga ocena fragmentu, próg 8/10 w cechach 1–6 | S, bez kodu | F1–F4 | engine/ui/tools |
-| 258a | lekkie | 0143 P3i | zrobione 1.01, #2246 (357 malunków): graffiti od nowa: wzornik, farba w silniku, rozmieszczenie bez domów z rejestru | L | nic, kafle mapy po schodach (#2231) | engine/osm-import/tools |
+| 258a | lekkie | 0143 P3i | graffiti od nowa: wzornik, farba w silniku, rozmieszczenie bez domów z rejestru | L | nic, kafle mapy po schodach (#2231) | engine/osm-import/tools |
 | 208 | ciężkie | 0079 E3g | pomiar z telefonem: części pełnej mocy (`?koszt=moc`), dodatkowy kadr, czas startu, wnętrze Neon Koi | S | użytkownik z telefonem | pomiar |
 | 209 | ciężkie | 0079 E3h | co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms | M | E3g | engine/ui/tools |
 | 210 | ciężkie | 0143 P2 | włączenie nowego wyglądu dla gracza, nowe migawki NPR | M | ocena 2 (8/10), 0079 E3h (33 ms); decyzje użytkownika z listy niżej | engine/ui/tools |
@@ -132,7 +131,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 100 | 7 | 0062 O1 | skan „zabytek bez przepisu” | S | nic | engine/ui/tools |
 | 101 | 7 | 0062 O2 | przepis ogólny: kościół i cerkiew | M | O1 | engine/ui/tools |
 | 102 | 7 | 0062 O3 | przepis ogólny: gmach i kamienica | M | O2 | engine/ui/tools |
-| 103 | 7 | 0062 N1 | zrobione 1.01, #2246: rejestr zabytków: graffiti na 143 domach i 11 domów wątpliwych (ślady zużycia już zdjęte, #2212) | S | nic | engine/ui/tools |
+| 103 | 7 | 0062 N1 | rejestr zabytków: graffiti na 143 domach i 11 domów wątpliwych (ślady zużycia już zdjęte, #2212) | S | odpowiedź użytkownika o graffiti | engine/ui/tools |
 | 104 | 7 | 0062 D1 | Dominikanie z wirydarzem | L | G-079, G-633 | engine/ui/tools |
 | 105 | 7 | 0111 3b | dźwięk placu CK i plansze z czynów | M | nic | engine/ui/tools |
 | 106 | 7 | 0094 4b-1 | Sztukmistrz: lina i nieruchoma figura | M | nic; przed 0111 3c | engine/ui/tools |

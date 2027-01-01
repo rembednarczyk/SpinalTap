@@ -85,7 +85,7 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call with no w
   "loaded": {},
   "played": {
     "events": "PoliceSiren 7",
-    "hash": "9c0ae0047977a5dd",
+    "hash": "0b8f482cad7d4264",
     "stages": "0:respond@1 0:arrive@1130 0:dismount@1190 0:engage@1311 0:remount@1371 0:off@1702",
     "steps": 1702,
   },
