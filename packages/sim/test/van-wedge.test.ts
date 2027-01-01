@@ -23,14 +23,15 @@ const VAN = halfSize("delivery");
 /** The rules read here: a body, the room a van drives by one at and a little more (`traffic-yield.ts`, `van-way.ts`) (m). */
 const FREE = VAN.w + 0.38 + 0.35 + 0.05;
 const KRAKOWSKIE = TRAFFIC_ROUTES.findIndex((r) => r.id === "Krakowskie Przedmieście#krakowskie-0-0.8:d");
-/** The van stands on the walker's own route, heading along it `AT` m round it; the route starts the other way. */
+/** The van stands on the walker's own route, heading along it `AT` m round it, on a straight; the route starts the other way. */
 const [LANE, AT, HERE] = (() => {
   for (const lane of crowdLanes()) {
     const g = laneGeom(lane);
     const from = lanePoint(g, 0);
     for (let s = 0; s < g.length; s += 5) {
       const p = lanePoint(g, s);
-      if (Math.abs(p.tx) > 0.3 && Math.abs(p.tz) > 0.3 && from.tx * p.tx + from.tz * p.tz < -0.5) return [lane, s, p] as const;
+      const straight = [-4, 4].every((d) => lanePoint(g, s + d).tx * p.tx + lanePoint(g, s + d).tz * p.tz > 0.999);
+      if (straight && Math.abs(p.tx) > 0.3 && Math.abs(p.tz) > 0.3 && from.tx * p.tx + from.tz * p.tz < -0.5) return [lane, s, p] as const;
     }
   }
   throw new Error("no such route");
@@ -41,7 +42,7 @@ const van = (o: Partial<V["vehicle"]> = {}): V =>
 /** `fwd` m along the van from its middle, `lat` m to its right. */
 const spot = (fwd: number, lat: number) => ({ x: HERE.x + HERE.tx * fwd + HERE.tz * lat, y: ground(HERE.x, HERE.z).y, z: HERE.z + HERE.tz * fwd - HERE.tx * lat });
 const walker = (fwd: number, lat: number, dir: 1 | -1 = 1): Walker =>
-  ({ id: 7, position: spot(fwd, lat), velocity: { x: 0, y: 0, z: 0 }, yaw: 0, body: { radius: 0.35, height: 1.7 }, passerby: { waypoint: null, lane: { lane: LANE.id, phase: AT, speed: 1.2, dir, shift: 0, avoid: 0, rejoin: null } } }) as unknown as Walker;
+  ({ id: 7, position: spot(fwd, lat), velocity: { x: 0, y: 0, z: 0 }, yaw: 0, body: { radius: 0.35, height: 1.7 }, passerby: { waypoint: null, lane: { lane: LANE.id, phase: AT + fwd, speed: 1.2, dir, shift: 0, avoid: 0, rejoin: null } } }) as unknown as Walker;
 let tick = 0;
 /** One step by the van: how fast it goes along the van and to its right; null where no van is in question. */
 const step = (w: Walker, v = van(), dt = SIM_DT): { along: number; right: number } | null => {
@@ -164,6 +165,8 @@ describe("a walker by a delivery van that stands for the player (G-2306)", () =>
       if (tz * HERE.tz < 0) read.z++;
       const w = walker(0, 0);
       w.position = { ...w.position, x: HERE.x + tz * 1.45, z: HERE.z - tx * 1.45 };
+      // It goes back to the route at the van's middle, beside it.
+      Object.assign(w.passerby.lane, { rejoin: AT });
       step(w, v);
       expect(w.velocity.x * tx + w.velocity.z * tz).toBeGreaterThan(0.9);
     }
@@ -174,9 +177,22 @@ describe("a walker by a delivery van that stands for the player (G-2306)", () =>
   it("walking back to its route, the way it goes on from there", () => {
     for (const dir of [1, -1] as const) {
       const w = walker(1, VAN.w + 0.36, dir);
-      Object.assign(w.passerby.lane, { phase: 0, rejoin: AT });
+      Object.assign(w.passerby.lane, { phase: 0, rejoin: AT + 1 });
       expect(step(w, stands)!.along * dir).toBeGreaterThan(0.9);
     }
+  });
+
+  it("to its place on the route where that lies further off than a metre, the way it came too", () => {
+    for (const dir of [1, -1] as const)
+      for (const state of ["phase", "rejoin"] as const) {
+        const way = (off: number): number => {
+          const w = walker(0, VAN.w + 0.36, dir);
+          Object.assign(w.passerby.lane, { [state]: AT + off * dir });
+          return step(w, stands)!.along * dir;
+        };
+        expect(way(-0.9)).toBeGreaterThan(0.9);
+        expect(way(-1.1)).toBeLessThan(-0.9);
+      }
   });
 
   it("close by its side it goes along it and off it, before it first aside", () => {
