@@ -109,7 +109,7 @@ export interface RotorVoice {
   readonly motor: number;
   readonly gain: number;
 }
-export const ROTOR_VOICE: RotorVoice = { blades: 1, air: 0.5, motor: 1, gain: 4 };
+export const ROTOR_VOICE: RotorVoice = { blades: 1, air: 1.6, motor: 1, gain: 4 };
 
 /** A box fan of a terminal, and a roof extractor in its shaft. */
 export const SMALL_FAN: RotorCard = { rotors: 1, blades: 7, radius: 0.06, chord: 0.026, spread: 0 };

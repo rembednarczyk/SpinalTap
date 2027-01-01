@@ -13,9 +13,9 @@ export interface RotorRun {
 /** Points of one turn's pressure. */
 const TURN = 2048;
 /** Spread of one blade from another: its place, share of the gap, and its strength. */
-const BLADE = 0.02;
+const BLADE = 0.04;
 /** How far a rotor's speed wanders, share, and how fast, Hz. */
-const WANDER = 0.006;
+const WANDER = 0.01;
 const WANDER_RATE = 1.5;
 /** Of a duct's wave, what its open end sends back. */
 const DUCT_BACK = 0.55;
