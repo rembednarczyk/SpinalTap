@@ -244,7 +244,7 @@ export class PreviewStage {
     scene.skipPointerMovePicking = true;
     scene.clearColor = PREVIEW_BACKGROUND.clone();
     this.scene = scene;
-    const materials = new ToonMaterials(scene, STUDIO_RIG, null, undefined, true, this.options.sheetShading);
+    const materials = new ToonMaterials(scene, STUDIO_RIG, null, undefined, undefined, this.options.sheetShading);
     materials.addLight("rim-magenta", { position: { x: -1.6, y: 2.2, z: -1.4 }, color: "#ff3d8b", range: 6, intensity: 1.6 });
     materials.addLight("rim-cyan", { position: { x: 1.7, y: 1.4, z: -1.2 }, color: "#5ff2ff", range: 6, intensity: 1.3 });
     const camera = new FreeCamera("preview-camera", new Vector3(0, 1.0, 3.5), scene);
