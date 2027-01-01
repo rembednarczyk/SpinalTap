@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
-index 6ff2f3185..0c5e1c14b 100644
+index 6ff2f3185..3d9cd0ec2 100644
 --- a/packages/engine/src/npr/figure-neon.ts
 +++ b/packages/engine/src/npr/figure-neon.ts
 @@ -15,6 +15,8 @@ import type { NeonField } from "./neon-field";
@@ -11,7 +11,7 @@ index 6ff2f3185..0c5e1c14b 100644
  
  export const FIGURE_NEON_LOOK = {
    /** How high over the feet the light is read, how far round there and up from there (m). */
-@@ -46,7 +48,15 @@ export const FIGURE_NEON_LOOK = {
+@@ -46,7 +48,17 @@ export const FIGURE_NEON_LOOK = {
     * On the sheet shading (ADR-0142) skin and light cloth take the light as well, as a flat patch with a hard edge on the side to the sign: from which turn on,
     * how much of the paint goes to the light's colour, and how bright that is against the paint; the rim is on them too, so strong (`rim`).
     */
@@ -21,14 +21,16 @@ index 6ff2f3185..0c5e1c14b 100644
 +    /** What dark skin and dark cloth get of it whatever their paint is, and the share of the patch on cloth. */
 +    least: 0.12, cloth: 0.5,
 +    /** The second light lies on the other side of the figure: from which turn to that side on, how much of the paint goes to it, and within so much of the way round it goes over. */
-+    side: { from: 0.56, share: 0.6, turn: 0.12 },
++    side: { from: 0.6, share: 0.62, turn: 0.12, cloth: 0.55, hair: 0.25 },
++    /** Hair, of cards, has its rim from a greater turn on, and whole: the cards' own turning broke it into crumbs. */
++    hair: 0.12,
 +    /** The crowd's rim, whose boxes are rounded there. */
 +    crowd: 0.6,
 +  },
    rim: { light: [0.94, 1], toward: [-0.8, -0.1], near: [0.52, 0.56], far: [0.36, 0.42], over: [2.5, 4], broad: { near: [0.63, 0.66], far: [0.6, 0.66] }, soft: 0.3, behind: [-0.058, -0.046], bend: [7, 11], side: 0.25, gain: 1.12, share: 0.95, pale: 0.3 },
    /** What is painted this clear (its chroma, its brightness: from, to) keeps its own colour but for `share`: a bow, not cloth. */
    clear: { chroma: [0.5, 0.7], bright: [0.3, 0.42], share: 0 },
-@@ -69,12 +79,19 @@ uniform vec4 crowdNeonAt[${L.crowd}];
+@@ -69,12 +81,19 @@ uniform vec4 crowdNeonAt[${L.crowd}];
  uniform vec4 crowdNeonHue[${L.crowd}];
  varying vec4 vNeonFrom;
  varying vec3 vNeonHue;
@@ -48,7 +50,7 @@ index 6ff2f3185..0c5e1c14b 100644
    for (int i = 0; i < ${L.crowd}; i++) {
      float d = length(crowdNeonAt[i].xy - wp.xz);
      if (d < neonNear) {
-@@ -82,6 +99,9 @@ varying vec3 vNeonHue;
+@@ -82,6 +101,9 @@ varying vec3 vNeonHue;
        float s = max(max(crowdNeonHue[i].r, crowdNeonHue[i].g), crowdNeonHue[i].b);
        vNeonFrom = vec4(crowdNeonAt[i].z, crowdNeonHue[i].w, crowdNeonAt[i].w, s);
        vNeonHue = crowdNeonHue[i].rgb / max(s, 0.0001);
@@ -58,7 +60,7 @@ index 6ff2f3185..0c5e1c14b 100644
      }
    }
  #endif
-@@ -95,13 +115,38 @@ varying vec4 vNeonFrom;
+@@ -95,13 +117,38 @@ varying vec4 vNeonFrom;
  varying vec3 vNeonHue;
  #define figureNeonFrom vNeonFrom
  #define figureNeonHue vNeonHue
@@ -80,7 +82,7 @@ index 6ff2f3185..0c5e1c14b 100644
 +/** What a light of this hue makes of a colour: nearly as bright as it is, and never black. */
 +vec3 figureNeonLit(vec3 color, vec3 hue) {
 +  const vec3 eye = vec3(${pair(SEEN)});
-+  return hue * (dot(color, eye) * ${f(L.sheet.bright)} + ${f(L.sheet.least)}) / max(dot(hue, eye), 0.35);
++  return hue * min((dot(color, eye) * ${f(L.sheet.bright)} + ${f(L.sheet.least)}) / max(dot(hue, eye), 0.35), 1.0);
 +}
 +/** The second light: a flat patch down the side of the figure the first one is not on, whichever way it is seen. */
 +vec3 figureNeonAside(vec3 color, vec3 n, float held) {
@@ -97,7 +99,7 @@ index 6ff2f3185..0c5e1c14b 100644
  /** A character's colour with the neons' light on it; cloth = without its rim, paint = its own, toEye = dot(normal, to the eye). */
  vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float dist) {
    // No early return before them: they need every pixel of the quad.
-@@ -118,8 +163,9 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
+@@ -118,8 +165,10 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
    float pale = smoothstep(${pair(L.plane.paint)}, dot(paint, eye));
    vec3 lit = mix(cloth, color, pale) + (paint + 0.06) * figureNeonHue * smoothstep(${pair(L.plane.from)}, toward) * (1.0 - pale) * ${f(L.plane.gain)};
  #ifdef SHEET
@@ -105,11 +107,12 @@ index 6ff2f3185..0c5e1c14b 100644
 -  lit = mix(lit, figureNeonHue * shone, smoothstep(${pair(L.sheet.from)}, toward) * pale * held * ${f(L.sheet.share)});
 +  pale = max(pale, sheetSkin);
 +  lit = mix(lit, figureNeonLit(lit, figureNeonHue), smoothstep(${pair(L.sheet.from)}, toward) * mix(${f(L.sheet.cloth)}, 1.0, pale) * held * ${f(L.sheet.share)});
-+  lit = figureNeonAside(lit, n, held * mix(${f(L.sheet.cloth)}, 1.0, pale));
++  float hair = (1.0 - sheetSkin) * step(sheetKind.y, 0.0);
++  lit = figureNeonAside(lit, n, held * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
  #endif
    float away = smoothstep(${pair(L.rim.over)}, dist);
    vec2 edge = mix(vec2(${pair(L.rim.near)}), vec2(${pair(L.rim.far)}), away);
-@@ -129,7 +175,11 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
+@@ -129,13 +178,18 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
    float whole = mix(1.0, ${f(L.rim.pale)}, pale);
  #endif
  #ifdef FIGURE_NEON_CROWD
@@ -121,7 +124,15 @@ index 6ff2f3185..0c5e1c14b 100644
  #else
    float behind = dot(figureNeonAt - vWorldPos.xz, normalize(cameraPosition.xz - vWorldPos.xz));
    edge = mix(mix(vec2(1.0), mix(vec2(${pair(L.rim.broad.near)}), vec2(${pair(L.rim.broad.far)}), away), max(away, smoothstep(${pair(L.rim.behind)}, behind))), edge, smoothstep(${pair(L.rim.bend)}, bend));
-@@ -205,8 +255,30 @@ export const figureLightAt = (field: Pick<NeonField, "lightAt">, at: Place, hue:
+ #ifdef SHEET
+   // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
+-  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, pale);
++  edge += ${f(L.sheet.hair)} * hair;
++  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair));
+ #endif
+ #endif
+   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
+@@ -205,8 +259,30 @@ export const figureLightAt = (field: Pick<NeonField, "lightAt">, at: Place, hue:
    return { x: x / len, y: h / len, z: z / len, s: t * t * (3 - 2 * t), r, g, b };
  };
  
@@ -152,7 +163,7 @@ index 6ff2f3185..0c5e1c14b 100644
    at: { x: number; z: number };
    /** Its colour, where it was asked for and how long ago (s). */
    hue: Hue;
-@@ -231,8 +303,24 @@ export class FigureNeon {
+@@ -231,8 +307,24 @@ export class FigureNeon {
      private readonly night: () => number,
      /** Whether a place is under a building's roof: no light of the street in a room. */
      private readonly indoors: (at: Place) => boolean,
@@ -177,7 +188,7 @@ index 6ff2f3185..0c5e1c14b 100644
    /** The light on `who`, standing at `at`, `dt` seconds after the last frame; at once in a still (0), at the first sight and after a jump. */
    follow(who: object, at: Place, dt: number): FigureLight {
      const was = this.lit.get(who);
-@@ -248,6 +336,7 @@ export class FigureNeon {
+@@ -248,6 +340,7 @@ export class FigureNeon {
      to.s *= night;
      if (!was) {
        this.lit.set(who, { now: to, at: { x: at.x, z: at.z }, hue, asked: { ...asked, ago: out ? 0 : Infinity } });
@@ -185,7 +196,7 @@ index 6ff2f3185..0c5e1c14b 100644
        return to;
      }
      const { now } = was;
-@@ -259,22 +348,24 @@ export class FigureNeon {
+@@ -259,22 +352,24 @@ export class FigureNeon {
      for (const c of ["x", "y", "z", "r", "g", "b"] as const) now[c] += (to[c] - now[c]) * turn;
      now.s += (to.s - now.s) * k;
      if (now.s < 0.002 && to.s <= 0) now.s = 0;
@@ -212,7 +223,7 @@ index 6ff2f3185..0c5e1c14b 100644
    }
  }
  
-@@ -282,20 +373,23 @@ export class FigureNeon {
+@@ -282,20 +377,23 @@ export class FigureNeon {
  export class CrowdNeon {
    readonly at = new Array<number>(4 * L.crowd).fill(0);
    readonly hue = new Array<number>(4 * L.crowd).fill(0);
@@ -239,7 +250,7 @@ index 6ff2f3185..0c5e1c14b 100644
    }
  
    end(): void {
-@@ -308,6 +402,8 @@ export class CrowdNeon {
+@@ -308,6 +406,8 @@ export class CrowdNeon {
        // An empty place lies nowhere near.
        this.at.splice(o, 4, it?.x ?? 1e6, it?.z ?? 1e6, l.x / len, l.z / len);
        this.hue.splice(o, 4, l.r * l.s, l.g * l.s, l.b * l.s, l.y / len);
@@ -248,6 +259,64 @@ index 6ff2f3185..0c5e1c14b 100644
      }
    }
  }
+diff --git a/packages/engine/src/npr/line-art.ts b/packages/engine/src/npr/line-art.ts
+index 0673bfde2..296c8b87c 100644
+--- a/packages/engine/src/npr/line-art.ts
++++ b/packages/engine/src/npr/line-art.ts
+@@ -149,8 +149,8 @@ void main(void) {
+ export const shadeDefines = (on: boolean): string => (on ? "#define SHADED" : "");
+ 
+ /** All of the line art's defines: the contact shade and the normals' encoding. */
+-const lineDefines = (shade: boolean, encoded: boolean, painted: boolean): string =>
+-  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : ""].filter((d) => d).join("\n");
++const lineDefines = (shade: boolean, encoded: boolean, painted: boolean, sheet: boolean): string =>
++  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : "", sheet ? "#define SHEET_INK" : ""].filter((d) => d).join("\n");
+ 
+ export interface LineArtOptions {
+   /** Line weight at 720p; scaled with the render height. */
+@@ -164,6 +164,8 @@ export interface LineArtOptions {
+   readonly contactShade?: ContactShade | null;
+   /** The painted ink of the trial look (ADR-0143) and the light that colours it; today's line when absent. */
+   readonly painted?: InkLight | null;
++  /** The characters are in the sheet shading (ADR-0142): their hems have a line of their own. */
++  readonly sheet?: boolean;
+ }
+ 
+ /**
+@@ -185,6 +187,7 @@ export class LineArt {
+   enabled = true;
+   /** The painted ink of the trial look, null with today's line. */
+   private readonly painted: PaintedInk | null;
++  private readonly sheet: boolean;
+ 
+   constructor(
+     scene: Scene,
+@@ -213,6 +216,7 @@ export class LineArt {
+     const engine = scene.getEngine();
+     const painted = options.painted ? new PaintedInk(camera, options.painted) : null;
+     this.painted = painted;
++    this.sheet = options.sheet === true;
+     const stepOf = (height: number): number => Math.max(1, (thickness * height) / 720);
+     const reach = painted ? new InkReachPass(scene, camera, gbuffer, { encodedNormals: encoded, halfDepth: halfDepth(lite ? formats : {}, caps), step: stepOf }) : null;
+     // In front of the line art on the camera, so it is built first.
+@@ -229,7 +233,7 @@ export class LineArt {
+       undefined,
+       undefined,
+       undefined,
+-      lineDefines(this.shadeOn, encoded, painted !== null),
++      lineDefines(this.shadeOn, encoded, painted !== null, this.sheet),
+     );
+     this.postProcess.onApply = (effect) => {
+       const w = engine.getRenderWidth();
+@@ -276,7 +280,7 @@ export class LineArt {
+       pass.colourSource.samples = 1;
+       pass.detach(this.camera);
+     }
+-    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null));
++    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null, this.sheet));
+   }
+ 
+   /** Keeps a mesh out of the line pass (glow sprites, rain, VFX). */
 diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
 index 5bf5f4334..41750e4ad 100644
 --- a/packages/engine/src/npr/neon-field.ts
@@ -326,6 +395,50 @@ index 5bf5f4334..41750e4ad 100644
 -    return out;
    }
  }
+diff --git a/packages/engine/src/npr/painted-ink.ts b/packages/engine/src/npr/painted-ink.ts
+index 042a5c614..ae45d8227 100644
+--- a/packages/engine/src/npr/painted-ink.ts
++++ b/packages/engine/src/npr/painted-ink.ts
+@@ -82,6 +82,8 @@ export const INK = {
+   face: [0.005, 0.04],
+   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
+   figure: [40, 75],
++  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), and to how far off. */
++  hem: { drop: [0.004, 0.006], to: [2.5, 4] },
+   /** What the haze takes of a line's strength where it is thickest. */
+   haze: 0.7,
+ } as const;
+@@ -243,7 +245,16 @@ vec4 figureLine(vec3 n, float d, float alpha) {
+     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
+   }
+   float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
+-  return vec4(max(outline, smoothstep(lineParams.z, lineParams.z * 1.6, nEdge)), outline, behind, person);
++  float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);
++#ifdef SHEET_INK
++  // A sleeve's end over the arm, a few millimetres of depth: the turn of its hem, a pixel wide, came out as a row of dots.
++  float near1 = 1.0 - smoothstep(${f(INK.hem.to[0])}, ${f(INK.hem.to[1])}, d);
++  if (near1 > 0.0 && person > 0.5) {
++    float drop = max(depthAt(vUV + vec2(o.x, 0.0)) + depthAt(vUV - vec2(o.x, 0.0)), depthAt(vUV + vec2(0.0, o.y)) + depthAt(vUV - vec2(0.0, o.y))) - 2.0 * d;
++    crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * near1);
++  }
++#endif
++  return vec4(max(outline, crease), outline, behind, person);
+ }
+ 
+ /** How much of a character's outline is lit: before the dark, not before a shop window, and from some way off. */
+diff --git a/packages/engine/src/npr/scene-passes.ts b/packages/engine/src/npr/scene-passes.ts
+index dc2d06c34..633c857d6 100644
+--- a/packages/engine/src/npr/scene-passes.ts
++++ b/packages/engine/src/npr/scene-passes.ts
+@@ -29,7 +29,7 @@ export const buildScenePasses = (scene: Scene, camera: Camera, { materials, qual
+   if (materials.cityLook.wet && tier.lineArt) new WetMirrorPass(scene, camera, { materials, quality, depth: () => lineArt?.geometryBuffer ?? null });
+   paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan, ambient: () => materials.currentRig.ambient });
+   if (!tier.lineArt) return null;
+-  lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials) });
++  lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials), sheet: materials.sheet });
+   lineArt.geometryBuffer.renderTransparentMeshes = false;
+   leafWindInDepth(lineArt.geometryBuffer, materials.wind);
+   return lineArt;
 diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
 index ef0bddf9b..caf9a583f 100644
 --- a/packages/engine/src/npr/sheet-tones.ts
@@ -443,7 +556,7 @@ index 90bcbaee4..16dcea6c8 100644
  
    apply(m: ShaderMaterial): void {
 diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
-index 3223b2f59..4c80cda73 100644
+index 3223b2f59..cc3a7636e 100644
 --- a/packages/engine/src/npr/toon-shader-light.ts
 +++ b/packages/engine/src/npr/toon-shader-light.ts
 @@ -17,7 +17,13 @@ export const SHEET_LOOK = {
@@ -456,7 +569,7 @@ index 3223b2f59..4c80cda73 100644
 +  dark: [0.04, 0.24],
 +  /** From which turn to the sun on a figure's own shadow counts. */
 +  own: 0.1,
-+  /** The wet street's light under an umbrella: its share of the district's tint on the sides turned to the key and from it. */
++  /** The wet street's light under an umbrella: its share of the district's tint on the wedges turned one way and the other. */
 +  under: [0.3, 0.15],
    /** In the sun's full day the sky is white: a garment is the colour the catalogue gives it. How white, and at which light of the sky that begins and is whole. */
    day: { white: 0.95, from: 1.15, to: 1.55 },
@@ -507,13 +620,13 @@ index 3223b2f59..4c80cda73 100644
    vec3 paint = albedo * mix(mix(shaded, darkest, deep), toned, moon);
 +#if defined(SHEET_VERTEX_TONE) && defined(DUSK)
 +  // Under an umbrella: black without the street's light from below.
-+  spec += mix(rimColor, rimTint.rgb, rimTint.a) * mix(${f(S.under[0])}, ${f(S.under[1])}, deep) * smoothstep(0.72, 0.8, -n.y) * (1.0 - sheetSkin) * duskNow.x;
++  spec += mix(rimColor, rimTint.rgb, rimTint.a) * mix(${f(S.under[0])}, ${f(S.under[1])}, step(0.0, dot(n, sideWay))) * smoothstep(0.72, 0.8, -n.y) * (1.0 - sheetSkin) * duskNow.x;
 +#endif
  #else
    // Shadow side takes a cool tint instead of just getting darker (cel paint convention).
    vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
 diff --git a/packages/engine/src/renderer/crowd-puppet.ts b/packages/engine/src/renderer/crowd-puppet.ts
-index 3ceabe0ab..27511a6a5 100644
+index 3ceabe0ab..d8f8754b4 100644
 --- a/packages/engine/src/renderer/crowd-puppet.ts
 +++ b/packages/engine/src/renderer/crowd-puppet.ts
 @@ -54,6 +54,9 @@ const norm = (a: V3): V3 => {
@@ -544,7 +657,7 @@ index 3ceabe0ab..27511a6a5 100644
      ];
      const mid: V3 = [cx, (y0 + y1) / 2, cz + dz1 / 2];
 +    const body = this.round > 0 && Math.min(w0, d0) > 0.05 && y1 - y0 > 0.05;
-+    const lean = (p: V3, n: V3): V3 => (body ? norm([n[0] + (this.round * (p[0] - cx)) / (w0 / 2), n[1], n[2] + (this.round * (p[2] - mid[2])) / (d0 / 2)]) : n);
++    const lean = (p: V3, n: V3): V3 => (body ? norm([n[0] + this.round * Math.sign(p[0] - cx), n[1], n[2] + this.round * Math.sign(p[2] - mid[2])]) : n);
      for (let k = 0; k < 4; k++) {
        const k2 = (k + 1) % 4;
        const a = b[k] as V3;
@@ -590,3 +703,41 @@ index 8cb3885df..9e1c5415f 100644
        this.min.set(Math.min(this.min.x, p.x - PAD), Math.min(this.min.y, p.y - 0.2), Math.min(this.min.z, p.z - PAD));
        this.max.set(Math.max(this.max.x, p.x + PAD), Math.max(this.max.y, p.y + TOP), Math.max(this.max.z, p.z + PAD));
      }
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index 0b42c22bf..17bebeff3 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -16,6 +16,7 @@ import { markSolid } from "../npr/cut-outs";
+ import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
+ import { leggingsOn } from "./model-coverings";
+ import type { PresetName } from "../npr/presets";
++import { fringeShades } from "./fringe-shade";
+ import { type SourceMaterial, readSourceMaterial } from "./source-material";
+ import { importedWith, type ToonMaterials } from "../npr/toon-material";
+ import { FaceRig } from "./face";
+@@ -168,6 +169,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
+   const dropped: AbstractMesh[] = [];
+   const read = new Set<BaseTexture>();
+   let nextDataId = 0;
++  const shades = materials.sheet ? fringeShades(container) : null;
+   const lining = container.meshes.map((m) => (m.material ? readSourceMaterial(m.material).lining : null)).find((l) => l !== null);
+   for (const mesh of container.meshes) {
+     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
+@@ -175,7 +177,8 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
+     // The loader marks a mesh with COLOR_0 as blended by it: `kaito.vrm` drew after everything solid and
+     // without its depth, so its front hair and irises lay behind the face and no ink was drawn (G-2006).
+     if (!vertexColors) mesh.hasVertexAlpha = false;
+-    const own = readSourceMaterial(mesh.material);
++    const file = readSourceMaterial(mesh.material);
++    const own = file.shade ? file : { ...file, shade: shades?.get(mesh) ?? null };
+     const source = lining && own.part === "skin" ? { ...own, leggings: leggingsOn(mesh, lining, true) } : own;
+     replaced.add(mesh.material);
+     if (source.hidden) {
+@@ -219,6 +222,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
+   for (const old of replaced) (old as { dispose?: (a?: boolean, b?: boolean) => void }).dispose?.(false, false);
+   container.materials.length = 0;
+   releaseUnreadTextures(container, read);
++  if (shades) container.textures.push(...shades.values());
+ };
+ 
+ /**

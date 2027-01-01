@@ -1,0 +1,43 @@
+// @ts-nocheck
+import { readFileSync, writeFileSync } from "node:fs";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { it, vi } from "vitest";
+import { Scene, Vector3, VertexBuffer } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { CharacterViews } from "../src/renderer/character-views";
+import { toonSourceOf } from "../src/renderer/model-library";
+import { readModelFile } from "./game-models";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+
+const W = "/root/wzor-seki/wejscie/";
+it("dump", async () => {
+  vi.stubGlobal("fetch", (url) => {
+    const b = url.endsWith("seki.vrm") ? new Uint8Array(readFileSync(process.env.MODEL || W + "dist-po/models/seki.vrm")) : readModelFile(url.replace(/^\.\/garments\//, "../garments/"));
+    return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
+  });
+  const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json")));
+  const out = { runs: {} };
+  for (const run of [["stoi", 0, 0, 5], ["chod", 1.6, 0, 3], ["bieg", 3.5, 0, 3], ["kuca", 0, 1, 3], ["kuca-chod", 1.2, 1, 3]]) {
+    const [name, speed, crouch, dur] = run;
+    const scene = new Scene(new NullEngine());
+    const views = new CharacterViews({ scene, materials: new ToonMaterials(scene), shadow: { addCaster: () => undefined }, camera: { camera: { position: new Vector3(2, 1.6, 2) }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined }, cameraTarget: () => 1, lift: () => 0 });
+    views.setCharacterModels(GAME);
+    views.spawn(1, { kind: "heroine" }, { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+    views.setAppearance(1, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: { tint: "jacket-hebi", attachments: [{ point: "chest", mesh: "jacket-techwear" }] }, legs: { tint: "cargo" } }, implants: [] });
+    for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
+    for (let i = 0; i < 60; i++) { views.update(1 / 60); await new Promise((ok) => setTimeout(ok, 15)); }
+    setWeaponDrawn(views.rigOf(1), false, true);
+    let z = 0; const frames = [];
+    const pick = () => scene.meshes.filter((q) => q.isEnabled() && q.skeleton && q.getTotalVertices() > 0);
+    for (let i = 0; i < dur * 60; i++) {
+      z += speed / 60; views.move(1, { position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed, crouch }); views.update(1 / 60);
+      if (i < 60 || i % 8) continue;
+      frames.push(pick().map((q) => { q.skeleton.prepare(true); const w = q.computeWorldMatrix(true), d = q.getPositionData(true, true), o = []; for (let k = 0; k < d.length; k += 3) { const v = Vector3.TransformCoordinates(new Vector3(d[k], d[k + 1], d[k + 2]), w); o.push(+v.x.toFixed(5), +v.y.toFixed(5), +(v.z - z).toFixed(5)); } return o; }));
+    }
+    const ms = pick();
+    out.meshes ??= ms.map((q) => ({ n: q.name, part: toonSourceOf(q)?.source.part ?? null, g: toonSourceOf(q)?.source.garment ?? null, side: q.sideOrientation, i: [...q.getIndices()], b: [...q.getVerticesData(VertexBuffer.PositionKind)], nn: [...q.getVerticesData(VertexBuffer.NormalKind)], j: [...q.getVerticesData(VertexBuffer.MatricesIndicesKind)], w: [...q.getVerticesData(VertexBuffer.MatricesWeightsKind)], bones: q.skeleton.bones.map((b) => b.name) }));
+    out.runs[name] = frames;
+    scene.dispose();
+  }
+  writeFileSync(W + `hebi/${process.env.NAZWA || "przed"}.json`, JSON.stringify(out));
+}, 110000);
