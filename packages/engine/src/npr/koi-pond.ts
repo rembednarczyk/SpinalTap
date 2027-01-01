@@ -21,8 +21,8 @@ export const POND = {
   past: 0.8,
   /** The bar's door between its windows, in the wall's own metres: its middle along it, its frame's half width and its frame's top. The frame has no underside, so the wall in it shows as a slit over the door: dark, not water. */
   door: { u: 10.8, half: 1.24, top: 1.76 },
-  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how much of its light its water gives there and how much of its colour it loses: at full it outshone the bar. */
-  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: 0.8, pale: 0.35 },
+  /** Its place over the street (world m) for the wet street that mirrors it, along the wall, the wall's face, its foot and top; how many times its light its water gives there, on mere wet stone and in what stands on it (one strength for both left it bright in the puddles and out between them), how much of its colour it loses, the brush's bands on it, fainter than elsewhere (`WET_MIRROR_LOOK.bands`), for its panes are to be read in the stone, and how many times its light a phone's street has of it. */
+  street: { x: [309.9, 325.7], z: -94, y: [1, 4.1], gives: { stone: 3.5, water: 0.85 }, pale: 0.2, bands: { dark: 0.85, more: 0.15 }, phone: 1.9 },
 } as const;
 
 /** The seconds the fish swim by. */

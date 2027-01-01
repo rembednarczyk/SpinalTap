@@ -107,8 +107,8 @@ describe("the march", () => {
 
   it("meets a thing as deep as 1.1 m behind its front, and more far off", () => {
     // A lit board over the street on this side of the place: the ray goes up behind it.
-    const board = (z: number, dz: number, y: number): number => mirrors({ boxes: [{ lo: [-9, y, z - dz], hi: [9, y + 0.4, z - dz + 0.05], color: PINK }], mark: () => WATER, down: 0.2 }, z);
-    for (const [z, dz, y] of [[2, 0.2, 0.8], [2, 0.8, 0.8], [5, 0.8, 0.4], [8, 0.5, 0.4]] as const) expect(board(z, dz, y), `${z} ${dz}`).toBeGreaterThan(0.75);
+    const board = (z: number, dz: number, y: number): number => mirrors({ boxes: [{ lo: [-9, y, z - dz], hi: [9, y + 0.4, z - dz + 0.05], color: PINK }], mark: () => WATER, down: 0.2 }, z) / strip(band([0.5, z], Math.hypot(0.5, 1.6, z), 1.6));
+    for (const [z, dz, y] of [[2, 0.2, 0.8], [2, 0.8, 0.8], [5, 0.8, 0.4], [8, 0.5, 0.4]] as const) expect(board(z, dz, y), `${z} ${dz}`).toBeGreaterThan(1);
   });
 
   it("still goes on from an eye as low as 60 cm to what stands far down the street", () => {
@@ -116,7 +116,7 @@ describe("the march", () => {
     for (const mark of [STONE, WATER]) expect(mirrors({ ...low, mark: () => mark }, 25)).toBeGreaterThan(1);
     // Lower still the lean of the stone would send some rays into it: they go flat over it.
     const lying: WetScene = { eye: [0, 0.15, 0], boxes: [{ lo: [-90, 0, 45], hi: [90, 3, 46], color: PINK }] };
-    expect(red(traced(lying, ...seenAt(lying, [7.38, 0, 15])))).toBeGreaterThan(0.03);
+    expect(red(traced(lying, ...seenAt(lying, [7.38, 0, 15]))) / strip(band([7.38, 15], Math.hypot(7.38, 0.15, 15), 0.15))).toBeGreaterThan(0.05);
   });
 });
 

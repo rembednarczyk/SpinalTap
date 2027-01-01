@@ -438,8 +438,8 @@ ${grid ? "  vec3 air = wetGrid(p, r) * sky.a;" : ""}
     // The brush's bands lie on what is seen; on the grid's soft light they would be blots with a rim.
     vec3 seen = sum / all;
     float pond = pondOn(p + r * hit, seen) * sky.a;
-    seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, ${f(POND.street.gives)}, pond);
-    light = mix(none, seen * (${f(L.bands.dark)} + ${f(L.bands.more)} * step(${f(L.bands.from)}, roll)), held);
+    seen = mix(seen, vec3(dot(seen, ${EYE})), ${f(POND.street.pale)} * pond) * mix(1.0, mix(${f(POND.street.gives.stone)}, ${f(POND.street.gives.water)}, water), pond);
+    light = mix(none, seen * (mix(${f(L.bands.dark)}, ${f(POND.street.bands.dark)}, pond) + mix(${f(L.bands.more)}, ${f(POND.street.bands.more)}, pond) * step(${f(L.bands.from)}, roll)), held);
   }
 ${grid ? `  light = max(light, air * ${f(L.faint.more)} * smoothstep(${L.faint.past.map(f).join(", ")}, hit) * (1.0 - smoothstep(${L.faint.far.map(f).join(", ")}, away)) * smoothstep(${L.faint.from.map(f).join(", ")}, wetNoise(vec2(atan(look.y, look.x) * ${f(L.faint.many)}, away * ${f(L.faint.long)})) * (0.7 + 0.6 * roll)));
 ` : ""}  gl_FragColor = vec4(wetPack(min(light, vec3(7.0))), 1.0);
