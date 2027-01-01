@@ -163,6 +163,12 @@ describe("a walker by a delivery van that stands for the player (G-2306)", () =>
       }
   });
 
+  it("come up against its rear it goes round it as well, while one the van will drive away from walks on (G-2325)", () => {
+    const at = -VAN.l - 0.36;
+    expect(step(walker(at, 0), stands)).not.toBeNull();
+    for (const goes of [{ blocked: 3.9 }, { blocked: 4.1, v: 0.1 }]) expect(step(walker(at, 0), van(goes))).toBeNull();
+  });
+
   it("close by its side it goes along it and off it", () => {
     for (const side of [1, -1]) {
       const close = step(walker(1, side * (VAN.w + 0.36)), stands)!;
