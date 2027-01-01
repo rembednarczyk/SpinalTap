@@ -6,7 +6,10 @@
  */
 
 /** How far in under the flaps the cloth goes on from their edge (m), ... */
-const UNDER = 0.07;
+const UNDER = 0.05;
+/** ... and how far over the hips, where they hang back further: so much (m) of the opening's height from its foot. */
+const UNDER_HIPS = 0.07;
+const HIPS = 0.15;
 /** ... and how much it is drawn in where the jacket is over it (m). */
 const TUCK = 0.006;
 /** An edge of the jacket is the opening's when it rises at least so much of its length; the hem's goes round. */
@@ -88,7 +91,13 @@ export const collarsUnder = (at: Points, indices: ArrayLike<number>, top: number
 };
 
 /** Whether a vertex of the cloth is near enough to the opening to stay drawn. */
-export const byOpening = (opening: Float32Array, at: Points): ((v: number) => boolean) => (v) => {
+export const byOpening = (opening: Float32Array, at: Points): ((v: number) => boolean) => {
+  const hips = opening.reduce((low, y, i) => (i % 3 === 1 ? Math.min(low, y) : low), Infinity) + HIPS;
+  return (v) => isBy(opening, at, v, at[v * 3 + 1]! < hips ? UNDER_HIPS : UNDER);
+};
+
+/** Whether a vertex is within `under` (m) of an edge of the opening. */
+const isBy = (opening: Float32Array, at: Points, v: number, under: number): boolean => {
   for (let e = 0; e < opening.length; e += 6) {
     let [along, long] = [0, 0];
     for (let a = 0; a < 3; a++) {
@@ -99,7 +108,7 @@ export const byOpening = (opening: Float32Array, at: Points): ((v: number) => bo
     const t = long > 0 ? Math.min(1, Math.max(0, along / long)) : 0;
     let off = 0;
     for (let a = 0; a < 3; a++) off += (at[v * 3 + a]! - opening[e + a]! - t * (opening[e + 3 + a]! - opening[e + a]!)) ** 2;
-    if (off < UNDER * UNDER) return true;
+    if (off < under * under) return true;
   }
   return false;
 };
