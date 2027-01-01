@@ -1,0 +1,33 @@
+import { gra } from '/tmp/claude-0/s/999399459739/scratchpad/pm/lib.mjs';
+import { writeFileSync } from 'node:fs';
+const g = await gra('/tmp/claude-0/s/999399459739/scratchpad/pm/kabury/dist-po','weather=clear&crowd=off&traffic=off',{w:1280,h:720,godzina:13});
+const p=g.page; const save=(n,u)=>{writeFileSync('/tmp/claude-0/s/999399459739/scratchpad/oc/'+n+'.png',Buffer.from(u.slice(u.indexOf(',')+1),'base64'));console.log(n)};
+try {
+  await p.evaluate(()=>{ const s=window.__seki; globalThis.__kadr=null;
+    const {inventory:inv,equipment,ammo}=s.session.saves.snapshot().domain;
+    const w=(uid,def,loaded)=>({uid,def,rarity:'common',level:1,loaded,mods:{}});
+    s.jump({inventory:{...inv,items:[...inv.items,w('i89','unity9',12),w('i90','tessen_ar5',30),w('i92','shirasaya',0)],nextUid:94},equipment:{...equipment,secondary:'i89',primary:'i90',melee:'i92',active:'secondary'},ammo:{...ammo,'9mm':48}});
+    s.teleport(316.5,-80,3.4); s.step(5);
+    globalThis.cap=async(view)=>{ const kl=()=>new Promise(r=>requestAnimationFrame(r)); if(view)s.view(view[0],view[1]);else s.view(null); const od=s.frames(),t=performance.now(); while(!(s.frames()>od+1&&s.citySettled()&&s.modelsLoading()===0)&&performance.now()-t<120000)await kl(); return s.capture(); };
+    globalThis.rel=(fwd,right,up,tup)=>{const e=s.session.sim.player(),q=e.position,y=e.yaw,f=[Math.sin(y),Math.cos(y)],r=[Math.cos(y),-Math.sin(y)];return [{x:q.x+f[0]*fwd+r[0]*right,y:q.y+up,z:q.z+f[1]*fwd+r[1]*right},{x:q.x,y:q.y+tup,z:q.z}]};
+    const e=s.session.sim.player(); if(!e.combatant.holstered) s.step(1,{toggleWeapon:true}); for(let i=0;i<70;i++)s.step(1);
+  });
+  const info=()=>p.evaluate(()=>{const s=window.__seki,e=s.session.sim.player();return JSON.stringify({h:e.combatant.holstered,d:e.combatant.drawing,pos:e.position,yaw:e.yaw})});
+  console.log(await info());
+  save('o1', await p.evaluate(()=>cap()));
+  await p.evaluate(()=>{const s=window.__seki; for(let i=0;i<44;i++){s.step(1,{moveZ:1,sprint:true});}});
+  save('o2', await p.evaluate(()=>cap(rel(-1.5,1.5,1.3,1.0))));
+  await p.evaluate(()=>{const s=window.__seki; s.view(null); for(let i=0;i<80;i++)s.step(1,{crouch:true});});
+  save('o3', await p.evaluate(()=>cap(rel(-0.9,1.7,0.95,0.7))));
+  await p.evaluate(()=>{const s=window.__seki; s.view(null); for(let i=0;i<60;i++)s.step(1); s.step(1,{toggleWeapon:true}); for(let i=0;i<7;i++)s.step(1);});
+  console.log(await info());
+  save('o4', await p.evaluate(()=>cap(rel(0.3,1.7,1.2,1.0))));
+  const ok=await p.evaluate(()=>{const s=window.__seki; s.view(null); const e=s.session.sim.player(); if(!e.combatant.holstered)s.step(1,{toggleWeapon:true}); for(let i=0;i<60;i++)s.step(1); return s.seatInNearestCar()});
+  console.log('auto',ok, await info());
+  await p.evaluate(()=>{const s=window.__seki; for(let i=0;i<30;i++)s.step(1);});
+  save('o5', await p.evaluate(()=>cap(rel(0.5,-2.3,1.5,0.9))));
+  const en=await p.evaluate(()=>{const s=window.__seki,q=s.session.sim.player().position; return [...s.session.sim.world].filter(e=>e.view?.kind==='enemy').map(e=>({id:e.id,v:e.view,x:e.position.x,y:e.position.y,z:e.position.z,yaw:e.yaw,d:Math.round(Math.hypot(e.position.x-q.x,e.position.z-q.z)),w:e.combatant?.weapon,h:e.combatant?.holstered})).sort((a,b)=>a.d-b.d).slice(0,12)});
+  console.log(JSON.stringify(en));
+  const e=en.find(x=>x.v.preset!=='ganger'&&x.d<300)??en[0];
+  if(e) save('o6', await p.evaluate((e)=>{const f=[Math.sin(e.yaw),Math.cos(e.yaw)],r=[f[1],-f[0]]; return cap([{x:e.x-f[0]*1.5+r[0]*1.5,y:e.y+1.4,z:e.z-f[1]*1.5+r[1]*1.5},{x:e.x,y:e.y+1,z:e.z}]);},e));
+} finally { await g.stop(); }

@@ -1,0 +1,10 @@
+import { readFileSync, writeFileSync } from "node:fs";
+const f=new URL("shots.json",import.meta.url); const S=JSON.parse(readFileSync(f));
+const J = (tint, mesh) => ({ torso: { tint, attachments: [{ point: "chest", mesh }] } });
+const A = (primary, secondary, melee, active, garments = {}) => ({ weapons: { primary, secondary, melee, active }, garments, implants: [] });
+const hebi = { ...J("jacket-hebi", "jacket-techwear"), legs: { tint: "cargo" } };
+const e={ kind:"enemy", preset:"ganger", enforcer:true, look:735142254 };
+const fig=(look,yaw,i,n,o={})=>({view:e,look,yaw,drawn:true,at:[((n-1)/2-i)*.85,0,0],...o});
+const pmY=[1.57,2.3,2.9,-1.57,0.4,-0.8];
+S.straz={figs:pmY.map((y,i)=>fig(A("smg",null,null,"primary",hebi),y,i,6)),from:[0,1.35,6.2],to:[0,1.05,0],fov:.2,w:1800,h:560,steps:150};
+writeFileSync(f,JSON.stringify(S));

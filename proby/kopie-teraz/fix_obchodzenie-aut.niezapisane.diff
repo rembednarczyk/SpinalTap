@@ -84,3 +84,33 @@ index 83e8c7832..50e06cdff 100644
      }
    ]
  }
+diff --git a/packages/sim/test/round-cars.test.ts b/packages/sim/test/round-cars.test.ts
+index 1d79de926..312a58e51 100644
+--- a/packages/sim/test/round-cars.test.ts
++++ b/packages/sim/test/round-cars.test.ts
+@@ -135,6 +135,25 @@ describe("the walk round the cars standing on the way", () => {
+     expect(askew(-0.03)).toEqual({ x: expect.closeTo(0, 1), z: expect.closeTo(3.45, 1) });
+   });
+ 
++  it.each([[0], [0.5], [2.1]])("gets in between two bumpers as between two sides, and up to one by a car alone from off it: the street at %f rad", (yaw) => {
++    const turned = (x: number, z: number): P => ({ x: x * Math.cos(yaw) + z * Math.sin(yaw), z: z * Math.cos(yaw) - x * Math.sin(yaw) });
++    const here = (x: number, z: number) => ({ x: expect.closeTo(turned(x, z).x, 2), z: expect.closeTo(turned(x, z).z, 2) });
++    const way = (from: P, to: P, ...cars: P[]) => {
++      const f = turned(from.x, from.z);
++      return roundCars(ctxWith(...cars.map((c) => car(turned(c.x, c.z).x, turned(c.x, c.z).z, yaw))), at(f.x, f.z), turned(to.x, to.z));
++    };
++    // Bumper to bumper 0.7 m apart, she a hair nearer either; from the left and from the right.
++    const row = [{ x: 0, z: -2.65 }, { x: 0, z: 2.65 }];
++    for (const side of [-1, 1]) for (const z of [-0.03, 0.03]) {
++      expect(way({ x: side * 3, z: 1 }, { x: 0, z }, ...row), `${side}, ${z}`).toEqual(here(side * 1.45, 0));
++      expect(way({ x: side * 1.45, z: 0 }, { x: 0, z: 0 }, ...row)).toEqual(here(side * 1.25, 0));
++    }
++    // Side to side, she a hair nearer either.
++    for (const x of [-0.03, 0.03]) expect(way({ x: 0.3, z: -6 }, { x, z: 0 }, { x: -1.35, z: 0 }, { x: 1.35, z: 0 })).toEqual(here(0, -2.75));
++    // By one car's side or bumper, with room off it, straight up to her.
++    for (const to of [{ x: 1.2, z: 0.5 }, { x: -1.2, z: 0.5 }, { x: 0.5, z: 2.5 }, { x: 0.5, z: -2.5 }]) expect(way({ x: to.x * 3, z: to.z * 3 }, to, { x: 0, z: 0 })).toEqual(here(to.x, to.z));
++  });
++
+   it("goes by the side with room for a body between the car and a wall, and has no way with none", () => {
+     const right = wall(1.6, 2, -2, 14);
+     const { p, left } = walk(ctxWith(car(0, 6), right), { x: 0.6, z: 0 }, { x: 0.6, z: 12 });
