@@ -176,7 +176,9 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
     // The loader marks a mesh with COLOR_0 as blended by it: `kaito.vrm` drew after everything solid and
     // without its depth, so its front hair and irises lay behind the face and no ink was drawn (G-2006).
     if (!vertexColors) mesh.hasVertexAlpha = false;
-    const file = readSourceMaterial(mesh.material);
+    const named = readSourceMaterial(mesh.material);
+    // A head in the same skin as the body (`seki.vrm`) is a face by its mesh alone.
+    const file = named.tone === "skin" && /\bface(\b|_)/i.test(mesh.name) ? { ...named, tone: "face" as const } : named;
     const own = file.shade ? file : { ...file, shade: shades?.get(mesh) ?? null };
     const source = lining && own.part === "skin" ? { ...own, leggings: leggingsOn(mesh, lining, true) } : own;
     replaced.add(mesh.material);
