@@ -100,6 +100,9 @@ describe("Loadouts", () => {
     expect(enabled(scene, "long")).toEqual([]);
     expect(enabled(scene, "model")).toEqual(["hero-model-pistol"]);
     expect(scene.getTransformNodeByName("hero-model-pistol")!.parent!.name).toBe("hero-bone-fist");
+    settle(rig, false);
+    loadouts.update(rig);
+    expect(enabled(scene, "model")).toEqual([]);
   });
 
   it("carries the melee weapon on the left hip until it is drawn", () => {

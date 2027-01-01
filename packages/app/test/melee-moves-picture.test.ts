@@ -36,6 +36,7 @@ const BLOWS: Readonly<Record<string, () => BodyFrame>> = {
   punch: () => fightFrame(BODY_CLIPS.punch, impactOf(BODY_CLIPS.punch), false),
   punchCross: () => fightFrame(BODY_CLIPS.punchCross, impactOf(BODY_CLIPS.punchCross), false),
   uppercut: () => fightFrame(BODY_CLIPS.uppercut, MOVE_IMPACT.uppercut, false, 0),
+  kickKnee: () => fightFrame(BODY_CLIPS.kickKnee, MOVE_IMPACT.kickKnee, false, 0),
   kickRound: () => fightFrame(BODY_CLIPS.kickRound, MOVE_IMPACT.kickRound, false, 0),
   kickFlying: () => fightFrame(BODY_CLIPS.kickFlying, MOVE_IMPACT.kickFlying, false, 0),
 };
@@ -60,13 +61,8 @@ describe("each move plays its own clip, from the simulation to the figure (ADR-0
     g.step(1, { ...sprint, fire: true });
     toBlow(g, g.p, sprint);
     expect(g.p.melee!.move).toBe("kick");
-    expect(clipOf(g.rig())).toBe("kickFlying");
-    // The straight leg of the flying kick in her view too (G-2368).
-    const straight = (): number => {
-      const { thigh, shin } = kickInView(viewSwing())!;
-      return Vector3.Dot(thigh.along, shin.along);
-    };
-    expect(straight()).toBeGreaterThan(0.93);
+    expect(clipOf(g.rig())).toBe("kickKnee");
+    const knee = kickInView(viewSwing())!;
     g.step(70);
     expect(viewSwing()).toBeNull();
     expect(kickInView(viewSwing())).toBeNull();
@@ -76,7 +72,10 @@ describe("each move plays its own clip, from the simulation to the figure (ADR-0
     g.step(1, { fire: true });
     toBlow(g, g.p, {});
     expect(clipOf(g.rig())).toBe("kickFlying");
-    expect(straight()).toBeGreaterThan(0.93);
+    // The straight leg of the flying kick in her view, not the bent knee.
+    const flying = kickInView(viewSwing())!;
+    expect(Vector3.Dot(flying.thigh.along, flying.shin.along)).toBeGreaterThan(0.93);
+    expect(Vector3.Dot(knee.thigh.along, knee.shin.along)).toBeLessThan(0.3);
     g.step(70);
 
     for (let i = 0; i < 90 && g.p.melee!.move !== "heavy"; i++) g.step(1, { fire: true });

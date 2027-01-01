@@ -14,8 +14,8 @@ import type { LightingRig } from "./lighting";
 
 /** The define of the pass and of the materials, which mark the characters and the lights. */
 export const PAINTED_INK = "PAINTED_INK";
-/** The alpha the scene's target holds: 1 the world, `figure` a character, `firm` a thing drawn in the characters' line, `glow` a light. */
-export const INK_MARK = { figure: 0.875, firm: 0.925, glow: 0 } as const;
+/** The alpha the scene's target holds: 1 the world, `figure` a character, `gleam` a gleam on its glasses, which has no line (sheet shading, ADR-0142), `firm` a thing drawn in the characters' line, `glow` a light. */
+export const INK_MARK = { figure: 0.875, gleam: 0.83, firm: 0.925, glow: 0 } as const;
 /**
  * Reading the marks back. A pixel on an edge holds a mix of two, in halves or in quarters: `QualityTier.msaa` asks for two
  * samples and the driver may give four. The depth and the normals have one sample, so half of every edge lies on such pixels,
@@ -23,12 +23,13 @@ export const INK_MARK = { figure: 0.875, firm: 0.925, glow: 0 } as const;
  * over `world` the bare world; down to `figure` a character's edge before the world; down to `tinge` the world with a
  * quarter of a light in it; below, a light, but for the character's own edge before a light (`mixes`, each give or take its
  * second number). Under `pure` nothing else has a part in the pixel. `firm` reads as a figure in all of its mixes as well;
- * from `person` down a pixel is a character's alone.
+ * from `person` down a pixel is a character's alone, and from `gleam` down it is a gleam's.
  */
 export const INK_READ = {
   world: 0.985,
   person: 0.9,
   figure: 0.8,
+  gleam: 0.86,
   tinge: 0.7,
   mixes: [[INK_MARK.figure * 0.75, 0.04], [INK_MARK.figure * 0.5, 0.03], [INK_MARK.figure * 0.25, 0.015]],
   pure: 0.1,
@@ -48,6 +49,9 @@ export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
   gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : duskFirm(kept, dist) > 0.0 ? ${INK_MARK.firm} : 1.0);
 #else
   gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : 1.0);
+#endif
+#ifdef SHEET
+  if (dot(vNormal, vNormal) < 0.5) gl_FragColor.a = ${INK_MARK.gleam};
 #endif
 `;
 
@@ -82,6 +86,10 @@ export const INK = {
   face: [0.005, 0.04],
   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
   figure: [40, 75],
+  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are; `lock`: the most that hair stands off the face under it (m, from, to). */
+  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2], lock: [0.05, 0.08] },
+  /** What a line within a character's skin loses on the sheet shading, and from how far off (m). */
+  bare: { less: 0.6, from: [2, 2.8] },
   /** What the haze takes of a line's strength where it is thickest. */
   haze: 0.7,
 } as const;
@@ -225,6 +233,11 @@ float inkPerson(float alpha) {
   return step(${f(INK_READ.figure)}, alpha) * step(alpha, ${f(INK_READ.person)});
 }
 
+/** Whether a mark is that of a gleam on a pair of glasses. */
+float inkGleam(float alpha) {
+  return inkPerson(alpha) * step(alpha, ${f(INK_READ.gleam)});
+}
+
 /** The characters' line, today's: x the line, y how much of it is an outline, z how bright it is behind that, w whether it is a character's. */
 vec4 figureLine(vec3 n, float d, float alpha) {
   vec2 o = texel * lineParams.x;
@@ -240,10 +253,53 @@ vec4 figureLine(vec3 n, float d, float alpha) {
     // The outermost pixel is a mix with what is behind it: the next one in says who it is.
     person = max(person, inkPerson(markAt(at)));
     dEdge = max(dEdge, gap);
+#ifdef SHEET_INK
+    float turned = 1.0 - dot(n, normalAt(at));
+    // What is a pixel or two wide (the frame of a pair of glasses) is a line itself: creases on both its sides broke it into dashes.
+    if (turned > lineParams.z && d < ${f(INK.hem.to[1])} && person > 0.5) {
+      vec2 to = at - vUV;
+      vec3 m = normalAt(at);
+      float wide = max(inkTurn(n, vUV + to * 3.0), inkTurn(n, vUV + to * 4.0)) * max(inkTurn(m, vUV - to * 2.0), inkTurn(m, vUV - to * 3.0));
+      turned *= step(0.5, wide);
+    }
+    nEdge = max(nEdge, turned);
+#else
     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
+#endif
   }
   float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
-  return vec4(max(outline, smoothstep(lineParams.z, lineParams.z * 1.6, nEdge)), outline, behind, person);
+  float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);
+#ifdef SHEET_INK
+  // A sleeve's end over the arm, a few millimetres of depth: the turn of its hem, a pixel wide, came out as a row of dots. Two things meet there, each of a colour
+  // of its own: a nose over its cheek has none, nor locks over locks, dark or in the light of a sign.
+  float near1 = 1.0 - smoothstep(${f(INK.hem.to[0])}, ${f(INK.hem.to[1])}, d);
+  if (near1 > 0.0 && person > 0.5) {
+    const vec3 eye = vec3(0.299, 0.587, 0.114);
+    for (int i = 0; i < 2; i++) {
+      vec2 to = i == 0 ? vec2(o.x, 0.0) : vec2(0.0, o.y);
+      float drop = depthAt(vUV + to) + depthAt(vUV - to) - 2.0 * d;
+      vec3 a = sceneAt(vUV + to * 2.0), b = sceneAt(vUV - to * 2.0);
+      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(0.03, 0.05, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(${f(INK.hem.unlike[0])}, ${f(INK.hem.unlike[1])}, length(a - b)));
+    }
+    // Hair over the face (warm, and the hair is not: a jaw over its neck has no such line), both with the head's own normals: its line lies on the skin as well, a pixel each side, so it is as broad all along.
+    for (int i = 0; i < 4; i++) {
+      vec2 to = i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y);
+      float lock = depthAt(vUV + to);
+      float drop = d - lock - max(lock - depthAt(vUV + to * 2.0), 0.0);
+      if (lock <= 0.0 || drop < ${f(INK.hem.drop[0])} || inkTurn(n, vUV + to) > 0.5 || inkGleam(markAt(vUV + to)) > 0.5) continue;
+      vec3 a = sceneAt(vUV - to), b = sceneAt(vUV + to * 2.0);
+      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(${f(INK.hem.lock[0])}, ${f(INK.hem.lock[1])}, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(0.03, 0.08, a.r - a.g) * (1.0 - smoothstep(0.03, 0.08, b.r - b.g)));
+    }
+  }
+#endif
+#ifdef SHEET_INK
+  crease *= 1.0 - inkGleam(alpha);
+  outline *= 1.0 - inkGleam(alpha);
+  // Skin from afar: a face a few pixels high has its eyes and its mouth, a turn of its planes is a stain there.
+  vec3 own = sceneAt(vUV);
+  crease *= 1.0 - ${f(INK.bare.less)} * person * smoothstep(${f(INK.bare.from[0])}, ${f(INK.bare.from[1])}, d) * smoothstep(0.03, 0.08, own.r - own.g) * smoothstep(0.0, 0.03, own.g - own.b);
+#endif
+  return vec4(max(outline, crease), outline, behind, person);
 }
 
 /** How much of a character's outline is lit: before the dark, not before a shop window, and from some way off. */

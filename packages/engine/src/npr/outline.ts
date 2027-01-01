@@ -1,4 +1,5 @@
-import { Color3, type AbstractMesh } from "../babylon";
+import { Color3, Material, Vector3, type AbstractMesh, type Mesh, type Scene } from "../babylon";
+import { isWorn } from "./sheet-tones";
 
 export const OUTLINE_COLOR = Color3.FromHexString("#07080c");
 export const OUTLINE_WIDTH = 0.018;
@@ -19,11 +20,74 @@ export const IMPORTED_OUTLINE_WIDTH = 0.006;
 /** The same on a coat with loose flaps, which has it always: the drawn line of its long dark sleeves, a pixel wide, went out in dashes before a light sky. */
 export const COAT_OUTLINE_WIDTH = 0.003;
 
-export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean): void => {
+/** The drawn line of a character in the sheet shading (ADR-0142): a pixel at three metres, whole where the screen's own line goes out in dashes. */
+export const SHEET_OUTLINE_WIDTH = 0.003;
+
+/** The same round the hair (ADR-0142): of locks, which have no outline of their own, pushed out from the head and behind every lock, so what stands out is the line of the whole hairdress. */
+export const SHEET_HAIR_WIDTH = 0.0035;
+/** How far behind its own place that line lies (m): farther than any skin of the head is under its hair, where the inside of a lock standing off it filled the gap with black. */
+const HAIR_BEHIND = 0.15;
+/** The steps of the depth buffer from the eye to the far plane. */
+const DEPTH_STEPS = 2 ** 24;
+
+/**
+ * The line round the frame of a pair of glasses (ADR-0142), its most (m): thinner than a pixel from two metres, the frame alone went out in dashes. As wide round it as
+ * `px` of a pixel (720 lines), so a frame of a millimetre and a half stays a whole line (half a pixel each side was a row of dots from two metres); past `far` (m, from, to) it is gone, or the glasses were a black blot.
+ */
+export const SHEET_GLASS_WIDTH = 0.0025;
+const GLASS = { px: 0.75, far: [3.2, 5], behind: 0.003 } as const;
+
+type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly part?: string | null; readonly alphaBlend?: boolean } } } | null;
+
+/** Cloth is a closed shape though VRoid marks it two-sided and cut out: on the sheet it has its line, which only cards (hair) go without. */
+const isCloth = (d: Drawn): boolean => (d?.toonSource?.source?.tone === "cloth" || isWorn(d?.toonSource?.preset ?? "")) && !d?.toonSource?.source?.alphaBlend;
+/** What lies in the eyes and the mouth has no outline, and glasses have one of their own. */
+const isEye = (d: Drawn): boolean => ["eye", "mouth"].includes(d?.toonSource?.source?.tone ?? "") && !isWorn(d!.toonSource!.preset);
+const isGlass = (d: Drawn): boolean => d?.toonSource?.source?.tone === "glass" && !isWorn(d.toonSource.preset);
+/** The locks; not the brows and the lashes, whose tone is the hair's. */
+const isHair = (d: Drawn): boolean => d?.toonSource?.source?.part === "hair";
+
+export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
   for (const m of meshes) {
-    const data = m.metadata as { toonOutline?: boolean; toonSource?: { readonly preset: string } } | null;
+    const data = m.metadata as Drawn;
     if (m.getTotalVertices() === 0) continue;
     if (data?.toonSource?.preset === "importedCoat") applyOutline(m, COAT_OUTLINE_WIDTH);
-    else if (enabled && data?.toonOutline !== false) applyOutline(m, IMPORTED_OUTLINE_WIDTH);
+    else if (enabled && width === SHEET_OUTLINE_WIDTH && isHair(data)) applyOutline(m, SHEET_HAIR_WIDTH);
+    else if (enabled && width === SHEET_OUTLINE_WIDTH && isGlass(data)) applyOutline(m, SHEET_GLASS_WIDTH);
+    else if (enabled && (width !== SHEET_OUTLINE_WIDTH || !isEye(data)) && (data?.toonOutline !== false || (width === SHEET_OUTLINE_WIDTH && isCloth(data)))) applyOutline(m, width);
   }
+};
+
+/** The steps of the depth buffer for so many metres back, `d` metres from the eye; `near`: the camera's near plane. */
+export const stepsBehind = (back: number, d: number, near: number): number => (back * near * DEPTH_STEPS) / (d * d);
+
+/** How wide the line round glasses is `d` metres from the eye (m); `lens`: the projection's scale up the picture. */
+export const glassWidth = (d: number, lens: number): number => {
+  const t = Math.min(1, Math.max(0, (d - GLASS.far[0]) / (GLASS.far[1] - GLASS.far[0])));
+  return Math.min(SHEET_GLASS_WIDTH, (GLASS.px * d) / (360 * lens)) * (1 - t * t * (3 - 2 * t));
+};
+
+/**
+ * Babylon draws the hull with the culling of the mesh itself, so its second pass leaves the depth of the figure's front three millimetres out: hair painted a
+ * millimetre over the skin (`HairBack`) fell behind it. The lines of the sheet have the far side only, which stands out round the figure and never before it.
+ */
+export const drawSheetLinesBehind = (scene: Scene): void => {
+  const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
+  lines.render = (subMesh, batch, useOverlay, pass) => {
+    const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial(), width = mesh.outlineWidth;
+    if (useOverlay || !material || (width !== SHEET_OUTLINE_WIDTH && width !== SHEET_HAIR_WIDTH && width !== SHEET_GLASS_WIDTH)) return whole(subMesh, batch, useOverlay, pass);
+    const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
+    const hair = width === SHEET_HAIR_WIDTH, camera = scene.activeCamera;
+    const d = camera && width !== SHEET_OUTLINE_WIDTH ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
+    if (width === SHEET_GLASS_WIDTH) mesh.outlineWidth = glassWidth(d, camera ? camera.getProjectionMatrix().m[5]! : 1);
+    // `false`: the near side is left out. Left unsaid it is the far one, and the skin's depth, three millimetres out, hid the hair painted a millimetre over it.
+    engine.setState(!hair, 0, false, clockwise, false);
+    // The renderer sets its own offset before it draws, so one given with the state above is lost.
+    const { zOffset, zOffsetUnits } = lines;
+    if (width !== SHEET_OUTLINE_WIDTH) [lines.zOffset, lines.zOffsetUnits] = [0, -stepsBehind(hair ? HAIR_BEHIND : GLASS.behind, d, camera?.minZ ?? 1)];
+    whole(subMesh, batch, useOverlay, pass);
+    [lines.zOffset, lines.zOffsetUnits] = [zOffset, zOffsetUnits];
+    mesh.outlineWidth = width;
+    engine.setState(material.backFaceCulling, 0, false, clockwise, material.cullBackFaces);
+  };
 };

@@ -34,7 +34,14 @@ export class ShadowMaps {
   /** What each map drew in its last frame, after the square left its meshes out. */
   private readonly drawn = { statics: [] as AbstractMesh[], moving: [] as AbstractMesh[] };
 
-  constructor(scene: Scene, size: number, camera: Camera, square: ShadowSquare) {
+  constructor(
+    scene: Scene,
+    size: number,
+    camera: Camera,
+    square: ShadowSquare,
+    /** Never one map for all: while the square moves the statics are drawn again each frame, by themselves. */
+    private readonly apart = false,
+  ) {
     this.statics = depthMap("moon-shadow", scene, size, camera);
     this.moving = depthMap("moon-shadow-moving", scene, size, camera);
     this.statics.getCustomRenderList = (_face, list) => square.within(list, this.drawn.statics);
@@ -103,7 +110,10 @@ export class ShadowMaps {
 
   /** One frame: `moved` when the light matrix changed since the last one. */
   frame(moved: boolean): void {
-    if (moved) {
+    if (this.apart) {
+      if (!this.split) this.layout(true);
+      else if (moved) this.staticsChanged(false);
+    } else if (moved) {
       this.still = 0;
       if (this.split) this.layout(false);
     } else if (!this.split && ++this.still >= SETTLE_FRAMES) this.layout(true);
