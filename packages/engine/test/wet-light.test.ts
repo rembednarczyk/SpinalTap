@@ -161,18 +161,18 @@ describe("the stone under the neons' light on the wet street", () => {
 });
 
 describe("the mist of the wet look", () => {
-  const haze = (light: number, steps = 8, hue: Rgb = WHITE, far = 400): number[] => {
+  const haze = (light: number, steps = 8, hue: Rgb = WHITE, far = 400, high = 0): number[] => {
     held = () => [...hue, 1].map((c) => Math.sqrt((c * light) / 12));
-    return call("neonHaze", [[far, 0, 0], far], { neonAir: [0, steps, 1, 1000] });
+    return call("neonHaze", [[far, high, 0], far], { neonAir: [0, steps, 1, 1000], cameraPosition: [0, high, 0] });
   };
   /** The light on the way before the puffs, as without the look: 0.18 of it a metre, from 10 to 50 m on. On a computer a street's far end has 1.3 of it, 62% of that amber. */
-  const own = (light: number, steps = 8, far = 400): [number, number, number] => {
+  const own = (light: number, steps = 8, far = 400, high = 0): [number, number, number] => {
     const edge = (i: number): number => far * (i / steps) ** 1.6;
     const lamps = hexOf("#f08c66");
     const amber = lamps.map((v) => v / (0.2126 * lamps[0]! + 0.7152 * lamps[1]! + 0.0722 * lamps[2]!));
     return [0, 1, 2].map((c) => Array.from({ length: steps }, (_, i) => {
       const at = (edge(i) + edge(i + 1)) / 2;
-      const end = steps === 8 ? ease(32, 46, at) * (1 - ease(88, 104, at)) : 0;
+      const end = steps === 8 ? ease(32, 46, at) * (1 - ease(88, 104, at)) * (1 - ease(5, 15, high)) : 0;
       return (edge(i + 1) - edge(i)) * ease(10, 50, at) * (1 + ((1 + (amber[c]! - 1) * 0.62) * 1.3 - 1) * end);
     }).reduce((a, b) => a + b) * 0.1792 * (light / (1 + 3 * light))) as [number, number, number];
   };
@@ -184,6 +184,14 @@ describe("the mist of the wet look", () => {
     for (const far of [84, 92, 96, 104, 110, 116]) expect(haze(0.1, 8, WHITE, far)[2], String(far)).toBeCloseTo(puffed(own(0.1, 8, far)[0]) * (own(0.1, 8, far)[2] / own(0.1, 8, far)[0]) ** 1.1, 5);
     expect(haze(12)[0]).toBeGreaterThan(0.16);
     expect(haze(12)[0]).toBeLessThan(0.26);
+  });
+
+  it("is that warm up to 5 m over the street and not at all from 15 on, over the lanterns", () => {
+    // Blue against red: the mist is thinner up there, and as much of each.
+    const blue = (c: readonly number[]): number => c[2]! / c[0]!;
+    for (const high of [0, 5, 7.5, 10, 12.5, 15, 20]) expect(blue(haze(0.1, 8, WHITE, 400, high)), String(high)).toBeCloseTo(blue(own(0.1, 8, 400, high)) ** 1.1, 5);
+    expect(blue(haze(0.1, 8, WHITE, 400, 5))).toBeLessThan(0.95);
+    expect(blue(haze(0.1, 8, WHITE, 400, 15))).toBeCloseTo(1, 5);
   });
 
   it("is on a phone 35% of that and leans to violet: a little less green, more blue", () => {
