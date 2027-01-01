@@ -50,8 +50,8 @@ export interface Carried {
 const BELT = { up: -0.035, overCoat: 0.045, width: 0.034 } as const;
 const STRAP = { width: 0.034, shoulder: 0.8, hip: 0.07 } as const;
 /** In how many pieces the belts and straps are made, and what of the small is left out, by the quality. */
-const FULL = { pieces: 24, overCoat: 38, edges: true, bevel: 0.005 } as const;
-const LITE = { pieces: 14, overCoat: 18, edges: false, bevel: 0 } as const;
+const FULL = { pieces: 24, overCoat: 60, edges: true, bevel: 0.005 } as const;
+const LITE = { pieces: 14, overCoat: 40, edges: false, bevel: 0 } as const;
 type Detail = typeof FULL | typeof LITE;
 /** How a weapon lies on the back: turned from straight down, its middle this far down the strap's from the strap's own (rad, m): clear of the hair; a long gun alone steeper than over a sheath. */
 const BACK = { blade: { turn: 0.66, lower: 0.11 }, long: { turn: 0.68, lower: 0.13 }, alone: { turn: 0.5, lower: 0.1 } } as const;
@@ -152,7 +152,7 @@ const placeOn = (strap: readonly OnStrap[], score: (p: OnStrap) => number): OnSt
 const hipBelt = (shape: CarryShape, surface: CarrySurface, f: CarryFigure, detail: Detail) => {
   const middle = f.hips.add(UP.scale(f.coat ? BELT.overCoat : BELT.up));
   const own = new CarryShape();
-  const belt = layLoop(own, surface, { origin: middle, across: UP, width: BELT.width, pieces: f.coat ? detail.overCoat : detail.pieces, edges: detail.edges, bridge: f.coat });
+  const belt = layLoop(own, surface, { origin: middle, across: UP, width: BELT.width, pieces: f.coat ? detail.overCoat : detail.pieces, edges: detail.edges, bridge: f.coat, over: f.coat ? "folds" : "tight" });
   if (!belt) return null;
   buckle(own, placeOn(belt, (p) => p.out.z - Math.abs(p.at.x - middle.x + 0.012) * 2), BELT.width);
   append(shape, own);
@@ -206,7 +206,7 @@ const shoulderStrap = (surface: CarrySurface, f: CarryFigure, side: 1 | -1, deta
   const middle = top.add(low).scaleInPlace(0.5);
   const across = Vector3.Cross(AHEAD, down).normalize();
   const own = new CarryShape();
-  const strap = layLoop(own, surface, { origin: middle, across, width: STRAP.width, pieces: detail.pieces, edges: detail.edges });
+  const strap = layLoop(own, surface, { origin: middle, across, width: STRAP.width, pieces: f.coat ? detail.overCoat : detail.pieces, edges: detail.edges, over: f.coat ? "folds" : "tight" });
   if (!strap) return null;
   buckle(own, placeOn(strap, (p) => p.out.z - Math.abs(p.at.y - (middle.y + 0.07)) * 4), STRAP.width, 0.04);
   return { own, down, middle, side };

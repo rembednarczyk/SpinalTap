@@ -40,6 +40,8 @@ export interface Loop {
   readonly pieces: number;
   /** Over an open jacket it goes straight from one of its fronts to the other, not down to what is worn under it. */
   readonly bridge?: boolean;
+  /** Goes over a jacket, or the clothes of a file's figure. */
+  readonly over: keyof typeof OFF;
   /** Its edges are drawn too, not its face alone. */
   readonly edges: boolean;
 }
@@ -52,12 +54,14 @@ export interface OnStrap {
   readonly on: Shares;
 }
 
-/** The strap's face is this far off the clothes, its edges this deep in them (m). */
-const OFF = 0.0035;
+/** The strap's face is this far off the clothes, a jacket's that bends more in its folds the second, its edges this deep in them (m). */
+const OFF = { tight: 0.0035, folds: 0.0055 } as const;
 const SUNK = 0.003;
 /** How far off a line looks for the clothes, and how far in from a tight band the strap gives to them (m). */
 const SEEK = 0.07;
 const GIVE = 0.06;
+/** Cloth this far beside a strap still holds it up: it slides under its edge as the body bends (m). */
+const BESIDE = 0.004;
 /** The most a strap comes in or out along its length, for one: a tight one, and a belt over a jacket's folds. */
 const SLOPE = { tight: 0.6, folds: 0.7 } as const;
 
@@ -97,6 +101,20 @@ const bandOf = (under: CarrySurface, { origin, across, width, pieces }: Loop): P
 /** The strap's own width lies across it and across the way out. */
 const acrossOf = ({ along, out }: Place): Vector3 => Vector3.Cross(out, along).normalize();
 
+/** How high the highest of `corners` stands over each piece of a band, from a place to the next, across its width. */
+const ridgesOf = (band: readonly Place[], corners: readonly Vector3[], width: number): number[] => band.map((a, i) => {
+  const b = band[(i + 1) % band.length]!;
+  const [way, side] = [b.at.subtract(a.at), acrossOf(a)];
+  const long = way.lengthSquared() || 1;
+  return corners.reduce((top, p) => {
+    const from = p.subtract(a.at);
+    const s = Vector3.Dot(from, way) / long;
+    if (s < 0 || s > 1 || Math.abs(Vector3.Dot(from, side)) > width / 2 + BESIDE) return top;
+    const up = Vector3.Dot(from.subtract(way.scale(s)), Vector3.Lerp(a.out, b.out, s).normalize());
+    return Math.abs(up) < SEEK ? Math.max(top, up) : top;
+  }, -Infinity);
+});
+
 /** Puts each place of a band just over the clothes, and gives it the bones of what it lies on. */
 const layOn = (band: Place[], under: CarrySurface, { origin, across, width, bridge: open }: Loop): void => {
   const faces = under.near(origin, across, width * 2.5);
@@ -113,8 +131,10 @@ const layOn = (band: Place[], under: CarrySurface, { origin, across, width, brid
     const of = (at: Vector3, out: Vector3, side: Vector3) => edges.map((k) => look(at.add(side.scale(k * width)), out)).reduce((m, h) => (h && !(bridge && !h.outer) ? Math.max(m, SEEK - h.far) : m), -Infinity);
     return [of(p.at, p.out, acrossOf(p)), of(half.at, half.out, acrossOf({ ...p, ...half }))] as const;
   });
+  // A fold's own ridge between two of those lines came through a strap bent over it: each corner of the cloth under a piece counts.
+  const ridges = ridgesOf(band, under.cornersOf(faces).filter((p) => !(bridge && !p.outer)).map((p) => p.at), width);
   const lift = band.map((_, i) => {
-    const up = Math.max(high[i]![0], high[i]![1], high[(i + n - 1) % n]![1]);
+    const up = Math.max(high[i]![0], high[i]![1], high[(i + n - 1) % n]![1], ridges[i]!, ridges[(i + n - 1) % n]!);
     return bare[i] ? Math.max(0, up) : Math.max(-GIVE, up);
   });
   for (let round = 0; round < n; round++)
@@ -147,6 +167,7 @@ export const layLoop = (shape: CarryShape, under: CarrySurface, loop: Loop): OnS
   const band = bandOf(under, loop);
   if (!band) return null;
   layOn(band, under, loop);
+  const off = OFF[loop.over];
   const places = band.map((p) => {
     const side = acrossOf(p);
     const out = Vector3.Cross(p.along, side).normalize();
@@ -154,17 +175,17 @@ export const layLoop = (shape: CarryShape, under: CarrySurface, loop: Loop): OnS
   });
   places.forEach((a, i) => {
     const b = places[(i + 1) % places.length]!;
-    const spot = (p: typeof a, k: number, off: number) => p.at.add(p.side.scale((k * loop.width) / 2)).add(p.out.scale(off));
+    const spot = (p: typeof a, k: number, up: number) => p.at.add(p.side.scale((k * loop.width) / 2)).add(p.out.scale(up));
     const two = [a.on, b.on, b.on, a.on];
     const from = shape.at.length;
-    shape.face([spot(a, -1, OFF), spot(b, -1, OFF), spot(b, 1, OFF), spot(a, 1, OFF)], a.out, "strap", two);
+    shape.face([spot(a, -1, off), spot(b, -1, off), spot(b, 1, off), spot(a, 1, off)], a.out, "strap", two);
     // Round along the strap, sharp at its edges.
     shape.out[from + 1] = b.out;
     shape.out[from + 2] = b.out;
     if (!loop.edges) return;
-    for (const k of [-1, 1]) shape.face([spot(a, k, -SUNK), spot(b, k, -SUNK), spot(b, k, OFF), spot(a, k, OFF)], a.side.scale(k), "dark", two);
+    for (const k of [-1, 1]) shape.face([spot(a, k, -SUNK), spot(b, k, -SUNK), spot(b, k, off), spot(a, k, off)], a.side.scale(k), "dark", two);
   });
-  return places.map((p) => ({ at: p.at.add(p.out.scale(OFF)), out: p.out, along: p.along, on: p.on }));
+  return places.map((p) => ({ at: p.at.add(p.out.scale(off)), out: p.out, along: p.along, on: p.on }));
 };
 
 /** How much a bend of the outline by a whole turn draws the pieces to it, as so much length (m). */

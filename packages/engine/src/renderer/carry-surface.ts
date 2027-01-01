@@ -95,6 +95,11 @@ export class CarrySurface {
     return this.triangles.filter((t) => Math.min(far[t[0]]!, far[t[1]]!, far[t[2]]!) < off && Math.max(far[t[0]]!, far[t[1]]!, far[t[2]]!) > -off);
   }
 
+  /** The corners of `faces`, each once. */
+  cornersOf(faces: readonly Face[]): SurfacePoint[] {
+    return [...new Set(faces.flat())].map((i) => this.points[i]!);
+  }
+
   /** The first of `faces` on the line from `from` along `way` (unit), no farther than `most`. */
   hit(faces: readonly Face[], from: Vector3, way: Vector3, most: number): Hit | null {
     let best: { far: number; face: Face; u: number; v: number } | null = null;
