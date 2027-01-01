@@ -1,0 +1,10 @@
+{
+  "opis": "Przewrót na styku z chwytem, lądowaniem, ciosem i potrąceniem (G-2300 do G-2303)",
+  "testy": ["packages/engine/test/roll-landing.test.ts", "packages/engine/test/roll-blow.test.ts", "packages/engine/test/struck-cover.test.ts", "packages/engine/test/struck-ragdoll.test.ts"],
+  "mutacje": [
+    { "nazwa": "łokieć w lądowaniu", "plik": "packages/engine/src/renderer/clips/full-feet.ts", "tekst": "Math.max(HEAD - head, -elbow)", "zamiana": "(HEAD - head)" },
+    { "nazwa": "kucnięcie pod lądowaniem", "plik": "packages/engine/src/renderer/clips/air-clips.ts", "tekst": "roll === null ? rollCrouch(under, rollAt(rig)) : under", "zamiana": "under" },
+    { "nazwa": "ręce czekają na ciało", "plik": "packages/engine/src/renderer/clips/cut-blow.ts", "tekst": "begun && calm < Infinity ? readyIn(sw, quick) : strikes", "zamiana": "strikes" },
+    { "nazwa": "stopy w ziemi przy potrąceniu", "plik": "packages/engine/src/renderer/ragdoll/ragdolls.ts", "tekst": "Math.max(0, e.low - lowest(rig, e.rd))", "zamiana": "0" }
+  ]
+}

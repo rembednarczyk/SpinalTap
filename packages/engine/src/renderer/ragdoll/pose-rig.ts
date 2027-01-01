@@ -156,6 +156,28 @@ const hipsOf = (rig: CharacterRig): Vector3 => {
   return Vector3.TransformCoordinates(new Vector3(0, rig.hips ?? rig.legL.position.y, 0), rig.body.computeWorldMatrix(true));
 };
 
+/** How far a pose was off another: its hips (m; along the ground from the root, which a throw takes with it) and every joint's turn. */
+export interface RigOff {
+  readonly hips: Vector3;
+  readonly turns: readonly Quaternion[];
+}
+/** How far `from` is off the pose laid on the rig now. */
+export const offOf = (rig: CharacterRig, from: RigPose): RigOff => {
+  const now = capturePose(rig);
+  const hips = hipsOf(rig);
+  easeFrom(rig, from, 0);
+  const gone = new Vector3(now.root.x - from.root.x, 0, now.root.z - from.root.z);
+  const off = { hips: hipsOf(rig).addInPlace(gone).subtractInPlace(hips), turns: from.turns.map((q, i) => Quaternion.Inverse(now.turns[i]!).multiply(q)) };
+  easeFrom(rig, now, 0);
+  return off;
+};
+/** Puts the rig `w` of `off` off the pose laid on it now; the root stays where it is. */
+export const layOff = (rig: CharacterRig, off: RigOff, w: number): void => {
+  const hips = hipsOf(rig).addInPlace(off.hips.scale(w));
+  jointsOf(rig).forEach((n, i) => i > 0 && turnTowards(n, rotationOf(n).multiply(off.turns[i]!), w));
+  rig.body.position.addInPlace(hips.subtractInPlace(hipsOf(rig)).applyRotationQuaternionInPlace(Quaternion.Inverse(rotationOf(rig.root))));
+};
+
 /** The way along the ground from the rig's hips to its head (0: +Z), null with the head over the hips. */
 export const lyingWay = (rig: CharacterRig): number | null => {
   const hips = hipsOf(rig);
