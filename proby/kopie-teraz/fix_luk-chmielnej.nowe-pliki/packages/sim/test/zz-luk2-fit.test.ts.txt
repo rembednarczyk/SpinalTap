@@ -1,0 +1,9 @@
+import { it } from "vitest"; import { writeFileSync } from "node:fs";
+import { TRAFFIC_ROUTES, TRAFFIC_ROWS, projectOn } from "../src/content/traffic"; import { lanePose, halfSize } from "../src/world/traffic"; import { narrowsBetween, roomBeforeNarrow } from "../src/systems/traffic-narrows";
+import { driving } from "./traffic-drive";
+it("fit", () => { const out: string[] = []; const at = (id: number, route: number, s: number, v: number, model: any): any => { const p = lanePose(TRAFFIC_ROUTES[route]!, s); return { id, position: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, vehicle: { route, half: halfSize(model), s, v, aside: 0 } }; };
+ const U = 114, D = 106; out.push(TRAFFIC_ROWS[U]!.id, TRAFFIC_ROWS[D]!.id);
+ for (const [m, k] of [["hatchback", "hatchback"], ["delivery", "delivery"], ["sedan", "sedan"], ["delivery", "hatchback"]] as const) { const ns = narrowsBetween(at(1, U, 0, 0, m), at(2, D, 0, 0, k)); out.push(`${m} ${k} ` + JSON.stringify(ns));
+  for (const n of ns) { let s1 = "U stands: "; for (let s = n.from; s <= n.to; s += 1) s1 += `${s.toFixed(0)}:${roomBeforeNarrow(at(2, D, n.oFrom - 3, 0, k), at(1, U, s, 0, m), 20) ?? "-"} `; out.push(s1); s1 = "D stands: "; for (let s = n.oFrom; s <= n.oTo; s += 1) s1 += `${s.toFixed(0)}:${roomBeforeNarrow(at(1, U, n.from - 3, 0, m), at(2, D, s, 0, k), 20) ?? "-"} `; out.push(s1); } }
+ for (const seed of [41, 43, 44]) { const p = lanePose(TRAFFIC_ROUTES[U]!, 120); const r = driving(seed, -93, 325, { x: -93, z: 265 }, (id) => id === TRAFFIC_ROWS[D]!.id, p); for (const t of [20, 30, 40, 50, 60]) { const q = r.to(t); out.push(`${seed} ${t} kol ${q.collisions} held ${q.held.longest.toFixed(1)}`); } }
+ writeFileSync(process.env.WYNIK!, out.join("\n")); }, 200_000);
