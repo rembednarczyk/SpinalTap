@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { countSessionWork } from "../src/city-cost";
 import { CostMeter } from "../src/city-cost-meter";
 import { type CostWindow, costLine, spreadRow, workRows } from "../src/city-cost-report";
-import { CITY_RUN, cpuAtFirstPace } from "../src/city-cost-run";
+import { CITY_RUN, cpuAtUsualPace } from "../src/city-cost-run";
 import { HudSync } from "../src/controllers/hud-sync";
 import { CALL_ROUNDS, PACE_ROUNDS, PACE_RUNS, PACE_SLOW, paceNow } from "../src/pace";
 import type { SessionTiles } from "../src/session-deps";
@@ -106,10 +106,14 @@ describe("the phone's pace", () => {
 
   it("takes the phone's slowing down out of the bases", () => {
     const windows = [window("base", 30, { cpu: 20, pace: 2 }), window("shadow", 28, { cpu: 19.8, pace: 2.2 }), window("base", 34.5, { cpu: 23, pace: 2.3 })];
-    expect(cpuAtFirstPace(windows).map((w) => w.mean.toFixed(2))).toEqual(["20.00", "18.00", "20.00"]);
+    // The middle pace of the run is 2.2.
+    expect(cpuAtUsualPace(windows).map((w) => w.mean.toFixed(2))).toEqual(["22.00", "19.80", "22.00"]);
     expect(spreadRow(windows, t)).toBe("rozrzut baz 4.5, procesora po korekcie na tempo 0.0");
-    expect(cpuAtFirstPace([window("base", 30, { cpu: 20, pace: null }), window("base", 33, { cpu: 23 })]).map((w) => w.mean)).toEqual([20, 23]);
-    expect(cpuAtFirstPace([window("base", 30, { cpu: 20 }), window("base", 33, { cpu: 23, pace: null })]).map((w) => w.mean)).toEqual([20, 23]);
+    expect(cpuAtUsualPace([window("base", 30, { cpu: 20, pace: null }), window("base", 33, { cpu: 23 })]).map((w) => w.mean)).toEqual([20, 23]);
+    expect(cpuAtUsualPace([window("base", 30, { cpu: 20 }), window("base", 33, { cpu: 23, pace: null })]).map((w) => w.mean)).toEqual([20, 23]);
+    // A first window that had the page's own start in it, as on the phone of 1.01: the others are left as they are.
+    const paces = [6.68, 1.6, 1.58, 1.64, 1.6];
+    expect(cpuAtUsualPace(paces.map((pace) => ({ variant: "base" as const, cpu: 32, pace }))).slice(1).map((w) => w.mean.toFixed(1))).toEqual(["32.0", "32.4", "31.2", "32.0"]);
   });
 
   it("is no worse where the screen holds the frame: its wait is not the processor's", () => {
