@@ -6702,6 +6702,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: w sprincie poza ciosu to kickFlying w obu widokach, stopa kopiąca w chwili ciosu co najmniej 0,8 m przed biodrami, skok głowy i bioder w klatce nie większy niż w kopnięciu ze skoku, po ciosie stopy wracają na ziemię
 
+### G-2369 Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:409 i 450)
+- Ważność: S3 · Zasięg: kamizelka kuloodporna na postaciach
+- Opis: Mutacja postaci pochylonej o 1 rad dwa razy zawiesiła test do 900 s. W grze kamizelka kroi się teraz zawsze na wyprostowanej postaci, więc dziś się nie zdarza; brak limitu może kiedyś zawiesić wczytanie. Przy okazji: kamizelka różni się do 3,8 mm zależnie od kierunku, w którym stała postać przy wczytaniu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: pętle mają limit obrotów i przy jego przekroczeniu oddają ostatni kształt, a wynik nie zależy od kierunku postaci
+
+### G-2370 Kabury i paski: resztki po E14i (pałka Hebi 30-59 mm od kurtki, strzelba w kucaniu 53 mm, pas Seki chowa się w fałdzie uda)
+- Ważność: S4 · Zasięg: schowana broń na postaciach, kucanie i bieg
+- Opis: Pomiary autora z domknięcia E14i (#2264). Pas biodrowy Seki w kucaniu i w 2 z 6 faz biegu znika pod fałdą uda. Dobycie: dłoń 12 cm od osi kabury w staniu, 39 w kucaniu, ok. 50 od pałki, to zakres E14j (ruch rąk).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: rękojeść pałki do 15 mm od kurtki, strzelba w kucaniu do 50 mm, pas widoczny na całym obwodzie w kucaniu i biegu
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

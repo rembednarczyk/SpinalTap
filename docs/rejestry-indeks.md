@@ -94,7 +94,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1014: ID · ważność · status · pakiet · tytuł)
+## Glitche (1016: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1109,6 +1109,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2366 · S3 · zgłoszone · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - G-2367 · S4 · zgłoszone · packages/engine · Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
 - G-2368 · S3 · potwierdzone · packages/engine · Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony,…
+- G-2369 · S3 · zgłoszone · packages/engine · Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:40…
+- G-2370 · S4 · zgłoszone · packages/engine · Kabury i paski: resztki po E14i (pałka Hebi 30-59 mm od kurtki, strzelba w kuca…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
