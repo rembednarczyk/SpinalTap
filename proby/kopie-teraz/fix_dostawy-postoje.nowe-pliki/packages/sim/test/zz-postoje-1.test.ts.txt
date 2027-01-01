@@ -1,2 +1,0 @@
-import { job } from "./zz-postoje";
-job(1, 2);
