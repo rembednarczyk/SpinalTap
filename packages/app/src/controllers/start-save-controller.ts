@@ -40,7 +40,9 @@ export class StartSaveController implements StartSaveIntents {
     const { ui } = this.deps;
     const wanted = this.deps.askStart();
     try {
-      const sim = Simulation.create({ seed: this.deps.seed(), ...(difficulty ? { difficulty } : {}) });
+      // Over no chunks: the save keeps none of the city's people or chunks, and the tiles round a new game's start may
+      // be out behind the title, after a game at the quay (G-2317). The load waits for the tiles round her.
+      const sim = Simulation.create({ seed: this.deps.seed(), chunks: [], ...(difficulty ? { difficulty } : {}) });
       const meta = { label: slotDateLabel(this.deps.now(), this.locale), objective: translate(this.locale, "newGame.w3Place") };
       await this.deps.write(W3_SLICE_SLOT, w3SliceSnapshot(sim.snapshot(null, meta.label, meta.objective), meta));
     } catch (e) {
