@@ -1,8 +1,8 @@
 diff --git a/packages/engine/src/renderer/carry-fit.ts b/packages/engine/src/renderer/carry-fit.ts
-index e23fb0eed..738df6b53 100644
+index e23fb0eed..eba8d4a06 100644
 --- a/packages/engine/src/renderer/carry-fit.ts
 +++ b/packages/engine/src/renderer/carry-fit.ts
-@@ -53,14 +53,20 @@ const STRAP = { width: 0.034, shoulder: 0.8, hip: 0.07 } as const;
+@@ -53,19 +53,26 @@ const STRAP = { width: 0.034, shoulder: 0.8, hip: 0.07 } as const;
  const FULL = { pieces: 24, overCoat: 60, edges: true, bevel: 0.005 } as const;
  const LITE = { pieces: 14, overCoat: 40, edges: false, bevel: 0 } as const;
  type Detail = typeof FULL | typeof LITE;
@@ -25,7 +25,13 @@ index e23fb0eed..738df6b53 100644
  /** The sheath's side to the body is filled out to the clothes by up to this much (m): straight, it would stand off the small of the back. */
  const PAD = 0.03;
  /** Between the clothes and what lies on them (m). */
-@@ -103,6 +109,8 @@ interface Rest {
+ const GAP = 0.002;
+ 
++(globalThis as any).__T = { BELT, STRAP, FULL, BACK, CLEAR, THICK };
+ /** A point of a weapon's file in the frame of the hand that holds it (`weapon-mount.ts`): the barrel along -Y, the top at +Z. */
+ export const inHand = (kind: WeaponKind, x: number, y: number): readonly [y: number, z: number] => {
+   const grip = GRIP[kind];
+@@ -103,6 +110,8 @@ interface Rest {
    /** A second one, for what is broad enough to lie flat across it too. */
    readonly roll?: Vector3;
    readonly half: number;
@@ -34,7 +40,7 @@ index e23fb0eed..738df6b53 100644
    /** Is a point of the clothes under it. */
    readonly under: (p: Vector3) => boolean;
    readonly most: number;
-@@ -111,7 +119,7 @@ interface Rest {
+@@ -111,7 +120,7 @@ interface Rest {
  /** Lays it where its middle is the nearest to the clothes with no point of them in it: on two places, as a stiff thing lies. */
  const rest = (surface: CarrySurface, r: Rest): { readonly at: Vector3; readonly turn: Quaternion } => {
    const points = surface.within(r.under);
@@ -43,7 +49,7 @@ index e23fb0eed..738df6b53 100644
    const rolls = r.roll ? [-4, -3, -2, -1, 0, 1, 2, 3, 4] : [0];
    for (let i = -8; i <= 8; i++)
      for (const k of rolls) {
-@@ -119,9 +127,10 @@ const rest = (surface: CarrySurface, r: Rest): { readonly at: Vector3; readonly
+@@ -119,9 +128,10 @@ const rest = (surface: CarrySurface, r: Rest): { readonly at: Vector3; readonly
        const out = r.out.applyRotationQuaternion(lean);
        const reach = points.reduce((n, p) => Math.max(n, Vector3.Dot(p.subtract(r.middle), out)), -Infinity) + r.half + GAP;
        const far = reach / Vector3.Dot(out, r.out);
@@ -56,7 +62,7 @@ index e23fb0eed..738df6b53 100644
    const turn = best.lean.multiply(r.turn);
    return { at: r.middle.add(r.out.scale(far)).subtract(r.own.applyRotationQuaternion(turn)), turn };
  };
-@@ -162,6 +171,12 @@ const hipBelt = (shape: CarryShape, surface: CarrySurface, f: CarryFigure, detai
+@@ -162,6 +172,12 @@ const hipBelt = (shape: CarryShape, surface: CarrySurface, f: CarryFigure, detai
  
  type Belt = NonNullable<ReturnType<typeof hipBelt>>;
  
@@ -69,7 +75,7 @@ index e23fb0eed..738df6b53 100644
  /** The handgun's holster on the right of the belt, hung by a loop over it. */
  const holster = (shape: CarryShape, surface: CarrySurface, kind: "pistol" | "revolver", belt: Belt, f: CarryFigure, detail: Detail): Hung => {
    const outline = HOLSTER[kind].map(([x, y]) => inHand(kind, x, y));
-@@ -171,7 +186,7 @@ const holster = (shape: CarryShape, surface: CarrySurface, kind: "pistol" | "rev
+@@ -171,7 +187,7 @@ const holster = (shape: CarryShape, surface: CarrySurface, kind: "pistol" | "rev
    const at = new Vector3(0, belt.middle.y - BELT.width / 2 - top, belt.z - 0.03);
    const own = new Vector3(0, top, 0);
    const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Right(), about: AHEAD, roll: UP, half, most: LEAN, under: (p) => p.x > 0.02 && p.y < at.y + top + 0.01 && p.y > at.y + low && Math.abs(p.z - at.z - 0.04) < 0.06 });
@@ -78,7 +84,7 @@ index e23fb0eed..738df6b53 100644
    const solid = SIDE.multiply(frame);
    laySolid(shape, { outline, near: -half, far: half, bevel: detail.bevel, frame: solid, stuff: "leather", slim: ([y]) => 1 - ((1 - SLIM) * (top - y)) / (top - low), mouth: outline.length - 1, both: true }, f.onHips);
    // The loop: from the holster's back up over the belt.
-@@ -188,7 +203,7 @@ const batonRing = (shape: CarryShape, surface: CarrySurface, belt: Belt, f: Carr
+@@ -188,7 +204,7 @@ const batonRing = (shape: CarryShape, surface: CarrySurface, belt: Belt, f: Carr
    const at = new Vector3(0, belt.middle.y - ringY, belt.z - 0.03);
    // The ring is what comes up to the belt; the baton hangs from it.
    const own = new Vector3(0, ringY, 0);
@@ -87,7 +93,7 @@ index e23fb0eed..738df6b53 100644
    const frame = placed(lie.at, lie.turn);
    const ring = Array.from({ length: 8 }, (_, i): Flat => [Math.cos((i * Math.PI) / 4) * 0.027, Math.sin((i * Math.PI) / 4) * 0.027]);
    // Round the baton's own length: the outline's depth along the hand's Y.
-@@ -235,7 +250,7 @@ const inside = (polygon: readonly Flat[], [x, y]: Flat, by: number): boolean =>
+@@ -235,7 +251,7 @@ const inside = (polygon: readonly Flat[], [x, y]: Flat, by: number): boolean =>
  };
  
  /** Something long flat on the back, its own length `along` (from its grip's end, in the hand's Y and Z) down the way `down`, its middle over `middle`: `parts` of it lie on the clothes. */
@@ -96,7 +102,7 @@ index e23fb0eed..738df6b53 100644
    // The hand's thin side is along X: turned to face back, then its length down the way.
    const flat = Quaternion.RotationAxis(UP, Math.PI / 2);
    const own = new Vector3(0, along[0], along[1]).applyRotationQuaternion(flat);
-@@ -246,7 +261,7 @@ const onBack = (surface: CarrySurface, down: Vector3, middle: Vector3, along: Fl
+@@ -246,7 +262,7 @@ const onBack = (surface: CarrySurface, down: Vector3, middle: Vector3, along: Fl
    const at = middle.subtract(centre.applyRotationQuaternion(turn));
    const back = Quaternion.Inverse(turn);
    const lie = rest(surface, {
@@ -105,7 +111,7 @@ index e23fb0eed..738df6b53 100644
      under: (p) => {
        if (p.z > 0.02) return false;
        const q = p.subtract(at).applyRotationQuaternion(back);
-@@ -316,7 +331,7 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
+@@ -316,7 +332,7 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
      // The handle over the shoulder, for the right hand.
      const grip: Flat[] = [inHand("blade", -0.4, 0.054), inHand("blade", -0.4, 0.02), inHand("blade", -0.17, -0.02), inHand("blade", -0.17, 0.02)];
      const [pommel, tip] = [grip[0]!, inHand("blade", 0.41, -0.01)];
@@ -114,7 +120,7 @@ index e23fb0eed..738df6b53 100644
      const case_ = sheathOf(surface, outline, SIDE.multiply(at), f.onChest);
      append(shape, case_);
      surface.add(case_.points, case_.faces);
-@@ -325,7 +340,7 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
+@@ -325,7 +341,7 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
    if (kit.long && span && sling) {
      const parts = span.map(([[x0, y0], [x1, y1]]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => inHand(kit.long!, x!, y!)));
      const way = sheath ? BACK.long : BACK.alone;
@@ -150,7 +156,7 @@ index 622535cf7..702b2bad3 100644
    band.forEach((p, i) => { p.along = band[(i + 1) % n]!.at.subtract(band[(i + n - 1) % n]!.at).normalize(); });
  };
 diff --git a/packages/engine/src/renderer/carry-surface.ts b/packages/engine/src/renderer/carry-surface.ts
-index 298477666..1596f1307 100644
+index 298477666..160445157 100644
 --- a/packages/engine/src/renderer/carry-surface.ts
 +++ b/packages/engine/src/renderer/carry-surface.ts
 @@ -37,8 +37,13 @@ export const mixed = (parts: readonly (readonly [Shares, number])[]): Shares =>
@@ -159,7 +165,7 @@ index 298477666..1596f1307 100644
  
 +const LEGS = /(upperleg|lowerleg|foot|toe)/;
 +/** So much of the leg's share a belt takes: it is stiffer than the cloth, and went into the fold of a raised thigh. */
-+const LEG_SHARE = (globalThis as never as { __LEG?: number }).__LEG ?? 0.4;
++const LEG_SHARE = 0.4;
 +
  export class CarrySurface {
    private readonly points: SurfacePoint[] = [];
@@ -181,7 +187,7 @@ index 298477666..1596f1307 100644
  
 +  /** The bones of cloth as a belt on it has them. */
 +  asBelt(on: Shares): Shares {
-+    return mixed([...on].map(([bone, w]) => [new Map([[bone, 1]]), this.legs.has(bone) ? w * LEG_SHARE : w] as const));
++    return mixed([...on].map(([bone, w]) => [new Map([[bone, 1]]), this.legs.has(bone) ? w * (((globalThis as any).__T as any).LEG ?? 1) : w] as const));
 +  }
 +
    /** The corners of `faces`, each once. */

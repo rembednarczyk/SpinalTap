@@ -21,3 +21,7 @@ const c={kind:"enemy",preset:"corpo",look:1},H={kind:"heroine"};
 S.m_smg=sw(e,A("smg",null,null,"primary",hebi),true); S.m_pas=sw(e,A(null,"pistol","baton","secondary",hebi),false);
 S.m_tess=sw(c,A("rifle",null,null,"primary",tess),true); S.m_sekiA=sw(H,A("rifle","pistol","blade","secondary"),false); S.m_sekiB=sw(H,A("shotgun","pistol","baton","secondary"),false);
 writeFileSync(f,JSON.stringify(S)); }
+{ const S=JSON.parse(readFileSync(f)); const H={kind:"heroine"}; const a=A("rifle","pistol","blade","secondary"),b=A("shotgun","pistol","baton","secondary");
+const P=[["stoiA",a,{}],["biegA",a,{speed:4.5}],["kucA",a,{crouch:1}],["ranA",a,{extra:{hurt:.8}}],["stoiB",b,{}],["kucB",b,{crouch:1}]];
+S.sw={figs:P.map(([n,look,o],i)=>({n,view:H,look,yaw:-1.57,at:[(2.5-i)*1.1,0,0],...o})),from:[0,1.15,6.2],to:[0,.8,0],fov:.32,w:1800,h:600,steps:47};
+writeFileSync(f,JSON.stringify(S)); }

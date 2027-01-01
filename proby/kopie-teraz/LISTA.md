@@ -2,5 +2,5 @@
 - feat/adr0142-c1-cieniowanie: 357a91d0a687f45e078483bd5c1b83031c0bdbfd, worktree cien2, odtworzenie: git fetch <plik> feat/adr0142-c1-cieniowanie:feat/adr0142-c1-cieniowanie
 - feat/adr0132-e14i-kabury: 7f1a065e387efc7fc21ae3ac7e925a7e7bd1ceea, worktree kabury, odtworzenie: git fetch <plik> feat/adr0132-e14i-kabury:feat/adr0132-e14i-kabury
 - fix/ladowanie-przewrot-2: 2f9909a93faf766e78b4787b3273f7d7709e8eb5, worktree ladowanie, odtworzenie: git fetch <plik> fix/ladowanie-przewrot-2:fix/ladowanie-przewrot-2
-- fix/obchodzenie-aut: ff7c83340b9cadf6a979c27d655f63cad2c90368, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
-- feat/seki-biodra: 3fda544f6eca6834846df49afe1e0e32049bfed6, worktree seki-biodra, odtworzenie: git fetch <plik> feat/seki-biodra:feat/seki-biodra
+- fix/obchodzenie-aut: 2839ad465275cea4ef79a2f11b2c5f697c54060e, worktree obchodzenie, odtworzenie: git fetch <plik> fix/obchodzenie-aut:fix/obchodzenie-aut
+- feat/seki-biodra: 41dd3ba5c2e420787a6be9af2bc9387011f7bfb9, worktree seki-biodra, odtworzenie: git fetch <plik> feat/seki-biodra:feat/seki-biodra

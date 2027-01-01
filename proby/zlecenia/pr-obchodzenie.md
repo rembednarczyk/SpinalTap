@@ -6,7 +6,7 @@
 - G-2345: `police-doors.ts` wybiera drzwi z tego, co stoi przy wozie.
 
 **Dowód** (S = scratchpad).
-- Szpary 0,5-1,0 m, 1-8 aut, 135 scen kontroli z wypychaniem ciał: ciosy w 108 (main 96), zawrotki 49 (main 35, poprzednia runda 1981). Wynik: S/obchodzenie/r2/w8.txt, main: S/v-obch-out/szpara2-v-obch-b.
+- Szpary 0,5-1,0 m, 1-8 aut, 135 scen kontroli z wypychaniem ciał: ciosy w 108 (main 96), zawrotki 49 (main 35, poprzednia runda 1981). Wynik: S/obchodzenie/r2/w9-a, main: S/v-obch-out/szpara2-v-obch-b.
 - Korek 4 i 6 aut, 6 wrogów: krok średnio 1,6 ms, main 7,1 ms (r2/korek-a, korek1-a).
 - Trasa 30: drugi strażnik 0,77 m od wezwania zamiast 12,26 m (plot-0, plot-1).
 - Testy: `round-cars`, `strike-between-cars`, `police-crew-fence`, `vehicle-exit-prompt`.
