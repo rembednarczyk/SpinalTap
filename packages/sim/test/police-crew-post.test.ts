@@ -15,21 +15,29 @@ import { called, carOf, crewOf, ctxOf, stage, tenOClock, unitOf, until } from ".
  * A call's place by a wall (G-2318): a post of the crew's there has no room for a body, and the guard walked at it at his
  * full pace with the wall across his way, ever slower along it, for as long as the unit stood there. He stands by it instead.
  */
-const crewAt = (route: number, s: number, t: number, side: number) => {
+const crewAt = (route: number, s: number, t: number, side: number, up = 0) => {
   const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 1 }, undefined, "off", "off");
   const lane = TRAFFIC_ROUTES[route]!;
   const [a, place] = [lanePose(lane, s - 6, 0), lanePose(lane, t, side)];
   teleportPlayer(sim, ground(a.x - 30 * a.tx, a.z - 30 * a.tz, 0.05), Math.atan2(-a.tx, -a.tz));
   for (let i = 0; i < 40; i++) sim.step();
   const path = laneRoute({ route, s: s - 6 }, { route, s })!;
-  sim.session.police.units.push({ unit: 0, id: patrolId(0), call: { at: ground(place.x, place.z), kind: "secure", seconds: 25 }, stage: "respond", path, along: 1, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] } as never);
+  sim.session.police.units.push({ unit: 0, id: patrolId(0), call: { at: ground(place.x, place.z, up), kind: "secure", seconds: 25 }, stage: "respond", path, along: 1, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] } as never);
   embody(ctxOf(sim), unitOf(sim)!, 0);
   return sim;
 };
 
 describe("the crew's posts by a wall", () => {
-  it.each([[54, 44.24, 30.68, 9.81], [44, 21.06, 52, 5.6]])("are where a body has room: both stand by the place on route %i, and walk at no wall", (route, s, t, side) => {
-    const sim = crewAt(route, s, t, side);
+  // The last three: his way to the place bends round a corner with his own car at it, he turned back and forth behind it; a
+  // place a bank off the posts' level, and one the call has on the height of a deck over it, were another floor's, and both stayed by their doors.
+  it.each([
+    [54, 44.24, 30.68, 9.81, 0],
+    [44, 21.06, 52, 5.6, 0],
+    [24, 185.93, 222.78, 8.24, 0],
+    [36, 664.77, 675.88, -9.11, 0],
+    [44, 21.06, 52, 5.6, 1.9],
+  ])("are where a body has room: both stand by the place on route %i (%f to %f, %f beside it, %f up), and walk at no wall", (route, s, t, side, up) => {
+    const sim = crewAt(route, s, t, side, up);
     expect(until(sim, () => unitOf(sim)?.stage === "engage", 30)).toBe(true);
     for (let i = 0; i < 20 * 60; i++) sim.step();
     const crew = crewOf(sim);

@@ -73,6 +73,9 @@ const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
   return { x: at.x - (dz / l) * side, y: at.y, z: at.z + (dx / l) * side };
 };
 
+/** `p` on the ground there, as the steering has it: the call's place may lie a slope or a bank off the level of his post. */
+const onGround = (ctx: SimContext, p: Vec3): Vec3 => ({ ...p, y: p.y - aboveGround(ctx.world, p) });
+
 /** How far off his post one stands at most where a wall or a post of the street's leaves his body no room on it (m), and the steps it is looked for by. */
 const OFF_POST = 2;
 const OFF_STEP = 0.25;
@@ -94,7 +97,7 @@ function* roomSteps(ctx: SimContext, door: Vec3, post: Vec3): Generator<Way, Vec
   const { walls, parked } = solidGaps(ctx, post, OFF_POST + 1, ctx.streamer.ground.heightAt(post.x, post.z, post.y + STEP_HEIGHT));
   const gaps = [...walls, ...parked];
   for (let r = 0; r <= OFF_POST; r += OFF_STEP) {
-    const ring = Array.from({ length: r === 0 ? 1 : ROUND }, (_, k): Vec3 => ({ x: post.x + r * Math.sin((2 * Math.PI * k) / ROUND), y: post.y, z: post.z + r * Math.cos((2 * Math.PI * k) / ROUND) }));
+    const ring = Array.from({ length: r === 0 ? 1 : ROUND }, (_, k): Vec3 => onGround(ctx, { x: post.x + r * Math.sin((2 * Math.PI * k) / ROUND), y: post.y, z: post.z + r * Math.cos((2 * Math.PI * k) / ROUND) }));
     for (const p of ring.sort((p, q) => flat(p, door) - flat(q, door))) {
       if (!fits(gaps, p)) continue;
       yield [p, door];
@@ -116,10 +119,7 @@ const found = (steps: Generator<Way, Vec3>): Vec3 => {
 const roomBy = (ctx: SimContext, door: Vec3, post: Vec3): Vec3 => found(roomSteps(ctx, door, post));
 
 /** The door of seat `i` of the car parked at `car`, on the ground. */
-const doorOnGround = (ctx: SimContext, car: Parked, i: number, y: number): Vec3 => {
-  const d = doorOf(car, i);
-  return { ...d, y: y - aboveGround(ctx.world, { ...d, y }) };
-};
+const doorOnGround = (ctx: SimContext, car: Parked, i: number, y: number): Vec3 => onGround(ctx, { ...doorOf(car, i), y });
 
 /** The place by `post` he goes to from `door` (`roomSteps`), or the post with no way to it or none back: the car drives on for a nearer one. */
 function* placeSteps(ctx: SimContext, door: Vec3, post: Vec3): Generator<Way, Vec3> {
@@ -132,13 +132,11 @@ function* placeSteps(ctx: SimContext, door: Vec3, post: Vec3): Generator<Way, Ve
 }
 
 /** Where each of the crew in `car`, as it stands, gets out by his door and where his post at the call's place is, both on the ground. */
-const doorsAndPosts = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] => {
-  const onGround = (p: Vec3): Vec3 => ({ ...p, y: p.y - aboveGround(ctx.world, p) });
-  return crewInside(u).map((i) => {
+const doorsAndPosts = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] =>
+  crewInside(u).map((i) => {
     const out = exitSpot(car.car, i === 1);
-    return [onGround({ x: car.position.x + out.x, y: car.position.y, z: car.position.z + out.z }), onGround(postOf(car.position, u.call.at, i))];
+    return [onGround(ctx, { x: car.position.x + out.x, y: car.position.y, z: car.position.z + out.z }), onGround(ctx, postOf(car.position, u.call.at, i))];
   });
-};
 
 /** The way on foot of each of the crew in `car`, as it stands: from where he gets out by his door to his place by the call's. */
 export const crewWays = (ctx: SimContext, u: PoliceUnit, car: Car): [Vec3, Vec3][] => doorsAndPosts(ctx, u, car).map(([door, post]) => [door, found(placeSteps(ctx, door, post))]);
@@ -235,13 +233,15 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
   members(ctx, u).forEach((e, i) => {
     if (!standing(e) || !e.ai || u.acts.some((a) => a.key === u.crew[i])) return;
     if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
-    let to = goalOf(u, car, parked, seats[i]!);
-    if (u.stage !== "remount") {
+    const goal = goalOf(u, car, parked, seats[i]!);
+    let to: Vec3;
+    if (u.stage === "remount") to = doorHome(ctx, u, car, goal);
+    else {
       // The place by his post he is headed for already stands (`roomBy`); by his door for want of one, he looks again now and then.
-      if (flat(e.ai.home, to) <= OFF_POST + 1e-6 || (ctx.tick % LOOK_AGAIN !== 0 && flat(e.ai.home, doorOf(parked, seats[i]!)) < IN_REACH)) return;
-      to = roomBy(ctx, doorOnGround(ctx, parked, seats[i]!, e.position.y), { ...to, y: u.call.at.y });
+      if (flat(e.ai.home, goal) <= OFF_POST + 1e-6 || (ctx.tick % LOOK_AGAIN !== 0 && flat(e.ai.home, doorOf(parked, seats[i]!)) < IN_REACH)) return;
+      to = roomBy(ctx, doorOnGround(ctx, parked, seats[i]!, e.position.y), { ...goal, y: u.call.at.y });
     }
-    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: u.stage === "remount" ? doorHome(ctx, u, car, to) : { x: to.x, y: u.call.at.y, z: to.z } };
+    if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: to };
   });
 };
 
