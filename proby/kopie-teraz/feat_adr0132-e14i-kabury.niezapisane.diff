@@ -1,0 +1,139 @@
+diff --git a/packages/engine/src/renderer/carry-fit.ts b/packages/engine/src/renderer/carry-fit.ts
+index b48cc3ea2..dda8de55f 100644
+--- a/packages/engine/src/renderer/carry-fit.ts
++++ b/packages/engine/src/renderer/carry-fit.ts
+@@ -61,6 +61,10 @@ type Detail = typeof FULL | typeof LITE;
+ const BACK = { blade: { turn: 0.66, lower: 0.11, close: 0 }, long: { turn: 0.68, lower: 0.165, close: -0.05 }, alone: { turn: 0.5, lower: 0.1, close: 0 }, shotgun: { turn: 0.5, lower: 0.05, close: 0.12 } } as const;
+ /** Half the thickness of each thing that lies on the body, its case with it (m). */
+ const THICK = { pistol: 0.0155, revolver: 0.0205, baton: 0.024, blade: 0.016, long: 0.026 } as const;
++/** The baton hangs behind the middle of the belt by `back`, held under its pommel in a ring, and a tab of leather as wide and high as this joins the two (m). */
++const BATON = { back: 0.03, ring: 0.027, tab: { wide: 0.03, high: 0.028 } } as const;
++/** Half the baton's thickness at a height of the hand's (m): it gets thinner to its tip, and only so much of it has to be clear of a jacket's hem. */
++const batonHalf = (y: number): number => (y > -0.07 ? 0.019 : 0.019 - ((-0.07 - y) * 0.01) / 0.34);
+ /** A holster's thickness at the muzzle against its top. */
+ const SLIM = 0.7;
+ /** The most a thing at the hip leans from upright (rad): it hangs, whatever the jacket's cut. */
+@@ -108,7 +112,8 @@ interface Rest {
+   readonly about: Vector3;
+   /** A second one, for what is broad enough to lie flat across it too. */
+   readonly roll?: Vector3;
+-  readonly half: number;
++  /** Half its thickness, or that at a point of the clothes. */
++  readonly half: number | ((p: Vector3) => number);
+   /** What of it is to lie the nearest to the clothes, from its middle, unturned; default the middle. */
+   readonly close?: Vector3;
+   /** Is a point of the clothes under it. */
+@@ -119,13 +124,14 @@ interface Rest {
+ /** Lays it where its middle is the nearest to the clothes with no point of them in it: on two places, as a stiff thing lies. */
+ const rest = (surface: CarrySurface, r: Rest): { readonly at: Vector3; readonly turn: Quaternion } => {
+   const points = surface.within(r.under);
++  const thick = points.map((p) => (typeof r.half === "number" ? r.half : r.half(p)));
+   let best = { far: 0, cost: Infinity, lean: Quaternion.Identity() };
+   const rolls = r.roll ? [-4, -3, -2, -1, 0, 1, 2, 3, 4] : [0];
+   for (let i = -8; i <= 8; i++)
+     for (const k of rolls) {
+       const lean = Quaternion.RotationAxis(r.about, (i / 8) * r.most).multiply(Quaternion.RotationAxis(r.roll ?? r.about, (k / 4) * r.most));
+       const out = r.out.applyRotationQuaternion(lean);
+-      const reach = points.reduce((n, p) => Math.max(n, Vector3.Dot(p.subtract(r.middle), out)), -Infinity) + r.half + GAP;
++      const reach = points.reduce((n, p, j) => Math.max(n, Vector3.Dot(p.subtract(r.middle), out) + thick[j]!), -Infinity) + GAP;
+       const far = reach / Vector3.Dot(out, r.out);
+       const cost = far + (r.close ? Vector3.Dot(r.close.applyRotationQuaternion(lean), r.out) : 0);
+       if (Number.isFinite(cost) && cost < best.cost - 1e-6) best = { far, cost, lean };
+@@ -197,18 +203,24 @@ const holster = (shape: CarryShape, surface: CarrySurface, kind: "pistol" | "rev
+   return { at: frame, on: "hips" };
+ };
+ 
+-/** The baton's ring on the left of the belt. */
++/** The baton's ring on the left of the belt, and the tab that holds it there: a jacket's hem keeps the baton off the belt. */
+ const batonRing = (shape: CarryShape, surface: CarrySurface, belt: Belt, f: CarryFigure): Hung => {
+   const [ringY] = inHand("baton", -0.19, 0);
+-  const at = new Vector3(0, belt.middle.y - ringY, belt.z - 0.03);
++  const at = new Vector3(0, belt.middle.y - ringY, belt.z - BATON.back);
+   // The ring is what comes up to the belt; the baton hangs from it.
+   const own = new Vector3(0, ringY, 0);
+-  const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: THICK.baton, most: f.coat ? 0 : LEAN / 2, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.45 && Math.abs(p.z - at.z) < 0.035 });
++  const lie = rest(surface, { turn: Quaternion.Identity(), own, middle: at.add(own), out: Vector3.Left(), about: AHEAD, half: (p) => (Math.abs(p.y - belt.middle.y) < 0.02 ? BATON.ring : batonHalf(p.y - at.y)), most: f.coat ? 0 : LEAN / 2, under: (p) => p.x < -0.02 && p.y < at.y + 0.1 && p.y > at.y - 0.45 && Math.abs(p.z - at.z) < 0.03 });
+   const frame = placed(lie.at, lie.turn);
+-  const ring = Array.from({ length: 8 }, (_, i): Flat => [Math.cos((i * Math.PI) / 4) * 0.027, Math.sin((i * Math.PI) / 4) * 0.027]);
++  const ring = Array.from({ length: 8 }, (_, i): Flat => [Math.cos((i * Math.PI) / 4) * BATON.ring, Math.sin((i * Math.PI) / 4) * BATON.ring]);
+   // Round the baton's own length: the outline's depth along the hand's Y.
+   const along = Matrix.FromValues(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, ringY, 0, 1);
+   laySolid(shape, { outline: ring, near: -0.019, far: 0.019, bevel: 0, frame: along.multiply(frame), stuff: "leather", both: true }, f.onHips);
++  const inward = Vector3.TransformNormal(Vector3.Right(), frame);
++  const middle = Vector3.TransformCoordinates(own, frame);
++  const to = surface.hit(surface.near(middle, UP, 0.05), middle, inward, 0.15)?.far ?? 0;
++  const { wide, high } = BATON.tab;
++  const [l, h] = [BATON.ring * 0.8, to + 0.003];
++  if (h > l) laySolid(shape, { outline: [[l, ringY - high / 2], [h, ringY - high / 2], [h, ringY + high / 2], [l, ringY + high / 2]], near: -wide / 2, far: wide / 2, bevel: 0, frame, stuff: "leather", both: true }, f.onHips);
+   return { at: frame, on: "hips" };
+ };
+ 
+@@ -346,3 +358,5 @@ export const layCarry = (surface: CarrySurface, kit: CarryKit, f: CarryFigure, l
+   if (kit.melee === "baton" && belt) melee = batonRing(shape, surface, belt, f);
+   return { shape, hip, melee, back };
+ };
++
++(globalThis as any).__T = { ...((globalThis as any).__T ?? {}), BELT, STRAP, BACK, THICK, CLEAR, FULL, BATON };
+diff --git a/packages/engine/src/renderer/carry-gear.ts b/packages/engine/src/renderer/carry-gear.ts
+index 359f7fec7..ddb2bd284 100644
+--- a/packages/engine/src/renderer/carry-gear.ts
++++ b/packages/engine/src/renderer/carry-gear.ts
+@@ -183,6 +183,7 @@ export class CarryGear {
+     const fromWorld = Matrix.Invert(body.getWorldMatrix());
+     const toBody = host.computeWorldMatrix(true).multiply(fromWorld);
+     const key = JSON.stringify([kit, clothes.filter((m) => m.name !== host.name).map((m) => m.getTotalIndices()), toBody.getRow(1)!.length().toFixed(3)]);
++    { const r = (x: any) => Array.from(x).map((v: any) => +v.toFixed(3)).join(); const v = clothes.find((m) => /vest/.test(m.name)); const p = v?.getVerticesData("position"); console.error("MK", host.name, r(body.getWorldMatrix().m), "B", r(toBody.m), "P", p ? r([0, 1, 2].map((k) => p.filter((_, i) => i % 3 === k).reduce((a: number, b: number) => a + Math.abs(b), 0) / p.length * 3)) : "-", p?.length, key); }
+     const known = this.made.get(bare) ?? new Map<string, Made>();
+     this.made.set(bare, known);
+     const before = known.get(key);
+diff --git a/packages/engine/src/renderer/carry-shapes.ts b/packages/engine/src/renderer/carry-shapes.ts
+index 622535cf7..bae0094f9 100644
+--- a/packages/engine/src/renderer/carry-shapes.ts
++++ b/packages/engine/src/renderer/carry-shapes.ts
+@@ -259,3 +259,5 @@ export const laySolid = (shape: CarryShape, { outline, near, far, bevel, frame,
+     for (const [a, b] of bands) fill([a[i]!, a[j]!, b[j]!, b[i]!], i === mouth ? "dark" : stuff);
+   }
+ };
++
++(globalThis as any).__T = { ...((globalThis as any).__T ?? {}), OFF, SLOPE };
+diff --git a/packages/engine/src/renderer/garment-dress.ts b/packages/engine/src/renderer/garment-dress.ts
+index 4db9a75fb..becadd240 100644
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -1,4 +1,3 @@
+-import { toonSourceOf } from "./model-library";
+ import type { AppearanceDescriptor, GarmentMeshId, PaletteKey } from "@seki/core";
+ import type { AbstractMesh, Mesh, Scene, TransformNode } from "../babylon";
+ import { COAT_OUTLINE_WIDTH, IMPORTED_OUTLINE_WIDTH, applyOutline } from "../npr/outline";
+@@ -11,6 +10,7 @@ import { GarmentWear } from "./garment-wear";
+ import { HairUnderHats } from "./hair-under";
+ import { type Hat, drawInBack, fitHat } from "./hat-shell";
+ import type { VariantHat } from "./model-dress";
++import { toonSourceOf } from "./model-library";
+ import { type AnchorBone, armBoneOf, isHeadBone } from "./model-rig";
+ import { wearOver } from "./upper-fit";
+ 
+@@ -37,6 +37,15 @@ interface Attached {
+  * procedural rig's head and body or the model's bones, the shells of the model's own cloth
+  * (the vest, G-870) and the skinned garment assets on the model's skeleton (ADR-0086).
+  */
++/**
++ * Every node of the figure where it is now, its parents' first. What is cut and laid to the model's size reads its meshes
++ * in the world: a file that came in the frame its figure was turned in still had them as before the turn, and the vest and the
++ * strap over it were made askew (ADR-0132 E14i).
++ */
++const standNow = (rig: CharacterRig): void => {
++  for (const node of [rig.root, ...rig.root.getChildTransformNodes(false)]) node.computeWorldMatrix(true);
++};
++
+ export class GarmentDresser {
+   private readonly attached = new Map<CharacterRig, Attached[]>();
+   /** The meshes of the models dressed over the rigs. */
+@@ -61,6 +70,7 @@ export class GarmentDresser {
+ 
+   /** Builds the character's garments again for its look, on the model while one is dressed. */
+   dress(rig: CharacterRig, name: string, look: AppearanceDescriptor, model: GarmentModel | null): void {
++    if (model) standNow(rig);
+     this.attach(rig, name, look, model);
+     this.wear.sync(rig, name, look, model?.meshes ?? null);
+     if (model) this.bodies.set(rig, model.meshes);
