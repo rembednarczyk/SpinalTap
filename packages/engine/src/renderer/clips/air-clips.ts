@@ -43,6 +43,13 @@ interface AirState {
 }
 const states = new WeakMap<CharacterRig, AirState>();
 
+/** The fastest the head and the hips go over out of a landing's roll into a dodge (m/s): up from the ground and round before the dodge's clip has them head down again. */
+const DODGE_IN = 8.4;
+/** The same dodge's clip is this late (s) half way through it, in time at both its ends: at its own pace it was head down with the figure not over into it yet, and threw the head by 0.4 m. */
+const LATE = 0.1;
+/** Those in a dodge out of a landing's roll. */
+const dodging = new WeakSet<CharacterRig>();
+
 /** The frame of a figure off the ground, its weight the rig's air blend; null on the ground. */
 const offGround = (rig: CharacterRig, s: AirState): BodyFrame | null => {
   if (rig.lastAir === null || rig.airBlend < 1e-3) return null;
@@ -80,13 +87,26 @@ const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
   if (air !== undefined && s?.roll && s.landed !== null && s.landed < ROLL_TIME - ROLL_OVER) calmOver(rig, ROLL_UP);
 };
 
+/** A dodge takes the place of a landing's roll: laid over that half way round, its clip threw the head aside by up to 0.9 m (G-2303). Returns how far into the dodge to pose the figure (s). */
+const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | null => {
+  if (roll === null) dodging.delete(rig);
+  else if (landingRollAt(rig) !== null) {
+    calmOver(rig, DODGE_IN);
+    states.get(rig)!.landed = null;
+    setLandingRoll(rig, null);
+    dodging.add(rig);
+  }
+  return roll !== null && dodging.has(rig) ? roll - LATE * Math.sin((Math.PI * roll) / ROLL_TIME) : roll;
+};
+
 /** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
 export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
   leaveLandingRoll(rig, air);
+  const dodge = dodgeOutOfLanding(rig, roll);
   const t = landingRollAt(rig);
   // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
   rig.landing = Math.min(rig.landing, rollCrouch(1, t));
-  return rollCrouch(stepRoll(rig, roll, crouch), t);
+  return rollCrouch(stepRoll(rig, dodge, crouch), t);
 };
 
 /**

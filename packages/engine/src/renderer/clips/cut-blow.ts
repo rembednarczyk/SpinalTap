@@ -356,7 +356,8 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): 
   if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return "now";
   // Once its clip is in, a landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
   if (inLandingRoll(rig) && !landsInRoll(rig)) return null;
-  if (Math.abs(speed - s.speed) > GAIT) return "now";
+  // A dodge goes by fits and starts, and what it came over calmly goes on through them: begun again at each, it was there still as she went head down.
+  if (Math.abs(speed - s.speed) > GAIT) return rig.roll !== null && calmLeft(rig) > 0 ? "on" : "now";
   const sw = rig.swing;
   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
