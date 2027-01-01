@@ -149,6 +149,8 @@ export class MetroController implements MetroIntents {
           if (!mine()) return;
           this.letGoOfStop();
           this.deps.audio.play("denied");
+          const { locale } = this.deps.ui.getState().settings;
+          this.deps.toast?.(translate(locale, "metro.refused"), translate(locale, "metro.refusal.map"));
         },
       );
     }

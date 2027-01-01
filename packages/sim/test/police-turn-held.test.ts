@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Vec3 } from "@seki/core";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { walkLength } from "../src/systems/ai/steering";
+import { nearBuilds, walkLength } from "../src/systems/ai/steering";
 import { stepStage } from "../src/systems/police-stages";
 import { embody } from "../src/systems/police-unit-body";
 import { lanePath } from "../src/world/police-lanes";
@@ -122,7 +122,8 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     };
     for (const up of [-0.95, 0.95]) expect(level(up, "remount")).toBeCloseTo(up, 5);
     for (const up of [-1.05, 1.05, 6]) expect(Math.abs(level(up, "remount"))).toBeLessThan(0.3);
-    expect(level(6, "engage")).toBeCloseTo(6, 5);
+    // His place by the call's is on the ground too: 6 m up it was another floor's, and he walked straight at it, into the first wall (G-2318).
+    for (const up of [0.95, 6]) expect(Math.abs(level(up, "engage"))).toBeLessThan(0.3);
     // Back to a car off the board there is no level of its own to go by.
     expect(level(6, "remount", null)).toBeCloseTo(6, 5);
   });
@@ -161,7 +162,7 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     const hits = hitsOf(sim);
     const her = sim.player()!;
     const spot = ground(-304 + 3.2 * Math.sin((deg * Math.PI) / 180), -226 + 3.2 * Math.cos((deg * Math.PI) / 180), 0.05);
-    const at = { stood: -1, out: -1, there: -1, near: -1, pushed: 0, seats: "", drove: 0 };
+    const at = { stood: -1, out: -1, there: -1, near: -1, pushed: 0, seats: "", drove: 0, searched: 0, looked: -1 };
     let [left, from, i] = [false, { x: 0, z: 0 }, 0];
     const go = (seconds: number, done = () => at.drove >= 15) => {
       for (; i < seconds * 60 && !done(); i++) tick();
@@ -176,7 +177,10 @@ describe("a unit held up where its way turns back (G-2290)", () => {
         const p = left ? aside : home;
         teleportPlayer(sim, p, c ? Math.atan2(c.x - p.x, c.z - p.z) : 0);
       }
+      const before = nearBuilds(sim.world).units;
       sim.step();
+      at.searched = Math.max(at.searched, nearBuilds(sim.world).units - before);
+      if (at.stood >= 0 && at.looked < 0 && nearBuilds(sim.world).units > before) at.looked = i / 60 - at.stood;
       const [u, car] = [unitOf(sim), carOf(sim)?.position];
       if (!u || !car) return;
       if (at.stood >= 0 && !left) at.pushed = Math.max(at.pushed, Math.hypot(her.position.x - spot.x, her.position.z - spot.z));
@@ -203,6 +207,11 @@ describe("a unit held up where its way turns back (G-2290)", () => {
     expect(run.near).toBeGreaterThan(40);
     expect(run.there).toBeGreaterThan(run.out);
     expect(run.there).toBeLessThan(run.out + 32);
+    // Their ways there and back searched a slice a step, a field of 25 600 cells at most at once (G-2322).
+    expect(run.searched).toBeLessThan(30_000);
+    // From 5 s before they may get out.
+    expect(run.out - run.looked).toBeGreaterThan(4.5);
+    expect(run.out - run.looked).toBeLessThan(7);
   });
 
   it("and back, and it drives off with both", () => {
