@@ -107,8 +107,8 @@
   {
    "nazwa": "mgła czytana także w dzień",
    "plik": "packages/engine/src/npr/neon-air.ts",
-   "tekst": "  if (neonAir.z > 0.0) {\n",
-   "zamiana": "  {\n"
+   "tekst": "  if (neonAir.z > 0.0 && dist > ",
+   "zamiana": "  if (dist > "
   },
   {
    "nazwa": "ulica czytana także w dzień i dalej",
@@ -163,6 +163,18 @@
    "plik": "packages/app/src/city-cost.ts",
    "tekst": "Math.min(pace, paced())",
    "zamiana": "(paced(), pace)"
+  },
+  {
+   "nazwa": "mgła czytana też tam, gdzie jej nie widać",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": " && dist > ${f(A.near[0])}) {",
+   "zamiana": ") {"
+  },
+  {
+   "nazwa": "mgła ucięta trzy razy dalej",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "&& dist > ${f(A.near[0])}) {",
+   "zamiana": "&& dist > ${f(3 * A.near[0])}) {"
   }
  ]
 }

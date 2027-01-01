@@ -264,9 +264,9 @@ export const NEON_DRAWN_GLSL = `#ifdef NEON
 #endif
 `;
 
-/** The mist over whatever is there, after the haze; none by day, and nothing read for it. */
+/** The mist over whatever is there, after the haze; none by day nor as near as it is not seen (`near`, no steam stands there either), and nothing read for it. */
 export const NEON_MIST_GLSL = /* glsl */ `#ifdef NEON_AIR
-  if (neonAir.z > 0.0) {
+  if (neonAir.z > 0.0 && dist > ${f(A.near[0])}) {
   vec3 haze = neonHaze(vWorldPos, dist);
   float veil = 0.0;
 #ifdef WET_MIRROR

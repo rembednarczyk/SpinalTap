@@ -12,7 +12,7 @@ const held = (x: number, y: number, dist: number): number => MOST * (0.1 + 0.3 *
 describe("a pixel's mist out of the tiles", () => {
   const read: number[][] = [];
   const program = glslProgram(`uniform vec3 cameraPosition;\n${mistTilesGlsl(MOST)}`, [], {
-    texture2D: (_, at) => {
+    textureLod: (_, at) => {
       const [u, v] = at as [number, number];
       read.push([u, v]);
       const tile = Math.floor(v * deep);

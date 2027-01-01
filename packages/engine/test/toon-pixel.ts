@@ -67,7 +67,7 @@ export const toonCost = (p: ToonPixel): { readonly color: number[]; readonly ops
 /** The colour and the alpha `main` leaves. */
 export const toonPixel = (p: ToonPixel, cost: Tally | null = null): number[] => {
   const key = `${cost ? "counted " : ""}${p.defines.join(" ")}`;
-  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureCube: () => [...probe, 1], detailTex: () => [0.5, 0.5, 0.5, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) }, cost);
+  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureLod: () => dark(), textureCube: () => [...probe, 1], detailTex: () => [0.5, 0.5, 0.5, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) }, cost);
   programs.set(key, program);
   probe = p.probe ?? [0, 0, 0];
   pattern = p.pattern ?? (() => [0.5, 0.5]);
