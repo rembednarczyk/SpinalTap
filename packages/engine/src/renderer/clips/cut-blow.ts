@@ -85,6 +85,12 @@ const poseOf = (rig: CharacterRig): Pose => ({
 /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
 const ARMS_FROM = 6;
 
+/** The turn from `from` to `to`, round the nearer way: round the other one, a leg that had hardly moved swung 57 degrees aside in a frame (G-2303). */
+const shortWay = (from: Quaternion, to: Quaternion): Quaternion => {
+  const by = Quaternion.Inverse(from).multiplyInPlace(to);
+  return by.w < 0 ? by.scaleInPlace(-1) : by;
+};
+
 /** Turns `node` `w` of the way to `q`, round the way `way` goes, and keeps in it how that goes now: a chest upside down is as near by either, and half way over it went round the other one; so did what was left of a run over a landing's roll, turned right round since it was cut (G-2303). */
 export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way: Quaternion): void => {
   const own = rotationOf(node);
@@ -428,7 +434,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
       const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
       const down = begun && speed < STANDS && feet > 0.99;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => Quaternion.Inverse(own.turns[i]!).multiplyInPlace(q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
       layShown(rig, s.nodes, s.own);
     }
   }
