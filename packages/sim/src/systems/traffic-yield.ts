@@ -93,9 +93,10 @@ const yieldAtCrossing = (self: Vehicle, o: Vehicle, pose: { x: number; z: number
   if (theirs < -clear || theirs > CROSS_LOOK) return Infinity;
   const onIt = Math.abs(theirs) < clear;
   const nearer = theirs < mine - CROSS_MARGIN || (Math.abs(theirs - mine) <= CROSS_MARGIN && o.id < self.id);
-  // One turning out of its lane's end gives way to the one along the street it turns into, nearer or not (G-2288).
+  // One turning out of its lane's end gives way to the one along the street it turns into, nearer or not (G-2288),
+  // unless it already stands in that one's way: then the nearer goes, and it clears the street.
   const [out, outO] = [turnsOut(self, mine), turnsOut(o, theirs)];
-  const first = out === outO ? nearer : out;
+  const first = out === outO || (out && bodiesMeet(self, 0, o, CROSS_LOOK) !== null) ? nearer : out;
   if (!onIt && !first) return Infinity;
   const gap = mine - st.half.l - o.vehicle.half.w - CROSS_MARGIN;
   return gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP));

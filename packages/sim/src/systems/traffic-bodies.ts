@@ -247,6 +247,10 @@ export const turnsOut = (v: Vehicle, at: number): boolean => {
  * giving way slows down and only falls further behind, so the choice holds as both close in.
  */
 export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {
+  const [out, outB] = [turnsOut(a, atA), turnsOut(b, atB)];
+  // One standing short of the street it turns out into has stopped, however near: read as too late to stop, it kept the
+  // street's standing for it, and itself for the street (G-2288).
+  if (out !== outB && (out ? a.vehicle.v === 0 && atA > 0 : b.vehicle.v === 0 && atB > 0)) return outB;
   const [late, lateB] = [cannotStop(a, atA), cannotStop(b, atB)];
   if (late !== lateB) return late;
   // Of two too close to stop, not one held on its lane's end: it never clears the place (Mełgiewska × Andersa, G-1458).
@@ -255,7 +259,6 @@ export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boo
   // One whose body is already where they meet, in the other's way (on a bend, the other's arc sweeps its lane), goes on and clears it (G-1458).
   if ((atA <= 0) !== (atB <= 0)) return atA <= 0;
   // One turning out of its lane's end gives way to one driving along the street it turns into (G-2288).
-  const [out, outB] = [turnsOut(a, atA), turnsOut(b, atB)];
   if (out !== outB) return outB;
   if (Math.abs(atA - atB) > HOLD) return atA < atB;
   return a.id < b.id;

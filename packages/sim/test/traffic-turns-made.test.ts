@@ -89,6 +89,15 @@ describe("a lane's end turned into the lane it meets (G-2288)", () => {
     expect(turned(lane("side", [[0, 0.5 - long], [0, 0.5]]), east(0)).then !== undefined).toBe(yes);
   });
 
+  // Before its turn right it would swing left, over the oncoming lane: 0.1 rad of that at most.
+  it.each([
+    [35, true],
+    [30, false],
+  ])("a side street at %i degrees to north, the lane 3 m before its end: turned into %s", (degrees, yes) => {
+    const a = (degrees * Math.PI) / 180;
+    expect(turned(lane("side", [[-60 * Math.sin(a), -60 * Math.cos(a)], [0, 0]]), east(-3)).then !== undefined).toBe(yes);
+  });
+
   it("not where the turn leaves the carriageway", () => {
     plain.road = (x, z) => !(x > 0.5 && x < 3 && z > 0 && z < 4.9);
     try {

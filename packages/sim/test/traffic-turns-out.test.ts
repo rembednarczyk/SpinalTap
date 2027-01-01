@@ -3,6 +3,7 @@ import { hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, TURN_SPEED, pointAt, projectOn } from "../src/content/traffic";
 import { ownEnd } from "../src/content/traffic-lane";
+import { bodiesMeet, goesFirst, turnsOut } from "../src/systems/traffic-bodies";
 import { lanePose, vehicleCount } from "../src/world/traffic";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { teleportPlayer } from "./helpers";
@@ -20,6 +21,8 @@ const routeOf = (street: string, x: number, z: number): number =>
 /** Słowikowskiego's into Szkolna, to the right; Sądowa's into Chopina, to the left across the lane coming the other way. */
 const RIGHT = { from: routeOf("Księdza Michała Słowikowskiego", 881.3, 631.9), her: { x: 870.6, z: 648 } };
 const LEFT = { from: routeOf("Sądowa", -397.6, -244.8), her: { x: -384, z: -247 } };
+/** Plac Zamkowy's into Aleja Tysiąclecia, driven at 12.5 m/s. */
+const FAST = { from: routeOf("Plac Zamkowy", 743.7, 338.8), her: { x: 735, z: 325 } };
 const thenOf = (route: number) => TRAFFIC_ROUTES[route]!.then!;
 
 /** The morning with her at `her` looking at (x, z), the city's own cars about her. */
@@ -78,19 +81,42 @@ describe("a car turning out of its lane's end in her sight (G-2288)", () => {
     expect(turned, "turned after the other passed").toBeGreaterThan(past);
   });
 
+  // Before: the one turning stopped with its nose by the street for one just under 31 m off, that one stopped for its
+  // nose, and the two stood for some seconds (slowest 0.6 and 0.0 m/s at 56 and 60 m, at Sądowa's 0.6 at 48 m).
+  it.each([50, 54, 56, 58])("one %i m down Szkolna keeps its pace past the one that stopped for it", (gap) => {
+    const { slowA, slowB, past, turned, pace } = meet(RIGHT, thenOf(RIGHT.from).route, thenOf(RIGHT.from).s, gap);
+    expect(slowA).toBeLessThan(0.1);
+    expect(slowB).toBeGreaterThan(pace * 0.8);
+    expect(turned).toBeGreaterThan(past);
+  });
+
+  it("with its nose already in the other's way it goes on and clears the street, the other slowing down behind it", () => {
+    const { slowB, past, turned } = meet(RIGHT, thenOf(RIGHT.from).route, thenOf(RIGHT.from).s, 60);
+    expect(turned).toBeLessThan(past);
+    expect(slowB, "slowed, not stopped").toBeGreaterThan(3);
+  });
+
+  it("waits for one 4 s off on a faster street, which keeps its pace: Aleja Tysiąclecia's, 38 m off as it comes to its turn", () => {
+    const { slowA, slowB, past, turned, pace } = meet(FAST, thenOf(FAST.from).route, thenOf(FAST.from).s, 74);
+    expect(pace).toBeGreaterThan(12);
+    expect(slowA).toBeLessThan(0.1);
+    expect(slowB).toBeGreaterThan(pace * 0.9);
+    expect(turned).toBeGreaterThan(past);
+  });
+
   it("does not wait for one still far down the street", () => {
     const { slowA, turned, past } = meet(RIGHT, thenOf(RIGHT.from).route, thenOf(RIGHT.from).s, 75);
     expect(slowA).toBeGreaterThan(1);
     expect(turned).toBeLessThan(past);
   });
 
-  it("turning left from Sądowa gives way to one in the lane it crosses", () => {
+  it.each([32, 48])("turning left from Sądowa gives way to one %i m off in the lane it crosses", (gap) => {
     const lane = TRAFFIC_ROUTES[LEFT.from]!;
     const end = pointAt(lane.points, ownEnd(lane));
     const crossed = TRAFFIC_ROUTES.findIndex((r, i) => r.use === "cars" && i !== thenOf(LEFT.from).route && i !== LEFT.from && projectOn(r.points, end.x, end.z).d < 6);
     const at = projectOn(TRAFFIC_ROUTES[crossed]!.points, end.x, end.z).s;
     expect(at).toBeGreaterThan(40);
-    const { slowB, turned, past, pace } = meet(LEFT, crossed, at, 32);
+    const { slowB, turned, past, pace } = meet(LEFT, crossed, at, gap);
     expect(slowB).toBeGreaterThan(pace * 0.8);
     expect(turned).toBeGreaterThan(past);
   });
@@ -113,5 +139,45 @@ describe("a car turning out of its lane's end in her sight (G-2288)", () => {
     }
     expect(seat.vehicle.route).toBe(lane.then!.route);
     expect(seat.vehicle.v).toBeGreaterThan(1);
+  });
+});
+
+describe("who turns out of its lane's end, and who goes first (G-2288)", () => {
+  const lane = TRAFFIC_ROUTES[RIGHT.from]!;
+  const half = { l: 2.2, w: 0.9, h: 0.75 };
+  const at = (id: number, route: number, s: number, v: number): Car => {
+    const p = lanePose(TRAFFIC_ROUTES[route]!, s);
+    return { id, position: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, vehicle: { route, s, v, aside: 0, index: 0, half } } as unknown as Car;
+  };
+  const turn = ownEnd(lane);
+  const on = thenOf(RIGHT.from);
+
+  it("from where its nose comes onto the turn, and only on the turn its lane ends in", () => {
+    expect(turnsOut(at(1, RIGHT.from, turn - 12, 4), 12 - half.l - 0.1)).toBe(false);
+    expect(turnsOut(at(1, RIGHT.from, turn - 12, 4), 12 - half.l + 0.1)).toBe(true);
+    // Along the street itself, at a turn short of its end, and on the avenue's straight way on: none.
+    expect(turnsOut(at(1, on.route, on.s, 8), 10)).toBe(false);
+    const early = lane.turns![0]!;
+    expect(early[1]).toBeLessThan(turn - 20);
+    expect(turnsOut(at(1, RIGHT.from, early[0], 4), 3)).toBe(false);
+    const straight = TRAFFIC_ROUTES.findIndex((r) => r.then && r.then.s > 0 && r.turns?.length && r.turns.at(-1)![1] < r.length - 5);
+    expect(straight).toBeGreaterThanOrEqual(0);
+    expect(turnsOut(at(1, straight, TRAFFIC_ROUTES[straight]!.length - 2, 8), 1)).toBe(false);
+  });
+
+  it("gives way, the nearer and the lower id as it is; standing however near, but not with its body in the way", () => {
+    const [out, along] = [at(1, RIGHT.from, turn - 1, 2), at(2, on.route, on.s - 20, 8)];
+    expect(goesFirst(out, 4, along, 15)).toBe(false);
+    expect(goesFirst(along, 15, out, 4)).toBe(true);
+    const stands = at(1, RIGHT.from, turn + 1, 0);
+    expect(goesFirst(stands, 0.9, along, 15)).toBe(false);
+    expect(goesFirst(along, 15, stands, 0.9)).toBe(true);
+    expect(goesFirst(stands, 0, along, 15)).toBe(true);
+    expect(goesFirst(along, 15, stands, 0)).toBe(false);
+    // Too late to stop, it goes on.
+    const rolls = at(1, RIGHT.from, turn + 1, 2);
+    expect(goesFirst(rolls, 0.9, along, 15)).toBe(true);
+    expect(goesFirst(along, 15, rolls, 0.9)).toBe(false);
+    expect(bodiesMeet(stands, 10, along, 30)).not.toBeNull();
   });
 });
