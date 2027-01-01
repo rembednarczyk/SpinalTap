@@ -2,7 +2,7 @@ import { type Vec3, bodySpec } from "@seki/core";
 import { BODY_RADIUS } from "../../content/walker-size";
 import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
-import { type Gap, type P2, carGap, fits, fitsAlong, fitsPiece, floorOf, solidGaps } from "../../world/vehicle/beside-car";
+import { type Gap, type P2, carGap, fits, fitsPiece, floorOf, solidGaps } from "../../world/vehicle/beside-car";
 import { aboveGround } from "../../world/ground";
 import { BODY } from "../../world/factory";
 import type { CarState } from "../../world/vehicle/state";
@@ -75,10 +75,14 @@ const standingNear = (ctx: SimContext, from: Vec3, to: P2): Standing[] => {
   return out;
 };
 
-/** `fitsAlong`, the gaps too far off the piece to matter told by its middle: a distance falls by no more than the way there is long. */
-const fitsPast = (gaps: readonly Gap[], a: P2, b: P2): boolean => {
+/**
+ * `fitsAlong`, the gaps too far off the piece to matter told by its middle: a distance falls by no more than the way there is long.
+ * The piece to his `goal` comes as near to each as that stands (G-2343).
+ */
+const fitsPast = (gaps: readonly Gap[], a: P2, b: P2, goal: P2): boolean => {
   const [mid, reach] = [{ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, apart(a, b) / 2 + BODY_RADIUS];
-  return gaps.every((g) => g(mid) >= reach || fitsPiece(g, a, b));
+  const last = b.x === goal.x && b.z === goal.z;
+  return gaps.every((g) => g(mid) >= reach || fitsPiece(g, a, b, (last && g(b)) || BODY_RADIUS));
 };
 
 /** Where the walk leads on from a place, and how far it is from there on (m). */
@@ -139,8 +143,8 @@ const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b:
 
 /**
  * Where one at `from` heads on his way to `to`: `to` itself with no car standing in the way, else the first corner of the way
- * round them. With `to` in a car or too near it for a body, to the corner nearest it, and there he stands. Null where
- * the cars and the walls leave no way.
+ * round them. With `to` in a car, to the corner nearest it, and there he stands; one only too near it for a body he
+ * walks up to, as she stands in a gap the car left her (G-2343). Null where the cars and the walls leave no way.
  *
  * A step of the steering's way round the walls to a `goal` farther on is another from every place: taken from where he is for
  * all of the way, it had him turn back at one corner for the other, and there for the first, for good (G-2318). So each
@@ -150,20 +154,20 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
   const cars = standingNear(ctx, from, goal ?? to);
   if (cars.length === 0) return to;
   const gaps = cars.map((c) => c.gap);
-  if (fitsAlong(gaps, from, to) && fits(gaps, to, from)) return to;
+  const last = goal ?? to;
+  if (fitsPast(gaps, from, to, last)) return to;
   // The walls and the parked cars there, as wide as a body: the steering's straight walk is a line, and led him by a corner with a wall 0.3 m off it.
   const { walls, parked } = solidGaps(ctx, from, CARS_NEAR + QUEUE, from.y);
   const all = [...gaps, ...walls, ...parked];
   const corners = cars.flatMap((c) => c.corners).filter((p) => fits(all, p));
-  const last = goal ?? to;
   let end: P2 | null = goal ? null : to;
-  if (!fits(gaps, last)) {
+  if (gaps.some((g) => g(last) === 0)) {
     end = null;
     for (const p of corners) if (!end || apart(p, last) < apart(end, last)) end = p;
     if (!end) return null;
     if (apart(from, end) < AT_CORNER) return from;
   }
-  const open = (a: P2, b: P2): boolean => fitsPast(all, a, b) && straightWalk(ctx.world, onFloor(ctx, from, a), onFloor(ctx, from, b));
+  const open = (a: P2, b: P2): boolean => fitsPast(all, a, b, last) && straightWalk(ctx.world, onFloor(ctx, from, a), onFloor(ctx, from, b));
   const onward = end ? null : (p: P2): Onward | null => stepOn(ctx, onFloor(ctx, from, p), goal!);
   // With a car on the steering's step from every corner too, the way to the step from here at least.
   return firstPiece(from, end ? [...corners, end] : corners, end ?? last, open, onward) ?? (goal && roundCars(ctx, from, to));

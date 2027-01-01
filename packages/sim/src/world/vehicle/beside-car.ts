@@ -85,8 +85,8 @@ export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
 /** Her body fits all the way `from` -> `to`, as at its end (`fits`): room past something thin is no way there (G-2172). */
 export const fitsAlong = (gaps: readonly Gap[], from: P2, to: P2): boolean => gaps.every((g) => fitsPiece(g, from, to));
 
-/** The same past one gap. */
-export const fitsPiece = (g: Gap, from: P2, to: P2): boolean => !comesWithin(g, from, to, Math.min(BODY_RADIUS, g(from)) - TOUCH);
+/** The same past one gap, or with `near` no nearer than that (m). */
+export const fitsPiece = (g: Gap, from: P2, to: P2, near = BODY_RADIUS): boolean => !comesWithin(g, from, to, Math.min(BODY_RADIUS, near, g(from)) - TOUCH);
 
 /** The step a gap's slope is read over (m). */
 const SLOPE = 1e-4;

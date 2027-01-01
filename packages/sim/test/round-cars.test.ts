@@ -102,6 +102,16 @@ describe("the walk round the cars standing on the way", () => {
     expect(roundCars(ctxWith(car(0, 6)), at(p.x, p.z), { x: 0.5, z: 5 })).toEqual(at(p.x, p.z));
   });
 
+  it("walks up to a goal nearer a car than a body is wide, and to the nearest corner only for one in the car (G-2343)", () => {
+    const to = (x: number): P => walk(ctxWith(car(0, 6)), { x: -1.6, z: 0 }, { x, z: 5 }).p;
+    for (const x of [1.35, 1.02]) expect(to(x)).toEqual({ x: expect.closeTo(x, 1), z: expect.closeTo(5, 1) });
+    expect(to(0.98)).toEqual({ x: expect.closeTo(1.45, 1), z: expect.closeTo(3.25, 1) });
+    // On a way led round the walls it is the last piece that comes so near, not one to a step as near a car.
+    const step = (goal: P) => roundCars(ctxWith(car(0, 6)), at(1.45, 0), { x: 1.2, z: 5 }, at(goal.x, goal.z));
+    expect(step({ x: 1.2, z: 5 })).toEqual({ x: 1.2, z: 5 });
+    expect(step({ x: 1.2, z: 20 })).not.toEqual({ x: 1.2, z: 5 });
+  });
+
   it("goes by the side with room for a body between the car and a wall, and has no way with none", () => {
     const right = wall(1.6, 2, -2, 14);
     const { p, left } = walk(ctxWith(car(0, 6), right), { x: 0.6, z: 0 }, { x: 0.6, z: 12 });
