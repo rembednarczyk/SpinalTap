@@ -35,11 +35,11 @@ const measures = (): (() => number) => {
 
 const isSkinned = (m: AbstractMesh): boolean => m.skeleton !== null && m.getTotalVertices() > 0;
 const boxOf = (m: AbstractMesh): number[] => [m.getBoundingInfo().minimum, m.getBoundingInfo().maximum].flatMap((v) => v.asArray());
-/** The generator's hair, the one mesh of its files on the head alone. */
-const OWN_HAIR = /Body_primitive1$/;
-/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head. The generator's face goes on down the neck, which the body carries, and its hair is a part of `Body` on the head alone. */
+/** The meshes of the generator's files on the head alone: Mori's hair, and the face of Seki, whose neck is the body's. */
+const ON_HEAD: Readonly<Record<string, RegExp>> = { "ripperdoc.vrm": /Body_primitive1$/, "seki.vrm": /^Face/ };
+/** A box with the room for the figure's poses on either side (G-2131), of the body or of what hangs on its head (`Hair001_primitive1`, Seki's ports and their plate, is on her neck). */
 const roomy = (box: readonly number[], name: string, url: string): number[] => {
-  const room = (isGenerated(url) ? OWN_HAIR : /Face/).test(name) ? [0.1, 0.12, 0.25] : /Hair/.test(name) ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
+  const room = (ON_HEAD[url] ?? /Face/).test(name) ? [0.1, 0.12, 0.25] : /Hair/.test(name) && !(url === "seki.vrm" && name === "Hair001_primitive1") ? [0.25, 0.2, 0.35] : [0.45, 0.45, 1.15];
   return box.map((v, i) => v + (i < 3 ? -1 : 1) * room[i % 3]!);
 };
 const rounded = (box: readonly number[]): number[] => box.map((v) => Math.round(v * 1e4) / 1e4);
@@ -52,7 +52,14 @@ describe("the boxes of a character's meshes (G-622)", () => {
 
     const own = new Map([...today].map(([name, box]) => [name, roomy(box, name, url)]));
     // The generator's body, clothes and hair are meshes of their own vertices on one skeleton: one box for all of them, or the boots leave theirs (ADR-0132 E7).
-    const all = Array.from({ length: 6 }, (_, i) => (i < 3 ? Math.min : Math.max)(...[...own.values()].map((box) => box[i]!)));
+    const all = new Map(
+      babylons.map((m) => {
+        const beside = babylons.filter((o) => o.skeleton === m.skeleton);
+        // On the head alone, each keeps its own.
+        const boxes = (beside.every((o) => ON_HEAD[url]?.test(o.name)) ? [m] : beside).map((o) => own.get(o.name)!);
+        return [m.name, Array.from({ length: 6 }, (_, i) => (i < 3 ? Math.min : Math.max)(...boxes.map((box) => box[i]!)))] as const;
+      }),
+    );
 
     const measured = measures();
     const scene = modelScene();
@@ -65,7 +72,7 @@ describe("the boxes of a character's meshes (G-622)", () => {
     for (const { meshes, prefix } of [{ meshes: library.templateMeshes(), prefix: "" }, ...figures]) {
       const skinned = meshes.filter(isSkinned);
       expect(skinned.length).toBeGreaterThan(isGenerated(url) ? 7 : 10);
-      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded(isGenerated(url) ? all : own.get(m.name.slice(prefix.length))!)]);
+      for (const m of skinned) expect([m.name, rounded(boxOf(m))]).toEqual([m.name, rounded((isGenerated(url) ? all : own).get(m.name.slice(prefix.length))!)]);
     }
     // Each figure's are its own: they follow it, not the other.
     const [a, b] = figures.map((f) => f.meshes.find(isSkinned)!);

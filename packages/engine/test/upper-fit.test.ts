@@ -4,7 +4,8 @@ import { FreeCamera, type Mesh, MeshClass, Quaternion, Vector3, VertexBuffer } f
 import { PRESETS } from "../src/npr/presets";
 import { QUALITY_TIERS } from "../src/npr/quality";
 import type { CharacterModels } from "../src/renderer/character-models";
-import { buildPlate, buildVest } from "../src/renderer/model-apron";
+import { buildVest } from "../src/renderer/model-apron";
+import { buildPlate } from "../src/renderer/plate-carrier";
 import type { ModelVariant } from "../src/renderer/model-variant";
 import { toonSourceOf } from "../src/renderer/model-library";
 import { fitUpper, givesAt, keepOffBody, keptOff, pressCloth, readFigure, wearOver } from "../src/renderer/upper-fit";
@@ -65,9 +66,9 @@ describe("the clothes give way near the camera", () => {
 });
 
 describe("the arms of a figure", () => {
-  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 2.2 cm of room to his trousers; the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
+  /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 2.2 cm of room to his trousers; Seki's own has shoulders of its own width and is read off her clothes, for it has no skin under them (ADR-0132 E8s); the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
   it.each([
-    ["seki", 5.2, 2.9],
+    ["seki", 5.7, 6.9],
     ["hina", 2.9, 5.2],
     ["ume", 6.3, -1.1],
     ["kurosawa", 1.1, -0.6],
