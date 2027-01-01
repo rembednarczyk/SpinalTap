@@ -1,0 +1,48 @@
+// @ts-expect-error node
+import { appendFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type Actor, type Told, WHOSE, bodyJumps } from "./body-jumps";
+
+/*
+ * A hard landing on the run rolls as the dodge does, no deeper in the ground and no faster (G-2303): taken for steps, it had
+ * the head of a ganger 0.45 m under it, and the run's torso came over it upside down and threw the head aside by 0.34 m.
+ */
+
+const jumps = bodyJumps();
+beforeAll(jumps.open, 20_000);
+afterAll(jumps.close);
+
+const GRAVITY = 20;
+/** The simulation's slow steps after a hard landing: how long (s) and how slow. */
+const [SLOW, SLOWED] = [0.35, 0.4];
+interface Drop {
+  readonly name: string;
+  readonly speed: number;
+  readonly fall: number;
+  readonly slows?: boolean;
+  readonly with?: Told;
+}
+const DROPS: readonly Drop[] = [
+  { name: "on the run", speed: 3.5, fall: 0.55, slows: true },
+  { name: "sprinting", speed: 5, fall: 0.45, slows: true },
+  { name: "from too low to slow her", speed: 5, fall: 0.45 },
+  { name: "crouch held", speed: 3.5, fall: 0.55, slows: true, with: { crouch: 1 } },
+];
+
+
+declare const process: any;
+const out=(s:string)=>appendFileSync(process.env.OUTP,s+"\n");
+it("x", async()=>{
+ for (const full of [true,false]) for (const LIM of [0.05,0,0.02,0.1,0.15,0.3]) { (globalThis as any).LIM=LIM;
+ for (const fps of [60,30,120]) for (const late of [0,1,2,3,5]) for (const who of ["seki","ganger"] as const) for (const {name,speed,fall,slows,with:more} of DROPS) {
+  if (!slows && late) continue;
+  if (late>1 && name!=="on the run" && name!=="crouch held") continue;
+  if (fps===120 && (late>3||late<1)) continue;
+  const a=await jumps.actor(full,who,fps);
+  a.go(0.4,()=>({speed})); a.go(fall,(t)=>({speed,air:-GRAVITY*t,...more}));
+  let [low,lt,far,ft,sec]=[0,0,0,0,0];
+  for (let k=1;k<=Math.round(1.3*fps);k++){ const g=a.step({speed: slows&&k>late&&(k-late)/fps<SLOW?speed*SLOWED:speed,...more}); if(k>1&&g>far){far=g;ft=k/fps;} if(k===late+1)sec=g; if(a.low()<low){low=a.low();lt=k/fps;} }
+  out(`${full?"pelny":"dawny"} LIM ${LIM} ${fps} late ${late} ${who} ${name}: zwolnienie ${sec.toFixed(3)} far ${far.toFixed(3)}@${ft.toFixed(2)} low ${low.toFixed(3)}@${lt.toFixed(2)}`);
+  a.leave();
+ }}
+},900000);
