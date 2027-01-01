@@ -1661,6 +1661,13 @@
    "oczekiwanie": "pada"
   },
   {
+   "nazwa": "akwarium: liczba całkowita bez kropki",
+   "plik": "packages/engine/src/npr/wet-pond.ts",
+   "tekst": "n.toFixed(1)",
+   "zamiana": "n.toFixed(0)",
+   "oczekiwanie": "pada"
+  },
+  {
    "nazwa": "szyby telefonu: kamień z góry od w dół",
    "plik": "packages/engine/src/npr/wet-panes.ts",
    "tekst": "const DOWN = [0.1, 0.3] as const;",

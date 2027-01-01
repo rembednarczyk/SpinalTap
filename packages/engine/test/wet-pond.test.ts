@@ -14,6 +14,12 @@ const CARP = [0.9, 0.3, 0.2] as const;
 const on = (x: number, y: number, z: number, c: readonly number[]): number[] => pond.call("pondAt", [[x, y, z], [...c]]).value as number[];
 
 describe("the aquarium the street sees", () => {
+  it("is a program with no whole number without its point: a card takes none beside a float", () => {
+    const code = WET_POND_GLSL.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).toContain("-94.0");
+    expect(code.match(/(?<![\w.])\d+(?![\w.])/g)).toBeNull();
+  });
+
   it("is all that lies in the face of one of its three windows, the carp too, and of what stands between them or before them only what is turquoise", () => {
     for (const [lo, hi] of [[310.1, 313.65], [316.4, 320.2], [320.8, 325.5]] as const)
       expect([lo - 0.02, lo + 0.02, (lo + hi) / 2, hi - 0.02, hi + 0.02].map((x) => on(x, 2.5, -94, CARP)), `${lo}`).toEqual([[0, 0], [0, 1], [0, 1], [0, 1], [0, 0]]);
