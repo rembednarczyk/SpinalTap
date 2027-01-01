@@ -181,8 +181,7 @@ describe("garment assets (ADR-0086)", () => {
 
   it("seki.vrm: under the jacket her collar goes whole, her sweatshirt goes on in under the flaps, and its hem over the trousers is as it hangs", async () => {
     const { scene, model, jacket } = await dress("seki.vrm", HEBI);
-    const y = jacket!.getVerticesData(VertexBuffer.PositionKind)!.filter((_, i) => i % 3 === 1);
-    const top = y.reduce((a, b) => Math.max(a, b));
+    const top = Math.max(...Array.from(jacket!.getVerticesData(VertexBuffer.PositionKind)!).filter((_, i) => i % 3 === 1));
     const legs = model.meshes.filter((m) => toonSourceOf(m)?.source.part === "legs").flatMap((m) => [...(m.getVerticesData(VertexBuffer.PositionKind) ?? [])]);
     const near = (x: number, h: number, z: number): boolean => {
       for (let i = 0; i < legs.length; i += 3) if (Math.hypot(legs[i]! - x, legs[i + 1]! - h, legs[i + 2]! - z) < 0.033) return true;
