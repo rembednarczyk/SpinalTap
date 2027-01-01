@@ -59,7 +59,7 @@ describe("the way into the throw", () => {
   it.each([["ahead", PLAN], ["aside", ASIDE]] as const)("thrown %s before the first frame of it is shown, the body goes along with it", async (_, plan) => {
     for (const fps of [60, 30]) {
       const a = await waits(true, "seki", fps, behind(true), 0);
-      expect(a.thrown(plan, 1 / fps), `${fps} frames a second`).toBeLessThan(0.08);
+      expect(a.thrown(plan, 1 / fps), `${fps} frames a second`).toBeLessThan(0.05);
       a.leave();
     }
   });
@@ -75,7 +75,7 @@ describe("the way into the throw", () => {
       const a = await waits(true, who, 60, behind(true), 0);
       const from = a.hips().y;
       const next = a.killed(PLAN);
-      expect(next(1 / 60), who).toBeLessThan(0.08);
+      expect(next(1 / 60), who).toBeLessThan(0.05);
       let [far, high] = [0, from];
       for (let k = 2; k <= 24; k++) {
         far = Math.max(far, next(k / 60));
