@@ -1,0 +1,185 @@
+{
+ "spec": "v-kop7-mut.json",
+ "ref": "HEAD",
+ "sha": "61200549450570efb2f84b8c3cd477c2e22eb53d",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "z lotu tylko kopniecie",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 115,
+    "unfinished": 38,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a heavy begun in the fall, 60 frames a second, 0.03 s from the ground, takes the roll's place, whenever she lets go of the run: AssertionError: lets go 0.25 s after: expected 0.33688817607536387 to be less than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 112,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "dce9b52858e25449"
+  },
+  {
+   "name": "z lotu tylko mocny",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 115,
+    "unfinished": 30,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a kick begun in the fall, 60 frames a second, 0.03 s from the ground, takes the roll's place, whenever she lets go of the run: AssertionError: lets go 0.1 s after: expected 0.35350563282315867 to be less than 0.26"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 107,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "96543f8d276b9b9c"
+  },
+  {
+   "name": "kazdy cios",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 115,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 136,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "50f408e3cec0c7b1"
+  },
+  {
+   "name": "z lotu tylko przed ciosem",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 115,
+    "unfinished": 35,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a heavy begun in the fall, 60 frames a second, 0.27 s from the ground, takes the roll's place, whenever she lets go of the run: AssertionError: lets go 0.2 s after: expected 0.3722244079282866 to be less than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 101,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "8b51fa832b54db6c"
+  },
+  {
+   "name": "z lotu bez zwolnienia stopy",
+   "file": "packages/engine/src/renderer/clips/air-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 115,
+    "unfinished": 30,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a kick begun in the fall, 60 frames a second, 0.03 s from the ground, takes the roll's place, whenever she lets go of the run: AssertionError: lets go 0.2 s after: expected 0.27750498568622584 to be less than 0.26"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 105,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "3e5f3771f841f17a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 5 G-2303: cios z lotu",
+  "mutacje": [
+   {
+    "nazwa": "z lotu tylko kopniecie",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!rig.swing?.move || landingRollAt",
+    "zamiana": "if (!rig.swing?.move || (rig.swing.air && rig.swing.move !== \"kick\") || landingRollAt",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "z lotu tylko mocny",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!rig.swing?.move || landingRollAt",
+    "zamiana": "if (!rig.swing?.move || (rig.swing.air && rig.swing.move !== \"heavy\") || landingRollAt",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kazdy cios",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!rig.swing?.move || landingRollAt",
+    "zamiana": "if (!rig.swing || landingRollAt",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "z lotu tylko przed ciosem",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "if (!rig.swing?.move || landingRollAt",
+    "zamiana": "if (!rig.swing?.move || (rig.swing.air && rig.swing.elapsed > rig.swing.windup * 0.5) || landingRollAt",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   },
+   {
+    "nazwa": "z lotu bez zwolnienia stopy",
+    "plik": "packages/engine/src/renderer/clips/air-clips.ts",
+    "tekst": "  outOfLanding.add(rig.swing);",
+    "zamiana": "  if (!rig.swing.air) outOfLanding.add(rig.swing);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   }
+  ]
+ }
+}
