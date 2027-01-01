@@ -3,7 +3,7 @@ import type { Translate } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { type CostSample, type LongFrame, meanWork } from "./city-cost-meter";
 import { powerRows } from "./city-cost-power";
-import { type CostVariant, againstBase, baseSpread, cpuAtUsualPace, signed } from "./city-cost-run";
+import { type CostVariant, againstBase, baseSpread, cpuAtFirstPace, signed } from "./city-cost-run";
 import { savingRows, verdictRows } from "./city-cost-verdict";
 import { sameRefresh } from "./screen-period";
 
@@ -75,9 +75,9 @@ export const workRows = (windows: readonly CostWindow[], t: Translate): readonly
   return ([["drawing", DRAW_PARTS], ["rest", REST_PARTS]] as const).map(([of, parts]) => t(`cityCost.work.of.${of}`, { all: workOf(work, parts).toFixed(1), parts: partsText(work, parts, t) }));
 };
 
-/** How far apart the bases are, and how far their processor's times would be at the run's usual pace. */
+/** How far apart the bases are, and how far their processor's times would be at the first one's pace. */
 export const spreadRow = (windows: readonly CostWindow[], t: Translate): string =>
-  t("cityCost.spread", { spread: baseSpread(windows).toFixed(1), paced: baseSpread(cpuAtUsualPace(windows)).toFixed(1) });
+  t("cityCost.spread", { spread: baseSpread(windows).toFixed(1), paced: baseSpread(cpuAtFirstPace(windows)).toFixed(1) });
 
 /** The result short, for the screen: a line a variant with its mean and its difference to the base. */
 export const costRows = (windows: readonly CostWindow[], t: Translate): readonly string[] => {
