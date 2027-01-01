@@ -109,11 +109,14 @@ const meetings = (a: TrafficRoute, b: TrafficRoute, as: Samples, bs: Samples): {
 /** Is (x, z) clear of the parked cars (`clearOfParked`)? Told, not imported: the cars are laid off the lanes of the net this is made for. */
 export type OffParked = (x: number, z: number, room: number) => boolean;
 
+export type Turn = { readonly s: number; readonly t: number; readonly arc: Pt[]; readonly length: number };
+
 /**
- * The arc from route `a` at `s` back into route `b` at `t` on: the least cut back that drives forwards, no tighter than `MIN_RADIUS`,
- * on the carriageway, and `room` m at least from the map's solids and the parked cars (G-2163, G-2168).
+ * The arcs from route `a` at `s` back into route `b` at `t` on by the cuts of `pairs`, the least cut first: those that drive forwards,
+ * no tighter than `MIN_RADIUS`, on the carriageway. Each is made once, when first asked for, and kept (`found`): asked again for
+ * less room (`linksBetween`), the same arcs took most of the graph's time (G-2324).
  */
-const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, offParked: OffParked, pairs: typeof CUT_PAIRS, room: number): { s: number; t: number; arc: Pt[] } | null => {
+function* arcsOf(a: TrafficRoute, s: number, b: TrafficRoute, t: number, pairs: typeof CUT_PAIRS): Generator<Turn> {
   for (const [back, on] of pairs) {
     const [sa, tb] = [s - back, t + on];
     if (sa < 0 || tb > b.length) continue;
@@ -122,9 +125,24 @@ const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, offPark
     const [dx, dz] = [q.x - p.x, q.z - p.z];
     if (Math.hypot(dx, dz) < 1 || dx * p.tx + dz * p.tz <= 0 || dx * q.tx + dz * q.tz <= 0) continue;
     const arc = bezier([p.x, p.z], p, [q.x, q.z], q);
-    if (tightest(arc) >= MIN_RADIUS && onCarriageway(arc) && lineClear((d) => pointAt(arc, d), polylineLength(arc), room, offParked)) return { s: sa, t: tb, arc };
+    if (tightest(arc) >= MIN_RADIUS && onCarriageway(arc)) yield { s: sa, t: tb, arc, length: polylineLength(arc) };
   }
-  return null;
+}
+
+/** The first of a meeting's `arcs` `room` m at least from the map's solids and the parked cars (G-2163, G-2168), by the room asked. */
+export const firstClear = (arcs: Generator<Turn>, offParked: OffParked): ((room: number) => Turn | null) => {
+  const found: Turn[] = [];
+  return (room) => {
+    for (let i = 0; ; i++) {
+      if (i === found.length) {
+        const next = arcs.next();
+        if (next.done) return null;
+        found.push(next.value);
+      }
+      const { arc, length } = found[i]!;
+      if (lineClear((d) => pointAt(arc, d), length, room, offParked)) return found[i]!;
+    }
+  };
 };
 
 type Link = { readonly from: LanePoint; readonly to: LanePoint; readonly arc: Pt[] };
@@ -138,10 +156,11 @@ const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, s
     const dot = ta.tx * tb.tx + ta.tz * tb.tz;
     const ends = m.s >= a.length - SAMPLE || m.t <= SAMPLE;
     if (dot < OPPOSITE_COS || (dot > STRAIGHT_COS && !ends)) continue;
-    const arcOf = (pairs: typeof CUT_PAIRS, room: number) => linkArc(a, m.s, b, m.t, offParked, pairs, room);
-    const by = (pairs: typeof CUT_PAIRS) => arcOf(pairs, LINE_ROOM) ?? arcOf(pairs, HALF_CAR);
+    const by = (pairs: typeof CUT_PAIRS) => firstClear(arcsOf(a, m.s, b, m.t, pairs), offParked);
+    const wide = (of: ReturnType<typeof firstClear>) => of(LINE_ROOM) ?? of(HALF_CAR);
+    const short = by(CUT_PAIRS);
     // Across a median, or where a solid stands in every short arc's way: further back, past it. One with none by the solids is no link.
-    const arc = by(CUT_PAIRS) ?? ((m.d > MEET && m.t <= SAMPLE) || arcOf(CUT_PAIRS, 0) ? by(ACROSS_PAIRS) : null);
+    const arc = wide(short) ?? ((m.d > MEET && m.t <= SAMPLE) || short(0) ? wide(by(ACROSS_PAIRS)) : null);
     if (arc) out.push({ from: { route: ia, s: arc.s }, to: { route: ib, s: arc.t }, arc: arc.arc });
   }
   return out;

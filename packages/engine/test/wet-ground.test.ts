@@ -149,7 +149,7 @@ describe("the street of a phone", () => {
     const { roll, water, down } = ray(p, o.standing);
     const much = share(water, down) * (o.wetness ?? 1) * (o.known ?? 1);
     const strip = 0.74 + 0.52 * ease(0.3, 0.54, roll);
-    const c = screen((o.own ?? OWN).map((x, i) => x ** 2.2 * (1 - 0.21 * much) + light[i]! * strip * much));
+    const c = screen((o.own ?? OWN).map((x, i) => x ** 2.2 * (1 - 0.315 * much) + light[i]! * strip * much));
     return inCircle(c, (o.on ?? 0) * (o.known ?? 1) * Math.min(1, 1.5 * (o.wetness ?? 1)));
   };
   const PLACES: readonly V3[] = Array.from({ length: 40 }, (_, i) => [((i * 3.7) % 9) - 4, 0, 2 + ((i * 5.3) % 23)]);

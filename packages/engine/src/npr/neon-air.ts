@@ -18,7 +18,7 @@ export const NEON_STREET_SAMPLER = "neonOnStreet";
 
 export const NEON_AIR_LOOK = {
   /** Readings on the way on a computer and on a phone, how far they go (m) and how they thin out with it. */
-  steps: { full: 8, lite: 3 },
+  steps: { full: 8, lite: 4 },
   far: 96,
   thin: 1.6,
   /** The vision's share of the light that a metre of the mist throws to the eye (its density is in the grid's mean, `mistDensity`); the game's lamps are a quarter as strong as the vision's or less. */
@@ -43,23 +43,10 @@ export const NEON_AIR_LOOK = {
    */
   street: { night: "#523a6a", dark: 5.8, knee: 50, full: 0.36, clear: 0.46, strong: 0.055, cold: 0.7, edge: 0.75, stepped: 0.55, drawn: 1.6, joint: 0.1, pools: 0.85, glints: 0.85 },
   /** The same under the wet look (ADR-0143 P1c): darker between the lights, and none of the point lights' pools and glints, for it mirrors the lamps themselves. */
-  wet: { night: "#563a70", dark: 4.3, knee: 24, full: 0.3, clear: 0.62, strong: 0.05, pools: 1, glints: 1 },
-  /** On the wet street by night so much of the moon's light and of its cast shadow goes over to one even light, this share of the moon's: the cables' and the lanterns' shadows lay on the brighter stone like creepers. */
-  moon: { share: 0.8, even: 0.45 },
+  wet: { night: "#48286e", dark: 2.9, full: 0.3, clear: 0.74, strong: 0.026, pools: 1, glints: 1 },
   /** The mist under the wet look: thicker where there is much light in it and thinner between, so a lamp and a curtain stand in puffs; the middle stays. */
   puffs: { least: 0.76, more: 3.4, most: 0.26 },
-  /**
-   * The far end of a street under the wet look, on a computer: from and to where along the look (m), how much more light the mist there throws, how much of it goes over to the amber of the lamps, and from and to which height (m) that goes out: over the lanterns it stays violet.
-   */
-  end: { from: [32, 46], to: [88, 104], more: 1.24, warm: 0.62, hue: "#e8934a", high: [5, 15] },
-  /** There the mist also hides what stands in it: from and to where (m), how much of it, and from and to which height (m) that goes out. */
-  veil: { far: [48, 74], much: 0.45, high: [10, 24] },
-  /**
-   * Steam out of the manholes at the far end of the deptak, drawn by what stands behind it and so no mesh: where (x, z) and how tall (m), in the street and clear of its walls; how far off they are still drawn and how near
-   * no more, half its width at the foot and how much more at the top (of its height), how fast they rise (m/s), over how many metres they go out towards what is behind, the share of the light round them and their own grey and how much of it.
-   */
-  columns: { at: [[350.6, -95.6, 3.4], [361, -90.6, 4.4], [387, -95.6, 5.2]], far: [95, 120], near: [12, 18], wide: [0.07, 0.32], rise: 0.45, soft: 0.6, light: 0.6, held: 0.35, own: "#b09a8e", least: 0.4 },
-  /** On a phone, whose three readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
+  /** On a phone, whose four readings meet more of the lamps than of the signs: so much of it, and its colour over that. */
   phone: { much: 0.36, tint: [1, 0.84, 1.2] },
   /** A dark pane lets the mist before it through: `share` of it, `most` of its light at the most (linear), in the wall's own hue so clear; its bars, darker than these, stay drawn. */
   pane: { share: 0.3, most: 0.0016, clear: 0.55, bars: [0.008, 0.03] },
@@ -69,13 +56,11 @@ export const NEON_AIR_LOOK = {
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
 const vec3s = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
-/** A screen colour in linear light. */
-const linearOf = (hex: string): number[] => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** FILM.gamma);
 const A = NEON_AIR_LOOK;
 const F = NEON_FIELD;
 
 /** The numbers of the street's light a look changes, by name. */
-const streetNumbers = (by: Readonly<Record<"dark" | "knee" | "full" | "clear" | "strong", number>>): string => (["dark", "knee", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
+const streetNumbers = (by: Readonly<Record<"dark" | "full" | "clear" | "strong", number>>): string => (["dark", "full", "clear", "strong"] as const).map((k) => `#define STREET_${k.toUpperCase()} ${f(by[k])}\n`).join("");
 
 export const NEON_AIR_GLSL = /* glsl */ `
 #ifdef WET_MIRROR
@@ -102,7 +87,7 @@ vec3 neonStreet(vec3 color, vec4 l, float known) {
   float clear = 1.0 - min(hue.r, min(hue.g, hue.b));
   hue = 1.0 - (1.0 - hue) * STREET_CLEAR * smoothstep(0.0, 0.5, clear) / max(clear, 0.001);
   float seen = dot(color, ${vec3s(SEEN)}) / max(streetDrawn, 0.2) * STREET_DARK;
-  seen /= 1.0 + STREET_KNEE / STREET_DARK * seen;
+  seen /= 1.0 + ${f(A.street.knee)} / STREET_DARK * seen;
   float its = dot(hue, ${vec3s(SEEN)});
   seen = pow(pow(seen, ${f(FILM.gamma)}) + more * pow(its, ${f(FILM.gamma)}), ${f(1 / FILM.gamma)});
 #ifdef WET_MIRROR
@@ -118,38 +103,7 @@ vec3 neonStreet(vec3 color, vec4 l, float known) {
 uniform highp sampler3D ${NEON_AIR_SAMPLER};
 /** The street's height at the eye, the readings on the way, the mist's strength by night, how far the light in it is known (m). */
 uniform vec4 neonAir;
-#ifdef WET_MIRROR
-/** The steam's time (s), and how much of it there is where the eye is. */
-uniform vec4 neonSteam;
-/** Where the way along \`ray\` goes through a column of steam (x, z, how tall), a flat card turned to the eye, before \`dist\` metres: across it -1..1, up it 0..1, how much of it there is, by how near it and what is behind it are; 0: it does not. */
-vec3 steamCard(vec3 ray, float dist, vec3 c) {
-  float level = max(length(ray.xz), 0.001);
-  vec2 way = ray.xz / level;
-  float off = dot(c.xy - cameraPosition.xz, way);
-  vec3 a = cameraPosition + ray * off / level;
-  float y = (a.y - neonAir.x + 0.1) / c.z;
-  float x = (dot(a.xz - c.xy, vec2(-way.y, way.x)) - y * y * 0.5) / ((${f(A.columns.wide[0])} + ${f(A.columns.wide[1])} * y) * c.z);
-  return y < 0.0 || y > 1.0 || abs(x) > 1.0 ? vec3(0.0) : vec3(x, y, smoothstep(${A.columns.near.map(f).join(", ")}, off) * smoothstep(0.0, ${f(A.columns.soft)}, dist - off / level));
-}
-/** The light of the columns of steam before a place, linear: the vision's ("para"). The card is found first and its grain read once, whichever it is: they hardly ever stand one behind another. */
-vec3 steamLight(vec3 ray, float dist) {
-  vec3 card = vec3(0.0);
-  vec3 at = vec3(0.0);
-  vec3 its;
-${A.columns.at.map((c) => `  its = steamCard(ray, dist, ${vec3s(c)});\n  if (its.z > 0.0) { card = its; at = ${vec3s(c)}; }`).join("\n")}
-  if (card.z <= 0.0) return vec3(0.0);
-  // In wisps: three sizes of grain, each drawn out upwards, and the rim eaten by them.
-  vec2 q = vec2(card.x * 2.5 + at.x, card.y * at.z * 0.9 - neonSteam.x * ${f(A.columns.rise * 0.9)});
-  float n = 0.5 * vnoise(q);
-  n += 0.3 * vnoise(q * 2.3 + n * 2.0);
-  n += 0.2 * vnoise(q * 5.1 + n * 3.0);
-  float rim = abs(card.x);
-  float much = card.z * (1.0 - smoothstep(-0.1, 1.0, rim + 1.3 * (0.5 - n))) * (1.0 - smoothstep(0.3, 1.0, rim)) * smoothstep(0.0, 0.3, card.y) * (1.0 - smoothstep(0.35, 1.0, card.y));
-  vec4 l = texture(${NEON_AIR_SAMPLER}, vec3(at.x, neonAir.x + card.y * at.z, at.y) * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
-  l *= l * ${f(F.most)};
-  return much * (l.rgb / (1.0 + ${f(A.columns.held)} * l.a) * ${f(A.columns.light)} + ${vec3s(linearOf(A.columns.own).map((c) => c * A.columns.least))});
-}
-#endif
+
 /** The neons' light the mist between the eye and a place throws to the eye, linear. */
 vec3 neonHaze(vec3 p, float dist) {
   vec3 ray = (p - cameraPosition) / max(dist, 0.001);
@@ -159,21 +113,12 @@ vec3 neonHaze(vec3 p, float dist) {
   for (int i = 0; i < ${A.steps.full}; i++) {
     if (float(i) >= neonAir.y) break;
     float to = far * pow((float(i) + 1.0) / neonAir.y, ${f(A.thin)});
-    // The mist this near is not seen, so it is not read either.
-    if (0.5 * (from + to) > ${f(A.near[0])}) {
-      vec3 a = cameraPosition + ray * (0.5 * (from + to));
-      vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
-      l *= l * ${f(F.most)};
-      float high = a.y - neonAir.x;
-      float lies = (${f(A.even)} + ${f(1 - A.even)} * exp(-max(high, 0.0) / ${f(A.high)})) * (1.0 - smoothstep(${f(F.tall - F.under - F.rise - 8)}, ${f(F.tall - F.under - F.rise - 2)}, high));
-#ifdef WET_MIRROR
-      if (neonAir.y > ${f(A.steps.full - 0.5)}) {
-        float end = smoothstep(${A.end.from.map(f).join(", ")}, 0.5 * (from + to)) * (1.0 - smoothstep(${A.end.to.map(f).join(", ")}, 0.5 * (from + to))) * (1.0 - smoothstep(${A.end.high.map(f).join(", ")}, high));
-        l.rgb = mix(l.rgb, mix(l.rgb, dot(l.rgb, ${vec3s(SEEN)}) * ${hueOf(A.end.hue)}, ${f(A.end.warm)}) * ${f(A.end.more)}, end);
-      }
-#endif
-      sum += l.rgb * (to - from) * lies * smoothstep(${f(A.near[0])}, ${f(A.near[1])}, 0.5 * (from + to)) / (1.0 + ${f(A.held)} * l.a);
-    }
+    vec3 a = cameraPosition + ray * (0.5 * (from + to));
+    vec4 l = texture(${NEON_AIR_SAMPLER}, a * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)}));
+    l *= l * ${f(F.most)};
+    float high = a.y - neonAir.x;
+    float lies = (${f(A.even)} + ${f(1 - A.even)} * exp(-max(high, 0.0) / ${f(A.high)})) * (1.0 - smoothstep(${f(F.tall - F.under - F.rise - 8)}, ${f(F.tall - F.under - F.rise - 2)}, high));
+    sum += l.rgb * (to - from) * lies * smoothstep(${f(A.near[0])}, ${f(A.near[1])}, 0.5 * (from + to)) / (1.0 + ${f(A.held)} * l.a);
     from = to;
   }
   float top = max(max(sum.r, max(sum.g, sum.b)), 0.0001);
@@ -188,11 +133,7 @@ vec3 neonHaze(vec3 p, float dist) {
 #else
   light /= 1.0 + light / ${f(A.most)};
 #endif
-  sum = pow(sum / top, vec3(${f(A.clear)})) * light;
-#ifdef WET_MIRROR
-  if (neonSteam.y > 0.0) sum += steamLight(ray, dist) * neonSteam.y;
-#endif
-  return sum * neonAir.z;
+  return pow(sum / top, vec3(${f(A.clear)})) * light * neonAir.z;
 }
 #ifdef FACADE
 /** The house's colour behind a pane (\`neonHouse\`). */
@@ -214,13 +155,7 @@ vec3 neonPane(vec3 haze, float own) {
 export const NEON_STREET_LAMP_GLSL = `
 #if defined(NEON) && defined(MAP_GROUND)
 #ifdef WET_MIRROR
-    float evened = neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-    lamp *= 1.0 - ${f(A.wet.pools)} * evened;
-    if (shadowParams.z > 0.0) {
-      float even = band(max(dot(n, normalize(sunDir)), 0.0)) * mix(moonCast, ${f(A.moon.even)}, ${f(A.moon.share)} * evened * wetness);
-      lit += sunColor * (even - moon) * sky.y;
-      moon = even;
-    }
+    lamp *= 1.0 - ${f(A.wet.pools)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
 #else
     lamp *= 1.0 - ${f(A.street.pools)} * neonKnown(vWorldPos) * clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
 #endif
@@ -255,17 +190,9 @@ export const NEON_DRAWN_GLSL = `#ifdef NEON
 /** The mist over whatever is there, after the haze. */
 export const NEON_MIST_GLSL = /* glsl */ `#ifdef NEON_AIR
   vec3 haze = neonHaze(vWorldPos, dist);
-  float veil = 0.0;
-#ifdef WET_MIRROR
-  if (neonAir.y > ${f(A.steps.full - 0.5)}) veil = neonAir.z * smoothstep(${A.veil.far.map(f).join(", ")}, dist) * (1.0 - smoothstep(${A.veil.high.map(f).join(", ")}, vWorldPos.y - neonAir.x));
-#endif
 #if defined(NEON) && defined(FACADE)
-  // In the veil a dark pane is as far behind the mist as the wall is.
-  haze = mix(haze, neonPane(haze, dot(glass.rgb, ${vec3s(SEEN)})), glass.a * (1.0 - facadeGlow) * (1.0 - veil));
+  haze = mix(haze, neonPane(haze, dot(glass.rgb, ${vec3s(SEEN)})), glass.a * (1.0 - facadeGlow));
 #endif
-#ifdef WET_MIRROR
-  veil *= ${f(A.veil.much)};
-#endif
-  color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) * (1.0 - veil) + haze, vec3(${f(1 / FILM.gamma)}));
+  color = pow(pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + haze, vec3(${f(1 / FILM.gamma)}));
 #endif
 `;
