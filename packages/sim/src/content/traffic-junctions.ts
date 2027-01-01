@@ -108,13 +108,17 @@ export const swerve = (pts: readonly Pt[]): number => {
   return all - Math.abs(net);
 };
 
+/** Every this many probes first, then those between: an arc off the road is off it for metres, and told at once (G-2324). */
+const COARSE = 8;
 /** Is every point of an arc on the carriageway and out of every building? */
 export const onCarriageway = (pts: readonly Pt[]): boolean => {
-  const len = polylineLength(pts);
-  for (let s = 0; s <= len; s += PROBE) {
-    const p = pointAt(pts, s);
-    if (!onRoad(p.x, p.z) || inBuilding(p.x, p.z)) return false;
-  }
+  const last = Math.floor(polylineLength(pts) / PROBE);
+  const off = (k: number): boolean => {
+    const p = pointAt(pts, k * PROBE);
+    return !onRoad(p.x, p.z) || inBuilding(p.x, p.z);
+  };
+  for (let k = 0; k <= last; k += COARSE) if (off(k)) return false;
+  for (let k = 0; k <= last; k++) if (k % COARSE !== 0 && off(k)) return false;
   return true;
 };
 
