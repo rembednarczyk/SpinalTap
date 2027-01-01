@@ -10,7 +10,7 @@ import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { NEON_AIR_GLSL, NEON_GLINT_GLSL, NEON_MIST_GLSL, NEON_STREET_GLSL, NEON_STREET_LAMP_GLSL } from "./neon-air";
 import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
-import { LIGHT_FLASH_GLSL, LIGHT_KEY_GLSL, LIGHT_LAMPS_GLSL, LIGHT_PAINT_GLSL, LIGHT_RIM_GLSL, MAX_POINT_LIGHTS, SHEET_GLSL, SHEET_KEY_GLSL } from "./toon-shader-light";
+import { LIGHT_FLASH_GLSL, LIGHT_KEY_GLSL, LIGHT_LAMPS_GLSL, LIGHT_PAINT_GLSL, LIGHT_RIM_GLSL, MAX_POINT_LIGHTS, SHEET_GLSL, SHEET_KEY_GLSL, SHEET_LOOK } from "./toon-shader-light";
 import { SURFACE_GLSL } from "./toon-surface";
 import { MURAL_AIR_GLSL, MURAL_GLSL, MURAL_LAMP_GLSL, muralPaint } from "./wall-mural";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
@@ -172,7 +172,12 @@ void main(void) {
 #endif
 #ifdef TINT
   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.
+#ifdef SHEET
+  // The roots of dyed hair, black in its file, are dark in its colour: in the shade they were holes between the locks.
+  albedo *= max(0.3 + 0.85 * dot(raw, vec3(0.299, 0.587, 0.114)), sheetKind == vec2(0.0) ? ${SHEET_LOOK.roots} : 0.0);
+#else
   albedo *= 0.3 + 0.85 * dot(raw, vec3(0.299, 0.587, 0.114));
+#endif
 #else
   albedo *= texel.rgb;
 #endif

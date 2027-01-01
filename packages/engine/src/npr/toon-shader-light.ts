@@ -22,6 +22,8 @@ export const SHEET_LOOK = {
   white: { sky: 0.4, lamp: 0.1, skin: 0.85 },
   /** A dark cloth is lifted by its `kind`, all of it up to the one brightness and none from the other on: a black one has a shade to see. */
   dark: [0.04, 0.24],
+  /** The least of its colour that dyed hair has at its roots. */
+  roots: 0.5,
   /** From which turn to the sun on a figure's own shadow counts. */
   own: 0.1,
   /** The wet street's light under an umbrella: its share of the district's tint on the wedges turned one way and the other. */
