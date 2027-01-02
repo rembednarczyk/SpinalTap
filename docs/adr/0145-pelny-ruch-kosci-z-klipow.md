@@ -50,9 +50,10 @@ ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie 
 **Etapy 5a–5c (użytkownik, 01.01.2027: „Tak, dopisz podmianę ruchów z tabeli do kolejki”).** Klipy, pomiary i to, co robi gra dziś, są w `docs/animacje-mixamo.md`, „Broń: przegląd paczek”. Każdy etap kończy się filmem dzisiejszego i nowego ruchu obok siebie, z którym użytkownik zgadza się przed wejściem do gry. Przyjęcie: stopa na ziemi nie przesuwa się więcej niż dziś, żaden staw nie skacze między klatkami przy zmianie kierunku, a wejście w kucki i wyjście z niego mają dzisiejszy czas.
 
 **Etap 5a w kodzie (02.01.2027).** Klipy są w `crouch-legs.generated.ts` (manifest: sekcja `crouch`), bez tułowia i palców, bo paczka trzyma karabin.
-- **Chód** (`crouch-walk.ts`, `crouch-feet.ts`, `leg-pose.ts`): dwa sąsiednie kierunki z ośmiu, rytm z przebytej drogi. Wysokość bioder, wysokość buta i jego przechylenie (pięta, palce) idą z klipu. Nowy kierunek odległy o ponad pół radiana zaczyna się od tej samej stopy na ziemi, a stopa w powietrzu leci dalej ze swoją prędkością. Powyżej 3 do 3,5 m/s zostają nogi sprzed zmiany, a przy wchodzeniu w przewrót buty nie dostają kroku.
+- **Chód** (`crouch-walk.ts`, `crouch-feet.ts`, `crouch-tread.ts`, `leg-pose.ts`): dwa sąsiednie kierunki z ośmiu, rytm z przebytej drogi. Wysokość bioder, wysokość buta i jego przechylenie (pięta, palce) idą z klipu. Nowy kierunek odległy o ponad pół radiana zaczyna się od tej samej stopy na ziemi, a stopa w powietrzu leci dalej ze swoją prędkością. Powyżej 3 do 3,5 m/s zostają nogi sprzed zmiany, a przy wchodzeniu w przewrót buty nie dostają kroku.
 - **Obrót w miejscu** (`crouch-turn.ts`): do 25 stopni stopy stoją, dalej kroki, których czas maleje z szybkością obrotu. Obrót przewijany samym kątem zostawiał stopę w powietrzu, gdy mysz stanęła.
 - **Zatrzymanie** (`kneel-stop.ts`): biodra tylko opadają, najpierw staje stopa z powietrza, potem druga.
+- **Jeden but na ziemi** (`settle` w `ground.ts`): ruszając z klęku, idąc i zatrzymując się, biodra schodzą, gdy niższy but wisi wyżej niż 1,2 cm albo niż w klipie. Kto rusza w trakcie obrotu, nie staje już tylnym butem na palcach: stopa chodu bywa wtedy daleko z przodu i przeskakiwała o 75 cm.
 - Symulacja, prędkości i wysokość oczu bez zmian; kto nie kuca, ma te same pozy co przedtem.
 
 ## Konsekwencje

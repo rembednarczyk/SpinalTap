@@ -25,14 +25,14 @@
     },
     {
       "nazwa": "REACHES w dół",
-      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
       "tekst": "const REACHES = [0.93, 0.985] as const;",
       "zamiana": "const REACHES = [0.8, 0.85] as const;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "REACHES w górę",
-      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
       "tekst": "const REACHES = [0.93, 0.985] as const;",
       "zamiana": "const REACHES = [0.999, 0.9999] as const;",
       "oczekiwanie": "pada"
@@ -196,13 +196,6 @@
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
       "tekst": "  stepRound(rig, dt, kneelShown(rig) * left);",
       "zamiana": "  stepRound(rig, dt, 0);",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "chód bez wysokości z klipu",
-      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": "  treadCrouched(rig, dt, goesOver(rig) ? 0 : low * (1 - kneelShown(rig)));",
-      "zamiana": "  treadCrouched(rig, dt, 0);",
       "oczekiwanie": "pada"
     },
     {
@@ -519,20 +512,6 @@
       "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
       "tekst": "-Math.min(bootLow(rig, 0), bootLow(rig, 1))",
       "zamiana": "-Math.min(bootLow(rig, 1), bootLow(rig, 1))",
-      "oczekiwanie": "przechodzi"
-    },
-    {
-      "nazwa": "pełne przechylenie też nad ziemią (stopa kroku jest już ustawiona na wysokość z klipu)",
-      "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "  if (w >= 1) return to;",
-      "zamiana": "  if (true) return to;",
-      "oczekiwanie": "przechodzi"
-    },
-    {
-      "nazwa": "wysokość po przechyleniu bez przechylenia (różnica 0,2 cm w 1 z 24 zatrzymań)",
-      "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "foot.ankle + bootUnder(s, to), foot",
-      "zamiana": "foot.ankle + bootUnder(s, 0), foot",
       "oczekiwanie": "przechodzi"
     },
     {

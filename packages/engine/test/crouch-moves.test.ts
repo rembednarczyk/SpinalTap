@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { ENEMY_TYPES, WEAPON_CATALOG, appearanceOfEnemy } from "@seki/core";
 import { ROLL_TIME } from "../src/renderer/clips/roll-clips";
-import { ANKLE_L, ANKLE_R, CROUCHED, type Course, DEG, type Frame, HEAD, HIPS, KNEE_L, KNEE_R, SEKI, type Told, crouchCourse, goes, swept } from "./crouch-course";
+import { ANKLE_L, ANKLE_R, CROUCHED, type Course, DEG, type Frame, HEAD, HIPS, KNEE_L, KNEE_R, SEKI, TOE_L, type Told, crouchCourse, goes, swept } from "./crouch-course";
 
 /*
  * Into the crouched walk and the kneel and out of them by all else the game does (ADR-0145 stage 5a): a low cover, a roll, a landing, a gun
@@ -108,7 +108,8 @@ it("killed crouched, in any moment of a step or of a step round, she falls from 
 
 it("stopped at a high wall she goes into its cover at once, not by way of the knee", async () => {
   c = await crouchCourse();
-  const { most: m } = play(c, 60, 1.5, (t) => ({ speed: t < 0 ? CROUCHED : 0, crouch: 1, ...(t >= 0 ? { cover: { amount: clamp(t / 0.25), lateral: 0, low: false } } : {}) }));
-  // By the knee an ankle went 9.1.
-  expect(Math.max(...Object.values(m))).toBeLessThan(8.9);
+  const { f } = play(c, 60, 1.5, (t) => ({ speed: t < 0 ? CROUCHED : 0, crouch: 1, ...(t >= 0 ? { cover: { amount: clamp(t / 0.25), lateral: 0, low: false } } : {}) }));
+  // The left leg, in front in the kneel, went 6.1 and 6.3 cm in a frame by way of it.
+  expect(100 * Math.max(...goes(f.slice(1), KNEE_L))).toBeLessThan(5.4);
+  expect(100 * Math.max(...goes(f.slice(1), TOE_L))).toBeLessThan(5.7);
 });
