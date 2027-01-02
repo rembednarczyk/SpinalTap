@@ -1,0 +1,199 @@
+{
+ "spec": "docs/mutacje/adr0145-5a-runda4.json",
+ "ref": "HEAD",
+ "sha": "c9dda8088d733c7e79474091a87a22631df91bd3",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "but bez kroku w kucki liczony miarą przechylonego",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, crouched at a sprint, she does not drop in the first frame: AssertionError: 0 degrees, moment 0: expected 5.0736308097839355 to be less than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts"
+   ],
+   "key": "f7c957b551c80b9d"
+  },
+  {
+   "name": "but w połowie przechylony liczony jak cały",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > up for a moment only and down again out of a sprint, her hips go down without a stop on the way: AssertionError: half way, 0 degrees, moment 0: expected 2.728623151779175 to be less than 1.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts"
+   ],
+   "key": "ff08cf841f221fda"
+  },
+  {
+   "name": "przechylenie z ostatniej klatki nie zapamiętane",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > hit as she stops, in any moment of a step, the boot on its heel or its toes comes down flat and stays on the ground: AssertionError: moment 1, frame 1: expected 1.0308777565556357 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts"
+   ],
+   "key": "778d00d67f2bca66"
+  },
+  {
+   "name": "poza zawsze liczona jako przechylona",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, crouched at a sprint, she does not drop in the first frame: AssertionError: 0 degrees, moment 0: expected 5.0736308097839355 to be less than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts"
+   ],
+   "key": "cb23fbdbc299909c"
+  },
+  {
+   "name": "w kucki kolano po stronie nowej linii nogi",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 19,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > up for a moment only and down again out of a sprint, her hips go down without a stop on the way: AssertionError: 45 degrees, moment 5: expected 9.693443775177002 to be less than 5.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts"
+   ],
+   "key": "9fd59b029410f5d4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0145 etap 5a, runda 4 (G-2361): kucnięcie ze sprintu, także zaraz po wstaniu.",
+  "mutacje": [
+   {
+    "nazwa": "but bez kroku w kucki liczony miarą przechylonego",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "pose.tips > 0 ? Math.min(1, tipsOf(rig).w / pose.tips) ** 2 : 1",
+    "zamiana": "tipsOf(rig).w ** 2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts"
+    ]
+   },
+   {
+    "nazwa": "but w połowie przechylony liczony jak cały",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "Math.min(1, tipsOf(rig).w / pose.tips) ** 2",
+    "zamiana": "tipsOf(rig).w ** 2",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przechylenie z ostatniej klatki nie zapamiętane",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "[speed, tipsOf(rig).w]",
+    "zamiana": "[speed, 0]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poza zawsze liczona jako przechylona",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "tips: stateOf(rig).tips,",
+    "zamiana": "tips: 1,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w kucki kolano po stronie nowej linii nogi",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "low) : kneeBends(rig, side).way;",
+    "zamiana": "low) : undefined;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts"
+    ]
+   }
+  ]
+ }
+}

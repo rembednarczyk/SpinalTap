@@ -1,3 +1,139 @@
+diff --git a/packages/engine/src/renderer/cloth-room.ts b/packages/engine/src/renderer/cloth-room.ts
+index 24e094e05..c896fde67 100644
+--- a/packages/engine/src/renderer/cloth-room.ts
++++ b/packages/engine/src/renderer/cloth-room.ts
+@@ -166,7 +166,7 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin, tucke
+     done.add(geometry);
+     const middle = middleOf(mesh.skeleton);
+     const under = tucked.get(mesh);
+-    const weights = giving(s, mesh.skeleton, LOOSE[0], (x, y, z, v) => skin.roomAt(x, y, z, middle) + OFF_SKIN - (part === "legs" ? OFF_LEGS * (1 - (under?.[v] ?? 0)) : OFF_SKIN));
++    const weights = giving(s, mesh.skeleton, LOOSE[0], (x, y, z, v) => y > 1.22 && Math.hypot(x, z) < 0.13 ? 0 : skin.roomAt(x, y, z, middle) + OFF_SKIN - (part === "legs" ? OFF_LEGS * (1 - (under?.[v] ?? 0)) : OFF_SKIN));
+     mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, weights, false, 4);
+   }
+ };
+diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
+index 1615215cb..9bfc759c0 100644
+--- a/tools/blender/characters/seki/build.py
++++ b/tools/blender/characters/seki/build.py
+@@ -57,6 +57,7 @@ def main():
+     jacket.bands(figure)
+     jacket.darts(figure)
+     cloth = jacket.copy_of(figure.part('Tops'))
++    jacket.settled(figure, *(figure.part(k) for k in ('Tops', 'Body_00_SKIN', 'Accessory_03')))
+     lighter.lighter(figure)
+     hairdo.lit_nape(figure)
+     hairdo.hairline(figure)
+diff --git a/tools/blender/characters/seki/jacket.py b/tools/blender/characters/seki/jacket.py
+index 1fb7cf84c..047f8f635 100644
+--- a/tools/blender/characters/seki/jacket.py
++++ b/tools/blender/characters/seki/jacket.py
+@@ -7,6 +7,7 @@ import over
+ import sheets
+ import standcollar
+ from model import Part, normals, pieces
++from legs import four
+ from sheets import rgb
+ from shape import soft
+ 
+@@ -14,6 +15,8 @@ RING, HALF, BRIGHT = .2150, .0088, .0046   # the band round the arm: its place o
+ ACROSS = ([0, .05, .10, .14, .18, .215], [1.2520, 1.2520, 1.2475, 1.2450, 1.2480, 1.2530])  # the band over the back: |x| and height at rest
+ ORANGE, GLOW, RIM = '#f0671f', '#fff0dc', '#8c3a16'
+ PAD_END, PAD_HIGH, PAD_DEEP = .1985, .62, 1.16
++ROUND, FROM = (.086, .135), (1.225, 1.255)   # from the neck's axis: as far the cloth is the chest's alone, from there on the shoulders' too; and the heights it starts at
++UNDER, OFF = (1.3040, 1.3180), (.034, .048)   # skin and metal under the collar's edge and so far from the axis do not go with the neck
+ 
+ 
+ def cut(figure):
+@@ -46,12 +49,12 @@ def cut(figure):
+     top.p[on] = p
+     top.t = top.t[~np.isin(kind, strip + collar)]
+     top.compact()
+-    # The neckline goes down behind, so the ports on the nape are seen from the game's camera.
++    # The neckline goes a little down behind, so the ports on the nape are seen from the game's camera over the collar.
+     neck, p = figure.where('C_Neck'), top.p
+     x, z = p[:, 0], p[:, 2] - neck[2]
+     behind = np.degrees(np.arctan2(np.abs(x), -z))
+     k = soft(p[:, 1], 1.250, 1.266) * (1 - soft(np.abs(x), .085, .11)) * soft(np.hypot(x, z), .054, .058)
+-    p[:, 1] -= (p[:, 1] - 1.256).clip(0) * np.interp(behind, [0, 80, 120, 150, 180], [0, .15, .30, .55, .60]) * k
++    p[:, 1] -= (p[:, 1] - 1.256).clip(0) * np.interp(behind, [0, 80, 120, 150, 180], [0, .10, .18, .25, .25]) * k
+     # What stood inside the old collar sinks under the new one's foot.
+     turn = np.degrees(np.arctan2(-x, -z))
+     round_ = np.arange(-180, 181, 10.)
+@@ -120,7 +123,7 @@ def room(part, w, h):
+ 
+ def collared(figure, cloth):
+     """Sews the stand collar on; `cloth`: the jacket before its triangles were made fewer."""
+-    from legs import lent, outward
++    from legs import outward
+     top, neck = figure.part('Tops'), figure.where('C_Neck')
+     s = standcollar.collar((0., neck[2]), cloth.p, cloth.t)
+     p = s.p
+@@ -136,12 +139,33 @@ def collared(figure, cloth):
+     top.image.paste(own.crop((0, 0, w, h)).convert('RGBA'), corner)
+     q, uv, t, _ = sheets.joined([s], own.width)
+     uv = (uv * own.width + corner) / top.image.size
+-    j, k = lent(cloth, q)
++    j, k = np.zeros((len(q), 4), int), np.tile([1., 0, 0, 0], (len(q), 1))
++    j[:] = figure.bone('C_UpperChest')
+     top.t = np.concatenate([top.t, t + len(top.p)])
+     for key, v in (('p', q), ('n', normals(q, t)), ('uv', uv), ('j', j), ('w', k)):
+         setattr(top, key, np.concatenate([getattr(top, key), v]))
+ 
+ 
++def settled(figure, *parts):
++    """What is round the collar and in it stands on the chest, as the collar does.
++
++    With the shoulders' share the arms raised to aim drew the cloth forward and the nape came through; with the neck's share the skin under the edge did."""
++    neck, chest = figure.where('C_Neck'), figure.bone('C_UpperChest')
++    of = lambda *names: np.array([any(k in figure.names[i] for k in names) for i in figure.joints])
++    arms, stem = of('Shoulder', 'UpperArm'), of('C_Neck', 'C_Head')
++    for part in parts:
++        x, y, z = part.p[:, 0], part.p[:, 1], part.p[:, 2] - neck[2]
++        far, turn = np.hypot(x, z), np.degrees(np.arctan2(np.abs(x), -z))
++        round_ = (1 - soft(far, *ROUND)) * soft(y, *FROM)
++        within = (1 - soft(y, *UNDER)) * soft(far, *OFF) * soft(turn, standcollar.OPEN, standcollar.OPEN + 20) * soft(y, *FROM)
++        taken = part.w * (arms[part.j] * round_[:, None] + stem[part.j] * within[:, None])
++        full = np.zeros((len(x), len(figure.joints)))
++        np.add.at(full, (np.arange(len(x))[:, None], part.j), part.w - taken)
++        full[:, chest] += taken.sum(1)
++        on = np.flatnonzero(taken.sum(1) > 1e-6)
++        part.j[on], part.w[on] = four(full[on])
++
++
+ def copy_of(part):
+     return Part(part.p.copy(), part.n.copy(), part.uv.copy(), part.j.copy(), part.w.copy(), part.t.copy())
+ 
+@@ -154,6 +178,6 @@ SHY = ((-.0328, 1.2593, .0863), .0025), ((-.0068, 1.2620, .0821), .0025), ((.006
+ def hidden(figure):
+     p = figure.part('Tops').p
+     for at, up in SHY:
+-        near = np.linalg.norm(p - at, axis=1) < .0025
++        near = np.linalg.norm(p - at, axis=1) < .0035
+         assert near.any(), (at, p[np.linalg.norm(p - at, axis=1).argmin()])
+         p[near, 1] += up
+diff --git a/tools/blender/garments/standcollar.py b/tools/blender/garments/standcollar.py
+index ff2dc2a15..08a80fa09 100644
+--- a/tools/blender/garments/standcollar.py
++++ b/tools/blender/garments/standcollar.py
+@@ -1,4 +1,4 @@
+-"""A stand collar round an open neck (ADR-0132 E8s): a smooth band of even cloth with a turned edge, open in front, lower where a plate lies behind.
++"""A stand collar round an open neck (ADR-0132 E8s): a smooth band of even cloth with a turned edge, open in front, level behind, a finger's room from the neck.
+ 
+ Angles go round the neck's axis from the front (0) over her left side (90) to the back (180); metres.
+ """
+@@ -11,9 +11,9 @@ from sheets import flat, lay
+ 
+ OPEN = 37  # where it ends in front, degrees each side
+ # angle: how far from the axis the band stands on the cloth, and its upper edge's height and distance
+-FOOT = {0: .080, 37: .0790, 60: .0765, 90: .0740, 120: .0690, 150: .0635, 180: .0615}
+-TOP = {0: 1.318, 37: 1.3190, 47: 1.3290, 62: 1.3345, 100: 1.3330, 125: 1.3190, 145: 1.3050, 158: 1.2970, 166: 1.2930, 173: 1.2870, 180: 1.2860}
+-LEAN = {0: .072, 37: .0725, 60: .0700, 90: .0680, 120: .0635, 150: .0590, 180: .0585}
++FOOT = {0: .080, 37: .0790, 60: .0765, 90: .0740, 120: .0700, 150: .0660, 180: .0645}
++TOP = {0: 1.318, 37: 1.3190, 47: 1.3285, 62: 1.3335, 100: 1.3310, 125: 1.3245, 150: 1.3165, 180: 1.3135}
++LEAN = {0: .072, 37: .0725, 60: .0705, 90: .0690, 120: .0660, 150: .0635, 180: .0625}
+ THICK = .0032
+ LOWEST = 1.2700  # behind the cloth falls away under the band
+ CLOTH, INSIDE, EDGE, SEAM = '#2f2a38', '#221e29', '#191620', '#484255'
 diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
 index 140c48b79..48d59f55f 100644
 --- a/tools/character-preview/src/page/main.ts

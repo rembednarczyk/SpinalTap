@@ -1,0 +1,98 @@
+{
+ "opis": "runda 2",
+ "testy": [
+  "packages/engine/test/figure-glow.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "gasnący efekt zostaje w mieszaniu",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "mixed = material.needAlphaBlending() ||",
+   "zamiana": "mixed = blended ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przezroczyste z materiału rysowane jak pełne",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "mixed = material.needAlphaBlending() || subMesh.getRenderingMesh().hasVertexAlpha",
+   "zamiana": "mixed = subMesh.getRenderingMesh().hasVertexAlpha",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "alfa w rogach bryły nie liczy się jako przezroczystość",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": " || subMesh.getRenderingMesh().hasVertexAlpha",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przezroczyste nie dokłada alfy, jak pod keepMarks",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const ADD_UP = [1, 1] as const;",
+   "zamiana": "const ADD_UP = [0, 1] as const;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "alfa przezroczystego zastępuje tę pod nim",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const ADD_UP = [1, 1] as const;",
+   "zamiana": "const ADD_UP = [1, 0] as const;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "próg przezroczystego w górę do pełnego",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const SEE_THROUGH = 0.999;",
+   "zamiana": "const SEE_THROUGH = 1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "próg przezroczystego o połowę w dół",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const SEE_THROUGH = 0.999;",
+   "zamiana": "const SEE_THROUGH = 0.5;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gasnący efekt rysowany w trybie po poprzednim",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISABLE);",
+   "zamiana": "if (mixed) engine.setAlphaMode(material.alphaMode);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tryb mieszania mapy zostaje dla sceny",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "    mixed = false;\n    // The next one sets its mode's own factors again.\n    engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+   "zamiana": "    mixed = false;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  }
+ ]
+}

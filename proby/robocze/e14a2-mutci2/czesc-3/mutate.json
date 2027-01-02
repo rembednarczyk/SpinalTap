@@ -1,0 +1,163 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e305166ed8a6331f7dc91ddaa715ecce5ea7e68c",
+ "baseline": {
+  "files": 1,
+  "tests": 5,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "fork() węższy o połowę",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 3,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Trousers: every measure from both sides: AssertionError: ...F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "key": "14dd8016b26c39d9"
+  },
+  {
+   "name": "fork() ponad całą postacią",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 3,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Trousers: every measure from both sides: AssertionError: ...F......."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "key": "66d8cebc8657890f"
+  },
+  {
+   "name": "brzeg kurtki w górę trzy razy więcej",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Jacket: every measure from both sides: AssertionError: ....F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "key": "38c4d3bdce13a792"
+  },
+  {
+   "name": "cholewka bez wnętrza (próg .05 w górę)",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Boots: every measure from both sides: AssertionError: ...FF.F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "key": "7ea2aea7d518cb92"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2399: siedem miejsc kroju pełnych części stroju Seki, które przechodziły bez testu, i progi z obu stron. Mutuje skrypty Pythona (numpy, scipy, Pillow)",
+  "mutacje": [
+   {
+    "nazwa": "fork() węższy o połowę",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+    "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .0225, .0375)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts"
+    ]
+   },
+   {
+    "nazwa": "fork() ponad całą postacią",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+    "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], 2.10, 2.22)\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brzeg kurtki w górę trzy razy więcej",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "= low + .003\n",
+    "zamiana": "= low + .009\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cholewka bez wnętrza (próg .05 w górę)",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "        if high < .05:\n",
+    "zamiana": "        if high < .20:\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts"
+    ]
+   }
+  ]
+ }
+}
