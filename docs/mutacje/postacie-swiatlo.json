@@ -173,6 +173,27 @@
    "tekst": "max(sunward, 0.05)",
    "zamiana": "max(sunward, 0.025)",
    "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "zapas ×0,5 (OWN_TEXELS)",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "OWN_TEXELS = 4",
+   "zamiana": "OWN_TEXELS = 2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapas ×3 (OWN_TEXELS)",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "OWN_TEXELS = 4",
+   "zamiana": "OWN_TEXELS = 12",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poświata nigdzie nie zna postaci",
+   "plik": "packages/engine/src/npr/scene-passes.ts",
+   "tekst": "if (materials.sheet) keepGlow",
+   "zamiana": "if (false) keepGlow",
+   "oczekiwanie": "pada"
   }
  ]
 }
