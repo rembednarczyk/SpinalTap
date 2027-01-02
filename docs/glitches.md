@@ -6765,6 +6765,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: w szparze 0,7-0,8 m z celem z boku postać wychodzi najbliższym wylotem i nie pcha auta dłużej niż 200 kroków; radiowóz nie zostawia żywego strażnika
+- Kontrola #2269 (440 nowych scen): pchanie ponad 200 kroków zostało w 10 (main 52), np. trasa/auta/ziarno 44/2/101, 60/6/101, 12/6/307. Przy szparze 0,65-0,75 m między skręconymi autami wróg czeka 2,8-3,3 m od Seki, dawniej czasem się wcisnął (ciosy 256, main 260). Pościg przy obu stronach radiowozu zastawionych na 0,7 m: po 32 s załoga zostaje na ulicy, na main wsiadała po 32-39 s. Korek ruszający co 1,5 s: komplet wsiada w 12 z 24 scen.
 
 ### G-2384 Drugi strażnik drży w miejscu, czekając za pierwszym przy drzwiach radiowozu
 - Ważność: S4 · Zasięg: wsiadanie załogi radiowozu jedną stroną
