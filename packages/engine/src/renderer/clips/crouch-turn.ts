@@ -56,9 +56,6 @@ const FRAMES = CROUCH_TURNS.crouchTurnLeft.frames / CROUCH_TURNS.crouchTurnLeft.
 /** How far the boot behind comes off its toes half way through its step: lifted flat, its shin had to go up 12 cm for the toes. */
 const OFF_TOES = 0.85;
 
-/** Less far down on the knee than this (0..1) the boot behind is not stood on its toes for its step. */
-const TOES_TILL = 0.5;
-
 /** One step of a foot in the clip: the frames it lifts after and stands from. */
 interface Carry {
   readonly foot: FootSteps;
@@ -218,7 +215,7 @@ const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<
   // It goes up from where it stands on its toes, and is not brought down onto them till it lands. Off the knee into a walk less and less: that walk's
   // foot may be far ahead and not out of the ground yet, and the shin, turned about its knee for that, threw it 75 cm on in a frame.
   if (c && side === 1) {
-    standOnToes(rig, smooth(Math.max(0, w - TOES_TILL) / (1 - TOES_TILL)));
+    standOnToes(rig, smooth(Math.min(1, w)));
     liftToes(rig, w);
   }
   const to = ankleOf(rig, side).applyRotationQuaternionInPlace(Quaternion.RotationAxis(Vector3.UpReadOnly, turned));

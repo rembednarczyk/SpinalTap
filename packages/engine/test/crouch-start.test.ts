@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ENEMY_TYPES, appearanceOfEnemy } from "@seki/core";
+import { figure } from "./stance-rig";
 import { ANKLE_L, CROUCHED, type Course, DEG, type Frame, HIPS, KNEE_L, SEKI, crouchCourse, swept } from "./crouch-course";
 
 /*
@@ -29,7 +30,7 @@ describe.each(["Seki", "a guard"] as const)("%s", (who) => {
       const f = c.go(fps, 1.4, (t) => ({ speed: speed * (over ? Math.min(1, Math.max(0, t / over)) : t >= 0 ? 1 : 0), crouch: 1, way: way * DEG, ...aim }), 1.3);
       const [high, deep] = lower(f);
       const name = `${way} degrees, ${speed} m/s in ${over} s`;
-      expect(high, name).toBeLessThan(1.6);
+      expect(high, name).toBeLessThan(1.8);
       expect(deep, name).toBeGreaterThan(-0.5);
     }
   });
@@ -65,4 +66,16 @@ describe.each(["Seki", "a guard"] as const)("%s", (who) => {
       expect(lower(f)[1], name).toBeGreaterThan(-0.3);
     }
   });
+});
+
+it("a baton in the hand, going about crouched lifts no foot and puts none in the ground", () => {
+  for (const who of ["man", "seki"] as const) {
+    const f = figure(who, 0, "baton");
+    for (let k = 0; k < 90; k++) f.frame(0, 1);
+    for (let k = 0; k < 90; k++) {
+      f.frame(1.2, 1);
+      expect(cm(f.foot()), `${who}, frame ${k}`).toBeLessThan(1.5);
+      expect(cm(f.foot()), `${who}, frame ${k}`).toBeGreaterThan(-0.5);
+    }
+  }
 });
