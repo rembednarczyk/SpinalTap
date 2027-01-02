@@ -2,6 +2,28 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2398 Cienka końcówka włosów traci linię ekranu na tle nieba
+- Ważność: S4 · Zasięg: postacie na tle nieba, nowe cieniowanie
+- Opis: Kontrola #2278: figure-line.ts uznaje niebo za postać, bo bufor normalnych jest czyszczony kolorem (0,0,0,0), a alfa 0 znaczy „postać”. Końcówka szerokości 1-2 px ma linię na tle ściany (1, 1, 1 dla 1, 2, 3 px), a na tle nieba nie (0, 0, 1). Obrys z siatki zostaje.
+- Status: naprawione (2.01, 2286 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: końcówka 1 i 2 px przed niebem zachowuje linię tak jak przed ścianą (piksel z depthAt <= 0 liczony jako miasto)
+- Z tej samej kontroli, też drobne: pale * (1.0 - hair) w figure-neon.ts bez testu (jasne włosy w neonie), próg 0,5 długości normalnych brył tłumu bez testu (0,544), krótki biały brzeg na czubku głowy bryły jak dotąd.
+
+### G-2401 Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
+- Ważność: S4 · Zasięg: wszystkie postacie w nowym cieniowaniu, najwyraźniej gładkie powierzchnie (uda, brzuch, łokieć) w dzień
+- Opis: Próba rysunku ciała Seki (ADR-0132 E14a2, 02.01): w dzień o 13:00 na udzie leżą drobne kawałki cienia, na brzuchu przy biodrze plamka, na łokciu w ukosie skośny pas. Znikają bez cienia własnego, a na udzie także po zmianie progu SHEET_LOOK.own z 0,1 na 0,3 (jeden kadr). Innych postaci przy tym progu nikt nie sprawdził.
+- Status: naprawione (2.01, 2286 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: na gładkiej bryle i na udzie z próby brak wysp cienia mniejszych niż 40 mm o 10:00, 13:00 i 16:00, a cień ręki na tułowiu i brody na szyi zostaje jak dziś
+
+### G-2396 Poświata neonów miasta prześwituje przez głowę i szyję postaci
+- Ważność: S3 · Zasięg: postacie stojące przed jasnym neonem, tylko wygląd pełna moc (look=full)
+- Opis: Kontrola obrazu cieniowania (#2278): Mori z profilu z 1,3 m na Rynku, look=full i look=full,elewacje, ma zieloną plamę na szyi i żuchwie. To poświata miasta (GlowLayer) liczona bez postaci, więc szyld za głową świeci na skórze. Naprawa wymaga, żeby postacie zasłaniały poświatę w jej przebiegu, czyli połączenia dwóch przebiegów rysowania; razem z pełną mocą, przed włączeniem jej dla gracza (P2).
+- Status: naprawione (2.01, 2286 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: ten sam kadr Moriego z neonem i bez: jasność skóry rośnie najwyżej o 5/255
+
 ### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
 - Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
 - Opis: Kontrola #2277: przechodzą mutacje: fork() bez działania, pas z klamrą wciągnięty do kurtki (próg 1.1 w made), dół kurtki low - .003 zamiast + .003, wnętrze w lined z odwróconymi trójkątami, podeszwa z wnętrzem (próg .05 w boots). Do zrobienia przed E14c, gdy części trafią do gry.
