@@ -129,8 +129,8 @@ const fallOf = (rig: CharacterRig): Falling => {
   if (!died) return { fall, skip: 0, at: null };
   const stand = rig.legL.position.y;
   const low = Math.max(0, stand - died.hips);
-  // Over its knees it goes down from as low as it is: any further, one crouched was on its face in a tenth of a second.
-  const skip = downTo(fall, stand - (fall.kneels ? low : givenAt(low)), stand);
+  // One crouched goes down over its knees from as low as it is: any further, it was on its face in a tenth of a second.
+  const skip = downTo(fall, stand - (died.crouched && fall.kneels ? low : givenAt(low)), stand);
   const [left, right] = died.stood.ankles;
   return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
 };

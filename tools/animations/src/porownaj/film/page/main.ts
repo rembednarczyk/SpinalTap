@@ -94,14 +94,12 @@ const game = async (models: object) => {
     await nap(50);
     take.start?.(rig);
     const dt = 1 / 30 / shot.slow;
+    for (let t = dt; t < shot.from; t += dt) step(t, dt);
     aim();
     if (!outline) {
       stage.scene.render();
       await patiently("shadery", () => stage.scene.isReady());
     }
-    // After the wait: a fall goes on through it, and a shot from its middle began 0.7 s too late.
-    for (let t = dt; t < shot.from; t += dt) step(t, dt);
-    aim();
     const [pictures, marks, joints]: [string[], (Mark | null)[], Round[]] = [[], [], []];
     const bones = outline ? rig.root.getDescendants(false) : [];
     for (let i = 0; i < picturesOf(shot); i++) {
