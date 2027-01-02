@@ -11,3 +11,7 @@ Podstawa: ciało i warstwa podstawowa z #2274 (E14a).
 
 **Nie sprawdzono:** testy Pythona nie działają w CI (brak numpy), więc ich mutacje liczono lokalnie; prawdziwy telefon. Przenikanie części w ruchu naprawia E14c.
 
+
+**Uwaga użytkownika do arkusza E14a:** bielizna z tyłu jest wycięta wyżej, jak na wzorze (`LEG_BACK` w `baselayer.py`); siatki rysowane w grze bez zmian.
+
+**Przy okazji:** `model-donors.test.ts` ma jeden przypadek na losowanie; cztery wczytania całej obsady w jednym przypadku przekroczyły 20 s przy sprawdzeniu main po #2274.

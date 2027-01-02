@@ -1,0 +1,29 @@
+// @ts-nocheck
+import { appendFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { noteHit, fallingOf } from "../src/renderer/clips/death-clips";
+import { hipsAt, legOver } from "../src/renderer/clips/ground";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+// Wysokosci (cm) stawow ubranego modelu w upadku: biodra, kolana, kostki, buty, lokcie, nadgarstki, glowa
+const H = { przod: [0, 0.13, false], tyl: [0, -0.13, false], glowa: [0, 0.13, true], tylglowa: [0, -0.13, true], prawo: [0.32, 0, false], kucki: [0, 0.19, true] };
+it("c", async () => {
+  for (const cast of (process.env.KTO ?? "kaito,hana").split(",")) for (const way of (process.env.STRONY ?? "tylglowa").split(",")) {
+    const d = await s.dressed(cast, 1);
+    const low = way === "kucki" ? { crouch: 1 } : {};
+    s.go(d, { speed: 0, with: low }, 40);
+    const r = d.rig, [x, z, head] = H[way];
+    noteHit(r, { x: r.root.position.x + x, y: head ? 1.65 : 1.2, z: r.root.position.z + z }, head);
+    const c = (v) => String(Math.round(v * 100)).padStart(4);
+    const headN = d.legs[0][0].parent.getDescendants(false).find((n) => n.name.endsWith("J_Bip_C_Head"));
+    let t = 0;
+    for (let k = 0; k < 32; k++) {
+      s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 6); t += 0.1;
+      const L = [0, 1].map((i) => `kol${c(worldOf(d.legs[i][1]).y)} kos${c(worldOf(d.legs[i][2]).y)} but${c(legOver(r, i).boot)}`);
+      appendFileSync(process.env.SONDA_OUT, `${cast} ${way} ${t.toFixed(1)} clip ${(t + fallingOf(r).skip).toFixed(1)} bio${c(hipsAt(r))} sr${c(Vector3.Center(worldOf(d.legs[0][0]), worldOf(d.legs[1][0])).y)} | ${L.join(" | ")} | nad ${d.bones.map((b) => c(worldOf(b.wrist).y)).join("")} gl ${c(worldOf(headN).y)}\n`);
+    }
+    s.leave(d);
+  }
+}, 300_000);

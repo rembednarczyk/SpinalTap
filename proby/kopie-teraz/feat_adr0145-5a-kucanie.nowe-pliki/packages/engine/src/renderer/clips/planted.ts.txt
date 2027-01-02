@@ -7,7 +7,7 @@ import type { LegClip } from "./leg-clip";
  */
 
 /** As high as this over where it stands (leg lengths) a foot is off the ground for good; under it, the nearer the more it is held. */
-const OFF = 0.035;
+const OFF = 0.06;
 
 const smooth = (v: number): number => {
   const k = Math.min(1, Math.max(0, v));
@@ -24,12 +24,10 @@ export const planted = (clip: LegClip): LegClip => {
     const joints = [ankle, ankle + 1];
     const high = joints.map((j) => Array.from({ length: frames }, (_, f) => at(f, j, 1) + clip.bob[f]!));
     const over = (f: number): number => Math.min(...high.map((h) => h[f % frames]! - Math.min(...h)));
-    /** How much the foot is held from a frame to the next, and how far that takes it (x and z): as the one of its heel and its toes that stands goes. */
+    /** How much the foot is held from a frame to the next. */
     const held = Array.from({ length: frames }, (_, f) => 1 - smooth(Math.max(over(f), over(f + 1)) / OFF));
-    const slides = Array.from({ length: frames }, (_, f) => {
-      const ways = joints.map((j) => [0, 2].map((a) => at(f + 1, j, a) - at(f, j, a) + stride[a]! / frames) as [number, number]);
-      return ways[0]![0] ** 2 + ways[0]![1] ** 2 < ways[1]![0] ** 2 + ways[1]![1] ** 2 ? ways[0]! : ways[1]!;
-    });
+    /** How far that takes its ankle (x and z): in the clip it turns over toes that stand, but this boot is stiff on its shin and would go along. */
+    const slides = Array.from({ length: frames }, (_, f) => [0, 2].map((a) => at(f + 1, ankle, a) - at(f, ankle, a) + stride[a]! / frames) as [number, number]);
     const air = held.reduce((sum, k) => sum + 1 - k, 0);
     for (const [n, axis] of [[0, 0], [1, 2]] as const) {
       const slid = held.reduce((sum, k, f) => sum + k * slides[f]![n], 0);

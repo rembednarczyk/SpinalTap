@@ -1,3 +1,118 @@
+diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
+index 600302ad2..21ef8cbbe 100644
+--- a/packages/engine/src/renderer/clips/body-pose.ts
++++ b/packages/engine/src/renderer/clips/body-pose.ts
+@@ -13,6 +13,7 @@ import { treadCrouched } from "./crouch-feet";
+ import { stepRound } from "./crouch-turn";
+ import { fightWeight, poseFists, punchTaken } from "./fist-clips";
+ import { poseMelee } from "./melee-clips";
++import { followFeet } from "./kneel-stop";
+ import { ladderOutFrame } from "./ladder-clips";
+ import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
+ import { footUnder, levelToes, plantFeet, standOn, standOnToes, treadGround, turnOverFeet } from "./ground";
+@@ -28,7 +29,7 @@ import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from
+ import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
+ import { stepRecoil } from "./recoil";
+ import { readyStance, reloadFrame } from "./weapon-clips";
+-import { putOnToes } from "../toes-up";
++import { liftToes, putOnToes } from "../toes-up";
+ 
+ export { type BodyFrame, sampleBody } from "./body-sample";
+ 
+@@ -326,6 +327,7 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
+   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
+   // Under way, the hips and the boots are as high as the walk has them (`crouch-feet.ts`).
+   treadCrouched(rig, dt, low * (1 - kneelShown(rig)));
++  if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
+   return x;
+ };
+ 
+@@ -370,6 +372,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number,
+   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
+   // Nor does it kneel.
+   putOnToes(rig, 0);
++  liftToes(rig, 0);
+   // Nor does it tilt the head sideways (an activity does, after this).
+   rig.head.rotation.z = 0;
+   for (const h of [rig.wristL, rig.wristR]) if (!h.rotationQuaternion) h.rotation.setAll(0);
+diff --git a/packages/engine/src/renderer/clips/crouch-turn.ts b/packages/engine/src/renderer/clips/crouch-turn.ts
+index c94ced58e..c5c07685e 100644
+--- a/packages/engine/src/renderer/clips/crouch-turn.ts
++++ b/packages/engine/src/renderer/clips/crouch-turn.ts
+@@ -1,10 +1,10 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+-import { onToes, putOnToes } from "../toes-up";
++import { liftToes, onToes, putOnToes } from "../toes-up";
+ import { CROUCH_TURNS } from "./crouch-legs.generated";
+-import { ankleOf, moveAnkle } from "./ground";
++import { ankleOf, bootLow, moveAnkle, standOnToes } from "./ground";
+ import type { FootSteps, TurnSteps } from "./leg-clip";
+-import { RIG_LEG, turnTowards, yawOf } from "./leg-pose";
++import { turnTowards, yawOf } from "./leg-pose";
+ import { rotationOf } from "./pose-lay";
+ 
+ /*
+@@ -35,8 +35,12 @@ const FASTEST = 4.4;
+ /** The other foot follows if it stands this far from its place (m), and turned fast it sets off at this share of the step under way. */
+ const FOLLOWS = 0.14;
+ const OVER_AT = 0.75;
+-/** The least a foot is lifted half way through its step (leg lengths), the left and the one behind the knee: the clip's drags along the ground in some. */
+-const LIFT = [0.05, 0.085] as const;
++/** How high the boot is carried half way through its step (m), the left and the one behind the knee: the clip's drags along the ground in some. */
++const LIFT = [0.045, 0.065] as const;
++/** So much of that it has over the first `UP_BY` of its step already and till the last `DOWN_BY` (shares of its time): going sideways it is off the ground. */
++const AT_ONCE = 0.35;
++const UP_BY = 0.18;
++const DOWN_BY = 0.2;
+ /** How much nearer the one behind is carried half way, a share of how far it stands: the knee it kneels on comes off the ground for it. */
+ const TUCKS = 0.4;
+ 
+@@ -142,8 +146,8 @@ const stepOn = (s: TurnState, out: readonly [number, number], dt: number): void
+   });
+ };
+ 
+-/** One foot as it is carried: how high, out and the knee's swing (`FootSteps`), and how far it is off the ground for good (0..1). */
+-const carried = (step: FootStep, side: 0 | 1): { readonly lift: number; readonly out: number; readonly knee: number; readonly up: number } => {
++/** One foot as it is carried: how high its boot is (m), how far out and the knee's swing (`FootSteps`), and how far through the middle of its step it is (0..1). */
++const carried = (step: FootStep, side: 0 | 1): { readonly high: number; readonly out: number; readonly knee: number; readonly up: number } => {
+   const { foot, from, to } = step.carry;
+   const k = through(step);
+   const share = Math.min(1, step.t / step.takes);
+@@ -153,7 +157,8 @@ const carried = (step: FootStep, side: 0 | 1): { readonly lift: number; readonly
+   const ends = smooth(Math.min(1, 3 * (1 - share), 3 * share));
+   // Quicker than in the clip, the knee swings the less far for it.
+   const swings = Math.min(1, (step.takes * FRAMES) / (to - from)) ** 2;
+-  return { lift: Math.max(rowAt(foot.lift, f) * ends, LIFT[side] * up), out: rowAt(foot.out, f) * ends - TUCKS * up * side, knee: rowAt(foot.knee, f) * ends * swings, up };
++  const off = smooth(Math.min(1, share / UP_BY)) * smooth(Math.min(1, (1 - share) / DOWN_BY));
++  return { high: LIFT[side] * off * (AT_ONCE + (1 - AT_ONCE) * up), out: rowAt(foot.out, f) * ends - TUCKS * up * side, knee: rowAt(foot.knee, f) * ends * swings, up };
+ };
+ 
+ /** Turns a leg about the line `axis` (the root's frame) through its hip. */
+@@ -192,10 +197,15 @@ export const stepRound = (rig: CharacterRig, dt: number, w: number): void => {
+ /** Puts a foot of the kneel `turned` (radians) round the root from where it is, and carried in a step. */
+ const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<typeof carried> | null, w: number): void => {
+   if (Math.abs(turned) < 1e-4 && !c) return;
++  // It goes up from where it stands on its toes, and is not brought down onto them till it lands.
++  if (c && side === 1) {
++    standOnToes(rig);
++    liftToes(rig, w);
++  }
+   const to = ankleOf(rig, side).applyRotationQuaternionInPlace(Quaternion.RotationAxis(Vector3.UpReadOnly, turned));
+   if (c) {
+     const out = 1 + c.out * w;
+-    to.set(to.x * out, to.y + c.lift * RIG_LEG * w, to.z * out);
++    to.set(to.x * out, to.y, to.z * out);
+   }
+   turnLeg(rig, side, Vector3.UpReadOnly, turned);
+   moveAnkle(rig, side, to.subtract(ankleOf(rig, side)));
+@@ -204,4 +214,6 @@ const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<
+   turnLeg(rig, side, to.subtractInPlace(hip).normalize(), c.knee * w);
+   // Carried, the boot behind the knee is no more stood on its toes.
+   if (side === 1) putOnToes(rig, onToes(rig) * (1 - OFF_TOES * c.up * w));
++  // The shin leans otherwise under an ankle put higher, and the boot with it: twice.
++  for (let i = 0; i < 2; i++) moveAnkle(rig, side, to.set(0, (c.high - bootLow(rig, side)) * w, 0));
+ };
 diff --git a/packages/engine/src/renderer/clips/crouch-walk.ts b/packages/engine/src/renderer/clips/crouch-walk.ts
 index 7891fddbe..301b41612 100644
 --- a/packages/engine/src/renderer/clips/crouch-walk.ts
@@ -23,3 +138,165 @@ index 7891fddbe..301b41612 100644
    CROUCH_LEGS.crouchFwdLeft,
  ];
  const EIGHTH = Math.PI / 4;
+diff --git a/packages/engine/src/renderer/clips/ground.ts b/packages/engine/src/renderer/clips/ground.ts
+index 4f5e33d72..604f39fd8 100644
+--- a/packages/engine/src/renderer/clips/ground.ts
++++ b/packages/engine/src/renderer/clips/ground.ts
+@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
+ import { CROUCH_LEAN, fullCrouchDrop } from "../character-animation";
+ import type { CharacterRig } from "../character-rig";
+ import { type Sole, type Soles, solesOf } from "../soles";
+-import { onToes, putOnToes, tipsOf, toesUp, turnToes } from "../toes-up";
++import { liftedToes, onToes, putOnToes, tipsOf, toesUp, turnToes } from "../toes-up";
+ import { turnTowards } from "./leg-pose";
+ import { keepLegs, rotationOf, turnAboutHips } from "./pose-lay";
+ 
+@@ -292,11 +292,12 @@ const TURNS = 4;
+  * The boot behind the knee of a kneel, as far as it is down on it (`onToes`): the shin turns about the knee until
+  * the boot, turned at the ankle only as far as `levelToes` will have it, stands on its toes. Laid lower,
+  * the boot had to fold under the shin by 47-79° to stay out of the ground (G-2061).
+- * Out of the ground it comes all the way, down onto it only as far as it kneels.
++ * Out of the ground it comes all the way, down onto it only as far as it kneels and is not on its way in a step (`liftedToes`).
+  */
+ export const standOnToes = (rig: CharacterRig): void => {
+   const kneel = onToes(rig);
+   if (kneel < 1e-3) return;
++  const down = kneel * (1 - liftedToes(rig));
+   const soles = solesOf(rig);
+   const sole = soles.feet[1];
+   const { y, z } = sole.shin;
+@@ -306,7 +307,7 @@ export const standOnToes = (rig: CharacterRig): void => {
+     const low = foot.ankle + bootUnder(sole, turnOff(sole) * (1 - kneel));
+     // How fast the ankle goes up as the shin turns about the knee: hardly at all under a shin within 20° of upright, which is turned the less for it.
+     const lifts = up.z * y - up.y * z;
+-    const by = (low * (low < 0 ? -1 : -kneel) * lifts) / Math.max(lifts * lifts, (y * y + z * z) / 9);
++    const by = (low * (low < 0 ? -1 : -down) * lifts) / Math.max(lifts * lifts, (y * y + z * z) / 9);
+     turn += by;
+     const [c, s] = [Math.cos(by), Math.sin(by)];
+     up.set(up.x, up.y * c + up.z * s, up.z * c - up.y * s);
+diff --git a/packages/engine/src/renderer/clips/kneel-stop.ts b/packages/engine/src/renderer/clips/kneel-stop.ts
+index 3fcf9fb2b..e7de77741 100644
+--- a/packages/engine/src/renderer/clips/kneel-stop.ts
++++ b/packages/engine/src/renderer/clips/kneel-stop.ts
+@@ -8,7 +8,8 @@ import { rotationOf } from "./pose-lay";
+  * Out of a crouched walk down onto the knee (ADR-0145 stage 5a). Mixed over from one to the other, the legs were
+  * nearly straight half way, and standing on them the figure rose 5 to 13 cm and sat down again in a tenth of a second.
+  * Here the hips only go down, from where they were to the kneel's; the foot in the air steps to its place first,
+- * then the other one, which stays where it is on the ground till then.
++ * then the other one, which stays where it is on the ground till then. The one in the air goes on at the speed it has: stopped with the figure, its
++ * knee changed its speed by 9 cm a frame.
+  */
+ 
+ /** The fastest a foot goes (m/s, 7.5 cm in a sixtieth of a second) and the least a step takes (s). */
+@@ -18,19 +19,39 @@ const LEAST = 0.18;
+ const OFF_AT = 0.85;
+ /** How high a foot is carried over its way (m). */
+ const LIFT = 0.042;
+-/** A foot this much higher than the other (m) is the one in the air; with both down the one further from its place goes first. */
++/** A foot this much higher than the other (m) is the one in the air; with both down one this much faster (m/s) is on its way, else the one further from its place goes first. */
+ const IN_AIR = 0.03;
++const ON_ITS_WAY = 0.8;
+ /** The share of its step after which the boot behind comes down onto its toes. */
+ const TOES_FROM = 0.5;
+ 
+ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+ const smooth = (v: number): number => clamp01(v) ** 2 * (3 - 2 * clamp01(v));
+-/** The same from a foot under way already: it goes on and only comes to its end softly. */
+-const landing = (v: number): number => clamp01(v) * (1 + clamp01(v) * (1 - clamp01(v)));
++/** How far a foot goes on at the speed it had, a share of what it would in all of its step. */
++const goesOn = (v: number): number => clamp01(v) * (1 - clamp01(v)) ** 2;
+ 
+ /** The middle of the hips from the body's origin. */
+ const hipsOff = (rig: CharacterRig): Vector3 => new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternionInPlace(rotationOf(rig.body));
+ 
++const worldOf = (rig: CharacterRig, v: Vector3): Vector3 => v.scaleInPlace(Math.abs(rig.root.scaling.y) || 1).applyRotationQuaternionInPlace(rotationOf(rig.root)).addInPlace(rig.root.position);
++/** Where each foot of a crouched walk last was in the world and how fast it went (m/s). */
++interface Going {
++  readonly at: readonly [Vector3, Vector3];
++  readonly by: readonly [Vector3, Vector3];
++}
++const walks = new WeakMap<CharacterRig, Going>();
++/** Follows the feet of a figure that goes about crouched, every frame; `goes`: it does. */
++export const followFeet = (rig: CharacterRig, dt: number, goes: boolean): void => {
++  if (!goes) {
++    walks.delete(rig);
++    return;
++  }
++  if (dt <= 0) return;
++  const s = walks.get(rig);
++  const at = [worldOf(rig, ankleOf(rig, 0)), worldOf(rig, ankleOf(rig, 1))] as const;
++  walks.set(rig, { at, by: s ? [at[0].subtract(s.at[0]).scaleInPlace(1 / dt), at[1].subtract(s.at[1]).scaleInPlace(1 / dt)] : [Vector3.Zero(), Vector3.Zero()] });
++};
++
+ export interface KneelSteps {
+   /** Reads the kneel it goes down to, before what is left of the walk is laid over it. */
+   readonly stand: (rig: CharacterRig) => void;
+@@ -43,24 +64,24 @@ export interface KneelSteps {
+ /** The way down from the pose the figure has now. */
+ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
+   const scale = Math.abs(rig.root.scaling.y) || 1;
+-  const world = (v: Vector3): Vector3 => v.scale(scale).applyRotationQuaternionInPlace(rotationOf(rig.root)).addInPlace(rig.root.position);
+   const own = (v: Vector3): Vector3 => v.subtract(rig.root.position).applyRotationQuaternionInPlace(Quaternion.Inverse(rotationOf(rig.root))).scaleInPlace(1 / scale);
+   const from = [ankleOf(rig, 0), ankleOf(rig, 1)] as const;
+-  const stood = [world(from[0]), world(from[1])] as const;
++  const stood = [worldOf(rig, from[0].clone()), worldOf(rig, from[1].clone())] as const;
++  const going = walks.get(rig)?.by ?? [Vector3.Zero(), Vector3.Zero()];
+   const hips = hipsOff(rig).addInPlace(rig.body.position);
+   const to = [from[0], from[1]] as [Vector3, Vector3];
+   const [sits, knees] = [hips.clone(), { toes: 0 }];
+   /** Which foot goes first, how long each one's step takes and when the second sets off (s), once the kneel is known. */
+-  let pace: { readonly first: 0 | 1; readonly air: boolean; readonly one: number; readonly off: number; readonly two: number } | null = null;
++  let pace: { readonly first: 0 | 1; readonly one: number; readonly off: number; readonly two: number } | null = null;
+   const paceOf = (): NonNullable<typeof pace> => {
+     if (pace) return pace;
+     const far = ([0, 1] as const).map((side) => Math.hypot(to[side].x - from[side].x, to[side].z - from[side].z)) as [number, number];
+     const up = from[0].y - from[1].y;
+-    const air = Math.abs(up) > IN_AIR;
+-    const first = (air ? up > 0 : far[0] > far[1]) ? 0 : 1;
+-    // `landing` is a third faster than its mean at most, `smooth` a half.
+-    const one = Math.max(LEAST, ((air ? 4 / 3 : 1.5) * far[first]) / FAST);
+-    return (pace = { first, air, one, off: OFF_AT * one, two: Math.max(LEAST, (1.5 * far[first === 0 ? 1 : 0]) / FAST) });
++    const faster = going[0].length() - going[1].length();
++    const first = (Math.abs(up) > IN_AIR ? up > 0 : Math.abs(faster) > ON_ITS_WAY ? faster > 0 : far[0] > far[1]) ? 0 : 1;
++    // `smooth` is half as fast again as its mean at most.
++    const one = Math.max(LEAST, (1.5 * far[first]) / FAST);
++    return (pace = { first, one, off: OFF_AT * one, two: Math.max(LEAST, (1.5 * far[first === 0 ? 1 : 0]) / FAST) });
+   };
+   return {
+     stand: (r) => {
+@@ -70,13 +91,14 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
+     },
+     left: (t) => 1 - smooth(t / (paceOf().off + paceOf().two)),
+     lay: (r, t) => {
+-      const { first, air, one, off, two } = paceOf();
++      const { first, one, off, two } = paceOf();
+       const gone = smooth(t / (off + two));
+       r.body.position.copyFrom(Vector3.Lerp(hips, sits, gone).subtractInPlace(hipsOff(r)));
+       for (const side of [0, 1] as const) {
+         const share = clamp01(side === first ? t / one : (t - off) / two);
+-        const k = (side === first && air ? landing : smooth)(share);
+-        const at = Vector3.Lerp(own(stood[side]), to[side], k);
++        const k = smooth(share);
++        const goes = side === first ? going[side].scale(one * goesOn(share)).addInPlace(stood[side]) : stood[side];
++        const at = Vector3.Lerp(own(goes), to[side], k);
+         at.y += LIFT * 4 * k * (1 - k);
+         if (side === 1) putOnToes(r, knees.toes * smooth((share - TOES_FROM) / (1 - TOES_FROM)));
+         // The leg swings there whole to the very end: taken by its knee's side alone once there, the knee jumped.
+diff --git a/packages/engine/src/renderer/toes-up.ts b/packages/engine/src/renderer/toes-up.ts
+index fea01aba0..59430fc85 100644
+--- a/packages/engine/src/renderer/toes-up.ts
++++ b/packages/engine/src/renderer/toes-up.ts
+@@ -31,6 +31,13 @@ export const putOnToes = (rig: CharacterRig, w: number): void => {
+ /** Another pose has its leg, `w` of the way. */
+ export const offToes = (rig: CharacterRig, w: number): void => putOnToes(rig, onToes(rig) * (1 - w));
+ 
++const lifted = new WeakMap<CharacterRig, number>();
++/** How far the boot behind is off the ground in a step round on the knee (0..1): so far it is not brought down onto its toes. */
++export const liftedToes = (rig: CharacterRig): number => lifted.get(rig) ?? 0;
++export const liftToes = (rig: CharacterRig, w: number): void => {
++  if (w > 0 || lifted.has(rig)) lifted.set(rig, w);
++};
++
+ /** How the boots of a crouched step are tipped off lying flat (radians, toes up; left, right) and how much of it they show (0..1). */
+ interface Tips {
+   tip: readonly [number, number];
