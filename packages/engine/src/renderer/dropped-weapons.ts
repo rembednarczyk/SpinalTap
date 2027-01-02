@@ -24,6 +24,8 @@ export const HALF_THICK: Readonly<Record<WeaponLook, number>> = { pistol: 0.014,
 const GRAVITY = 9.81;
 /** Let go: out from the body (m/s, along the ground) and down. */
 const RELEASE = { side: 0.6, down: 0.4 } as const;
+/** Let go on its way from the back or the belt (ADR-0132 E14j): this much faster out from the body (m/s), from where its middle is (m from the grip), or the body fell on it. */
+const ON_WAY = { side: 1.8, middle: 0.3 } as const;
 /** Thrown along the hit's or the throw's way (m/s). */
 const THROW = 1.2;
 /** It flies no further than this from the body (m, along the ground). */
@@ -113,8 +115,8 @@ export class DroppedWeapons {
     return this.weapons.get(rig)?.node ?? null;
   }
 
-  /** At the death: the weapon leaves the hand where it was and falls, pushed along `push` (unit, along the ground) when given. */
-  drop(rig: CharacterRig, loose: LooseWeapon, push: Vector3 | null): void {
+  /** At the death: the weapon leaves the hand where it was and falls, pushed along `push` (unit, along the ground) when given; `onWay`: a hand that was drawing it, and it goes clear of the body, its tip turning away from it. */
+  drop(rig: CharacterRig, loose: LooseWeapon, push: Vector3 | null, onWay = false): void {
     const { node, look } = loose;
     const scale = new Vector3();
     const rot = new Quaternion();
@@ -125,14 +127,16 @@ export class DroppedWeapons {
     // Killed off the ground, its body falls to it (G-481), and so does the weapon.
     const under = this.solidUnder(root.x, root.z, root.y, LOOK_DOWN.within);
     const feet = under !== null && root.y - under > GROUND_TRUST ? under : root.y;
-    const side = flat(pos.x - root.x, pos.z - root.z) ?? new Vector3(Math.cos(rig.root.rotation.y), 0, -Math.sin(rig.root.rotation.y));
-    const vel = side.scale(RELEASE.side).addInPlace(push ? push.scale(THROW) : Vector3.Zero());
+    const barrel = Vector3.Down().applyRotationQuaternion(rot);
+    const from = onWay ? pos.add(barrel.scale(ON_WAY.middle)) : pos;
+    const side = flat(from.x - root.x, from.z - root.z) ?? new Vector3(Math.cos(rig.root.rotation.y), 0, -Math.sin(rig.root.rotation.y));
+    const vel = side.scale(onWay ? ON_WAY.side : RELEASE.side).addInPlace(push && !onWay ? push.scale(THROW) : Vector3.Zero());
     vel.y = -RELEASE.down;
     // It comes down on the side nearer the ground, the barrel turned about the vertical as it goes.
-    const barrel = Vector3.Down().applyRotationQuaternion(rot);
     const sideUp = new Vector3(1, 0, 0).applyRotationQuaternion(rot).y >= 0 ? 1 : -1;
     const heading = flat(barrel.x, barrel.z) ?? side;
-    const spin = Vector3.Cross(side, heading).y >= 0 ? SPIN : -SPIN;
+    const off = Math.atan2(Vector3.Cross(side, heading).y, Vector3.Dot(side, heading));
+    const spin = onWay ? Math.min(SPIN, Math.max(-SPIN, -off)) : off >= 0 ? SPIN : -SPIN;
     const to = lying(heading.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), spin)), sideUp);
     const half = HALF_THICK[look];
     const drop = Math.max(0, pos.y - (this.groundAt(pos.x, pos.z, feet) + half));

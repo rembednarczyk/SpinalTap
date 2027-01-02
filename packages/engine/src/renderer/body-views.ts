@@ -33,8 +33,9 @@ export const dieInView = (rig: CharacterRig, was: Transform, deaths: CharacterDe
 
 /** Dying (`t`: its transform at the death): the weapon in its hand falls from it (the user 13.12), let go or thrown the way it was hit. */
 export const letFall = (rig: CharacterRig, t: Transform, kit: CharacterKit, dropped: DroppedWeapons): void => {
+  const onWay = rig.reaching === "way" && rig.melee;
   const loose = kit.loadouts.letGo(rig);
-  if (loose) dropped.drop(rig, loose, pushOf(rig, t));
+  if (loose) dropped.drop(rig, loose, pushOf(rig, t), onWay);
 };
 
 /** The root of a body lying turned away from a wall (G-458) or held in a grab (ADR-0075), over the simulation's place. */
