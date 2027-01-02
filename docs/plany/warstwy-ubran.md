@@ -67,7 +67,7 @@ Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, bo
 ## Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Przyjęte, gdy |
 |---|---|---|---|---|
-| E14a (zrobione 02.01, arkusz czeka na użytkownika) | ciało Seki bez dziur, ze stopami i bielizną jako warstwą podstawową; arkusz dla użytkownika | M | E8s w grze | arkusz przyjęty przez użytkownika; test: żadna postać poza dorosłą Seki nie ma tej warstwy |
+| E14a (zrobione 02.01, #2274, arkusz przyjęty) | ciało Seki bez dziur, ze stopami i bielizną jako warstwą podstawową; arkusz dla użytkownika | M | E8s w grze | arkusz przyjęty przez użytkownika; test: żadna postać poza dorosłą Seki nie ma tej warstwy |
 | E14i | kabury i paski na broń na dzisiejszych, ubranych modelach: Seki, policja, gangi; zdjęcia przed i po. Drugi, mały krok po E14c: te same paski na ciele bez ubrania | M | E8s w grze | na zdjęciach żadna schowana broń nie wisi w powietrzu; przebicie najwyżej 2 mm w chodzie, biegu, kucaniu i siadzie; liczba wywołań rysowania bez zmian; dobycie i schowanie broni trafia w kaburę |
 | E14j | dłoń sięga po broń: ruch dobycia i schowania z klipów `Rifle Put Away`, `Drawing Gun` i `Pro Melee Axe Pack` (użytkownik dograł klipy 01.01), koniec drogi dłoni liczony do kabury, pętli albo paska; czas 0,4 s bez zmian | M | E14i | w chwili zmiany miejsca broni dłoń najwyżej 4 cm od chwytu, broń nie przeskakuje między klatkami; film przyjęty przez użytkownika przed wejściem do gry |
 | E14b | spis i dorysowanie brakujących części stroju „Ostatni kurs” | L | E14a | każda część osobno na ciele nie ma dziury z żadnej strony; w pełnym stroju obraz bez różnic wobec dzisiejszego |
@@ -81,6 +81,7 @@ Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, bo
 E10 i E11 budują ubrania od razu w strefach i warstwach z tego planu. E12 (wszczepy) korzysta z tych samych stref na wycięcia.
 
 ## Pomiar E14a (02.01)
+- **Krój z tyłu (użytkownik, 02.01, po przyjęciu arkusza):** dolna część bielizny z tyłu jest wycięta wyżej, tak jak na wzorze: brzeg idzie skosem od kroku do biodra (`LEG_BACK` w `baselayer.py`), 10 cm od środka kończy się na 0,867 m zamiast 0,818 m. Przód, pasek na biodrze i kolory bez zmian.
 - **Plik:** `seki.vrm` 1,98 → 2,84 MB, wariant KTX2 2,73 → 3,60 MB. Tekstury w karcie bez zmian (8 MiB w KTX2, 32 MiB bez), bo skóra i kolory warstwy leżą w wolnych miejscach dwóch dawnych obrazów. Na ekranie tyle samo trójkątów i wywołań: siatki ciała nie używa żaden węzeł.
 - **Warstwa a ciało:** to jedna powierzchnia, trójkąt jest albo skórą, albo materiałem, a wspólny brzeg wisi na tych samych kościach. Przebicie jest więc niemożliwe, rozejście brzegu w pozach 0 mm. Długość brzegów zmienia się o najwyżej 0,5 %, pojedyncza krawędź w siadzie do 2,3 razy.
 - **Ciało a dzisiejszy strój, dla E14c:** udział miejsc zakrytych w spoczynku, które wychodzą ponad 1 mm za powierzchnię stroju, i największe wyjście. Liczone do najbliższego miejsca ubrania, więc pod pachą, gdzie rękaw dotyka tułowia, wynik jest górną granicą. To nie jest usterka gry: ciała pod ubraniem dziś nie widać.
@@ -95,6 +96,31 @@ E10 i E11 budują ubrania od razu w strefach i warstwach z tego planu. E12 (wszc
 | siad | 10,7 %, do 28 mm | 25,9 %, do 27 mm |
 
 Ponad 10 mm wychodzą: w kurtce pacha z rękawem i tors, w spodniach biodra i kolana. Te strefy E14c ukrywa pod ubraniem w pierwszej kolejności.
+
+## Spis części i pomiar E14b (02.01)
+Skrypty: `tools/blender/characters/seki/wardrobe.py` (części) i `sewing.py` (cięcie, brzegi, szwy). Każda część to osobna siatka w `seki.vrm` (`Bluzka.baked`, `Spodnie.baked`, `Buty.baked`, `Kurtka.baked`) z polami `czesc`, `kolejnosc` i `strefy`. Nie używa ich żaden węzeł, więc gra ich nie rysuje.
+
+| Część | Kolejność | Z czego dziś | Czego brakowało, dorysowane |
+|---|---|---|---|
+| bluzka | 10 | trójkąt pod szyją (187 trójkątów) | plecy, boki, krótkie rękawy, dół do 89 cm, brzegi 3 mm, lamówka 11 mm przy szyi, szwy i fałdy przy pasie |
+| spodnie | 20 | spodnie z naszytą kieszenią, kieszeń lewego uda, ochraniacze kolan z paskami | pas na 96,5 cm w równej odległości od ciała, z brzegiem 3 mm i szwem, nogawki od 23 do 15 cm, zwężone na 48 mm z trzema fałdami nad podwinięciem, krok do 28 mm niżej, bo ciało jest tam niżej niż materiał |
+| buty | 25 | cholewka, ściągacz, podeszwa z bieżnikiem | brzeg i wnętrze cholewki, ściągacz szerszy u góry do 23 mm z tyłu i od zewnątrz, bo łydka jest tam szersza niż but, i równy na całej wysokości; cholewka pod nim rozchyla się do 6 mm |
+| kurtka | 40 | kurtka, wyłogi, kołnierz, zamek, naramiennik, znak na plecach | wnętrze i grubość 3 mm przy szyi, dole i mankietach, dół z tyłu do 8,5 mm bliżej ciała |
+
+- Kamizelki (30) w tym stroju nie ma. Pas z klamrą i końcówką zostaje warstwą 70. Dwa stare rękawy, które leżą w rękawach kurtki, do części nie weszły.
+- **Plik:** 2,84 → 4,06 MB, KTX2 3,60 → 4,83 MB. Dawne siatki i obrazy są bajt w bajt te same, nowego obrazu nie ma.
+- **Ile niższa warstwa wychodzi przez wyższą**, udział miejsc ponad 1 mm i największe wyjście. Liczone do najbliższego miejsca materiału, więc pod pachą, w kroku i w bucie wynik jest górną granicą. Naprawa w ruchu należy do E14c.
+
+| Para | spoczynek | chód | bieg | kucanie | siad |
+|---|---|---|---|---|---|
+| ciało, bluzka | 0,0 %, 0 mm | 2,6 %, 20 mm | 2,8 %, 21 mm | 2,7 %, 17 mm | 2,4 %, 18 mm |
+| ciało, spodnie | 3,1 %, 27 mm | 3,3 %, 32 mm | 6,1 %, 34 mm | 15,8 %, 24 mm | 19,1 %, 35 mm |
+| ciało, kurtka | 1,5 %, 21 mm | 7,5 %, 24 mm | 7,4 %, 24 mm | 7,0 %, 23 mm | 7,9 %, 26 mm |
+| bluzka, spodnie | 51,6 %, 7 mm | 55,5 %, 11 mm | 60,3 %, 15 mm | 69,0 %, 17 mm | 72,3 %, 17 mm |
+| bluzka, kurtka | 13,3 %, 20 mm | 22,6 %, 22 mm | 21,8 %, 22 mm | 21,0 %, 20 mm | 21,7 %, 24 mm |
+| spodnie, buty | 17,4 %, 16 mm | 17,4 %, 16 mm | 17,4 %, 16 mm | 17,4 %, 16 mm | 18,2 %, 14 mm |
+
+Liczone tam, gdzie w spoczynku wyższa warstwa leży do 3 cm od niższej. Bluzka wpuszczona w spodnie i nogawka w bucie potrzebują kształtu „wciśnięty” z E14c: osobno mają leżeć luźno.
 
 ## Ryzyka
 - **Pamięć:** pełne ciało i pełne ubrania to więcej trójkątów w pliku niż na ekranie. Limit 300 MiB modeli jest prawie pełny (281,6), więc E14a mierzy przyrost przed budową reszty.

@@ -1,10 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { ARM_POINTS, type ArmPoint, type BodyClip, type BodyMode, type HipsFrom, type Quat, bodyClipsModule, toBodyClip, withoutTurn } from "./body-math.ts";
-import { LEG_JOINTS, type LegClip, type LegJoint, atOnePace, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
-import { type TurnSteps, crouchLegsModule, toTurnSteps } from "./turn-math.ts";
+import { LEG_JOINTS, type LegClip, type LegJoint, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
 import { type FingerRows, type HandPoints, bendsOf, fingerClipsModule, fingerRow, keptFingers, mirroredFingers } from "./finger-math.ts";
 
 /*
@@ -136,16 +135,14 @@ const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt > 0 ? new Set((process.argv[onlyAt + 1] ?? "").split(",").filter(Boolean)) : null;
 type Source = string | { readonly file: string; readonly mirror?: boolean; readonly turn?: boolean };
 type BodySource = { readonly file: string; readonly mode: BodyMode; readonly fps?: number; readonly turn?: boolean; readonly hipsFrom?: HipsFrom; readonly inPlace?: boolean; readonly window?: Window; readonly grip?: boolean; readonly upper?: boolean };
-/** A clip of the crouched legs' table: `inPlace` as a body clip's. */
-type CrouchSource = { readonly file: string; readonly inPlace?: boolean };
-const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { clips: Record<string, Source>; crouch: Record<string, CrouchSource>; body: Record<string, BodySource> };
+const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { clips: Record<string, Source>; body: Record<string, BodySource> };
 
 const legs: Record<string, LegClip> = {};
 const legSources: Record<string, string> = {};
 const out = (f: string) => new URL(`../../../packages/engine/src/renderer/clips/${f}`, import.meta.url);
 /** The clips and sources a generated table holds now (one `  name: {json},` line each). */
 const kept = <T>(file: string): { clips: Record<string, T>; sources: Record<string, string> } => {
-  const text = existsSync(out(file)) ? readFileSync(out(file), "utf8") : "";
+  const text = readFileSync(out(file), "utf8");
   const clips: Record<string, T> = {};
   for (const m of text.matchAll(/^ {2}(\w+): (\{.*\}),$/gm)) clips[m[1]!] = JSON.parse(m[2]!) as T;
   const sources: Record<string, string> = {};
@@ -180,24 +177,6 @@ for (const [name, src] of Object.entries(manifest.clips)) {
   takeFingers("legs", name, file, mirror ? mirroredFingers(s.fingers) : s.fingers);
   legSources[name] = mirror ? `${file} (mirrored)` : turn ? `${file} (turned)` : file;
 }
-// The crouched legs have a table of their own (ADR-0145 stage 5a): their pack holds a rifle, so neither the torso nor the fingers are taken.
-const CROUCH_TABLE = "crouch-legs.generated.ts";
-const crouched: { readonly walks: Record<string, LegClip>; readonly turns: Record<string, TurnSteps> } = { walks: {}, turns: {} };
-const crouchSources: Record<string, string> = {};
-const crouchKept = only ? kept<LegClip | TurnSteps>(CROUCH_TABLE) : null;
-for (const [name, src] of Object.entries(manifest.crouch)) {
-  const had = crouchKept?.clips[name];
-  if (only && !only.has(name) && !had) continue;
-  const table = (src.inPlace ? crouched.turns : crouched.walks) as Record<string, LegClip | TurnSteps>;
-  crouchSources[name] = src.file;
-  if (only && !only.has(name)) {
-    table[name] = had!;
-    continue;
-  }
-  const s = sample(join(dir, src.file), 30);
-  const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, joints: pick(s, LEG_JOINTS), hipsEnd: s.hipsEnd };
-  table[name] = src.inPlace ? toTurnSteps(raw) : toLegClip(atOnePace(raw));
-}
 const body: Record<string, BodyClip> = {};
 const bodySources: Record<string, string> = {};
 for (const [name, src] of Object.entries(manifest.body)) {
@@ -220,10 +199,7 @@ for (const [name, src] of Object.entries(manifest.body)) {
   bodySources[name] = src.file;
 }
 writeFileSync(out("leg-clips.generated.ts"), legClipsModule(legs, legSources));
-writeFileSync(out(CROUCH_TABLE), crouchLegsModule(crouched.walks, crouched.turns, crouchSources));
 writeFileSync(out("body-clips.generated.ts"), bodyClipsModule(body, bodySources));
 writeFileSync(out("finger-clips.generated.ts"), fingerClipsModule(fingers));
-for (const [k, c] of Object.entries(crouched.walks)) if (!only || only.has(k)) console.log(`${k}: ${c.frames} frames, ${c.cycle} s, stride ${c.stride.x},${c.stride.z}`);
-for (const [k, c] of Object.entries(crouched.turns)) if (!only || only.has(k)) console.log(`${k}: ${c.frames} frames, ${c.cycle} s, turn ${c.turn}`);
 console.log(Object.entries(legs).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s, stride ${c.stride.x},${c.stride.z}`).join("\n"));
 console.log(Object.entries(body).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s`).join("\n"));
