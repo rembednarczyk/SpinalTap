@@ -53,7 +53,9 @@ Status: Przyjęty (22.12), włączony dla gracza (C4, 1.01; użytkownik: „Tak,
 - **C4:** migawki obejrzane przed commitem, stary wygląd działa pod przełącznikiem, `reference-m0` w progu.
 
 ## Ryzyka i czego nie wiadomo
-- Koszt: w pełnej grze ok. +7% czasu procesora przy szumie ok. 6% (SwiftShader). Na GPU nie mierzono.
+- Koszt klatki po C4 wobec main (SwiftShader, mediany 3 par biegów): low słońce -1%, klinika +3%; w rozdzielczości telefonu (1209×407, 2 pary) od -1% do +1%. High tłum 0%, klinika +6 i +7% w dwóch parach, trzecia odstaje (-32%). Na GPU nie mierzono.
+- Kontur to dwa wywołania na siatkę, więc gaśnie z odległością postaci (`lineShare` w `outline.ts`): na high i medium od 0,36 do 0,22 piksela, na low od 0,55 do 0,4. Płaszcz z połami ma go zawsze. Rynek z ludźmi: 364 wywołania przy limicie 378, przed tą zmianą 428.
+- Cień i normalne głowy liczą się przy wczytaniu pliku (72 do 126 ms w przeglądarce); w trakcie gry po pół kawałka klatki (`FrameWork`, 4 ms przy 60 klatkach), a postać pokazuje się po ostatnim.
 - Mapy cieni łączą się na chwilę, gdy gracz idzie (`shadow-maps.ts`). Wymuszone połączenie zmieniło 0,15% i 1,2% pikseli w dwóch kadrach; w pełnym słońcu nie sprawdzono.
 - Nie sprawdzono: W-3, Alchemii i innych wnętrz, burzy, mgły, smogu, świtu i zmierzchu, niższych ustawień jakości.
 - Dwie ścieżki shadera to więcej kodu i kompilacji, a obie zostają po C4. Czas startu zmierzyć w C3.

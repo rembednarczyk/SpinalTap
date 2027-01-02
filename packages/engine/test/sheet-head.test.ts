@@ -4,7 +4,8 @@ import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { describe, expect, it } from "vitest";
 import { type Mesh, MeshClass, Scene, VertexBuffer, VertexData } from "../src/babylon";
 import { FrameWork } from "../src/renderer/frame-work";
-import { headSteps } from "../src/renderer/model-library";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { convertModelMaterials, headSteps } from "../src/renderer/model-library";
 import { type Surface, bakeShade, drawLips, fringeShades } from "../src/renderer/fringe-shade";
 import { flattenSheets, headForm, headNormals, neckNormals, roundHeads } from "../src/renderer/head-form";
 
@@ -161,6 +162,17 @@ describe("a file's heads", () => {
       expect(over.has(n)).toBe(shades.has(m));
       if (shades.has(m)) expect(bytes(over.get(n)).every((v, o) => v === bytes(shades.get(m))[o])).toBe(true);
     });
+  });
+
+  it("keep their own normals in the shading from before", () => {
+    const normalsIn = (sheet: boolean) => {
+      const container = fileOf(head), face = container.meshes[0]!;
+      convertModelMaterials(container, new ToonMaterials(container.scene, undefined, null, undefined, true, sheet), "importedCharacter");
+      return Array.from(face.getVerticesData(VertexBuffer.NormalKind)!);
+    };
+    const own = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
+    expect(normalsIn(false)).toEqual(own);
+    expect(normalsIn(true)).not.toEqual(own);
   });
 
   it("have the lips' line in the face's map where a mouth begins, and none without one", () => {
