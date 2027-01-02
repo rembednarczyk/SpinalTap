@@ -5887,7 +5887,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
 - Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: engine (npr/wet-mirror)
 
 ### G-2153 Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbicia witryn mocniejsze od szyb
@@ -6077,7 +6077,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
 - Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
 - Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
@@ -6107,7 +6107,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
 - Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
