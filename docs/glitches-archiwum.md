@@ -2,6 +2,25 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2371 Kopnięcie w trakcie uniku rzuca ciałem: 0,69 m na klatkę przy 60 kl./s, 1,22 m przy 30
+- Ważność: S3 · Zasięg: kopnięcie zaczęte w uniku (przewrocie na ziemi)
+- Opis: Pomiar przy kontroli #2260, na main tak samo: kopnięcie 0,35 s po początku uniku. Podobna przyczyna jak w przewrocie po lądowaniu: kopnięcie kładzie się na klipie przewrotu. Kierunek: cios zaczyna się po uniku albo unik kończy się przejściem o ograniczonej szybkości jak w strikeOutOfLanding (air-clips.ts).
+- Status: naprawione (2.01, 2268 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: kopnięcie w 0,05-0,8 s uniku: głowa i biodra najwyżej 0,15 m na klatkę przy 60 kl./s i 0,3 przy 30
+- 01.01: poprawione razem z G-2368 (gałąź feat/kopniecie-sprint): mocny cios z przytrzymania ustępuje przewrotowi uniku, skok ciała 1,90 m → 0,19 m przy 60 kl./s (1,78 → 0,28 przy 30). Kopnięcia gra w przewrocie nie zaczyna: atak daje tam zwykły cios. Zostaje pytanie o regułę: mocny cios zaczęty na początku przewrotu trafia, choć ręki nie widać.
+- Kontrola #2260: unik w trakcie kopnięcia po przewrocie ma do 2,11 m na klatkę przy 30 kl./s i 1,23 m przy 60 (main 2,12 i 1,39). Zmierzyć ponownie na gałęzi feat/kopniecie-sprint.
+- Kontrola #2260 (01.01): unik 0,19 s po kopnięciu zaczętym 0,68 s po lądowaniu daje 0,31 m na klatkę przy 60 kl./s (main 0,21), jeden przypadek. Kopnięcie postaci z bronią palną i zamachem 0,3 s rzuca ciałem do 1,63 m; dziś nieosiągalne, bo NPC ma zamach 0,45 s (npcWindup).
+- Kontrola #2260 (sonda klipów): unik w trakcie mocnego ciosu po twardym lądowaniu daje do 2,04 m na klatkę przy 60 kl./s (main do tej pory 2,34). Gra nie zaczyna uniku przed końcem ciosu (canRoll), więc gracz tego nie zobaczy; zmierzyć ponownie, gdyby ta reguła się zmieniła.
+
+### G-2368 Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony, noga nie sięga celu
+- Ważność: S3 · Zasięg: kopnięcie Seki w sprincie, widok z trzeciej osoby
+- Opis: Zgłoszenie użytkownika 1.01. W move-clips.ts z klipu kickKnee gra w biegu sama lewa noga, prawa biegnie dalej swoim cyklem, a tułów ma 35% pochylenia klipu (RUN_LEAN), więc w chwili ciosu (0,3 s) postać wisi w siadzie z oboma kolanami w górze. Zasięg w symulacji to 1,9 m, kolano tyle nie sięga. Kierunek z próby na gałęzi feat/kopniecie-sprint: kickFlying także w sprincie (obie nogi, tułów i ramiona z klipu) i wybicie 0,25 m tylko w obrazie, od 0,06 s do 0,24 s po ciosie; ten sam klip w widoku z pierwszej osoby (view-kick.ts), kickKnee wychodzi z gry. Film dla użytkownika przed wejściem.
+- Status: naprawione (2.01, 2268 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: w sprincie poza ciosu to kickFlying w obu widokach, stopa kopiąca w chwili ciosu co najmniej 0,8 m przed biodrami, skok głowy i bioder w klatce nie większy niż w kopnięciu ze skoku, po ciosie stopy wracają na ziemię
+- 1.01: druga wada tego samego kopnięcia: kopiąca stopa ma wciąż wysokość z klipu chodu, więc fullFeet ściąga biodra o ok. 20 cm, a przy zmianie szybkości puszcza je w klatce (18 cm). Dla kopnięcia po lądowaniu naprawia to liftFoot w full-pose.ts (#2260); przy zmianie kopnięcia objąć nim każde, obie stopy w kickFlying.
+
 ### G-2303 Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - Ważność: S4 · Zasięg: twarde lądowanie w biegu
 - Opis: Autor #2240 (31.12), tak samo na main.
