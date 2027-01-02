@@ -1,7 +1,6 @@
 import { type Camera, Color3, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore } from "../babylon";
 import { CONTACT_SHADE_TINT, type ContactShade, SHADE_STEP } from "./contact-shade";
 import { ContactShadePass } from "./contact-shade-pass";
-import { FIGURE_LINE_GLSL, markFiguresInDepth } from "./figure-line";
 import { filmedHex } from "./film-curve";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { DEPTH_TEXEL_GLSL, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, halfDepth, normalDefines, webGLVersionOf } from "./gbuffer-formats";
@@ -50,8 +49,6 @@ const bufferReads = (read: (sampler: string) => string): string => /* glsl */ `
 float depthAt(vec2 uv) { return ${read("depthSampler")}.r; }
 ${NORMAL_DECODE_GLSL}
 vec3 normalAt(vec2 uv) { return decodeNormal(${read("normalSampler")}); }
-/** 1 on a character (\`figure-line.ts\`). */
-float figureAt(vec2 uv) { return 1.0 - step(0.5, ${read("normalSampler")}.a); }
 `;
 
 /**
@@ -77,8 +74,6 @@ ${bufferReads((sampler) => `textureLod(${sampler}, uv, 0.0)`)}
 #else
 ${bufferReads((sampler) => `texture2D(${sampler}, uv)`)}
 #endif
-#ifdef SHEET_INK
-${FIGURE_LINE_GLSL}#endif
 #ifdef PAINTED_INK
 ${INK_REACH_GLSL}
 vec4 reach = vec4(0.0);
@@ -125,23 +120,12 @@ void main(void) {
   vec3 n = normalAt(vUV);
   float dEdge = 0.0;
   float nEdge = 0.0;
-#ifdef SHEET_INK
-  float figure = figureAt(vUV);
-#endif
   for (int i = 0; i < 4; i++) {
     float dn = depthAt(vUV + offs[i]);
     // Only the nearer side draws the line, so silhouettes stay one pixel wide.
     float gap = dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;
-    float turned = 1.0 - dot(n, normalAt(vUV + offs[i]));
-#ifdef SHEET_INK
-    if ((gap > lineParams.y || turned > lineParams.z) && figure > 0.5) {
-      float keeps = figureKeeps(n, d, offs[i]);
-      gap *= keeps;
-      turned *= keeps;
-    }
-#endif
     dEdge = max(dEdge, gap);
-    nEdge = max(nEdge, turned);
+    nEdge = max(nEdge, 1.0 - dot(n, normalAt(vUV + offs[i])));
   }
   float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
   line *= 1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d);
@@ -224,7 +208,6 @@ export class LineArt {
     gbuffer.enableNormal = true;
     gbuffer.enableDepth = true;
     keepCutOutDepth(gbuffer.getGBuffer());
-    if (options.sheet) markFiguresInDepth();
     this.gbuffer = gbuffer;
     this.gbufferBytesPerPixel = gbufferBytes(lite ? formats : {}, caps);
     const encoded = gbuffer.normalsAreUnsigned;

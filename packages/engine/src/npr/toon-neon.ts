@@ -13,6 +13,7 @@ interface Card {
   readonly TEXTURE_2D: number;
   readonly TEXTURE_3D: number;
   readonly RGBA: number;
+  readonly RED: number;
   readonly UNSIGNED_BYTE: number;
   readonly UNPACK_ALIGNMENT: number;
   readonly UNPACK_ROW_LENGTH: number;
@@ -58,6 +59,7 @@ export class ToonNeon {
   private texture: RawTexture3D | null = null;
   private mist: RawTexture3D | null = null;
   private street: RawTexture | null = null;
+  private hangs: RawTexture | null = null;
   /** Day 0 .. night 1. */
   night = 1;
   /** False only in the measurement (`?koszt=moc`): the picture without the mist. */
@@ -122,6 +124,12 @@ export class ToonNeon {
     return field && this.gl ? (this.texture ??= this.made("neon-field", field.data, field.cells, field.high)) : null;
   }
 
+  /** Where lanterns and curtains hang over the ground (`NeonField.hung`), as a texture; null without a graphics card. */
+  get hung(): RawTexture | null {
+    const { field } = this;
+    return field && this.gl ? (this.hangs ??= this.flat("neon-hung", field.hung, field.cells, Constants.TEXTUREFORMAT_RED)) : null;
+  }
+
   /** A building came or went over a box. */
   touch(b: { readonly minX: number; readonly minZ: number; readonly maxX: number; readonly maxZ: number }): void {
     this.field?.touch(b.minX, b.minZ, b.maxX, b.maxZ);
@@ -180,8 +188,8 @@ export class ToonNeon {
     return t;
   }
 
-  private flat(name: string, data: Uint8Array, cells: number): RawTexture {
-    const t = new RawTexture(data, cells, cells, Constants.TEXTUREFORMAT_RGBA, this.scene, false, false, Constants.TEXTURE_BILINEAR_SAMPLINGMODE);
+  private flat(name: string, data: Uint8Array, cells: number, format: number = Constants.TEXTUREFORMAT_RGBA): RawTexture {
+    const t = new RawTexture(data, cells, cells, format, this.scene, false, false, Constants.TEXTURE_BILINEAR_SAMPLINGMODE);
     t.name = name;
     t.wrapU = t.wrapV = Constants.TEXTURE_WRAP_ADDRESSMODE;
     return t;
@@ -195,10 +203,11 @@ export class ToonNeon {
     const per = NEON_FIELD.mist / field.step;
     this.send(this.mist, field.mist, field.cells / per, field.high / per, field.side / per, cx / per, cz / per);
     this.sendFlat(this.street, field.street, field.cells, field.side, cx, cz);
+    this.sendFlat(this.hangs, field.hung, field.cells, field.side, cx, cz, 1);
   }
 
-  private sendFlat(texture: RawTexture | null, data: Uint8Array, cells: number, side: number, cx: number, cz: number): void {
-    this.bound(texture?.getInternalTexture(), (gl) => gl.TEXTURE_2D, cells, 0, (gl) => gl.texSubImage2D(gl.TEXTURE_2D, 0, cx, cz, side, side, gl.RGBA, gl.UNSIGNED_BYTE, data, 4 * (cz * cells + cx)));
+  private sendFlat(texture: RawTexture | null, data: Uint8Array, cells: number, side: number, cx: number, cz: number, bytes: 1 | 4 = 4): void {
+    this.bound(texture?.getInternalTexture(), (gl) => gl.TEXTURE_2D, cells, 0, (gl) => gl.texSubImage2D(gl.TEXTURE_2D, 0, cx, cz, side, side, bytes === 1 ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, data, bytes * (cz * cells + cx)));
   }
 
   private send(texture: RawTexture3D | null, data: Uint8Array, cells: number, high: number, side: number, cx: number, cz: number): void {

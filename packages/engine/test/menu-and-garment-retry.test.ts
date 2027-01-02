@@ -40,15 +40,12 @@ describe("the weapon in the menu's preview (G-2130)", () => {
     preview.setModels({}, { pistol: "pistol.glb" });
     preview.warm();
     preview.setAppearance(PISTOL);
-    const { scene, library } = preview as unknown as { scene: Scene; library: { work: { jobs: unknown[] } } };
-    const left = () => library.work.jobs.length;
+    const { scene } = preview as unknown as { scene: Scene };
     const frames = async (seconds: number) => {
       await settle();
       for (let s = 0; s < seconds; s += 5) {
         preview.render(5);
         await settle();
-        // What came is worked out on the menu's frames too, a slice of each (G-2387).
-        for (; left() > 0; await settle()) preview.render(0);
       }
     };
     return { preview, fetch, frames, pistol: () => scene.transformNodes.some((n) => /^preview-seki.*-pivot$/.test(n.name)) };

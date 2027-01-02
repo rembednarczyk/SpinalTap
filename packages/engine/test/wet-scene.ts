@@ -26,6 +26,8 @@ export interface WetScene {
   readonly sky?: readonly [number, number, number, number];
   /** What the grid of the neons holds (`neon-field.ts`) at a place of its texture; none without it. */
   readonly grid?: (at: P3) => readonly number[];
+  /** How far a place (x, z of its texture) is under lanterns or curtains (`neon-hung.ts`); wholly without it. */
+  readonly hung?: (at: readonly number[]) => number;
   readonly haze?: number;
   readonly lamps?: readonly (readonly number[])[];
   /** So bright is the small picture's light beside the picture's own; 1 without it. */
@@ -123,6 +125,7 @@ export const traced = (scene: WetScene, u: number, v: number, quality: "high" | 
     sceneSampler: ([x, y]) => seen(scene, x!, y!).color,
     depthSampler: ([x, y]) => [seen(scene, x!, y!).d, 0, 0, 1],
     neonField: (at) => grid!(at as unknown as P3),
+    neonHung: (at) => [scene.hung?.(at) ?? 1, 0, 0, 1],
   });
   return out[3] === 0 ? null : unpacked(out.slice(0, 3));
 };

@@ -1,0 +1,1 @@
+Lampiony na deptaku odbijają się w mokrym bruku także wtedy, gdy patrzysz pod nogi, w dzień świecą jaśniejszym szkłem, a ich kable nie zasłaniają już postaci z muralu ani szyldu Neon Koi (ADR-0143, G-2152, G-2223, G-2214).

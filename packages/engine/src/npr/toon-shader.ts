@@ -149,12 +149,7 @@ void main(void) {
   // Dots of a 4 px grid grow with the fade and are left out (G-275): screen-door, no blending.
   if (dither > 0.0 && length(fract(gl_FragCoord.xy * 0.25) - 0.5) < dither * 0.71) discard;
   vec3 n = normalize(vNormal);
-#ifdef SHEET
-  // The far side of a lock, seen through the crack between two others: with the head's own normals it is lit as they are. Turned over it was a dot of shade in the light, rows of them down white hair.
-  if (!gl_FrontFacing && !(abs(sheetKind.x) + abs(sheetKind.y) <= 0.0 && dot(n, cameraPosition - vWorldPos) > 0.0)) n = -n;
-#else
   if (!gl_FrontFacing) n = -n;
-#endif
   vec3 v = normalize(cameraPosition - vWorldPos);
 
   vec3 albedo = baseColor;
