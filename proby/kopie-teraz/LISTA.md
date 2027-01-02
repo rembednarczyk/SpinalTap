@@ -1,3 +1,4 @@
 - feat/adr0132-e14j-dobycie: 853f38ccdd2de10032c73917e7cda1e0e7f680f4, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
-- feat/adr0132-e14a-cialo: 3527a12085e111f19a2592875a14292bb1c3d947, worktree e14a, odtworzenie: git fetch <plik> feat/adr0132-e14a-cialo:feat/adr0132-e14a-cialo
+- feat/adr0132-e14a-cialo: c3a7e8774de379af94314d50eb2721c7bb84bd42, worktree e14a, odtworzenie: git fetch <plik> feat/adr0132-e14a-cialo:feat/adr0132-e14a-cialo
+- feat/adr0132-e14b-czesci: 753da76fa084da4265938014723073eaa0b5bb3d, worktree e14b, odtworzenie: git fetch <plik> feat/adr0132-e14b-czesci:feat/adr0132-e14b-czesci
 - feat/adr0145-5a-kucanie: 81c1aaed9aa348e5ddf7b0b182c5efe72416998a, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
