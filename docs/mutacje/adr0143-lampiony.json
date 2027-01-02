@@ -1,7 +1,11 @@
 {
  "opis": "ADR-0143, lampiony na deptaku: smugi w mokrym bruku poza górą kadru (G-2152), kable z dala od muralu, CEBULARZA i szyldu NEON KOI (G-2223, G-2214), szkło w dzień",
  "testy": [
-  "packages/engine/test/wet-beyond.test.ts"
+  "packages/engine/test/wet-beyond.test.ts",
+  "packages/engine/test/wet-trace.test.ts",
+  "packages/engine/test/lantern-lines.test.ts",
+  "packages/engine/test/lantern-light.test.ts",
+  "packages/engine/test/lantern-look.test.ts"
  ],
  "mutacje": [
   {
