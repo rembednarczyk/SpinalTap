@@ -6830,6 +6830,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: auto gracza przy wjeździe, 8 ustawień po 2 ziarna: nikt na rondzie nie stoi dla wpuszczanego dłużej niż 10 s
 
+### G-2395 Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
+- Ważność: S4 · Zasięg: tylko z parametrem ?piksele= (ADR-0079 K2)
+- Opis: Kontrola #2273. Bez testu: kierunek zapasowy przy zerowym gradiencie (packages/engine/src/npr/fewer-pixels.ts, size < 1.0 / 32768.0), bez niego dzielenie 0/0 w środku cienkiej linii, oraz powrót ostatniego przebiegu na koniec łańcucha w pierwszej klatce po włączeniu skanera. Z odczytu kodu: ?koszt= z wyłączoną częścią post nie zdejmuje z parametrem wszystkich przebiegów; ?koszt=moc tego nie używa.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: linia 1 piksela i szachownica dają skończony wynik; w pierwszej klatce skanera jedno rysowanie na płótno; przed włączeniem 0,85 domyślnie
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
