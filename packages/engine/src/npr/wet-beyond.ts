@@ -9,7 +9,7 @@ import { NEON_SAMPLER } from "./neon-look";
  * the grid's at a height (m) and so far to a side (`aside`, m) of where the mirrored ray goes through as chance has it, or neighbours would be alike. From the roll `from` on there is one, `strong` at the most and half of it where the grid's light is `half`;
  * `grey` of what its three colours share is taken out, or many lanterns together would be white. Over `side` of the picture's width by either side they go down to so much.
  */
-export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [8, 13.5], wide: [0.28, 0.54], soft: [0.24, 0.28], torn: 0.3, from: 0.12, strong: 2.1, half: 0.06, grey: 0.9, side: [0.2, 0.55] } as const;
+export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [8, 13.5], wide: [0.28, 0.54], soft: [0.24, 0.28], torn: 0.12, from: 0.1, strong: 2.1, half: 0.05, grey: 0.9, side: [0.2, 0.55] } as const;
 /** How surely the edge of the picture shows the front a ray meets past it: `aside` from where the ray went out, of the picture's width, all of it up to the first and none from the second on, and `over` its height. */
 export const WET_SURE = { aside: [0.004, 0.02], over: [0.96, 0.99] } as const;
 
