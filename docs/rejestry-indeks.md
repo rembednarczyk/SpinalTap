@@ -5,10 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
+Glitche w naprawie i w PR (6):
+- G-1440 · S4 · w naprawie · QA (e2e) · Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2215 · S4 · w naprawie · e2e · Migawka przechodnia z torbą przekracza czasem 90 s w CI
 - G-2361 · S4 · w PR · packages/engine · Obrót w miejscu w kucki bez kroków
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -648,7 +650,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-1435 · S3 · zgłoszone · Infra / Build (tools) · Graf Podwala poszerza ulicę Podwale na Starym Mieście do 5 m
 - G-1438 · S4 · zgłoszone · UI / HUD (ui) · TerritoryWarned bez odbiorcy w app
 - G-1439 · S4 · zgłoszone · Rendering / NPR (engine) · Napisy, skyline i atmosfera liczą czas z zegara klatek mimo simClock
-- G-1440 · S4 · zgłoszone · QA (e2e) · Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
+- G-1440 · S4 · w naprawie · QA (e2e) · Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
 - G-1441 · S4 · zgłoszone · Simulation / ECS (sim) · Ostrzeżenie o broni sortuje świadków Tessenu co krok
 - G-1443 · S4 · zgłoszone · Infra / Build (tools) · pnpm gates usuwa dist, e2e zaraz potem pada na webServer
 - G-1444 · S4 · zgłoszone · Infra / Build (tools) · Gołe próbki gruntu przy ścieżce na szwie Niecałej
@@ -1010,7 +1012,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2210 · S4 · zgłoszone · packages/ui · Granice błędu metra i komunikatu o mapie nie mają własnego testu
 - G-2212 · S4 · potwierdzone · packages/engine · Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem wid…
 - G-2213 · S4 · zgłoszone · packages/engine · Luki w testach leżącego ciała
-- G-2215 · S4 · zgłoszone · e2e · Migawka przechodnia z torbą przekracza czasem 90 s w CI
+- G-2215 · S4 · w naprawie · e2e · Migawka przechodnia z torbą przekracza czasem 90 s w CI
 - G-2216 · S4 · zgłoszone · packages/engine · Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn

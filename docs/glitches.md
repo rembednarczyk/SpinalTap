@@ -3751,7 +3751,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1440 Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
 - Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, czas CI
 - Opis: beforeAll sceny zakupowiczki (startTpp) trwa ok. 65 s poza czasem testu; dokłada do czasu shardu e2e. Autor ADR-0128 e2, 17.12.
-- Status: zgłoszone
+- Status: w naprawie (02.01, fix/g2215-torba: wspólna gra z autami nocą); wcześniej: zgłoszone
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: scena korzysta ze wspólnej gry shardu albo start poniżej 20 s
 
@@ -6073,10 +6073,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
 - Ważność: S4 · Zasięg: e2e npr-perf, „a shopper with her bag matches the approved snapshot”
 - Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
-- Status: zgłoszone
+- Status: w naprawie (02.01, fix/g2215-torba); wcześniej: zgłoszone
 - Pakiet właściciela: e2e
 - 02.01 w #2277 (82842ca90) obie próby przekroczyły 90 s, więc wpis blokuje już scalenia. Limitu nie podnosić: skrócić scenę (ok. 65 s idzie na własny start gry, G-1440) albo zrobić zdjęcie w grze innego przypadku.
 - Ślad biegu z 02.01: test nie wisi, pojedyncze klatki trwają 9-24 s (ostatnia w 88. sekundzie), a sąsiednie testy szły zwykłym tempem; zwykle całość trwa 46-54 s. Przyczyna długich klatek nieznana, zlecenie gotowe.
+- Przyczyna (02.01): gra prosi o zajęcie myszy, a Chromium bez ekranu odpowiada w większości startów pętlą własnych ruchów myszy, która zajmuje ponad jeden z czterech rdzeni; klatki SwiftShadera trwają wtedy do dwóch razy dłużej. Sceny npr-perf nie proszą już o mysz, a klatki oczekiwania sceny z torbą mają 320 x 180. W CI 20-47 s zamiast 29-90 s i więcej.
 
 ### G-2216 Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - Ważność: S4 · Zasięg: z ok. 2 m
