@@ -12,7 +12,8 @@ from scipy.spatial import cKDTree
 from shape import soft
 
 NEUTRAL = 128
-SHADE = -66          # a drawn patch: in the shade but within some 20 degrees of the light, and short of the deepest shade over more of its round; far from the levels that draw a line (4 to 14)
+SHADE = -78          # a drawn patch: in the shade in any light, far from the levels that draw a line (4 to 14)
+ROUND = -66          # the same on what is round (the knee): a deeper level would break it in two tones in a light from the side
 AWAY = -46           # what is turned away on the sheet: in the shade but where the light falls straight on it
 LIT = 13             # what bulges stays lit longer: on the sheet the shade is a strip by the outline
 SOFT = .60, .57, .53   # a thin line's colour to the skin's round it: in the game it comes out as the sheet's
@@ -21,35 +22,35 @@ WARM = 1.0, .965, .955  # hardly seen from 5 m
 ARM = 1.261          # the height of the arm's middle line, held level
 CURVED = 3           # times a line's corners are cut
 
-# Patches of shade: frame, outline.
+# Patches of shade: frame, outline, the map's level if not SHADE.
 PATCHES = (
     # under the kneecap, with a horn up each side of it
-    ('front', ((.0400, .506), (.0480, .496), (.0530, .480), (.0550, .466), (.0620, .4625), (.0780, .4620), (.0940, .4625), (.1010, .466), (.1030, .480), (.1080, .496), (.1160, .506), (.1180, .486), (.1110, .466), (.1060, .442), (.0980, .422), (.0880, .410), (.0780, .405), (.0680, .410), (.0580, .422), (.0500, .442), (.0450, .466), (.0380, .486))),
+    ('front', ((.0400, .506), (.0480, .496), (.0530, .480), (.0550, .466), (.0620, .4625), (.0780, .4620), (.0940, .4625), (.1010, .466), (.1030, .480), (.1080, .496), (.1160, .506), (.1180, .486), (.1110, .466), (.1060, .442), (.0980, .422), (.0880, .410), (.0780, .405), (.0680, .410), (.0580, .422), (.0500, .442), (.0450, .466), (.0380, .486)), ROUND),
     # a hook over the front of the armpit
     ('front', ((.156, 1.196), (.145, 1.218), (.130, 1.226), (.115, 1.214), (.124, 1.213), (.131, 1.205), (.135, 1.170), (.160, 1.150))),
     # the middle of the back
-    ('back', ((.0045, 1.200), (.0080, 1.130), (.0085, 1.075), (.0065, 1.028), (.0082, 1.012), (.0070, .985), (.0030, .960), (0, .946), (-.01, .946), (-.01, 1.205))),
+    ('back', ((.0060, 1.205), (.0105, 1.130), (.0125, 1.075), (.0100, 1.032), (.0125, 1.012), (.0110, .985), (.0055, .960), (0, .944), (-.01, .944), (-.01, 1.210))),
     # a tendon on each side behind the knee
-    ('back', ((.1040, .514), (.1075, .480), (.1120, .470), (.1085, .448), (.1020, .436), (.1010, .455), (.0985, .466))),
-    ('back', ((.0530, .514), (.0505, .480), (.0450, .470), (.0490, .448), (.0555, .436), (.0560, .455), (.0590, .466))),
+    ('back', ((.1030, .518), (.1100, .482), (.1180, .470), (.1150, .446), (.1050, .426), (.1020, .450), (.0950, .464))),
+    ('back', ((.0540, .518), (.0480, .482), (.0395, .470), (.0425, .446), (.0530, .426), (.0550, .450), (.0620, .464))),
     # behind the armpit, towards the shoulder blade
     ('back', ((.158, 1.216), (.147, 1.215), (.130, 1.192), (.109, 1.158), (.100, 1.142), (.108, 1.138), (.135, 1.136), (.150, 1.160))),
     # behind the shoulder's muscle, seen from the side
     ('over', ((.130, .014), (.160, .018), (.192, .014), (.238, -.004), (.220, .014), (.192, .028), (.160, .035), (.130, .030))),
     # the bend of the elbow: a stroke along the arm and one across it to the shade under it
-    ('arm', ((.340, .012), (.352, .009), (.358, -.006), (.352, -.024), (.372, -.024), (.370, -.004), (.366, .012))),
+    ('arm', ((.344, .014), (.358, .011), (.365, -.005), (.358, -.024), (.386, -.024), (.380, -.004), (.374, .014))),
     # the elbow from behind: a bowl under the bone
-    ('armback', ((.340, .016), (.352, .013), (.363, .003), (.362, -.012), (.352, -.022), (.374, -.022), (.381, -.008), (.380, .006), (.368, .017))),
+    ('armback', ((.344, .018), (.357, .014), (.369, .003), (.368, -.012), (.356, -.022), (.382, -.022), (.390, -.008), (.388, .007), (.375, .019))),
 )
 # Lines: frame, points, width, colour.
 LINES = (
     ('front', ((.012, 1.279), (.036, 1.284), (.070, 1.287), (.098, 1.294), (.124, 1.295)), .0025, SOFT),       # collarbone
-    ('front', ((.106, 1.066), (.094, 1.046), (.083, 1.030), (.071, 1.019)), .0025, SOFT),   # the last rib
+    ('front', ((.106, 1.066), (.094, 1.046), (.082, 1.026), (.069, 1.012)), .0025, SOFT),   # the last rib
     ('front', ((.048, 1.044), (.058, 1.030), (.066, 1.018)), .0022, SOFT),
     ('flank', ((-.041, 1.076), (-.056, 1.070), (-.073, 1.067)), .0022, SOFT),  # the ribs from the side
     ('middle', ((0, 1.082), (0, 1.050), (0, 1.008)), .0022, SOFT),           # the middle of the belly
     ('middle', ((0, .986), (0, .970), (0, .955), (0, .938)), .0044, SOFT),   # navel
-    ('middle', ((0, .966), (0, .955), (0, .946)), .0036, DARK),
+    ('middle', ((0, .966), (0, .955), (0, .945)), .0050, DARK),
     ('front', ((.0520, .455), (.0560, .438), (.0630, .420)), .0025, DARK),   # kneecap, its lower corners
     ('front', ((.1040, .455), (.1000, .438), (.0930, .420)), .0025, DARK),
     ('back', ((.0045, 1.080), (.0052, 1.045), (.0068, 1.012)), .0024, SOFT),  # along the spine
@@ -63,7 +64,7 @@ LINES = (
     ('front', ((.146, 1.205), (.139, 1.190), (.134, 1.170)), .0025, DARK),   # before it
     ('heel', ((.088, .118), (.0845, .095), (.0860, .068)), .0024, SOFT),     # the heel's tendon
     ('heel', ((.0560, .112), (.0585, .092), (.0560, .070)), .0024, SOFT),
-    ('side', ((.040, .112), (.038, .090), (.028, .068), (.020, .072), (.014, .080)), .0025, DARK),  # ankle
+    ('side', ((.050, .112), (.047, .088), (.036, .063), (.029, .066), (.023, .074)), .0025, DARK),  # ankle
     ('armback', ((.338, .018), (.348, .014), (.356, .008)), .0024, SOFT),    # elbow
     ('armback', ((.356, -.019), (.366, -.0225), (.376, -.0235)), .0025, DARK),
     ('over', ((.342, .004), (.356, .010), (.374, .018)), .0025, SOFT),       # the elbow's bone from the side
@@ -186,15 +187,15 @@ def between_fingers(p, n):
 
 def levels(p, n, texel):
     """The shade map's level at every place; `texel`: metres between two."""
-    q, m = turned(p, n)
-    frames, dark = seen(p, n), np.zeros(len(p))
-    for frame, points in PATCHES:
-        u, v, which = frames[frame]
-        k = near(u, v, which, points, .01)
-        dark[k] = np.maximum(dark[k], (within(u[k], v[k], points) / texel + .5).clip(0, 1))
+    frames = seen(p, n)
     away = np.maximum((strips(p) / texel + .5).clip(0, 1), between_fingers(p, n))
     out = NEUTRAL + LIT * (1 - away) + AWAY * away
-    return out + (NEUTRAL + SHADE - out) * dark
+    for frame, points, *level in PATCHES:
+        u, v, which = frames[frame]
+        k = near(u, v, which, points, .01)
+        dark = (within(u[k], v[k], points) / texel + .5).clip(0, 1)
+        out[k] = np.minimum(out[k], out[k] + (NEUTRAL + (*level, SHADE)[0] - out[k]) * dark)
+    return out
 
 
 def colours(p, n, texel, rims=None):
