@@ -7,6 +7,7 @@ import type { Vehicle } from "../src/systems/traffic-yield";
 import { CREW_WAIT } from "../src/world/police-crew";
 import { doorIn, inBy } from "../src/world/police-doors";
 import { onTheWay } from "../src/world/vehicle/car-act";
+import { carAt } from "./helpers";
 import { called, carOf, crewOf, ctxOf, load, saveOf, stage, unitOf, until } from "./police-crew-scene";
 
 /*
@@ -124,7 +125,18 @@ describe("the crew of a car another has stopped by", () => {
     expect([by(off + BODY_RADIUS - 0.03), by(off + BODY_RADIUS + 0.03)]).toEqual([true, false]);
     expect([by(0.7, 0.29), by(0.7, 0.31)]).toEqual([true, false]);
     expect([by(0.7, 0, 1.5), by(0.7, 0, 3)]).toEqual([true, false]);
-    // His own car stands there too.
+    // One with physics as one of the street's; his own stands there too, and is none.
     expect(by(3)).toBe(false);
+    const hers = (v: number): boolean => {
+      const at = beside(sim, 1, 0.7) as unknown as Entity;
+      sim.world.remove(at);
+      const body = carAt(sim, "sedan", at.position.x, at.position.z, car.yaw);
+      body.vel = { x: v, y: 0, z: 0 };
+      const e = sim.world.add({ id: 9_960_000, position: { ...at.position }, prevPosition: { ...at.position }, yaw: car.yaw, car: body } as never) as unknown as Entity;
+      const other = !doorIn(ctxOf(sim), car, 1).right;
+      sim.world.remove(e);
+      return other;
+    };
+    expect([hers(0.29), hers(0.31)]).toEqual([true, false]);
   });
 });
