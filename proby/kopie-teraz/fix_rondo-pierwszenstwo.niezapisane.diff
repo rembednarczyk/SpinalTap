@@ -1,0 +1,75 @@
+diff --git a/packages/sim/src/systems/traffic-drive.ts b/packages/sim/src/systems/traffic-drive.ts
+index bb49d994e..a008c0e45 100644
+--- a/packages/sim/src/systems/traffic-drive.ts
++++ b/packages/sim/src/systems/traffic-drive.ts
+@@ -70,7 +70,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
+   const lane = TRAFFIC_ROUTES[st.route]!;
+   // A trolleybus on another line as a guest keeps that line's timetable from where it came onto it, for its stops (G-2342).
+   const own = planOf(ctx.seed, st);
+-  const plan = st.phase != null ? { ...own, phase: st.phase } : own;
++  const plan = st.phase !== undefined ? { ...own, phase: st.phase } : own;
+   const dt = time.dt;
+   const tt = timetable(plan, time.clock);
+   // A wreck stands where it stopped (ADR-0130 §3): no timetable, no fright, no horn, no step aside.
+@@ -165,7 +165,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
+     // `LOAD_AHEAD` before its lane comes within range (ADR-0115 B3c6d2); one not whole is a ghost's error naming it.
+     if (lane.then) {
+       [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
+-      st.phase = TRAFFIC_ROUTES[st.route]!.stops.length > 0 ? plannedFrom(planOf(ctx.seed, st), st.s, time.clock).phase : null;
++      if (TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase = plannedFrom(planOf(ctx.seed, st), st.s, time.clock).phase;
+     } else [st.s, st.v] = [lane.length - 0.01, 0];
+   }
+   const on = TRAFFIC_ROUTES[st.route]!;
+@@ -178,7 +178,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
+   // Its indicators for the picture (ADR-0134 stage 3): read off where it is now, the drive does not read them. Its next
+   // bend is found once as it comes onto the stretch before it, then only read (a search every step cost the traffic).
+   st.bend = nextBend(on, st.s, st.bend ?? null);
+-  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: (!st.guest || st.phase != null) && !st.patrol, next: st.bend });
++  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: (!st.guest || st.phase !== undefined) && !st.patrol, next: st.bend });
+   if (player) pushPlayerOut(ctx, player, v);
+   for (const b of ahead.near) pushOut(b, v);
+ };
+diff --git a/packages/sim/src/systems/traffic-rounds.ts b/packages/sim/src/systems/traffic-rounds.ts
+index 5bdeb2fd2..258376b9c 100644
+--- a/packages/sim/src/systems/traffic-rounds.ts
++++ b/packages/sim/src/systems/traffic-rounds.ts
+@@ -94,6 +94,7 @@ export const roomBeforeRound = (v: Vehicle, live: Iterable<Vehicle>, gap: number
+ /** Counts how long `v` has stood or crawled before the roundabout it comes in on (s), from nothing again before the next. */
+ export const queueAtRound = (v: Vehicle, dt: number): void => {
+   const st = v.vehicle;
+-  if (!comingIn(v)) st.queued = 0;
+-  else if (st.v < QUEUE) st.queued = (st.queued ?? 0) + dt;
++  if (!comingIn(v)) {
++    if (st.queued) st.queued = 0;
++  } else if (st.v < QUEUE) st.queued = (st.queued ?? 0) + dt;
+ };
+diff --git a/packages/sim/src/systems/traffic-spawn.ts b/packages/sim/src/systems/traffic-spawn.ts
+index b80cfa4f6..889fb4309 100644
+--- a/packages/sim/src/systems/traffic-spawn.ts
++++ b/packages/sim/src/systems/traffic-spawn.ts
+@@ -66,7 +66,7 @@ const vehicleEntity = (ctx: SimContext, plan: VehiclePlan, id: EntityId, s: numb
+     pitch: 0,
+     view: { kind: "vehicle", model: plan.model, tint: plan.tint },
+     velocity: { x: pose.tx * plan.speed, y: 0, z: pose.tz * plan.speed },
+-    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null, damage: 0, signal: 0, bend: null, phase: null, queued: 0, driver },
++    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null, damage: 0, signal: 0, bend: null, driver },
+   };
+ };
+ 
+diff --git a/packages/sim/src/world/components/vehicle.ts b/packages/sim/src/world/components/vehicle.ts
+index 8ba7dbfb3..fb0c46071 100644
+--- a/packages/sim/src/world/components/vehicle.ts
++++ b/packages/sim/src/world/components/vehicle.ts
+@@ -41,9 +41,9 @@ export interface VehicleState {
+   signal?: TurnSignal;
+   /** Its next bend as last found (`nextBend`), kept from step to step; null before its first step. */
+   bend?: NextBend | null;
+-  /** A trolleybus driven on as a guest onto another line: its phase on that line's timetable (`plannedFrom`, G-2342); null for the rest. */
+-  phase?: number | null;
+-  /** Seconds it has stood or crawled before the roundabout it comes in on (G-2327, `traffic-rounds.ts`), as `signal`: set on every one. */
++  /** A trolleybus driven on as a guest onto another line: its phase on that line's timetable (`plannedFrom`, G-2342); absent for the rest. */
++  phase?: number;
++  /** Seconds it has stood or crawled before the roundabout it comes in on (G-2327, `traffic-rounds.ts`); absent until it first does. */
+   queued?: number;
+   /** Who drives it (ADR-0133 point 5, `driverOf`), drawn as it comes; absent: a civil driver (`CIVIL`). */
+   readonly driver?: DriverProfile;

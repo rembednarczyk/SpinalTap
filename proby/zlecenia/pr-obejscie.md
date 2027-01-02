@@ -1,4 +1,4 @@
-**Dla gracza.** Wróg walczący wręcz nie napiera już na auto, gdy Seki stoi w szparze między autami, do której nie ma jak wejść: czeka obok. Strażnicy wsiadają do radiowozu drugą stroną, gdy inny wóz zastawi im drzwi.
+**Dla gracza.** Wróg walczący wręcz dużo rzadziej napiera na auto, gdy Seki stoi w szparze między autami, do której nie ma jak wejść: zwykle czeka obok. Strażnicy wsiadają do radiowozu drugą stroną, gdy inny wóz zastawi im drzwi.
 
 **Zmiany**
 - G-2365 (`round-cars.ts`): bez drogi do Seki wróg idzie do najbliższego jej miejsca, do którego dochodzi i z którego auta go nie spychają. Przy skręconych autach wylot jest mierzony tam, gdzie auta wypychają wchodzącego.
@@ -13,4 +13,4 @@
 
 **Nie sprawdzono.** Podglądu w grze.
 
-**Zostaje.** Wróg albo strażnik, który już stoi w szparze do ok. 0,8 m, często z niej nie wychodzi, gdy cel jest z boku, i pcha auto. Radiowóz odjeżdża wtedy po `CREW_WAIT` bez tego strażnika. Do osobnego zgłoszenia.
+**Zostaje.** Wróg albo strażnik, który już stoi w szparze do ok. 0,8 m, często z niej nie wychodzi, gdy cel jest z boku, i pcha auto. Radiowóz odjeżdża wtedy po `CREW_WAIT` bez tego strażnika, a gdy nie ma w nim nikogo, stoi pusty, aż Seki odwróci wzrok. Przy szparze 0,65-0,75 m między skręconymi autami wróg czasem czeka tam, gdzie dawniej się wcisnął (w 440 scenach kontroli 256 ciosów, na main 260; pchanie ponad 200 kroków w 10 scenach, na main w 52). Do osobnego zgłoszenia.
