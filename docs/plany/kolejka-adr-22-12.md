@@ -50,7 +50,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 222 | zrobione | 0142 C1 | nowe cieniowanie postaci za `?shading=sheet` (#2266, 01.01) | M | C0 | engine/ui/tools |
 | 223 | zrobione | 0142 C2 | strojenie: tłum, barwione ubrania, rekwizyty, neony na postaciach (#2266, 01.01) | M | C1 | engine/ui/tools |
 | 224 | zrobione | 0142 C3 | film, pomiary i niezależna ocena (#2266, 01.01) | S | C2 | engine/ui/tools |
-| 225 | ciężkie | 0142 C4 | włączenie dla gracza, stary wygląd pod przełącznikiem (w budowie od 01.01, zgoda użytkownika) | M | C3 co najmniej 7/10 w każdym punkcie | engine/ui/tools |
+| 225 | zrobione | 0142 C4 | włączenie dla gracza, stary wygląd pod `?shading=dawne` (#2271, 02.01) | M | C3 co najmniej 7/10 w każdym punkcie | engine/ui/tools |
 | 7 | 2 | 0075 3 | zabicie w chwycie 0,8 s, potem ADR do archiwum | M | 0145 etap 2 (te same dłonie); nie razem z H1 P2 | sim i engine |
 | 11 | 3 | 0031 H1 K4 | silnik: tabela `AFTER_CLEAR` | M | nic; następny krok H1 | engine/ui/tools |
 | 15 | 3 | 0031 H1 P2 | `CameraRig.clear()` | M | H1 K4 | engine/ui/tools |

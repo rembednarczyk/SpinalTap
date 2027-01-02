@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1029: ID · ważność · status · pakiet · tytuł)
+## Glitche (1027: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1110,8 +1110,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2374 · S4 · zgłoszone · packages/engine · Koszula gangera przebija rękawy kurtki Hebi jako różowe plamki
 - G-2376 · S4 · zgłoszone · packages/engine · Przewrót po lądowaniu rozpoznaje koniec ciosu po równej stałej, a trzy warunki…
 - G-2377 · S3 · zgłoszone · packages/sim · Plac Zamkowy: auto trasy 60 stoi na końcu pasa, a trasa 61 w nie wjeżdża
-- G-2378 · S3 · zgłoszone · packages/engine · Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
-- G-2379 · S4 · zgłoszone · packages/engine · Nowe cieniowanie: pięć miejsc bez testu
 - G-2380 · S4 · zgłoszone · packages/engine · Kafle mgły neonów: zmiana rozmiaru okna bez testu
 - G-2381 · S4 · zgłoszone · packages/engine · Lądowanie z wybicia po kopnięciu w sprincie ma szarpnięcie w jednej klatce
 - G-2382 · S4 · zgłoszone · packages/engine · Generator dźwięków: liczba wirników i promień wydechu z karty działają nie jak…
