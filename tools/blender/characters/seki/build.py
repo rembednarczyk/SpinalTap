@@ -12,6 +12,7 @@ sys.path.insert(0, HERE)
 import model  # noqa: E402  (finds the other tools)
 import colours  # noqa: E402
 import facework  # noqa: E402
+import closer  # noqa: E402
 import hairdo  # noqa: E402
 import implants  # noqa: E402
 import jacket  # noqa: E402
@@ -56,6 +57,7 @@ def main():
     jacket.bands(figure)
     jacket.darts(figure)
     cloth = jacket.copy_of(figure.part('Tops'))
+    jacket.settled(figure, *(figure.part(k) for k in ('Tops', 'Body_00_SKIN', 'Accessory_03')))
     lighter.lighter(figure)
     hairdo.lit_nape(figure)
     hairdo.hairline(figure)
@@ -63,8 +65,8 @@ def main():
     for key in ('Bottoms', 'Accessory_02'):  # the trousers with their pocket
         legs.slimmed(figure.part(key), field.axis_now)
     jacket.collared(figure, cloth)
-    jacket.hidden(figure)
     body = wholebody.made(figure, field, BASE)
+    closer.closer(figure, field)
     runs = wardrobe.counted(figure)
     merged.merged(figure)
     if a.dlonie:

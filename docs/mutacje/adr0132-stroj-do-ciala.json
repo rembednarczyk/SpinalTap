@@ -1,0 +1,19 @@
+{
+ "opis": "ADR-0132, strój Seki dopasowany do ciała i stójka kurtki: ruch części (`closer.py`), wagi przy szyi (`jacket.settled`), krawędź stójki (`standcollar.py`) i reguła gry, że kołnierz się nie ugina (`cloth-room.ts`). Mutuje też Pythona (numpy, scipy, Pillow)",
+ "testy": ["tools/blender/test/closer.test.ts", "packages/engine/test/cloth-room.test.ts"],
+ "mutacje": [
+  { "nazwa": "kołnierz ugina się jak reszta", "plik": "packages/engine/src/renderer/cloth-room.ts", "tekst": "roomOf(x, y, z, v)) * offCollar(neck, x, y, z)", "zamiana": "roomOf(x, y, z, v))", "oczekiwanie": "pada" },
+  { "nazwa": "nic wokół szyi się nie ugina, także niżej", "plik": "packages/engine/src/renderer/cloth-room.ts", "tekst": "1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1", "zamiana": "0) : 1", "oczekiwanie": "pada" },
+  { "nazwa": "odległość od osi świata zamiast szyi", "plik": "packages/engine/src/renderer/cloth-room.ts", "tekst": "Math.hypot(x - neck.x, z - neck.z)", "zamiana": "Math.hypot(x, z)", "oczekiwanie": "pada" },
+  { "nazwa": "barki zostają w kołnierzu", "plik": "tools/blender/characters/seki/jacket.py", "tekst": "arms[part.j] * round_[:, None] + ", "zamiana": "", "oczekiwanie": "pada" },
+  { "nazwa": "szyja zostaje pod brzegiem", "plik": "tools/blender/characters/seki/jacket.py", "tekst": " + stem[part.j] * within[:, None]", "zamiana": "", "oczekiwanie": "pada" },
+  { "nazwa": "barki puszczają na całych plecach", "plik": "tools/blender/characters/seki/jacket.py", "tekst": "ROUND, FROM = (.086, .135)", "zamiana": "ROUND, FROM = (.286, .335)", "oczekiwanie": "pada" },
+  { "nazwa": "barki puszczają też niżej", "plik": "tools/blender/characters/seki/jacket.py", "tekst": "(1.225, 1.255)", "zamiana": "(1.125, 1.155)", "oczekiwanie": "pada" },
+  { "nazwa": "kark nie obraca się z głową", "plik": "tools/blender/characters/seki/jacket.py", "tekst": "UNDER, OFF = (1.3040, 1.3180)", "zamiana": "UNDER, OFF = (1.3340, 1.3480)", "oczekiwanie": "pada" },
+  { "nazwa": "gardło też staje na klatce", "plik": "tools/blender/characters/seki/jacket.py", "tekst": " * soft(turn, standcollar.OPEN, standcollar.OPEN + 20)", "zamiana": "", "oczekiwanie": "pada" },
+  { "nazwa": "brzeg stójki w tkaninie", "plik": "tools/blender/garments/standcollar.py", "tekst": "base[1:-1]) + .0015", "zamiana": "base[1:-1]) - .0030", "oczekiwanie": "pada" },
+  { "nazwa": "brzeg stójki liczony tylko z pierwszej tkaniny", "plik": "tools/blender/garments/standcollar.py", "tekst": "for p, t in cloths], 0)", "zamiana": "for p, t in cloths[:1]], 0)", "oczekiwanie": "pada" },
+  { "nazwa": "z tyłu znów głębokie V", "plik": "tools/blender/garments/standcollar.py", "tekst": "150: 1.3165, 180: 1.3135}", "zamiana": "150: 1.3040, 180: 1.2860}", "oczekiwanie": "pada" },
+  { "nazwa": "ciaśniej przy karku", "plik": "tools/blender/garments/standcollar.py", "tekst": "150: .0635, 180: .0625}", "zamiana": "150: .0590, 180: .0585}", "oczekiwanie": "pada" }
+ ]
+}

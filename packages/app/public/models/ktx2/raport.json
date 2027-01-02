@@ -879,10 +879,10 @@
  },
  {
   "file": "seki.vrm",
-  "sha256": "d85f9a68edfa12434d727fa4571346d907d16c0e12f0e912b5f639074736a47d",
+  "sha256": "a0b17885931a281c4b6b654897cc52354c996143a4b949569c656799803bc528",
   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
-  "before": 4393064,
-  "after": 5249044,
+  "before": 4388492,
+  "after": 5242036,
   "rgbaMiB": 48,
   "blockMiB": 12,
   "textures": [
@@ -891,8 +891,8 @@
     "format": "uastc",
     "width": 1536,
     "height": 1536,
-    "png": 223125,
-    "ktx2": 326900,
+    "png": 223232,
+    "ktx2": 326932,
     "psnr": 62.7
    },
    {
@@ -909,9 +909,9 @@
     "format": "uastc",
     "width": 1536,
     "height": 1536,
-    "png": 248834,
-    "ktx2": 549776,
-    "psnr": 58.2
+    "png": 246479,
+    "ktx2": 544318,
+    "psnr": 58.3
    },
    {
     "name": "F00_001_01_Bottoms_01_CLOTH",
@@ -927,17 +927,17 @@
     "format": "uastc",
     "width": 1536,
     "height": 1536,
-    "png": 158851,
-    "ktx2": 370145,
-    "psnr": 59
+    "png": 158726,
+    "ktx2": 370716,
+    "psnr": 58.9
    },
    {
     "name": "Cialo_F00_001_01_Body_00_SKIN",
     "format": "uastc",
     "width": 2048,
     "height": 2048,
-    "png": 207955,
-    "ktx2": 303602,
+    "png": 207934,
+    "ktx2": 303625,
     "psnr": 65.1
    }
   ]

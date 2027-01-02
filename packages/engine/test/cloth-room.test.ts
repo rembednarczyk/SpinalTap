@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
+import { Bone, Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
 import { plainWeights } from "../src/npr/cloth-dent";
-import { DentRows, Skin, clothSkeletons, foreThick, garmentRoom, hasDents, middleOf, readClothRoom, skinOf, topOf, wornOf } from "../src/renderer/cloth-room";
+import { DentRows, Skin, clothSkeletons, foreThick, garmentRoom, hasDents, middleOf, offCollar, readClothRoom, skinOf, topOf, wornOf } from "../src/renderer/cloth-room";
 import { SkirtCloth } from "../src/renderer/skirt-cloth";
 import { type On, clothBones, clothMesh, clothScene, tube, vertexAt, weightsAt } from "./cloth-figure";
 
@@ -59,6 +59,30 @@ describe("the room of the clothes", () => {
     expect(skin.roomAt(0, 0.95, 0.094, [0, 0], true)).toBe(0);
     // Over the skin's end there is nothing to meet: as far as the middle of the body.
     expect(skin.roomAt(0, 1.35, 0.05, [0, 0])).toBeCloseTo(0.045, 5);
+  });
+});
+
+describe("a collar stands", () => {
+  const neck = { x: 0, y: 1.3, z: 0.02 };
+
+  it("is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint", () => {
+    for (const [x, y, z] of [[0, 1.3, 0.085], [0.11, 1.34, 0.02], [0, 1.24, -0.09]] as const) expect(offCollar(neck, x, y, z)).toBe(0);
+    for (const [x, y, z] of [[0.15, 1.3, 0.02], [0, 1.2, 0.085], [0, 1, 0.1]] as const) expect(offCollar(neck, x, y, z)).toBe(1);
+    expect(offCollar(neck, 0.1325, 1.3, 0.02)).toBeCloseTo(0.5, 5);
+    expect(offCollar(neck, 0, 1.215, 0.02)).toBeCloseTo(0.5, 5);
+    expect(offCollar(undefined, 0, 1.3, 0)).toBe(1);
+  });
+
+  it("aiming, no forearm presses it into the nape: its points have no room, the chest's under it have", () => {
+    new Bone("J_Bip_C_Neck", bones, null, Matrix.Translation(0, 1.1, 0));
+    const cloth = tube(bones, "torso", { from: 0.8, to: 1.14, radius: 0.1 });
+    readClothRoom([cloth], skinOf([skinTube(0.06)]), new Map());
+    expect(sum(cloth, 1.12)).toBeCloseTo(2, 4);
+    expect(sum(cloth, 0.95)).toBeCloseTo(2.35, 3);
+    // A shoulder beside it, as high, gives way.
+    const wide = tube(bones, "torso", { from: 0.8, to: 1.14, radius: 0.2 });
+    readClothRoom([wide], skinOf([skinTube(0.16)]), new Map());
+    expect(weightsAt(wide, vertexAt(wide, [1, 1.12, 0])).reduce((a, b) => a + b, 0)).toBeCloseTo(2.35, 3);
   });
 });
 

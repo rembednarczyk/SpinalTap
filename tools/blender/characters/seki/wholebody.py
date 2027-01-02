@@ -230,8 +230,8 @@ def evened(p, t, much, rounds):
     return p
 
 
-def inside(p, t, figure, field):
-    """No skin nearer than `LEAST` under the cloth: what is over goes in, and its neighbours some of the way."""
+def pressed(p, figure, field, most=MOST_IN):
+    """How much nearer than `LEAST` under the cloth, or over it, every place of the skin is, and its way in."""
     tops, legs = figure.part('Tops'), figure.part('Bottoms')
     arm = [figure.where(k) for k in ('L_UpperArm', 'L_LowerArm', 'L_Hand')]
     much, way = np.zeros(len(p)), np.zeros((len(p), 3))
@@ -254,7 +254,13 @@ def inside(p, t, figure, field):
         hit = min(kneepads.hit(o, -way[i], c.p, c.t) for c in cloths)
         if np.isfinite(hit):
             much[i] = max(r - (hit - LEAST), 0)
-    much[much > MOST_IN] = 0
+    much[much > most] = 0
+    return much, way
+
+
+def inside(p, t, figure, field):
+    """No skin nearer than `LEAST` under the cloth: what is over goes in, and its neighbours some of the way."""
+    much, way = pressed(p, figure, field)
     near = spread(t, len(p))
     k = much
     for _ in range(5):  # a wide shallow dent, not a fold of the cloth printed on the skin

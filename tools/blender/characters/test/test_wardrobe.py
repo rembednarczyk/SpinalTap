@@ -101,8 +101,10 @@ def split_up(q):
     for k in np.flatnonzero(size <= 144):
         r = wardrobe.piece(q, kind == k)
         half = len(r.p) // 2
+        if len(r.p) % 2:
+            continue
         wide = np.linalg.norm(r.p[:half] - r.p[half:], axis=1)
-        if len(r.p) % 2 == 0 and wide.max() < .009:
+        if wide.max() < .009:
             out.append((r, wide))
     return cloth, out
 
@@ -232,7 +234,7 @@ class Shirt(Worn):
         far = sewing.nearest(c, jacket.p, jacket.t, 40)[0]
         trunk, sleeve, chest = (y > 1.0) & (y < 1.15) & (x < .13), (x > .19) & (x < .25), (y > 1.0) & (y < 1.2)
         self.within(np.percentile(d[chest], 2), .0028, .0042, 'skin')
-        self.within(np.median(d[sleeve]), .0085, .0110, 'sleeve')
+        self.within(np.median(d[sleeve]), .0066, .0090, 'sleeve')
         self.within(np.median(far[trunk]), -.0013, .0006, 'jacket')
 
 
@@ -261,7 +263,7 @@ class Trousers(Worn):
     def test_waist_keeps_its_distance(self):
         middle = np.zeros(2)
         far = [reach(self.cloth.p, self.cloth.t, .955, middle, self.turns)[0], reach(*self.skin, .955, middle, self.turns)[0]]
-        self.within(np.nanmedian(far[0] - far[1]), .0066, .0098)
+        self.within(np.nanmedian(far[0] - far[1]), .0068, .0100)
 
     def test_hem(self):
         out, thick = self.gap(.156)
@@ -335,8 +337,8 @@ class Trousers(Worn):
         now = [q for q in (wardrobe.piece(mine, kind == k) for k in np.unique(kind)) if len(q.t) == len(was.t) and len(q.p) == len(was.p)]
         self.assertEqual(len(now), 1)
         moved = np.linalg.norm(now[0].p - was.p, axis=1)
-        self.within(moved.max(), .0030, .0055)
-        self.within(np.median(moved), .0003, .0007)
+        self.within(moved.max(), .0065, .0100)  # the work clothes lie near the leg now, so the whole trousers stand further out of them
+        self.within(np.median(moved), .0012, .0025)
 
     def test_pads_move_out_with_the_cloth(self):
         first, many = RUNS['Accessory_02']
