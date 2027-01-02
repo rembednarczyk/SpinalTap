@@ -79,6 +79,10 @@ describe("a collar stands", () => {
     readClothRoom([cloth], skinOf([skinTube(0.06)]), new Map());
     expect(sum(cloth, 1.12)).toBeCloseTo(2, 4);
     expect(sum(cloth, 0.95)).toBeCloseTo(2.35, 3);
+    // A shoulder beside it, as high, gives way.
+    const wide = tube(bones, "torso", { from: 0.8, to: 1.14, radius: 0.2 });
+    readClothRoom([wide], skinOf([skinTube(0.16)]), new Map());
+    expect(weightsAt(wide, vertexAt(wide, [1, 1.12, 0])).reduce((a, b) => a + b, 0)).toBeCloseTo(2.35, 3);
   });
 });
 

@@ -34,7 +34,7 @@ it("has the maps and the normals of the game's files as they were approved", asy
     {
       "kaito.vrm": "2484fcbd 72cd7b79 | 80a546c2 17717335 80a546c2 80a546c2 80a546c2 17717335 80a546c2 80a546c2 3c9a0f4e 3c9a0f4e 3c9a0f4e 3c9a0f4e 3c9a0f4e 0ed5aca0 3a80548f",
       "ripperdoc.vrm": "a4bddda1 | 91fe2c74 c6ce9809 29936d53 1b580494 c132847d 56e34e47 f1963805 ea686ccb",
-      "seki.vrm": " | d16786c6 79ced2d8 620c0581 12ade316 0106107f 38f60b74 6816c20a f711bcf7",
+      "seki.vrm": " | d16786c6 79ced2d8 a6d83e25 577bb7ec 0106107f 38f60b74 6816c20a e2027f8b",
     }
   `);
 });
