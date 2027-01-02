@@ -11,7 +11,7 @@ import { fullShown } from "./clips/full-pose";
 import { rotationOf } from "./clips/pose-lay";
 import { FullBones } from "./full-bones";
 import { type FileSoles, type Sole, type Soles, withBlade } from "./soles";
-import { CollarOut, type ShoulderOut } from "./shoulder-out";
+import { CollarOut } from "./shoulder-out";
 import { SpineBend } from "./spine-bend";
 import { toesUp } from "./toes-up";
 import type { ArmsNow } from "./draw-reach";
@@ -75,6 +75,10 @@ interface DrivenFoot {
   readonly leg: Pick<Sole, "hip" | "thigh" | "shin" | "flat">;
 }
 
+const armsOf = new WeakMap<HumanoidRetarget, (fresh: (n: TransformNode) => Matrix) => ArmsNow | null>();
+/** The arms as the model's last `update` has them, in the rig body's frame; null without a right hand. */
+export const armsNow = (model: HumanoidRetarget, fresh: (n: TransformNode) => Matrix): ArmsNow | null => armsOf.get(model)?.(fresh) ?? null;
+
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
  * joint (walk, aim, flinch, death fall) is moved into model space and applied on top of the
@@ -105,9 +109,6 @@ export class HumanoidRetarget {
   spine: SpineBend | null = null;
   /** The bones the rig has no joint for, once a clip turns them (`CharacterRig.full`). */
   private full: FullBones | null = null;
-  private collar: CollarOut | null = null;
-  /** How the right shoulder goes along with its hand, for the next `update` alone. */
-  shoulderOut: ShoulderOut | null = null;
 
   private constructor(
     private readonly root: TransformNode,
@@ -207,8 +208,17 @@ export class HumanoidRetarget {
       palm,
     };
     self.shoulders = [found.upperArmL!, found.upperArmR!];
+    armsOf.set(self, (fresh) => {
+      const [left, right] = self.shoulders;
+      const elbow = self.rightHand?.parent;
+      if (!left || !right || !self.rightHand || !elbow || !self.armReach) return null;
+      const toBody = fresh(self.rig.body).clone().invert();
+      const at = (n: TransformNode) => Vector3.TransformCoordinates(fresh(n).getTranslation(), toBody);
+      const { upper, fore, palm } = self.reach;
+      return { shoulderR: at(right), elbowR: at(elbow as TransformNode), wristR: at(self.rightHand), shoulderL: at(left), collarR: CollarOut.of.has(self) ? at(right.parent as TransformNode) : null, upper, fore, palm };
+    });
     const collar = found.upperArmR!.parent as TransformNode;
-    if ((COLLAR.R as readonly string[]).includes(normaliseBoneName(collar.name, prefix))) self.collar = new CollarOut(collar, found.upperArmR!, { toBody: self.toBody, turnOf: (n) => self.modelRotation(n), forget: (n) => self.memo.delete(n), at: (n) => self.bodyPosition(n) });
+    if ((COLLAR.R as readonly string[]).includes(normaliseBoneName(collar.name, prefix))) CollarOut.of.set(self, new CollarOut(collar, found.upperArmR!, { toBody: self.toBody, turnOf: (n) => self.modelRotation(n), forget: (n) => self.memo.delete(n), at: (n) => self.bodyPosition(n) }));
     self.anchors.set("head", { bone: found.head!, rest: restOf.get("head")! });
     const nodes = root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
     const chest = CHEST.map((alias) => nodes.find((n) => normaliseBoneName(n.name, prefix) === alias)).find((n) => n !== undefined);
@@ -233,7 +243,7 @@ export class HumanoidRetarget {
     const { joint, tmp, delta, local, back, q } = scratch;
     const toModel = this.toBody.transposeToRef(scratch.toModel);
     const full = fullShown(this.rig);
-    this.collar?.release();
+    CollarOut.of.get(this)?.release();
     this.full?.release();
     if (this.spine) this.spine.bend(this.rig.chest!.rotationQuaternion!);
     if (full) {
@@ -241,8 +251,7 @@ export class HumanoidRetarget {
       this.readWhole().layBack(full);
       this.memo.clear();
     }
-    if (this.shoulderOut) this.collar?.lay(this.shoulderOut, Math.abs(this.root.scaling.y) || 1);
-    this.shoulderOut = null;
+    CollarOut.of.get(this)?.layNext(Math.abs(this.root.scaling.y) || 1);
     for (const b of this.bones) {
       // Joint rotation relative to the body: child local first, then its parents.
       Matrix.IdentityToRef(delta);
@@ -333,17 +342,6 @@ export class HumanoidRetarget {
     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm.slice(0, -1), offset: Vector3.Zero() });
     this.update(0);
     return true;
-  }
-
-  /** The arms as the last `update` has them, in the rig body's frame; null without a right hand. */
-  armsNow(fresh: (n: TransformNode) => Matrix): ArmsNow | null {
-    const [left, right] = this.shoulders;
-    const elbow = this.rightHand?.parent;
-    if (!left || !right || !this.rightHand || !elbow || !this.armReach) return null;
-    const toBody = fresh(this.rig.body).clone().invert();
-    const at = (n: TransformNode) => Vector3.TransformCoordinates(fresh(n).getTranslation(), toBody);
-    const { upper, fore, palm } = this.reach;
-    return { shoulderR: at(right), elbowR: at(elbow as TransformNode), wristR: at(this.rightHand), shoulderL: at(left), collarR: this.collar ? at(right.parent as TransformNode) : null, upper, fore, palm };
   }
 
   /** The model's shoulders and arm lengths in the rig body's frame, for a hold the rig solves for them (G-282). */

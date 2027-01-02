@@ -52,7 +52,7 @@ export class CharacterKit {
       fadeWithFigure(meshes);
       for (const m of meshes) deps.shadow.addCaster(m);
     }, undefined, deps.lite);
-    this.reaches = new WeaponHands(this.loadouts);
+    this.reaches = new WeaponHands();
   }
 
   /** Weapons where they are this frame, and the hand on its way to one (ADR-0132 E14j); after the model followed the rig. */

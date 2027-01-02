@@ -1,3 +1,4 @@
+import { handWay } from "./hand-way";
 import { type Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
 import { setTurn } from "./arm-clear";
 import type { CharacterRig } from "./character-rig";
@@ -27,7 +28,7 @@ export interface DrawnWeapon {
   readonly fist: Vector3;
 }
 
-/** The model's arms now, in the rig body's frame (`HumanoidRetarget.armsNow`). */
+/** The model's arms now, in the rig body's frame (`armsNow`). */
 export interface ArmsNow {
   readonly shoulderR: Vector3;
   readonly elbowR: Vector3;
@@ -284,7 +285,7 @@ const readTurn = (n: TransformNode): Quaternion => n.rotationQuaternion?.clone()
 export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
   let s = states.get(rig);
   const under = rig.drawn > 0 && rig.drawn < 1;
-  rig.reaching = undefined;
+  handWay(rig).reaching = undefined;
   if (rig.dying !== null) return false;
   if (!(under || (s?.left && s.share > 0))) {
     states.delete(rig);
@@ -301,8 +302,8 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
   s.share += Math.sign(to - s.share) * Math.min(Math.abs(to - s.share), dt * LETS_GO);
   s.fades = Math.max(0, s.fades - dt / SWITCH);
   if (s.back) s.back.share = Math.max(0, s.back.share - dt * LETS_GO);
-  if (s.back && (rig.drawn >= 0.5 || rig.climbBlend < 0.5)) rig.reaching = "back";
-  else if (!s.left && s.share >= 1) rig.reaching = "way";
+  if (s.back && (rig.drawn >= 0.5 || rig.climbBlend < 0.5)) handWay(rig).reaching = "back";
+  else if (!s.left && s.share >= 1) handWay(rig).reaching = "way";
   return s.share > 0;
 };
 
@@ -326,7 +327,7 @@ export const mayTakeNext = (rig: CharacterRig): boolean => rig.drawn <= NEXT_FRO
 
 /** Call as the other weapon becomes the active one: the hand goes on from where it is. */
 export const takeNext = (rig: CharacterRig): void => {
-  rig.putsAway = false;
+  handWay(rig).putsAway = false;
   const s = states.get(rig);
   if (s?.left) s.left.place = undefined;
   else if (s) [s.from, s.fades] = [{ joints: [rig.armR, rig.elbowR, rig.wristR].map(readTurn), shoulder: s.shoulder ?? null, chest: s.chest ?? 0 }, 1];

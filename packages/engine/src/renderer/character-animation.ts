@@ -1,3 +1,4 @@
+import { handWay } from "./hand-way";
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { outBy } from "./arm-out";
 import { armLean, easeJog, freeArm, jogOf, pacedArm } from "./arm-room";
@@ -328,7 +329,7 @@ const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat):
   if (w <= 0) pointPistol(rig);
   if (w > 0) {
     // A gun on its way from the back gets the left hand from the way (`draw-reach.ts`).
-    const left = rig.leftHold || (rig.reaching && rig.drawn < 1) ? 0 : w;
+    const left = rig.leftHold || (handWay(rig).reaching && rig.drawn < 1) ? 0 : w;
     holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
     closeHand(rig, 0, 0.6, left);
   }

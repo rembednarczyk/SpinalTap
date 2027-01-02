@@ -1,3 +1,4 @@
+import { handWay } from "../hand-way";
 import type { Vec3 } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
 import { clearFallingArms } from "../arm-clear";
@@ -79,7 +80,7 @@ export const dieFromHere = (rig: CharacterRig): void => {
   chosen.delete(rig);
   const sunk = fullClears(rig) ? sunkBy(rig) : 0;
   const hips = hipsAt(rig) + sunk;
-  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], reaching: rig.reaching !== undefined });
+  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], reaching: handWay(rig).reaching !== undefined });
 };
 /**
  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third

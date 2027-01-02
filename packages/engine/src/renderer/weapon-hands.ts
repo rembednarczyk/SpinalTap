@@ -1,22 +1,23 @@
+import { handWay } from "./hand-way";
 import type { AppearanceDescriptor } from "@seki/core";
 import { Quaternion, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
 import { chestWithHand, fallsBack, layInFist, mayTakeNext, putsAwayFirst, reachForWeapon, reachesForWeapon, takeNext } from "./draw-reach";
-import { type Loadouts, freshWorld } from "./loadout";
-import type { HumanoidRetarget } from "./model-rig";
+import { changesWeapon, drawnOf, freshWorld } from "./loadout";
+import { type HumanoidRetarget, armsNow } from "./model-rig";
+import { CollarOut } from "./shoulder-out";
 
 /** The hands of the figures on their way to weapons and back (ADR-0132 E14j), and the looks that wait for a weapon to be put away. */
 export class WeaponHands {
   private readonly next = new WeakMap<CharacterRig, AppearanceDescriptor>();
 
-  constructor(private readonly loadouts: Loadouts) {}
-
   /** True: the look has another weapon in hand, and waits (`take`) until the one there is in its place. */
   waits(rig: CharacterRig, look: AppearanceDescriptor, seen: boolean): boolean {
     this.next.delete(rig);
-    rig.putsAway = seen && this.loadouts.changesWeapon(rig, look) && putsAwayFirst(rig);
-    if (rig.putsAway) this.next.set(rig, look);
-    return rig.putsAway;
+    const waits = seen && changesWeapon(rig, look) && putsAwayFirst(rig);
+    handWay(rig).putsAway = waits;
+    if (waits) this.next.set(rig, look);
+    return waits;
   }
 
   /** The look that waited, once it may be worn; `now`: at once. */
@@ -31,13 +32,15 @@ export class WeaponHands {
   /** The hand on the way, and the model after it. Call once the model follows the rig and the weapons are in their places. */
   reach(rig: CharacterRig, model: HumanoidRetarget | undefined, dt: number): void {
     if (!reachesForWeapon(rig, dt) || !model) return this.fall(rig, model, dt);
-    const weapon = this.loadouts.drawnOf(rig);
+    const weapon = drawnOf(rig);
     if (!weapon) return;
     const back = turnChest(rig, chestWithHand(rig, weapon.way));
     if (back) model.update(0);
-    const arms = model.armsNow(freshWorld);
+    const arms = armsNow(model, freshWorld);
     if (arms) {
-      model.shoulderOut = reachForWeapon(rig, weapon, arms, freshWorld);
+      const out = reachForWeapon(rig, weapon, arms, freshWorld);
+      const collar = CollarOut.of.get(model);
+      if (collar) collar.next = out;
       model.update(0);
       layInFist(rig, weapon, freshWorld);
     }
@@ -49,7 +52,8 @@ export class WeaponHands {
     const left = model && fallsBack(rig, dt);
     if (!left) return;
     const back = turnChest(rig, left.chest);
-    model.shoulderOut = left.shoulder;
+    const collar = CollarOut.of.get(model);
+    if (collar) collar.next = left.shoulder;
     model.update(0);
     back?.();
   }

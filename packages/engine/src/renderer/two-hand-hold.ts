@@ -1,3 +1,4 @@
+import { handWay } from "./hand-way";
 import { Quaternion, Vector3 } from "../babylon";
 import { aimTurnOf } from "./aim-point";
 import type { BodyRoom } from "./body-room";
@@ -52,7 +53,7 @@ const BUTT_ARC = 0.04;
 export const CLIMB_SLING = 0.02;
 
 /** The long gun is out of the sling and shows in the hands: past half the draw and off a ladder. */
-export const longGunInHands = (rig: CharacterRig): boolean => rig.aiming && !rig.melee && rig.grip !== null && rig.drawn >= 0.5 && (rig.climbBlend < CLIMB_SLING || rig.reaching !== undefined);
+export const longGunInHands = (rig: CharacterRig): boolean => rig.aiming && !rig.melee && rig.grip !== null && rig.drawn >= 0.5 && (rig.climbBlend < CLIMB_SLING || handWay(rig).reaching !== undefined);
 
 /**
  * How far the arms take the two-handed hold (0..1): the hands go to the gun over the draw just
