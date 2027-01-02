@@ -81,3 +81,14 @@ it("a baton in the hand, going about crouched lifts no foot and puts none in the
     }
   }
 });
+
+it("running with a baton drawn both boots come as far off the ground as with empty hands", () => {
+  for (const who of ["man", "seki"] as const) {
+    const [flies, bare] = (["baton", "nothing"] as const).map((held) => {
+      const f = figure(who, 0, held);
+      return Math.max(...Array.from({ length: 120 }, () => (f.frame(5, 0), cm(f.foot()))));
+    });
+    expect(bare, who).toBeGreaterThan(2);
+    expect(Math.abs(flies! - bare!), who).toBeLessThan(0.5);
+  }
+});

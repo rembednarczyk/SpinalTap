@@ -144,6 +144,14 @@ describe("the stop", () => {
       expect(high[first]!, name).toBeLessThan(way === 90 || way === 270 ? 14.5 : 9.5);
     }
   });
+
+  it("halted in the very frame she stops in, the boot in the air stays there", () => {
+    for (const way of [0, 90, 180, 270]) for (const at of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) {
+      const before = c.go(60, at, () => ({ speed: CROUCHED, crouch: 1, way: way * DEG }), 1.2).at(-1)!.boots;
+      const now = c.step({ speed: 0, crouch: 1, way: way * DEG }, 0).boots;
+      for (const side of [0, 1] as const) if (before[side] > 0.025) expect(cm(Math.abs(now[side] - before[side])), `${way} degrees, at ${at}`).toBeLessThan(0.5);
+    }
+  });
 });
 
 describe("the turn on the spot", () => {

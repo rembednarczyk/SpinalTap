@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig, Swing } from "../character-rig";
 import { legLengths } from "../soles";
 import { onToes, putOnToes, tipsOf } from "../toes-up";
-import { ankleOf, bootLow, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
+import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes, stepUnder } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 import { inLandingRoll, landingRollAt, landsInRoll } from "./roll-at";
@@ -82,7 +82,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
   fist: [...rig.hands.fist],
   hold: [...rig.hands.hold],
   toes: onToes(rig),
-  under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig),
+  under: footUnder(rig), tipped: stepUnder(rig),
 });
 
 /** The first of `nodesOf` that is a leg's (the thighs, then the shins), and that is an arm's: all after it are, and what they hold. */

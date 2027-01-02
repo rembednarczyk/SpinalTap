@@ -42,7 +42,7 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
     const goes = ankleOf(rig, side);
     hipOf(rig, side, hip);
     // The shin leans otherwise over an ankle put elsewhere, and the boot with it: once more for that.
-    for (let i = 0; i < (k === 1 ? 2 : 1); i++) {
+    for (let i = 0; i < 2; i++) {
       goes.y = s.feet.lift[side] * leg + ankleTipped(rig, side, s.feet.tip[side]);
       goes.subtractToRef(hip, to);
       const far = to.length() / (thigh + shin.length());
@@ -50,7 +50,8 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k));
     }
     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
-    for (let i = 0; k < 1 && i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
-  }  // A leg too short for it, or half way between the knee and the walk, had both boots up to 3 cm over the ground: the hips come down for the lower one.
+    for (let i = 0; i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
+  }
+  // A leg too short for it, or half way between the knee and the walk, had both boots up to 3 cm over the ground: the hips come down for the lower one.
   settle(rig, Math.max(LETS, Math.min(...s.feet.lift) * leg), stands);
 };
