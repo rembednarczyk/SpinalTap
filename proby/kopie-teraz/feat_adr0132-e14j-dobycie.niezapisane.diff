@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/draw-reach.ts b/packages/engine/src/renderer/draw-reach.ts
-index 3f2647451..a04e57a4b 100644
+index 3f2647451..00564e29e 100644
 --- a/packages/engine/src/renderer/draw-reach.ts
 +++ b/packages/engine/src/renderer/draw-reach.ts
 @@ -2,6 +2,7 @@ import { type Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon
@@ -10,7 +10,7 @@ index 3f2647451..a04e57a4b 100644
  import type { TwoHandGrip } from "./two-hand-grip";
  import { type GunPose, type HandFrame, freeLeftArm, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
  
-@@ -32,6 +33,8 @@ export interface ArmsNow {
+@@ -32,15 +33,17 @@ export interface ArmsNow {
    readonly elbowR: Vector3;
    readonly wristR: Vector3;
    readonly shoulderL: Vector3;
@@ -19,6 +19,17 @@ index 3f2647451..a04e57a4b 100644
    readonly upper: number;
    readonly fore: number;
    readonly palm: Vector3;
+ }
+ 
+ /** The hand is on the grip from so much before the half of the draw, where the weapon changes its place, to so much after it. */
+-const ON_GRIP = 0.03;
++const ON_GRIP = 0.02;
+ /** How much of the pace is even; the rest sets off and comes to rest softly. All soft, a hand made 20 cm in the middle frames. */
+-const STEADY = 0.35;
++const STEADY = 0.5;
+ /** The left hand comes to the fore-end from this share of the way up on. */
+ const LEFT_FROM = 0.45;
+ /** Changing weapons, the hand turns from the one's place to the other's this far into a draw, and is on the other's way after so long (s). */
 @@ -60,6 +63,14 @@ type Over = readonly [from: number, to: number];
  interface Half {
    readonly to: readonly [Over, Over, Over];
@@ -34,7 +45,7 @@ index 3f2647451..a04e57a4b 100644
  }
  const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
  
-@@ -71,7 +82,7 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
+@@ -71,20 +82,28 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
   * Out of the holster along it; a long gun round the right side, behind the body before in over the back, muzzle down; a
   * blade over the right shoulder, its tip round behind; a baton from the left hip, before the belly before over to it.
   */
@@ -42,8 +53,38 @@ index 3f2647451..a04e57a4b 100644
 +const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly grip?: AtGrip; readonly carry: Half; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
    hip: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]] },
    back: {
-     off: 0.45, into: 0.45, ahead: 1,
-@@ -145,6 +156,21 @@ const withinWrist = (q: Quaternion): Quaternion => {
+-    off: 0.45, into: 0.45, ahead: 1,
+-    reach: { to: [[0.5, 1], [0.3, 1], [0.1, 0.7]], bow: [0.1, 0, -0.1] },
+-    carry: { to: [[0, 0.5], [0, 1], [0.15, 0.85]], bow: [0.2, 0, -0.05] },
+-    turns: [[[0.05, -0.85, 0.5], [0.5, 0.45, 0.72]]],
++    off: 0.23, into: 0.27, ahead: 1,
++    reach: { to: [[0, 0.96], [0.03, 0.95], [0.02, 0.93]], bow: [-0.04, -0.01, -0.6], elbow: [[0.97, -0.08, -0.23]] },
++    grip: { elbow: [0.65, -0.41, -0.64] },
++    carry: { to: [[0, 0.89], [0, 0.47], [0.01, 0.65]], bow: [0.53, 0.51, -0.27], elbow: [[0.99, -0.16, -0.01]] },
++    turns: [[[0.37, -0.21, 0.9], [-0.39, 0.92, -0.05]]],
++  },
++  shoulder: {
++    off: 0.53, into: 0.28, ahead: 1,
++    reach: { to: [[0.01, 0.63], [0.22, 0.64], [0.19, 0.85]], bow: [-0.2, -0.01, -0.14], elbow: [[0.89, -0.23, 0.4]] },
++    grip: { elbow: [0.63, 0.67, -0.4] },
++    carry: { to: [[0.21, 0.96], [0.14, 0.73], [0.38, 0.99]], bow: [0.22, -0.25, -0.1], elbow: [[0.95, -0.14, 0.27]] },
++    turns: [[[-0.13, 0.02, -0.99], [0.19, -0.61, 0.77]], [[-0.02, 0.97, 0.23], [-0.54, -0.5, -0.68]]],
+   },
+-  shoulder: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.1, -0.5, -0.85], [0.3, -0.85, 0.45]], [[0.45, 0.75, -0.5], [-0.1, -0.5, -0.85]]] },
+   belt: {
+-    off: 0.45, into: 0.15, ahead: -1,
+-    reach: { to: [[0.35, 1], [0.2, 1], [0.6, 1]], bow: [0, 0, 0.3] },
+-    carry: { to: [[0.05, 0.9], [0, 1], [0, 0.6]], bow: [0, 0, 0] },
+-    turns: [[[-0.25, -0.6, 0.75], [0, 0.75, 0.6]]],
++    off: 1, into: 0, ahead: -1,
++    reach: { to: [[0.42, 1], [0.06, 0.4], [0.16, 1]], bow: [-0.6, 0.43, 0.6], elbow: [[0.77, 0.35, 0.53]] },
++    grip: { elbow: [-0.62, -0.5, 0.6], shoulder: { ahead: 0.7, slide: [-0.025, -0.025, 0.025] }, off: [-0.021, 0.009, 0.023] },
++    carry: { to: [[0.62, 1], [0.28, 0.59], [0.4, 0.82]], bow: [-0.42, 0.09, 0.6], elbow: [[0.86, 0.44, 0.23]] },
++    turns: [[[-0.56, 0.64, 0.53], [-0.77, 0.29, -0.57]]],
+   },
+ };
+ type Vec = readonly [number, number, number];
+@@ -145,6 +164,21 @@ const withinWrist = (q: Quaternion): Quaternion => {
    return less(bend, WRIST.bend).multiply(less(roll, WRIST.roll));
  };
  
@@ -65,7 +106,7 @@ index 3f2647451..a04e57a4b 100644
  const poseOf = (origin: Vector3, turn: Quaternion): GunPose => {
    const { y, z } = frameOf(turn);
    return { origin, barrel: y.negate(), top: z };
-@@ -175,13 +201,15 @@ interface Shown {
+@@ -175,13 +209,15 @@ interface Shown {
    /** How far the arm is on the way (1) and not something else's (0). */
    share: number;
    /** The arm where another weapon took over, and how much of that still shows. */
@@ -83,7 +124,7 @@ index 3f2647451..a04e57a4b 100644
  }
  interface Place {
    readonly origin: Vector3;
-@@ -230,7 +258,7 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
+@@ -230,7 +266,7 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
    }
    const to = !s?.left && armFree(rig) ? 1 : 0;
    if (!s) states.set(rig, (s = { share: to, fades: 0 }));
@@ -92,7 +133,7 @@ index 3f2647451..a04e57a4b 100644
    s.share += Math.sign(to - s.share) * Math.min(Math.abs(to - s.share), dt * LETS_GO);
    s.fades = Math.max(0, s.fades - dt / SWITCH);
    return s.share > 0;
-@@ -247,24 +275,24 @@ export const takeNext = (rig: CharacterRig): void => {
+@@ -247,24 +283,24 @@ export const takeNext = (rig: CharacterRig): void => {
    rig.putsAway = false;
    const s = states.get(rig);
    if (s?.left) s.left.place = undefined;
@@ -122,7 +163,7 @@ index 3f2647451..a04e57a4b 100644
    const long = arms.upper + arms.fore;
    const chest = rig.chest?.rotationQuaternion ?? Quaternion.Identity();
    const joints = [readTurn(rig.armR), readTurn(rig.elbowR), readTurn(rig.wristR)] as const;
-@@ -276,13 +304,17 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+@@ -276,13 +312,17 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
    // How far it is the pose's, before and after the way: 0 on it.
    const pose = going ? 1 - smooth(linear / off) : smooth((linear - into) / (1 - into));
    const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], t);
@@ -143,7 +184,7 @@ index 3f2647451..a04e57a4b 100644
  
    let fingers = wrist.subtract(elbow).normalize();
    let hand = handNow;
-@@ -297,9 +329,9 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+@@ -297,9 +337,9 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
        const fore = Quaternion.FromEulerAngles(solved.arm.x, solved.arm.y, solved.arm.z).multiply(Quaternion.RotationAxis(Vector3.Right(), solved.elbow));
        hand = fore.multiply(withinWrist(Quaternion.Inverse(fore).multiply(wanted)));
      } else hand = wanted;
@@ -155,7 +196,7 @@ index 3f2647451..a04e57a4b 100644
      lack = at;
      const least = Math.sqrt(arms.upper ** 2 + arms.fore ** 2 - 2 * arms.upper * arms.fore * Math.cos(ELBOW_LEAST));
      if (at.length() < least) at = at.normalizeToNew().scale(least);
-@@ -313,15 +345,16 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+@@ -313,15 +353,16 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
    const solvedJoints = [upper, Quaternion.RotationAxis(Vector3.Right(), s.elbow), s.wrist] as const;
    [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => {
      const q = Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share);
@@ -177,7 +218,7 @@ index 3f2647451..a04e57a4b 100644
    const [origin1, turn1] = [Vector3.Lerp(ready.at, origin, share), Quaternion.Slerp(ready.turn, turn, share)];
    drawnPlaces.set(rig, { origin: origin1, turn: turn1 });
    if (state) state.place = { origin: origin1, turn: turn1 };
-@@ -332,6 +365,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+@@ -332,6 +373,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
      if (lw > 0 && !rig.leftHold) leftArmTo(rig, poseOf(origin1, turn1), w.grip, arms.shoulderL, chest, lw);
      if (state) state.last = jointsOf(rig).map(readTurn);
    }
@@ -186,10 +227,27 @@ index 3f2647451..a04e57a4b 100644
  
  /** What took the arm has it by `1 - share`, and the weapon in it. */
 diff --git a/packages/engine/src/renderer/model-rig.ts b/packages/engine/src/renderer/model-rig.ts
-index 9040a6697..89bbc26e0 100644
+index 9040a6697..d7c766e2d 100644
 --- a/packages/engine/src/renderer/model-rig.ts
 +++ b/packages/engine/src/renderer/model-rig.ts
-@@ -104,6 +104,9 @@ export class HumanoidRetarget {
+@@ -2,7 +2,7 @@ import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
+ import type { CharacterRig } from "./character-rig";
+ import { type Straight, straightFore, straightHand, straightNow } from "./bent-elbow";
+ import { normaliseBoneName } from "./bone-names";
+-import { CHEST, DRIVEN, type Driven, findHumanoidBones, FOOT, HAND, RIGHT_MIDDLE_KNUCKLE, skeletonProblem } from "./humanoid-bones";
++import { CHEST, COLLAR, DRIVEN, type Driven, findHumanoidBones, FOOT, HAND, RIGHT_MIDDLE_KNUCKLE, skeletonProblem } from "./humanoid-bones";
+ import { FingerCurl } from "./finger-curl";
+ import { BENDS_OF_HAND } from "./clips/finger-table";
+ import { FingersShown } from "./finger-pose";
+@@ -11,6 +11,7 @@ import { fullShown } from "./clips/full-pose";
+ import { rotationOf } from "./clips/pose-lay";
+ import { FullBones } from "./full-bones";
+ import { type FileSoles, type Sole, type Soles, withBlade } from "./soles";
++import { CollarOut, type ShoulderOut } from "./shoulder-out";
+ import { SpineBend } from "./spine-bend";
+ import { toesUp } from "./toes-up";
+ import type { ArmsNow } from "./draw-reach";
+@@ -104,6 +105,9 @@ export class HumanoidRetarget {
    spine: SpineBend | null = null;
    /** The bones the rig has no joint for, once a clip turns them (`CharacterRig.full`). */
    private full: FullBones | null = null;
@@ -199,7 +257,7 @@ index 9040a6697..89bbc26e0 100644
  
    private constructor(
      private readonly root: TransformNode,
-@@ -203,6 +206,8 @@ export class HumanoidRetarget {
+@@ -203,6 +207,8 @@ export class HumanoidRetarget {
        palm,
      };
      self.shoulders = [found.upperArmL!, found.upperArmR!];
@@ -208,7 +266,7 @@ index 9040a6697..89bbc26e0 100644
      self.anchors.set("head", { bone: found.head!, rest: restOf.get("head")! });
      const nodes = root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
      const chest = CHEST.map((alias) => nodes.find((n) => normaliseBoneName(n.name, prefix) === alias)).find((n) => n !== undefined);
-@@ -227,6 +232,7 @@ export class HumanoidRetarget {
+@@ -227,6 +233,7 @@ export class HumanoidRetarget {
      const { joint, tmp, delta, local, back, q } = scratch;
      const toModel = this.toBody.transposeToRef(scratch.toModel);
      const full = fullShown(this.rig);
@@ -216,7 +274,7 @@ index 9040a6697..89bbc26e0 100644
      this.full?.release();
      if (this.spine) this.spine.bend(this.rig.chest!.rotationQuaternion!);
      if (full) {
-@@ -234,6 +240,8 @@ export class HumanoidRetarget {
+@@ -234,6 +241,8 @@ export class HumanoidRetarget {
        this.readWhole().layBack(full);
        this.memo.clear();
      }
@@ -225,7 +283,7 @@ index 9040a6697..89bbc26e0 100644
      for (const b of this.bones) {
        // Joint rotation relative to the body: child local first, then its parents.
        Matrix.IdentityToRef(delta);
-@@ -334,7 +342,7 @@ export class HumanoidRetarget {
+@@ -334,7 +343,7 @@ export class HumanoidRetarget {
      const toBody = fresh(this.rig.body).clone().invert();
      const at = (n: TransformNode) => Vector3.TransformCoordinates(fresh(n).getTranslation(), toBody);
      const { upper, fore, palm } = this.reach;

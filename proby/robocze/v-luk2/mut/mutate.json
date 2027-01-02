@@ -1,0 +1,401 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-luk2/mut.json",
+ "ref": "HEAD",
+ "sha": "2d48eade2a38e32cd98e02993031a502f89d7500",
+ "baseline": {
+  "files": 3,
+  "tests": 28,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "w1 skret wlasny nie wylacza",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 28,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) is the junction's where a lane ends in its turn out into the other's street: Sądowa's into Spokojna (G-2288): AssertionError: expected [ 2, null ] to deeply equal [ null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "e7f6f24c21cb5921"
+  },
+  {
+   "name": "w2 skret drugiego nie wylacza",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) is the junction's where a lane ends in its turn out into the other's street: Sądowa's into Spokojna (G-2288): AssertionError: expected [ null, Infinity ] to deeply equal [ null, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "f6af34c5303e8cb9"
+  },
+  {
+   "name": "w3 ujemne miejsce przed odcinkiem",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) one whose body is already in the other's way goes first, though the other, as near, has the lower id: by Plac Zamkowy: AssertionError: expected [ -0.01999999999999602, Infinity ] to deeply equal [ +0, Infinity ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "8cd5ab775edf4496"
+  },
+  {
+   "name": "w4 stojacy konczy na pierwszym miejscu",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 28,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "65819891758575cc"
+  },
+  {
+   "name": "w5 wpuszczony kasuje wczesniejsze czekanie",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 28,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "645d56b867f38a3e"
+  },
+  {
+   "name": "w6 miejsce liczone z pasa czekajacego",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 28,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) one that stands on it, held by something else, lets by a vehicle there is room for, and holds one there is none for: AssertionError: expected [ null, null ] to deeply equal [ null, NumberCloseTo 2 (9 digits) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "e1860a207f8ac73c"
+  },
+  {
+   "name": "w7 skrecajacy odcinek tez waski",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 28,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "7c931eccc8002a9d"
+  },
+  {
+   "name": "w8 pamiec nie slucha opuszczonych kafli",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-route-memories.test.ts > the narrow places of two lanes letting go of a route whose tile left (G-2375, ADR-0115 B3c8b3b) reads them again once lane 0 of the two came back with other pieces: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "e609190fe9ec668c"
+  },
+  {
+   "name": "w9 zasieg waskiego z reakcja",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 28,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) holds the one waiting as its driver looks ahead, and not the one going through for the one that waits: AssertionError: expected Infinity to be close to 6, received difference is Infinity, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "765d744dc685aa49"
+  },
+  {
+   "name": "w10 kierowca pyta tylko o kolumne bez drugiego",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) one that stands before it for another driving through goes next, not the column behind that one: AssertionError: expected null to be close to 7, received difference is 7, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "f11e08bd84abed38"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v-luk2: wlasne mutacje kontrolera",
+  "mutacje": [
+   {
+    "nazwa": "w1 skret wlasny nie wylacza",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "if (turnsOut(self, n.to - st.s) || turnsOut(o, n.oTo - ot.s)) continue;",
+    "zamiana": "if (turnsOut(o, n.oTo - ot.s)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w2 skret drugiego nie wylacza",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "if (turnsOut(self, n.to - st.s) || turnsOut(o, n.oTo - ot.s)) continue;",
+    "zamiana": "if (turnsOut(self, n.to - st.s)) continue;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w3 ujemne miejsce przed odcinkiem",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "Math.max(0, mine - STOP_SHORT)",
+    "zamiana": "(mine - STOP_SHORT)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w4 stojacy konczy na pierwszym miejscu",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "room = stands ? 0 : (room ?? Infinity);\n      continue;",
+    "zamiana": "return stands ? 0 : Infinity;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w5 wpuszczony kasuje wczesniejsze czekanie",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "room = stands ? 0 : (room ?? Infinity);",
+    "zamiana": "room = stands ? 0 : Infinity;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w6 miejsce liczone z pasa czekajacego",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "const inMine = theirs < STOP_SHORT && inWay(o, self, n.to);",
+    "zamiana": "const inMine = theirs < STOP_SHORT && inWay(self, o, n.oTo);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w7 skrecajacy odcinek tez waski",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "b.least <= ONCOMING && b.most < 0)",
+    "zamiana": "b.least <= ONCOMING && b.most < 0.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w8 pamiec nie slucha opuszczonych kafli",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "  leftCheck();\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w9 zasieg waskiego z reakcja",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "roomBeforeNarrow(self, o, reach, live)",
+    "zamiana": "roomBeforeNarrow(self, o, reach / 2, live)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   },
+   {
+    "nazwa": "w10 kierowca pyta tylko o kolumne bez drugiego",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "v.v > 0 && v.s > s",
+    "zamiana": "v.v > 1 && v.s > s",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   }
+  ]
+ }
+}
