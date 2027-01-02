@@ -6,8 +6,24 @@ export interface ViewmodelPoint {
   readonly z: number;
 }
 
+/** Where a weapon put away goes out of the frame, from where the hand holds it. */
+export interface ViewmodelStowed {
+  /** To the right (m; negative: left), the side it hangs on, and down. */
+  readonly right: number;
+  readonly down: number;
+  /** How far it tips ahead on the way, and its top to the left (radians). */
+  readonly tip: number;
+  readonly roll: number;
+  /** What is left of the way goes as this power of what is left of the draw; without it the way is soft at both ends. */
+  readonly pace?: number;
+  /** The same power for the tip and the roll, if they go at another pace than the way. */
+  readonly turnPace?: number;
+}
+
 /** Where the FPP hand sits for a weapon, from the eye in camera space, and where its muzzle is from the hand. */
 export interface ViewmodelPose {
+  /** Put away, if not as a gun (`STOWED`). */
+  readonly stowed?: ViewmodelStowed;
   readonly hip: ViewmodelPoint;
   /**
    * Aimed down sights (ADR-0019): centred and pulled in, the top of the weapon a little under the
@@ -53,6 +69,8 @@ const deeper = (pose: ViewmodelPose): ViewmodelPose => {
   return { ...pose, hip: { ...hip, y: hip.y - d }, ads: { ...ads, y: ads.y - d }, low: { ...low, y: low.y + d } };
 };
 
+/** A gun, its muzzle down: the holster and the sling are on the right. */
+export const STOWED: ViewmodelStowed = { right: 0.1, down: 0.32, tip: 0.9, roll: 0 };
 /** The pistol as drawn, the hands deeper on its grip; an empty hand takes it too (`weaponHands`). */
 const HANDGUN = deeper(PISTOL);
 
@@ -101,13 +119,21 @@ const POSES: Readonly<Partial<Record<WeaponLook, ViewmodelPose>>> = {
   },
   // Melee weapons stand ready, upright (`VIEW_MELEE_TILT`), the fist low in front of the body at
   // the frame's bottom edge (`fitPose` lifts it just into the frame); the sword's in both fists,
-  // nearer the middle, the second fist lower, at the pommel.
-  baton: { ...PISTOL, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
-  blade: { ...PISTOL, hip: { x: 0.14, y: -0.5, z: 0.45 }, low: { y: -0.12, z: 0 } },
+  // nearer the middle, the second fist lower, at the pommel. Put away, such a one goes under the frame
+  // whole, its tip too (ADR-0132 E14j): the baton to the left hip; the blade points ahead and down as it comes
+  // up, for upright its tip would be by the eye and cross the frame in two pictures. The hand is up sooner than the
+  // blade is upright: both at one pace, the sword came into the frame by itself for a quarter of a second.
+  baton: { ...PISTOL, stowed: { right: -0.2, down: 0.45, tip: 0.9, roll: 0.5 }, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
+  blade: { ...PISTOL, stowed: { right: 0.3, down: 0.5, tip: 2.1, roll: 0, pace: 1.8, turnPace: 1.3 }, hip: { x: 0.14, y: -0.5, z: 0.45 }, low: { y: -0.12, z: 0 } },
   // Bare fists (ADR-0125 etap 3): the viewmodel between them, low in the middle, the fists'
   // bottoms in the frame (`fitPose`); the guard raises them before the face (`view-fists.ts`).
   fists: { ...PISTOL, hip: { x: 0, y: -0.2, z: 0.4 }, low: { y: -0.03, z: 0 }, guard: { x: 0, y: -0.07, z: 0.3 } },
 };
+
+/** How much of the way out of the frame is left at `draw` (0 put away .. 1 in hand). */
+export const stowedAt = ({ pace }: { readonly pace?: number | undefined }, draw: number): number => (pace ? (1 - draw) ** pace : 1 - draw * draw * (3 - 2 * draw));
+/** How much of the tip and the roll is left then. */
+export const turnedAt = ({ pace, turnPace }: ViewmodelStowed, draw: number): number => stowedAt({ pace: turnPace ?? pace }, draw);
 
 /** The pose for a weapon in hand; an empty hand takes the pistol's. */
 export const viewmodelPose = (look: WeaponLook | null): ViewmodelPose => (look ? POSES[look] : undefined) ?? HANDGUN;

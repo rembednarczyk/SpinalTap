@@ -78,7 +78,6 @@ const standing = (stance: Stance) => {
     ...(stance.crouch ? { crouch: stance.crouch } : {}),
     ...(stance.air !== undefined ? { air: stance.air } : {}),
     ...(stance.hurt ? { hurt: stance.hurt } : {}),
-    ...(stance.aim ? { aim: stance.aim } : {}),
   };
 };
 
@@ -86,7 +85,7 @@ const spawn = (who: Actor, stance: Stance): void => {
   const id = ids.get(who)!;
   const at = standing(stance);
   renderer.spawn(id, who === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", umbrella: false, cast: KEYS[who] }, at);
-  if (who === "seki") renderer.playEffect({ kind: "weapon", entityId: id, drawn: !!stance.aim, instant: true });
+  if (who === "seki") renderer.playEffect({ kind: "weapon", entityId: id, drawn: false, instant: true });
   renderer.setActivity(id, stance.activity ?? null);
 };
 

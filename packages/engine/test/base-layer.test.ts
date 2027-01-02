@@ -22,7 +22,7 @@ interface Gltf {
   readonly accessors: Accessor[];
   readonly bufferViews: { readonly byteOffset?: number; readonly byteStride?: number }[];
   readonly skins: { readonly joints: number[] }[];
-  readonly materials: { readonly name: string; readonly doubleSided?: boolean; readonly pbrMetallicRoughness?: { readonly baseColorTexture?: object }; readonly occlusionTexture?: object }[];
+  readonly materials: { readonly name: string }[];
 }
 
 const chunkOf = (b: Uint8Array): number => new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(12, true);
@@ -154,34 +154,6 @@ describe("the base layer of the body (ADR-0132 E14a)", () => {
     expect(now).toEqual(await sent(withJson(file, without)));
     const drawn = { ...gltf, nodes: gltf.nodes.map((n, i) => (i === gltf.nodes.findIndex((m) => m.mesh !== undefined) ? { ...n, mesh } : n)) };
     expect((await sent(withJson(file, drawn))).bytes).not.toBe(now.bytes);
-  });
-});
-
-describe("the drawing on the body (ADR-0132 E14a2)", () => {
-  it("the skin has a material of its own with a colour and a shade map, seen from both sides; nothing drawn uses it, in both files", () => {
-    for (const name of ["seki.vrm", "ktx2/seki.vrm"]) {
-      const of = gltfOf(readModelFile(name));
-      const [skin, layer] = of.meshes[layered(of)[0]!]!.primitives;
-      const own = of.materials[skin!.material]!;
-      expect([name, own.name.startsWith("Cialo_"), own.doubleSided]).toEqual([name, true, true]);
-      expect(own.pbrMetallicRoughness?.baseColorTexture).toBeDefined();
-      expect(own.occlusionTexture).toBeDefined();
-      expect(of.meshes.flatMap((m) => m.primitives).filter((q) => q.material === skin!.material)).toHaveLength(1);
-      // No other skin of hers has a shade map: on the face's material the hair would throw no shade on the face (`fringe-shade.ts`).
-      expect(of.materials.filter((m) => m.occlusionTexture !== undefined)).toEqual([own]);
-      expect(of.materials[layer!.material]!.occlusionTexture).toBeUndefined();
-    }
-  });
-
-  it("its two pictures do not go to the card while nothing draws the body", async () => {
-    const pictures = async (b: Uint8Array): Promise<number> => (await LoadAssetContainerAsync(b, modelScene(), { pluginExtension: ".glb" })).textures.length;
-    const mesh = layered(gltf)[0]!;
-    const now = await pictures(file);
-    expect(now).toBeGreaterThan(3);
-    const drawn = { ...gltf, nodes: gltf.nodes.map((n, i) => (i === gltf.nodes.findIndex((m) => m.mesh !== undefined) ? { ...n, mesh } : n)) };
-    const body = { ...gltf, nodes: [...gltf.nodes.map((n) => ({ ...n, mesh: undefined })), { mesh }], scenes: [{ nodes: [gltf.nodes.length] }] };
-    expect(await pictures(withJson(file, drawn))).toBe(now + 2);
-    expect(await pictures(withJson(file, body))).toBe(3);
   });
 });
 

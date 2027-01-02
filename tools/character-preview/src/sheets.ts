@@ -19,8 +19,6 @@ export interface Stance {
   /** The speed upwards of one off the ground (m/s). */
   readonly air?: number;
   readonly hurt?: number;
-  /** 1 with the pistol up (Seki alone has one). */
-  readonly aim?: number;
   readonly activity?: "talk" | "sit" | "phone";
 }
 
@@ -172,31 +170,6 @@ const head: Sheet = {
   })),
 };
 
-/** Seki's collar and nape as the game's camera has them, and from other sides: her arms up, and in a walk, a run and a crouch (ADR-0132). */
-const collar: Sheet = {
-  width: 480,
-  height: 420,
-  columns: 4,
-  daylight: 1,
-  cells: (
-    [
-      ["celuje, kamera gry", 168, 1.25, 1.62, { aim: 1 }, 30],
-      ["celuje, lewy tył", 215, 1, 1.55, { aim: 1 }, 30],
-      ["celuje, prawy bok", 90, 1, 1.5, { aim: 1 }, 30],
-      ["celuje, przód", 20, 1, 1.5, { aim: 1 }, 30],
-      ["chód, tył", 180, 1, 1.6, { speed: 1.4 }, 40],
-      ["bieg, tył", 180, 1, 1.6, { speed: 3.3 }, 42],
-      ["bieg, bok", 90, 1, 1.5, { speed: 3.3 }, 42],
-      ["stoi, tył", 180, 1, 1.6, {}, 30],
-    ] as const
-  ).map(([label, angle, far, height, stance, steps]) => ({
-    label,
-    camera: { from: [Math.sin(angle * DEG) * far, height, Math.cos(angle * DEG) * far], to: [0, 1.36, 0], fov: 0.5 },
-    who: { seki: stance },
-    steps,
-  })),
-};
-
 const talk: Sheet = {
   width: 960,
   height: 540,
@@ -302,7 +275,6 @@ export const SHEETS = {
   pozy: [poses],
   miny: [faces],
   glowa: [head],
-  kolnierz: [collar],
   rozmowa: [talk],
   odleglosci: [afar(3), afar(10), afar(25)],
   szereg: [lineUp],

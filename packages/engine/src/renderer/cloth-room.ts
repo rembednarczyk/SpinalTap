@@ -22,9 +22,6 @@ const WORN_ROWS = [-0.03, -0.015, 0, 0.015, 0.03] as const;
 const SLEEVE = 0.3;
 /** ... and with more than this on a leg it is a trouser leg's, not a skirt's. */
 const TROUSERS = 0.5;
-/** A collar stands: so near the neck's axis (m) cloth does not give way, from the second on it does; and from so far under the neck's joint up. Aiming, the forearms before the chest pressed a jacket's collar in through the nape. */
-const COLLAR = [0.115, 0.15] as const;
-const COLLAR_LOW = [0.1, 0.07] as const;
 /** The skin is told in slices this high (m). */
 const SLICE = 0.02;
 
@@ -90,17 +87,7 @@ export class Skin {
   }
 }
 
-const jointOf = (skeleton: Skeleton, name: RegExp): Vector3 | undefined => skeleton.bones.find((b) => name.test(b.name))?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
-const hipsOf = (skeleton: Skeleton): Vector3 | undefined => jointOf(skeleton, /_C_Hips$/);
-
-const smooth = (from: number, to: number, v: number): number => {
-  const s = Math.max(0, Math.min(1, (v - from) / (to - from)));
-  return s * s * (3 - 2 * s);
-};
-
-/** How much of its room the cloth at a place may use: none round the neck, where a collar stands, all of it away from there (0..1). */
-export const offCollar = (neck: { readonly x: number; readonly y: number; readonly z: number } | undefined, x: number, y: number, z: number): number =>
-  neck ? Math.max(smooth(COLLAR[0], COLLAR[1], Math.hypot(x - neck.x, z - neck.z)), 1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1;
+const hipsOf = (skeleton: Skeleton): Vector3 | undefined => skeleton.bones.find((b) => /_C_Hips$/.test(b.name))?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
 
 /** The middle of the body the cloth goes in to, level with the hips (the file's metres). */
 export const middleOf = (skeleton: Skeleton): readonly [number, number] => {
@@ -153,7 +140,6 @@ export type Tucked = ReadonlyMap<AbstractMesh, Float32Array>;
 const giving = (s: Skinned, skeleton: Skeleton, onLegs: number, roomOf: (x: number, y: number, z: number, v: number) => number): Float32Array => {
   const [arm, leg] = [onArm(skeleton), onLeg(skeleton)];
   const weights = plainWeights(s.weights);
-  const neck = jointOf(skeleton, /_C_Neck$/);
   for (const v of new Set(Array.from(s.triangles))) {
     let [sleeve, trousers, sum] = [0, 0, 0];
     for (let k = v * 4; k < v * 4 + 4; k++) {
@@ -162,8 +148,7 @@ const giving = (s: Skinned, skeleton: Skeleton, onLegs: number, roomOf: (x: numb
       if (leg[s.bones[k]!]) trousers += weights[k]!;
     }
     if (sum <= 0) continue;
-    const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];
-    const room = sleeve > SLEEVE ? 0 : Math.max(0, roomOf(x, y, z, v)) * offCollar(neck, x, y, z);
+    const room = sleeve > SLEEVE ? 0 : Math.max(0, roomOf(s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!, v));
     const by = (DENT_FLAG + DENT_SCALE * (trousers > TROUSERS ? Math.min(room, onLegs) : room)) / sum;
     for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
   }
