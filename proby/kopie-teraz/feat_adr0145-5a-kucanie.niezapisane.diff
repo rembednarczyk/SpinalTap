@@ -1,91 +1,86 @@
-diff --git a/packages/engine/src/renderer/clips/ground.ts b/packages/engine/src/renderer/clips/ground.ts
-index fe7fe6bee..00185cd07 100644
---- a/packages/engine/src/renderer/clips/ground.ts
-+++ b/packages/engine/src/renderer/clips/ground.ts
-@@ -323,6 +323,7 @@ export const settle = (rig: CharacterRig, over: number, w = 1): void => {
-     by = (now - to) / Math.min(2, Math.max(0.5, (low - now) / by));
-     low = now;
-   }
-+  rig.body.position.y += Math.max(0, Math.min(0, to) - low);
- };
+diff --git a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
+index 6d7fdd05a..274dd0b97 100644
+--- a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
++++ b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
+@@ -50,9 +50,10 @@ ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie
+ **Etapy 5a–5c (użytkownik, 01.01.2027: „Tak, dopisz podmianę ruchów z tabeli do kolejki”).** Klipy, pomiary i to, co robi gra dziś, są w `docs/animacje-mixamo.md`, „Broń: przegląd paczek”. Każdy etap kończy się filmem dzisiejszego i nowego ruchu obok siebie, z którym użytkownik zgadza się przed wejściem do gry. Przyjęcie: stopa na ziemi nie przesuwa się więcej niż dziś, żaden staw nie skacze między klatkami przy zmianie kierunku, a wejście w kucki i wyjście z niego mają dzisiejszy czas.
  
- /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
-diff --git a/packages/engine/test/crouch-parts.test.ts b/packages/engine/test/crouch-parts.test.ts
-index 40fdd05ba..034839db7 100644
---- a/packages/engine/test/crouch-parts.test.ts
-+++ b/packages/engine/test/crouch-parts.test.ts
-@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
- import { CROUCH_LEGS } from "../src/renderer/clips/crouch-legs.generated";
- import { sampleFeet } from "../src/renderer/clips/crouch-feet";
- import { strideOf } from "../src/renderer/clips/crouch-walk";
-+import { sampleFingers } from "../src/renderer/clips/finger-sample";
- import { LEG_CLIPS } from "../src/renderer/clips/leg-clips.generated";
- import { gaitOf, legWeights } from "../src/renderer/clips/leg-pose";
- import { tipsOf } from "../src/renderer/toes-up";
-@@ -174,3 +175,11 @@ describe("the turn on the spot", () => {
-     }
-   });
- });
-+
-+it("crouched on the move the hands' fingers are the sneaking walk's: the rifle pack's hold a gun", () => {
-+  for (const [way, clip] of [[90, LEG_CLIPS.crouchRight], [270, LEG_CLIPS.crouchLeft]] as const) {
-+    c.go(60, 1, () => ({ speed: CROUCHED, crouch: 1, way: way * DEG }));
-+    const free = sampleFingers(clip.legs, clip.frames, (gaitOf(c.rig)!.phase % 1) * clip.frames)!;
-+    c.rig.hands.fingers.forEach((v, i) => expect(v, `${way} degrees, ${i}`).toBeCloseTo(free[i]!, 2));
-+  }
-+});
-diff --git a/packages/engine/test/crouch-start.test.ts b/packages/engine/test/crouch-start.test.ts
-index af7809fd9..cd56167c4 100644
---- a/packages/engine/test/crouch-start.test.ts
-+++ b/packages/engine/test/crouch-start.test.ts
-@@ -40,7 +40,7 @@ describe.each(["Seki", "a guard"] as const)("%s", (who) => {
-       const [high, deep] = lower(f);
-       const name = `${way} degrees, ${speed} m/s, at ${at}`;
-       expect(high, name).toBeLessThan(1.7);
--      expect(deep, name).toBeGreaterThan(-0.6);
-+      expect(deep, name).toBeGreaterThan(-0.8);
-       // The hips come down for it, they do not drop.
-       const hips = f.slice(1).map((q, i) => cm(Math.abs(q.joints[HIPS]!.y - f[i]!.joints[HIPS]!.y)) * (fps / 60));
-       expect(Math.max(...hips), name).toBeLessThan(2.8);
-diff --git a/packages/engine/test/crouch-steps.test.ts b/packages/engine/test/crouch-steps.test.ts
-index 5cdf89392..5946b72bc 100644
---- a/packages/engine/test/crouch-steps.test.ts
-+++ b/packages/engine/test/crouch-steps.test.ts
-@@ -70,6 +70,21 @@ describe.each([60, 30])("crouched, %i frames a second", (fps) => {
-   });
- });
+ **Etap 5a w kodzie (02.01.2027).** Klipy są w `crouch-legs.generated.ts` (manifest: sekcja `crouch`), bez tułowia i palców, bo paczka trzyma karabin.
+-- **Chód** (`crouch-walk.ts`, `crouch-feet.ts`, `leg-pose.ts`): dwa sąsiednie kierunki z ośmiu, rytm z przebytej drogi. Wysokość bioder, wysokość buta i jego przechylenie (pięta, palce) idą z klipu. Nowy kierunek odległy o ponad pół radiana zaczyna się od tej samej stopy na ziemi, a stopa w powietrzu leci dalej ze swoją prędkością. Powyżej 3 do 3,5 m/s zostają nogi sprzed zmiany, a przy wchodzeniu w przewrót buty nie dostają kroku.
++- **Chód** (`crouch-walk.ts`, `crouch-feet.ts`, `crouch-tread.ts`, `leg-pose.ts`): dwa sąsiednie kierunki z ośmiu, rytm z przebytej drogi. Wysokość bioder, wysokość buta i jego przechylenie (pięta, palce) idą z klipu. Nowy kierunek odległy o ponad pół radiana zaczyna się od tej samej stopy na ziemi, a stopa w powietrzu leci dalej ze swoją prędkością. Powyżej 3 do 3,5 m/s zostają nogi sprzed zmiany, a przy wchodzeniu w przewrót buty nie dostają kroku.
+ - **Obrót w miejscu** (`crouch-turn.ts`): do 25 stopni stopy stoją, dalej kroki, których czas maleje z szybkością obrotu. Obrót przewijany samym kątem zostawiał stopę w powietrzu, gdy mysz stanęła.
+ - **Zatrzymanie** (`kneel-stop.ts`): biodra tylko opadają, najpierw staje stopa z powietrza, potem druga.
++- **Jeden but na ziemi** (`settle` w `ground.ts`): ruszając z klęku, idąc i zatrzymując się, biodra schodzą, gdy niższy but wisi wyżej niż 1,2 cm albo niż w klipie. Kto rusza w trakcie obrotu, nie staje już tylnym butem na palcach: stopa chodu bywa wtedy daleko z przodu i przeskakiwała o 75 cm.
+ - Symulacja, prędkości i wysokość oczu bez zmian; kto nie kuca, ma te same pozy co przedtem.
  
-+it("another way in the middle of a step: the boot on the ground stays there till it is lifted, and goes off softly", () => {
-+  for (const ways of [[90, 270], [0, 180], [0, 90], [90, 225]] as const)
-+    for (const at of [0, 0.13, 0.26, 0.39]) {
-+      const f = c.go(60, 1.2, (t) => ({ speed: CROUCHED, crouch: 1, way: (t < at ? ways[0] : ways[1]) * DEG }), 1.2);
-+      const from = Math.max(1, f.findIndex((q) => q.t >= at - 1e-9));
-+      const [left, right] = f[from - 1]!.boots;
-+      const side = left < right ? 0 : 1;
-+      const name = `${ways.join(" to ")} at ${at}, boot ${side}`;
-+      let slid = 0;
-+      for (let i = from; i < from + 6 && f[i]!.boots[side] < 0.005; i++) slid += cm(bootSlides(f, side)[i - 1]!);
-+      expect(slid, name).toBeLessThan(3.8);
-+      expect(most(jolts(f, ANKLE_L + side).slice(from)), name).toBeLessThan(5);
-+    }
-+});
-+
- it("stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee", () => {
-   for (const over of [0, 0.15])
-     for (const way of [0, 90, 180, 270])
-diff --git a/packages/engine/test/crouch-turn.test.ts b/packages/engine/test/crouch-turn.test.ts
-index fe43d62b5..41d8b6cc2 100644
---- a/packages/engine/test/crouch-turn.test.ts
-+++ b/packages/engine/test/crouch-turn.test.ts
-@@ -98,3 +98,11 @@ it("the boot behind lands from above and sets off upwards: it goes over the grou
-   expect(cm(f[went[0]!]!.boots[1])).toBeGreaterThan(0.5);
-   expect(cm(f[went[0]! + 1]!.boots[1])).toBeGreaterThan(1.5);
+ ## Konsekwencje
+diff --git a/docs/mutacje/adr0145-5a.json b/docs/mutacje/adr0145-5a.json
+index 20b154d9c..4cdf7e96f 100644
+--- a/docs/mutacje/adr0145-5a.json
++++ b/docs/mutacje/adr0145-5a.json
+@@ -25,14 +25,14 @@
+     },
+     {
+       "nazwa": "REACHES w dół",
+-      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
++      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+       "tekst": "const REACHES = [0.93, 0.985] as const;",
+       "zamiana": "const REACHES = [0.8, 0.85] as const;",
+       "oczekiwanie": "pada"
+     },
+     {
+       "nazwa": "REACHES w górę",
+-      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
++      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+       "tekst": "const REACHES = [0.93, 0.985] as const;",
+       "zamiana": "const REACHES = [0.999, 0.9999] as const;",
+       "oczekiwanie": "pada"
+@@ -198,13 +198,6 @@
+       "zamiana": "  stepRound(rig, dt, 0);",
+       "oczekiwanie": "pada"
+     },
+-    {
+-      "nazwa": "chód bez wysokości z klipu",
+-      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+-      "tekst": "  treadCrouched(rig, dt, goesOver(rig) ? 0 : low * (1 - kneelShown(rig)));",
+-      "zamiana": "  treadCrouched(rig, dt, 0);",
+-      "oczekiwanie": "pada"
+-    },
+     {
+       "nazwa": "stopy bez prędkości przy zatrzymaniu",
+       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+@@ -521,20 +514,6 @@
+       "zamiana": "-Math.min(bootLow(rig, 1), bootLow(rig, 1))",
+       "oczekiwanie": "przechodzi"
+     },
+-    {
+-      "nazwa": "pełne przechylenie też nad ziemią (stopa kroku jest już ustawiona na wysokość z klipu)",
+-      "plik": "packages/engine/src/renderer/clips/ground.ts",
+-      "tekst": "  if (w >= 1) return to;",
+-      "zamiana": "  if (true) return to;",
+-      "oczekiwanie": "przechodzi"
+-    },
+-    {
+-      "nazwa": "wysokość po przechyleniu bez przechylenia (różnica 0,2 cm w 1 z 24 zatrzymań)",
+-      "plik": "packages/engine/src/renderer/clips/ground.ts",
+-      "tekst": "foot.ankle + bootUnder(s, to), foot",
+-      "zamiana": "foot.ankle + bootUnder(s, 0), foot",
+-      "oczekiwanie": "przechodzi"
+-    },
+     {
+       "nazwa": "biodra bez wysokości (odejmuje się z obu stron)",
+       "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+diff --git a/packages/engine/test/crouch-moves.test.ts b/packages/engine/test/crouch-moves.test.ts
+index 56b9974d9..264ba4ef2 100644
+--- a/packages/engine/test/crouch-moves.test.ts
++++ b/packages/engine/test/crouch-moves.test.ts
+@@ -108,7 +108,6 @@ it("killed crouched, in any moment of a step or of a step round, she falls from
+ 
+ it("stopped at a high wall she goes into its cover at once, not by way of the knee", async () => {
+   c = await crouchCourse();
+-  const { most: m } = play(c, 60, 1.5, (t) => ({ speed: t < 0 ? CROUCHED : 0, crouch: 1, ...(t >= 0 ? { cover: { amount: clamp(t / 0.25), lateral: 0, low: false } } : {}) }));
+-  // By the knee an ankle went 9.1.
+-  expect(Math.max(...Object.values(m))).toBeLessThan(8.9);
++  const { f } = play(c, 60, 1.5, (t) => ({ speed: t < 0 ? CROUCHED : 0, crouch: 1, ...(t >= 0 ? { cover: { amount: clamp(t / 0.25), lateral: 0, low: false } } : {}) }));
++  expect([HIPS, KNEE_L, KNEE_R, ANKLE_L, ANKLE_R, 5, 6].map((j) => Math.round(1000 * Math.max(...goes(f.slice(1), j))) / 10)).toEqual([]);
  });
-+
-+it("the foot further behind sets off first: after a step of the left alone the right one", () => {
-+  // Up and down again both stand under her. Round by 27 degrees the left one steps first and the right one comes down behind it.
-+  const f = c.go(60, 2.4, (t) => ({ speed: 0, crouch: t < -1.8 ? 0 : 1, yaw: DEG * (27 * swept(t, 0.2, 0.3) + 60 * swept(t, 1.4, 0.5)) }), 3.5);
-+  const first = (side: 0 | 1, from: number): number => f[moving(f, side).find((i) => f[i]!.t > from) ?? 0]!.t;
-+  expect(first(0, 0)).toBeLessThan(first(1, 0));
-+  expect(first(1, 1.4)).toBeLessThan(first(0, 1.4));
-+});
