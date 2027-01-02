@@ -1,0 +1,1288 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0c2e371b97246fbf09503443aa2be07332051db6",
+ "baseline": {
+  "files": 5,
+  "tests": 66,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "DRAGS w górę",
+   "file": "packages/engine/src/renderer/clips/crouch-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 37,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > crouched, 60 frames a second 0 degrees round: the boot on the ground stands, the other is carried over it: AssertionError: 1.1 m/s, boot 1 down: expected 13.035387667022283 to be less than 12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "2fd35c413b468029"
+  },
+  {
+   "name": "TO_COME w górę",
+   "file": "packages/engine/src/renderer/clips/crouch-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/crouch-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-turn.test.ts > round on the spot, 60 frames a second by -180 degrees in 1 s: each boot is carried, and is down as she is round: AssertionError: boot 1 is down: expected 0.06666666666666665 to be less than 0.052"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "0f3d9e1c861488f9"
+  },
+  {
+   "name": "CROUCHED_RUN w dół",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > crouched, 60 frames a second 0 degrees round: the boot on the ground stands, the other is carried over it: AssertionError: 1.1 m/s, boot 1 down: expected 12.007838710368878 to be less than 12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "5eb653baf886b92f"
+  },
+  {
+   "name": "śmierć: noga dowolną stroną",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > killed crouched, in any moment of a step or of a step round, she falls from where she is: no leg goes round the other way: AssertionError: 0.1 s in: expected 0.3845639024312514 to be less than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "0a97f3642fb6995c"
+  },
+  {
+   "name": "SOLE ×0,5",
+   "file": "packages/engine/src/renderer/clips/crouch-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "0adedc4546ac6b71",
+   "auto": {
+    "constant": "SOLE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "TIP_GOES ×0,5",
+   "file": "packages/engine/src/renderer/clips/crouch-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "8a6dc3c602b6b9a6",
+   "auto": {
+    "constant": "TIP_GOES",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ENDS_IN ×0,5",
+   "file": "packages/engine/src/renderer/clips/crouch-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/crouch-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-turn.test.ts > round on the spot, 60 frames a second by 90 degrees in 0.6 s: each boot is carried, and is down as she is round: AssertionError: boot 1 at 0.8166666666666667: expected 0.8214724757375114 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "1ad427737185439d",
+   "auto": {
+    "constant": "ENDS_IN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FASTEST ×0,5",
+   "file": "packages/engine/src/renderer/clips/crouch-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 36,
+    "failedFiles": [
+     "packages/engine/test/crouch-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-turn.test.ts > round on the spot, 60 frames a second by 90 degrees in 0.6 s: each boot is carried, and is down as she is round: AssertionError: boot 1 along the ground: expected 8.124854889888656 to be less than 4.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "c69d9d31e743d95e",
+   "auto": {
+    "constant": "FASTEST",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "UP_BY ×0,5",
+   "file": "packages/engine/src/renderer/clips/crouch-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "e02ac3827c25307b",
+   "auto": {
+    "constant": "UP_BY",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FADE ×0,5",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 23,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > out of the walk behind a low cover and on from it: no joint jumps: AssertionError: ankles: expected 12.636491255579088 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "43cbe79a3451bb0e",
+   "auto": {
+    "constant": "FADE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "WOUND ×0,5",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "628efa3c0d6046ee",
+   "auto": {
+    "constant": "WOUND",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "FAST ×0,5 (packages/engine/src/renderer/clips/kneel-stop.ts)",
+   "file": "packages/engine/src/renderer/clips/kneel-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee: AssertionError: 90 degrees, at 0 in 0 s: expected 8.643705667808755 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "443978091f4dc0ac",
+   "auto": {
+    "constant": "FAST",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OFF_AT ×0,5",
+   "file": "packages/engine/src/renderer/clips/kneel-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "53a0a5409095e30d",
+   "auto": {
+    "constant": "OFF_AT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "TOES_FROM ×0,5",
+   "file": "packages/engine/src/renderer/clips/kneel-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee: AssertionError: 270 degrees, at 0.4 in 0 s: expected 10.451208246068585 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "bb9380b64d013d3a",
+   "auto": {
+    "constant": "TOES_FROM",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "STRAIGHTEST ×0,5",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 37,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > crouched, 60 frames a second 0 degrees round: the boot on the ground stands, the other is carried over it: AssertionError: 1.1 m/s, a metre: expected 39.31138003554624 to be less than 8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "b1c3c4a6029f9a7f",
+   "auto": {
+    "constant": "STRAIGHTEST",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "IN_AIR ×0,5 (packages/engine/src/renderer/clips/leg-pose.ts)",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee: AssertionError: 270 degrees, at 0.5 in 0 s: expected 5.267578152616968 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "e1ede018752701f2",
+   "auto": {
+    "constant": "IN_AIR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CROUCHED ×0,5",
+   "file": "tools/animations/src/porownaj/kucanie.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "a9a991cc9e6ae63c",
+   "auto": {
+    "constant": "CROUCHED",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "body-pose.ts:324 wywołanie",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/engine/test/crouch-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-turn.test.ts > round on the spot, 60 frames a second by 20 degrees either way no boot moves; the hips turn over them: AssertionError: boot 0: expected 0.0146996603947332 to be less than 0.003"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "d66f8ef8e46489f2"
+  },
+  {
+   "name": "crouch-feet.ts:54 argument",
+   "file": "packages/engine/src/renderer/clips/crouch-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > crouched, 60 frames a second 0 degrees round: the boot on the ground stands, the other is carried over it: AssertionError: 1.1 m/s, boot 1 down: expected 12.091931124465235 to be less than 12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "bade2e61c5ed9dad"
+  },
+  {
+   "name": "cut-blow.ts:119 argument",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > killed crouched, in any moment of a step or of a step round, she falls from where she is: no leg goes round the other way: AssertionError: 0 s in: expected 0.6275016005088412 to be less than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "e68a29c55db8921b"
+  },
+  {
+   "name": "kneel-stop.ts:35 argument",
+   "file": "packages/engine/src/renderer/clips/kneel-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee: AssertionError: 0 degrees, at 0.2 in 0 s: expected 6.379916460788065 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "c8b1e7c2f2db0d0f"
+  },
+  {
+   "name": "leg-pose.ts:95 argument",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/leg-clips.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/leg-clips.test.ts > legs from the locomotion clips (ADR-0090) mix by the heading: ahead the forward clip, to the right the right one, between both; the weights sum to one: AssertionError: expected [ [ 'walk', 1 ] ] to deeply equal [ [ 'walkRight', 1 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "481e6f6c3e451392"
+  },
+  {
+   "name": "toes-up.ts:38 warunek",
+   "file": "packages/engine/src/renderer/toes-up.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 61,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/crouch-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-turn.test.ts > round on the spot, 60 frames a second by 90 degrees in 0.6 s: each boot is carried, and is down as she is round: AssertionError: boot 1: expected 3.536378758606906 to be greater than 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "97394c4ef3e8db8a"
+  },
+  {
+   "name": "import.ts:191 warunek",
+   "file": "tools/animations/src/import.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "9d2ab9f4343e5cb5"
+  },
+  {
+   "name": "film.ts:27 argument",
+   "file": "tools/animations/src/porownaj/film/film.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "b615c8b089d44c9e"
+  },
+  {
+   "name": "kucanie.run.ts:21 argument",
+   "file": "tools/animations/src/porownaj/kucanie.run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "ecb7ad3341c167db"
+  },
+  {
+   "name": "kucanie.run.ts:34 argument",
+   "file": "tools/animations/src/porownaj/kucanie.run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 66,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "63baabd17d1309c2"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0145 etap 5a (G-2361): kucanie w ośmiu kierunkach, obrót w miejscu z krokami i zatrzymanie z chodu. Stałe w tablicach i podłączenia; resztę dokładają --auto-progi i --auto-linie.",
+  "mutacje": [
+   {
+    "nazwa": "DRAGS w górę",
+    "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+    "tekst": "const DRAGS = [0.6, 1.8] as const;",
+    "zamiana": "const DRAGS = [1.8, 5.4] as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TO_COME w górę",
+    "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+    "tekst": "const TO_COME = (60 * Math.PI) / 180;",
+    "zamiana": "const TO_COME = (150 * Math.PI) / 180;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "CROUCHED_RUN w dół",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "const CROUCHED_RUN = [3, 3.5] as const;",
+    "zamiana": "const CROUCHED_RUN = [1, 1.5] as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "śmierć: noga dowolną stroną",
+    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+    "tekst": "  if (cut) cut.legs ??=",
+    "zamiana": "  if (cut && rig.dying < 0) cut.legs ??=",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SOLE ×0,5",
+    "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+    "tekst": "const SOLE = 0.11;",
+    "zamiana": "const SOLE = 0.055;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "SOLE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "TIP_GOES ×0,5",
+    "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+    "tekst": "const TIP_GOES = 0.05;",
+    "zamiana": "const TIP_GOES = 0.025;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "TIP_GOES",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "ENDS_IN ×0,5",
+    "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+    "tekst": "const ENDS_IN = 0.045;",
+    "zamiana": "const ENDS_IN = 0.0225;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "ENDS_IN",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FASTEST ×0,5",
+    "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+    "tekst": "const FASTEST = 4.4;",
+    "zamiana": "const FASTEST = 2.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "FASTEST",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "UP_BY ×0,5",
+    "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+    "tekst": "const UP_BY = 0.15;",
+    "zamiana": "const UP_BY = 0.075;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "UP_BY",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FADE ×0,5",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const FADE = 0.1;",
+    "zamiana": "const FADE = 0.05;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "FADE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "WOUND ×0,5",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const WOUND = 0.6;",
+    "zamiana": "const WOUND = 0.3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "WOUND",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "FAST ×0,5 (packages/engine/src/renderer/clips/kneel-stop.ts)",
+    "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+    "tekst": "const FAST = 4.5;",
+    "zamiana": "const FAST = 2.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "FAST",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OFF_AT ×0,5",
+    "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+    "tekst": "const OFF_AT = 0.85;",
+    "zamiana": "const OFF_AT = 0.425;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "OFF_AT",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "TOES_FROM ×0,5",
+    "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+    "tekst": "const TOES_FROM = 0.5;",
+    "zamiana": "const TOES_FROM = 0.25;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "TOES_FROM",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "STRAIGHTEST ×0,5",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "const STRAIGHTEST = 0.975;",
+    "zamiana": "const STRAIGHTEST = 0.4875;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "STRAIGHTEST",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "IN_AIR ×0,5 (packages/engine/src/renderer/clips/leg-pose.ts)",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "const IN_AIR = 0.15;",
+    "zamiana": "const IN_AIR = 0.075;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "IN_AIR",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "CROUCHED ×0,5",
+    "plik": "tools/animations/src/porownaj/kucanie.ts",
+    "tekst": "const CROUCHED = 1.75;",
+    "zamiana": "const CROUCHED = 0.875;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "auto": {
+     "constant": "CROUCHED",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "body-pose.ts:324 wywołanie",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "stepRound(rig, dt, kneelShown(rig) * left);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/body-pose.ts:324 stepRound(rig, dt, kneelShown(rig) * left); → (usunięte)",
+     "symbol": "poseCrouch"
+    }
+   },
+   {
+    "nazwa": "crouch-feet.ts:54 argument",
+    "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+    "tekst": "    const ankle = frames.map((f) => y(f, side * 4 + 2));",
+    "zamiana": "    const ankle = frames.map((f) => y(0, side * 4 + 2));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/crouch-feet.ts:54 f → 0",
+     "symbol": "rowsOf"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:119 argument",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "    if (way) turnOn(n, pose.turns[i]!, k, way);",
+    "zamiana": "    if (way) turnOn(n, pose.turns[i]!, 0, way);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:119 k → 0",
+     "symbol": "layOver"
+    }
+   },
+   {
+    "nazwa": "kneel-stop.ts:35 argument",
+    "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+    "tekst": "const goesOn = (v: number): number => clamp01(v) * (1 - clamp01(v)) ** 2;",
+    "zamiana": "const goesOn = (v: number): number => clamp01(0) * (1 - clamp01(v)) ** 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/kneel-stop.ts:35 v → 0",
+     "symbol": "goesOn"
+    }
+   },
+   {
+    "nazwa": "leg-pose.ts:95 argument",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "  return quarters(heading).flatMap(([d, w]) => [...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)), ...split(runs[d], HURT_RUNS[d], w * r)]);",
+    "zamiana": "  return quarters(0).flatMap(([d, w]) => [...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)), ...split(runs[d], HURT_RUNS[d], w * r)]);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/leg-pose.ts:95 heading → 0",
+     "symbol": "uprightWeights"
+    }
+   },
+   {
+    "nazwa": "toes-up.ts:38 warunek",
+    "plik": "packages/engine/src/renderer/toes-up.ts",
+    "tekst": "  if (w > 0 || lifted.has(rig)) lifted.set(rig, w);",
+    "zamiana": "  if (false || lifted.has(rig)) lifted.set(rig, w);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/toes-up.ts:38 w > 0 → false",
+     "symbol": "liftToes"
+    }
+   },
+   {
+    "nazwa": "import.ts:191 warunek",
+    "plik": "tools/animations/src/import.ts",
+    "tekst": "  const table = (src.inPlace ? crouched.turns : crouched.walks) as Record<string, LegClip | TurnSteps>;",
+    "zamiana": "  const table = (true ? crouched.turns : crouched.walks) as Record<string, LegClip | TurnSteps>;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "tools/animations/src/import.ts:191 src.inPlace → true",
+     "symbol": null
+    }
+   },
+   {
+    "nazwa": "film.ts:27 argument",
+    "plik": "tools/animations/src/porownaj/film/film.ts",
+    "tekst": "two ? 1 : 0",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "tools/animations/src/porownaj/film/film.ts:27 two ? 1 : 0 → 0",
+     "symbol": "COLUMNS"
+    }
+   },
+   {
+    "nazwa": "kucanie.run.ts:21 argument",
+    "plik": "tools/animations/src/porownaj/kucanie.run.ts",
+    "tekst": "900_000",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "tools/animations/src/porownaj/kucanie.run.ts:21 900_000 → 0",
+     "symbol": null
+    }
+   },
+   {
+    "nazwa": "kucanie.run.ts:34 argument",
+    "plik": "tools/animations/src/porownaj/kucanie.run.ts",
+    "tekst": "    setWeaponDrawn(rig, take.armed ?? false, true);",
+    "zamiana": "    setWeaponDrawn(rig, take.armed ?? false, false);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ],
+    "linia": {
+     "text": "tools/animations/src/porownaj/kucanie.run.ts:34 true → false",
+     "symbol": null
+    }
+   }
+  ]
+ }
+}

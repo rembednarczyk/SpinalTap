@@ -54,5 +54,5 @@ out=[]
 for n,p,t,z in m:
     c=open(R+p).read().count(t); assert c==1,(n,c)
     out.append(dict(nazwa=n,plik=p,tekst=t,zamiana=z))
-T=["hair-edge","figure-line","sheet-ink","sheet-outline","sheet-neon-pixel","sheet-light-pixel","crowd","head-steps","preview-warm","sheet-wiring"]
+T=["hair-edge","figure-line","sheet-ink","sheet-outline","sheet-neon-pixel","sheet-light-pixel","crowd","head-steps","preview-warm","sheet-wiring","sheet-head","sheet-cast"]
 json.dump(dict(opis="Drobne wady nowego cieniowania postaci (ADR-0142): światło krawędzi włosów, linia w szczelinach, obrys skóry w szparach włosów, normalne brył tłumu i praca nad plikiem w krokach",testy=[f"packages/engine/test/{t}.test.ts" for t in T],mutacje=out),open(R+"docs/mutacje/adr0142-resztki.json","w"),ensure_ascii=False,indent=2); print(len(out))

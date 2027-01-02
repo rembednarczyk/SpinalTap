@@ -1,0 +1,66 @@
+diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
+index 21ef8cbbe..99ad65cbd 100644
+--- a/packages/engine/src/renderer/clips/body-pose.ts
++++ b/packages/engine/src/renderer/clips/body-pose.ts
+@@ -17,6 +17,7 @@ import { followFeet } from "./kneel-stop";
+ import { ladderOutFrame } from "./ladder-clips";
+ import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
+ import { footUnder, levelToes, plantFeet, standOn, standOnToes, treadGround, turnOverFeet } from "./ground";
++import { goesOver } from "./roll-at";
+ import { rollFrame } from "./roll-clips";
+ import { poseTaunt } from "./taunt-clip";
+ import { turnFrame } from "./turn-clips";
+@@ -326,7 +327,7 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
+   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
+   // Under way, the hips and the boots are as high as the walk has them (`crouch-feet.ts`).
+-  treadCrouched(rig, dt, low * (1 - kneelShown(rig)));
++  treadCrouched(rig, dt, goesOver(rig) ? 0 : low * (1 - kneelShown(rig)));
+   if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
+   return x;
+ };
+diff --git a/packages/engine/src/renderer/clips/leg-pose.ts b/packages/engine/src/renderer/clips/leg-pose.ts
+index 23e225aaa..0d6ad872e 100644
+--- a/packages/engine/src/renderer/clips/leg-pose.ts
++++ b/packages/engine/src/renderer/clips/leg-pose.ts
+@@ -10,6 +10,7 @@ import { fullShare } from "./full-share";
+ import { gaitFull, stepsWhole } from "./gait-uppers";
+ import type { LegClip } from "./leg-clip";
+ import { LEG_CLIPS } from "./leg-clips.generated";
++import { goesOver } from "./roll-at";
+ 
+ /*
+  * The legs from Mixamo's locomotion clips (ADR-0090). A clip is mixed in by the way the character
+@@ -94,7 +95,7 @@ const uprightWeights = (heading: number, run: number, k: number, masculine: bool
+     hurtClip ? [[plain, x * (1 - h)], [hurtClip, x * h]] : [[plain, x]];
+   return quarters(heading).flatMap(([d, w]) => [...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)), ...split(runs[d], HURT_RUNS[d], w * r)]);
+ };
+-/** Faster than this crouched (m/s) is a roll's way or a sprint ducking: the legs of before have it wholly from the second on. */
++/** Faster than this crouched (m/s) is a roll's way or a sprint ducking: the legs of before have it wholly from the second on, and going down into a roll (`goesOver`). */
+ const CROUCHED_RUN = [3, 3.5] as const;
+ /** How far a crouched figure at `speed` goes about on its feet, in the eight directions' steps (0..1). */
+ const treads = (speed: number): number => clamp01((CROUCHED_RUN[1] - speed) / (CROUCHED_RUN[1] - CROUCHED_RUN[0]));
+@@ -330,7 +331,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
+     s = { phase: 0, heading: 0, at: null, shown: null, left: null };
+     states.set(rig, s);
+   }
+-  const tread = treads(speed);
++  const tread = goesOver(rig) ? 0 : treads(speed);
+   const low = clamp01(crouch) * tread;
+   const scale = Math.abs(rig.root.scaling.y) || 1;
+   const pace = rig.pace ?? 1;
+diff --git a/packages/engine/src/renderer/clips/roll-at.ts b/packages/engine/src/renderer/clips/roll-at.ts
+index 4014120fa..e9ce257d3 100644
+--- a/packages/engine/src/renderer/clips/roll-at.ts
++++ b/packages/engine/src/renderer/clips/roll-at.ts
+@@ -19,6 +19,10 @@ const COMES = 0.12;
+ export const landsInRoll = (rig: CharacterRig): boolean => inLandingRoll(rig) && landingRollAt(rig)! < COMES;
+ /** Seconds into the roll the figure is in, null outside one. */
+ export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landingRollAt(rig);
++/** So long into a roll (s) it has all of the figure, and what is under it does not show. */
++const OVER_BY = 0.45;
++/** On its way down into a roll: no crouched step is laid then (`crouch-feet.ts`), its boots took the toes up to 5.6 cm into the ground; it comes up out of the roll into one. */
++export const goesOver = (rig: CharacterRig): boolean => (rollAt(rig) ?? OVER_BY) < OVER_BY;
+ 
+ /** Kicks and heavy blows that took the place of a landing's roll (`air-clips.ts`). */
+ export const outOfLanding = new WeakSet<Swing>();

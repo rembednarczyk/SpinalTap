@@ -1,0 +1,1 @@
+K=/tmp/claude-0/s/999399459739/scratchpad/pm/upadki; tail -2 $K/film-n.log; grep -E "^ *FAIL|Error: |Tests |KONIEC" $K/testy.log | sed 's/|shared-plain| packages.engine.test.//' | sort -u | cut -c1-210

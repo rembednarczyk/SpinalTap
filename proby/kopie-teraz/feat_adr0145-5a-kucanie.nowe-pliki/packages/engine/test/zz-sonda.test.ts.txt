@@ -1,0 +1,37 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+const log = (...a: unknown[]): void => appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/sonda.out", a.join(" ") + "\n");
+import type { TransformNode } from "../src/babylon";
+import { legOver } from "../src/renderer/clips/ground";
+import { ROLL_DISTANCE, ROLL_TIME, rollPathAt } from "../../sim/src/world/roll";
+import { bodyJumps } from "./body-jumps";
+import { worldOf } from "./arm-scene";
+const jumps = bodyJumps();
+const G = 20;
+it("s", { timeout: 60000 }, async () => {
+  await jumps.open();
+  const see = (a: any, t: number, name: string) => {
+    const js = a.rig.root.getDescendants(false).filter((q: any) => q.name.includes("J_Bip_")) as TransformNode[];
+    const r = js.map((n) => [worldOf(n).y - a.at.y, n.name.replace(/.*J_Bip_/, "")] as const).sort((p, q) => p[0] - q[0]).slice(0, 2);
+    if (r[0]![0] < -0.012) log(name, t.toFixed(3), r.map(([v, n]) => `${n} ${(100 * v).toFixed(1)}`).join(" "), "boots", (100 * legOver(a.rig, 0).boot).toFixed(1), (100 * legOver(a.rig, 1).boot).toFixed(1));
+  };
+  for (const who of ["seki", "policeman"] as const) {
+    const fps = 30;
+    const a = await jumps.actor(true, who, fps);
+    a.go(0.4, () => ({ speed: 3.5 }));
+    a.go(0.55, (t) => ({ speed: 3.5, air: -G * t, crouch: 1 }));
+    for (let k = 0; k < 39; k++) { a.step({ speed: k / fps < 0.35 ? 1.4 : 3.5, crouch: 1 }); see(a, k / fps, "LAND " + who); }
+    a.leave();
+  }
+  const a = await jumps.actor(true, "seki", 60);
+  a.go(0.4, () => ({ speed: 3.5 }));
+  a.go(0.55, (t) => ({ speed: 3.5, air: -G * t }));
+  a.go(0.67, (t) => ({ speed: t > 1 / 60 - 1e-6 && t < 0.35 ? 1.4 : 3.5 }));
+  for (let k = 0; k < 66; k++) {
+    const t = k / 60, S1 = 1 / 60;
+    const goes = ROLL_DISTANCE * (rollPathAt(t + S1) - rollPathAt(t)) / S1;
+    a.step(t < ROLL_TIME - 1e-6 ? { speed: goes, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed: 3.5, crouch: Math.max(0, 1 - (t - ROLL_TIME) / 0.22) });
+    see(a, t, "DODGE");
+  }
+  jumps.close();
+});
