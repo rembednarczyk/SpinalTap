@@ -1,6 +1,6 @@
 """Seki's work clothes brought to her body (`closer.py`, ADR-0132): the room they have, measured on the game's file, and the rules of the move on plain pipes.
 
-Run: python3 -I tools/blender/characters/test/test_closer.py [Room|Move|Rise]
+Run: python3 -I tools/blender/characters/test/test_closer.py [Room|Collar|Move|Rise]
 """
 import os
 import sys
@@ -12,8 +12,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from test_wardrobe import game  # noqa: E402  (it also finds the builder's folders)
+from test_wardrobe import FILE, game  # noqa: E402  (it also finds the builder's folders)
 import closer  # noqa: E402
+import glb  # noqa: E402
+import standcollar  # noqa: E402
 from wholebody import LEG, TRUNK, slice_at  # noqa: E402
 
 
@@ -96,6 +98,55 @@ def sleeves(r):
 def near(e, **more):
     trousers, jacket, arms = legs(e, **more), coat(e), joined(*sleeves(.045))
     return trousers, jacket, closer.Nearer(trousers, jacket, (arms.p, arms.t))
+
+
+class Collar(unittest.TestCase):
+    """The jacket's stand collar in the game's file: with a share of the shoulders' in it the arms raised to aim drew it in through the nape."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.figure = game()
+        cls.neck = cls.figure.where('C_Neck')
+        g = glb.Glb(FILE)
+        rows = []
+        for mesh, kind in (('Body.baked', 'SKIN'), ('Hair001.baked', 'Eye_Mech')):  # the neck's skin; its ports and plates
+            q = next(q for m in g.json['meshes'] if m['name'] == mesh for q in m['primitives'] if kind in g.json['materials'][q['material']]['name'])['attributes']
+            rows.append([g.array(q[k]) for k in ('POSITION', 'JOINTS_0', 'WEIGHTS_0')])
+        cls.inner = types.SimpleNamespace(**dict(zip('pjw', (np.concatenate(v) for v in zip(*rows)))))
+
+    def round_neck(self, part):
+        p = part.p
+        x, z = p[:, 0], p[:, 2] - self.neck[2]
+        return np.hypot(x, z), np.abs(np.degrees(np.arctan2(-x, -z))), p[:, 1]
+
+    def test_stands_on_the_chest_alone(self):
+        top = self.figure.parts['gora']
+        far, turn, y = self.round_neck(top)
+        band = (turn > 40) & (far < .09) & (y > standcollar.at(standcollar.TOP, turn) - .004)  # its upper edge, over all the cloth
+        self.assertGreater(band.sum(), 60)
+        chest = self.figure.bone('C_UpperChest')
+        share = np.where(top.j[band] == chest, top.w[band], 0).sum(1)
+        self.assertGreater(share.min(), .999)
+
+    def test_skin_and_metal_stay_inside_and_under_its_edge_on_the_chest(self):
+        skin = self.inner
+        far, turn, y = self.round_neck(skin)
+        behind = (turn > 60) & (y > 1.285) & (y < standcollar.at(standcollar.TOP, turn)) & (far < .09)
+        self.assertGreater(behind.sum(), 20)
+        self.assertLess((far - standcollar.at(standcollar.LEAN, turn) + standcollar.THICK)[behind].max(), 0)
+        moves = [i for i, b in enumerate(self.figure.joints) if any(k in self.figure.names[b] for k in ('Shoulder', 'UpperArm', 'C_Neck', 'C_Head'))]
+        low = behind & (y < 1.303) & (far > .050)
+        self.assertGreater(low.sum(), 5)
+        self.assertLess(np.where(np.isin(skin.j[low], moves), skin.w[low], 0).sum(1).max(), .01)
+
+    def test_is_as_high_behind_as_at_the_side(self):
+        # The cloth under it ended 4 cm lower behind, and the band over that was a bib.
+        top = self.figure.parts['gora']
+        far, turn, y = self.round_neck(top)
+        for angle in (80, 110, 140, 165, 180):
+            on = (np.abs(turn - angle) < 9) & (np.abs(far - standcollar.at(standcollar.FOOT, turn) - standcollar.LIP) < .0012) & (y > 1.27)
+            high = standcollar.at(standcollar.TOP, angle) - y[on].max()
+            self.assertTrue(.009 < high < .034, f'{angle}: {high:.4f}')
 
 
 class Move(unittest.TestCase):

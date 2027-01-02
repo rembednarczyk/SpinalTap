@@ -28,6 +28,8 @@ const jobOf = (args: Args, page: string, shading: string) => {
   const figures: Partial<Record<Actor, Figure>> = { badany: figureOf(args.model, args.scale) };
   if (args.today !== null) figures.dzis = figureOf(args.today);
   args.bodies.forEach((b, i) => (figures[BODIES[i]!] = figureOf(b)));
+  // The sheet of her collar shows her alone: the examined file in her place.
+  if (args.sheets.includes("kolnierz")) figures.seki = figureOf(args.model, args.scale);
   for (const who of actorsOf(named.flatMap((n) => n.sheets))) if (!(who in figures)) figures[who] = ofGame(who === "seki" ? manifest.heroine : manifest.cast[who]!);
   const own = (Object.keys(figures) as Actor[]).filter((a) => a !== "seki" && !(CAST as readonly string[]).includes(a));
   return {

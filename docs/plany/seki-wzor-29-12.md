@@ -51,6 +51,13 @@ Zlecenie: „dopasował ubranie Seki do tej sylwetki w bieliźnie”, „Jeszcze
 - Ręce gra liczy z ubrania, więc przy węższym stroju wiszą bliżej: w chodzie 5,2° zamiast 5,7°, w biegu 2,9° zamiast 5,7°.
 - Koszulka pod kurtką leży na ramieniu 7,7 mm nad skórą zamiast 9,9.
 
+**Kołnierz (użytkownik, 02.01):** „kołnierz kurtki wcina się w ciało podczas celowania - rozważmy dodanie stojącego? lub inaczej zaprojektowanego kołnierza”. Przyczyny były trzy:
+- gra ugina tkaninę pod przedramionami (`cloth-room.ts`), a kołnierz miał luz do skóry, więc przy celowaniu wchodził w kark. Teraz tkanina do 11,5 cm od osi szyi się nie ugina, pełny luz wraca od 15 cm i niżej niż 10 cm pod stawem szyi. Reguła dotyczy wszystkich postaci;
+- w kołnierzu było 40 % wag barków i 34 % szyi, więc ramiona i głowa ciągnęły go w różne strony. Teraz stoi na samej klatce, razem ze skórą i metalem pod jego brzegiem (`jacket.settled`);
+- z tyłu tkanina kurtki kończyła się 4 cm niżej niż po bokach i kołnierz opadał w ostre V. Karczek jest podniesiony, a stójka (`standcollar.py`) ma z tyłu równy brzeg jak na wzorze, więcej miejsca od karku i gładki dolny szew leżący na tkaninie. Górne porty karku dalej widać nad nią.
+
+Pozy do oglądania: `pnpm podglad:postac <plik> --arkusze kolnierz` (celowanie z czterech stron, chód, bieg, postój). Test: `test_closer.py Collar`, `cloth-room.test.ts`.
+
 ## Uwagi do budowy
 - Własna postać: Seki rozpoznaje się po spince, znaku kuriera, asymetrii rękawów i fiolecie. Wszczepy rysujemy po swojemu, bez kopiowania istniejących postaci.
 - Kamera gry pokazuje głównie plecy i kark: najpierw porty na karku, tył kurtki, nogawki i buty.
