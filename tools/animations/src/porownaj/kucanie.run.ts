@@ -77,7 +77,7 @@ it("kucanie", { timeout: 900_000 }, async () => {
     }
     took.sort((a, b) => a - b);
     out[take.name] = {
-      slide: Math.round((slid / Math.max(1, gone)) * 10) / 10, deep, most: Object.fromEntries(BONES.map((b, k) => [b, most[k]])), ms: Math.round(took[took.length >> 1]! * 1000) / 1000, ...(STEADY.includes(take) ? {} : { rows }),
+      slide: Math.round((slid / Math.max(1, gone)) * 10) / 10, deep, most: Object.fromEntries(BONES.map((b, k) => [b, most[k]])), ms: Math.round(took[took.length >> 1]! * 1000) / 1000, ...(STEADY.includes(take) && !env.PORO_RUCH ? {} : { rows }),
     };
     stage.scene.getEngine().dispose();
   }

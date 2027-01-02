@@ -204,6 +204,34 @@ const legOf = (rig: CharacterRig, k: number): number => {
   const { thigh, shin } = solesOf(rig).feet[0];
   return RIG_LEG + (thigh + shin.length() - RIG_LEG) * k;
 };
+/**
+ * Crouched (`k`), the legs of `j` from the rig's hips, which stay level and square, to the clip's ankles: the clip's pelvis
+ * tips and turns under them, and by the bones' directions alone a foot came down to the ground a fifth of a second early and slid on. The knees go where
+ * the model's own thigh and shin meet.
+ */
+const ownLegs = (rig: CharacterRig, j: number[], k: number): number[] => {
+  if (k <= 0) return j;
+  const hips = [0, 12].map((at) => Vector3.FromArray(j, at)) as [Vector3, Vector3];
+  const middle = Vector3.Center(...hips);
+  const apart = Vector3.Distance(...hips) / 2;
+  for (const side of [0, 1] as const) {
+    const { thigh, shin } = solesOf(rig).feet[side];
+    const at = side * 12;
+    const share = thigh / (thigh + shin.length());
+    const hip = Vector3.Lerp(hips[side], new Vector3(middle.x + (side ? apart : -apart), middle.y, middle.z), k);
+    const knee = Vector3.FromArray(j, at + 3).subtractInPlace(hips[side]);
+    const line = Vector3.FromArray(j, at + 6).subtractInPlace(hip);
+    const far = Math.min(line.length(), 0.9999);
+    line.normalize();
+    const out = knee.subtract(line.scale(Vector3.Dot(knee, line))).normalize();
+    const along = (share ** 2 - (1 - share) ** 2 + far ** 2) / (2 * far);
+    const to = line.scaleInPlace(along).addInPlace(out.scaleInPlace(Math.sqrt(Math.max(0, share ** 2 - along ** 2))));
+    Vector3.LerpToRef(knee, to, k, to);
+    hip.toArray(j, at);
+    to.addInPlace(hip).toArray(j, at + 3);
+  }
+  return j;
+};
 
 /** Crouched, a way off the last by more than this (radians) is another way to go, not a turn on the way. */
 const ANOTHER_WAY = 0.5;
@@ -217,7 +245,7 @@ const ANKLES = [6, 7, 8, 18, 19, 20] as const;
  * Another way begun in the middle of a crouched step: it goes on from the moment of the new way's loop that has both feet nearest to where
  * they are, the one on the ground there still. Mixed over by the heading alone, a foot went from one end of its stride to the other at once.
  */
-const turnStep = (s: LegState, heading: number, shown: readonly number[]): void => {
+const turnStep = (rig: CharacterRig, s: LegState, heading: number, shown: readonly number[]): void => {
   const mix = legWeights(heading, 0, 1);
   let [best, least] = [0, Infinity];
   for (let i = 0; i < MOMENTS; i++) {
@@ -226,7 +254,7 @@ const turnStep = (s: LegState, heading: number, shown: readonly number[]): void 
     if (off < least) [best, least] = [i / MOMENTS, off];
   }
   [s.heading, s.phase] = [heading, best];
-  const at = sampleLegs(mix, best);
+  const at = ownLegs(rig, sampleLegs(mix, best), 1);
   s.left = { off: shown.map((v, k) => v - at[k]!), t: 0 };
 };
 /** `j` with what is left of the way before, which goes over `GOES_OVER`. */
@@ -259,7 +287,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   if (step && Math.hypot(step.x, step.z) > 1e-4) {
     const target = headingOf(step.x, step.z, yawOf(rig));
     const d = Math.atan2(Math.sin(target - s.heading), Math.cos(target - s.heading));
-    if (crouch > 0.5 && s.shown && Math.abs(d) > ANOTHER_WAY) turnStep(s, s.heading + d, s.shown);
+    if (crouch > 0.5 && s.shown && Math.abs(d) > ANOTHER_WAY) turnStep(rig, s, s.heading + d, s.shown);
     else s.heading += d * Math.min(1, TURN * dt);
   }
   const w = clipShare(rig, speed);
@@ -273,7 +301,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const scale = Math.abs(rig.root.scaling.y) || 1;
   const pace = rig.pace ?? 1;
   s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * legOf(rig, clamp01(crouch)) * scale);
-  const j = stepLeft(s, sampleLegs(mix, s.phase), dt);
+  const j = stepLeft(s, ownLegs(rig, sampleLegs(mix, s.phase), clamp01(crouch)), dt);
   const b = rig.body;
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
   // An older figure's shorter stride swings between standing and the clip: its bones have no turn of their own there.
