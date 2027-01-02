@@ -1,0 +1,413 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-0145-mut.json",
+ "ref": "HEAD",
+ "sha": "ed3ea2cfa396fb02636cdcdec1a4194112f4dc78",
+ "baseline": {
+  "files": 4,
+  "tests": 60,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zmiana kierunku: stopa na ziemi dostaje różnicę prędkości",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 60,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "b1f6fad273130608"
+  },
+  {
+   "name": "zmiana kierunku: stopa na ziemi rusza od razu",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 60,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "7d008f5f054044dd"
+  },
+  {
+   "name": "zmiana kierunku: wybór chwili bez różnicy stóp",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee: AssertionError: 270 degrees, at 0.5 in 0 s: expected 5.255708503697563 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "1b45ee3ef291dc9e"
+  },
+  {
+   "name": "po staniu zostaje krok sprzed zatrzymania",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 45,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/crouch-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-parts.test.ts > the stop the boot in the air steps first and in a third of a second; the other one is carried after it, as it is all but down: AssertionError: 270 degrees, at 0.4: expected 14.688373348582834 to be less than 14.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "63cedfb155f9a95f"
+  },
+  {
+   "name": "palce dłoni z kroków z karabinem",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 60,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "a6b5ceff3bd72637"
+  },
+  {
+   "name": "przerwany klęk bez przejścia",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > off the knee into a roll and on crouched: no joint jumps: AssertionError: hips: expected 8.267502714026095 to be less than 7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "83e63922fa0f7f4e"
+  },
+  {
+   "name": "klęk mimo osłony",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 60,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "eb26cbbbf8696a81"
+  },
+  {
+   "name": "zatrzymanie: stopa w powietrzu staje od razu",
+   "file": "packages/engine/src/renderer/clips/kneel-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee: AssertionError: 0 degrees, at 0.2 in 0 s: expected 6.379916460788065 to be less than 5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "e5893cfb8f1bfa1b"
+  },
+  {
+   "name": "obrót: pierwsza zawsze lewa",
+   "file": "packages/engine/src/renderer/clips/crouch-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 60,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "27bb4e829cf6a177"
+  },
+  {
+   "name": "krok zostaje po zniknięciu chodu",
+   "file": "packages/engine/src/renderer/clips/crouch-feet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > off the knee into a roll and on crouched: no joint jumps: AssertionError: knees: expected 10.393242437825979 to be less than 9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts"
+   ],
+   "key": "0f80ac2be4d7d348"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikator ADR-0145 5a",
+  "mutacje": [
+   {
+    "nazwa": "zmiana kierunku: stopa na ziemi dostaje różnicę prędkości",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "(WHOSE[n] === on ? 0 : v)",
+    "zamiana": "v",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zmiana kierunku: stopa na ziemi rusza od razu",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "if (side !== on || left.over[side] > 0) ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zmiana kierunku: wybór chwili bez różnicy stóp",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "* (WHOSE[n] === on ? 1 : IN_AIR)",
+    "zamiana": "* (WHOSE[n] === on ? IN_AIR : 1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "po staniu zostaje krok sprzed zatrzymania",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "    [s.shown, s.left] = [null, null];\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "palce dłoni z kroków z karabinem",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "low > 0 ? legWeights(...gait, 0) : mix",
+    "zamiana": "mix",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przerwany klęk bez przejścia",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "[s.cut, s.asked] = [null, s.asked ?? FADE]",
+    "zamiana": "[s.cut, s.asked] = [null, s.asked]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klęk mimo osłony",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "left > 0.99 && !rig.cover && ",
+    "zamiana": "left > 0.99 && ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zatrzymanie: stopa w powietrzu staje od razu",
+    "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+    "tekst": "side === first ? going[side].scale(one * goesOn(share)).addInPlace(stood[side]) : stood[side]",
+    "zamiana": "stood[side]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrót: pierwsza zawsze lewa",
+    "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+    "tekst": "return behind[1] > behind[0] + 1e-3 ? 1 : 0;",
+    "zamiana": "return 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krok zostaje po zniknięciu chodu",
+    "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+    "tekst": "  s.w = 0;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts"
+    ]
+   }
+  ]
+ }
+}
