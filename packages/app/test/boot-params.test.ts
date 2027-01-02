@@ -20,6 +20,7 @@ const PLAYER: BootParams = {
   models: "./models/manifest.json",
   look: null,
   shading: null,
+  pixels: null,
   textures: null,
   crowdTrial: null,
   cost: null,

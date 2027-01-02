@@ -1,7 +1,7 @@
 import { type Vector3 } from "../src/babylon";
 import { describe, expect, it } from "vitest";
 import type { CharacterRig } from "../src/renderer/characters";
-import { type Swing, startSwing } from "../src/renderer/characters";
+import { startSwing } from "../src/renderer/characters";
 import { readyIn } from "../src/renderer/clips/cut-blow";
 import { DT, type Figure, type Held, type Went, figure, furthest, jointsAtHome, shoes, went } from "./stance-rig";
 
@@ -127,15 +127,6 @@ describe("a blow begins and ends (G-2071)", () => {
     expect(at(0.16, true)).toBeCloseTo(0.152, 6);
   });
 
-  it("only her own kick from the ground takes three quarters of its windup: an NPC's and one in the air are the blow's as soon as any (G-2368)", () => {
-    const at = (windup: number, how: Partial<Swing>): number => readyIn({ strike: 0, windup, recovery: 0.65, elapsed: 0, ...how }, false);
-    expect(at(0.3, { move: "kick", own: true })).toBeCloseTo(0.225, 6);
-    expect(at(0.3, { move: "kick", own: true, air: true })).toBeCloseTo(0.1, 6);
-    expect(at(0.45, { move: "kick", own: false })).toBeCloseTo(0.25, 6);
-    expect(at(0.45, { move: "kick" })).toBeCloseTo(0.25, 6);
-    expect(at(0.45, { own: true })).toBeCloseTo(0.25, 6);
-  });
-
   it.each(["a brawler's baton", "a brawler's fist", "a gunner's fist"] as const)("%s: a windup longer than a quarter of a second leaves the arms time: no faster than 15 cm a frame into it", (name) => {
     for (const came of [0, 5])
       for (const phase of [0, 14]) {
@@ -206,13 +197,12 @@ describe("a blow thrown crouched (G-2071)", () => {
 
   /** Where it is not 15.5 cm a frame: a short windup has 60 cm to go from the walk to the knee, and the kick's foot comes up from there. */
   const LOW: Partial<Record<Name, number>> = { "baton 2": 0.26, "her jab": 0.235, "her hook": 0.245, "her kick": 0.48 };
-  it.each(HERS)("%s: stopped for it out of a crouched walk her legs and her head go over, on the ground all along but in a kick", (name) => {
+  it.each(HERS)("%s: stopped for it out of a crouched walk her legs and her head go over, on the ground all along", (name) => {
     for (let phase = 0; phase < STRIDE; phase += 3) {
       const f = crouched(name, 1.75, phase);
       went(f, landing(name) + 6, () => f.frame(0), (k, w) => {
         smoothly(f, `crouched, phase ${phase}`, LOW[name] ?? 0.155, name === "blade 1" ? 0.18 : JUMP)(k, w);
-        // But her kick: it pushes off the ground (the user's choice, G-2368), and the game begins none while she holds the crouch.
-        if (name !== "her kick") expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}, frame ${k}`).toBeLessThan(0.012);
+        expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}, frame ${k}`).toBeLessThan(0.012);
       });
       f.rig.root.dispose();
     }

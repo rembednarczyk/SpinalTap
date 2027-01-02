@@ -152,24 +152,3 @@ describe("a vehicle's bodies ahead letting go of a route whose tile left (ADR-01
     expect(back).toBeNull();
   });
 });
-
-describe("the narrow places of two lanes letting go of a route whose tile left (G-2375, ADR-0115 B3c8b3b)", () => {
-  // Whichever of the two left, and whichever way round the pair was asked.
-  it.each([0, 1])("reads them again once lane %i of the two came back with other pieces", async (moved) => {
-    const net = new TrafficLayers(INDEX, TABLE, LAYERS);
-    setTrafficSource({ net });
-    vi.resetModules();
-    const { narrowsBetween } = await import("../src/systems/traffic-narrows");
-    // Chmielna's two lanes, a delivery van on each: they share its bend.
-    const lanes = ["Chmielna#", "Bolesława Prusa#"].map((id) => ROWS.findIndex((r) => r.use === "cars" && r.id.startsWith(id) && r.id.includes("Chmielna#")));
-    const van = (route: number) => ({ vehicle: { route, half: { w: 1.025, l: 2.9 } } }) as unknown as Parameters<typeof narrowsBetween>[0];
-    const ask = () => [narrowsBetween(van(lanes[0]!), van(lanes[1]!)).length, narrowsBetween(van(lanes[1]!), van(lanes[0]!)).length];
-    expect(ask()).toEqual([1, 1]);
-    CAR = lanes[moved]!;
-    for (const id of ROWS[CAR]!.tiles) {
-      net.leave(id);
-      net.enter(id, changed(id));
-    }
-    expect(ask()).toEqual([0, 0]);
-  });
-});

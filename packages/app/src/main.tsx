@@ -80,7 +80,7 @@ const saved = reference ? deviceDefaults : loadSettings(storage, deviceDefaults)
 const settings = settingsInForce(boot, saved);
 const quality = settings.quality;
 const renderQuality = quality;
-const stage = new Stage(canvas, { reference, quality: renderQuality });
+const stage = new Stage(canvas, { reference, quality: renderQuality, ...(boot.pixels ? { pixels: boot.pixels } : {}) });
 const renderer = new BabylonRenderer(stage, gameRendererOptions(boot, document.baseURI));
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
@@ -225,7 +225,7 @@ const loop = gameLoop(browserClock, session, {
     if (session.characterScreenOpen) {
       // The preview waits for the GPU as the game does (G-029, G-031): it redraws every frame.
       if (!stage.pacer.canDraw) return;
-      preview.render(stage.engine.getDeltaTime() / 1000);
+      stage.wholeCanvas(() => preview.render(stage.engine.getDeltaTime() / 1000));
       stage.pacer.drawn();
       return;
     }
