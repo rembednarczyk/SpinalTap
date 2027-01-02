@@ -1,1 +1,3 @@
-/home/user/bin/seki-heavy timeout 900 node /tmp/claude-0/s/999399459739/scratchpad/pm/zdj.mjs /tmp/claude-0/s/999399459739/scratchpad/pm/p1d2c/dist-po /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/moje "weather=rain&look=full,postacie&crowd=off&traffic=off" 22 gra-klin,gra-ramen,ramen-34,klin-34tyl,koi-34,klin-15 /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/k.json
+. /tmp/claude-0/s/999399459739/scratchpad/pm/piksele/env.sh
+export DIST_PO=/tmp/claude-0/s/999399459739/scratchpad/pm/piksele/dist-po OUT=/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/low
+for p in 1,zwykle 0.85,skala 0.7,skala 0.6,skala; do timeout 220 node /tmp/claude-0/s/999399459739/scratchpad/pm/piksele/k2b.mjs telefon low $p twarz; done

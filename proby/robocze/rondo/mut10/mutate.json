@@ -1,0 +1,58 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rondo/mut10.json",
+ "ref": "HEAD",
+ "sha": "95816c59b033c0eba434953667d433c0cda817bb",
+ "baseline": {
+  "files": 1,
+  "tests": 23,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wpuszcza, choć za rondem brak odstępu",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected 7.14142842854285 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts"
+   ],
+   "key": "64f014c9fc458525"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Pierwszeństwo na rondzie, lądowanie przed autem z tyłu, przystanek po skręcie (G-2327, G-2341, G-2342): podłączenia i strażnicy.",
+  "mutacje": [
+   {
+    "nazwa": "wpuszcza, choć za rondem brak odstępu",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "const past = e.to - v.vehicle.s + gap;\n  for (const o of live) {\n    if (o === v || o === self",
+    "zamiana": "const past = e.to - v.vehicle.s;\n  for (const o of live) {\n    if (o === v || o === self",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ]
+   }
+  ]
+ }
+}
