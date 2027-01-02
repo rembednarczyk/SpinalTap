@@ -1,0 +1,268 @@
+diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
+index 0eb9cfeb3..204923160 100644
+--- a/packages/engine/src/renderer/character-animation.ts
++++ b/packages/engine/src/renderer/character-animation.ts
+@@ -85,6 +85,12 @@ const crouchDelta = (rig: CharacterRig, thigh: number, knee: number, lean: numbe
+ 
+ /** How far the body drops (negative) fully crouched, as the walk's crouch lays it: the height a crouch clip is scaled to (`clips/crouch-clips.ts`). */
+ export const fullCrouchDrop = (rig: CharacterRig): number => crouchDelta(rig, CROUCH_THIGH, CROUCH_KNEE, CROUCH_LEAN, CROUCH_SPREAD).y;
++/** How far a crouch of `crouch` (0..1) takes the hips down (m), the lean's share with it. */
++export const crouchSinks = (rig: CharacterRig, crouch: number): number => {
++  const c = smooth(Math.min(1, Math.max(0, crouch)));
++  const lean = CROUCH_LEAN * c;
++  return rig.legL.position.y * (1 - Math.cos(lean)) - crouchDelta(rig, CROUCH_THIGH * c, CROUCH_KNEE * c, lean, CROUCH_SPREAD * c).y;
++};
+ 
+ /** Aim and guard from the simulation (`Transform.aim`, `Transform.guard`), 0..1. */
+ export interface RigCombat {
+diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
+index 589d7c7e3..cdd82ab04 100644
+--- a/packages/engine/src/renderer/clips/body-pose.ts
++++ b/packages/engine/src/renderer/clips/body-pose.ts
+@@ -324,10 +324,12 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
+   // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
+   stepRound(rig, dt, kneelShown(rig) * left);
+   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
+-  const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+-  if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
++  const stands = left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
++  const low = Math.min(1, 2 * crouchShown(rig)) * stands;
++  const up = low > 0 ? Math.max(0, footUnder(rig)) * low : 0;
++  rig.body.position.y += up;
+   // Under way, the hips and the boots are as high as the walk has them (`crouch-tread.ts`).
+-  treadCrouched(rig, dt, goesOver(rig) ? 0 : low, kneelShown(rig));
++  treadCrouched(rig, dt, goesOver(rig) || low <= 0 ? 0 : stands, kneelShown(rig), up, c);
+   if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
+   return x;
+ };
+diff --git a/packages/engine/src/renderer/clips/crouch-feet.ts b/packages/engine/src/renderer/clips/crouch-feet.ts
+index aaed65218..f5e7ac4c8 100644
+--- a/packages/engine/src/renderer/clips/crouch-feet.ts
++++ b/packages/engine/src/renderer/clips/crouch-feet.ts
+@@ -1,3 +1,4 @@
++import type { Quaternion } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+ import { CROUCH_LEGS } from "./crouch-legs.generated";
+ import { crouchWeights } from "./crouch-walk";
+@@ -101,16 +102,26 @@ export const sampleFeet = (heading: number, phase: number): CrouchFeet => {
+ /** What a figure's legs were last laid from of the crouched walk. */
+ export interface Tread {
+   feet: CrouchFeet;
+-  /** How much of the pose the walk has (0..1), and how much of its boots' tip is left: it goes away over some frames, not at once (`treadCrouched`). */
++  /** How much of the pose the clips have (0..1), and how much of its boots' tip is left: it goes away over some frames, not at once (`treadCrouched`). */
+   w: number;
+   tipped: number;
++  /** The way down into the crouched walk or up out of it; null in it. */
++  over: Over | null;
++}
++/** Between the walk of one upright and the crouched one. */
++export interface Over {
++  /** How much of the legs is the crouched walk's (0..1), and how far down the crouch is without it. */
++  readonly low: number;
++  readonly rest: number;
++  /** The thighs' and the knees' turns without it, the left's and the right's. */
++  readonly legs: readonly (readonly [Quaternion, Quaternion])[];
+ }
+ const treads = new WeakMap<CharacterRig, Tread>();
+ export const treadOf = (rig: CharacterRig): Tread | undefined => treads.get(rig);
+ 
+-/** The walk the legs were laid from this frame, `w` of it. */
+-export const setTread = (rig: CharacterRig, feet: CrouchFeet, w: number): void => {
++/** The walk the legs were laid from this frame, `w` of the clips. */
++export const setTread = (rig: CharacterRig, feet: CrouchFeet, w: number, over: Over | null): void => {
+   const s = treads.get(rig);
+-  if (s) [s.feet, s.w] = [feet, w];
+-  else treads.set(rig, { feet, w, tipped: 0 });
++  if (s) [s.feet, s.w, s.over] = [feet, w, over];
++  else treads.set(rig, { feet, w, tipped: 0, over });
+ };
+diff --git a/packages/engine/src/renderer/clips/crouch-tread.ts b/packages/engine/src/renderer/clips/crouch-tread.ts
+index 0285351d0..72f04d1e6 100644
+--- a/packages/engine/src/renderer/clips/crouch-tread.ts
++++ b/packages/engine/src/renderer/clips/crouch-tread.ts
+@@ -1,9 +1,12 @@
+-import { Vector3 } from "../../babylon";
++import { type Quaternion, Vector3 } from "../../babylon";
++import { crouchSinks } from "../character-animation";
+ import type { CharacterRig } from "../character-rig";
+ import { solesOf } from "../soles";
+ import { tipToes } from "../toes-up";
+-import { treadOf } from "./crouch-feet";
+-import { ankleOf, ankleTipped, bootLow, hipOf, hipsAt, moveAnkle, settle } from "./ground";
++import { type Over, treadOf } from "./crouch-feet";
++import { ankleOf, ankleTipped, bootLow, footUnder, hipOf, hipsAt, moveAnkle, settle } from "./ground";
++import { turnTowards } from "./leg-pose";
++import { rotationOf } from "./pose-lay";
+ 
+ /* The hips and the boots of a figure that goes about crouched (ADR-0145 stage 5a), put where its walk's clips have them (`crouch-feet.ts`). */
+ 
+@@ -18,40 +21,69 @@ const reach = (share: number): number => {
+   const [from, most] = REACHES;
+   return share <= from ? share : most - (most - from) * Math.exp(-(share - from) / (most - from));
+ };
++/** A figure as it would be without the crouched walk: how high its hips are, its ankles and the lowest points of its boots (m). */
++interface Upright {
++  readonly hips: number;
++  readonly ankles: readonly [number, number];
++  readonly boots: readonly [number, number];
++}
++const uprightOf = (rig: CharacterRig, { legs, rest }: Over, crouch: number, up: number): Upright => {
++  const nodes = [[rig.legL, rig.kneeL], [rig.legR, rig.kneeR]] as const;
++  const now = nodes.map((n) => n.map((k) => rotationOf(k).clone()));
++  const y = rig.body.position.y;
++  const turn = (to: readonly (readonly Quaternion[])[]): void => nodes.forEach((n, side) => n.forEach((k, i) => turnTowards(k, to[side]![i]!, 1)));
++  turn(legs);
++  rig.body.position.y += crouchSinks(rig, crouch) - crouchSinks(rig, rest) - up;
++  rig.body.position.y += Math.max(0, footUnder(rig)) * Math.min(1, 2 * rest);
++  const out: Upright = { hips: hipsAt(rig), ankles: [ankleOf(rig, 0).y, ankleOf(rig, 1).y], boots: [bootLow(rig, 0), bootLow(rig, 1)] };
++  turn(now);
++  rig.body.position.y = y;
++  return out;
++};
++/** How far down the hips are, `low` of the way: the knees bend evenly, and so the hips go slowly at first. */
++const sinks = (low: number): number => 1 - Math.cos((low * Math.PI) / 2);
++const between = (a: number, b: number, k: number): number => a + (b - a) * k;
++
+ const to = new Vector3();
+ const hip = new Vector3();
+ /**
+  * Puts the hips as high as the walk has them and the boots as far off the ground, `w` of what the legs have of it. Up from the knee (`kneel`, 0..1, how
+  * far down on it she still is) the walk has the rest only.
+  */
+-export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: number): void => {
++export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: number, up = 0, crouch = 1): void => {
+   const s = treadOf(rig);
+   if (!s) return;
+   const stands = s.w * w;
+   const k = stands * (1 - kneel);
+-  s.tipped = Math.max(k, s.tipped - dt / TIP_GOES);
++  const low = s.over?.low ?? 1;
++  const from = s.over && stands >= 1e-3 ? uprightOf(rig, s.over, crouch, up) : null;
++  s.tipped = Math.max(k * low, s.tipped - dt / TIP_GOES);
+   s.w = 0;
+   tipToes(rig, s.feet.tip, s.tipped);
+   if (stands < 1e-3) return;
+   const soles = solesOf(rig);
+   const leg = soles.feet[0].thigh + soles.feet[0].shin.length();
+   const flat = (soles.feet[0].ankle + soles.feet[1].ankle) / 2;
+-  rig.body.position.y += (s.feet.high * leg + flat - hipsAt(rig)) * k;
++  const high = s.feet.high * leg + flat;
++  rig.body.position.y += ((from ? between(from.hips, high, sinks(low)) : high) - hipsAt(rig)) * k;
++  const deep = (side: 0 | 1): number => (from ? Math.min(0, from.boots[side]) * (1 - low) : 0);
+   for (const side of [0, 1] as const) {
+     const { thigh, shin } = soles.feet[side];
+     const goes = ankleOf(rig, side);
+     hipOf(rig, side, hip);
+     // The shin leans otherwise over an ankle put elsewhere, and the boot with it: once more for that.
+     for (let i = 0; i < 2; i++) {
+-      goes.y = s.feet.lift[side] * leg + ankleTipped(rig, side, s.feet.tip[side]);
++      const walks = s.feet.lift[side] * leg + ankleTipped(rig, side, s.feet.tip[side]);
++      goes.y = from ? between(from.ankles[side], walks, low) : walks;
+       goes.subtractToRef(hip, to);
+       const far = to.length() / (thigh + shin.length());
+-      to.scaleInPlace(reach(far) / far).addInPlace(hip);
++      to.scaleInPlace(between(1, reach(far) / far, low)).addInPlace(hip);
+       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k));
+     }
+     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
+-    for (let i = 0; i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
++    for (let i = 0; i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, deep(side) - bootLow(rig, side)), 0));
+   }
+   // A leg too short for it, or half way between the knee and the walk, had both boots up to 3 cm over the ground: the hips come down for the lower one.
+-  settle(rig, Math.max(LETS, Math.min(...s.feet.lift) * leg), stands);
++  const over = Math.max(LETS, Math.min(...s.feet.lift) * leg);
++  settle(rig, from ? between(Math.min(...from.boots), over, low) : over, stands);
+ };
+diff --git a/packages/engine/src/renderer/clips/leg-pose.ts b/packages/engine/src/renderer/clips/leg-pose.ts
+index 23e225aaa..5de711018 100644
+--- a/packages/engine/src/renderer/clips/leg-pose.ts
++++ b/packages/engine/src/renderer/clips/leg-pose.ts
+@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+ import { layFingers } from "../finger-pose";
+ import { solesOf } from "../soles";
+-import { type CrouchFeet, sampleFeet, setTread } from "./crouch-feet";
++import { type CrouchFeet, type Over, sampleFeet, setTread } from "./crouch-feet";
+ import { crouchWeights, strideOf } from "./crouch-walk";
+ import { sampleFingers } from "./finger-sample";
+ import { fullLeg, layFeet } from "./full-pose";
+@@ -222,8 +222,7 @@ const STRAIGHTEST = 0.975;
+  * tips and turns under them, and by the bones' directions alone a foot came down to the ground a fifth of a second early and slid on. The knees go where
+  * the model's own thigh and shin meet.
+  */
+-const ownLegs = (rig: CharacterRig, j: number[], k: number): number[] => {
+-  if (k <= 0) return j;
++const ownLegs = (rig: CharacterRig, j: number[]): number[] => {
+   const hips = [0, 12].map((at) => Vector3.FromArray(j, at)) as [Vector3, Vector3];
+   const middle = Vector3.Center(...hips);
+   const apart = Vector3.Distance(...hips) / 2;
+@@ -231,21 +230,18 @@ const ownLegs = (rig: CharacterRig, j: number[], k: number): number[] => {
+     const { thigh, shin } = solesOf(rig).feet[side];
+     const at = side * 12;
+     const share = thigh / (thigh + shin.length());
+-    const hip = Vector3.Lerp(hips[side], new Vector3(middle.x + (side ? apart : -apart), middle.y, middle.z), k);
++    const hip = new Vector3(middle.x + (side ? apart : -apart), middle.y, middle.z);
+     const knee = Vector3.FromArray(j, at + 3).subtractInPlace(hips[side]);
+     const line = Vector3.FromArray(j, at + 6).subtractInPlace(hip);
+-    const far = Math.min(line.length(), 0.9999 + (STRAIGHTEST - 0.9999) * k);
++    const far = Math.min(line.length(), STRAIGHTEST);
+     line.normalize();
+     line.scale(far).addInPlace(hip).toArray(j, at + 6);
+     // A leg nearly in line with its knee has no side to speak of: ahead.
+-    knee.z += KNEES_AHEAD * k;
++    knee.z += KNEES_AHEAD;
+     const out = knee.subtract(line.scale(Vector3.Dot(knee, line))).normalize();
+-    knee.z -= KNEES_AHEAD * k;
+     const along = (share ** 2 - (1 - share) ** 2 + far ** 2) / (2 * far);
+-    const to = line.scaleInPlace(along).addInPlace(out.scaleInPlace(Math.sqrt(Math.max(0, share ** 2 - along ** 2))));
+-    Vector3.LerpToRef(knee, to, k, to);
+     hip.toArray(j, at);
+-    to.addInPlace(hip).toArray(j, at + 3);
++    line.scaleInPlace(along).addInPlace(out.scaleInPlace(Math.sqrt(Math.max(0, share ** 2 - along ** 2)))).addInPlace(hip).toArray(j, at + 3);
+   }
+   return j;
+ };
+@@ -353,15 +349,16 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
+   const gait = [s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0] as const;
+   const mix = legWeights(...gait, tread);
+   s.phase += rateOf(mix) * dt;
+-  const legs = sampleLegs(mix, s.phase);
++  const legs = sampleLegs(low > 0 ? crouchWeights(s.heading) : mix, s.phase);
+   const feet = low > 0 ? sampleFeet(s.heading, s.phase) : null;
+   if (feet) {
+     stepLeft(s, legs, feet, dt);
+-    setTread(rig, feet, low * w);
+   }
+   const rows = feet && low > 0.5 ? rowsOf(legs, feet) : null;
+   s.shown = rows && { rows, goes: joined(rows, s.shown?.rows ?? rows, (a, b) => (dt > 0 ? (a - b) / dt : 0)) };
+-  const j = ownLegs(rig, legs, low);
++  if (low > 0) ownLegs(rig, legs);
++  const rest = low > 0 && low < 1 ? sampleLegs(mix.filter(([c]) => !crouchWeights(s!.heading).some(([x]) => x === c)), s.phase) : null;
++  const j = rest ? rest.map((v, i) => v + low * legs[i]!) : legs;
+   const b = rig.body;
+   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
+   // An older figure's shorter stride swings between standing and the clip: its bones have no turn of their own there.
+@@ -369,8 +366,21 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
+   const full = all && { chest: all.chest, turns: { ...all.turns, share: all.turns.share * by } };
+   layFeet(rig, full && full.turns, w, all?.rise);
+   const turn = full && unlean.multiply(full.chest);
++  const nodes = [[rig.legL, rig.kneeL], [rig.legR, rig.kneeR]] as const;
+   const whole = (side: 0 | 1): Parameters<typeof poseLeg>[7] => (full ? (along) => fullLeg(full.turns, side, turn!, along) : undefined);
+-  poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace, whole(0));
+-  poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace, whole(1));
++  const lay = (from: number[]): void => {
++    poseLeg(rig.legL, rig.kneeL, from, 0, w, unlean, pace, whole(0));
++    poseLeg(rig.legR, rig.kneeR, from, 12, w, unlean, pace, whole(1));
++  };
++  let over: Over | null = null;
++  if (rest) {
++    const read = () => nodes.map((n) => n.map((k) => k.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(k.rotation.x, k.rotation.y, k.rotation.z)) as [Quaternion, Quaternion]);
++    const was = read();
++    lay(rest.map((v) => v / (1 - low)));
++    over = { low, rest: (clamp01(crouch) * (1 - tread)) / (1 - low), legs: read() };
++    nodes.forEach((n, side) => n.forEach((k, i) => turnTowards(k, was[side]![i]!, 1)));
++  }
++  lay(j);
++  if (feet) setTread(rig, feet, w, over);
+   layFingers(rig, stepFingers(low > 0 ? legWeights(...gait, 0) : mix, s.phase, rig.hands.fingers), w, w);
+ };

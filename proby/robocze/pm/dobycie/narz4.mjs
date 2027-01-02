@@ -31,6 +31,7 @@ try {
   for (const [n, s] of Object.entries(shots)) {
     if (names.length && !names.some((x) => n.startsWith(x))) continue;
     const t = Date.now();
+    if (s.vm) { writeFileSync(join(out, n + ".json"), JSON.stringify(await pg.evaluate((q) => window.kab.vm(q), s))); console.log(n, "vm"); continue; }
     if (s.fpp) { const u = await pg.evaluate((q) => window.kab.fpp(q), s); writeFileSync(join(out, n + ".json"), JSON.stringify(u)); console.log(n, "fpp", u.length); continue; }
     if (s.trace) { const u = await pg.evaluate((q) => window.kab.trace(q), s); writeFileSync(join(out, n + ".json"), JSON.stringify(u)); console.log(n, "slad", Math.round((Date.now() - t) / 1000), "s"); continue; }
     mkdirSync(join(out, n), { recursive: true }); let q = 0; const every = s.total <= 24 ? s.total : 24;

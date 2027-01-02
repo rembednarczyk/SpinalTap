@@ -1,0 +1,52 @@
+diff --git a/e2e/npr-perf.spec.ts b/e2e/npr-perf.spec.ts
+index 7c8c4b179..a767ffafd 100644
+--- a/e2e/npr-perf.spec.ts
++++ b/e2e/npr-perf.spec.ts
+@@ -50,9 +50,14 @@ function within(scene: string, sample: Awaited<ReturnType<typeof perf>>) {
+ /**
+  * A new game in TPP, frozen: the simulation steps only from the test. Started as soon as the title
+  * shows, its buttons pressed in the page (G-1166): the title's backdrop compiling and Playwright's
+- * clicks behind it took about 90 s, and the scenes' start ran past the 90 s limit.
++ * clicks behind it took about 90 s, and the scenes' start ran past the 90 s limit. The mouse is never taken (G-2215):
++ * asked for it, headless Chromium sent the page mouse moves of its own in an endless loop (90 000 in ten seconds), which
++ * held more than one of CI's four cores through the scene, and the frames SwiftShader draws on them took up to twice as long.
+  */
+ const startTpp = async (page: Page, query: string) => {
++  await page.addInitScript(() => {
++    Element.prototype.requestPointerLock = () => Promise.reject(new DOMException("no mouse in a frozen game", "NotAllowedError"));
++  });
+   await page.goto(query);
+   await startNewGame(page);
+   await waitForPlay(page);
+@@ -189,7 +194,7 @@ const SETTLING = { width: 320, height: 180 };
+  * as the hour, and on the night after the shopper's morning the named car is elsewhere. Her scene puts the world back to
+  * 21:00 itself (`jump`), and either runs alone as well. It settles at 320 x 180, and only its two shots are drawn whole
+  * (G-2215): a frame of the square at 1280 x 720 takes SwiftShader 4-6 s of all four cores on CI's machines, and the scene
+- * drew some eight of them, so with a part of the cores busy elsewhere it ran past the 90 s.
++ * drew some eight of them.
+  */
+ test.describe("the cars at night and the shopper by day, one game", () => {
+   let page: Page;
+@@ -304,10 +309,11 @@ test.describe("the cars at night and the shopper by day, one game", () => {
+     });
+     expect(found, "a shopper walking with her shopping").toBe(true);
+     await page.setViewportSize(SHOT);
+-    const shot = await page.evaluate(async () => {
++    const shot = await page.evaluate(async (width) => {
+       const s = window.__seki!;
+       const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+-      // A whole frame at the shot's size, and the city settled in it.
++      // A whole frame at the shot's size, and the city settled in it. The canvas follows the window some frames later.
++      while (document.querySelector("canvas")!.width !== width) await frame();
+       const from = s.frames!();
+       while (!(s.frames!() > from && s.citySettled())) await frame();
+       const first = s.capture!();
+@@ -326,7 +332,7 @@ test.describe("the cars at night and the shopper by day, one game", () => {
+       let moved = 0;
+       for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!)) > 51) moved++;
+       return { first, moved: moved / (a.length / 4) };
+-    });
++    }, SHOT.width);
+     // The signs' flicker and the skyline's lights still run on the frames' clock: a few pixels far off (some 10 of 921 600).
+     expect(shot.moved).toBeLessThan(0.0005);
+     expect(Buffer.from(shot.first.slice(shot.first.indexOf(",") + 1), "base64")).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
