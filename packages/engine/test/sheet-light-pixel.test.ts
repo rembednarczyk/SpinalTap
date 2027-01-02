@@ -77,6 +77,26 @@ describe("the shadows thrown", () => {
     expect(of(own, city)).toEqual(share(SHEET_TONES.cloth.shade, SHEET_TONES.cloth.light));
   });
 
+  it("of its own is not the surface's that the sun falls on flat, and is of what stands a hand's width off it", () => {
+    // The map's texel is 2.7 cm and its depth 199 m, as in the game on a computer; its bias is the sun's, and the sun stands straight up.
+    const [texel, range, bias] = [56 / 2048, 199, 0.0012];
+    const shadowMatrix = [[1 / 28, 0, 0, 0], [0, 0, 2 / range, 0], [0, 1 / 28, 0, 0], [0, 0, 0, 1]];
+    /** Whether what casts so far before it (m, along the sun) lays a shadow on a surface turned so far to the sun. */
+    const casts = (up: number, before: number) => {
+      const w = { vNormal: unit([0, up, Math.sqrt(1 - up * up)]), sunDir: [0, 1, 0], shadowParams: [bias, 1 / 2048, 1], shadowMatrix };
+      const [free, own] = [0, before / range].map((d) => paint({ with: { ...w, vShadowPos: [0, 0, (0.5 + d) * 2 - 1, 1] } })[0]!) as [number, number];
+      return own < free * 0.7;
+    };
+    for (const up of [0.13, 0.16, 0.2]) {
+      const over = (texels: number) => texels * texel * (Math.sqrt(1 - up * up) / up);
+      // The depth the surface itself has over the texels the filter reads, and past it.
+      expect([casts(up, over(3.9)), casts(up, over(4.1))]).toEqual([false, true]);
+      expect(casts(up, 0.12 / up)).toBe(true);
+    }
+    // Turned more to the sun it is as it was: 0.0012 of the depth past the bias.
+    for (const up of [0.3, 0.6, 1]) expect([casts(up, 2 * bias * range * 0.98), casts(up, 2 * bias * range * 1.02)]).toEqual([false, true]);
+  });
+
   it("of its own count only where it is turned to the sun, by 0.1 and more", () => {
     // Both lit by the key; the sun straight up.
     const t = (up: number) => { const n = unit([0, up, Math.sqrt(1 - up * up)]), w = { vNormal: n, sunDir: [0, 1, 0], shadowParams: [0, 0.001, 1] }; return [0.5008, 0.5016].map((d) => paint({ with: { ...w, vShadowPos: [0, 0, d * 2 - 1, 1] } })[0]!); };

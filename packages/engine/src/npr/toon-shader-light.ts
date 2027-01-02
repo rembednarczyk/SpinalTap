@@ -152,6 +152,7 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
   turn += (mapped - 128.0) / ${f(S.map)};
 #endif
   float soft = max(0.012, fwidth(turn) * 0.7);
+  ownBias = ownBiasAt(dot(n, sun));
   vec2 thrown = moonShadow();
   // Read by the leaves' light (\`leaf-light.ts\`), whose code the crowd's material has too.
   float moonCast = min(thrown.x, thrown.y);
