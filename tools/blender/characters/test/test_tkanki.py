@@ -1,4 +1,4 @@
-"""Tests of the soft tissue's bones and weights (ADR-0132 E3d); numpy and scipy, so not in CI:
+"""Tests of the soft tissue's bones and weights (ADR-0132 E3d); numpy and scipy; in CI by the job "Models in Python":
 
     python3 -I tools/blender/characters/test/test_tkanki.py [Numbers]     (`Built`: two builds of a dressed body, half a minute)
 """

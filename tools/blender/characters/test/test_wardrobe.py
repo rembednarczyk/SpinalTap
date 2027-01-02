@@ -25,6 +25,9 @@ import wholebody  # noqa: E402
 import zones  # noqa: E402
 from model import BODY, Figure, Part, normals, pieces  # noqa: E402
 
+sys.path.append(HERE)
+from test_sewing import Sewing  # noqa: E402, F401  (the work on a plain pipe, run from here too)
+
 FILE = os.path.join(wholebody.MODELS, 'seki.vrm')
 RUNS = {'Shoes_01': (0, 1352), 'Accessory_02': (1352, 1128), 'Accessory_01': (2480, 950)}  # as `wardrobe.counted` finds them in the build
 
@@ -58,13 +61,13 @@ def in_file(mesh):
     return np.concatenate([g.array(q['attributes']['POSITION']) for m in g.json['meshes'] if m['name'] == mesh for q in m['primitives']])
 
 
-def sewn(*names):
+def sewn(*names, rounds=4):
     """Those garments of the game's figure, and the whole figure."""
     figure = game()
     real = {k: getattr(wardrobe, k) for k in ('shirt', 'legwear', 'boots', 'coat', 'ROUNDS')}
     stands = {'bluzka': 'shirt', 'spodnie': 'legwear', 'buty': 'boots', 'kurtka': 'coat'}
     try:
-        wardrobe.ROUNDS = 4
+        wardrobe.ROUNDS = rounds
         for name, key in stands.items():
             if name not in names:
                 dummy = figure.unseen[0]
@@ -301,6 +304,40 @@ class Trousers(Worn):
         for z in (-.06, -.02, .02, .05):
             self.within(up(*self.skin, z) - up(self.cloth.p, self.cloth.t, z), .002, .025, z)
 
+    def test_fork_only_comes_down(self):
+        for x, y, z in ((.002, .78, -.06), (.044, .78, -.06), (.002, .741, -.06), (.002, .78, -.041)):
+            np.testing.assert_allclose(wardrobe.fork(np.array([(x, y, z), (-x, y, z)])), [[0, 1, 0]] * 2, atol=.01)
+        for x, y, z in ((.060, .78, -.06), (.002, .72, -.06), (.002, .78, -.020)):  # half way out of it
+            np.testing.assert_allclose(wardrobe.fork(np.array([(x, y, z), (-x, y, z)])), [[.5, 1, .5]] * 2, atol=.01)
+        for x, y, z in ((.076, .78, -.06), (.002, .699, -.06), (.002, .78, .001)):
+            np.testing.assert_allclose(wardrobe.fork(np.array([(x, y, z), (-x, y, z)])), 1, atol=.01)
+        real, moved = wardrobe.over, []
+
+        def seen(part, *rest):
+            was = part.p.copy()
+            real(part, *rest)
+            moved.append(part.p[(k := wardrobe.fork(was)[:, 0] < .02)] - was[k])
+        wardrobe.over = seen
+        try:
+            sewn('spodnie', rounds=8)  # in four it has not gone anywhere yet
+        finally:
+            wardrobe.over = real
+        self.assertEqual([len(q) > 100 for q in moved], [True])
+        self.assertLess(np.hypot(moved[0][:, 0], moved[0][:, 2]).max(), .004)  # 9 mm where it may go every way
+        self.assertGreater(np.abs(moved[0][:, 1]).max(), .008)
+
+    def test_pocket_moves_out_with_the_cloth(self):
+        cloth = game().parts['dol']
+        kind = pieces(cloth)
+        was = wardrobe.piece(cloth, kind != np.bincount(kind).argmax())
+        mine = garment(self.figure, 'spodnie')[0]
+        kind = pieces(mine)
+        now = [q for q in (wardrobe.piece(mine, kind == k) for k in np.unique(kind)) if len(q.t) == len(was.t) and len(q.p) == len(was.p)]
+        self.assertEqual(len(now), 1)
+        moved = np.linalg.norm(now[0].p - was.p, axis=1)
+        self.within(moved.max(), .0030, .0055)
+        self.within(np.median(moved), .0003, .0007)
+
     def test_pads_move_out_with_the_cloth(self):
         first, many = RUNS['Accessory_02']
         was = wardrobe.piece(game().parts[f'reszta {BODY}'], slice(first, first + many))
@@ -365,6 +402,20 @@ class Boots(Worn):
         far, near = self.at(.236)
         self.within(np.nanmedian(far - near), .0020, .0034)
 
+    def test_inside_is_five_centimetres_deep(self):
+        thick = lambda y: np.nanmedian(np.subtract(*self.at(y)))
+        self.within(thick(.192), .0020, .0034, 'the cuff')   # its edge is at .238
+        self.within(thick(.130), .0010, .0018, 'the shaft')  # and the shaft's at .178
+        self.assertLess(thick(.118), .0004)
+
+    def test_sole_has_no_inside(self):
+        many = lambda q: sorted((round(float(q.p[q.t[k == i], 1].max()), 2), int((k == i).sum())) for k in [pieces(q)] for i in np.unique(k))
+        was, now = many(self.was), many(self.now)
+        self.assertEqual(now[:2], was[:2])
+        self.assertEqual([y for y, _ in was], [.03, .03, .18, .18, .24, .24])
+        for (_, before), (_, after) in zip(was[2:], now[2:]):
+            self.assertGreater(after, before * 1.5)
+
 
 class Jacket(Worn):
     @classmethod
@@ -395,73 +446,29 @@ class Jacket(Worn):
         self.within(line[0].p[:, 1].mean(), .9346, .9364)
         self.assertLess(colour(line[0]).max(), 80)
 
+    def test_belt_stays_a_layer_of_its_own(self):
+        marks = garment(self.figure, 'kurtka')[1]
+        kind = pieces(marks)
+        self.assertEqual(sorted(round(float(marks.p[marks.t[kind == k], 1].max()), 2) for k in np.unique(kind)), [1.19, 1.23])  # the sign and the tape; the belt's highest place is .94
+        self.assertEqual(len(marks.t), 226)
+
+    def test_turned_in_edge_goes_up_behind_the_hem(self):
+        kind = pieces(self.top)
+        was = wardrobe.piece(self.top, kind == np.bincount(kind).argmax())
+        own, at = sewing.welded(was.p)
+        edge = was.p[at][np.unique(sewing.rims(own[was.t]))]
+        edge = edge[(edge[:, 1] < 1) & (np.abs(edge[:, 0]) > .08)]  # the small of the back comes nearer too
+        self.assertGreater(len(edge), 10)
+        far, k = cKDTree(self.cloth.p[:, [0, 2]]).query(edge[:, [0, 2]])
+        self.assertLess(far.max(), 1e-4)
+        self.within(np.median(self.cloth.p[k, 1] - edge[:, 1]), .0022, .0038)
+
     def test_hem_lies_closer_over_the_small_of_the_back(self):
         kind = pieces(self.top)
         was = wardrobe.piece(self.top, kind == np.bincount(kind).argmax())
         back = lambda q, x, y: .3 - wholebody.kneepads.hit(np.array([x + 1e-4, y, .3]), np.array([0, 0, -1.]), q.p, q.t)
         for x, y, low, high in ((0, .950, .0060, .0092), (0, .992, -.0005, .0022), (.085, .950, -.0006, .0010)):
             self.within(back(was, x, y) - back(self.cloth, x, y), low, high, (x, y))
-
-
-def tube(radius, low, high, step=.004, round_=64):
-    at, turn = np.arange(low, high + 1e-9, step), np.linspace(0, 2 * np.pi, round_, endpoint=False)
-    p = np.array([(radius * np.sin(a), y, radius * np.cos(a)) for y in at for a in turn])
-    i, k = np.meshgrid(np.arange(len(at) - 1), np.arange(round_), indexing='ij')
-    a, b = (i * round_ + k).ravel(), (i * round_ + (k + 1) % round_).ravel()
-    t = np.concatenate([np.stack([a, b, a + round_], 1), np.stack([b, b + round_, a + round_], 1)])
-    n = len(p)
-    return Part(p, normals(p, t), np.full((n, 2), .5), np.zeros((n, 4), int), np.tile([1., 0, 0, 0], (n, 1)), t, Image.new('RGBA', (64, 64), (180, 170, 160, 255)), 'rura')
-
-
-class Sewing(unittest.TestCase):
-    """A pipe of cloth, 6 cm wide and 10 long."""
-    def setUp(self):
-        self.pipe = tube(.06, 0, .10)
-        self.r = lambda p: np.linalg.norm(p[:, [0, 2]], axis=1)
-
-    def test_lined_to_a_depth(self):
-        q = sewing.lined(self.pipe, np.array([.25, .25]))
-        inside = q.p[self.r(q.p) < .0595]
-        np.testing.assert_allclose(self.r(inside), .057, atol=.0002)
-        self.assertAlmostEqual(inside[inside[:, 1] < .05, 1].max(), .036, delta=.0021)   # 34 mm deep, to the next row
-        self.assertAlmostEqual(inside[:, 1].min(), .0008, delta=.0001)                   # its end stands a little behind the edge
-        self.assertEqual(self.r(q.p).max(), self.r(self.pipe.p).max())
-
-    def test_lined_all_over_thins_away_from_the_edge(self):
-        q = sewing.lined(self.pipe, np.array([.25, .25]), deep=None)
-        inside = lambda y: self.r(q.p[(np.abs(q.p[:, 1] - y) < .001) & (self.r(q.p) < .0595)]).mean()
-        for y, want in ((.0008, .0570), (.012, .0579), (.048, .0588)):
-            self.assertAlmostEqual(inside(y), want, delta=.0002)
-        self.assertEqual(len(sewing.rims(sewing.welded(q.p)[0][q.t])), 0)
-
-    def test_line_beside_an_edge(self):
-        own, at = sewing.welded(self.pipe.p)
-        rows = sewing.loops(sewing.rims(own[self.pipe.t]))
-        self.assertEqual(sorted(len(r) for r in rows), [64, 64])
-        for row in rows:
-            low = self.pipe.p[at][row][:, 1].mean() < .05
-            line = sewing.along_edge(self.pipe, row, .011)
-            self.assertEqual(len(line), 64)
-            np.testing.assert_allclose(line[:, 1], .011 if low else .089, atol=1e-4)
-            band = sewing.ribbon(self.pipe, line, .0024, np.array([.1, .1]))
-            np.testing.assert_allclose(np.linalg.norm(band.p[:64] - band.p[64:], axis=1), .0024, atol=1e-6)
-            np.testing.assert_allclose(self.r(band.p), .0608, atol=.0002)
-            out = np.cross(band.p[band.t[:, 1]] - band.p[band.t[:, 0]], band.p[band.t[:, 2]] - band.p[band.t[:, 0]])
-            self.assertTrue(((out * band.p[band.t[:, 0]] * [1, 0, 1]).sum(1) > 0).all())
-
-    def test_cut_keeps_the_side_the_line_asks_for(self):
-        q = sewing.clipped(self.pipe, lambda p: p[:, 1] - .0311)
-        self.assertAlmostEqual(q.p[:, 1].min(), .0311, 4)
-        self.assertAlmostEqual(q.p[:, 1].max(), .10, 6)
-
-    def test_plain_place_is_even_all_round(self):
-        a = np.zeros((64, 64, 3), np.uint8)
-        a[2:12, 2:12], a[30:60, 30:60] = (100, 100, 100), (104, 104, 104)   # the nearer colour has too small a place
-        self.pipe.image = Image.fromarray(a)
-        u, v = sewing.plain(self.pipe, np.array([100., 100, 100])) * 64
-        self.assertTrue(38 < u < 52 and 38 < v < 52, (u, v))
-        with self.assertRaises(ValueError):
-            sewing.plain(self.pipe, np.array([255., 255, 0]))
 
 
 if __name__ == '__main__':
