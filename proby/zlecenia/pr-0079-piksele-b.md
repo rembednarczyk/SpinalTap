@@ -10,4 +10,4 @@
 
 **Ocena obrazu przy 0,85:** 8, 7, 8, 7, 9.
 
-**Nie sprawdzono:** gry w przeglądarce po domknięciu (shader ma ten sam tekst co na zdjęciach), milisekund na telefonie, migotania w dłuższym ruchu, pełnych testów i e2e (liczy CI).
+**Gra w przeglądarce po domknięciu (kontrola, bez karty graficznej):** `low` z 0,85 i `high` z 0,7: start, widok z oczu, skaner, menu postaci, obrót ekranu, zmiana okna, suwak i utrata kontekstu działają; mapa sprawdzona na `low`, lalka na `high`. **Nie sprawdzono:** milisekund na telefonie, migotania w dłuższym ruchu, całego przebiegu `?koszt=moc` w przeglądarce. Pełne testy i e2e liczy CI.
