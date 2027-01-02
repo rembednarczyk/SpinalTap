@@ -82,6 +82,7 @@ describe("the lines that lie behind", () => {
 });
 
 describe("the lines of a figure farther off", () => {
+  const TORSO = { toonSource: { preset: "importedCharacter", source: { tone: "cloth" } } };
   it("are whole from 0.36 of a pixel, gone at 0.22, and go out smoothly between", () => {
     // 3 mm under a lens of 2 in a picture of 720 lines: 2.16 / d of a pixel.
     const at = (px: number) => lineShare(2.16 / px, 2, 720);
@@ -96,7 +97,32 @@ describe("the lines of a figure farther off", () => {
     expect(lineShare(8, 2, 360)).toBeCloseTo(lineShare(16, 2, 720), 9);
   });
 
-  const TORSO = { toonSource: { preset: "importedCharacter", source: { tone: "cloth" } } };
+  it("go out nearer on low: whole from 0.55 of a pixel, gone at 0.4", () => {
+    const at = (px: number) => lineShare(2.16 / px, 2, 720, false);
+    expect([at(0.56), at(0.39)]).toEqual([1, 0]);
+    expect([at(0.54), at(0.41)].map((s) => s > 0 && s < 1)).toEqual([true, true]);
+    expect(at(0.475)).toBeCloseTo(0.5, 6);
+  });
+
+  it("know low by the line-art pass it goes without", () => {
+    /** The line of a figure five metres off in the materials of a picture of 720 lines. */
+    const drawnWith = (lineArt: boolean) => {
+      const scene = new Scene(new NullEngine({ renderWidth: 1280, renderHeight: 720, textureSize: 512, deterministicLockstep: false, lockstepMaxSteps: 1 })), seen: number[] = [];
+      const camera = new FreeCamera("eye", new Vector3(0, 0, -5.5), scene), mesh: Mesh = MeshBuilder.CreateBox("torso", { size: 0.2 }, scene);
+      camera.fov = 0.9;
+      camera.getViewMatrix(true);
+      mesh.computeWorldMatrix(true);
+      mesh.material = new StandardMaterial("m", scene);
+      [mesh.metadata, mesh.outlineWidth] = [TORSO, SHEET_OUTLINE_WIDTH];
+      scene.getOutlineRenderer().render = () => void seen.push(mesh.outlineWidth);
+      new ToonMaterials(scene, undefined, null, undefined, lineArt);
+      scene.getOutlineRenderer().render(mesh.subMeshes[0]!, {} as never, false);
+      return seen;
+    };
+    expect(drawnWith(true)).toEqual([SHEET_OUTLINE_WIDTH]);
+    expect(drawnWith(false)[0]).toBeLessThan(SHEET_OUTLINE_WIDTH / 4);
+  });
+
   /** A figure with one mesh, 1.5 m up on a bone, in a picture of 720 lines: the widths its line was drawn with, a frame each `at` metres off. */
   const figure = (width = SHEET_OUTLINE_WIDTH, metadata: object | null = TORSO) => {
     const scene = new Scene(new NullEngine({ renderWidth: 1280, renderHeight: 720, textureSize: 512, deterministicLockstep: false, lockstepMaxSteps: 1 }));

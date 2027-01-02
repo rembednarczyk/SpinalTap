@@ -122,7 +122,7 @@ export class ToonMaterials {
     readonly sheet = true,
   ) {
     letClothGive();
-    if (sheet) drawSheetLinesBehind(scene);
+    if (sheet) drawSheetLinesBehind(scene, lineArt);
     this.mirrorsItself = !lineArt;
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
