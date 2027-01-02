@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { solesOf } from "../soles";
+import { type CrouchFeet, sampleFeet, setTread } from "./crouch-feet";
 import { crouchWeights, strideOf } from "./crouch-walk";
 import { sampleFingers } from "./finger-sample";
 import { fullLeg, layFeet } from "./full-pose";
@@ -143,13 +144,19 @@ export const swing = (dir: Vector3): Quaternion => {
   return q;
 };
 
+/** What a crouched step shows, in rows: the ankles' x y z from the hips, the left's and the right's, and the boots' heights and tips; the knees from the hips and the hips' height. */
+interface StepRows {
+  readonly feet: readonly number[];
+  readonly knees: readonly number[];
+}
 interface LegState {
   phase: number;
   heading: number;
   at: { x: number; z: number } | null;
-  /** The ankles as last shown from the clips and the knees from the hips (the left's x y z, the right's), and what is left of them in a step that goes on another way (`turnStep`): how far each is off the clip's and how far over that is, 0..1. */
-  shown: { readonly ankles: readonly number[]; readonly knees: readonly number[] } | null;
-  left: { readonly ankles: readonly number[]; readonly knees: readonly number[]; readonly over: [number, number]; bent: number } | null;
+  /** The step as last shown and how fast each of it goes (a second). */
+  shown: { readonly rows: StepRows; readonly goes: StepRows } | null;
+  /** What is left of it in a step that goes on another way (`turnStep`): how far each was off the new one and how much faster it went, and how far over that is, 0..1. */
+  left: { readonly off: StepRows; readonly faster: StepRows; readonly over: [number, number]; bent: number } | null;
 }
 const states = new WeakMap<CharacterRig, LegState>();
 /** Where the figure's legs are in their loop (0..1 and on) and the heading they step to, once it has stepped. */
@@ -208,6 +215,8 @@ const legOf = (rig: CharacterRig, k: number): number => {
 };
 /** How much further ahead than in the clip a crouched knee is looked for (leg lengths). */
 const KNEES_AHEAD = 0.15;
+/** A crouched leg is no straighter than this (a share of its length): with its knee quite in line, which side it bends to next is anyone's guess. */
+const STRAIGHTEST = 0.975;
 /**
  * Crouched (`k`), the legs of `j` from the rig's hips, which stay level and square, to the clip's ankles: the clip's pelvis
  * tips and turns under them, and by the bones' directions alone a foot came down to the ground a fifth of a second early and slid on. The knees go where
@@ -225,8 +234,9 @@ const ownLegs = (rig: CharacterRig, j: number[], k: number): number[] => {
     const hip = Vector3.Lerp(hips[side], new Vector3(middle.x + (side ? apart : -apart), middle.y, middle.z), k);
     const knee = Vector3.FromArray(j, at + 3).subtractInPlace(hips[side]);
     const line = Vector3.FromArray(j, at + 6).subtractInPlace(hip);
-    const far = Math.min(line.length(), 0.9999);
+    const far = Math.min(line.length(), 0.9999 + (STRAIGHTEST - 0.9999) * k);
     line.normalize();
+    line.scale(far).addInPlace(hip).toArray(j, at + 6);
     // A leg nearly in line with its knee has no side to speak of: ahead.
     knee.z += KNEES_AHEAD * k;
     const out = knee.subtract(line.scale(Vector3.Dot(knee, line))).normalize();
@@ -250,48 +260,62 @@ const MOMENTS = 30;
 const LEFT_DOWN = 0.28;
 /** Which foot the crouched step stands on at `phase`: the left (0) or the right (1). */
 const standsOn = (phase: number): 0 | 1 => ((((phase - LEFT_DOWN) % 1) + 1) % 1 < 0.5 ? 0 : 1);
-/** The ankles in `sampleLegs`. */
+/** The ankles in `sampleLegs`, and the knees. */
 const ANKLES = [6, 7, 8, 18, 19, 20] as const;
-/** The knees from the hips. */
-const kneesOf = (j: readonly number[]): number[] => [3, 4, 5, 15, 16, 17].map((k) => j[k]! - j[k - 3]!);
+const KNEES = [3, 4, 5, 15, 16, 17] as const;
+/** The step of `j` and its `feet` in rows. */
+const rowsOf = (j: readonly number[], feet: CrouchFeet): StepRows => ({ feet: [...ANKLES.map((k) => j[k]!), ...feet.lift, ...feet.tip], knees: [...KNEES.map((k) => j[k]! - j[k - 3]!), feet.high] });
+/** Whose foot each of the `feet` rows is: the left's (0) or the right's (1). */
+const WHOSE = [0, 0, 0, 1, 1, 1, 0, 1, 0, 1] as const;
+const joined = (a: StepRows, b: StepRows, by: (x: number, y: number) => number): StepRows => ({ feet: a.feet.map((v, n) => by(v, b.feet[n]!)), knees: a.knees.map((v, n) => by(v, b.knees[n]!)) });
 const smooth = (k: number): number => k * k * (3 - 2 * k);
+/** What is left of a row `off` the new way's as it was begun and going `faster` than it, `k` (0..1) of the way over: it goes on as it went at first and comes to its end softly. */
+const leftOf = (off: number, faster: number, k: number): number => off * (1 - smooth(k)) + faster * GOES_OVER * k * (1 - k) ** 2;
 /** The foot in the air counts for so much of the one on the ground. */
 const IN_AIR = 0.15;
 /**
  * Another way begun in the middle of a crouched step: it goes on with the same foot on the ground, from the moment of the new way's loop that
- * has it nearest to where it is. It stays there till it is lifted, and only then goes over to the new way; the one in the air goes over at once.
- * Mixed over by the heading alone, a foot went from one end of its stride to the other at once.
+ * has it nearest to where it is. It stays there till it is lifted, and only then goes over to the new way; the one in the air goes over at once, on from
+ * the speed it has. Mixed over by the heading alone, a foot went from one end of its stride to the other at once.
  */
-const turnStep = (s: LegState, heading: number, shown: NonNullable<LegState["shown"]>): void => {
+const turnStep = (s: LegState, heading: number, { rows, goes }: NonNullable<LegState["shown"]>, rateOf: (heading: number) => number): void => {
   const mix = legWeights(heading, 0, 1);
   const on = standsOn(s.phase);
-  let [best, least, ankles] = [0, Infinity, [] as number[]];
+  let [best, least] = [0, Infinity];
   for (let i = 0; i < MOMENTS; i++) {
     const phase = LEFT_DOWN + (on + i / MOMENTS) / 2;
     const at = sampleLegs(mix, phase);
-    const far = ANKLES.map((k, n) => shown.ankles[n]! - at[k]!);
-    const sum = far.reduce((all, v, n) => all + v * v * ((n < 3 ? 0 : 1) === on ? 1 : IN_AIR), 0);
-    if (sum < least) [best, least, ankles] = [phase, sum, far];
+    const sum = ANKLES.reduce((all, k, n) => all + (rows.feet[n]! - at[k]!) ** 2 * (WHOSE[n] === on ? 1 : IN_AIR), 0);
+    if (sum < least) [best, least] = [phase, sum];
   }
-  const bent = kneesOf(sampleLegs(mix, best));
-  [s.heading, s.phase, s.left] = [heading, best, { ankles, knees: shown.knees.map((v, n) => v - bent[n]!), over: [0, 0], bent: 0 }];
+  const at = (phase: number): StepRows => rowsOf(sampleLegs(mix, phase), sampleFeet(heading, phase));
+  const now = at(best);
+  const rate = rateOf(heading) / AHEAD;
+  const will = joined(at(best + AHEAD), now, (a, b) => (a - b) * rate);
+  const faster = joined(goes, will, (a, b) => a - b);
+  // The foot that stands starts over from a stand, once it is lifted.
+  const lifted = { ...faster, feet: faster.feet.map((v, n) => (WHOSE[n] === on ? 0 : v)) };
+  [s.heading, s.phase, s.left] = [heading, best, { off: joined(rows, now, (a, b) => a - b), faster: lifted, over: [0, 0], bent: 0 }];
 };
-/** `j` with the ankles and the knees as far off as the way before has left them. */
-const stepLeft = (s: LegState, j: number[], dt: number): number[] => {
+/** How far on in the loop the speed of a step is read. */
+const AHEAD = 0.01;
+/** Takes `j` and `feet` as far off as the way before has left them. */
+const stepLeft = (s: LegState, j: number[], feet: CrouchFeet, dt: number): void => {
   const left = s.left;
-  if (!left) return j;
+  if (!left) return;
   const on = standsOn(s.phase);
   left.bent = Math.min(1, left.bent + dt / GOES_OVER);
+  for (const side of [0, 1] as const) if (side !== on || left.over[side] > 0) left.over[side] = Math.min(1, left.over[side] + dt / GOES_OVER);
+  const more = left.off.feet.map((v, n) => leftOf(v, left.faster.feet[n]!, left.over[WHOSE[n]!]));
+  const knees = left.off.knees.map((v, n) => leftOf(v, left.faster.knees[n]!, left.bent));
+  ANKLES.forEach((k, n) => (j[k]! += more[n]!));
+  KNEES.forEach((k, n) => (j[k]! += knees[n]!));
   for (const side of [0, 1] as const) {
-    if (side !== on || left.over[side] > 0) left.over[side] = Math.min(1, left.over[side] + dt / GOES_OVER);
-    const [foot, knee] = [1 - smooth(left.over[side]), 1 - smooth(left.bent)];
-    for (let n = 0; n < 3; n++) {
-      j[side * 12 + 3 + n]! += left.knees[side * 3 + n]! * knee;
-      j[side * 12 + 6 + n]! += left.ankles[side * 3 + n]! * foot;
-    }
+    feet.lift[side] = Math.max(0, feet.lift[side] + more[6 + side]!);
+    feet.tip[side] += more[8 + side]!;
   }
+  feet.high += knees[6]!;
   if (Math.min(...left.over, left.bent) >= 1) s.left = null;
-  return j;
 };
 
 /**
@@ -306,12 +330,18 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
     s = { phase: 0, heading: 0, at: null, shown: null, left: null };
     states.set(rig, s);
   }
+  const tread = treads(speed);
+  const low = clamp01(crouch) * tread;
+  const scale = Math.abs(rig.root.scaling.y) || 1;
+  const pace = rig.pace ?? 1;
+  /** Loops of the mixed clips a second. */
+  const rateOf = (mix: readonly [LegClip, number][]): number => speed / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * legOf(rig, low) * scale);
   const step = s.at && dt > 0 ? { x: at.x - s.at.x, z: at.z - s.at.z } : null;
   s.at = { x: at.x, z: at.z };
   if (step && Math.hypot(step.x, step.z) > 1e-4) {
     const target = headingOf(step.x, step.z, yawOf(rig));
     const d = Math.atan2(Math.sin(target - s.heading), Math.cos(target - s.heading));
-    if (s.shown && Math.abs(d) > ANOTHER_WAY) turnStep(s, s.heading + d, s.shown);
+    if (s.shown && Math.abs(d) > ANOTHER_WAY) turnStep(s, s.heading + d, s.shown, (h) => rateOf(legWeights(h, 0, 1)));
     else s.heading += d * Math.min(1, TURN * dt);
   }
   const w = clipShare(rig, speed);
@@ -321,14 +351,16 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
     return;
   }
   const gait = [s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0] as const;
-  const tread = treads(speed);
   const mix = legWeights(...gait, tread);
-  const low = clamp01(crouch) * tread;
-  const scale = Math.abs(rig.root.scaling.y) || 1;
-  const pace = rig.pace ?? 1;
-  s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * legOf(rig, low) * scale);
-  const legs = stepLeft(s, sampleLegs(mix, s.phase), dt);
-  s.shown = low > 0.5 ? { ankles: ANKLES.map((k) => legs[k]!), knees: kneesOf(legs) } : null;
+  s.phase += rateOf(mix) * dt;
+  const legs = sampleLegs(mix, s.phase);
+  const feet = low > 0 ? sampleFeet(s.heading, s.phase) : null;
+  if (feet) {
+    stepLeft(s, legs, feet, dt);
+    setTread(rig, feet, low * w);
+  }
+  const rows = feet && low > 0.5 ? rowsOf(legs, feet) : null;
+  s.shown = rows && { rows, goes: joined(rows, s.shown?.rows ?? rows, (a, b) => (dt > 0 ? (a - b) / dt : 0)) };
   const j = ownLegs(rig, legs, low);
   const b = rig.body;
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));

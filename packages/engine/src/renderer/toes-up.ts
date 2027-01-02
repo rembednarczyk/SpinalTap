@@ -30,3 +30,17 @@ export const putOnToes = (rig: CharacterRig, w: number): void => {
 };
 /** Another pose has its leg, `w` of the way. */
 export const offToes = (rig: CharacterRig, w: number): void => putOnToes(rig, onToes(rig) * (1 - w));
+
+/** How the boots of a crouched step are tipped off lying flat (radians, toes up; left, right) and how much of it they show (0..1). */
+interface Tips {
+  tip: readonly [number, number];
+  w: number;
+}
+const tips = new WeakMap<CharacterRig, Tips>();
+const FLAT: Readonly<Tips> = { tip: STIFF, w: 0 };
+export const tipsOf = (rig: CharacterRig): Readonly<Tips> => tips.get(rig) ?? FLAT;
+export const tipToes = (rig: CharacterRig, tip: readonly [number, number], w: number): void => {
+  const t = tips.get(rig);
+  if (t) [t.tip, t.w] = [tip, w];
+  else if (w > 0) tips.set(rig, { tip, w });
+};
