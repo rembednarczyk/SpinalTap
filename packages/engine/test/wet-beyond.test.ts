@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NEON_FIELD } from "../src/npr/neon-field";
 import { WET_BEYOND_GLSL, WET_LANTERNS, WET_LANTERNS_GLSL, wetFrontGlsl } from "../src/npr/wet-beyond";
 import { wetTraceFragment } from "../src/npr/wet-mirror";
 import { LANTERN_COLORS } from "../src/renderer/mapcity/lantern-lines";
@@ -34,13 +35,15 @@ describe("the lanterns' colours in the wet street", () => {
 describe("the strokes of what hangs past the picture's top", () => {
   /** The grid's light at a place of the world, as its texture holds it. */
   const light = ([x, y, z]: V3): V3 => [0.1 + 0.09 * Math.sin(x), 0.08 + 0.05 * Math.sin(z * 0.7), 0.05 + 0.006 * y];
+  let under: (at: readonly number[]) => number = () => 1;
   const glsl = glslProgram(functionText(wetTraceFragment("high", true), "float wetHash(") + WET_BEYOND_GLSL, [], {
+    texture2D: (_, at) => [under(at as number[])],
     texture: (_, at) => [...light([(at as number[])[0]! * 256, (at as number[])[1]! * 40, (at as number[])[2]! * 256])],
   });
-  interface At { readonly p: V3; readonly r: V3; readonly turn: number; readonly down: number; readonly roll: number; readonly fine: number; readonly uv: readonly [number, number] }
-  const drawn = (a: At): number[] => glsl.call("wetBeyond", [[...a.p], [...a.r], [Math.cos(a.turn), Math.sin(a.turn)], a.down, a.roll, a.fine], { vUV: [...a.uv], neonField: 0 }).value as number[];
+  interface At { readonly p: V3; readonly r: V3; readonly turn: number; readonly down: number; readonly roll: number; readonly fine: number; readonly uv: readonly [number, number]; readonly hung?: (at: readonly number[]) => number }
+  const drawn = (a: At): number[] => { under = a.hung ?? (() => 1); return glsl.call("wetBeyond", [[...a.p], [...a.r], [Math.cos(a.turn), Math.sin(a.turn)], a.down, a.roll, a.fine], { vUV: [...a.uv], neonField: 0, neonHung: 0 }).value as number[]; };
   /** By hand: 136 strokes round the eye, 5.3 to 9 one behind another, each of its own width, colour and strength. */
-  const hand = ({ p, r, turn, down, roll, fine, uv: [u, v] }: At): number[] => {
+  const hand = ({ p, r, turn, down, roll, fine, uv: [u, v], hung = () => 1 }: At): number[] => {
     const across = (turn * 136) / (2 * Math.PI);
     const i = ((Math.floor(across) % 136) + 136) % 136;
     const its = hash(i, 3);
@@ -53,12 +56,13 @@ describe("the strokes of what hangs past the picture's top", () => {
     const feet = 1 + 0.7 * (1 - ease(0.16, 0.3, Math.abs(u - 0.5))) * (1 - ease(0.3, 0.45, v));
     const much = body * ease(0.1, 1, own[0]) * (0.7 + 0.5 * roll) * mix(0.55, 1, aside) * feet;
     const far = mix(5.2, 8, fract(own[0] * 7)) / r[1];
+    const known = hung([(p[0] + r[0] * far) / 256, (p[2] + r[2] * far) / 256]) * (1 - ease(96, 112, far * Math.hypot(r[0], r[2])));
     const c = light([p[0] + r[0] * far + (own[1] - 0.5) * 13, p[1] + r[1] * far, p[2] + r[2] * far + (own[2] - 0.5) * 13]).map((x) => x * x * 12);
     const [top, grey] = [Math.max(...c), 0.9 * Math.min(...c)];
     const pick = fract(own[1] * 13);
     const near = LIT.map((l) => l.reduce((s, x, k) => s + x * (c[k]! - grey), 0) / Math.hypot(...l));
     const lantern = pick < 0.35 ? LIT[near.indexOf(Math.max(...near))]! : LIT[Math.floor(((pick - 0.35) / 0.65) * 5)]!;
-    return lantern.map((x) => (x * much * 3.3 * (top - grey)) / (top + 0.05));
+    return lantern.map((x) => (x * much * known * 3.3 * (top - grey)) / (top + 0.05));
   };
   const PLACES: At[] = Array.from({ length: 900 }, (_, i) => {
     const q = (k: number) => hash(i + 7, k * 13 + 5);
@@ -74,12 +78,33 @@ describe("the strokes of what hangs past the picture's top", () => {
     expect(all.filter((c) => Math.max(...c) === 0).length).toBeGreaterThan(100);
   });
 
+  it("are only where the mirrored ray goes through what hangs, by how far it is under it", () => {
+    const there = PLACES.map((at) => ({ ...at, hung: ([x, z]: readonly number[]) => ease(0, 30, x! * 256) * ease(-10, 5, z! * 256) }));
+    const all = there.map(hand);
+    there.forEach((at, i) => drawn(at).forEach((x, k) => expect(Math.abs(x - all[i]![k]!), `${i}`).toBeLessThan(0.002 + 0.02 * all[i]![k]!)));
+    expect(all.filter((c, i) => Math.max(...c) < 0.5 * Math.max(...hand(PLACES[i]!))).length).toBeGreaterThan(100);
+    for (const at of PLACES) expect(drawn({ ...at, hung: () => 0 })).toEqual([0, 0, 0]);
+  });
+
+  it("are as far as the grid is known and no farther: none past 112 m, where it holds another street", () => {
+    expect(NEON_FIELD.fade).toEqual([96, 112]);
+    /** The same strokes through what hangs at 8 m and lower so far off at the most. */
+    const at = (far: number) => PLACES.map((a): At => {
+      const rise = 8 / Math.hypot(far, 8);
+      return { ...a, r: [Math.cos(a.turn) * Math.sqrt(1 - rise * rise), rise, Math.sin(a.turn) * Math.sqrt(1 - rise * rise)] };
+    });
+    for (const far of [95, 105, 130]) for (const a of at(far)) drawn(a).forEach((x, k) => expect(Math.abs(x - hand(a)[k]!), `${far}`).toBeLessThan(0.01 + 0.05 * hand(a)[k]!));
+    // The lowest of them hangs at 5.2 m.
+    for (const a of at((112.5 * 8) / 5.2)) expect(drawn(a)).toEqual([0, 0, 0]);
+    expect(at(95).filter((a) => Math.max(...drawn(a)) > 0.3).length).toBeGreaterThan(50);
+  });
+
   it("are half of one colour at the most under lanterns all alike", () => {
-    const amber = glslProgram(functionText(wetTraceFragment("high", true), "float wetHash(") + WET_BEYOND_GLSL, [], { texture: () => [0.5, 0.3, 0.05] });
+    const amber = glslProgram(functionText(wetTraceFragment("high", true), "float wetHash(") + WET_BEYOND_GLSL, [], { texture: () => [0.5, 0.3, 0.05], texture2D: () => [1] });
     const shares = LIT.map(() => 0);
     let sum = 0;
     for (const { uv, ...a } of PLACES) {
-      const c = amber.call("wetBeyond", [[...a.p], [...a.r], [Math.cos(a.turn), Math.sin(a.turn)], a.down, a.roll, a.fine], { vUV: [...uv], neonField: 0 }).value as number[];
+      const c = amber.call("wetBeyond", [[...a.p], [...a.r], [Math.cos(a.turn), Math.sin(a.turn)], a.down, a.roll, a.fine], { vUV: [...uv], neonField: 0, neonHung: 0 }).value as number[];
       const top = Math.max(...c);
       if (top === 0) continue;
       shares[LIT.findIndex((l) => l.every((x, k) => Math.abs(x / Math.max(...l) - c[k]! / top) < 1e-4))]!++;
@@ -124,6 +149,18 @@ describe("a front met past the picture's top", () => {
   });
 });
 
+describe("the strokes of an eye that looks down steeply", () => {
+  it("are all there to 32 degrees, fewer and fewer from there and none from 48 on, where they stood round its feet as a firework", () => {
+    const glsl = glslProgram(WET_BEYOND_GLSL);
+    const much = (deg: number) => glsl.call("wetStrokes", [Math.sin((deg * Math.PI) / 180)]).value as number;
+    expect([-30, 0, 14, 22, 30, 31.9].map(much)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(much(33.5)).toBeLessThan(0.995);
+    expect(much(40)).toBeCloseTo(1 - ease(0.53, 0.74, Math.sin((40 * Math.PI) / 180)), 5);
+    expect(much(46.5)).toBeGreaterThan(0.001);
+    expect([47.8, 50, 60, 90].map(much)).toEqual([0, 0, 0, 0]);
+  });
+});
+
 describe("the shader's numbers", () => {
   it("are all floats: a whole one without its point does not compile among them", () => {
     for (const glsl of [WET_BEYOND_GLSL, wetFrontGlsl(3)]) expect(glsl.replace(/\/\/.*/g, "").match(/(?<![\w.])\d+(?![\w.])/g)).toBeNull();
@@ -141,6 +178,17 @@ describe("the wet street of an eye that looks down", () => {
     places.forEach((at) => expect(traced(scene(0.5, true), ...at)).toEqual(close(traced(scene(1, true), ...at)!.map((x) => x / 2), 5)));
     expect(most(scene(0, true))).toBe(0);
     expect(most(scene(1, false))).toBe(0);
+  });
+
+  it("has them by what hangs there and by the camera, not the pixel: none without lanterns, half under half, none at 50 degrees", () => {
+    const s = scene(1, true);
+    const air = places.map((at) => traced({ ...s, hung: () => 0 }, ...at)!);
+    const strokes = (of: WetScene) => places.map((at, i) => traced(of, ...at)!.map((x, k) => x - air[i]![k]!));
+    const whole = strokes(s);
+    expect(Math.max(...whole.flat())).toBeGreaterThan(0.5);
+    strokes({ ...s, hung: () => 0.5 }).forEach((c, i) => expect(c).toEqual(close(whole[i]!.map((x) => x / 2), 4)));
+    const steep = (hung: number): WetScene => ({ ...s, down: (50 * Math.PI) / 180, hung: () => hung });
+    for (const at of places) expect(traced(steep(1), ...at)).toEqual(traced(steep(0), ...at));
   });
 
   it("has none of them where the picture holds what is mirrored", () => {

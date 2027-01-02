@@ -11,7 +11,7 @@ import { planDeptakSigns } from "../alchemia/deptak-signs";
 import { findSpans, planFarCanyon, planNearCanyon } from "./canyon-plan";
 import { planCanyonSigns } from "./canyon-signs";
 import { quietSpans } from "./lantern-lines";
-import { planLanternBodies, planLanternGlass } from "./street-lanterns";
+import { chanceLanterns, planLanternBodies, planLanternGlass } from "./street-lanterns";
 import { curtainSpans, planNeonLines } from "./neon-curtain";
 import { type FaraLook, planFaraHolo } from "./fara-holo-signs";
 import { planKagamiAd } from "./fara-kagami-ad";
@@ -162,7 +162,8 @@ export class CellBuilder {
     planNeonEdges(signs, cell.bounds);
     // And the masts' obstruction lights (Plac Katedralny's tower, 24.11).
     planBeacons(signs, cell.bounds);
-    giveCellNeon(this.deps.materials, cell, signs);
+    // The full look's own lanterns are in the signs; without its fronts chance's hang in the near mesh.
+    giveCellNeon(this.deps.materials, cell, signs, () => (this.deps.materials.cityLook.facades ? [] : chanceLanterns(cell.spans, lite, entries.drawnGround)));
     if (signs.empty) return null;
     // The neon's streaks shine in the puddles of the ground under them (ADR-0084).
     field.bakeOver(signs, (v) => Math.round(signs.uvs2[v * 2 + 1] ?? 0) === MAP_SIGN_KIND.reflection);

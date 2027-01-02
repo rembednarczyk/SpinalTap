@@ -114,8 +114,8 @@ describe("a tube's light", () => {
 describe("the light of a rod and a lantern", () => {
   it("is one for all its sides, all round", () => {
     const sides = (seed: number, h: number): Board[] => [{ x: 1.1, z: 1.1, w: 0.1, h, kind: K.tube, seed, color: [0, 1, 0] }, { x: 1.1, z: 1.2, w: 0.1, h, kind: K.tube, seed, color: [0, 1, 0], n: { x: 0, y: 0, z: 1 } }];
-    expect(of(...sides(ROD_SEED, 1))).toEqual([{ x: near(1.15), y: near(0.5), z: near(1.15), color: [0, 1, 0], power: 0.183, reach: 6, by: "rod" }]);
-    for (const seed of [LANTERN_SEED.pane, LANTERN_SEED.flat]) expect(of(...sides(seed, 0.4))).toEqual([{ x: near(1.15), y: near(0.2), z: near(1.15), color: [0, 1, 0], power: 0.1, reach: 3.8 }]);
+    expect(of(...sides(ROD_SEED, 1))).toEqual([{ x: near(1.15), y: near(0.5), z: near(1.15), color: [0, 1, 0], power: 0.183, reach: 6, by: "rod", hangs: true }]);
+    for (const seed of [LANTERN_SEED.pane, LANTERN_SEED.flat]) expect(of(...sides(seed, 0.4))).toEqual([{ x: near(1.15), y: near(0.2), z: near(1.15), color: [0, 1, 0], power: 0.1, reach: 3.8, hangs: true }]);
   });
 });
 

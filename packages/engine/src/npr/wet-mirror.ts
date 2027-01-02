@@ -5,7 +5,7 @@ import { POND } from "./koi-pond";
 import { NEON_AIR_SAMPLER } from "./neon-air";
 import { NEON_SAMPLER } from "./neon-look";
 import { WATER_NEVER } from "./water-mask";
-import { WET_BEYOND_GLSL, wetFrontGlsl } from "./wet-beyond";
+import { WET_BEYOND_GLSL, WET_HUNG_SAMPLER, wetFrontGlsl } from "./wet-beyond";
 import { WET_PANES_GLSL } from "./wet-panes";
 import { WET_POND_GLSL } from "./wet-pond";
 
@@ -331,7 +331,7 @@ varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform sampler2D sceneSampler;
 uniform sampler2D depthSampler;
-${grid ? `uniform highp sampler3D ${NEON_SAMPLER};` : ""}
+${grid ? `uniform highp sampler3D ${NEON_SAMPLER};\nuniform sampler2D ${WET_HUNG_SAMPLER};` : ""}
 uniform vec2 size;
 uniform mat4 view;
 /** The sky's own light, and by night 1. */
@@ -409,7 +409,7 @@ ${wetFrontGlsl(L.front[1])}  if (hit < 0.0) {
   vec2 edge = smoothstep(vec2(0.0), vec2(${f(L.edge[0])}), vec2(min(uv.x, 1.0 - uv.x), uv.y));
   float shown = edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), sure * (1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y)));
   held *= shown;
-${grid ? "  if (shown < 1.0) none += wetBeyond(p, r, look, (eye.y - p.y) / away, roll, fine) * (1.0 - shown) * sky.a;\n" : ""}  vec3 light = none;
+${grid ? "  float strokes = (1.0 - shown) * wetStrokes(-toWorld[2].y) * sky.a;\n  if (strokes > 0.0) none += wetBeyond(p, r, look, (eye.y - p.y) / away, roll, fine) * strokes;\n" : ""}  vec3 light = none;
   if (held > 0.0) {
     float drawn = mix(${f(L.drawn.stone)} + ${f(L.drawn.more)} * clamp(hit / 30.0, 0.0, 1.0), ${f(L.drawn.water)}, water);
     vec3 sum = vec3(0.0);
