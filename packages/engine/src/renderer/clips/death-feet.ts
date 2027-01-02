@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { solesOf } from "../soles";
 import { toesUp, turnToes } from "../toes-up";
-import { ankleOf, footUnder, hipsAt, legOver, levelToes, moveAnkle } from "./ground";
+import { ankleOf, footUnder, hipsAt, legOver, levelToes, moveAnkle, raiseKnee } from "./ground";
 import { smooth } from "./lay-frame";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
@@ -57,11 +57,32 @@ export const legsOnGround = (rig: CharacterRig, w = 1, over = DOWN, points = fal
   }
 };
 
-/** One that has gone down over its knees comes down until a knee or a boot bears it, `w` of the way: a dressed body's thighs are not the clip's, and it knelt up to 10 cm over the ground. */
-export const kneelOnGround = (rig: CharacterRig, w: number): void => {
-  const [l, r] = [legOver(rig, 0), legOver(rig, 1)];
-  rig.body.position.y -= w * Math.max(0, Math.min(l.knee - CALF, r.knee - CALF, l.boot, r.boot));
+/** How high over the ground (m) a point of the trunk's middle is, `up` of the way from the feet up as it stands (m). */
+const trunkAt = (rig: CharacterRig, up: number): number => rig.body.position.y + new Vector3(0, up, 0).applyRotationQuaternion(rotationOf(rig.body)).y;
+/** The shoulders' middle over the ground (m): of a trunk coming down, what comes to it first. */
+export const shouldersAt = (rig: CharacterRig): number => trunkAt(rig, rig.reach ? (rig.reach.shoulderL.y + rig.reach.shoulderR.y) / 2 : rig.armL.position.y);
+
+/** How thick a knee and the hips are from their bones, of the thigh's length: a big body is as much thicker. */
+const [KNEE, HIPS] = [0.14, 0.33] as const;
+/** A boot behind a shin that lies on its front is no bearing, so far over the ground it is taken for (m): it is laid down after the knee (`restShin`), however high the clip has it. */
+const TRAILS = 0.3;
+/**
+ * One going down over its knees is on the ground all the way: on the lower boot, as far as the boots bear it yet (0..1), then on a knee,
+ * then on its chest, whose shoulders lie `chest` high (m). The clip's hips come down for its own thighs: a dressed body knelt up to 10 cm
+ * over the ground, and raised for its chest to lie on it, flew 16 over it from the knees to there.
+ */
+export const bearOnGround = (rig: CharacterRig, chest: number, boots: number): void => {
+  const { feet } = solesOf(rig);
+  const bears = ([0, 1] as const).map((side) => {
+    const { knee, boot, prone } = legOver(rig, side);
+    return Math.min(knee - KNEE * feet[side].thigh, boot + TRAILS * prone * (1 - boots));
+  });
+  const trunk = Math.min(shouldersAt(rig) - chest, trunkAt(rig, feet[0].hip.y) - HIPS * feet[0].thigh);
+  rig.body.position.y -= Math.max(Math.min(trunk, 0), Math.min(trunk, ...bears));
+  for (const side of [0, 1] as const) raiseKnee(rig, side, KNEE * feet[side].thigh);
 };
+/** How much the boots bear one standing that goes down over its knees: as long as they are flat to the ground. */
+export const bootsBear = uprightOf;
 
 /** Getting up or falling, the hands or the back hold the figure while its hips are under the first share of their standing height, and the feet alone over the second. */
 const CARRIED = { hands: 0.7, feet: 0.9 } as const;
@@ -109,6 +130,31 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
     at.x += (side === 0 ? -1 : 1) * STEP.out * goes;
     moveAnkle(rig, side, new Vector3((at.x - now.x) * w, 0, (at.z - now.z) * w), 1 - k);
     over[side] = STEP.high * goes * w;
+  }
+  return over;
+};
+
+/**
+ * One crouched goes down over the knee behind: that foot stays where it is on its toes until the knee is on the ground, and then goes
+ * after it along it; the one ahead goes back under it meanwhile, at once. From when and how long (s) each, and how high the one ahead goes (m).
+ */
+const LETS = { ahead: [0, 0.36], behind: [0.26, 0.24], high: 0.05 } as const;
+/** How much the boots bear one crouched, `t` seconds into its fall: until the knee behind is down. */
+export const crouchedBear = (t: number): number => 1 - smooth((t - 0.16) / 0.24);
+/** Seconds after the last of it that the feet are the fall's own again. */
+const LET_GO = 0.15;
+export const letFeet = (rig: CharacterRig, { ankles }: Stood, to: Ankles, t: number): Over => {
+  const over: [number, number] = [0, 0];
+  const w = 1 - smooth((t - LETS.behind[0] - LETS.behind[1]) / LET_GO);
+  if (w <= 0) return over;
+  const ahead = ankles[0].z > ankles[1].z ? 0 : 1;
+  for (const side of [0, 1] as const) {
+    const [from, takes] = side === ahead ? LETS.ahead : LETS.behind;
+    const k = smooth((t - from) / takes);
+    const now = ankleOf(rig, side);
+    const at = Vector3.Lerp(ankles[side], new Vector3(to[side]!.x, now.y, to[side]!.z), k);
+    moveAnkle(rig, side, at.subtractInPlace(now).scaleInPlace(w), 1 - k);
+    if (side === ahead) over[side] = LETS.high * 4 * k * (1 - k);
   }
   return over;
 };

@@ -9,7 +9,7 @@ import { mirrorFrame, sampleBody } from "./body-sample";
 import { crouchShown } from "./crouch-clips";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { type Fall, fallFrom, overAt, slipAt, turnedOver } from "./death-falls";
-import { type Ankles, type Stood, kneelOnGround, legsOnGround, stepFeet } from "./death-feet";
+import { type Ankles, type Stood, bearOnGround, bootsBear, crouchedBear, legsOnGround, letFeet, shouldersAt, stepFeet } from "./death-feet";
 import { sunkBy } from "./full-feet";
 import { backOf, keepBack } from "./full-pose";
 import { fullClears } from "./full-share";
@@ -111,6 +111,11 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
   return (f * clip.cycle) / clip.frames;
 };
 
+/** One crouched goes down over its knees at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. */
+const [SINKS, SINKING] = [0.5, 0.4] as const;
+/** Seconds into its clip a figure is, so long after its death, and how far behind it is at the end. */
+const clipAt = ({ fall, skip }: Falling, dying: number): number => skip + dying - (fall.way === "crouch" ? (1 - SINKS) * Math.min(dying, SINKING) : 0);
+
 /** A figure's own fall. */
 export interface Falling {
   readonly fall: Fall;
@@ -156,8 +161,8 @@ const SITS = { lying: 0.3, up: 0.6 } as const;
 
 /** Seconds from the death to the last frame of the rig's death clip, the pose it died in gone (shorter than the linger: nothing has sunk yet). */
 export const deathClipEnd = (rig: CharacterRig): number => {
-  const { fall, skip } = chosen.get(rig) ?? fallOf(rig);
-  return Math.max(fall.clip.cycle - skip, from.has(rig) ? GONE : 0);
+  const falling = chosen.get(rig) ?? fallOf(rig);
+  return Math.max(falling.fall.clip.cycle - clipAt(falling, 0) + (falling.fall.way === "crouch" ? (1 - SINKS) * SINKING : 0), from.has(rig) ? GONE : 0);
 };
 
 /** The death clip has played to its last frame: the body lies still in it (ADR-0119 E0 holds it there). */
@@ -206,10 +211,19 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { 
   return { feet: [ankle(6), ankle(18)], carried };
 };
 
+const chests = new WeakMap<Falling, number>();
+/** How high the shoulders lie once the fall is over (m). Poses the figure as it lies: ask before it is posed for the frame. */
+const chestOf = (rig: CharacterRig, falling: Falling): number => {
+  let high = chests.get(falling);
+  if (high === undefined) {
+    layDeathClip(rig, falling, falling.fall.clip.cycle);
+    chests.set(falling, (high = shouldersAt(rig)));
+  }
+  return high;
+};
+
 /** How high the feet go over the ground while a fall is shortened, by `SHORTER` (m) and more. */
 const [SLIPS_OVER, SHORTER] = [0.05, 0.2];
-/** How high they go as one crouched falls (m). */
-const LETS_OVER = 0.065;
 
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
@@ -222,11 +236,13 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
     return;
   }
   const falling = fallingOf(rig)!;
-  const t = rig.dying + falling.skip;
+  const t = clipAt(falling, rig.dying);
   // The root stays upright: the clip turns the body down instead of the procedural tip of the root,
   // and lies on the ground without the lift that tip needed.
   rig.root.rotation.x = 0;
   rig.root.position.y -= deathLift(rig.dying);
+  const { kneels } = falling.fall;
+  const chest = kneels ? chestOf(rig, falling) : 0;
   const { feet, carried } = layDeathClip(rig, falling, t);
   const died = from.get(rig);
   const cut = died?.cut;
@@ -234,12 +250,11 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   if (died) rig.body.position.y -= Math.max(0, hipsAt(rig) - died.hips);
   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
-  // One crouched is down before a foot could step: both are off the ground while the pose it died in goes.
-  const lets = died?.crouched ? LETS_OVER * 4 * died.cut.w * (1 - died.cut.w) : 0;
-  const steps = died && !died.crouched ? stepFeet(rig, died.stood, feet, rig.dying, carried) : [lets, lets];
-  const slips = SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
-  const { kneels } = falling.fall;
-  if (kneels) kneelOnGround(rig, carried);
+  // One crouched is down before a foot could step.
+  const steps = !died ? [0, 0] : died.crouched ? letFeet(rig, died.stood, feet, rig.dying) : stepFeet(rig, died.stood, feet, rig.dying, carried);
+  // Down over its knees it slips on them.
+  const slips = kneels ? 0 : SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
+  if (kneels) bearOnGround(rig, chest, died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig));
   legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)], kneels);
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in

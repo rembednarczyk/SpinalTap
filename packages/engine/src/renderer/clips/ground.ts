@@ -213,6 +213,29 @@ export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride = 
   turnTo(knee, Quaternion.InverseToRef(upper, turned).multiplyInPlace(lower));
 };
 
+/** Turns a thigh up about the hip until its knee is `high` over the ground (m), the shin from there towards where its ankle was; one that high already stays. */
+export const raiseKnee = (rig: CharacterRig, side: 0 | 1, high: number): void => {
+  const short = high - legOver(rig, side).knee;
+  if (short <= 0) return;
+  const [thigh, knee] = legsOf(rig)[side];
+  const { thigh: long, shin: hangs } = solesOf(rig).feet[side];
+  const turn = rotationOf(rig.body);
+  turn.multiplyToRef(rotationOf(thigh), upper);
+  upper.multiplyToRef(rotationOf(knee), lower);
+  k.set(0, -long, 0).applyRotationQuaternionInPlace(upper);
+  shin.copyFrom(hangs).applyRotationQuaternionInPlace(lower);
+  k.addToRef(shin, along);
+  // As far down as is left of it, and the rest of the thigh along the ground the way it went.
+  const y = Math.min(0, k.y + short);
+  const flat = Math.sqrt(Math.max(0, long ** 2 - y ** 2)) / Math.max(1e-6, Math.hypot(k.x, k.z));
+  out.set(k.x * flat, y, k.z * flat);
+  along.subtractInPlace(out).normalize();
+  turnedBy(k.normalize(), out.normalize(), upper);
+  turnedBy(shin.normalize(), along, lower);
+  turnTo(thigh, Quaternion.InverseToRef(turn, turned).multiplyInPlace(upper));
+  turnTo(knee, Quaternion.InverseToRef(upper, turned).multiplyInPlace(lower));
+};
+
 /**
  * As `standOn`, under hips that stay where they are: both knees straighten or bend for it. Over a step
  * too wide for the legs the hips come down the rest.
