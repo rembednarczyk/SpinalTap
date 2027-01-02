@@ -23,3 +23,18 @@ Zero dziur i brzegów w siatce ciała poza szyją i protezą; w chodzie, biegu, 
 
 ## Budowa
 `python3 -I tools/blender/characters/seki/build.py --out X.vrm` (ok. 38 s). `pnpm -s wypiek:ktx2 <plik>` nadpisuje `ktx2/raport.json` tylko swoim wpisem: scal go z raportem z main. Kolizje: C4 zmienia `npr/*`, E14j ruch rąk; nie dotykaj ich. Jedna przeglądarka naraz.
+
+## Runda 2 (02.01, po przyjęciu obrazu 9, 7, 8, 10, 7,5) i domknięcie
+Układ, kolory i krycie są dobre. Użytkownik chciał warstwy takiej jak na arkuszach, więc przed pokazaniem mu arkusza popraw krój:
+1. Dół: dolny brzeg materiału z przodu 25-30 mm niżej (środek ok. 100 mm wysokości), z tyłu 20-25 mm niżej (ok. 147 mm). Górny pas najwyżej 10 mm od dzisiejszego miejsca.
+2. Taśmy na plecach proste, stałej szerokości 12-15 mm, schodzące się w kanciastą ramę nad poziomą taśmą, jak na arkuszu rysunkowym. Paski na biodrach z załamaniem przy pasie.
+3. Brzegi materiału gładkie (odchyłka od łuku do 2 mm).
+4. Kolana: dwa krótkie łuki kreski albo nic zamiast rozmytej poziomej plamy. Obwodów, sylwetki, twarzy, włosów i wszczepów nie zmieniaj; prześwitu między udami nie ruszaj, jeśli wymaga zmiany obwodów albo osi nóg.
+Zasady wyglądu z góry briefu obowiązują bez zmian: te same zwykłe widoki całej postaci, bez zbliżeń.
+Nowy arkusz `/root/wzor-seki/e14a/ark2.png` (wzór | po) dla użytkownika. Bez jego zgody PR nie wchodzi.
+
+Domknięcie:
+- pomiar z sekcji „Przyjęcie”: chód, bieg, kucanie i siad, warstwa względem ciała do 1 mm (gdy to ten sam materiał jednej siatki, pokaż, że przebić nie może, i zmierz rozciąganie brzegów); ile ciało wystaje przez kurtkę i spodnie w tych pozach, jako liczby dla E14c, bez naprawy;
+- licencja: stopy pochodzą z `mori.vrm` (VRoid Hub 1.0), ciało z `base-female.vrm` (CC0). Sprawdź w metadanych VRM i w `packages/app/public/models/README.md`, że warunki pozwalają na przeróbkę i łączenie, popraw wpis `seki.vrm` w `packages/ui/src/credits/credits.ts`; gdy warunki nie pozwalają, weź stopy z pliku CC0;
+- test, że warstwę ma tylko Seki (także w kodzie i danych), test stref (suma stref = całe ciało, bez powtórzeń), test, że gra nie rysuje siatki ciała i nie wysyła jej do karty;
+- wiersz E14a w ADR-0132 i w `docs/plany/warstwy-ubran.md`, karta postaci, raport KTX2 scalony z main, wlanie origin/main (jest już #2271, nowe cieniowanie: sprawdź, że `filedNormalsOf` i praca głowy nie liczą nowej siatki).

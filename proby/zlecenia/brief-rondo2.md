@@ -8,3 +8,7 @@ S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md. Pierwsze zl
 6. Opis PR i changelog z nowymi liczbami, mutacje zmienionych linii.
 **Kolizje:** #2269 (round-cars.ts, police-*.ts) i #2267 wchodzą równolegle, nie dotykaj ich plików poza koniecznymi podłączeniami. Dysku ok. 4 GB.
 **Oddaj:** commity bez pusha i raport do 1500 znaków.
+
+## CI na 822c569a2 (02.01, czytaj przed rundą 3; weryfikator: to znane)
+- 6 scen `traffic-golden` czerwone zgodnie z listą, wpisze orkiestrator po przyjęciu.
+- `packages/sim/test/traffic-round-drive.test.ts` „nobody drives into another on it, nor stands 40 s, in the first 60 s” przekroczył 20 s na CI (Unit tests (1)). Limitu nie podnoś: podziel przebieg (`it.each` po ziarnie albo rondzie), skróć rozgrzewkę albo zmniejsz obszar symulacji, tak by test trwał do 10 s na CI i nadal padał bez zmiany. Sprawdź czasy pozostałych nowych testów ronda.
