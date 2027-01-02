@@ -10,7 +10,7 @@ import { CRAWL, creepBy, safeSpeed } from "./traffic-headway";
 import { roomBeforeNarrow } from "./traffic-narrows";
 import { roomBeforePlayerCars, roomBeforeStanding } from "./traffic-player-cars";
 import { onEntry } from "./traffic-round-entries";
-import { roomBeforeRound, waitsForRound } from "./traffic-rounds";
+import { paceLettingIn, roomBeforeRound, waitsForRound } from "./traffic-rounds";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { type WreckRules, isWreck, roundWreck, wreckAllowed, wreckInWay, wreckSide } from "./traffic-wrecks";
 
@@ -325,6 +325,7 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     }
     // One coming in on the roundabout it goes round waits for it (G-2327).
     if (waitsForRound(o, self)) continue;
+    hold(out, paceLettingIn(self, o, live.values(), FOLLOW_GAP));
     const behind = onItsWay(self, o, mine, far);
     // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming
     // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.

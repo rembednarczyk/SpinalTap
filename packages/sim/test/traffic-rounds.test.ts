@@ -9,7 +9,7 @@ import { halfSize, lanePose } from "../src/world/traffic";
 import { bodiesMeet, goesFirst } from "../src/systems/traffic-bodies";
 import { meetsOn } from "../src/systems/traffic-body-stretches";
 import { entriesOf, onEntry, roundsOf } from "../src/systems/traffic-round-entries";
-import { queueAtRound, roomBeforeRound, waitsForRound } from "../src/systems/traffic-rounds";
+import { paceLettingIn, queueAtRound, roomBeforeRound, waitsForRound } from "../src/systems/traffic-rounds";
 import { lookAhead } from "../src/systems/traffic-yield";
 import type { SimContext } from "../src/world/context";
 import { teleportPlayer } from "./helpers";
@@ -163,8 +163,8 @@ describe("one coming in on a roundabout", () => {
     expect(waitsForRound(at(LEFT, entry.from + 0.1, 0), o)).toBe(false);
   });
 
-  it("having waited 8 s, goes before one that can still slow for it gently, not before one there or too near", () => {
-    const [waited, not] = [first({ queued: 8.1 }), first({ queued: 7.9 })];
+  it("having waited 4 s, goes before one that can still slow for it gently, not before one there or too near", () => {
+    const [waited, not] = [first({ queued: 4.1 }), first({ queued: 3.9 })];
     // 6 m/s takes 6 m at 3 m/s², and a metre to spare.
     expect(waitsForRound(not, at(INNER, near - 8, 6))).toBe(true);
     expect(waitsForRound(waited, at(INNER, near - 8, 6))).toBe(false);
@@ -196,6 +196,48 @@ describe("one coming in on a roundabout", () => {
     expect(past(entry.to + GAP + own + 1, 1.9)).toBe(Infinity);
     expect(past(entry.to + 2, 2.1)).toBe(Infinity);
     expect(past(entry.to + 2, 0, { damage: 1 })).toBe(Infinity);
+  });
+});
+
+describe("one going round lets in one that has stood 4 s before the lanes", () => {
+  const near = entry.by.get(INNER)![0];
+  const waits = (queued = 4.1, back = 0) => at(LEFT, entry.from - 0.5 - back, 0, { queued });
+  const pace = (self: V, v: V, ...others: V[]) => paceLettingIn(self, v, [self, v, ...others], GAP);
+  /** Gently, 3 m/s², to a stand a metre and a half short of where they meet. */
+  const gently = (way: number) => Math.sqrt(2 * 3 * (way - 1.5));
+
+  it("slows for it gently, standing short of it, once it has waited at its stop", () => {
+    expect(pace(at(INNER, near - 10, 5), waits())).toBeCloseTo(gently(10), 6);
+    expect(pace(at(INNER, near - 1.2, 0), waits())).toBe(0);
+    expect(pace(at(INNER, near - 10, 5), waits(3.9))).toBe(Infinity);
+    expect(pace(at(INNER, near - 10, 5), waits(4.1, 0.9))).toBeCloseTo(gently(10), 6);
+    expect(pace(at(INNER, near - 10, 5), waits(4.1, 1.1))).toBe(Infinity);
+    expect(pace(at(INNER, near - 10, 5), at(LEFT, entry.from + 0.5, 0, { queued: 4.1 }))).toBe(Infinity);
+  });
+
+  it("drives on too near to slow so, or on its lanes already, or not yet on the roundabout", () => {
+    expect(pace(at(INNER, near - 7.2, 6), waits())).toBeCloseTo(gently(7.2), 6);
+    expect(pace(at(INNER, near - 6.8, 6), waits())).toBe(Infinity);
+    expect(pace(at(INNER, near - 0.8, 0), waits())).toBe(Infinity);
+    expect(pace(at(INNER, entry.by.get(INNER)![1] + 1, 0), waits())).toBe(Infinity);
+    const start = roundsOf(INNER)[0]![0];
+    expect(pace(at(INNER, start - 1, 5), waits())).toBe(Infinity);
+    expect(pace(at(INNER, start + 1, 5), waits())).toBeLessThan(Infinity);
+  });
+
+  it("drives on standing in the way of another that waits, or with no room for that one past the lanes", () => {
+    // Coming round to Aleja Unii Lubelskiej's way in, across the one of Aleja Tysiąclecia's left lane.
+    const lane = TRAFFIC_ROUTES.findIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => (e.by.get(INNER)?.[0] ?? 0) > near + 30));
+    const farther = at(lane, entriesOf(lane)[0]!.from - 0.5, 0, { queued: 4.1 });
+    const [a, b] = entry.by.get(INNER)!;
+    const on = (s: number, queued = 0.1) => pace(at(INNER, s, 2), farther, waits(queued));
+    expect([on(a + 0.3), on(b - 0.3)]).toEqual([Infinity, Infinity]);
+    expect([on(a + 0.3, 0), on(a - 0.3), on(b + 0.3)].every((p) => p < Infinity)).toBe(true);
+    const self = at(INNER, near - 10, 5);
+    expect(pace(self, waits(), at(LEFT, entry.to + 2, 0))).toBe(Infinity);
+    expect(pace(self, waits(), at(LEFT, entry.to + 2, 0, { damage: 1 }))).toBeCloseTo(gently(10), 6);
+    // One ahead of it still on the lanes leaves them: it does not close up behind that one.
+    expect(pace(self, waits(), at(INNER, near + 1, 0))).toBeCloseTo(gently(10), 6);
   });
 });
 
@@ -245,7 +287,7 @@ type Driven = Parameters<typeof lookAhead>[1];
 const allowed = (self: V, o: V): number => lookAhead(ctx, self as Driven, new Map([self, o].map((e) => [e.id, e as Driven])), lanePose(TRAFFIC_ROUTES[self.vehicle.route]!, self.vehicle.s)).allowed;
 
 it("where their lines cross, one on its way in goes on before a nearer one that can still stop, not before one too fast to", () => {
-  const unii = TRAFFIC_ROUTES.findLastIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(INNER)));
+  const unii = TRAFFIC_ROUTES.flatMap((r, i) => (r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(INNER)) ? [i] : [])).at(-1)!;
   const e = entriesOf(unii)[0]!;
   const car = at(unii, e.from + 2.5, 3);
   const beside = (v: number) => allowed(car, at(INNER, e.by.get(INNER)![0] - 8, v));
@@ -267,13 +309,15 @@ it("as they drive: one going round drives on past one that waits, the one coming
   expect(allowed(at(OUTER, e.by.get(OUTER)![0] - 5, 6), waits)).toBe(Infinity);
   // 9.5 m to where it stops, at 6 m/s²; the other still farther off than any other rule reads it.
   expect(allowed(at(LEFT, entry.from - 10, 8), at(INNER, entry.by.get(INNER)![0] - 26, 14))).toBeCloseTo(Math.sqrt(2 * 6 * 9.5), 6);
+  // One that has waited its time is let in.
+  expect(allowed(at(INNER, entry.by.get(INNER)![0] - 10, 5), at(LEFT, entry.from - 0.5, 0, { queued: 4.1 }))).toBeCloseTo(Math.sqrt(2 * 3 * 8.5), 6);
   // So too with one standing past the lanes that leaves it no gap behind it, not with one a metre and a half farther on.
   const past = (on: number) => allowed(at(LEFT, entry.from - 10, 8), at(LEFT, entry.to + GAP + 2 * halfSize("sedan").l + on, 0));
   expect(past(-1)).toBeCloseTo(Math.sqrt(2 * 6 * 9.5), 6);
   expect(past(1)).toBeGreaterThan(11);
 });
 
-it("in the city, one coming in stands half a metre short of the lanes and goes after 8 s before one that stands back from its way", () => {
+it("in the city, one coming in stands half a metre short of the lanes and goes after 4 s before one that stands back from its way", () => {
   const sim = Simulation.create({ seed: 7, crowd: "off", traffic: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
   sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
@@ -298,7 +342,7 @@ it("in the city, one coming in stands half a metre short of the lanes and goes a
     if (v.vehicle.v === 0) [stood, place] = [stood + 1 / 60, v.vehicle.s];
   }
   expect(entry.from - place).toBeCloseTo(0.5, 1);
-  expect(stood).toBeGreaterThan(7);
-  expect(stood).toBeLessThan(8.5);
+  expect(stood).toBeGreaterThan(3);
+  expect(stood).toBeLessThan(4.5);
   expect(v.vehicle.s).toBeGreaterThan(entry.to);
 });

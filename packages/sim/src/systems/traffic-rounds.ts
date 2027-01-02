@@ -16,9 +16,10 @@ const SHORT = 0.5;
 const ROUND_LOOK = 25;
 /**
  * Having stood this long before a roundabout (s), one coming in goes before whoever can still slow for it gently (m/s²): in
- * the morning rush those going round leave no gap for a minute. Rule of the game (drivers' gap acceptance, no number in PoRD).
+ * the morning rush those going round leave no gap for a minute, and one that can lets it in (`paceLettingIn`). Rule of the
+ * game (drivers' gap acceptance, no number in PoRD), measured on Rondo Cybulskiego.
  */
-const PATIENCE = 8;
+const PATIENCE = 4;
 const GENTLE = 3;
 /** Within this of where it meets one coming in (m), one going round is there: reckoning. */
 const THERE = 1;
@@ -42,11 +43,14 @@ const comingIn = (v: Vehicle): Entry | null => {
 /** How long one at `v` m/s takes over `way` m, gathering speed (s). */
 const timeOver = (way: number, v: number): number => (Math.sqrt(v * v + 2 * ACCEL * way) - v) / ACCEL;
 
+/** Is a vehicle on a roundabout now, going round it? */
+const goingRound = (o: Vehicle): boolean => roundsOf(o.vehicle.route).some(([s, t]) => o.vehicle.s >= s && o.vehicle.s <= t);
+
 /** Does `v`, coming in by `e`, wait for `o` going round: one there or there before `v` is clear of its lane, unless it is past before `v` comes to it? */
 const waitsAt = (v: Vehicle, e: Entry, o: Vehicle): boolean => {
   const by = e.by.get(o.vehicle.route);
   const at = o.vehicle.s;
-  if (!by || at > by[1] || isWreck(o.vehicle) || !roundsOf(o.vehicle.route).some(([s, t]) => at >= s && at <= t)) return false;
+  if (!by || at > by[1] || isWreck(o.vehicle) || !goingRound(o)) return false;
   const way = by[0] - at;
   if (by[1] - at < o.vehicle.v * timeOver(Math.max(0, e.from - v.vehicle.s), v.vehicle.v)) return false;
   if ((v.vehicle.queued ?? 0) > PATIENCE) return way < (o.vehicle.v * o.vehicle.v) / (2 * GENTLE) + THERE;
@@ -90,6 +94,26 @@ export const roomBeforeRound = (v: Vehicle, live: Iterable<Vehicle>, gap: number
     if (o !== v && !isWreck(o.vehicle) && (waitsAt(v, e, o) || inItsWay(v, past, o, gap))) return toLine(v, e);
   }
   return Infinity;
+};
+
+/**
+ * How fast `self`, going round, may drive letting in `v`, which has stood its `PATIENCE` out where it stops (m/s): gently to a
+ * stand short of their bodies' meeting. Else those going round close up over its way in, one behind another, and it stands for
+ * most of a minute. Infinity: nobody to let in, or `self` too near (`v` waits for it), or standing in another's way in itself
+ * (held there, the ways in of one roundabout could hold each other for good), or no room for `v` past the lanes.
+ */
+export const paceLettingIn = (self: Vehicle, v: Vehicle, live: Iterable<Vehicle>, gap: number): number => {
+  const e = (v.vehicle.queued ?? 0) > PATIENCE && goesRound(self.vehicle.route) ? comingIn(v) : null;
+  const by = e?.by.get(self.vehicle.route);
+  const at = self.vehicle.s;
+  if (!e || !by || toLine(v, e) > THERE || by[0] - at < THERE || !goingRound(self) || waitsAt(v, e, self)) return Infinity;
+  const past = e.to - v.vehicle.s + gap;
+  for (const o of live) {
+    if (o === v || o === self || isWreck(o.vehicle)) continue;
+    const other = o.vehicle.queued ? comingIn(o)?.by.get(self.vehicle.route) : undefined;
+    if ((other && at >= other[0] && at <= other[1]) || (!waitsAt(v, e, o) && inItsWay(v, past, o, gap))) return Infinity;
+  }
+  return Math.sqrt(2 * GENTLE * Math.max(0, by[0] - at - THERE - SHORT));
 };
 
 /** Counts how long `v` has stood or crawled before the roundabout it comes in on (s), from nothing again before the next. */
