@@ -6662,20 +6662,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: kadry deptaka i Neon Koi obejrzane przez niezależną ocenę bez tych uwag
 
-### G-2365 Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
-- Ważność: S3 · Zasięg: walka wręcz z Seki między dwoma skośnie stojącymi autami, szpara 0,7 do 0,75 m
-- Opis: Dalszy ciąg G-2343 (#2261). W round-cars.ts shut jest fałszem, gdy choć jeden wylot jest wolny, więc gdy do niego nie ma drogi, lista miejsc czekania jest pusta, roundCars oddaje null i wróg do 12 s idzie w karoserię. Sceny trasa/auta/ziarno: 36/6/47, 77/5/47, 77/8/59, 91/5/17; w 77/8/59 cios z main (4,6 s) przepada. Drugi wariant: na granicy 0,7 m przy skręconych autach wypychanie cofa wroga na wylot i ten pcha zderzak 9 do 10 s (91/3/59, 77/4/31). Kierunek: gdy ways jest niepuste, a drogi nie ma, policzyć ją drugi raz ze stand. Przy okazji test ze słupem w szparze (mutacje beside[0] i pominięte fitsPast w squeezeAt przeżywają).
-- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: w sześciu podanych scenach wróg zadaje cios albo staje przy wylocie, najwyżej 200 kroków pchania auta
-
-### G-2366 Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
-- Ważność: S3 · Zasięg: wezwanie patrolu, obcy wóz 0,7 do 0,9 m od boku radiowozu; jest też na main
-- Opis: Strażnik w ostatnich krokach do drzwi jest wypychany, a radiowóz zostaje w remount, bo CREW_WAIT nie obejmuje zaczętego wsiadania. Przy 0,9 m i wozie cofniętym o 2,5 m main rezygnował po 32 s w co najmniej 4 z 6 scen, po #2261 czeka bez końca w 6 z 6. Kontrola #2261.
-- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: sześć scen z wozem 0,7 do 0,9 m od boku: załoga wsiada innymi drzwiami albo odjeżdża najpóźniej po CREW_WAIT
-
 ### G-2367 Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
 - Ważność: S4 · Zasięg: twarde lądowanie z wysokości w biegu (przewrót), Seki, ganger i policjant
 - Opis: Dalszy ciąg G-2303 (#2260). Największy skok głowy albo bioder na klatkę: kopnięcie do 0,37 m przy 60 kl./s i 0,64 m przy 30 (main 1,83 i 1,80); w 16 ze 164 pomiarów gorzej niż na main, o 3-5 cm przy 60 i 4-15 cm przy 30, np. kopnięcie 0,03 s po lądowaniu (zgoda użytkownika 1.01). Kopnięcie zaczęte tuż przed lądowaniem 0,26-0,37 m. Drugie twarde lądowanie w trakcie przewrotu: policjant 0,45 m (main 0,30), Seki 0,28. Trafienie albo pałka 0,23-0,47 s po lądowaniu: najniższy staw do 0,24 m pod ziemią. Ganger i policjant w zwykłym lądowaniu przy 30 kl./s do 0,29 m. Dawny ruch: palce stóp w uniku do 0,76 m pod ziemią. Bez testu: quick, calmLeft i gałąź on w cut-blow.ts, kolejność w rollAt.
