@@ -28,3 +28,12 @@ Porcja 5a (kucanie, `clips/crouch-clips`, `body-pose`) i E14j (ręce, kabury) cz
 
 ## Uzupełnienie 02.01 ~10:15 (nowy klip od użytkownika)
 Na Dysku doszedł `Crouch Death` (bez broni; kopia `/root/mixamo/crouch/Crouch Death.fbx`): 2,37 s, biodra 0,50 → 0,17 m, niesie 1,03 m, postać pada do tyłu (sprawdź na klatkach). Porównaj go z `death crouching headshot front` (0,97 m) dla śmierci z kucania i weź ten, który lepiej pasuje do kierunku trafienia; oba mogą zostać, każdy na swój kierunek. Dotyczy najbliższej rundy, nie przerywaj rozpoczętej pracy.
+
+## Runda 4 (wąska; CZEKA na zgodę użytkownika z 02.01; rusza dopiero po niej)
+Gałąź 3d2d79121, film3, ocena 3: kierunek 9, ruch 5, stopy 5, ułożenie 7, ubranie 5. Ujęcia na stojąco są dobre, nie ruszaj ich poza punktem 4. Pomiary i kadry oceniającego: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-upadki3/ (J.json, kol.py, sl.py).
+1. Kucki, trafienie z boku (głowa i tułów, lewo i prawo): biodra schodzą najkrócej w 0,45 s i do 2,5 m/s (dziś 0,23 s), głowa do 15 cm na klatkę przy 30 kl./s (33), stopa po ziemi do 0,15 m (0,90), dalsze przeniesienie krokiem uniesionym o 6 cm. Ujęcie z boku w kucki w filmie.
+2. Kolano nigdy w złą stronę: wygięcie wsteczne najwyżej 1 cm i skok kolana do 10 cm na klatkę, dla kucek z przodu, w głowę i od tyłu oraz chodu w co najmniej 8 fazach kroku, obie nogi, Kaito, Mori, ganger, Hana (dziś do 12 cm i 31-40 cm).
+3. Płaszcz Hany na leżącej: materiał najwyżej 4 cm nad ciałem, brzeg najwyżej 5 cm nad ziemią albo nogą (dziś kopuła nad biodrami).
+4. Głowa od tyłu: stopa pod klękającym sunie do 0,15 m (dziś 0,34-0,43). Podskok nogi po upadku na twarz do ok. 0,35 m (dziś 0,60).
+5. Mori na boku: dłoń najwyżej 3 cm w ziemi (dziś 6-7).
+6. Śmierć w trakcie ciosu: kolano do 15 cm na klatkę (dziś 22, test death-from-here pada). Pozostałe padające testy (death-from-here 1, death-hands-model, cast-moves) rozstrzygnij: stara wartość z powodem albo błąd.

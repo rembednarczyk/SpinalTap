@@ -36,3 +36,4 @@ Najpierw wlej origin/main (ok. 100 commitów: kabury #2264 i kopnięcie #2268 s�
 2. Cios ostrzem w połowie dobycia: broń cały czas liczona z dłoni, dłoń-chwyt najwyżej 4 cm w każdej klatce, klinga co najmniej 5 cm od głowy (runda 3: miecz odrywa się na 14-20 cm przez 3 klatki, to pogorszenie wobec gry).
 3. Śmierć z ostrzem w połowie dobycia: ostrze upada z miejsca dłoni, najwyżej 1 klatka w ciele.
 Reszta uwag oceny 3 (lufa przez łokieć, lewa dłoń przed wylotem, fałda pod pachą gangera, pałka 5,5 cm w tułowiu) tylko, jeśli wychodzi przy okazji. Ujęcia: oczy-ostrze, oczy-palka, przerw-cios2, przerw-smierc2 i jedno zwykłe dobycie każdej broni.
+Gałąź jest za main o ok. 110 commitów: scalenie zrób osobnym commitem, potem `pnpm -s depcheck` i `god-measures`, `god-objects`. Dysk ma ok. 5 GB: surowe klatki filmu kasuj po złożeniu filmu, zostaje film4.mp4, ark4.png i dist-po.
