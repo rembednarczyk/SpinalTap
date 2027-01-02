@@ -14,3 +14,27 @@ export interface LegClip {
   /** Per frame: hipL kneeL ankleL toeL hipR kneeR ankleR toeR, x y z relative to the hips, in leg lengths. */
   readonly legs: readonly number[];
 }
+
+/** One foot through a turn on the spot, per frame (`tools/animations/src/turn-math.ts`): nothing but `round` while it stands. */
+export interface FootSteps {
+  /** How much of the clip's turn it has gone round, 0..1; standing it stays. */
+  readonly round: readonly number[];
+  /** How much higher the ankle is carried (leg lengths). */
+  readonly lift: readonly number[];
+  /** How much further out from the root, a share of how far it stands. */
+  readonly out: readonly number[];
+  /** How far the knee swings about the line from the hip to the ankle (radians). */
+  readonly knee: readonly number[];
+}
+/** The steps of a crouched turn on the spot. */
+export interface TurnSteps {
+  /** Seconds of it. */
+  readonly cycle: number;
+  readonly frames: number;
+  /** Radians it turns. */
+  readonly turn: number;
+  /** Per frame, how much of it the hips have turned, 0..1. */
+  readonly hips: readonly number[];
+  /** The left foot and the right. */
+  readonly feet: readonly [FootSteps, FootSteps];
+}
