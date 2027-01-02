@@ -7,7 +7,8 @@
     "packages/engine/test/crouch-parts.test.ts",
     "packages/engine/test/crouch-moves.test.ts",
     "packages/engine/test/fists-stance.test.ts",
-    "packages/engine/test/blow-changes.test.ts"
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
   ],
   "mutacje": [
     {
@@ -69,21 +70,21 @@
     {
       "nazwa": "pod stopą zawsze płasko",
       "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "(tipsOf(rig).w > 0 ? -Math.min",
-      "zamiana": "(tipsOf(rig).w > 9 ? -Math.min",
+      "tekst": "if (w <= 0 || still >= 1) return flat;",
+      "zamiana": "return flat;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "pięści mierzą płaski but",
       "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
-      "tekst": "standOn(rig, under, w * still, true);",
+      "tekst": "standOn(rig, under, w * still, still);",
       "zamiana": "standOn(rig, under, w * still);",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "broń mierzy płaski but",
       "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
-      "tekst": "standOn(rig, under, w * still, true);",
+      "tekst": "standOn(rig, under, w * still, still);",
       "zamiana": "standOn(rig, under, w * still);",
       "oczekiwanie": "pada"
     },
@@ -174,8 +175,15 @@
     {
       "nazwa": "pod stopą dwa razy ten sam but",
       "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "-Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder",
-      "zamiana": "-Math.min(bootLow(rig, 1), bootLow(rig, 1)) : footUnder",
+      "tekst": "    readFoot(rig, soles, side);\n    return soles.feet[side].boot",
+      "zamiana": "    readFoot(rig, soles, 0);\n    return soles.feet[side].boot",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "na ziemi mierzone zawsze przechylonym butem",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "stepUnder(rig, still) - before",
+      "zamiana": "stepUnder(rig, 0) - before",
       "oczekiwanie": "pada"
     }
   ]

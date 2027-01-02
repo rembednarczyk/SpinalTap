@@ -101,8 +101,18 @@ export const footUnder = (rig: CharacterRig): number => {
   readFoot(rig, soles, 1);
   return -Math.min(left, foot.high);
 };
-/** The same with the boots tipped as a crouched step has them, on the heel or the toes: the lower one's lowest point tells. */
-export const stepUnder = (rig: CharacterRig): number => (tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig));
+/** The same on the move (`still` 0, standing 1): in a crouched step the boots are tipped, on the heel or the toes, and the lower one's lowest point tells. */
+export const stepUnder = (rig: CharacterRig, still: number): number => {
+  const flat = footUnder(rig);
+  const { tip, w } = tipsOf(rig);
+  if (w <= 0 || still >= 1) return flat;
+  const soles = solesOf(rig);
+  const low = (side: 0 | 1): number => {
+    readFoot(rig, soles, side);
+    return soles.feet[side].boot ? foot.high : foot.ankle + bootUnder(soles.feet[side], turnStepped(soles.feet[side], tip[side], w));
+  };
+  return flat * still - Math.min(low(0), low(1)) * (1 - still);
+};
 
 /** How high over the ground the ankle of a leg is, the lowest point of its boot as it is turned now (m), and how far its shin lies down, 0 upright to 1 along the ground. */
 export const legOver = (rig: CharacterRig, side: 0 | 1): { readonly ankle: number; readonly boot: number; readonly lies: number } => {
@@ -113,10 +123,10 @@ export const legOver = (rig: CharacterRig, side: 0 | 1): { readonly ankle: numbe
 
 /**
  * Puts the lower foot on the ground, up or down, `w` of the way from where it was (`before`, the
- * `footUnder` of the pose the layers were laid on, or the `stepUnder`, told by `tipped`): the layers themselves neither lift nor sink it.
+ * `footUnder` of the pose the layers were laid on, or with `still` its `stepUnder`): the layers themselves neither lift nor sink it.
  */
-export const standOn = (rig: CharacterRig, before: number, w: number, tipped = false): void => {
-  rig.body.position.y += (tipped ? stepUnder : footUnder)(rig) - before * (1 - w);
+export const standOn = (rig: CharacterRig, before: number, w: number, still = 1): void => {
+  rig.body.position.y += stepUnder(rig, still) - before * (1 - w);
 };
 
 /** Only a shin leant ahead by more than this (radians) goes further ahead; the others fold back, which does not flip on the way down. */
