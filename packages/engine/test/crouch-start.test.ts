@@ -92,3 +92,17 @@ it("running with a baton drawn both boots come as far off the ground as with emp
     expect(Math.abs(flies! - bare!), who).toBeLessThan(0.5);
   }
 });
+
+it("stopping crouched as the weapon comes out, the boot that is down stays on the ground", () => {
+  for (const who of ["man", "seki"] as const) for (const held of ["fists", "baton"] as const) for (const walks of [75, 85, 95]) {
+    const f = figure(who, 0, held);
+    f.rig.drawTarget = false;
+    for (let k = 0; k < walks; k++) f.frame(1.2, 1);
+    f.rig.drawTarget = true;
+    for (let k = 0; k < 44; k++) {
+      f.frame(k < 24 ? 1.2 : 0, 1);
+      expect(cm(f.foot()), `${who}, ${held}, ${walks}, frame ${k}`).toBeLessThan(1);
+      expect(cm(f.foot()), `${who}, ${held}, ${walks}, frame ${k}`).toBeGreaterThan(-0.3);
+    }
+  }
+});
