@@ -149,8 +149,8 @@ const carryOf = ({ fall: { clip, mirror }, skip, at }: Falling, leg: number): { 
 
 /** Lying, the hips are as high as a clip has them on any legs (`hipsOver`); over the second share of their standing height they are as high as the figure's own legs carry them. */
 const CARRIES = { lying: 0.3, own: 0.5 } as const;
-/** Down on its face it lies with its head back (radians, at the neck): a stooped back had the head of an old one 7 cm in the ground. */
-const CHIN = 0.6;
+/** Down on its face it lies with its head back (radians, at the neck): a stooped back has the head of an old one 7 cm in the ground. */
+const CHIN = 0.35;
 /** The trunk lies under the first cosine of its lean, and over the second it is up. */
 const SITS = { lying: 0.3, up: 0.6 } as const;
 
