@@ -1,7 +1,8 @@
-import type { Camera, Scene } from "../babylon";
+import type { Camera, GlowLayer, Scene } from "../babylon";
 import { marksScene } from "./city-look";
 import { CONTACT_SHADE } from "./contact-shade";
 import type { FewerPixels } from "./fewer-pixels";
+import { keepGlowBehindFigures } from "./figure-glow";
 import { leafWindInDepth } from "./leaf-wind-clock";
 import { keepMarks } from "./light-mark";
 import { LineArt, inkLightOf } from "./line-art";
@@ -15,6 +16,8 @@ export interface ScenePasses {
   readonly quality: RenderQuality | undefined;
   /** The trial of fewer pixels (ADR-0079 K2). */
   readonly pixels?: FewerPixels | undefined;
+  /** The glow of the city's lights. */
+  readonly glow: GlowLayer;
   /** How far the scanner is on, 0..1. */
   readonly scan: () => number;
 }
@@ -24,7 +27,7 @@ export interface ScenePasses {
  * contact shade and the ink. They go on the camera as they are built, before the speed lines and the grading, so the ink
  * lies sharp on the paint and gets graded too. The line art, null where the quality has none.
  */
-export const buildScenePasses = (scene: Scene, camera: Camera, { materials, quality = "high", scan, pixels }: ScenePasses): LineArt | null => {
+export const buildScenePasses = (scene: Scene, camera: Camera, { materials, quality = "high", glow, scan, pixels }: ScenePasses): LineArt | null => {
   const tier = qualityTier(quality);
   if (marksScene(materials.cityLook)) keepMarks(scene.getEngine());
   let lineArt: LineArt | null = null;
@@ -34,6 +37,7 @@ export const buildScenePasses = (scene: Scene, camera: Camera, { materials, qual
   if (!tier.lineArt) return null;
   lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials), sheet: materials.sheet, ...(pixels ? { pixels } : {}) });
   lineArt.geometryBuffer.renderTransparentMeshes = false;
+  if (materials.sheet) keepGlowBehindFigures(scene, glow, lineArt.geometryBuffer);
   leafWindInDepth(lineArt.geometryBuffer, materials.wind);
   return lineArt;
 };
