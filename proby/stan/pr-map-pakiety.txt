@@ -1,2 +1,1 @@
-2272|/home/user/SpinalTap/.claude/worktrees/rondo
 2274|/home/user/SpinalTap/.claude/worktrees/e14a

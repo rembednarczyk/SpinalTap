@@ -17,7 +17,11 @@ const GDZIE = { slonce: { x: 349, z: -83, yaw: -Math.PI / 2, h: 13, par: "weathe
 
 const AZ = { p: 0, l: 0.75, r: -0.75, b: 1.57, c: -1.57, t: 3.14, u: 2.3, v: -2.3 }, ROOT = "/home/user/SpinalTap/.claude/worktrees/cien-resztki";
 let g = null, key = "", sc = "", reader = null, texts = null, kto = {}, G = null;
-const teksty = async () => { reader ??= await openTextReader(ROOT); return reader.read(readSources(ROOT)); };
+let vt = null; const { createServer: vite } = await import(ROOT + "/node_modules/vite/dist/node/index.js");
+const teksty = async () => { reader ??= await openTextReader(ROOT); const n = new Map(await reader.read(readSources(ROOT)));
+  vt ??= await vite({ root: ROOT, configFile: false, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null, ws: false }, optimizeDeps: { noDiscovery: true } });
+  vt.moduleGraph.invalidateAll(); await vt.ssrLoadModule("/tools/osm-import/src/tiles-install.ts"); const T = await vt.ssrLoadModule("/packages/engine/src/npr/toon-shader.ts"), D = await vt.ssrLoadModule("/packages/engine/src/npr/cloth-dent.ts");
+  for (const k of [...n.keys()]) if (/TOON_(FRAGMENT|VERTEX)$/.test(k)) n.delete(k); n.set("TOON_VERTEX", T.TOON_VERTEX); n.set("TOON_FRAGMENT", D.dentedFragment(T.TOON_FRAGMENT)); return n; };
 const zlec = async (o, say) => {
   const t0 = Date.now(), s = () => ((Date.now() - t0) / 1000).toFixed(0) + " s", [gdzie, rzad] = o.nazwa.split("-"); G = GDZIE[gdzie];
   const k = [o.dist, gdzie, o.q, o.par ?? ""].join();
