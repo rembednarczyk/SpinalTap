@@ -1,0 +1,351 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5490db71fa5e40904a6d1d091cb678ac46d7f3a6",
+ "baseline": {
+  "files": 11,
+  "tests": 178,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wisi każde źródło",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/neon-hung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-hung.test.ts > where lanterns and curtains hang over the ground is nowhere under a shop front, a street lamp, a sign or a venue, however bright: AssertionError: expected 255 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-hung.test.ts"
+   ],
+   "key": "ddb1f19fe0e5a671"
+  },
+  {
+   "name": "neon-field.ts:193 argument",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 52,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/neon-hung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-hung.test.ts > where lanterns and curtains hang over the ground is wholly to 7 m beside one and not at all from 9.5 m on, every way, over the blocks' borders: AssertionError: 1 0: expected [ NaN, NaN, NaN, NaN, NaN, NaN ] to deeply equal [ 1, 1, 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/neon-hung.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "53fcbc5c6c3c6b62"
+  },
+  {
+   "name": "neon-field.ts:446 działanie",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 52,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/neon-hung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-hung.test.ts > where lanterns and curtains hang over the ground is wholly to 7 m beside one and not at all from 9.5 m on, every way, over the blocks' borders: AssertionError: 1 0: expected [ +0, +0, +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/neon-hung.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "0b311c1c002a1f1d"
+  },
+  {
+   "name": "toon-neon.ts:130 warunek",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 52,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/neon-hung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-hung.test.ts > what hangs as a texture is a byte to a cell, smooth, going round at the window's edge, and each block of it goes to its place on the card: AssertionError: without a card: expected RawTexture{ _wrapU: 1, …(90) } to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/neon-hung.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "6218d69f12a6ee1c"
+  },
+  {
+   "name": "wet-mirror-pass.ts:31 warunek",
+   "file": "packages/engine/src/npr/wet-mirror-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 178,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/neon-hung.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "5ca5dd1db7cc3af0"
+  },
+  {
+   "name": "cell-neon.ts:17 wywołanie",
+   "file": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 11,
+    "tests": 125,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts",
+     "packages/engine/test/wet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air come from the shop fronts of its houses, and go with them: AssertionError: expected 0 to be greater than 0.1",
+     "packages/engine/test/wet-wiring.test.ts > the city under the wet look lights the street before a house with a doorway by the fronts as they are drawn, and without the look as ever: AssertionError: expected [] to not deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts",
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/neon-hung.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/neon-street.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "f5268f2f7f1fb235"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143, lampiony na deptaku: smugi w mokrym bruku poza górą kadru (G-2152), kable z dala od muralu, CEBULARZA i szyldu NEON KOI (G-2223, G-2214), szkło w dzień",
+  "mutacje": [
+   {
+    "nazwa": "wisi każde źródło",
+    "plik": "packages/engine/src/npr/neon-field.ts",
+    "tekst": "if (s.hangs) hangOver",
+    "zamiana": "hangOver",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/neon-hung.test.ts"
+    ]
+   },
+   {
+    "nazwa": "neon-field.ts:193 argument",
+    "plik": "packages/engine/src/npr/neon-field.ts",
+    "tekst": "    this.hung = new Uint8Array(this.cells * this.cells);",
+    "zamiana": "    this.hung = new Uint8Array(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/lantern-light.test.ts",
+     "packages/engine/test/lantern-look.test.ts",
+     "packages/engine/test/neon-hung.test.ts",
+     "packages/engine/test/lantern-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/neon-field.ts:193 this.cells * this.cells → 0",
+     "symbol": "NeonField"
+    }
+   },
+   {
+    "nazwa": "neon-field.ts:446 działanie",
+    "plik": "packages/engine/src/npr/neon-field.ts",
+    "tekst": "      this.hung[to / 4] = Math.round(255 * this.sums.hung[from / 4]!);",
+    "zamiana": "      this.hung[to * 4] = Math.round(255 * this.sums.hung[from / 4]!);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/lantern-light.test.ts",
+     "packages/engine/test/lantern-look.test.ts",
+     "packages/engine/test/neon-hung.test.ts",
+     "packages/engine/test/lantern-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/neon-field.ts:446 / → *",
+     "symbol": "NeonField"
+    }
+   },
+   {
+    "nazwa": "toon-neon.ts:130 warunek",
+    "plik": "packages/engine/src/npr/toon-neon.ts",
+    "tekst": "    return field && this.gl ? (this.hangs ??= this.flat(\"neon-hung\", field.hung, field.cells, Constants.TEXTUREFORMAT_RED)) : null;",
+    "zamiana": "    return field && true ? (this.hangs ??= this.flat(\"neon-hung\", field.hung, field.cells, Constants.TEXTUREFORMAT_RED)) : null;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/lantern-light.test.ts",
+     "packages/engine/test/lantern-look.test.ts",
+     "packages/engine/test/neon-hung.test.ts",
+     "packages/engine/test/lantern-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/toon-neon.ts:130 this.gl → true",
+     "symbol": "ToonNeon"
+    }
+   },
+   {
+    "nazwa": "wet-mirror-pass.ts:31 warunek",
+    "plik": "packages/engine/src/npr/wet-mirror-pass.ts",
+    "tekst": "    const trace = new PostProcess(\"wet-trace\", \"sekiWetTrace\", { uniforms: [...place, \"size\", \"view\", \"sky\"], samplers: [\"sceneSampler\", \"depthSampler\", ...(grid ? [NEON_SAMPLER, WET_HUNG_SAMPLER] : [])], size: 0.25, camera, samplingMode });",
+    "zamiana": "    const trace = new PostProcess(\"wet-trace\", \"sekiWetTrace\", { uniforms: [...place, \"size\", \"view\", \"sky\"], samplers: [\"sceneSampler\", \"depthSampler\", ...(true ? [NEON_SAMPLER, WET_HUNG_SAMPLER] : [])], size: 0.25, camera, samplingMode });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/lantern-light.test.ts",
+     "packages/engine/test/lantern-look.test.ts",
+     "packages/engine/test/neon-hung.test.ts",
+     "packages/engine/test/lantern-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wet-mirror-pass.ts:31 grid → true",
+     "symbol": "WetMirrorPass"
+    }
+   },
+   {
+    "nazwa": "cell-neon.ts:17 wywołanie",
+    "plik": "packages/engine/src/renderer/mapcity/cell-neon.ts",
+    "tekst": "neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(district) : null), ...shopSources(cell.frames, cityLook.wet ? countsOn : null), ...(cityLook.wet ? hungSources(lanterns()) : [])]);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts",
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/lantern-lines.test.ts",
+     "packages/engine/test/lantern-light.test.ts",
+     "packages/engine/test/lantern-look.test.ts",
+     "packages/engine/test/neon-hung.test.ts",
+     "packages/engine/test/lantern-wiring.test.ts",
+     "packages/engine/test/neon-sources.test.ts",
+     "packages/engine/test/wet-wiring.test.ts",
+     "packages/engine/test/neon-street.test.ts",
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/cell-neon.ts:17 neon.field.give(cell.key, [...signSources(signs, dusk.on ? neonOf(dist… → (usunięte)",
+     "symbol": "giveCellNeon"
+    }
+   }
+  ]
+ }
+}

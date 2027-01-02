@@ -2,18 +2,19 @@ Lampiony na deptaku odbijają się w mokrym bruku także wtedy, gdy kamera patrz
 
 ## Co widać
 - **Mokry bruk:** przy pochyleniu 14-30 stopni zamiast gładkiego fioletu są pionowe smugi w pięciu barwach lampionów. Skośne jasne strzępy z lewej zniknęły.
+- **Tylko pod lampionami:** smugi są tam, gdzie nad ulicą wiszą lampiony albo kurtyny neonów. Rynek i brama Muzeum Historii Miasta Lublina wyglądają jak na main. Gdy kamera patrzy w dół stromiej niż 30 stopni, smugi gasną, od 42 ich nie ma.
 - **Kable:** mural patronki z 15 m ma odsłoniętą twarz, szyję i dłoń, losowy kabel omija szyld NEON KOI, a najniższe kable przy x 352-360 wiszą wyżej.
 - **Dzień:** szkło jest jaśniejsze, turkus i fiolet najbardziej.
 - **Jakość `low`:** bruk bez smug, program bez zmian.
 
 ## Dowód
 - Testy zmiany padają na plikach z main i przechodzą z nią (`pnpm dowod`).
-- Mutacje `docs/mutacje/adr0143-lampiony.json` z progami i liniami: 103 z 106 wykryte. Trzy pozostałe to gęstość próbkowania długości kabla (`MEASURED`) i `<=` zamiast `<` przy ostatnim lampionie; nie zmieniają obrazu.
+- Mutacje `docs/mutacje/adr0143-lampiony.json`: @@MUT@@
 - Kabli jest nadal 48, lampionów 641, więc trójkąty bez zmian.
 - Migawka `nadbudowy-2077` jest nowa, bo lampiony wiszą w innych miejscach (4,1% pikseli). Obejrzana.
 
 ## Koszt
-Czas procesora na klatkę (SwiftShader, main i gałąź na zmianę). `high`: kadr `mega` +0,1%, pochylenie 22 stopnie +1,2% w pierwszym pomiarze i -0,2% w drugim, dłuższym. `low`: -0,1% i +1,0%. Rozrzut samego pomiaru przy pochyleniu to 1-5%, więc limitu 0,5% nie da się tam potwierdzić.
+Czas procesora na klatkę (SwiftShader). `high`: kadr `mega` +0,1% i pochylenie 22 stopnie od -0,2% do +1,2% względem main. @@KOSZT@@ `low`: od -0,1% do +1,0%. Rozrzut samego pomiaru to 1-5%, więc limitu 0,5% nie da się potwierdzić.
 
 ## Znane braki
 - Z x 300 napis CEBULARZ jest czytelny, ale kabel nadal przecina litery L i A: żaden z ok. 45 sprawdzonych układów nie mieścił się w testach.
