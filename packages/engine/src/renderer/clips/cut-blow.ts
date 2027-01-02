@@ -72,8 +72,8 @@ interface Pose {
   readonly hold: readonly number[];
   /** How far the boot behind stands on its toes (`onToes`). */
   readonly toes: number;
-  /** How far under the ground the lower foot is (`footUnder`), and with the boots tipped as a crouched step has them. */
-  readonly under: number; readonly tipped: number;
+  /** How far under the ground the lower foot is (`footUnder`), and with the boots tipped as a crouched step has them, as far as it showed that (`tips`, 0..1). */
+  readonly under: number; readonly tipped: number; readonly tips: number;
 }
 const poseOf = (rig: CharacterRig): Pose => ({
   turns: nodesOf(rig).map((n) => rotationOf(n).clone()),
@@ -82,7 +82,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
   fist: [...rig.hands.fist],
   hold: [...rig.hands.hold],
   toes: onToes(rig),
-  under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig),
+  under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig), tips: stateOf(rig).tips,
 });
 
 /** The first of `nodesOf` that is a leg's (the thighs, then the shins), and that is an arm's: all after it are, and what they hold. */
@@ -204,8 +204,8 @@ interface CutState {
   steady: number;
   /** The same, calmly (`calmOver`): the most the head and the hips go (m/s). */
   calm: number;
-  /** What of every bone it last showed. */
-  full: FullKept | null;
+  /** What of every bone it last showed, and how far its boots were tipped (`tipsOf`). */
+  full: FullKept | null; tips: number;
   /** The pose that was cut, and how much of it still shows. */
   cut: Cut | null;
 }
@@ -213,7 +213,7 @@ const states = new WeakMap<CharacterRig, CutState>();
 const stateOf = (rig: CharacterRig): CutState => {
   let s = states.get(rig);
   if (!s) {
-    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, total: 0, speed: 0, asked: null, kneels: false, steady: 0, calm: Infinity, full: null, cut: null };
+    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, total: 0, speed: 0, asked: null, kneels: false, steady: 0, calm: Infinity, full: null, tips: 0, cut: null };
     states.set(rig, s);
   }
   return s;
@@ -245,8 +245,8 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
   layShown(rig, nodes, own);
   if (cut.arms) return layOver(rig, pose, 0, w);
   if (cut.steps) cut.steps.stand(rig, cut.t);
-  // A boot cut short on its heel or its toes comes flat, and the figure down with it.
-  const stood = pose.tipped + (pose.under - pose.tipped) * tipsOf(rig).w ** 2;
+  // A boot cut short on its heel or its toes comes flat, and the figure down with it; one that was not stays as high (off the ground in a sprint as she crouches, her hips fell 6 cm in a frame).
+  const stood = pose.tipped + (pose.under - pose.tipped) * (pose.tips > 0 ? Math.min(1, tipsOf(rig).w / pose.tips) ** 2 : 1);
   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways, cut.legs);
   if (cut.ways) {
     // Going over, its feet are where they are: they are only kept out of the ground.
@@ -495,6 +495,6 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   s.swing = sw;
   s.stagger = rig.stagger;
   s.total = rig.staggerTotal;
-  s.speed = speed;
+  [s.speed, s.tips] = [speed, tipsOf(rig).w];
   return rig.body.position.x - x;
 };
