@@ -30,10 +30,16 @@ export const inkStep = (thickness: number, pixels?: FewerPixels): ((height: numb
 };
 
 /**
- * How hard each way sharpens. A pixel never leaves the range of the ones it is made from, so however hard it is, the
- * ink gets no bright rim and a lit cable no dark one.
+ * How hard each way sharpens. A pixel leaves the range of the ones it is made from only by `PAST`, so however hard it is,
+ * the ink gets no bright rim.
  */
-export const SHARPEN = { sharp: 0.6, upscale: 0.9 } as const;
+export const SHARPEN = { sharp: 1, upscale: 2 } as const;
+
+/**
+ * How far past the pixels it is made from a sharpened one may go, as a share of their contrast: darker, so that the ink and
+ * the cables keep their weight, than brighter, where it would be a rim along the ink.
+ */
+const PAST = { dark: 0.25, light: 0.08 } as const;
 
 /** Four neighbours closer than this in every channel have no edge among them: eight reads of the twelve are left out. */
 const FLAT = 5 / 255;
@@ -49,6 +55,10 @@ varying vec2 vUV;
 ivec2 last;
 vec3 at(ivec2 p) {
   return texelFetch(textureSampler, clamp(p, ivec2(0), last), 0).rgb;
+}
+vec3 held(vec3 c, vec3 low, vec3 high) {
+  vec3 range = high - low;
+  return clamp(c, max(low - ${PAST.dark} * range, 0.0), high + ${PAST.light} * range);
 }
 // The film's grain, which the grading leaves to this pass: in pixels of the canvas, and never sharpened. Babylon's own
 // formula, written out: its include comes only with its own grain pass.
@@ -72,7 +82,7 @@ void main(void) {
   vec3 d = at(p + ivec2(0, 1));
   vec3 low = min(e, min(min(a, b), min(c, d)));
   vec3 high = max(e, max(max(a, b), max(c, d)));
-  gl_FragColor = grained(clamp(e + amount * (e - 0.25 * (a + b + c + d)), low, high));
+  gl_FragColor = grained(held(e + amount * (e - 0.25 * (a + b + c + d)), low, high));
 }
 `;
 
@@ -173,7 +183,7 @@ void main(void) {
   vec3 drawn = sum / weight;
   // What lies around the place, from the same reads: the mean of each middle pixel's four neighbours.
   vec3 around = 0.25 * ((b + e + g + j) * w.x + (c + f + h + k) * w.y + (f + i + k + n) * w.z + (g + j + l + o) * w.w);
-  gl_FragColor = grained(clamp(drawn + amount * (drawn - around), low, high));
+  gl_FragColor = grained(held(drawn + amount * (drawn - around), low, high));
 }
 `;
 
