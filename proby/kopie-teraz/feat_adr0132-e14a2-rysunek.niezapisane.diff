@@ -1,0 +1,63 @@
+diff --git a/tools/blender/characters/seki/bodylines.py b/tools/blender/characters/seki/bodylines.py
+index 25b0d3d84..eb83b1232 100644
+--- a/tools/blender/characters/seki/bodylines.py
++++ b/tools/blender/characters/seki/bodylines.py
+@@ -110,7 +110,8 @@ FINGERS = .628, .66, .70  # along the arm: the fingers part, are apart, end
+ FIRST, LAST = ((.624, -.0365), (.659, -.042), (.681, -.0444), (.710, -.047)), ((.623, .0152), (.657, .0151), (.676, .0161), (.700, .0175))
+ SECOND, THIRD = ((.626, -.0186), (.665, -.0212), (.690, -.0222)), ((.626, -.0018), (.663, -.0020), (.684, -.0022))
+ TOES = (.082, .100), .050, (.042, .106)   # from where to where forward the foot's normals give way to the toes' one edge, under what height, and from side to side
+-TIPS = (.640, .668), -.062, .0075, 1.2655   # the same along a finger; the thumb lies before the second number; half a finger's width, its middle's height
++FLAT = (.620, .634), -.062, 1.2655   # the same along a finger; the thumb lies before the second number; the height of a finger's middle
++TURNS = (-.007, -75), (-.0035, -30), (0, 35), (.0042, 80)   # how far up a finger's normal looks by the height over its middle: no pixel of it turns enough for ink
+ # Warmer places: frame, middle, half the size along and across, colour.
+ WARMER = (
+     *(('over', (.624, z), (.0065, .0055), WARMEST) for z in (-.0365, -.0186, -.0018, .0145)),  # knuckles
+@@ -283,18 +284,15 @@ def between_fingers(p, n):
+ 
+ def unlined(p, n):
+     """The normals the game draws her lines by. Where they turn in a pixel, as on a nail and between two toes, it lays a blot of ink: the toes take those of one
+-    rounded edge, the ends of the fingers those of a plain round finger, so only what is drawn in the picture is left there. No point moves."""
++    rounded edge, the fingers those of one plain round edge, so only what is drawn in the picture is left there. No point moves."""
+     q, m = turned(p, n)
+     x, y, z = q.T
+     share = soft(-z, *TOES[0]) * (y < TOES[1])
+     across = ((x - TOES[2][0]) / (TOES[2][1] - TOES[2][0]) * 2 - 1).clip(-1, 1)
+     toe = np.stack([across ** 3, 0 * x + .7, -.7 * (1 - .5 * np.abs(across))], 1)
+-    tip = (y > 1.15) * soft(x, *TIPS[0]) * (z > TIPS[1])
+-    lines = np.stack([np.interp(x, *np.transpose(a)) for a in (FIRST, SECOND, THIRD, LAST)])
+-    k = np.abs(z - lines).argmin(0)
+-    beside = (z - lines[k, np.arange(len(z))]) / TIPS[2]
+-    inner = ((k > 0) & (beside < 0)) | ((k < 3) & (beside > 0))
+-    finger = np.stack([0 * x + .15, 1.2 * ((y - TIPS[3]) / .004).clip(-1, 1), beside.clip(-1, 1) * np.where(inner, .3, .8)], 1)
++    tip = (y > 1.15) * soft(x, *FLAT[0]) * (z > FLAT[1])
++    up = np.radians(np.interp(y - FLAT[2], *np.transpose(TURNS)))
++    finger = np.stack([np.cos(up), np.sin(up), 0 * x], 1)
+     for much, way in ((share, toe), (tip, finger)):
+         way = way / np.linalg.norm(way, axis=1, keepdims=True)
+         m = m + (way - m) * much[:, None]
+diff --git a/tools/blender/characters/seki/wholebody.py b/tools/blender/characters/seki/wholebody.py
+index 44abea147..32bd63cdd 100644
+--- a/tools/blender/characters/seki/wholebody.py
++++ b/tools/blender/characters/seki/wholebody.py
+@@ -38,11 +38,11 @@ OF_HANDS = 10        # added to the places in the picture that are her own hands
+ SOLE = .019          # metres from the floor to a bare foot inside the boot
+ FOOT_LONG, FOOT_WIDE = 1.06, 1.06
+ # Height: (half the width, front, back) of the trunk in millimetres: the drawing's widths, kept inside today's clothes.
+-TRUNK = {.79: (168, -98, 98), .84: (166, -96, 116), .87: (161, -93, 114), .90: (151, -98, 97), .93: (139, -108, 80), .96: (128, -115, 62), .99: (117, -122, 60),
++TRUNK = {.79: (168, -93, 107), .815: (167, -94, 116), .84: (166, -96, 117), .87: (161, -93, 114), .90: (151, -98, 97), .93: (139, -108, 80), .96: (128, -115, 62), .99: (117, -122, 60),
+          1.02: (113, -128, 56), 1.05: (113, -132, 51), 1.08: (114, -137, 48), 1.11: (117, -144, 50), 1.14: (125, -153, 59), 1.17: (133, -158, 68), 1.20: (140, -147, 76), 1.23: (146, -115, 79), 1.26: (150, -87, 78)}
+ # Height: (the middle from the body's, width, front, back) of a leg in millimetres.
+ LEG = {.14: (73, 64, -6, 71), .19: (77, 70, -6, 75), .24: (82, 84, -10, 86), .29: (85, 100, -13, 96), .34: (87, 105, -15, 102), .39: (86, 106, -18, 100), .44: (81, 103, -22, 91),
+-       .49: (80, 101, -37, 79), .54: (80, 106, -50, 75), .59: (84, 118, -63, 73), .64: (88, 131, -78, 76), .69: (90, 143, -90, 81), .74: (91, 150, -96, 86), .79: (90, 158, -98, 98)}
++       .49: (80, 101, -37, 79), .54: (80, 106, -50, 75), .59: (84, 118, -63, 73), .64: (88, 131, -78, 76), .69: (90, 143, -90, 81), .74: (91, 150, -93, 85), .765: (90, 154, -92, 94), .79: (90, 158, -93, 107)}
+ # Height: how much less the back (and by `AHEAD` of it the front) stands out at the sides: the seat is round, not as wide as the hips.
+ SIDES = {.745: 0, .79: 10, .815: 15, .845: 17, .87: 13, .90: 6, .93: 0}
+ AHEAD = .35
+@@ -441,6 +441,7 @@ def painted(figure, kind, p, n, j, w, t, uv):
+     bare.image, bare.shade = sheet(canvas, flesh, hands, skin.image, bodylines.nails(bare.p, bare.t, bare.uv))
+     bare.n = bodylines.unlined(bare.p, unit(bare.n))
+     bare.name = f'Cialo_{skin.name}'  # a material of its own: the card gets its pictures when something draws it, not before
++    bare.two = True  # as her skin is: of one side only, the game gives it a hull three millimetres out, and the outline is twice as thick and the gaps between the fingers black
+     layer = part(kind > 0, np.repeat(np.stack([kind, 0 * kind], 1)[:, None], 3, 1).astype(float))
+     layer.extras['warstwa'] = LAYER
+     return [bare, layer]

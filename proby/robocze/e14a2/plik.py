@@ -22,7 +22,7 @@ def strona(src,out,body):
         import os,wariant
         nn,bez=wariant.daj(b,os.environ.get('WAR',''))
         co=tex(b.image,'c');sh=tex(b.shade,'m')
-        J['materials'].append({'name':b.name,'pbrMetallicRoughness':{'baseColorTexture':{'index':co},'metallicFactor':0.,'roughnessFactor':.9},'occlusionTexture':{'index':sh}})
+        J['materials'].append({'name':b.name,'doubleSided':bool(b.two),'pbrMetallicRoughness':{'baseColorTexture':{'index':co},'metallicFactor':0.,'roughnessFactor':.9},'occlusionTexture':{'index':sh}})
         J['extensions']['VRM']['materialProperties'].append({**J['extensions']['VRM']['materialProperties'][0],'name':b.name})
         J['meshes'][i]['primitives'][0].update(material=len(J['materials'])-1,attributes={'POSITION':acc(b.p.astype('<f4'),'VEC3',True),'NORMAL':acc(nn.astype('<f4'),'VEC3'),'TEXCOORD_0':acc(b.uv.astype('<f4'),'VEC2'),'JOINTS_0':acc(b.j.astype('<u2'),'VEC4'),'WEIGHTS_0':acc((b.w/b.w.sum(1,keepdims=True)).astype('<f4'),'VEC4')},indices=acc(b.t[~bez].ravel().astype('<u4'),'SCALAR'))
         if bez.any():

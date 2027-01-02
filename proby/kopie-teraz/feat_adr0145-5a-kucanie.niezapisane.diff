@@ -79,7 +79,7 @@ index aaed65218..d58edf8c8 100644
 +  else treads.set(rig, { feet, w, tipped: 0, over });
  };
 diff --git a/packages/engine/src/renderer/clips/crouch-tread.ts b/packages/engine/src/renderer/clips/crouch-tread.ts
-index 0285351d0..e35804cdb 100644
+index 0285351d0..2981feadd 100644
 --- a/packages/engine/src/renderer/clips/crouch-tread.ts
 +++ b/packages/engine/src/renderer/clips/crouch-tread.ts
 @@ -1,9 +1,12 @@
@@ -98,8 +98,15 @@ index 0285351d0..e35804cdb 100644
  
  /* The hips and the boots of a figure that goes about crouched (ADR-0145 stage 5a), put where its walk's clips have them (`crouch-feet.ts`). */
  
-@@ -18,40 +21,85 @@ const reach = (share: number): number => {
-   const [from, most] = REACHES;
+@@ -14,44 +17,92 @@ const TIP_GOES = 0.05;
+ 
+ /** A leg longer than the first of these (shares of its length) reaches less and less further, never over the second: quite straight, its knee jumped 5 cm in a frame as it bent again. */
+ const REACHES = [0.93, 0.985] as const;
+-const reach = (share: number): number => {
+-  const [from, most] = REACHES;
++const reach = (share: number, as = 0): number => {
++  const from = Math.max(REACHES[0], as);
++  const most = from + ((REACHES[1] - REACHES[0]) / (1 - REACHES[0])) * (1 - from);
    return share <= from ? share : most - (most - from) * Math.exp(-(share - from) / (most - from));
  };
 +type Bend = ReturnType<typeof kneeBends>;
@@ -109,6 +116,7 @@ index 0285351d0..e35804cdb 100644
 +  readonly ankles: readonly [number, number];
 +  readonly boots: readonly [number, number];
 +  /** Which way its knees are bent, and the crouched walk's (`kneeBends`). */
++  readonly far: readonly [number, number];
 +  readonly bends: readonly [Bend, Bend];
 +  readonly walks: readonly [Bend, Bend];
 +}
@@ -122,7 +130,8 @@ index 0285351d0..e35804cdb 100644
 +  turn(legs);
 +  rig.body.position.y += crouchSinks(rig, crouch) - crouchSinks(rig, rest) - up;
 +  rig.body.position.y += Math.max(0, footUnder(rig)) * Math.min(1, 2 * rest);
-+  const out: Upright = { hips: hipsAt(rig), ankles: [ankleOf(rig, 0).y, ankleOf(rig, 1).y], boots: [bootLow(rig, 0), bootLow(rig, 1)], bends: [kneeBends(rig, 0), kneeBends(rig, 1)], walks };
++  const far = (side: 0 | 1): number => Vector3.Distance(ankleOf(rig, side), hipOf(rig, side, hip)) / (solesOf(rig).feet[side].thigh + solesOf(rig).feet[side].shin.length());
++  const out: Upright = { far: [far(0), far(1)], hips: hipsAt(rig), ankles: [ankleOf(rig, 0).y, ankleOf(rig, 1).y], boots: [bootLow(rig, 0), bootLow(rig, 1)], bends: [kneeBends(rig, 0), kneeBends(rig, 1)], walks };
 +  turn(now);
 +  rig.body.position.y = y;
 +  return out;
@@ -134,7 +143,7 @@ index 0285351d0..e35804cdb 100644
 +const SS = Number((globalThis as any).process.env.V_S ?? 0);
 +const CAP = Number((globalThis as any).process.env.V_C ?? 9);
 +const turned = (a0: Bend, b: Bend, low0: number): number => {
-+  const a = { way: a0.way, far: Math.min(a0.far, CAP) };
++  const a = { way: a0.way, far: CAP < 0 ? b.far : Math.min(a0.far, CAP) };
 +  const low = low0 * (1 - SS) + SS * Math.sin((low0 * Math.PI) / 2);
 +  const grows = Math.max(MINB, b.far) / Math.max(MINB, a.far) - 1;
 +  return between(a.way, b.way, Math.abs(grows) < 1e-3 ? low : Math.log(1 + grows * low) / Math.log(1 + grows));
@@ -180,7 +189,7 @@ index 0285351d0..e35804cdb 100644
        const far = to.length() / (thigh + shin.length());
 -      to.scaleInPlace(reach(far) / far).addInPlace(hip);
 -      moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k));
-+      to.scaleInPlace(between(1, reach(far) / far, low)).addInPlace(hip);
++      to.scaleInPlace(reach(far, from ? between(from.far[side], REACHES[0], low) : 0) / far).addInPlace(hip);
 +      moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k), 0, from ? turned(from.bends[side], from.walks[side], low) : undefined);
      }
      // Between the knee and the walk the boot is neither's: it is kept out of the ground.

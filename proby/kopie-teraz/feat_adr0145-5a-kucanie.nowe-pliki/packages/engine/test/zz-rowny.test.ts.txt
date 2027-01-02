@@ -1,0 +1,19 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import type { Vector3 } from "../src/babylon";
+import { DEG, HIPS, KNEE_L, crouchCourse } from "./crouch-course";
+it("rowny", async () => {
+  const c = await crouchCourse();
+  const out: Record<string, number[]> = {};
+  for (const way of [0, 45, 90, 135, 180, 225, 270, 315]) for (const [v, k] of [[0.45, 1], [0.875, 1], [1.75, 1], [0.9, 0], [1.75, 0], [3.5, 0]] as const) {
+    let p: { j: Vector3[]; at: Vector3 } | null = null; let m = [0, 0];
+    for (let i = 0; i < 260; i++) {
+      const q = c.step({ speed: v, crouch: k, way: way * DEG }, 1 / 60);
+      if (p && i > 90) { const d = (j: number): number => 100 * q.joints[j]!.subtract(p!.j[j]!).subtractInPlace(c.at.subtract(p!.at)).length(); m = [Math.max(m[0]!, d(KNEE_L), d(KNEE_L + 1)), Math.max(m[1]!, d(HIPS))]; }
+      p = { j: q.joints.map((x) => x.clone()), at: c.at.clone() };
+    }
+    out[`${way} ${k ? "kucki" : "chód"} ${v}`] = m.map((x) => Math.round(x * 100) / 100);
+  }
+  writeFileSync(process.env.V_OUT!, JSON.stringify(out));
+  c.close();
+});

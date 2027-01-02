@@ -20,7 +20,7 @@ it("kucwst", async () => {
   for (const fps of list("V_FPS", "60,30")) for (const way of list("V_WAYS", "0,45,90,135,180,225,270,315")) for (const v of list("V_V", "0.9,1.4,1.75,2.5,3.5")) for (const share of list("V_K", "0.5")) for (const up of [false, true]) for (let m = 0; m < n; m++) {
     const at = 0.03 + (m * 0.84) / n;
     const name = `${fps}|${way}|${v}|${share}|${up ? "up" : "down"}|${at.toFixed(3)}`;
-    if (print && !name.startsWith(print)) continue;
+    if (print && !process.env.V_ALL && !name.startsWith(print)) continue;
     lines = [name];
     for (let i = 0; i < 20; i++) c.step({ speed: 0, crouch: 0 }, 1 / 30);
     let p: { j: Vector3[]; at: Vector3 } | null = null;
@@ -45,7 +45,7 @@ it("kucwst", async () => {
       d0 = d;
       p = { j: q.joints.map((x) => x.clone()), at: c.at.clone() };
     }
-    if (r[Number(process.env.V_BY ?? 0)]! > top) [top, best] = [r[Number(process.env.V_BY ?? 0)]!, lines];
+    if ((!print || name.startsWith(print)) && r[Number(process.env.V_BY ?? 0)]! > top) [top, best] = [r[Number(process.env.V_BY ?? 0)]!, lines];
     out[name] = r.map((x) => Math.round(x * 100) / 100);
   }
   writeFileSync(process.env.V_OUT!, print ? best.join("\n") + "\n" : JSON.stringify(out));

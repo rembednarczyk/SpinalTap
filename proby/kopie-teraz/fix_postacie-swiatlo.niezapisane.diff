@@ -1,0 +1,90 @@
+diff --git a/packages/engine/src/npr/toon-moon-shadow.ts b/packages/engine/src/npr/toon-moon-shadow.ts
+index 5c834f5b4..eb270e673 100644
+--- a/packages/engine/src/npr/toon-moon-shadow.ts
++++ b/packages/engine/src/npr/toon-moon-shadow.ts
+@@ -1,12 +1,28 @@
+ /** The figures' own shadow on the sheet shading begins this much further behind what casts it, in the map's depth: a head's or a tie's on the chest under it fell in crumbs. */
+ const OWN_BIAS = "0.0012";
+ 
++/**
++ * Along the sun a surface runs deeper over the texels the filter reads, the more so the flatter the sun falls on it: past the bias it stood in its own shadow, in crumbs on a
++ * smooth thigh (G-2401). So many texels' depth is let go: two and the corner between them that the filter reads, and one for the bend of the surface. What stands off
++ * it by a hand's width still casts there, for along so flat a light it is a metre before it.
++ */
++export const OWN_TEXELS = 4;
++
+ /** The moon's cast shadow in the toon shader (`toon-shader.ts`): reads the two depth maps of `shadow-maps.ts`. */
+ export const MOON_SHADOW_GLSL = /* glsl */ `#ifdef SHEET
+ #define MOONLIT vec2
++uniform mat4 shadowMatrix;
++/** How much further behind its caster the characters' own shadow begins at this pixel. */
++float ownBias = ${OWN_BIAS};
++/** The same on a surface turned \`sunward\` (the cosine) to the sun: by the map's depth in one of its texels. */
++float ownBiasAt(float sunward) {
++  vec3 across = vec3(shadowMatrix[0].x, shadowMatrix[1].x, shadowMatrix[2].x), along = vec3(shadowMatrix[0].z, shadowMatrix[1].z, shadowMatrix[2].z);
++  float steep = sqrt(max(1.0 - sunward * sunward, 0.0)) / max(sunward, 0.05);
++  return max(${OWN_BIAS}, ${OWN_TEXELS.toFixed(1)} * shadowParams.y * length(along) / max(length(across), 0.000001) * steep - shadowParams.x);
++}
+ /** The two maps apart (ADR-0142): x the city's shadow, y the characters' own. */
+ vec2 shadowTap(vec2 uv, float d) {
+-  return vec2(step(d, texture2D(shadowSampler, uv).r), step(d - ${OWN_BIAS}, texture2D(shadowMovingSampler, uv).r));
++  return vec2(step(d, texture2D(shadowSampler, uv).r), step(d - ownBias, texture2D(shadowMovingSampler, uv).r));
+ }
+ bool shadowEdge(vec2 x) { return (x.x > 0.0 && x.x < 4.0) || (x.y > 0.0 && x.y < 4.0); }
+ #else
+diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
+index 1ab7d6289..7ecfff760 100644
+--- a/packages/engine/src/npr/toon-shader-light.ts
++++ b/packages/engine/src/npr/toon-shader-light.ts
+@@ -152,6 +152,7 @@ export const SHEET_KEY_GLSL = /* glsl */ `  vec3 sun = normalize(sunDir);
+   turn += (mapped - 128.0) / ${f(S.map)};
+ #endif
+   float soft = max(0.012, fwidth(turn) * 0.7);
++  ownBias = ownBiasAt(dot(n, sun));
+   vec2 thrown = moonShadow();
+   // Read by the leaves' light (\`leaf-light.ts\`), whose code the crowd's material has too.
+   float moonCast = min(thrown.x, thrown.y);
+diff --git a/packages/engine/test/sheet-light-pixel.test.ts b/packages/engine/test/sheet-light-pixel.test.ts
+index 7d228db82..b9378b4ee 100644
+--- a/packages/engine/test/sheet-light-pixel.test.ts
++++ b/packages/engine/test/sheet-light-pixel.test.ts
+@@ -77,6 +77,26 @@ describe("the shadows thrown", () => {
+     expect(of(own, city)).toEqual(share(SHEET_TONES.cloth.shade, SHEET_TONES.cloth.light));
+   });
+ 
++  it("of its own is not the surface's that the sun falls on flat, and is of what stands a hand's width off it", () => {
++    // The map's texel is 2.7 cm and its depth 199 m, as in the game on a computer; its bias is the sun's, and the sun stands straight up.
++    const [texel, range, bias] = [56 / 2048, 199, 0.0012];
++    const shadowMatrix = [[1 / 28, 0, 0, 0], [0, 0, 2 / range, 0], [0, 1 / 28, 0, 0], [0, 0, 0, 1]];
++    /** Whether what casts so far before it (m, along the sun) lays a shadow on a surface turned so far to the sun. */
++    const casts = (up: number, before: number) => {
++      const w = { vNormal: unit([0, up, Math.sqrt(1 - up * up)]), sunDir: [0, 1, 0], shadowParams: [bias, 1 / 2048, 1], shadowMatrix };
++      const [free, own] = [0, before / range].map((d) => paint({ with: { ...w, vShadowPos: [0, 0, (0.5 + d) * 2 - 1, 1] } })[0]!) as [number, number];
++      return own < free * 0.7;
++    };
++    for (const up of [0.13, 0.16, 0.2]) {
++      const over = (texels: number) => texels * texel * (Math.sqrt(1 - up * up) / up);
++      // The depth the surface itself has over the texels the filter reads, and past it.
++      expect([casts(up, over(3.9)), casts(up, over(4.1))]).toEqual([false, true]);
++      expect(casts(up, 0.12 / up)).toBe(true);
++    }
++    // Turned more to the sun it is as it was: 0.0012 of the depth past the bias.
++    for (const up of [0.3, 0.6, 1]) expect([casts(up, 2 * bias * range * 0.98), casts(up, 2 * bias * range * 1.02)]).toEqual([false, true]);
++  });
++
+   it("of its own count only where it is turned to the sun, by 0.1 and more", () => {
+     // Both lit by the key; the sun straight up.
+     const t = (up: number) => { const n = unit([0, up, Math.sqrt(1 - up * up)]), w = { vNormal: n, sunDir: [0, 1, 0], shadowParams: [0, 0.001, 1] }; return [0.5008, 0.5016].map((d) => paint({ with: { ...w, vShadowPos: [0, 0, d * 2 - 1, 1] } })[0]!); };
+diff --git a/packages/engine/test/toon-pixel.ts b/packages/engine/test/toon-pixel.ts
+index 816d4dd27..b5ef92e42 100644
+--- a/packages/engine/test/toon-pixel.ts
++++ b/packages/engine/test/toon-pixel.ts
+@@ -39,7 +39,7 @@ const PLAIN: Record<string, unknown> = {
+   vWorldPos: [0, 1, 0], vNormal: [0, 0, 1], vShadowPos: [0, 0, 0, 1], vUV: [1, 1], vUV2: [0, 0], vColor: [1, 1, 1, 1], vWater: [0, 0], cameraPosition: [0, 1, 5],
+   baseColor: [0.5, 0.5, 0.5], emissiveColor: [0, 0, 0], shadeColor: [0.6, 0.6, 0.8], sunDir: [0, 0, 1], sunColor: [0.3, 0.35, 0.5], ambientColor: [0.3, 0.25, 0.4],
+   rimColor: [1, 1, 1], rimStrength: 0.4, rimTint: [1, 0.54, 0.84, 0.55], gloss: 0, windows: 0, fill: 0, fillColor: [0.3, 0.3, 0.3], fogColor: [0.1, 0.09, 0.15], fogDensity: 0,
+-  pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
++  pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], shadowMatrix: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1e-6, 0], [0, 0, 0, 1]], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
+   streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, sheetSampler: SHADES, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonSteam: [0, 0, 0, 0], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
+ };
+ const programs = new Map<string, GlslProgram>();
