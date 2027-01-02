@@ -7,7 +7,6 @@ import { type CityLook, TODAY_LOOK, shownLook } from "../src/npr/city-look";
 import { MAX_LAMP_STREAKS } from "../src/npr/lamp-streaks";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { NEON_SAMPLER } from "../src/npr/neon-look";
-import { WET_HUNG_SAMPLER } from "../src/npr/wet-beyond";
 import type { RenderQuality } from "../src/npr/quality";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { WET_MIRROR, WET_MIRROR_LITE, WET_MIX_FRAGMENT, WET_SMALL_FRAGMENT, wetTraceFragment } from "../src/npr/wet-mirror";
@@ -126,13 +125,11 @@ describe("the passes of the wet street", () => {
     for (const quality of ["high", "medium"] as const) {
       const { chain, materials, drawnDepth } = made(WET, quality);
       const [, trace, mix] = chain() as [PostProcess, PostProcess, PostProcess];
-      const [grid, hung] = [{ name: "the grid" }, { name: "what hangs" }];
+      const grid = { name: "the grid" };
       Object.defineProperty(materials.neon, "grid", { get: () => grid });
-      Object.defineProperty(materials.neon, "hung", { get: () => hung });
       drawnDepth();
       for (const pass of [trace, mix]) expect(told(pass).get("depthSampler"), `${quality} ${pass.name}`).toEqual(["depth"]);
       expect(told(trace).get(NEON_SAMPLER)).toEqual([grid]);
-      expect(told(trace).get(WET_HUNG_SAMPLER)).toEqual([hung]);
     }
   });
 

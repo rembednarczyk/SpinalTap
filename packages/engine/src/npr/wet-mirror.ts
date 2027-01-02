@@ -5,7 +5,6 @@ import { POND } from "./koi-pond";
 import { NEON_AIR_SAMPLER } from "./neon-air";
 import { NEON_SAMPLER } from "./neon-look";
 import { WATER_NEVER } from "./water-mask";
-import { WET_BEYOND_GLSL, WET_HUNG_SAMPLER, wetFrontGlsl } from "./wet-beyond";
 import { WET_PANES_GLSL } from "./wet-panes";
 import { WET_POND_GLSL } from "./wet-pond";
 
@@ -74,10 +73,9 @@ export const WET_MIRROR_LOOK = {
   pale: { much: 0.32, from: 0.12, to: 0.42 },
   /**
    * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
-   * `front` metres over the street, or its panes would leave the street as the eye looks down; only as far as it is `sure` (`wet-beyond.ts`): the ray meets it no farther aside from
-   * where the edge shows it than that share of the picture's width, and over the edge. A cable crossing the edge or a wall seen aslant left slanting shreds on the street.
+   * `front` metres over the street, or its panes would leave the street as the eye looks down.
    */
-  edge: [0.08, 0.22],
+  edge: [0.08, 0.24],
   front: [2.5, 3.3],
   /** The circle of a street lamp's light, over what is mirrored: its radius (m) and over how much of it its edge goes out, how much brighter than the stone beside it, its colour and how much of the stone's own goes over to it. */
   circle: { radius: 2.25, edge: 0.4, under: [3, 3.4], more: 0.075, inner: 0.7, color: "#ffbe72", own: 0.8 },
@@ -331,13 +329,13 @@ varying vec2 vUV;
 uniform sampler2D textureSampler;
 uniform sampler2D sceneSampler;
 uniform sampler2D depthSampler;
-${grid ? `uniform highp sampler3D ${NEON_SAMPLER};\nuniform sampler2D ${WET_HUNG_SAMPLER};` : ""}
+${grid ? `uniform highp sampler3D ${NEON_SAMPLER};` : ""}
 uniform vec2 size;
 uniform mat4 view;
 /** The sky's own light, and by night 1. */
 uniform vec4 sky;
 ${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}${WET_POND_GLSL}
-${grid ? gridGlsl(L.grid.at) + WET_BEYOND_GLSL : ""}
+${grid ? gridGlsl(L.grid.at) : ""}
 vec2 texelOf(vec2 uv) { return (floor(uv * size) + 0.5) / size; }
 float depthAt(vec2 uv) { return texture2D(depthSampler, texelOf(uv)).r; }
 float far(vec2 uv) { float d = depthAt(uv); return d > 0.0 ? d : 100000.0; }
@@ -398,8 +396,17 @@ void main(void) {
 ${grid ? "  vec3 air = wetGrid(p, r) * sky.a;" : ""}
   vec3 none = mix(sky.rgb, wetGlow(sky.rgb), sky.a)${grid ? " + air" : ""};
   float held = 1.0;
-  float sure = 1.0;
-${wetFrontGlsl(L.front[1])}  if (hit < 0.0) {
+  // What stands where the ray goes out over the top of the picture, met past it.
+  if (hit < 0.0 && leaves.x > 0.0 && leaves.x < 1.0 && rv.z > 0.01) {
+    float on = (far(vec2(leaves.x, 0.995)) - at.z) / rv.z;
+    leaves.x = onPicture(at + rv * on).x;
+    on = (far(vec2(clamp(leaves.x, 0.0, 1.0), 0.995)) - at.z) / rv.z;
+    if (on > 0.0 && on * r.y < ${f(L.front[1])}) {
+      hit = on;
+      uv = vec2(leaves.x, 0.995);
+    }
+  }
+  if (hit < 0.0) {
     // Into the sky, or out of the picture: the lanterns over the street are there, or the sky is.
     vec3 up = at + rv * min(${f(L.lanterns)} / r.y, 120.0);
     uv = up.z > 0.05 ? onPicture(up) : vec2(-1.0);
@@ -407,9 +414,8 @@ ${wetFrontGlsl(L.front[1])}  if (hit < 0.0) {
     hit = 12.0;
   }
   vec2 edge = smoothstep(vec2(0.0), vec2(${f(L.edge[0])}), vec2(min(uv.x, 1.0 - uv.x), uv.y));
-  float shown = edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), sure * (1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y)));
-  held *= shown;
-${grid ? "  float strokes = (1.0 - shown) * wetStrokes(-toWorld[2].y) * sky.a;\n  if (strokes > 0.0) none += wetBeyond(p, r, look, (eye.y - p.y) / away, roll, fine) * strokes;\n" : ""}  vec3 light = none;
+  held *= edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), 1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y));
+  vec3 light = none;
   if (held > 0.0) {
     float drawn = mix(${f(L.drawn.stone)} + ${f(L.drawn.more)} * clamp(hit / 30.0, 0.0, 1.0), ${f(L.drawn.water)}, water);
     vec3 sum = vec3(0.0);

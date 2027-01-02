@@ -5,7 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { offToes } from "../toes-up";
-import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
+import { crouchStance, crouchUnder, standOn, stepUnder } from "./ground";
 import { RIG_LEG } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
 import { type LayOptions, keepLegs, layLegs, layPose, rotationOf } from "./pose-lay";
@@ -220,7 +220,7 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   // Turned on the spot standing in the stance, the figure pivots (`pivot-clips.ts`); it follows the yaw every frame.
   const pivot = pivotFrame(rig, dt, w > 0.5 ? still : 0);
   if (w < 1e-3) return 0;
-  const under = footUnder(rig);
+  const under = stepUnder(rig, still);
   const crouch = crouchUnder(rig, down);
   let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, 1, true);
   if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, 1, false);
@@ -239,7 +239,7 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   }
   // The clips' hips are told from their mean, the knees bent as in a boxer's crouch: standing, the feet
   // go down to the ground (G-2051); on the move the lower one stays as high as the walk had it.
-  standOn(rig, under, w * still);
+  standOn(rig, under, w * still, still);
   crouchStance(rig, crouch, w * still);
   return x;
 };

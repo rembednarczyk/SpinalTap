@@ -5,7 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { fightFrame, fightWeight, layFight, mostAt, strikeTime } from "./fist-clips";
-import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
+import { crouchStance, crouchUnder, standOn, stepUnder } from "./ground";
 import { RIG_LEG, swing } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
@@ -161,7 +161,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
   const w = fightWeight(rig, false);
   rig.meleeGrip = null;
   if (w < 1e-3) return 0;
-  const under = footUnder(rig);
+  const under = stepUnder(rig, still);
   const crouch = crouchUnder(rig, down);
   const mix: GripMix = { turn: null, weight: 0, over: { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() }, stance: Quaternion.Identity() };
   let x = layMelee(rig, mix, BODY_CLIPS.meleeIdle, rig.time, w, still, true);
@@ -176,7 +176,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
     x += layMelee(rig, mix, clip, t, w * smooth(Math.max(0, ease)), still, false, rig.blade ? 0 : 1, true);
   }
   // The clips' hips are told from their mean: standing, the boots hung 3 to 9 cm over the ground (G-2072); down into a crouch as the fists.
-  standOn(rig, under, w * still);
+  standOn(rig, under, w * still, still);
   crouchStance(rig, crouch, w * still);
   if (mix.turn) rig.meleeGrip = { turn: mix.turn, weight: mix.weight };
   return x;

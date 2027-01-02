@@ -25,9 +25,6 @@ interface Hung {
 }
 
 const onCable = (c: SpanCable): Hung[] => lanternSpots(c).map((at) => ({ at, color: c.lanterns!, hang: LANTERN.hang }));
-/** The lanterns on the cables chance hung over a cell's streets: none on a phone. */
-export const chanceLanterns = (spans: readonly Span[], lite: boolean, ground: CanyonGround): Vec[] => spans.flatMap((s) => spanCables(s, lite, ground).flatMap((c) => spanLanterns(s, c, SHORT)));
-
 /** The lanterns a cell hangs: a phone has none on chance's cables, as today. */
 const hungIn = (spans: readonly Span[], b: Box2, lite: boolean, ground: CanyonGround): Hung[] => [
   ...cablesIn(b).flatMap(onCable),

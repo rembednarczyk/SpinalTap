@@ -6,7 +6,6 @@
  * its place in the world modulo the grid, so a step only writes the blocks that come in, out where the light has faded.
  * Pure data: the texture is `toon-neon.ts`, the sources are read off the city's plans by `renderer/mapcity/neon-sources.ts`.
  */
-import { hangOver } from "./neon-hung";
 
 /** A light: its place, its colour in linear light, how strong, how far it reaches (m) and which way it looks (none: all round). */
 export interface NeonSource {
@@ -19,8 +18,6 @@ export interface NeonSource {
   readonly n?: readonly [number, number, number];
   /** A shop front, a cyan one of a venue, a street lamp, a sign of the game's own or a curtain's rod; every other is a neon of the map (`NEON_FIELD.share`). */
   readonly by?: "shop" | "lamp" | "own" | "venue" | "rod";
-  /** It hangs over the street, a lantern or a curtain's rod: the wet street has the strokes of its light (`NeonField.hung`, `wet-beyond.ts`). One without power only hangs there. */
-  readonly hangs?: true;
 }
 
 /** A building in the light's way: where its outline is and how high it stands (world y). */
@@ -158,8 +155,6 @@ export class NeonField {
   readonly mist = new Uint8Array(4 * (F.size / F.mist) ** 2 * (F.tall / F.mist));
   /** The light on the street under the window, four bytes to a cell, x first, then z: one reading of it is all a pixel of the street takes. */
   readonly street: Uint8Array;
-  /** How far a place of the ground is under lanterns or curtains, a byte to a cell, x first, then z: no other light tells there (G-2152). */
-  readonly hung: Uint8Array;
   /** The foot of the window (world y). */
   floor = -F.under;
   private readonly slots: Slot[] = Array.from({ length: BLOCKS * BLOCKS }, () => ({ bx: NaN, bz: NaN, floor: NaN, dirty: true }));
@@ -167,7 +162,7 @@ export class NeonField {
   private readonly given = new Map<string, Map<string, { readonly list: readonly NeonSource[]; readonly sign: string }>>();
   private readonly solidTops = new Map<string, Float32Array>();
   /** The block's light on the walls, on the street, and in the cells of the mist. */
-  private readonly sums: { readonly walls: Float32Array; readonly street: Float32Array; readonly air: Float32Array; readonly hung: Float32Array };
+  private readonly sums: { readonly walls: Float32Array; readonly street: Float32Array; readonly air: Float32Array };
   private job: Job | null = null;
   private eye: { readonly x: number; readonly z: number } | null = null;
   /** Blocks of the window still to be written. */
@@ -190,8 +185,7 @@ export class NeonField {
     this.side = F.block / this.step;
     this.data = new Uint8Array(4 * this.cells * this.high * this.cells);
     this.street = new Uint8Array(4 * this.cells * this.cells);
-    this.hung = new Uint8Array(this.cells * this.cells);
-    this.sums = { walls: new Float32Array(4 * this.side * this.high * this.side), street: new Float32Array(4 * this.side * this.side), air: new Float32Array(4 * (F.block / F.mist) ** 2 * (F.tall / F.mist)), hung: new Float32Array(this.side * this.side) };
+    this.sums = { walls: new Float32Array(4 * this.side * this.high * this.side), street: new Float32Array(4 * this.side * this.side), air: new Float32Array(4 * (F.block / F.mist) ** 2 * (F.tall / F.mist)) };
   }
 
   /** The sources somebody (`owner`: a cell of the city, the lamps) gives now, in place of those it gave before; only the blocks they change are written again. */
@@ -346,8 +340,6 @@ export class NeonField {
 
   /** Adds a source's light to the block's cells. */
   private splat(job: Job, s: NeonSource): void {
-    if (s.hangs) hangOver(this.sums.hung, this.side, this.step, job.bx * F.block, job.bz * F.block, s);
-    if (s.power <= 0) return;
     const { step, side, high, way } = this;
     const { walls: sum, air: sumAir } = this.sums;
     const [x0, z0] = [job.bx * F.block, job.bz * F.block];
@@ -443,7 +435,6 @@ export class NeonField {
       const [from, to] = [4 * (k * side + i), 4 * ((cz + k) * cells + cx + i)];
       const most = lit[from + 3]! / Math.max(lit[from]!, lit[from + 1]!, lit[from + 2]!, 1e-9);
       for (let c = 0; c < 4; c++) this.street[to + c] = Math.round(255 * Math.sqrt(Math.min(1, (lit[from + c]! * (c < 3 ? most : 1)) / F.most)));
-      this.hung[to / 4] = Math.round(255 * this.sums.hung[from / 4]!);
     }
     this.thin(job, cx, cz);
     Object.assign(job.slot, { bx: job.bx, bz: job.bz, floor: job.floor, dirty: false });
