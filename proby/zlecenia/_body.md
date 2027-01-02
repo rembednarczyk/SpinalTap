@@ -1,18 +1,21 @@
-Wszystkie postacie, także tłum i lalka w ekwipunku, mają na każdej jakości płaskie płaty światła i cienia, czystsze kolory i kontur, który gaśnie z odległością. `?shading=dawne` daje wygląd sprzed zmiany (poza szerszym obrysem płaszcza i postaci z kodu w fokusie skanera). Zapis gry bez zmian.
+**Dla gracza.** Auta i trolejbusy wjeżdżające na rondo ustępują jadącym po nim i czekają na miejsce za rondem. Kto stoi przed rondem 4 s, tego wpuszcza jadący, który zwolni łagodnie (reguła gry). Trolejbus po skręcie w Lubartowską staje na przystanku. Auto poza wzrokiem wraca na rozkład tylko tam, gdzie to z tyłu wyhamuje.
 
-**Dowód**
-- `rynek-modele`: 364 wywołania, limit 378.
-- Kontur z 2 m jest, z 20 m go nie ma, celownik go przywraca (`sheet-outline.test.ts`, film `pm/c4/film-kontur.mp4`).
-- Skaner: cel ma obrys co najmniej 44 mm na każdej siatce, reszta postaci nie jest barwiona (`sheet-scan.test.ts`, `pm/c4/skaner-r3.png`). Dotyczy to też `?shading=dawne`: płaszcz w fokusie miał na main 6,6 mm, a postać z kodu 40 mm.
-- Raport figury, kurtka i chowanie skóry czytają normalne z pliku.
-- `citySettled` czeka na szyldy i na klatkę bez sondy mokrej ulicy (wcześniej czerwony `npr-perf`, teraz 17/17). Nowa migawka nadbudów: poprzednia trafiła w pierwszą, nieustaloną klatkę (`pm/c4/nadbudowy-klatki.png`).
-- Nowa postać w trakcie gry: praca w kawałkach na 9 klatek, wynik ten sam co do bajtu.
+**Pomiar, main z #2267 → gałąź** (8:00, 60 s; `S/rondo/r2/m0-*.txt`, `k2-*.txt`)
+- Cybulskiego, 14 ziaren: postój 1634 → 2009 s (+23%), przejazdy 1121 → 1112, postoje ponad 8 s 1 → 7, najechania 0.
+- Dmowskiego, 14 ziaren: ziarna z postojem ponad 40 s 5 → 0, postój 3798 → 1615 s, przejazdy 685 → 679, najechania 0.
+- Mohyły: 1 → 1 ziarno, przejazdy 679 → 681.
+- Tysiąclecia i Lubartowska, 6 zestawów: najechania 1 → 2, postój 2913 → 3169 s, przejazdy 4932 → 4927. Nowe przy (742; 343): ta sama para postawiona na main też się zderza (`para58b-main.txt`).
+- 17 wąskich miejsc: najechania 2 → 2. Cicha: 0.
+- Radiowóz na sygnale przez Cybulskiego, 76 ziaren: wezwanie do zjazdu 25,0 → 25,1 s (błąd 0,6 s), nie przejechał w 45 s: 2 → 0 (`syrena-76.txt`).
 
-**Koszt klatki, main → C4** (SwiftShader, `c4r2/k1`, `c4r2/k2`)
-- low: słońce -1%, klinika +3%, tłum +0,5%.
-- high: tłum 0%, klinika +6 i +7%, trzecia para odstaje (-32%).
+**Dowód.** `pnpm dowod` wobec main: cztery testy (traffic-round-drive, traffic-rounds, traffic-landing-behind, trolley-stop-after-turn) padają bez zmiany i przechodzą z nią (`S/v-rondo2-dowod-*.log`); `S/rondo/dowod2` porównuje tylko z rundą 1. Typy, lint i 10 plików testów zielone lokalnie.
 
-**Nie sprawdzono:** prawdziwy telefon. Lalka w ekwipunku liczy plik jednym ciągiem (72-126 ms przy pierwszym otwarciu), do rejestru.
+**Złote ślady**: 6 z 23 scen `traffic-golden` zmienione po niezależnej kontroli (`S/rondo/slady2.txt`), 5 przez G-2327, 1 przez G-2341. Test ronda Dmowskiego podzielony na części po 5 s.
+
+**Nie sprawdzono:** pełnych testów i e2e lokalnie (liczy je CI). Zostaje znane z main zakleszczenie auta i trolejbusu wjeżdżających obok siebie na rondo Cybulskiego od Mełgiewskiej (w rejestrze).
+
+
+**Koszt:** krok symulacji przy rondach ok. 5-20 % dłuższy (pomiar orientacyjny na obciążonej maszynie).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

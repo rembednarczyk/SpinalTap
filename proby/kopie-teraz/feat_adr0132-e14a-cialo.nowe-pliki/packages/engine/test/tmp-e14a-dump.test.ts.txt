@@ -1,0 +1,30 @@
+import type { ActivityId } from "@seki/core";
+// @ts-expect-error node
+import { writeFileSync } from "node:fs";
+import { afterAll, beforeAll, it } from "vitest";
+import { VertexBuffer } from "../src/babylon";
+import { armScene } from "./arm-scene";
+const scene = armScene();
+beforeAll(() => scene.warm(), 30_000);
+afterAll(() => scene.stage.scene.getEngine().dispose());
+it("dump", async () => {
+  const d = await scene.dressed("seki");
+  const meshes = scene.look(d).meshes.filter((m) => m.getTotalVertices() > 0 && m.skeleton);
+  const settle = (n: any): void => { n.computeWorldMatrix(true); for (const c of n.getChildTransformNodes(true)) settle(c); };
+  const out: any = { meshes: meshes.map((m) => ({ name: m.name, n: m.getTotalVertices(), bones: m.skeleton!.bones.length, sk: m.skeleton!.uniqueId })), frames: [] };
+  const plays: [string, any, number[]][] = [["stoi", {}, [20]], ["chód", { speed: 1.4 }, [20, 24, 28, 32, 36, 40, 44]], ["bieg", { speed: 7.5 }, [20, 23, 26, 29, 32, 35, 38]], ["kucanie", { with: { crouch: 1 } }, [30]], ["kucanie w ruchu", { speed: 1.2, with: { crouch: 1 } }, [20, 26, 32, 38]], ["siad", { activity: "sit" as ActivityId }, [30]]];
+  for (const [name, doing, at] of plays) {
+    scene.go(d, {}, 20);
+    for (let i = 0; i <= at.at(-1)!; i++) {
+      scene.go(d, doing, 1);
+      if (!at.includes(i)) continue;
+      settle(d.rig.root);
+      const m0 = meshes.find((m) => /Tops|Body_primitive/.test(m.name))!;
+      for (const s of new Set(meshes.map((m) => m.skeleton!))) s.prepare(true);
+      out.frames.push({ name, i, bones: [...m0.skeleton!.getTransformMatrices(m0)].map((v) => +v.toFixed(6)), names: m0.skeleton!.bones.map((b) => b.name) });
+    }
+  }
+  const m0 = meshes.filter((m) => /Body_primitive/.test(m.name));
+  out.sample = m0.map((m) => ({ name: m.name, p: [...m.getVerticesData(VertexBuffer.PositionKind)!.slice(0, 300)], j: [...m.getVerticesData(VertexBuffer.MatricesIndicesKind)!.slice(0, 400)] }));
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/e14a/pozy.json", JSON.stringify(out));
+}, 60_000);
