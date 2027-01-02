@@ -50,6 +50,16 @@ describe("credits", () => {
     expect(screen.getByRole("button", { name: "Resume" })).toBeTruthy();
   });
 
+  it("names the code written after another's, apart from the files (ADR-0079 K2)", () => {
+    mount({ screen: "title" });
+    fireEvent.click(screen.getByRole("button", { name: "Credits" }));
+    const code = screen.getByTestId("credits-code");
+    expect(code.querySelector("h4")!.textContent).toBe("Code");
+    const row = code.querySelector('[data-credit="amd-fsr-1"]')!;
+    expect(row.textContent).toBe("FidelityFX Super Resolution 1.0 by Advanced Micro Devices, Inc. · MIT · changed for the game");
+    expect([...row.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["https://github.com/GPUOpen-Effects/FidelityFX-FSR", "https://opensource.org/license/mit"]);
+  });
+
   it("names the game's own work in the player's language, without links", () => {
     mount({ screen: "title" });
     fireEvent.click(screen.getByRole("button", { name: "Credits" }));

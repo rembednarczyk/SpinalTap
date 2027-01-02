@@ -203,5 +203,6 @@ describe("the page's loop", () => {
     expect(quiet).toBeGreaterThan(0);
     expect(quiet).toBeLessThan(main.indexOf("if (session.characterScreenOpen) {"));
     expect(main).toContain("if (session.running) hearWorld(audio, session, renderer);");
+    expect(main).toMatch(/if \(session\.characterScreenOpen\) \{\s+drawMenu\(stage, preview\);\s+return;/);
   });
 });
