@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2375 Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93; 325)
+- Ważność: S3 · Zasięg: ruch uliczny na łukach węższych niż dwa auta obok siebie, Chmielna przy (-93; 325)
+- Opis: Znalezione przy rondach (G-2341): w ziarnach 1-24 sceny Cichej z traffic-junction-meets main ma najechanie w 3 (5, 6, 22), 175 m od Seki. Ustępujący za późno poznaje miejsce styku i staje w torze drugiego. 11 wariantów ustępowania w samym traffic-yield.ts daje na łuku 3-6 najechań, więc nie pomagają. Kierunek: reguła wąskiego przejazdu, jeden czeka przed całym odcinkiem, na którym dwa pojazdy nie mieszczą się obok siebie. Blokuje scalenie G-2327 i G-2341.
+- Status: naprawione (2.01, 2267 scalony); wcześniej: w PR; wcześniej: w PR (#2267); wcześniej: w naprawie
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: ziarna 1-24 sceny Cichej i 12 ziaren samego łuku bez najechania, przejazdy nie mniej niż 98% dzisiejszych, bez postoju ponad 40 s
+
 ### G-2371 Kopnięcie w trakcie uniku rzuca ciałem: 0,69 m na klatkę przy 60 kl./s, 1,22 m przy 30
 - Ważność: S3 · Zasięg: kopnięcie zaczęte w uniku (przewrocie na ziemi)
 - Opis: Pomiar przy kontroli #2260, na main tak samo: kopnięcie 0,35 s po początku uniku. Podobna przyczyna jak w przewrocie po lądowaniu: kopnięcie kładzie się na klipie przewrotu. Kierunek: cios zaczyna się po uniku albo unik kończy się przejściem o ograniczonej szybkości jak w strikeOutOfLanding (air-clips.ts).

@@ -6722,13 +6722,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: kadry gangera w kurtce w celowaniu, biegu i kucaniu bez pikseli koszuli na rękawach
 
-### G-2375 Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93; 325)
-- Ważność: S3 · Zasięg: ruch uliczny na łukach węższych niż dwa auta obok siebie, Chmielna przy (-93; 325)
-- Opis: Znalezione przy rondach (G-2341): w ziarnach 1-24 sceny Cichej z traffic-junction-meets main ma najechanie w 3 (5, 6, 22), 175 m od Seki. Ustępujący za późno poznaje miejsce styku i staje w torze drugiego. 11 wariantów ustępowania w samym traffic-yield.ts daje na łuku 3-6 najechań, więc nie pomagają. Kierunek: reguła wąskiego przejazdu, jeden czeka przed całym odcinkiem, na którym dwa pojazdy nie mieszczą się obok siebie. Blokuje scalenie G-2327 i G-2341.
-- Status: w PR; wcześniej: w PR (#2267); wcześniej: w naprawie
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: ziarna 1-24 sceny Cichej i 12 ziaren samego łuku bez najechania, przejazdy nie mniej niż 98% dzisiejszych, bez postoju ponad 40 s
-
 ### G-2376 Przewrót po lądowaniu rozpoznaje koniec ciosu po równej stałej, a trzy warunki nie mają testu
 - Ważność: S4 · Zasięg: air-clips.ts, cut-blow.ts, move-clips.ts
 - Opis: KICK_IN i ROLL_IN mają tę samą wartość 7,2, a stepCut rozpoznaje przewrót po cut.calm === ROLL_IN, więc zmiana jednej stałej po cichu wyłącza gałąź dla kopnięcia. Usunięcie rig.swing.air i move w strikeOutOfLanding oraz outOfLanding.has(sw) przechodzi testy (kontrola #2260, 01.01).
