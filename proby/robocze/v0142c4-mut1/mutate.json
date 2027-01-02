@@ -1,0 +1,429 @@
+{
+ "spec": "../v0142c4-mut.json",
+ "ref": "HEAD",
+ "sha": "0a5d21cdbab1ffe93990f0fa7576f85dc1049ee3",
+ "baseline": {
+  "files": 11,
+  "tests": 82,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "mapa cienia: odbieranie jednym ciągiem",
+   "file": "packages/engine/src/renderer/fringe-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 57,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-sums.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/frame-work.test.ts"
+   ],
+   "key": "119c27af53d5f7d0"
+  },
+  {
+   "name": "mapa cienia: rzucanie jednym ciągiem",
+   "file": "packages/engine/src/renderer/fringe-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 57,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-sums.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/frame-work.test.ts"
+   ],
+   "key": "192fc795318d8241"
+  },
+  {
+   "name": "normalne głowy jednym ciągiem",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 57,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-sums.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/frame-work.test.ts"
+   ],
+   "key": "009a6cfc52a9a86e"
+  },
+  {
+   "name": "szerokość konturu nie wraca po rysunku",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 53,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines that lie behind have the far side alone, but for the hair's, which has both, and the material's own culling is back after: AssertionError: expected [ 1, 4, 0.0017616383860617243 ] to deeply equal [ 1, 4, 0.0025 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-sums.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/frame-work.test.ts"
+   ],
+   "key": "d6e51beabc478074"
+  },
+  {
+   "name": "kontur nie zwęża się, tylko znika",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 33,
+    "unfinished": 23,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines of a figure farther off know low by the line-art pass it goes without: AssertionError: expected 0.003 to be less than 0.00075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-sums.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/frame-work.test.ts"
+   ],
+   "key": "a9e2dd8324ad910a"
+  },
+  {
+   "name": "okulary bez gaśnięcia postaci",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 57,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-sums.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/frame-work.test.ts"
+   ],
+   "key": "5c8ab01487822b84"
+  },
+  {
+   "name": "kontur z pierwszej kamery sceny, nie z czynnej",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 57,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-sums.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/frame-work.test.ts"
+   ],
+   "key": "7f0708e86c45dc0b"
+  },
+  {
+   "name": "ekran ładowania czeka na dalekie komórki",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 13,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) builds every cell within the near ring of the start and ends the city stage before any beyond: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/map-city-slice.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "aa48316dca0dc3a3"
+  },
+  {
+   "name": "sonda w metrze wstrzymuje gotowość",
+   "file": "packages/engine/src/renderer/renderer-stats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/renderer-stats.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stats.test.ts > renderer stats nor in a frame that rendered the wet probe: what came in had it render, and the next piece of the scenery may come (ADR-0142 C4): AssertionError: expected [ false, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "11bd7aa89f34741e"
+  },
+  {
+   "name": "ulica nie mówi o klatce sondy",
+   "file": "packages/engine/src/renderer/wet-asphalt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/wet-asphalt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-asphalt.test.ts > wet probe settling (G-114) counts the frame that rendered it as not settled in the game's renderer, and the next, with nothing new, as settled (ADR-0142 C4): AssertionError: expected [ false, true, 2 ] to deeply equal [ true, false, 2 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wet-asphalt.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "5c6d3b56f011ef99"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola C4: wlasne mutacje",
+  "mutacje": [
+   {
+    "nazwa": "mapa cienia: odbieranie jednym ciągiem",
+    "plik": "packages/engine/src/renderer/fringe-shade.ts",
+    "tekst": "takes: 16 }",
+    "zamiana": "takes: 1e7 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-sums.test.ts",
+     "packages/engine/test/sheet-fit.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/frame-work.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa cienia: rzucanie jednym ciągiem",
+    "plik": "packages/engine/src/renderer/fringe-shade.ts",
+    "tekst": "casts: 128,",
+    "zamiana": "casts: 1e7,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-sums.test.ts",
+     "packages/engine/test/sheet-fit.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/frame-work.test.ts"
+    ]
+   },
+   {
+    "nazwa": "normalne głowy jednym ciągiem",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "const PER_STEP = 512;",
+    "zamiana": "const PER_STEP = 1e7;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-sums.test.ts",
+     "packages/engine/test/sheet-fit.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/frame-work.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szerokość konturu nie wraca po rysunku",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "    mesh.outlineWidth = width;\n    engine.setState(",
+    "zamiana": "    engine.setState(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-sums.test.ts",
+     "packages/engine/test/sheet-fit.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/frame-work.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kontur nie zwęża się, tylko znika",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "    mesh.outlineWidth = wide;",
+    "zamiana": "    mesh.outlineWidth = width === SHEET_GLASS_WIDTH ? wide : width;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-sums.test.ts",
+     "packages/engine/test/sheet-fit.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/frame-work.test.ts"
+    ]
+   },
+   {
+    "nazwa": "okulary bez gaśnięcia postaci",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "const wide = shareOf(mesh, scene, inked) * (",
+    "zamiana": "const wide = (width === SHEET_GLASS_WIDTH ? 1 : shareOf(mesh, scene, inked)) * (",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-sums.test.ts",
+     "packages/engine/test/sheet-fit.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/frame-work.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kontur z pierwszej kamery sceny, nie z czynnej",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "  const camera = scene.activeCamera;\n  if (!camera || !fades(mesh)) return 1;",
+    "zamiana": "  const camera = scene.cameras[0];\n  if (!camera || !fades(mesh)) return 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-sums.test.ts",
+     "packages/engine/test/sheet-fit.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/frame-work.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ekran ładowania czeka na dalekie komórki",
+    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+    "tekst": "return this.waiting - this.queue.later - ",
+    "zamiana": "return this.waiting - ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/map-city-slice.test.ts",
+     "packages/engine/test/start-city.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "sonda w metrze wstrzymuje gotowość",
+    "plik": "packages/engine/src/renderer/renderer-stats.ts",
+    "tekst": "(metro.active || !(wet?.pending || wet?.rendered))",
+    "zamiana": "!(wet?.pending || wet?.rendered)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/renderer-stats.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ulica nie mówi o klatce sondy",
+    "plik": "packages/engine/src/renderer/wet-asphalt.ts",
+    "tekst": "return this.probe.rendered;",
+    "zamiana": "return false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-asphalt.test.ts",
+     "packages/engine/test/renderer-stats.test.ts"
+    ]
+   }
+  ]
+ }
+}
