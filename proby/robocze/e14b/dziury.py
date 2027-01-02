@@ -1,5 +1,5 @@
 """Każda część osobno na ciele: ile pikseli ciała wychodzi tam, gdzie część powinna zakrywać, i ile widać spodu materiału (tył trójkąta). 14 stron, ręce poziomo i opuszczone."""
-import sys;sys.path.insert(0,"/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/e14b")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/999399459739/scratchpad/e14b")
 from lib import *
 import wardrobe
 d,runs=pickle.load(open('szafa.pkl','rb'));f=object.__new__(model.Figure);f.__dict__=d

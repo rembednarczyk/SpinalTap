@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,"/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/e14b")
+import sys;sys.path.insert(0,"/tmp/claude-0/s/999399459739/scratchpad/e14b")
 from lib import *
 import wardrobe,time
 d,runs=pickle.load(open('stan2.pkl','rb'));f=object.__new__(model.Figure);f.__dict__=d

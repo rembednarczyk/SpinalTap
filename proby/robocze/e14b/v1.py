@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,sys.path[0] if 0 else "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/e14b")
+import sys;sys.path.insert(0,sys.path[0] if 0 else "/tmp/claude-0/s/999399459739/scratchpad/e14b")
 from lib import *
 f,F,b=stan();T=f.part('Tops');k=pieces(T);A1=f.part('Accessory_01');A2=f.part('Accessory_02');B=f.part('Bottoms');S=f.part('Shoes')
 body=skin(b)
