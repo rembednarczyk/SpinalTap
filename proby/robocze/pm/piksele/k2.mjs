@@ -7,7 +7,7 @@ const v = (x, y, z) => ({ x, y, z });
 const DEPTAK = { eye: v(318, 1.6, -82), at: v(378, 6, -96.5), fov: 55 };
 const K = {
   jazda: null, deptak: DEPTAK,
-  twarz: { eye: v(327.6, 1.5, -82.6), at: v(324.7, 1.28, -82), fov: 32, seki: { x: 324.6, z: -82, yaw: Math.atan2(3, -0.6) } },
+  twarz: { eye: v(327.6, 1.3, -82.6), at: v(324.7, 1.0, -82), fov: 32, seki: { x: 324.6, z: -82, yaw: Math.atan2(3, -0.6) } },
   rynek: { eye: v(522, 1.9, -61), at: v(563, 6, -38), fov: 55 }, poludnie: { eye: v(522, 1.9, -61), at: v(563, 6, -38), fov: 55, hour: 12 },
 };
 const phone = kind !== "komputer";
@@ -37,7 +37,7 @@ const go = async (stand, k) => {
     if (far) { s.jump({}); while (s.state().screen !== "playing") await next(); }
     let seated = null;
     if (k) { window.__kadr = { fov: (k.fov * Math.PI) / 180, przes: 0 }; s.view(k.eye, k.at); }
-    else { seated = s.seatInNearestCar(); for (let i = 0; i < 90; i++) s.step(1, { moveZ: 1 }); }
+    else { s.step(3); seated = s.seatInNearestCar(); for (let i = 0; i < 60; i++) s.step(1, { moveZ: 1 }); }
     const from = s.frames();
     while (!(s.frames() > from + 2 && s.citySettled() && s.modelsLoading() === 0)) await next();
     if (k) s.view(k.eye, k.at);
@@ -70,7 +70,7 @@ if (kind === "film") {
 } else for (const name of only.split(",")) {
   const k = K[name];
   if (k?.hour) { await setHour(page, k.hour); last = null; }
-  const seated = await go(k ? standOf(k) : { x: 274, z: -81, yaw: Math.PI / 2 }, k);
+  const seated = await go(k ? standOf(k) : { x: 312, z: 44, yaw: 0 }, k);
   const { png, size } = await shot(...(phone ? [2400, 1080] : [1600, 900]), "image/png");
   console.log(name, size, seated ?? "");
   writeFileSync(join(process.env.OUT, `${kind}-${quality}-${name}-${pixels}.png`), png);
