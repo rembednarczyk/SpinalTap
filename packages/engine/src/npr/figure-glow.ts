@@ -100,14 +100,14 @@ const drawLights = (scene: Scene, thin: ThinGlow): void => {
   };
   thin._renderSubMesh = (subMesh, blended = false) => {
     const material = subMesh.getMaterial();
-    if (!blended || !material) return draw(subMesh, blended);
+    if (!blended || !material) return draw(subMesh);
     mixed = material.needAlphaBlending() || subMesh.getRenderingMesh().hasVertexAlpha;
-    engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISABLE);
     if (mixed) {
+      engine.setAlphaMode(material.alphaMode);
       // Babylon sets the same mode again at the draw, which changes nothing.
       const [source, target] = (state as unknown as { _blendFunctionParameters: [number, number] })._blendFunctionParameters;
       state.setAlphaBlendFunctionParameters(source, target, ...ADD_UP);
-    }
+    } else engine.setAlphaMode(Constants.ALPHA_DISABLE);
     draw(subMesh, mixed);
     mixed = false;
     // The next one sets its mode's own factors again.

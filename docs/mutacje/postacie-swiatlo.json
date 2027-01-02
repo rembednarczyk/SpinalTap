@@ -268,8 +268,8 @@
   {
    "nazwa": "gasnący efekt rysowany w trybie po poprzednim",
    "plik": "packages/engine/src/npr/figure-glow.ts",
-   "tekst": "engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISABLE);",
-   "zamiana": "if (mixed) engine.setAlphaMode(material.alphaMode);",
+   "tekst": "    } else engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+   "zamiana": "    }",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/figure-glow.test.ts"
@@ -280,6 +280,16 @@
    "plik": "packages/engine/src/npr/figure-glow.ts",
    "tekst": "    mixed = false;\n    // The next one sets its mode's own factors again.\n    engine.setAlphaMode(Constants.ALPHA_DISABLE);",
    "zamiana": "    mixed = false;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pełne światło wchodzi w mieszanie",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "return draw(subMesh);",
+   "zamiana": "return draw(subMesh, true);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/figure-glow.test.ts"

@@ -169,15 +169,23 @@ describe("what is drawn into the lights' map", () => {
       expect(x, what).toBe(0);
     }
   });
+  const of = (change: (m: StandardMaterial, box: Mesh) => void): Make => (scene, glow) => {
+    const box = MeshBuilder.CreateBox("pane", {}, scene), m = new StandardMaterial("pane", scene);
+    m.emissiveColor = new Color3(1, 0.5, 0.2);
+    box.material = m;
+    change(m, box);
+    glow.addIncludedOnlyMesh(box);
+  };
+  const withCorners = (box: Mesh): void => { box.setVerticesData("color", new Float32Array(box.getTotalVertices() * 4).fill(1)); box.hasVertexAlpha = true; };
+  it("says how near a solid light is, a cut one with an alpha in its corners as well", async () => {
+    for (const make of [of(() => {}), of((m, box) => { withCorners(box); m.transparencyMode = StandardMaterial.MATERIAL_ALPHATEST; })]) {
+      const sign = await pixel(make, { full: true, d: 9, under });
+      expect(sign.slice(0, 3)).toEqual([1, 0.5, 0.2]);
+      expect(laid(sign, { d: 2 })).toEqual([0, 0, 0]);
+    }
+  });
   it("adds up the alpha of what is see-through by its material or its corners, and never takes it for a distance", async () => {
-    const of = (change: (m: StandardMaterial, box: Mesh) => void): Make => (scene, glow) => {
-      const box = MeshBuilder.CreateBox("pane", {}, scene), m = new StandardMaterial("pane", scene);
-      m.emissiveColor = new Color3(1, 0.5, 0.2);
-      box.material = m;
-      change(m, box);
-      glow.addIncludedOnlyMesh(box);
-    };
-    const corners = of((_m, box) => { box.setVerticesData("color", new Float32Array(box.getTotalVertices() * 4).fill(1)); box.hasVertexAlpha = true; });
+    const corners = of((_m, box) => withCorners(box));
     const texture = of((m) => void (m.opacityTexture = { level: 1, coordinatesIndex: 0, getTextureMatrix: () => null, isReadyOrNotBlocking: () => true, isReady: () => true } as unknown as Texture));
     for (const { full } of LOOKS) {
       expect((await pixel(laser, { full, under }))[3]).toBeCloseTo(0.8, 6);
