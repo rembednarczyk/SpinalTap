@@ -85,11 +85,11 @@ const poseOf = (rig: CharacterRig): Pose => ({
   under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig),
 });
 
-/** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
-const ARMS_FROM = 6;
+/** The first of `nodesOf` that is a leg's (the thighs, then the shins), and that is an arm's: all after it are, and what they hold. */
+export const [LEGS_FROM, ARMS_FROM] = [2, 6] as const;
 
 /** The turn from `from` to `to`, round the nearer way: round the other one, a leg that had hardly moved swung 57 degrees aside in a frame (G-2303). */
-const shortWay = (from: Quaternion, to: Quaternion): Quaternion => {
+export const shortWay = (from: Quaternion, to: Quaternion): Quaternion => {
   const by = Quaternion.Inverse(from).multiplyInPlace(to);
   return by.w < 0 ? by.scaleInPlace(-1) : by;
 };
@@ -111,12 +111,12 @@ export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way
 const hipsOn = (at: Vector3, turn: Quaternion, rig: CharacterRig): Vector3 => new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(turn).addInPlace(at);
 
 /** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it; `ways`: the way round for each (`turnOn`), the body about the hips and not its origin at the feet. */
-const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w, ways: readonly Quaternion[] | null = null): void => {
+const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w, ways: readonly Quaternion[] | null = null, legs?: readonly Quaternion[]): void => {
   const hips = ways && hipsOn(rig.body.position, rotationOf(rig.body), rig).scaleInPlace(1 - w).addInPlace(hipsOn(pose.body, pose.turns[0]!, rig).scaleInPlace(w));
   stateOf(rig).nodes.nodes.forEach((n, i) => {
-    const k = i < ARMS_FROM ? w : arms;
+    const [k, way] = [i < ARMS_FROM ? w : arms, ways?.[i] ?? legs?.[i - LEGS_FROM]];
     if (k <= 0) return;
-    if (ways) turnOn(n, pose.turns[i]!, k, ways[i]!);
+    if (way) turnOn(n, pose.turns[i]!, k, way);
     else turnTowards(n, pose.turns[i]!, k);
   });
   if (hips) rig.body.position.addInPlace(hips.subtractInPlace(hipsOn(rig.body.position, rotationOf(rig.body), rig)));
@@ -173,7 +173,7 @@ export interface Cut {
   readonly kneel: KneelSteps | null;
   /** The most the head and the hips go (m/s), Infinity: as the rest. Such a one has what of every bone it showed go with it, and each joint its way round (`turnOn`). */
   readonly calm: number;
-  readonly ways: readonly Quaternion[] | null;
+  readonly ways: readonly Quaternion[] | null; /** The way round of its thighs and its shins alone, for a death (`death-clips.ts`). */ legs?: readonly Quaternion[];
   readonly full: FullKept | null;
   /** She has gone faster since it began: its steps do not stop her any more, however slowly she goes on. */
   offAgain: boolean;
@@ -247,7 +247,7 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
   if (cut.steps) cut.steps.stand(rig, cut.t);
   // A boot cut short on its heel or its toes comes flat, and the figure down with it.
   const stood = pose.tipped + (pose.under - pose.tipped) * tipsOf(rig).w ** 2;
-  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways);
+  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways, cut.legs);
   if (cut.ways) {
     // Going over, its feet are where they are: they are only kept out of the ground.
     rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, under * (1 - w) + stood * w));

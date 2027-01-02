@@ -58,8 +58,9 @@ describe.each([60, 30])("crouched, %i frames a second", (fps) => {
         const name = `${ways.join(" to ")} at ${at}`;
         // The simulation turns her way at once, and the hips go with it: what is over that is the pose's.
         const own = f.map((q, i): Frame => {
-          const gone = f.slice(1, i + 1).reduce((sum, p) => [sum[0] + Math.sin((p.t < at ? ways[0] : ways[1]) * DEG), sum[1] + Math.cos((p.t < at ? ways[0] : ways[1]) * DEG)] as const, [0, 0] as const);
-          return { ...q, joints: q.joints.map((j) => j.add(new Vector3((-gone[0] * CROUCHED) / fps, 0, (-gone[1] * CROUCHED) / fps))) };
+          const gone = new Vector3();
+          for (const p of f.slice(1, i + 1)) gone.addInPlaceFromFloats(Math.sin((p.t < at ? ways[0] : ways[1]) * DEG), 0, Math.cos((p.t < at ? ways[0] : ways[1]) * DEG));
+          return { ...q, joints: q.joints.map((j) => j.subtract(gone.scale(CROUCHED / fps))) };
         });
         expect(most(goes(own, HIPS)) * (fps / 60), name).toBeLessThan(0.8);
         for (const j of [KNEE_L, KNEE_R]) expect(most(goes(own, j)) * (fps / 60), `${name}, knee`).toBeLessThan(8.5);
@@ -89,7 +90,9 @@ it("stopped at once or in 0.15 s at any moment of the step, no knee changes its 
         expect(end.joints[KNEE_R]!.y, name).toBeLessThan(0.2);
         expect(end.joints[KNEE_L]!.y, name).toBeGreaterThan(0.3);
         // Two steps, done within so long, each boot off the ground for its own.
-        expect(f.findLast((_, i) => i > 0 && f[i]!.joints[ANKLE_L]!.subtract(f[i - 1]!.joints[ANKLE_L]!).length() + f[i]!.joints[ANKLE_L + 1]!.subtract(f[i - 1]!.joints[ANKLE_L + 1]!).length() > 0.004)!.t - at, name).toBeLessThan(0.75);
+        const [one, two] = [goes(f, ANKLE_L), goes(f, ANKLE_L + 1)];
+        const last = one.reduce((to, v, i) => (v + two[i]! > 0.004 ? i + 1 : to), 0);
+        expect(f[last]!.t - at, name).toBeLessThan(0.75);
       }
 });
 

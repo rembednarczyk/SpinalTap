@@ -20,7 +20,9 @@ import { rotationOf } from "./pose-lay";
 const HOLD = (25 * Math.PI) / 180;
 const EARLY = 0.04;
 /** How far behind the hips a foot stays at most (radians): turned faster than she steps, it is taken along. */
-const LAG = (60 * Math.PI) / 180;
+const LAG = (72 * Math.PI) / 180;
+/** The most of the turning to come that a step is taken for (radians). */
+const TO_COME = (60 * Math.PI) / 180;
 /** A foot goes down ahead of the turning by as much as it will do in so long (s), and at most so far (radians). */
 const AHEAD = 0.08;
 const AHEAD_MOST = (20 * Math.PI) / 180;
@@ -28,6 +30,9 @@ const AHEAD_MOST = (20 * Math.PI) / 180;
 const LEARN = 15;
 /** A step's time (s), slowly turned and turned at `BRISK` (radians a second) or faster, and the fastest a foot goes round (m/s, 7.7 cm in a sixtieth of a second). */
 const TAKES = [0.33, 0.18] as const;
+/** A step still under way as the turning stops is over in so long (s), hurried by this much at most. */
+const ENDS_IN = 0.045;
+const HURRIES = 2.5;
 const BRISK = 2.6;
 const FAST = 4.6;
 /** Turned faster as it is on its way, a step takes the longer for it and the foot goes no faster than this (m/s). */
@@ -42,7 +47,7 @@ const AT_ONCE = 0.35;
 const UP_BY = 0.15;
 const DOWN_BY = 0.12;
 /** The shares of its step between which a foot goes round, the left and the one behind: that one is up before and comes straight down, or its toes drag. */
-const GOES = [[0, 1], [0.04, 0.9]] as const;
+const GOES = [[0, 1], [0.04, 0.86]] as const;
 /** How much nearer the one behind is carried half way, a share of how far it stands: the knee it kneels on comes off the ground for it. */
 const TUCKS = 0.4;
 
@@ -81,6 +86,8 @@ interface TurnState {
   yaw: number;
   /** How fast it turns (radians a second). */
   rate: number;
+  /** For how long it has not turned (s). */
+  still: number;
   /** Which way each foot stands in the world (radians about up). */
   readonly feet: [number, number];
   readonly steps: [FootStep | null, FootStep | null];
@@ -103,7 +110,7 @@ const through = ({ t, takes }: FootStep, side: 0 | 1): number => {
   return smooth(Math.min(1, Math.max(0, (t / takes - from) / (to - from))));
 };
 /** Where a foot that lands in `left` seconds goes: where the figure will face then, and a little on. */
-const goalOf = (s: TurnState, left: number): number => s.yaw + within(s.rate * left, LAG) + within(s.rate * AHEAD, AHEAD_MOST);
+const goalOf = (s: TurnState, left: number): number => s.yaw + within(s.rate * left, TO_COME) + within(s.rate * AHEAD, AHEAD_MOST);
 
 /** The foot to set off now; null for none. `out`: how far each stands from the root (m). */
 const nextFoot = (s: TurnState, out: readonly [number, number]): 0 | 1 | null => {
@@ -141,10 +148,12 @@ const stepOn = (s: TurnState, out: readonly [number, number], dt: number): void 
   for (const side of [0, 1] as const) {
     const step = s.steps[side];
     if (!step) continue;
+    const hurry = s.still > 0 ? Math.min(HURRIES, Math.max(1, (step.takes - step.t) / Math.max(dt, ENDS_IN - s.still + dt))) : 1;
+    const on = dt * hurry;
     const was = through(step, side);
-    const left = unwrap(goalOf(s, Math.max(0, step.takes - step.t - dt)) - s.feet[side]);
+    const left = unwrap(goalOf(s, Math.max(0, step.takes - step.t - on)) - s.feet[side]);
     const goes = (by: number): number => (was < 1 ? (left * (through({ ...step, t: step.t + by }, side) - was)) / (1 - was) : 0);
-    const by = dt * Math.min(1, (FASTEST * dt) / Math.max(1e-6, Math.abs(goes(dt)) * out[side]));
+    const by = on * Math.min(1, (FASTEST * dt) / Math.max(1e-6, Math.abs(goes(on)) * out[side]));
     s.feet[side] += goes(by);
     step.t += by;
     if (step.t >= step.takes - 1e-9) s.steps[side] = null;
@@ -181,11 +190,12 @@ export const stepRound = (rig: CharacterRig, dt: number, w: number): void => {
   const yaw = yawOf(rig);
   const s = states.get(rig);
   if (!s || w < 1e-3) {
-    states.set(rig, { yaw, rate: 0, feet: [yaw, yaw], steps: [null, null], done: 0, last: 1 });
+    states.set(rig, { yaw, rate: 0, still: 0, feet: [yaw, yaw], steps: [null, null], done: 0, last: 1 });
     return;
   }
   const by = unwrap(yaw - s.yaw);
   s.yaw = yaw;
+  s.still = Math.abs(by) > 1e-4 ? 0 : s.still + dt;
   if (dt > 0) s.rate += (by / dt - s.rate) * Math.min(1, LEARN * dt);
   const out = ([0, 1] as const).map((side) => {
     const at = ankleOf(rig, side);
