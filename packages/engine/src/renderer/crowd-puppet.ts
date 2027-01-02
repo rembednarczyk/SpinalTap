@@ -1,8 +1,9 @@
+import { CROWD_HAIR } from "../npr/sheet-tones";
 import type { CrowdLook } from "./crowd-look";
 
 /**
  * The resident's figure (ADR-0041): a low-poly body in eleven rigid parts, each in the frame of
- * its joint, with a colour and a paint flag per vertex (1 painted, 0 self-lit, as the dressing).
+ * its joint, with a colour and a paint flag per vertex (1 painted, 0 self-lit, as the dressing, and `CROWD_HAIR` painted hair).
  * Pure data, no Babylon: `CrowdViews` poses the parts each frame and bakes every resident into
  * one mesh. Built once per look.
  */
@@ -254,7 +255,7 @@ const torso = (f: FigureBuilder, d: PuppetDims, look: CrowdLook, s: number): voi
 
 const head = (f: FigureBuilder, look: CrowdLook, s: number): void => {
   const skin = rgba(look.colors.skin);
-  const hair = rgba(look.colors.hair);
+  const hair = rgba(look.colors.hair, CROWD_HAIR);
   const eyes = rgba("#14161c");
   f.taper(PART.head, skin, -0.02, 0.08 * s, 0.08 * s, 0.07 * s, 0.07 * s, 0.07 * s);
   const c: V3 = [0, 0.15 * s, 0.01];

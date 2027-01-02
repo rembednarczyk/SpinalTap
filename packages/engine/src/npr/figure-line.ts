@@ -8,11 +8,11 @@ import { ShaderStore, geometryPixelShader } from "../babylon";
 /** How the line of a figure is kept whole or left out. */
 export const FIGURE_LINE = {
   /** In a slit so many pixels wide at most there is no line: past it the same surface goes on, or so little nearer and farther (m). */
-  slit: { px: 3, depth: 0.012 },
+  slit: { px: 4, depth: 0.012 },
   /** What is no wider than so many pixels has a line only where that goes on to both sides: a hem has it, a row of dashes along a collar or the tip of a lock has none. */
   thin: 2,
   /** From how far off (m, from, to) the line is the screen's own again. */
-  far: [5.5, 7.5],
+  far: [4, 5],
 } as const;
 
 const NORMAL_OUT = "WRITE_GEOMETRY_FRAGMENT_OUTPUT(NORMAL_INDEX,vec4(normalOutput,1.0));";
