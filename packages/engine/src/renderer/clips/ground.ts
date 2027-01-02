@@ -90,11 +90,12 @@ export const footUnder = (rig: CharacterRig): number => {
   return -Math.min(left, foot.high);
 };
 
-/** How high over the ground the ankle of a leg is, the lowest point of its boot as it is turned now (m), and how far its shin lies down, 0 upright to 1 along the ground. */
-export const legOver = (rig: CharacterRig, side: 0 | 1): { readonly ankle: number; readonly boot: number; readonly lies: number } => {
+/** How high over the ground the knee and the ankle of a leg are, the lowest point of its boot as it is turned now (m), how far its shin lies down, 0 upright to 1 along the ground, and how far on its front (0..1). */
+export const legOver = (rig: CharacterRig, side: 0 | 1): { readonly knee: number; readonly ankle: number; readonly boot: number; readonly lies: number; readonly prone: number } => {
   const s = solesOf(rig).feet[side];
   readFoot(rig, solesOf(rig), side);
-  return { ankle: foot.ankle, boot: foot.ankle + bootUnder(s, toesUp(rig)[side]), lies: Math.hypot(up.x, up.z) / (up.length() || 1) };
+  const long = up.length() || 1;
+  return { knee: foot.knee, ankle: foot.ankle, boot: foot.ankle + bootUnder(s, toesUp(rig)[side]), lies: Math.hypot(up.x, up.z) / long, prone: Math.max(0, -up.z / long) };
 };
 
 /**

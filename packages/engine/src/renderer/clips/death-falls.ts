@@ -28,11 +28,13 @@ export interface Fall {
    * hips had gone, the feet slid under it from the first step on (G-1153).
    */
   readonly slips: readonly [number, number];
+  /** It goes down over its knees, onto its front. */
+  readonly kneels: boolean;
   /** Seconds into the clip it goes down from, for one already low: the crouched one's first comes up off the knee. */
   readonly downFrom: number;
 }
 
-const CLIPS: Readonly<Record<FallWay, Omit<Fall, "way" | "mirror" | "downFrom">>> = {
+const CLIPS: Readonly<Record<FallWay, Omit<Fall, "way" | "mirror" | "kneels" | "downFrom">>> = {
   front: { clip: BODY_CLIPS.deathFront, lies: "front", slips: [0.7, 1.5] },
   back: { clip: BODY_CLIPS.deathBack, lies: "back", slips: [1.05, 1.85] },
   head: { clip: BODY_CLIPS.deathHead, lies: "head", slips: [1.1, 1.75] },
@@ -40,7 +42,7 @@ const CLIPS: Readonly<Record<FallWay, Omit<Fall, "way" | "mirror" | "downFrom">>
   side: { clip: DEATH_CLIPS.deathRight, lies: "side", slips: [1.05, 1.8] },
   crouch: { clip: DEATH_CLIPS.deathCrouch, lies: "crouch", slips: [1, 1.5] },
 };
-const FALLS = Object.fromEntries(FALL_WAYS.map((way) => [way, [false, true].map((mirror) => ({ way, mirror, downFrom: way === "crouch" ? 0.34 : 0, ...CLIPS[way] }))])) as unknown as Readonly<Record<FallWay, readonly [Fall, Fall]>>;
+const FALLS = Object.fromEntries(FALL_WAYS.map((way) => [way, [false, true].map((mirror) => ({ way, mirror, kneels: way === "headBack" || way === "crouch", downFrom: way === "crouch" ? 0.34 : 0, ...CLIPS[way] }))])) as unknown as Readonly<Record<FallWay, readonly [Fall, Fall]>>;
 
 /**
  * The simulation's hit boxes (`world/hitboxes.ts`), at hips `STAND` high: one from the front or from behind lands on a face at

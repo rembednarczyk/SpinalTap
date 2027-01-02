@@ -1,8 +1,11 @@
-import { Vector3 } from "../../babylon";
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { solesOf } from "../soles";
 import { toesUp, turnToes } from "../toes-up";
 import { ankleOf, footUnder, hipsAt, legOver, levelToes, moveAnkle } from "./ground";
 import { smooth } from "./lay-frame";
+import { turnTowards } from "./leg-pose";
+import { rotationOf } from "./pose-lay";
 
 /*
  * The legs of a figure in a death clip (ADR-0090) against the ground. The clip's own legs are thin
@@ -21,19 +24,43 @@ const uprightOf = (rig: CharacterRig): number => Math.min(1, Math.max(0, (hipsAt
 export type Over = readonly [number, number];
 const DOWN: Over = [0, 0];
 
-/** Brings each shin and boot up out of the ground, as far as it has to, or as high as `over` has it; `w` of the way from how the poses under the clip had the feet. */
-export const legsOnGround = (rig: CharacterRig, w = 1, over = DOWN): void => {
+/** So far the toes of a boot on a shin lying on its front point back (radians): stiff on it, they held the shin up 20 cm at the ankle. */
+const POINTS = 0.95;
+
+/** Under the first height of its ankle (m) a shin on its front comes to rest on the ground, over the second it is still in the air. */
+const RESTS = [0.2, 0.45] as const;
+/** Lays the shin on its front down about its knee until it is on the ground, `w` of the way: a dressed body's knee is thicker than the clip's, and its boot hung in the air. */
+const restShin = (rig: CharacterRig, side: 0 | 1, w: number): void => {
+  const { knee, ankle, prone } = legOver(rig, side);
+  const long = solesOf(rig).feet[side].shin.length();
+  const down = Math.max(0, ankle - CALF) * w * smooth(prone) * (1 - smooth((ankle - RESTS[0]) / (RESTS[1] - RESTS[0])));
+  if (down < 1e-4) return;
+  const lean = (to: number): number => Math.asin(Math.min(1, Math.max(-1, to / long)));
+  const shin = side === 0 ? rig.kneeL : rig.kneeR;
+  turnTowards(shin, rotationOf(shin).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, lean(ankle - down - knee) - lean(ankle - knee))), 1);
+};
+
+/** Brings each shin and boot up out of the ground, as far as it has to, or as high as `over` has it; `w` of the way from how the poses under the clip had the feet. `points`: one on its front comes down onto it too, its toes back. */
+export const legsOnGround = (rig: CharacterRig, w = 1, over = DOWN, points = false): void => {
   const upright = uprightOf(rig);
   const [left, right] = toesUp(rig);
   turnToes(rig, 0, 0);
   levelToes(rig, upright);
   const [l, r] = toesUp(rig);
-  turnToes(rig, left + (l - left) * w, right + (r - right) * w);
+  if (points) for (const side of [0, 1] as const) restShin(rig, side, w * (1 - upright));
+  const back = (side: 0 | 1): number => (points ? POINTS * (1 - upright) * smooth(legOver(rig, side).prone) : 0);
+  turnToes(rig, left + (l + back(0) - left) * w, right + (r + back(1) - right) * w);
   for (const side of [0, 1] as const) {
     const { ankle, boot, lies } = legOver(rig, side);
     const under = Math.max(CALF * lies - ankle, over[side] - boot);
     if (under > 0) moveAnkle(rig, side, new Vector3(0, under * w, 0));
   }
+};
+
+/** One that has gone down over its knees comes down until a knee or a boot bears it, `w` of the way: a dressed body's thighs are not the clip's, and it knelt up to 10 cm over the ground. */
+export const kneelOnGround = (rig: CharacterRig, w: number): void => {
+  const [l, r] = [legOver(rig, 0), legOver(rig, 1)];
+  rig.body.position.y -= w * Math.max(0, Math.min(l.knee - CALF, r.knee - CALF, l.boot, r.boot));
 };
 
 /** Getting up or falling, the hands or the back hold the figure while its hips are under the first share of their standing height, and the feet alone over the second. */

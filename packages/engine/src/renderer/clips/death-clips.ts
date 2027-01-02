@@ -9,7 +9,7 @@ import { mirrorFrame, sampleBody } from "./body-sample";
 import { crouchShown } from "./crouch-clips";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { type Fall, fallFrom, overAt, slipAt, turnedOver } from "./death-falls";
-import { type Ankles, type Stood, legsOnGround, stepFeet } from "./death-feet";
+import { type Ankles, type Stood, kneelOnGround, legsOnGround, stepFeet } from "./death-feet";
 import { sunkBy } from "./full-feet";
 import { backOf, keepBack } from "./full-pose";
 import { fullClears } from "./full-share";
@@ -125,7 +125,9 @@ const fallOf = (rig: CharacterRig): Falling => {
   const fall = fallFrom(rig, lastHitOf(rig), died?.crouched ?? false);
   if (!died) return { fall, skip: 0, at: null };
   const stand = rig.legL.position.y;
-  const skip = downTo(fall, stand - givenAt(Math.max(0, stand - died.hips)), stand);
+  const low = Math.max(0, stand - died.hips);
+  // One crouched goes down from as low as it is: any further, it was on its face in a tenth of a second.
+  const skip = downTo(fall, stand - (died.crouched ? low : givenAt(low)), stand);
   const [left, right] = died.stood.ankles;
   return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
 };
@@ -179,7 +181,9 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { 
   const carry = new Vector3((at?.x ?? 0) + f.hips.x * leg - (fall.mirror ? -1 : 1) * (began[0] + over[0] * slipped), high, (at?.z ?? 0) + f.hips.z * leg - began[1] - over[1] * slipped);
   b.position.copyFrom(carry.subtract(up));
   const carried = smooth((high / stand - CARRIES.lying) / (CARRIES.own - CARRIES.lying));
-  b.position.y += carried * (hipsOver(f.hips.y, stands) - high - ((stands - stand) * up.y) / stand);
+  // The model's own hips are where the clip has them, not the rig's under them: leaning, they were 10 cm further on, and a kneeling leg bent after its foot.
+  const above = (stands - stand) / stand;
+  b.position.addInPlaceFromFloats(-carried * above * up.x, carried * (hipsOver(f.hips.y, stands) - high - above * up.y), -carried * above * up.z);
   raiseLying(rig, fall.lies);
   rig.head.rotation.copyFrom(f.head.toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
@@ -224,7 +228,9 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   const lets = died?.crouched ? LETS_OVER * 4 * died.cut.w * (1 - died.cut.w) : 0;
   const steps = died && !died.crouched ? stepFeet(rig, died.stood, feet, rig.dying, carried) : [lets, lets];
   const slips = SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
-  legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)]);
+  const { kneels } = falling.fall;
+  if (kneels) kneelOnGround(rig, carried);
+  legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)], kneels);
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
   // goes, then lets them go; at once, a hand went 17 cm in a frame.
