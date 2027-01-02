@@ -67,7 +67,7 @@ Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, bo
 ## Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Przyjęte, gdy |
 |---|---|---|---|---|
-| E14a (zrobione 02.01, arkusz czeka na użytkownika) | ciało Seki bez dziur, ze stopami i bielizną jako warstwą podstawową; arkusz dla użytkownika | M | E8s w grze | arkusz przyjęty przez użytkownika; test: żadna postać poza dorosłą Seki nie ma tej warstwy |
+| E14a (zrobione 02.01, #2274, arkusz przyjęty) | ciało Seki bez dziur, ze stopami i bielizną jako warstwą podstawową; arkusz dla użytkownika | M | E8s w grze | arkusz przyjęty przez użytkownika; test: żadna postać poza dorosłą Seki nie ma tej warstwy |
 | E14i | kabury i paski na broń na dzisiejszych, ubranych modelach: Seki, policja, gangi; zdjęcia przed i po. Drugi, mały krok po E14c: te same paski na ciele bez ubrania | M | E8s w grze | na zdjęciach żadna schowana broń nie wisi w powietrzu; przebicie najwyżej 2 mm w chodzie, biegu, kucaniu i siadzie; liczba wywołań rysowania bez zmian; dobycie i schowanie broni trafia w kaburę |
 | E14j | dłoń sięga po broń: ruch dobycia i schowania z klipów `Rifle Put Away`, `Drawing Gun` i `Pro Melee Axe Pack` (użytkownik dograł klipy 01.01), koniec drogi dłoni liczony do kabury, pętli albo paska; czas 0,4 s bez zmian | M | E14i | w chwili zmiany miejsca broni dłoń najwyżej 4 cm od chwytu, broń nie przeskakuje między klatkami; film przyjęty przez użytkownika przed wejściem do gry |
 | E14b | spis i dorysowanie brakujących części stroju „Ostatni kurs” | L | E14a | każda część osobno na ciele nie ma dziury z żadnej strony; w pełnym stroju obraz bez różnic wobec dzisiejszego |
@@ -81,6 +81,7 @@ Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, bo
 E10 i E11 budują ubrania od razu w strefach i warstwach z tego planu. E12 (wszczepy) korzysta z tych samych stref na wycięcia.
 
 ## Pomiar E14a (02.01)
+- **Krój z tyłu (użytkownik, 02.01, po przyjęciu arkusza):** dolna część bielizny z tyłu jest wycięta wyżej, tak jak na wzorze: brzeg idzie skosem od kroku do biodra (`LEG_BACK` w `baselayer.py`), 10 cm od środka kończy się na 0,867 m zamiast 0,818 m. Przód, pasek na biodrze i kolory bez zmian.
 - **Plik:** `seki.vrm` 1,98 → 2,84 MB, wariant KTX2 2,73 → 3,60 MB. Tekstury w karcie bez zmian (8 MiB w KTX2, 32 MiB bez), bo skóra i kolory warstwy leżą w wolnych miejscach dwóch dawnych obrazów. Na ekranie tyle samo trójkątów i wywołań: siatki ciała nie używa żaden węzeł.
 - **Warstwa a ciało:** to jedna powierzchnia, trójkąt jest albo skórą, albo materiałem, a wspólny brzeg wisi na tych samych kościach. Przebicie jest więc niemożliwe, rozejście brzegu w pozach 0 mm. Długość brzegów zmienia się o najwyżej 0,5 %, pojedyncza krawędź w siadzie do 2,3 razy.
 - **Ciało a dzisiejszy strój, dla E14c:** udział miejsc zakrytych w spoczynku, które wychodzą ponad 1 mm za powierzchnię stroju, i największe wyjście. Liczone do najbliższego miejsca ubrania, więc pod pachą, gdzie rękaw dotyka tułowia, wynik jest górną granicą. To nie jest usterka gry: ciała pod ubraniem dziś nie widać.
