@@ -1,7 +1,8 @@
 import { Constants, RawTexture, RawTexture3D, type Scene, type ShaderMaterial } from "../babylon";
 import { FIGURE_NEON, FIGURE_NEON_CROWD, FigureNeon } from "./figure-neon";
 import { FILM } from "./film-curve";
-import { NEON_FIELD, NeonField, type NeonSolid, within } from "./neon-field";
+import { NEON_FIELD, NeonField, type NeonSolid } from "./neon-field";
+import { within } from "./neon-tops";
 import { NEON_AIR, NEON_AIR_LOOK, NEON_AIR_SAMPLER, NEON_STREET_SAMPLER } from "./neon-air";
 import { KOI_GLOW, KoiGlow } from "./koi-glow";
 import { MIST_TILES_SAMPLER } from "./mist-tiles";

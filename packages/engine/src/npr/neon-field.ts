@@ -7,6 +7,9 @@
  * Pure data: the texture is `toon-neon.ts`, the sources are read off the city's plans by `renderer/mapcity/neon-sources.ts`.
  */
 import { hangOver } from "./neon-hung";
+import { NO_SOLID, type NeonSolid, NeonTops, blockKey, mod } from "./neon-tops";
+
+export type { NeonSolid };
 
 /** A light: its place, its colour in linear light, how strong, how far it reaches (m) and which way it looks (none: all round). */
 export interface NeonSource {
@@ -21,12 +24,6 @@ export interface NeonSource {
   readonly by?: "shop" | "lamp" | "own" | "venue" | "rod";
   /** It hangs over the street, a lantern or a curtain's rod: the wet street has the strokes of its light (`NeonField.hung`, `wet-beyond.ts`). One without power only hangs there. */
   readonly hangs?: true;
-}
-
-/** A building in the light's way: where its outline is and how high it stands (world y). */
-export interface NeonSolid {
-  readonly ring: readonly { readonly x: number; readonly z: number }[];
-  readonly top: number;
 }
 
 export const NEON_FIELD = {
@@ -82,7 +79,6 @@ export const NEON_FIELD = {
 
 const F = NEON_FIELD;
 const BLOCKS = F.size / F.block;
-const NO_SOLID = -99;
 
 /** What the source gives at a distance `d` from it: the vision's falloff, 0 from its reach on. */
 export const neonFalloff = (d: number, reach: number): number => {
@@ -108,20 +104,6 @@ export const mistDensity = (x: number, z: number): number => {
   return 0.25 + 1.3 * t * t * (3 - 2 * t);
 };
 
-/** The corners of a metre from its middle, a little within it. */
-const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
-/** Whether a place lies in an outline. */
-export const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
-  let inside = false;
-  for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
-    const [p, q] = [ring[a]!, ring[b]!];
-    if (p.z > z !== q.z > z && x < ((q.x - p.x) * (z - p.z)) / (q.z - p.z) + p.x) inside = !inside;
-  }
-  return inside;
-};
-
-const mod = (a: number, n: number): number => ((a % n) + n) % n;
-const blockKey = (bx: number, bz: number): string => `${bx}:${bz}`;
 /** The warm light of a street lamp or a front. */
 const isAmber = ({ by, color: [r, g, b] }: NeonSource): boolean => (by === "shop" || by === "lamp") && r >= g && g >= b;
 const signature = (s: NeonSource): string => `${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)},${s.power.toFixed(3)},${s.reach},${s.color.map((c) => c.toFixed(3)).join()}`;
@@ -165,7 +147,7 @@ export class NeonField {
   private readonly slots: Slot[] = Array.from({ length: BLOCKS * BLOCKS }, () => ({ bx: NaN, bz: NaN, floor: NaN, dirty: true }));
   /** The sources by the block they lie in, by who gave them. */
   private readonly given = new Map<string, Map<string, { readonly list: readonly NeonSource[]; readonly sign: string }>>();
-  private readonly solidTops = new Map<string, Float32Array>();
+  private readonly tops: NeonTops;
   /** The block's light on the walls, on the street, and in the cells of the mist. */
   private readonly sums: { readonly walls: Float32Array; readonly street: Float32Array; readonly air: Float32Array; readonly hung: Float32Array };
   private job: Job | null = null;
@@ -176,7 +158,7 @@ export class NeonField {
   constructor(
     lite: boolean,
     /** The buildings whose outlines meet a box: they are in the light's way. */
-    private readonly solids: (minX: number, minZ: number, maxX: number, maxZ: number) => readonly NeonSolid[],
+    solids: (minX: number, minZ: number, maxX: number, maxZ: number) => readonly NeonSolid[],
     /** A block was written, its first cells in the grid (x, z): the texture takes it. */
     private readonly put: (cx: number, cz: number) => void = () => undefined,
     /** The street's height at a place; null where none is known. */
@@ -184,6 +166,7 @@ export class NeonField {
     /** The street is the wet look's (`NEON_FIELD.wet`). */
     private readonly wet = false,
   ) {
+    this.tops = new NeonTops(solids, F.block, 4 * BLOCKS * BLOCKS);
     this.step = lite ? F.step.lite : F.step.full;
     this.cells = F.size / this.step;
     this.high = F.tall / this.step;
@@ -223,7 +206,7 @@ export class NeonField {
     const [x0, x1] = [Math.floor(minX / F.block), Math.floor(maxX / F.block)];
     const [z0, z1] = [Math.floor(minZ / F.block), Math.floor(maxZ / F.block)];
     for (let bx = x0; bx <= x1; bx++) for (let bz = z0; bz <= z1; bz++) {
-      this.solidTops.delete(blockKey(bx, bz));
+      this.tops.forget(bx, bz);
       this.touchBlock(blockKey(bx, bz));
     }
   }
@@ -307,29 +290,6 @@ export class NeonField {
     return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, street, next: 0 };
   }
 
-  /** The tops of the buildings over a block, metre by metre; `NO_SOLID` over the street and in a metre a wall runs through, or a wall would stand in the way of the light along it. */
-  private topsOf(bx: number, bz: number): Float32Array {
-    const key = blockKey(bx, bz);
-    const kept = this.solidTops.get(key);
-    if (kept) return kept;
-    const tops = new Float32Array(F.block * F.block).fill(NO_SOLID);
-    const [x0, z0] = [bx * F.block, bz * F.block];
-    for (const { ring, top } of this.solids(x0, z0, x0 + F.block, z0 + F.block)) {
-      for (let k = 0; k < F.block; k++) for (let i = 0; i < F.block; i++) {
-        const [x, z] = [x0 + i + 0.5, z0 + k + 0.5];
-        if (CORNERS.every(([dx, dz]) => within(ring, x + dx, z + dz))) tops[k * F.block + i] = Math.max(tops[k * F.block + i]!, top);
-      }
-    }
-    if (this.solidTops.size > 4 * BLOCKS * BLOCKS) this.solidTops.clear();
-    this.solidTops.set(key, tops);
-    return tops;
-  }
-
-  private topAt(x: number, z: number): number {
-    const [cx, cz] = [Math.floor(x), Math.floor(z)];
-    return this.topsOf(Math.floor(cx / F.block), Math.floor(cz / F.block))[mod(cz, F.block) * F.block + mod(cx, F.block)]!;
-  }
-
   /** The roofs over the way from (x, z) to the source, metre by metre: how far along it (0..1) and how high each stands. */
   private wayFrom(x: number, z: number, s: NeonSource, flat: number): void {
     const { way } = this;
@@ -337,7 +297,7 @@ export class NeonField {
     const n = Math.floor(flat);
     for (let i = 1; i < n; i++) {
       const t = i / n;
-      const top = this.topAt(x + (s.x - x) * t, z + (s.z - z) * t);
+      const top = this.tops.at(x + (s.x - x) * t, z + (s.z - z) * t);
       if (top > NO_SOLID) way.push(t, top);
     }
   }
