@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CROUCH_LEGS } from "../src/renderer/clips/crouch-legs.generated";
 import { sampleFeet } from "../src/renderer/clips/crouch-feet";
 import { strideOf } from "../src/renderer/clips/crouch-walk";
+import { sampleFingers } from "../src/renderer/clips/finger-sample";
 import { LEG_CLIPS } from "../src/renderer/clips/leg-clips.generated";
 import { gaitOf, legWeights } from "../src/renderer/clips/leg-pose";
 import { tipsOf } from "../src/renderer/toes-up";
@@ -173,4 +174,12 @@ describe("the turn on the spot", () => {
       expect(Math.min(...out) / out[0]!).toBeGreaterThan(0.4);
     }
   });
+});
+
+it("crouched on the move the hands' fingers are the sneaking walk's: the rifle pack's hold a gun", () => {
+  for (const [way, clip] of [[90, LEG_CLIPS.crouchRight], [270, LEG_CLIPS.crouchLeft]] as const) {
+    c.go(60, 1, () => ({ speed: CROUCHED, crouch: 1, way: way * DEG }));
+    const free = sampleFingers(clip.legs, clip.frames, (gaitOf(c.rig)!.phase % 1) * clip.frames)!;
+    c.rig.hands.fingers.forEach((v, i) => expect(v, `${way} degrees, ${i}`).toBeCloseTo(free[i]!, 2));
+  }
 });

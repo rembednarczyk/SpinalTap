@@ -70,6 +70,21 @@ describe.each([60, 30])("crouched, %i frames a second", (fps) => {
   });
 });
 
+it("another way in the middle of a step: the boot on the ground stays there till it is lifted, and goes off softly", () => {
+  for (const ways of [[90, 270], [0, 180], [0, 90], [90, 225]] as const)
+    for (const at of [0, 0.13, 0.26, 0.39]) {
+      const f = c.go(60, 1.2, (t) => ({ speed: CROUCHED, crouch: 1, way: (t < at ? ways[0] : ways[1]) * DEG }), 1.2);
+      const from = Math.max(1, f.findIndex((q) => q.t >= at - 1e-9));
+      const [left, right] = f[from - 1]!.boots;
+      const side = left < right ? 0 : 1;
+      const name = `${ways.join(" to ")} at ${at}, boot ${side}`;
+      let slid = 0;
+      for (let i = from; i < from + 6 && f[i]!.boots[side] < 0.005; i++) slid += cm(bootSlides(f, side)[i - 1]!);
+      expect(slid, name).toBeLessThan(3.8);
+      expect(most(jolts(f, ANKLE_L + side).slice(from)), name).toBeLessThan(5);
+    }
+});
+
 it("stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee", () => {
   for (const over of [0, 0.15])
     for (const way of [0, 90, 180, 270])

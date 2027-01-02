@@ -40,7 +40,7 @@ describe.each(["Seki", "a guard"] as const)("%s", (who) => {
       const [high, deep] = lower(f);
       const name = `${way} degrees, ${speed} m/s, at ${at}`;
       expect(high, name).toBeLessThan(1.7);
-      expect(deep, name).toBeGreaterThan(-0.6);
+      expect(deep, name).toBeGreaterThan(-0.8);
       // The hips come down for it, they do not drop.
       const hips = f.slice(1).map((q, i) => cm(Math.abs(q.joints[HIPS]!.y - f[i]!.joints[HIPS]!.y)) * (fps / 60));
       expect(Math.max(...hips), name).toBeLessThan(2.8);

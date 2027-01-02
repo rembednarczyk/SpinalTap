@@ -105,3 +105,10 @@ it("killed crouched, in any moment of a step or of a step round, she falls from 
   }
   c = null;
 });
+
+it("stopped at a high wall she goes into its cover at once, not by way of the knee", async () => {
+  c = await crouchCourse();
+  const { most: m } = play(c, 60, 1.5, (t) => ({ speed: t < 0 ? CROUCHED : 0, crouch: 1, ...(t >= 0 ? { cover: { amount: clamp(t / 0.25), lateral: 0, low: false } } : {}) }));
+  // By the knee an ankle went 9.1.
+  expect(Math.max(...Object.values(m))).toBeLessThan(8.9);
+});

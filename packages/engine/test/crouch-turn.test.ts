@@ -98,3 +98,11 @@ it("the boot behind lands from above and sets off upwards: it goes over the grou
   expect(cm(f[went[0]!]!.boots[1])).toBeGreaterThan(0.5);
   expect(cm(f[went[0]! + 1]!.boots[1])).toBeGreaterThan(1.5);
 });
+
+it("the foot further behind sets off first: after a step of the left alone the right one", () => {
+  // Up and down again both stand under her. Round by 27 degrees the left one steps first and the right one comes down behind it.
+  const f = c.go(60, 2.4, (t) => ({ speed: 0, crouch: t < -1.8 ? 0 : 1, yaw: DEG * (27 * swept(t, 0.2, 0.3) + 60 * swept(t, 1.4, 0.5)) }), 3.5);
+  const first = (side: 0 | 1, from: number): number => f[moving(f, side).find((i) => f[i]!.t > from) ?? 0]!.t;
+  expect(first(0, 0)).toBeLessThan(first(1, 0));
+  expect(first(1, 1.4)).toBeLessThan(first(0, 1.4));
+});

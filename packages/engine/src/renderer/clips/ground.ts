@@ -323,6 +323,7 @@ export const settle = (rig: CharacterRig, over: number, w = 1): void => {
     by = (now - to) / Math.min(2, Math.max(0.5, (low - now) / by));
     low = now;
   }
+  rig.body.position.y += Math.max(0, Math.min(0, to) - low);
 };
 
 /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
