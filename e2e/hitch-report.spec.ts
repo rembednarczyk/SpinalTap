@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { type Page, test } from "@playwright/test";
-import { gameState, giveKaitoPistol, newGame, teleport, waitForGame, waitForPlay } from "./helpers";
+import { gameState, giveKaitoPistol, newGame, takesMouse, teleport, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * A report, not a check (ADR-0046: frame time under SwiftShader measures the runner): what loads
@@ -121,6 +121,7 @@ test("hitch report: what loads after the game is on screen", async ({ page }) =>
   await cdp.send("Profiler.setSamplingInterval", { interval: 2000 });
   await cdp.send("Profiler.start");
   const sync = await page.evaluate(() => (window as unknown as { __hrSync: () => number }).__hrSync());
+  await takesMouse(page);
   await newGame(page);
   await mark(page, "newGame");
   const loadMs = await waitForPlay(page);

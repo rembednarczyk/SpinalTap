@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { boxes, boxesById, freeze, gameState, giveKaitoPistol, newGame, startNewGame, step, teleport, waitForGame, waitForPlay } from "./helpers";
+import { boxes, boxesById, freeze, gameState, giveKaitoPistol, newGame, startNewGame, step, takesMouse, teleport, waitForGame, waitForPlay } from "./helpers";
 
 /*
  * The smoke of play out of `smoke.spec.ts` (26.11, the user's decision to split the heaviest files): the real
@@ -20,6 +20,7 @@ test("real input: the right mouse button aims and Space jumps in the running loo
   // past the 90 s too; the phones' perf scenes on low take some 25 s whole.
   await page.goto("/?seed=7&models=off&quality=low");
   await waitForGame(page);
+  await takesMouse(page);
   await newGame(page);
   await waitForPlay(page);
   await expect(page.getByTestId("hud")).toBeVisible();

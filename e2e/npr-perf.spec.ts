@@ -50,14 +50,9 @@ function within(scene: string, sample: Awaited<ReturnType<typeof perf>>) {
 /**
  * A new game in TPP, frozen: the simulation steps only from the test. Started as soon as the title
  * shows, its buttons pressed in the page (G-1166): the title's backdrop compiling and Playwright's
- * clicks behind it took about 90 s, and the scenes' start ran past the 90 s limit. The mouse is never taken (G-2215):
- * asked for it, headless Chromium sent the page mouse moves of its own in an endless loop (90 000 in ten seconds), which
- * held more than one of CI's four cores through the scene, and the frames SwiftShader draws on them took up to twice as long.
+ * clicks behind it took about 90 s, and the scenes' start ran past the 90 s limit.
  */
 const startTpp = async (page: Page, query: string) => {
-  await page.addInitScript(() => {
-    Element.prototype.requestPointerLock = () => Promise.reject(new DOMException("no mouse in a frozen game", "NotAllowedError"));
-  });
   await page.goto(query);
   await startNewGame(page);
   await waitForPlay(page);
