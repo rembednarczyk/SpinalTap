@@ -21,9 +21,10 @@ def sheet(kind,rows,out,W=318):
         y+=h
     o.save(out); print(out,o.size)
 F.update({os.path.basename(x):x for x in glob.glob(P+'zdj3/**/*.png',recursive=True)})
+F.update({os.path.basename(x):x for x in glob.glob(P+'twarz/*.png')})
 T='telefon-high'
 W1=[('wycinek 3x: szyld z bliska','deptak',(1800,130,106,70)),('wycinek 3x: szyldy i kable daleko','deptak',(1390,440,106,70)),('wycinek 3x: kable','deptak',(520,270,106,70)),('wycinek 3x: postać i kreska','deptak',(500,680,106,70)),
- ('wycinek 3x: Rynek w deszczu','rynek',(1050,455,106,70)),('wycinek 3x: Rynek w południe','poludnie',(880,520,106,70)),('wycinek 3x: cienki płot','jazda',(300,440,106,70)),('wycinek 3x: twarz z 3 m','twarz',(1115,412,106,106))]
+ ('wycinek 3x: Rynek w deszczu','rynek',(1050,455,106,70)),('wycinek 3x: Rynek w południe','poludnie',(880,520,106,70)),('wycinek 3x: cienki płot','jazda',(300,440,106,70)),('wycinek 3x: twarz z 3 m','twarz',(1115,440,106,106))]
 W0=[('deptak nocą','deptak',None),('Rynek nocą w deszczu','rynek',None),('Rynek w południe','poludnie',None),('jazda nocą','jazda',None),('twarz Seki z 3 m','twarz',None)]
 if __name__=='__main__':
     if len(sys.argv)>1: sheet(T,W1,P+'lok/w1.png')

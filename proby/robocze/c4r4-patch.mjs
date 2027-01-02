@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from "node:fs";
+const [a, b] = process.argv.slice(2); let s = readFileSync(a, "utf8");
+const r = (f, t) => { if (s.split(f).length !== 2) throw new Error("x" + (s.split(f).length - 1) + " " + f); s = s.replace(f, () => t); };
+const W = "(globalThis.__why??=[]).push";
+r("this.farCity.setRing(r),this.wet?.invalidate()", `this.farCity.setRing(r),${W}("ring"),this.wet?.invalidate()`);
+r("this.dressing.flush()&&(", `this.dressing.flush()&&(${W}("dressing"),1)&&(`);
+r("let r=this.furniture.current?.flush()??!1;if(this.siteTexts", `let r=this.furniture.current?.flush()??!1;r&&${W}("furniture");this.terrainsDirty&&${W}("terrains");this.namesStale&&${W}("namesStale");if(this.siteTexts`);
+r("if(a.length===0)return this.queue.all(a),r;", `if(a.length===0)return this.queue.all(a),r;${W}("cells d"+a.filter(([,c])=>c.dirty).length+" s"+a.filter(([,c])=>c.signsDirty).length+" "+a.slice(0,4).map(([k,c])=>k+(c.dirty?"d":"s")).join(","));`);
+r("this.names.focus(a.x,a.z)&&this.names.mark(this.cells.values())", `this.names.focus(a.x,a.z)&&(${W}("focus "+Math.round(a.x)+","+Math.round(a.z)),this.names.mark(this.cells.values()))`);
+r("setDistrict(e){e!==null&&e!==this.district&&(", `setDistrict(e){e!==null&&e!==this.district&&(${W}("district "+e),`);
+r("update(e,t,n,r){t!==this.kitMeshes&&(", `update(e,t,n,r){t!==this.kitMeshes&&(${W}("kit "+t),`);
+writeFileSync(b, s);
