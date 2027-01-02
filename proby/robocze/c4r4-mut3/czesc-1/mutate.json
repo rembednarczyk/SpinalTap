@@ -1,0 +1,250 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "71b14e92890075f44ff25110e80b42ac3b5b35d0",
+ "baseline": {
+  "files": 17,
+  "tests": 174,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "linia cieniowania: każda szerokość",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/engine/test/scan-highlight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/scan-highlight.test.ts > scanner highlight (ADR-0030) tints a coat's line as before, and gives the focus no outline under 44 mm, nor one of its own less than 2.2 times as wide: AssertionError: expected 0.006 to be close to 0.0096, received difference is 0.003599999999999999, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "a4d1332c84f89085"
+  },
+  {
+   "name": "normalne z pliku: zapamiętane drugi raz",
+   "file": "packages/engine/src/renderer/filed-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-head.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-head.test.ts > a file's heads leave the file's own where they are: its other parts draw from that buffer, and whoever asks for the file's has them, rounded once or twice: AssertionError: expected [ -0.6509445309638977, …(11) ] to deeply equal [ +0, +0, 1, +0, +0, 1, +0, +0, …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-head.test.ts"
+   ],
+   "key": "3206f0897ab1877e"
+  },
+  {
+   "name": "miasto gotowe w klatce sondy",
+   "file": "packages/engine/src/renderer/renderer-stats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/renderer-stats.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stats.test.ts > renderer stats nor in a frame that rendered the wet probe: what came in had it render, and the next piece of the scenery may come (ADR-0142 C4): AssertionError: expected [ true, false, true ] to deeply equal [ true, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "7d2ce9a44fb82b9e"
+  },
+  {
+   "name": "renderer-stats.ts:105 warunek 2",
+   "file": "packages/engine/src/renderer/renderer-stats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 145,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "17632270386dbb8d"
+  },
+  {
+   "name": "wet-probe.ts:92 warunek",
+   "file": "packages/engine/src/renderer/wet-probe.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 145,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "5843ba2f446dd263"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "C4 runda 4",
+  "mutacje": [
+   {
+    "nazwa": "linia cieniowania: każda szerokość",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "isSheetWidth(mesh.outlineWidth) && fades(mesh)",
+    "zamiana": "fades(mesh)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-scan.test.ts",
+     "packages/engine/test/scan-highlight.test.ts",
+     "packages/engine/test/hats-in-view.test.ts"
+    ]
+   },
+   {
+    "nazwa": "normalne z pliku: zapamiętane drugi raz",
+    "plik": "packages/engine/src/renderer/filed-mesh.ts",
+    "tekst": "geometry && !turned.has(geometry)",
+    "zamiana": "geometry",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-head.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miasto gotowe w klatce sondy",
+    "plik": "packages/engine/src/renderer/renderer-stats.ts",
+    "tekst": "(wet?.pending || wet?.rendered)",
+    "zamiana": "wet?.pending",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/renderer-stats.test.ts"
+    ]
+   },
+   {
+    "nazwa": "renderer-stats.ts:105 warunek 2",
+    "plik": "packages/engine/src/renderer/renderer-stats.ts",
+    "tekst": "    return (map.current?.waiting ?? 0) === 0 && (metro.active || !(wet?.pending || wet?.rendered)) && shadow.settled;",
+    "zamiana": "    return (map.current?.waiting ?? 0) === 0 && (false || !(wet?.pending || wet?.rendered)) && shadow.settled;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/renderer-stats.ts:105 metro.active → false",
+     "symbol": "RendererStats"
+    }
+   },
+   {
+    "nazwa": "wet-probe.ts:92 warunek",
+    "plik": "packages/engine/src/renderer/wet-probe.ts",
+    "tekst": "!this.rendered",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/wet-probe.ts:92 !this.rendered → true",
+     "symbol": "WetProbe"
+    }
+   }
+  ]
+ }
+}

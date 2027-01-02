@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "190feadbbb923f728f1e256551e29489ce1a2682",
+ "baseline": {
+  "files": 2,
+  "tests": 8,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "renderer-stats.ts:105 warunek",
+   "file": "packages/engine/src/renderer/renderer-stats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/renderer-stats.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/renderer-stats.test.ts > renderer stats the city is settled for a sample only once the moon shadow keeps its statics, drawn (#553): AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-asphalt.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "ff61c8943574c57a"
+  },
+  {
+   "name": "wet-asphalt.ts:43 wynik",
+   "file": "packages/engine/src/renderer/wet-asphalt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/wet-asphalt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-asphalt.test.ts > wet probe settling (G-114) counts the frame that rendered it as not settled in the game's renderer, and the next, with nothing new, as settled (ADR-0142 C4): AssertionError: expected [ true, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-asphalt.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "432df701898dc599"
+  },
+  {
+   "name": "wet-probe.ts:92 warunek",
+   "file": "packages/engine/src/renderer/wet-probe.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/wet-asphalt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-asphalt.test.ts > wet probe settling (G-114) stays pending while the schedule holds back a render, so a perf sample waits it out: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-asphalt.test.ts",
+    "packages/engine/test/renderer-stats.test.ts"
+   ],
+   "key": "1a7ba3c44c49c9e9"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "renderer-stats.ts:105 warunek",
+    "plik": "packages/engine/src/renderer/renderer-stats.ts",
+    "tekst": "(map.current?.waiting ?? 0) === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-asphalt.test.ts",
+     "packages/engine/test/renderer-stats.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/renderer-stats.ts:105 (map.current?.waiting ?? 0) === 0 → true",
+     "symbol": "RendererStats"
+    }
+   },
+   {
+    "nazwa": "wet-asphalt.ts:43 wynik",
+    "plik": "packages/engine/src/renderer/wet-asphalt.ts",
+    "tekst": "this.probe.rendered",
+    "zamiana": "!this.probe.rendered",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-asphalt.test.ts",
+     "packages/engine/test/renderer-stats.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/wet-asphalt.ts:43 this.probe.rendered → !this.probe.rendered",
+     "symbol": "WetAsphalt"
+    }
+   },
+   {
+    "nazwa": "wet-probe.ts:92 warunek",
+    "plik": "packages/engine/src/renderer/wet-probe.ts",
+    "tekst": "!this.rendered",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-asphalt.test.ts",
+     "packages/engine/test/renderer-stats.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/wet-probe.ts:92 !this.rendered → true",
+     "symbol": "WetProbe"
+    }
+   }
+  ]
+ }
+}

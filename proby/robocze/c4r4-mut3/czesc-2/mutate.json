@@ -1,0 +1,248 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "71b14e92890075f44ff25110e80b42ac3b5b35d0",
+ "baseline": {
+  "files": 16,
+  "tests": 178,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "miasto gotowe mimo komórek do zbudowania",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 28,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/map-city-slice.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/map-city-slice.test.ts > the map city's cells in a slice of the frame (ADR-0115 commit 5) count as waiting once the names chosen changed, though the flush before had built every one (ADR-0142 C4): AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/map-city-slice.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "28981342458c17cb"
+  },
+  {
+   "name": "głowa: wspólny bufor normalnych zwolniony",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-head.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-head.test.ts > a file's heads leave the file's own where they are: its other parts draw from that buffer, and whoever asks for the file's has them, rounded once or twice: AssertionError: expected \"dispose\" to not be called at all, but actually been called 2 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-head.test.ts"
+   ],
+   "key": "064a90bd6e21c78d"
+  },
+  {
+   "name": "sonda: raz narysowana zostaje świeża",
+   "file": "packages/engine/src/renderer/wet-probe.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/wet-asphalt.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-asphalt.test.ts > wet probe settling (G-114) stays pending while the schedule holds back a render, so a perf sample waits it out: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wet-asphalt.test.ts"
+   ],
+   "key": "38f0f19adab26f6c"
+  },
+  {
+   "name": "wet-asphalt.ts:43 wynik",
+   "file": "packages/engine/src/renderer/wet-asphalt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 145,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "a081557a33e9858e"
+  },
+  {
+   "name": "wet-probe.ts:92 warunek 2",
+   "file": "packages/engine/src/renderer/wet-probe.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 145,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "bdeeebf4d457a631"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "C4 runda 4",
+  "mutacje": [
+   {
+    "nazwa": "miasto gotowe mimo komórek do zbudowania",
+    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+    "tekst": "if (c.dirty || c.signsDirty) due++;",
+    "zamiana": "if (c.signsDirty) due++;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/map-city-slice.test.ts",
+     "packages/engine/test/neon-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "głowa: wspólny bufor normalnych zwolniony",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "VertexBuffer.NormalKind, false), null, false);",
+    "zamiana": "VertexBuffer.NormalKind, false), null, true);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-head.test.ts"
+    ]
+   },
+   {
+    "nazwa": "sonda: raz narysowana zostaje świeża",
+    "plik": "packages/engine/src/renderer/wet-probe.ts",
+    "tekst": "this.rendered = this.schedule.update(dt);",
+    "zamiana": "this.rendered ||= this.schedule.update(dt);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-asphalt.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wet-asphalt.ts:43 wynik",
+    "plik": "packages/engine/src/renderer/wet-asphalt.ts",
+    "tekst": "this.probe.rendered",
+    "zamiana": "!this.probe.rendered",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/wet-asphalt.ts:43 this.probe.rendered → !this.probe.rendered",
+     "symbol": "WetAsphalt"
+    }
+   },
+   {
+    "nazwa": "wet-probe.ts:92 warunek 2",
+    "plik": "packages/engine/src/renderer/wet-probe.ts",
+    "tekst": "!this.rendered",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/wet-probe.ts:92 !this.rendered → false",
+     "symbol": "WetProbe"
+    }
+   }
+  ]
+ }
+}

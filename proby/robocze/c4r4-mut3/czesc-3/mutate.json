@@ -1,0 +1,211 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "71b14e92890075f44ff25110e80b42ac3b5b35d0",
+ "baseline": {
+  "files": 14,
+  "tests": 150,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "raport figury: normalne w pozie jak w pliku",
+   "file": "packages/engine/src/renderer/character-inspect.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/character-inspect.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/character-inspect.test.ts > a dressed character's geometry has the file's own normals in either pose, whatever the shading lights the head by (ADR-0142): AssertionError: expected [ 0.05541455000638962, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/character-inspect.test.ts"
+   ],
+   "key": "91e1f1a87ba9f90a"
+  },
+  {
+   "name": "raport figury: normalne w pozie pliku z kośćmi",
+   "file": "packages/engine/src/renderer/character-inspect.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/character-inspect.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/character-inspect.test.ts > a dressed character's geometry has the file's own normals in either pose, whatever the shading lights the head by (ADR-0142): AssertionError: expected [ -0.17497101426124573, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/character-inspect.test.ts"
+   ],
+   "key": "a40312c2e2213576"
+  },
+  {
+   "name": "renderer-stats.ts:105 warunek",
+   "file": "packages/engine/src/renderer/renderer-stats.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 145,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "871a49604d006339"
+  },
+  {
+   "name": "wet-probe.ts:91 argument",
+   "file": "packages/engine/src/renderer/wet-probe.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 145,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "8a196ec0079a195b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "C4 runda 4",
+  "mutacje": [
+   {
+    "nazwa": "raport figury: normalne w pozie jak w pliku",
+    "plik": "packages/engine/src/renderer/character-inspect.ts",
+    "tekst": "applySkeleton: true, applyMorph: true, updatePositionsArray",
+    "zamiana": "applySkeleton: false, applyMorph: true, updatePositionsArray",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/character-inspect.test.ts"
+    ]
+   },
+   {
+    "nazwa": "raport figury: normalne w pozie pliku z kośćmi",
+    "plik": "packages/engine/src/renderer/character-inspect.ts",
+    "tekst": "const normals = pose === \"posed\" ?",
+    "zamiana": "const normals = true ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/character-inspect.test.ts"
+    ]
+   },
+   {
+    "nazwa": "renderer-stats.ts:105 warunek",
+    "plik": "packages/engine/src/renderer/renderer-stats.ts",
+    "tekst": "(map.current?.waiting ?? 0) === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/renderer-stats.ts:105 (map.current?.waiting ?? 0) === 0 → true",
+     "symbol": "RendererStats"
+    }
+   },
+   {
+    "nazwa": "wet-probe.ts:91 argument",
+    "plik": "packages/engine/src/renderer/wet-probe.ts",
+    "tekst": "    this.rendered = this.schedule.update(dt);",
+    "zamiana": "    this.rendered = this.schedule.update(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/wet-probe.ts:91 dt → 0",
+     "symbol": "WetProbe"
+    }
+   }
+  ]
+ }
+}
