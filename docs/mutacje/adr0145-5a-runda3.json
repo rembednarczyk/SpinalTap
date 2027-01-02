@@ -54,7 +54,7 @@
     {
       "nazwa": "kolano bez swojej strony",
       "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
-      "tekst": "from ? turned(from.bends[side], from.walks[side], low) : undefined",
+      "tekst": "from ? turned(from.bends[side], from.walks[side], low) : kneeBends(rig, side).way",
       "zamiana": "undefined",
       "oczekiwanie": "pada"
     },

@@ -92,6 +92,8 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
     const { thigh, shin } = soles.feet[side];
     const goes = ankleOf(rig, side);
     hipOf(rig, side, hip);
+    // Told by the leg as it is: under hips that come down by 14 cm the line to the ankle turned past a knee nearly on it, and that went 35 cm round in a frame.
+    const way = from ? turned(from.bends[side], from.walks[side], low) : kneeBends(rig, side).way;
     // The shin leans otherwise over an ankle put elsewhere, and the boot with it: once more for that.
     for (let i = 0; i < 2; i++) {
       const walks = s.feet.lift[side] * leg + ankleTipped(rig, side, s.feet.tip[side]);
@@ -99,7 +101,7 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
       goes.subtractToRef(hip, to);
       const far = to.length() / (thigh + shin.length());
       to.scaleInPlace(reach(far, from ? straightest(from.far[side], low) : 0) / far).addInPlace(hip);
-      moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k), 0, from ? turned(from.bends[side], from.walks[side], low) : undefined);
+      moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k), 0, way);
     }
     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
     for (let i = 0; i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, deep(side) - bootLow(rig, side)), 0));
