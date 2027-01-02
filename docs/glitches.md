@@ -3748,13 +3748,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR (engine)
 - Test przyjęcia: dwa ujęcia przy simClock identyczne co do piksela
 
-### G-1440 Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
-- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, czas CI
-- Opis: beforeAll sceny zakupowiczki (startTpp) trwa ok. 65 s poza czasem testu; dokłada do czasu shardu e2e. Autor ADR-0128 e2, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: QA (e2e)
-- Test przyjęcia: scena korzysta ze wspólnej gry shardu albo start poniżej 20 s
-
 ### G-1441 Ostrzeżenie o broni sortuje świadków Tessenu co krok
 - Ważność: S4 · Zasięg: sim police-armed (ADR-0116 8d1), wydajność
 - Opis: Przy broni w ręku i heat 0 (zwykła walka z gangiem) tessenEye sortuje wszystkich z ai, a crewWitness wszystkie radiowozy w każdym kroku. Koszt do zmierzenia. Weryfikator 8d1, 17.12.
@@ -6069,14 +6062,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Bez testu: każdy klucz manifest.cast ma wiersz w LYING_LIFTS (dziś komplet jest pełny), Math.max(0, …) w place.drop, sposób leżenia „head” w wayOf. Znalezione w kontroli #2177.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
-
-### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
-- Ważność: S4 · Zasięg: e2e npr-perf, „a shopper with her bag matches the approved snapshot”
-- Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
-- Status: zgłoszone
-- Pakiet właściciela: e2e
-- 02.01 w #2277 (82842ca90) obie próby przekroczyły 90 s, więc wpis blokuje już scalenia. Limitu nie podnosić: skrócić scenę (ok. 65 s idzie na własny start gry, G-1440) albo zrobić zdjęcie w grze innego przypadku.
-- Ślad biegu z 02.01: test nie wisi, pojedyncze klatki trwają 9-24 s (ostatnia w 88. sekundzie), a sąsiednie testy szły zwykłym tempem; zwykle całość trwa 46-54 s. Przyczyna długich klatek nieznana, zlecenie gotowe.
 
 ### G-2216 Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - Ważność: S4 · Zasięg: z ok. 2 m

@@ -2,6 +2,21 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1440 Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, czas CI
+- Opis: beforeAll sceny zakupowiczki (startTpp) trwa ok. 65 s poza czasem testu; dokłada do czasu shardu e2e. Autor ADR-0128 e2, 17.12.
+- Status: naprawione (2.01, 2283 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: scena korzysta ze wspólnej gry shardu albo start poniżej 20 s
+
+### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
+- Ważność: S4 · Zasięg: e2e npr-perf, „a shopper with her bag matches the approved snapshot”
+- Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
+- Status: naprawione (2.01, 2283 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+- 02.01 w #2277 (82842ca90) obie próby przekroczyły 90 s, więc wpis blokuje już scalenia. Limitu nie podnosić: skrócić scenę (ok. 65 s idzie na własny start gry, G-1440) albo zrobić zdjęcie w grze innego przypadku.
+- Ślad biegu z 02.01: test nie wisi, pojedyncze klatki trwają 9-24 s (ostatnia w 88. sekundzie), a sąsiednie testy szły zwykłym tempem; zwykle całość trwa 46-54 s. Przyczyna długich klatek nieznana, zlecenie gotowe.
+
 ### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
 - Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
 - Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
