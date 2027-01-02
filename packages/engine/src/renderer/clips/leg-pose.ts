@@ -10,6 +10,7 @@ import { fullShare } from "./full-share";
 import { gaitFull, stepsWhole } from "./gait-uppers";
 import type { LegClip } from "./leg-clip";
 import { LEG_CLIPS } from "./leg-clips.generated";
+import { goesOver } from "./roll-at";
 
 /*
  * The legs from Mixamo's locomotion clips (ADR-0090). A clip is mixed in by the way the character
@@ -94,7 +95,7 @@ const uprightWeights = (heading: number, run: number, k: number, masculine: bool
     hurtClip ? [[plain, x * (1 - h)], [hurtClip, x * h]] : [[plain, x]];
   return quarters(heading).flatMap(([d, w]) => [...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)), ...split(runs[d], HURT_RUNS[d], w * r)]);
 };
-/** Faster than this crouched (m/s) is a roll's way or a sprint ducking: the legs of before have it wholly from the second on. */
+/** Faster than this crouched (m/s) is a roll's way or a sprint ducking: the legs of before have it wholly from the second on, and going down into a roll (`goesOver`). */
 const CROUCHED_RUN = [3, 3.5] as const;
 /** How far a crouched figure at `speed` goes about on its feet, in the eight directions' steps (0..1). */
 const treads = (speed: number): number => clamp01((CROUCHED_RUN[1] - speed) / (CROUCHED_RUN[1] - CROUCHED_RUN[0]));
@@ -330,7 +331,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
     s = { phase: 0, heading: 0, at: null, shown: null, left: null };
     states.set(rig, s);
   }
-  const tread = treads(speed);
+  const tread = goesOver(rig) ? 0 : treads(speed);
   const low = clamp01(crouch) * tread;
   const scale = Math.abs(rig.root.scaling.y) || 1;
   const pace = rig.pace ?? 1;

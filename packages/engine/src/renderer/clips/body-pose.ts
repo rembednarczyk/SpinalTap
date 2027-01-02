@@ -17,6 +17,7 @@ import { followFeet } from "./kneel-stop";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
 import { footUnder, levelToes, plantFeet, standOn, standOnToes, treadGround, turnOverFeet } from "./ground";
+import { goesOver } from "./roll-at";
 import { rollFrame } from "./roll-clips";
 import { poseTaunt } from "./taunt-clip";
 import { turnFrame } from "./turn-clips";
@@ -326,7 +327,7 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
   // Under way, the hips and the boots are as high as the walk has them (`crouch-feet.ts`).
-  treadCrouched(rig, dt, low * (1 - kneelShown(rig)));
+  treadCrouched(rig, dt, goesOver(rig) ? 0 : low * (1 - kneelShown(rig)));
   if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
   return x;
 };
