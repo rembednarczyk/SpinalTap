@@ -106,7 +106,7 @@ export const heelDown = (rig: CharacterRig, w: number): void => {
 };
 
 /** One crouched whose knees give way goes down no faster than this (m/s), and its hands no faster past its body: a hand went half a metre in a frame. */
-const [GIVES_WAY, SWINGS] = [4, 4.8] as const;
+const [GIVES_WAY, SWINGS] = [3.4, 4.8] as const;
 /** What was shown of one crouched in the last frame of its fall: how high its hips were (m), and the turns of its arms and elbows. */
 export interface LastShown {
   hips: number;

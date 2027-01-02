@@ -111,14 +111,10 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
   return (f * clip.cycle) / clip.frames;
 };
 
-/** One crouched goes down over its knees at the first pace of its clip's, any other way at the second, for so long (s): it is a short way, and it was on its face in a third of a second. Not over its knees, it makes up for that again over as long as the last. */
-const [SINKS, GIVES_IN, SINKING, CATCHES_UP] = [0.5, 0.75, 0.4, 0.8] as const;
+/** One crouched goes down over its knees at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. */
+const [SINKS, SINKING] = [0.5, 0.4] as const;
 /** Seconds into its clip a figure is, so long after its death. */
-const clipAt = ({ fall, skip, at }: Falling, dying: number): number => {
-  if (!at) return skip + dying;
-  const behind = (1 - (fall.kneels ? SINKS : GIVES_IN)) * Math.min(dying, SINKING);
-  return skip + dying - (fall.kneels ? behind : behind * (1 - Math.min(1, Math.max(0, dying - SINKING) / CATCHES_UP)));
-};
+const clipAt = ({ fall, skip, at }: Falling, dying: number): number => skip + dying - (at && fall.kneels ? (1 - SINKS) * Math.min(dying, SINKING) : 0);
 
 /** A figure's own fall. */
 export interface Falling {
