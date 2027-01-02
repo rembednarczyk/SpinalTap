@@ -6,7 +6,7 @@ n=[x for x in json.load(open(f)) if x['file']=='seki.vrm'][0];o=[x for x in old 
 print({k:(o[k],n[k]) for k in('before','after','rgbaMiB','blockMiB')})
 open(f,'w').write(json.dumps([n if x['file']=='seki.vrm' else x for x in old],indent=1,ensure_ascii=False)+('\n' if raw.endswith('\n') else ''))
 for p in ('seki.vrm','ktx2/seki.vrm'):
-    a=subprocess.run(['git','-C',R,'show','HEAD:packages/app/public/models/'+p],capture_output=True).stdout;open(D+'/stary.vrm','wb').write(a)
+    a=subprocess.run(['git','-C',R,'show','753da76fa:packages/app/public/models/'+p],capture_output=True).stdout;open(D+'/stary.vrm','wb').write(a)
     G=[glb.Glb(x) for x in (D+'/stary.vrm',R+'packages/app/public/models/'+p)]
     def sumy(g,m): return [[hashlib.sha1(g.array(i).tobytes()).hexdigest() for i in [*q['attributes'].values(),q['indices'],*[t['POSITION'] for t in q.get('targets',[])]]]+[q['material']] for q in m['primitives']]
     def obr(g):

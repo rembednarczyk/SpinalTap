@@ -39,6 +39,11 @@ const zlec = async (o, say) => {
     else r = await glowa(g.page, { kto: kto[n], d: +d / 10, az: AZ[b[0]], el: b[1] === "g" ? 0.35 : 0, fov: +(f ?? 48), sam: 1, ...(o.prosto ? { prosto: 1 } : {}) });
     writeFileSync(`${o.out}/${o.q}-${o.nazwa}-${k}.png`, Buffer.from(r.png.slice(r.png.indexOf(",") + 1), "base64")); say(k + " " + s());
   }
+  if (o.film) { const [n, b, d] = o.film.kto.split("-"), dir = `${o.out}/film-${o.q}-${o.nazwa}-${n}`; mkdirSync(dir, { recursive: true });
+    await glowa(g.page, { kto: kto[n], d: +d / 10, az: AZ[b[0]], el: 0, fov: 40, sam: 1 });
+    await g.page.evaluate(([x, z, yaw]) => { const s = window.__seki, w = s.session.sim.world; window.__chodzi = [...w].filter((e) => e.view && Math.hypot(e.position.x - x, e.position.z - z) < 0.3); for (const e of window.__chodzi) e.velocity = { x: Math.sin(yaw) * 1.4, y: 0, z: Math.cos(yaw) * 1.4 }; }, [...kto[n], G.yaw]);
+    for (let i = -6; i < o.film.n; i++) { const u = await g.page.evaluate(async ([dt, zapis]) => { const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())); const od = s.frames(); globalThis.__dt = dt; s.session.render?.(1); while (s.frames() === od) await kl(); globalThis.__dt = 0; return zapis ? s.capture() : null; }, [o.film.dt, i >= 0]);
+      if (u) writeFileSync(`${dir}/${String(i).padStart(3, "0")}.png`, Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); if (i % 10 === 0) say(`film ${n} ${i} ${s()}`); } }
   await setAsleep(g.page, true);
 };
 let kol = Promise.resolve(), ostatnie = Date.now();
