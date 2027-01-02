@@ -37,6 +37,8 @@ describe("where lanterns and curtains hang over the ground", () => {
       expect(at(9)).toBeCloseTo(ease(0, 2.5, 0.5), 2);
       expect([10, 12, 30].map(at)).toEqual([0, 0, 0]);
     }
+    // The far side of its own block is 15 m off, as no row of it takes the next block's light.
+    for (let z = 0.5; z < 16; z++) expect(hung(f, 0.5, z), `${z}`).toBe(0);
     // 7.28 m, past the first by a hair, and 9.49 m, before the second by one.
     expect(hung(f, 17.5, 22.5)).toBeLessThan(0.97);
     expect(hung(f, 18.5, 24.5)).toBeLessThan(0.01);
@@ -61,6 +63,8 @@ describe("where lanterns and curtains hang over the ground", () => {
     const f = fieldOf(hungSources([{ x: 0.5, y: 6, z: 0.5 }]));
     expect(hung(f, 0.5, 0.5)).toBe(1);
     expect([most(f.data), most(f.street), most(f.mist)]).toEqual([0, 0, 0]);
+    // A real one, a tenth strong, lights the air as well.
+    expect(most(fieldOf([lantern(0.5, 0.5)]).data)).toBeGreaterThan(20);
   });
 
   it("is on a phone's grid of 2 m too", () => {

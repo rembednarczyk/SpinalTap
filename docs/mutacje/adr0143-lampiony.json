@@ -9,7 +9,9 @@
   "packages/engine/test/neon-hung.test.ts",
   "packages/engine/test/lantern-wiring.test.ts",
   "packages/engine/test/neon-sources.test.ts",
-  "packages/engine/test/wet-wiring.test.ts"
+  "packages/engine/test/wet-wiring.test.ts",
+  "packages/engine/test/neon-street.test.ts",
+  "packages/engine/test/neon-wiring.test.ts"
  ],
  "mutacje": [
   {
@@ -1184,6 +1186,16 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wet-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ostatnia kratka wiersza bloku z sąsiedniego",
+   "plik": "packages/engine/src/npr/neon-hung.ts",
+   "tekst": "i < side; i++) {",
+   "zamiana": "i <= side; i++) {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/neon-hung.test.ts"
    ]
   }
  ]
