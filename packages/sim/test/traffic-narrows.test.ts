@@ -198,6 +198,9 @@ describe("the turns at Chmielna's bend (G-2375)", () => {
     // 0.4 m short of where it would stop before it: too late at 3 m/s, in time at 2, and then the one standing may go on.
     expect(rooms(1, 0, -1.4, 3)).toEqual([0, Infinity]);
     expect(rooms(1, 0, -1.4, 2)).toEqual([Infinity, null]);
+    // Past the one standing where no room was, the other has it behind and drives on.
+    const [van, past] = [at(1, UP, n.from + 40, 0), at(2, DOWN, n.oFrom + 30, 3)];
+    expect([roomFor(van, past, 20), roomFor(past, van, 20), roomFor(at(2, DOWN, n.oFrom - 3, 3), van, 20)]).toEqual([0, Infinity, expect.closeTo(2, 9)]);
     // No room by it, both standing or both driving: the bodies' own rules.
     expect([rooms(7, 0, 0.5, 3), rooms(1, 0, 0.5, 0), rooms(1, 3, 0.5, 3)]).toEqual([[null, null], [null, null], [null, null]]);
   });
