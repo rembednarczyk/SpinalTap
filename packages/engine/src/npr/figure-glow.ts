@@ -17,7 +17,7 @@ export const FIGURE_GLOW = {
 } as const;
 
 const DEFINE = "GLOW_NEARNESS";
-const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const f = (n: number): string => n.toFixed(1);
 const G = FIGURE_GLOW;
 
 /**
@@ -26,9 +26,8 @@ const G = FIGURE_GLOW;
  */
 export const glowNearnessFragment = (source: string): string => {
   if (source.includes(DEFINE)) return source;
-  const end = source.lastIndexOf("}");
-  if (!source.includes("gl_FragColor=finalColor*glowIntensity;") || end < 0) throw new Error("Babylon's glow map shader is not the one the figures' glow was made for");
-  return `${source.slice(0, end)}#ifdef ${DEFINE}
+  if (!source.includes("gl_FragColor=finalColor*glowIntensity;")) throw new Error("Babylon's glow map shader is not the one the figures' glow was made for");
+  return `${source.slice(0, source.lastIndexOf("}"))}#ifdef ${DEFINE}
 if (glowColor.a >= 1.0) gl_FragColor.a = dot(gl_FragColor.rgb, vec3(1.0 / 3.0)) * ${f(G.half)} / (${f(G.half)} + 1.0 / gl_FragCoord.w);
 #endif
 }`;
@@ -69,9 +68,8 @@ void main(void) {
 /** What of Babylon's glow layer has to be another: it has no way to hand its last step more textures. */
 interface ThinGlow {
   _createMergeEffect(): Effect;
-  _internalCompose(effect: Effect, index: number): void;
+  _internalCompose(effect: Effect): void;
   _addCustomEffectDefines(defines: string[]): void;
-  _disposeMergeEffects(): void;
 }
 
 /** Keeps the glow of what is behind a figure off it, by the geometry buffer whose normals tell the figures (`markFiguresInDepth`). */
@@ -88,11 +86,10 @@ export const keepGlowBehindFigures = (scene: Scene, glow: GlowLayer, gbuffer: Ge
     list.push(`#define ${DEFINE}`);
   };
   thin._createMergeEffect = () => scene.getEngine().createEffect("seekiFigureGlow", [VertexBuffer.PositionKind], ["offset"], ["textureSampler", "textureSampler2", "depthSampler", "normalSampler"], "");
-  thin._internalCompose = (effect, index) => {
+  thin._internalCompose = (effect) => {
     const { textures } = gbuffer.getGBuffer();
     effect.setTexture("depthSampler", textures[gbuffer.getTextureIndex(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE)] ?? null);
     effect.setTexture("normalSampler", textures[gbuffer.getTextureIndex(GeometryBufferRenderer.NORMAL_TEXTURE_TYPE)] ?? null);
-    compose(effect, index);
+    compose(effect);
   };
-  thin._disposeMergeEffects();
 };

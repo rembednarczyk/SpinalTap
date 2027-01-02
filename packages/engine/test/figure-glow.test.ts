@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { ShaderStore, glowMapGenerationPixelShader } from "../src/babylon";
+import { GeometryBufferRenderer, ShaderStore, glowMapGenerationPixelShader } from "../src/babylon";
 import { FIGURE_GLOW_FRAGMENT, glowNearnessFragment } from "../src/npr/figure-glow";
 import { nullRenderer } from "./fixtures/null-renderer";
 import { type Value, glslProgram } from "./glsl-functions";
@@ -67,25 +67,27 @@ describe("Babylon's glow layer", () => {
     expect(glowNearnessFragment(glowNearnessFragment(own))).toBe(glowNearnessFragment(own));
     expect(() => glowNearnessFragment("void main(){}")).toThrow(/glow map/);
   });
-  interface Thin { _addCustomEffectDefines(d: string[]): void; _createMergeEffect(): unknown; _internalCompose(e: unknown, i: number): void }
+  interface Thin { _addCustomEffectDefines(d: string[]): void; _createMergeEffect(): unknown; _internalCompose(e: unknown): void }
   /** What the game's glow layer draws with. */
   const layer = (sheetShading: boolean, quality: "low" | "medium") => {
-    const { glow, engine } = (nullRenderer({ sheetShading }, { quality }) as unknown as { stage: { glow: { neutralColor: { a: number }; _thinEffectLayer: Thin }; engine: { createEffect: (...of: unknown[]) => unknown } } }).stage;
+    const { glow, engine, scene } = (nullRenderer({ sheetShading }, { quality }) as unknown as { stage: { glow: { neutralColor: { a: number }; _thinEffectLayer: Thin }; engine: { createEffect: (...of: unknown[]) => unknown }; scene: { enableGeometryBufferRenderer(): object } } }).stage;
+    Object.assign(scene.enableGeometryBufferRenderer(), { getTextureIndex: (type: number) => type, getGBuffer: () => ({ textures: { [GeometryBufferRenderer.DEPTH_TEXTURE_TYPE]: "depth", [GeometryBufferRenderer.NORMAL_TEXTURE_TYPE]: "normals" } }) });
     const [defines, made, bound]: [string[], unknown[], string[]] = [[], [], []], thin = glow._thinEffectLayer, create = engine.createEffect.bind(engine);
     thin._addCustomEffectDefines(defines);
     engine.createEffect = (...of) => { made.push(of[0], of[3]); return create(...of); };
     thin._createMergeEffect();
-    thin._internalCompose({ setTexture: (name: string) => bound.push(name), setFloat: () => {} }, 0);
+    thin._internalCompose({ setTexture: (name: string, of: unknown) => void (typeof of === "string" && bound.push(`${name} ${of}`)), setFloat: (name: string) => bound.push(name) });
+    expect(defines).toContain("#define GLOW");
     return { near: defines.includes("#define GLOW_NEARNESS"), dark: glow.neutralColor.a, made, bound };
   };
   it("tells the figures in the sheet shading, from the geometry buffer", () => {
     const { near, dark, made, bound } = layer(true, "medium");
     expect([near, dark, made[0]]).toEqual([true, 0, "seekiFigureGlow"]);
     expect(made[1]).toEqual(["textureSampler", "textureSampler2", "depthSampler", "normalSampler"]);
-    expect(bound).toEqual(expect.arrayContaining(["depthSampler", "normalSampler"]));
+    expect(bound).toEqual(["depthSampler depth", "normalSampler normals", "offset", "offset"]);
     expect(ShaderStore.ShadersStore[glowMapGenerationPixelShader.name]).toContain("GLOW_NEARNESS");
   });
   it("is Babylon's own in the shading from before, and on a phone, which has no such buffer", () => {
-    for (const { near, dark, made, bound } of [layer(false, "medium"), layer(true, "low")]) expect([near, dark, made[0], bound.includes("depthSampler")]).toEqual([false, 1, "glowMapMerge", false]);
+    for (const { near, dark, made, bound } of [layer(false, "medium"), layer(true, "low")]) expect([near, dark, made[0], bound]).toEqual([false, 1, "glowMapMerge", ["offset", "offset"]]);
   });
 });
