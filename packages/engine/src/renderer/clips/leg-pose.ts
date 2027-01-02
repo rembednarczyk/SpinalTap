@@ -153,6 +153,9 @@ interface LegState {
   /** How much further on in its loop than `phase` the crouched walk is, and how much of the legs it had last frame. */
   apart: number;
   low: number;
+  /** How far down it was last frame and how much of that was in the eight directions' steps. */
+  crouch: number;
+  tread: number;
   phase: number;
   heading: number;
   at: { x: number; z: number } | null;
@@ -335,10 +338,12 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   for (const k of [rig.kneeL, rig.kneeR]) k.rotation.y = k.rotation.z = 0;
   let s = states.get(rig);
   if (!s) {
-    s = { apart: 0, low: 0, phase: 0, heading: 0, at: null, shown: null, left: null };
+    s = { apart: 0, low: 0, crouch: 0, tread: 0, phase: 0, heading: 0, at: null, shown: null, left: null };
     states.set(rig, s);
   }
-  const tread = treads(speed);
+  // Getting up as it sets off at a run, it goes up out of the steps it is in: theirs by the speed too, they were gone in the last third of the way.
+  const tread = crouch < s.crouch ? s.tread : treads(speed);
+  [s.crouch, s.tread] = [crouch, tread];
   const low = clamp01(crouch) * tread;
   const scale = Math.abs(rig.root.scaling.y) || 1;
   const pace = rig.pace ?? 1;

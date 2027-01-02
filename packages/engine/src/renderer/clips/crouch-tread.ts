@@ -28,9 +28,9 @@ interface Upright {
   readonly hips: number;
   readonly ankles: readonly [number, number];
   readonly boots: readonly [number, number];
-  /** Which way its knees are bent, and the crouched walk's (`kneeBends`). */
   /** How far its ankles are from its hips (shares of the leg). */
   readonly far: readonly [number, number];
+  /** Which way its knees are bent, and the crouched walk's (`kneeBends`). */
   readonly bends: readonly [Bend, Bend];
   readonly walks: readonly [Bend, Bend];
 }
