@@ -6672,6 +6672,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Trzecia kontrola #2260 (01.01): kopnięcie zaczęte w locie ok. 0,26 s przed ziemią, z dalszym biegiem, rzuca ciałem 0,69 i 0,77 m przy 60 kl./s (main 0,57 i 0,63). Próba bez warunku rig.swing.air w strikeOutOfLanding: 0,69 na 0,27 m. Mocny cios w pierwszych 0,07 s po lądowaniu: do 0,19 m na klatkę przy 60 kl./s, w sondzie klipów do 10 cm gorzej niż main. W symulacji występuje przy trzymanym przycisku ataku (start 0 i 0,03 s po lądowaniu) i jest tam najwyżej 0,2 cm gorszy niż main. Mocny cios zaczęty w locie tuż przed lądowaniem (trzymany przycisk) z puszczeniem biegu zastępuje przewrót: do 0,17 m na klatkę (main 0,49), stopa chwilami do 15 cm w ziemi (main 14).
 - 01.01, 22:10: f29d2a434 (#2260): cios i kopnięcie zaczęte w locie zastępują przewrót. Kopnięcie 0,03-0,27 s przed ziemią do 0,25 m na klatkę (main 1,94), przy 30 kl./s 0,31 m (1,80). Kontrola w toku.
 - Kontrola #2260: brak testu, że zwykły cios pięścią (bez rig.swing.move) nie kończy przewrotu po lądowaniu; mutacja „każdy cios” w strikeOutOfLanding przechodzi roll-landing.test.ts. Mocny cios z lotu wpuszcza stopę w ziemię do 13 cm w symulacji (main 5).
+- Kontrola #2268 (01.01): lądowanie z zatrzymaniem po 0,2 s i kopnięciem opuszcza stopę 26 cm zamiast 22 przy 60 kl./s, 45 zamiast 34 przy 30.
 
 ### G-2369 Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:409 i 450)
 - Ważność: S3 · Zasięg: kamizelka kuloodporna na postaciach
@@ -6787,6 +6788,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: przypadek z pasem skręcającym do cosinusa ok. 0,3 pada po zmianie progu
+
+### G-2387 Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
+- Ważność: S4 · Zasięg: lalka w ekwipunku, pierwsze otwarcie po starcie gry, cieniowanie z ADR-0142 C4
+- Opis: Lalka liczy kształt głowy i linie całego pliku postaci w jednym ciągu (renderer/preview-stage.ts), 72-126 ms w pomiarze autora #2271. Na ulicy ta sama praca idzie krokami po ok. 4 ms na klatkę (FrameWork).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: przy pierwszym otwarciu ekwipunku żadna klatka nie liczy pliku postaci dłużej niż 8 ms, a lalka wygląda jak dziś
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
