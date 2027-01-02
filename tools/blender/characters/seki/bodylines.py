@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 from shape import soft
 
 NEUTRAL = 128
-SHADE = -74          # a drawn patch: in the shade in any light, yet neither the deepest shade nor the levels that draw a line (4 to 14)
+SHADE = -66          # a drawn patch: in the shade but within some 20 degrees of the light, and short of the deepest shade over more of its round; far from the levels that draw a line (4 to 14)
 AWAY = -46           # what is turned away on the sheet: in the shade but where the light falls straight on it
 LIT = 13             # what bulges stays lit longer: on the sheet the shade is a strip by the outline
 SOFT = .60, .57, .53   # a thin line's colour to the skin's round it: in the game it comes out as the sheet's
