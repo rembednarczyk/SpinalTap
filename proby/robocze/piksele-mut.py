@@ -1,0 +1,53 @@
+import json,subprocess
+F='packages/engine/src/npr/fewer-pixels.ts';C='packages/engine/src/renderer/canvas-size.ts';S='packages/engine/src/renderer/stage.ts';G='packages/engine/src/npr/grading.ts'
+L=[
+("krok kreski 1,05 w dół",F,"const WHOLE_STEP = 1.05;","const WHOLE_STEP = 1.01;"),
+("krok kreski 1,05 w górę",F,"const WHOLE_STEP = 1.05;","const WHOLE_STEP = 1.2;"),
+("kreska zostaje przy połowie linii",F,"step / sides > 1 ?","step / sides > 0.5 ?"),
+("kreska zostaje dopiero przy trzech",F,"step / sides > 1 ?","step / sides > 3 ?"),
+("krok kreski także dla zwykle",F,'pixels?.way === "upscale" ? Math.sqrt(pixels.share) : 1','pixels ? Math.sqrt(pixels.share) : 1'),
+("wyostrzanie ×0,5",F,"const SHARPEN = 2;","const SHARPEN = 1;"),
+("wyostrzanie ×3",F,"const SHARPEN = 2;","const SHARPEN = 6;"),
+("wyjście w ciemne ×0,5",F,"dark: 0.25","dark: 0.125"),
+("wyjście w ciemne ×3",F,"dark: 0.25","dark: 0.75"),
+("wyjście w jasne ×0,5",F,"light: 0.08","light: 0.04"),
+("wyjście w jasne ×3",F,"light: 0.08","light: 0.24"),
+("gładkie miejsce ×0,5",F,"const FLAT = 5 / 255;","const FLAT = 2.5 / 255;"),
+("gładkie miejsce ×3",F,"const FLAT = 5 / 255;","const FLAT = 15 / 255;"),
+("gładkie miejsce bez koloru niebieskiego",F,"max(range.r, max(range.g, range.b))","max(range.r, range.g)"),
+("czytanie poza obrazem",F,"clamp(p, ivec2(0), last)","p"),
+("kierunek krawędzi bez obrotu",F,"vec2(-dir.y, dir.x)","vec2(dir.y, dir.x)"),
+("bez wydłużenia wzdłuż krawędzi",F,"1.0 + (stretch - 1.0) * len, 1.0 - 0.5 * len","1.0, 1.0"),
+("szerokość jądra stała",F,"0.5 - 0.29 * len","0.5"),
+("jeden z dwunastu odczytów na złym miejscu",F,"tap(sum, weight, vec2(2.0, 1.0) - s","tap(sum, weight, vec2(1.0, 2.0) - s"),
+("otoczenie bez ostatniego piksela",F,"(g + j + l + o) * w.w","(g + j + l) * w.w"),
+("ziarno w jasnych miejscach",F,"(1.0 - cos(luminance * 6.2831853)) * 0.5","1.0"),
+("ostatni przebieg tylko na rozmiar obrazu",F,"if (size) engine.setViewport(whole, size.width, size.height);",""),
+("rozmiar źródła z płótna",F,'effect.setFloat2("source", pass.width, pass.height);','effect.setFloat2("source", engine.getRenderWidth(true) + 1, pass.height);'),
+("przebieg nie wraca na koniec",F,"if (chain[end] === pass) return;","return;"),
+("przebieg wpinany co klatkę od nowa",F,"if (chain[end] === pass) return;",""),
+("puste miejsca za przebiegiem liczone",F,"while (end > 0 && !chain[end]) end--;",""),
+("dwa ziarna naraz",G,"!options.reference && !ownLast","!options.reference"),
+("dwa wyostrzania naraz",G,"ownLast ? 0 : (options.sharpen ?? 0)","options.sharpen ?? 0"),
+("własny przebieg także dla zwykle",G,'options.pixels?.way === "upscale" ? options.pixels : null','options.pixels ?? null'),
+("płótno tak małe jak obraz",S,"1 / Math.sqrt(options.pixels.share)","1"),
+("udział boków zamiast pikseli",S,"Math.sqrt(this.options.pixels?.share ?? 1)","(this.options.pixels?.share ?? 1)"),
+("udział dopiero po suwaku",S,"if (options.pixels) this.setRenderResolution(1);",""),
+("menu postaci na małym obrazie",S,"if (this.larger) this.larger.whole(draw);\n    else draw();","draw();"),
+("zaokrąglenie ×0",C,"const ROUNDING = 1e-3;","const ROUNDING = 0;"),
+("zaokrąglenie ×500",C,"const ROUNDING = 1e-3;","const ROUNDING = 0.5;"),
+("rozmiar obrazu nieznany silnikowi",C,"    engine.framebufferDimensionsObject = this.picture;\n",""),
+("po błędzie menu obraz zostaje duży",C,"    try {\n      draw();\n    } finally {\n      Object.assign(this.picture, { framebufferWidth, framebufferHeight });\n    }","    draw();\n    Object.assign(this.picture, { framebufferWidth, framebufferHeight });"),
+("renderer nie mówi kresce o udziale","packages/engine/src/renderer/babylon-renderer.ts"," pixels: stage.options.pixels,",""),
+("przebiegi sceny nie mówią kresce o udziale","packages/engine/src/npr/scene-passes.ts","...(pixels ? { pixels } : {})",""),
+("ostatni przebieg bez rozmiaru płótna","packages/engine/src/renderer/screen-fx.ts","canvas: stage.larger","canvas: null"),
+("strona nie mówi o udziale","packages/app/src/main.tsx","...(boot.pixels ? { pixels: boot.pixels } : {})",""),
+("bez sposobu w adresie: zwykle","packages/app/src/boot-params.ts",'word = "skala"','word = "zwykle"'),
+("udział także w klatce wzorcowej","packages/app/src/boot-params.ts",'reference ? null : pixelsOf(params.get("piksele"))','pixelsOf(params.get("piksele"))'),
+("wynik pomiaru bez udziału","packages/app/src/city-cost.ts","${pixelsTold(stage.options.pixels)}",""),
+]
+for n,f,a,b in L:
+    c=open(f).read().count(a); assert c==1,(n,c)
+json.dump({"opis":"Mniejszy obraz powiększany do dzisiejszego płótna za ?piksele= (ADR-0079 K2): rozmiary, przebiegi, shader, kreska i to, kto komu podaje udział","testy":["packages/engine/test/fewer-pixels.test.ts","packages/app/test/boot-params.test.ts","packages/app/test/character-textures.test.ts","packages/app/test/city-cost-start.test.ts","packages/app/test/game-stop.test.tsx"],"mutacje":[{"nazwa":n,"plik":f,"tekst":a,"zamiana":b} for n,f,a,b in L]},open('docs/mutacje/adr0079-piksele.json','w'),ensure_ascii=False,indent=1)
+open('docs/mutacje/adr0079-piksele.json','a').write('\n')
+print(len(L))
