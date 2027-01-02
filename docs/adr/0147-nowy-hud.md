@@ -16,20 +16,21 @@
 | walka | ta sama linia: lewa połowa to zdrowie (pociągnięcie pędzla), prawa to naboje (kreska na nabój) i zapas; czerwone zęby nad linią: miejsce to kierunek wroga, wysokość to bliskość, grubszy ząb celuje |
 | samochód | łuk obrotów na dole, prędkość i bieg w środku; złoty klin na łuku zjeżdża ku środkowi, im bliżej skrętu, nad nim znak skrętu i metry |
 
-**Kolory.** Biel kości `#f6f1e6`: stan Seki i auta. Złoto `#ffc34a`: droga i cel. Czerwień `#ff4055`: zagrożenie i brak (zdrowie poniżej 35%, pusty magazynek). Błękit `#62efff`: to, czego można teraz użyć. Każdy znak ma też własny kształt, a tryby dla daltonistów podmieniają te cztery kolory w jednym miejscu (`hud/tokens.ts`). Pod każdym znakiem ciemna obwódka, żeby był czytelny w dzień i na neonach.
+**Kolory.** Biel kości `#f6f1e6`: stan Seki i auta. Złoto `#ffc34a`: droga i cel. Czerwień `#ff4055`: zagrożenie i brak (zdrowie poniżej 35%, pusty magazynek). Błękit `#62efff`: to, czego można teraz użyć. Jaskrawa żółć `#ffe83d`: rozpoznanie (użytkownik 2.01); od złota celu różni ją odcień, kształt łuku i znak. Każdy znak ma też własny kształt, a tryby dla daltonistów podmieniają te pięć kolorów w jednym miejscu (`hud/tokens.ts`). Pod każdym znakiem ciemna obwódka, żeby był czytelny w dzień i na neonach.
 
-**Minimapa zostaje** (decyzja użytkownika 1.01): mała, z ulicami, budynkami, celem i trasą, bez napisów i ramki. Na komputerze w lewym dolnym rogu, na telefonie w lewym górnym, bo lewy dół zajmuje kciuk. Dotknięcie otwiera mapę.
+**Minimapa zostaje** (decyzja użytkownika 1.01): mała, z ulicami, budynkami, celem i trasą, bez napisów i ramki. W prawym górnym rogu na komputerze i na telefonie (użytkownik 2.01), na telefonie przycisk menu stoi na lewo od niej. Dotknięcie otwiera mapę.
 
-**Broń.** W środku linii aktywna broń, po bokach małe wyszarzone pozostałe. Dotknięcie rozsuwa linię jak akordeon: połówki ściskają się, a trzy bronie stają w kołach po 44 px CSS. Dotknięcie wybiera, po 2,5 s bez wyboru linia się składa. Przytrzymanie chowa broń. Na komputerze akordeon pokazuje się sam na 1,2 s przy zmianie klawiszem 1-3 lub kółkiem, z cyframi.
+**Broń.** W środku linii mała aktywna broń, po bokach jeszcze mniejsze, wyszarzone pozostałe („ikonki broni małe”, 2.01; w kołach akordeonu też są małe, koło trzyma cel dotyku). Dotknięcie rozsuwa linię jak akordeon: połówki ściskają się, a trzy bronie stają w kołach po 44 px CSS. Dotknięcie wybiera, po 2,5 s bez wyboru linia się składa. Przytrzymanie chowa broń. Na komputerze akordeon pokazuje się sam na 1,2 s przy zmianie klawiszem 1-3 lub kółkiem, z cyframi.
 
 ### Przyciski na telefonie
 | Miejsce | Bez walki | Walka | Samochód |
 |---|---|---|---|
 | duży pod prawym kciukiem | działanie (tylko gdy jest co zrobić), przytrzymanie: drugie działanie | strzał albo cios | gaz |
-| obok dużego | broń: dotknięcie wyjmuje, przytrzymanie otwiera akordeon | przeładowanie, celowanie (blok), zryw, apteczka z liczbą | hamulec i wsteczny, ręczny, klakson |
+| obok dużego | broń: dotknięcie wyjmuje, przytrzymanie otwiera akordeon | przeładowanie, celowanie (blok) | hamulec i wsteczny, ręczny, klakson |
 | kolumna na lewo | skok na górze, kucnięcie na dole | skok na górze, kucnięcie na dole | wysiadanie (błękitne, poniżej 3 m/s), strzał (tylko z bronią w ręku) |
-| stałe | skaner, zdolność (tylko z wszczepem) | skaner, zdolność | |
-| prawy górny róg | menu: dotknięcie otwiera, przytrzymanie pokazuje warstwę „na żądanie”; licznik nieprzeczytanych wiadomości i wolnych punktów | jak obok | jak obok |
+| końce linii | | małe błękitne: apteczka z liczbą przy zdrowiu, zryw i zdolność z wszczepu po stronie broni (użytkownik 2.01: obawa o tłok po prawej); koło ok. 33 px CSS, pole dotyku 44 px | |
+| stałe | skaner | skaner | |
+| na lewo od mapy | menu: dotknięcie otwiera, przytrzymanie pokazuje warstwę „na żądanie”; licznik nieprzeczytanych wiadomości i wolnych punktów | jak obok | jak obok |
 
 Skok, kucnięcie i skaner mają to samo miejsce w spokoju i w walce. Zmiana kamery przechodzi do menu, na komputerze zostaje klawisz. Gdy w walce jest coś do zrobienia (rozbrojenie, dobicie, ciało), działanie dostaje własny błękitny przycisk nad dużym.
 
@@ -39,7 +40,7 @@ Skok, kucnięcie i skaner mają to samo miejsce w spokoju i w walce. Zmiana kame
 | tytuł i treść zadania, pieniądze, dzień i godzina, alias, punkty życia liczbą, poziom i doświadczenie | warstwa „na żądanie” (przytrzymane M, którego dotknięcie dalej otwiera mapę, albo przytrzymany przycisk menu); treść nowego zadania pokazuje się sama na 6 s, zmiana pieniędzy i doświadczenia na 3 s |
 | dotknięcie zadania otwiera dziennik, dotknięcie zegara okno czekania (13.11) | tak samo w warstwie „na żądanie” |
 | gwiazdki poszukiwania | trzy małe czerwone znaki przy minimapie, przygasają przy szukaniu |
-| łuki rozpoznania przy celowniku (użytkownik 1.01: „te w sumie były wygodne”) | zostają w tym samym miejscu także bez wyjętej broni: kierunek, wypełnienie i znak `?` / `…` / `!`. Po pełnym wykryciu łuk spływa na linię i staje się zębem wroga, więc jeden wróg nie ma dwóch znaków naraz; gdy wróg zgubi Seki i szuka, ząb wraca do łuku z `…` |
+| łuki rozpoznania przy celowniku (użytkownik 1.01: „te w sumie były wygodne”) | zostają w tym samym miejscu także bez wyjętej broni: kierunek, wypełnienie i znak `?` / `…` / `!`, na żółto. Po pełnym wykryciu łuk gaśnie, a na linii wyrasta czerwony ząb wroga (bez przerywanej linii między nimi, 2.01), więc jeden wróg nie ma dwóch znaków naraz; gdy wróg zgubi Seki i szuka, ząb wraca do łuku z `…` |
 | celownik i znaki trafienia, liczby obrażeń | zostają; w spokoju bez broni celownik to kropka |
 | apteczka, zryw, zdolność | znaki na końcach linii na komputerze, przyciski na telefonie; łuk odnowienia na obwodzie |
 | wzmocnienia, przebranie, przeciążony wszczep, warunek premii, lista zaczepów | małe znaki nad linią, treść w warstwie „na żądanie” |
