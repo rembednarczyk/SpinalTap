@@ -56,6 +56,8 @@ const WRIST = { bend: 1.05, roll: 1.4 } as const;
 const ELBOW_LEAST = (35 * Math.PI) / 180;
 /** An arm taken by something else leaves the way, or comes back to it, so fast (shares per second). */
 const LETS_GO = 4.5;
+/** A baton still turns in the fist as the way has it until the arm has gone over by 1 less this: struck with just out of its loop, it went through the thigh. */
+const TURNS_BY = 0.7;
 /** A handle stands so far from along the forearm towards the thumb in a fist that closes on it (radians). */
 const HANDLE_TURN = 1.35;
 
@@ -246,10 +248,7 @@ interface OwnPose {
   readonly wrist: Vector3;
   readonly ready: { readonly at: Vector3; readonly turn: Quaternion };
 }
-interface Place {
-  readonly origin: Vector3;
-  readonly turn: Quaternion;
-}
+type Place = { readonly origin: Vector3; readonly turn: Quaternion };
 const states = new WeakMap<CharacterRig, Shown>();
 
 const onLadder = (rig: CharacterRig): boolean => !!rig.ladderOut || rig.climbBlend >= CLIMB_SLING;
@@ -488,7 +487,7 @@ export const layInFist = (rig: CharacterRig, w: DrawnWeapon, fresh: (n: Transfor
   if (s?.left?.place) {
     const share = smooth(s.share);
     w.held.position.copyFrom(s.left.place.origin).scaleInPlace(share);
-    w.held.rotationQuaternion = partWay(s.left.turns, 6, readTurn(w.held), s.left.place.turn, share);
+    w.held.rotationQuaternion = partWay(s.left.turns, 6, readTurn(w.held), s.left.place.turn, w.way === "belt" ? smooth(s.share / TURNS_BY) : share);
     return;
   }
   if (!place || !(parent && "getWorldMatrix" in parent)) return;
