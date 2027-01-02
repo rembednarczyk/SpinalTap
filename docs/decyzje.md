@@ -982,3 +982,5 @@ Użytkownik po arkuszu i dwóch filmach, dosłownie: „Zgoda na 1 2 i 3”. Pyt
 
 ## Ruch ma swoje miejsce (02.01.2027)
 Użytkownik, dosłownie: „2. Tak - przy okazji spraw, aby postacie jakby "nie ślizgały się w miejscu" jak ktoś się przewraca to leci do przodu, a nie pod siebie. Dotyczy zapewne wszystkich animacji - niech każdy dostaje tyle miejsca ile potrzebuje”. Zgoda na czwartą rundę upadków (ADR-0145 5b) i nowa zasada dla wszystkich ruchów: symulacja przesuwa postać o drogę ruchu. ADR-0148, etapy R1-R5; upadki pierwsze. Złote ślady mogą się z tego powodu zmienić. Filmy przed wejściem do gry jak dotąd.
+
+**Dobywanie broni i rysunek ciała Seki (użytkownik, 02.01.2027, po filmie 4 i arkuszu 4):** „Oba mogą wejść i popraw braki”. ADR-0132 E14j: wejście po trzech poprawkach (ostrze po śmierci 0,6-0,8 m od bioder, łokieć przy karabinie, ramię przy pałce). ADR-0132 E14a2: wejście z poprawą braków (cień na ramieniu z boku, kostka, palce stóp w nocy), a rwący się obrys postaci osobno w cieniowaniu. Oba po niezależnej kontroli i zielonych testach, bez ponownego pytania.

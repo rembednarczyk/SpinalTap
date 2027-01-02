@@ -6814,6 +6814,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: na gładkiej bryle i na udzie z próby brak wysp cienia mniejszych niż 40 mm o 10:00, 13:00 i 16:00, a cień ręki na tułowiu i brody na szyi zostaje jak dziś
 
+### G-2402 Obrys postaci rwie się na kreski z jasną szparą od strony cienia
+- Ważność: S3 · Zasięg: Seki i rozmówca z bliska, dzień i światło arkusza (npr/outline.ts)
+- Opis: Arkusz E14a2 runda 4 (02.01): obrys ciała i dłoni po stronie cienia jest przerywany, między kreską a ciałem zostaje jasny piksel; stopy w dzień prawie bez obrysu. Tak samo na modelu sprzed rysunku ciała, więc przyczyna jest w cieniowaniu. Wzór ma ciągłą linię ok. 3 mm. Użytkownik 02.01: popraw braki.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: na obrysie ramienia i nogi Seki z 2-4 m w dzień i w nocy najwyżej 5 procent długości bez kreski i żadnej jasnej szpary
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

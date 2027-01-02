@@ -94,7 +94,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1030: ID · ważność · status · pakiet · tytuł)
+## Glitche (1029: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -648,7 +648,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-1435 · S3 · zgłoszone · Infra / Build (tools) · Graf Podwala poszerza ulicę Podwale na Starym Mieście do 5 m
 - G-1438 · S4 · zgłoszone · UI / HUD (ui) · TerritoryWarned bez odbiorcy w app
 - G-1439 · S4 · zgłoszone · Rendering / NPR (engine) · Napisy, skyline i atmosfera liczą czas z zegara klatek mimo simClock
-- G-1440 · S4 · zgłoszone · QA (e2e) · Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
 - G-1441 · S4 · zgłoszone · Simulation / ECS (sim) · Ostrzeżenie o broni sortuje świadków Tessenu co krok
 - G-1443 · S4 · zgłoszone · Infra / Build (tools) · pnpm gates usuwa dist, e2e zaraz potem pada na webServer
 - G-1444 · S4 · zgłoszone · Infra / Build (tools) · Gołe próbki gruntu przy ścieżce na szwie Niecałej
@@ -1010,7 +1009,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2210 · S4 · zgłoszone · packages/ui · Granice błędu metra i komunikatu o mapie nie mają własnego testu
 - G-2212 · S4 · potwierdzone · packages/engine · Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem wid…
 - G-2213 · S4 · zgłoszone · packages/engine · Luki w testach leżącego ciała
-- G-2215 · S4 · zgłoszone · e2e · Migawka przechodnia z torbą przekracza czasem 90 s w CI
 - G-2216 · S4 · zgłoszone · packages/engine · Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
@@ -1125,6 +1123,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2399 · S4 · zgłoszone · tools/blender · Pięć miejsc kroju pełnych części stroju Seki bez testu
 - G-2400 · S4 · zgłoszone · packages/engine · Miejsca bez testu w lampionach: trzy kable, barwa zimna w dzień, źródło bez mocy
 - G-2401 · S4 · zgłoszone · packages/engine · Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
+- G-2402 · S3 · zgłoszone · packages/engine · Obrys postaci rwie się na kreski z jasną szparą od strony cienia
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
