@@ -6810,6 +6810,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: liczba wywołań na Rynku w tłumie przy 2160 liniach najwyżej 10 % większa niż przy 720
 
+### G-2390 Auta na zakręcie przy (742; 343) zderzają się, bo styk widać dopiero 0,8 m przed nim
+- Ważność: S3 · Zasięg: al. Tysiąclecia i Lubartowska, skręt przy (742; 343), ziarno 22, 8:00
+- Opis: Autor ronda (fix/rondo-pierwszenstwo, runda 2): dwie jadące z ruchu ocierają się o siebie przy (742; 343). Ta sama para postawiona na main też się zderza (S/rondo, para58b-main.txt). bodiesMeet (packages/sim/src/systems/traffic-bodies.ts) rozpoznaje przecięcie obrysów ok. 0,8 m przed stykiem, za późno na hamowanie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: para z ziarna 22 mija (742; 343) bez styku na main i na gałęzi, a 6 zestawów al. Tysiąclecia nie ma więcej najechań niż przed zmianą
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
