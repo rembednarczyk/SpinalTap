@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import { setWeaponDrawn } from "../src/renderer/characters";
@@ -85,14 +85,20 @@ describe("Seki's hand takes the weapon where it hangs (ADR-0132 E14j)", () => {
     scene.stage.views.setAppearance(d.id, armed("secondary"));
     for (const r of pictures(d, true)) expect(r.way).toBe("hip");
     expect(d.rig.drawn).toBe(1);
+    // Nor does the rifle turn up as she puts it away later.
+    for (const row of pictures(d, false)) expect(row.way).toBe("hip");
     scene.leave(d);
   }, 30_000);
 
   it("put away already, or not seen, she has the other weapon at once", async () => {
     const d = await seki(armed("secondary"));
+    const { kit } = scene.stage.views as unknown as { kit: { arm(...a: unknown[]): void } };
+    const arm = vi.spyOn(kit, "arm");
     scene.stage.views.setAppearance(d.id, armed("primary"));
     expect(drawnOf(d.rig)!.way).toBe("back");
     pictures(d, true);
+    expect(arm).toHaveBeenCalledTimes(1);
+    arm.mockRestore();
     d.rig.root.setEnabled(false);
     scene.stage.views.setAppearance(d.id, armed("secondary"));
     expect(drawnOf(d.rig)!.way).toBe("hip");
