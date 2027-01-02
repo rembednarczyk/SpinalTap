@@ -196,7 +196,7 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
   lit = mix(lit, figureNeonLit(lit, figureNeonHue), figureNeonPatch(n, -figureNeonSide.x, mix(${f(L.sheet.skin.from)}, ${f(L.sheet.face.from)} + later, face)) * sheetSkin * ${f(L.sheet.skin.side)});
   // An eye is no edge: the white stays white.
   if (sheetKind.x < -0.5) return mix(color, lit, s);
-  float hair = sheetHair;
+  float hair = (1.0 - sheetSkin) * step(sheetKind.y, 0.0);
   float from = mix(mix(${pair(L.sheet.side.from)}, sheetSkin), ${f(L.sheet.face.from)} + later, face);
   lit = mix(lit, figureNeonLit(lit, figureNeonSide.yzw / max(most2, 0.001)), figureNeonPatch(n, figureNeonSide.x, from) * most2 * held * ${f(L.sheet.side.share)} * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
 #endif
@@ -219,17 +219,13 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
 #ifdef SHEET
   // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
   edge += ${f(L.sheet.hair)} * hair;
-  vec3 v = normalize(cameraPosition - vWorldPos);
-  whole *= mix(outerEdge(n, v, away), 1.0, pale * (1.0 - hair)) * own * mix(1.0, hairEdgeAt(n, v), hair);
+  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair)) * own;
 #endif
 #endif
   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
   float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
   // Made up to the brightness of a light cloth and over it, before what passes white is cut: a strong pink or red may still end a tenth darker than the cloth.
   vec3 light = figureNeonHue * max(mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.toward)}, toward)), dot(cloth, eye) * ${f(L.rim.gain)} / max(dot(figureNeonHue, eye), 0.35));
-#ifdef SHEET
-  light = mix(light, hairGlow(lit), hair);
-#endif
   return mix(color, mix(lit, min(light, vec3(1.0)), rim * held * ${f(L.rim.share)}), s);
 }
 #endif

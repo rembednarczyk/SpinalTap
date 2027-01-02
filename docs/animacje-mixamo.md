@@ -128,8 +128,8 @@ Wszystkie klipy z `weapons` zmierzone w Blenderze (długość, kierunek, prędko
 | zgon po trafieniu w głowę od tyłu | każdy strzał w głowę gra upadek na plecy, także od tyłu (`deathClipOf`) | `death from back headshot` | pada na twarz; biodra niesie 0,98 m, limit 0,5 m (G-1153) |
 | zgon po strzale z boku | wybierany przód albo tył | `death from right` i jego odbicie | niesie 0,90 m |
 | zgon w kucki | te same upadki co ze stania | `death crouching headshot front` | niesie 0,97 m |
-| obrót w kucki | postać obraca się bez kroków | `crouching turn 90 left/right` | |
-| chód w kucki na boki i do tyłu | na boki kroki ze skradania nagrane przy 1,1 m/s, a Seki idzie w kucki 1,75 m/s; w lewo do tyłu odbicie lustrzane, prosto do tyłu brak | 8 kierunków `walk crouching …` | jedno tempo 2,05 m/s, biodra 0,70–0,74 m, więc mieszają się bez zmiany wysokości |
+| obrót w kucki | od ADR-0145 5a: do 25 stopni obracają się same biodra, dalej postać przestępuje stopa po stopie | `crouching turn 90 left/right` | z klipu są drogi stóp i kolan; czas kroku liczy gra, wysokość bioder daje klęk |
+| chód w kucki na boki i do tyłu | od ADR-0145 5a: osiem kierunków z tych klipów, mieszane po dwa sąsiednie | 8 kierunków `walk crouching …` | jedno tempo 2,05 m/s, biodra 0,70–0,74 m, więc mieszają się bez zmiany wysokości; w krokach na boki stopa na ziemi jest zatrzymana (`planted.ts`), bo w klipie jedzie ok. 9 cm |
 | chód, bieg i sprint z długą bronią | nogi z ruchu bez broni | 8 kierunków `walk`, `run`, `sprint` | strażnicy i policja; u Seki po osobnym porównaniu na filmie |
 | obrót na stojąco z długą bronią | nogi z obrotu bez broni | `turn 90 left/right` | mały zysk |
 | skok z karabinem, ruszanie i zatrzymanie | ruch bez broni i kroki liczone | `jump up/loop/down`, `start/stop walking` | mały zysk; ruszanie trwa 1,5 s, gra reaguje od razu |
@@ -137,18 +137,3 @@ Wszystkie klipy z `weapons` zmierzone w Blenderze (długość, kierunek, prędko
 Etapy wdrożenia: dobycie i chowanie ADR-0132 E14j, kucanie, upadki i nogi z długą bronią ADR-0145 5a–5c.
 
 Nadal brakuje: strzał i przeładowanie pistoletu, przeładowanie strzelby, dobycie z kabury na udzie. `toss grenade` bez użycia, bo w grze nie ma granatów.
-
-## Kucanie bez broni (użytkownik, 02.01.2027)
-Folder `locomotion/crouch` na Dysku, osiem klipów. Pomiar na X Bocie (biodra i głowa w metrach nad ziemią, pochylenie linii biodra-szyja od pionu):
-
-| Klip | Czas | Tempo | Biodra | Pochylenie | Do czego |
-|---|---|---|---|---|---|
-| `Crouched Walking` | 1,03 s | 1,42 m/s | 0,81–0,93 | 35–39° | tułów i puste ręce w kucki (ADR-0145 5d); nogi zostają z `Pro Rifle Pack` |
-| `Crouched Sneaking Left`, `Right` | 1,27 i 1,10 s | 1,06 i 1,13 m/s | 0,70–0,77 | 22–33° | tułów i ręce na boki (5d); inne pliki niż te z `Action Adventure Pack` |
-| `Crouching Idle` | 2,50 s | stoi | 0,49, głowa 0,78 | 55° | niżej niż kucanie w grze, najwyżej układ rąk (5d) |
-| `Standing To Crouched` | 0,63 s | stoi | 0,98 → 0,50 | 6–59° | kończy się w pozie `Crouching Idle`, jak wyżej |
-| `Crouch Death` | 2,37 s | niesie 1,03 m | 0,50 → 0,17 | 14–93° | śmierć z kucania (5b) |
-| `Crouched To Sprinting` | 0,50 s | 2,89 m/s | 0,50 → 0,92 | 30–72° | start biegu z kucania, bez etapu |
-| `Cover To Stand` | 1,50 s | 0,98 m | 0,59 → 0,97 | 6–33° | wyjście zza niskiej osłony (ADR-0129), bez etapu |
-
-Nadal brakuje bez broni: chodu w kucki do tyłu i obrotu w miejscu.
