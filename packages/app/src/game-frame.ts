@@ -48,6 +48,12 @@ export interface PictureStage {
   readonly pacer: { readonly canDraw: boolean; drawn(): void };
 }
 
+/** What the character menu is drawn on (`Stage`). */
+export interface MenuStage extends Pick<PictureStage, "pacer"> {
+  readonly engine: { getDeltaTime(): number };
+  readonly wholeCanvas: (draw: () => void) => void;
+}
+
 /**
  * Draws the game and tells the session once the picture is whole: only then is what it shows worth an autosave (G-2190).
  * False when the card has no room for a frame (G-029); not `paced`, the reference still, is drawn as it comes.
@@ -58,6 +64,16 @@ export const drawPicture = ({ scene, pacer }: PictureStage, session: { pictureDr
   if (paced) pacer.drawn();
   session.pictureDrawn();
   return true;
+};
+
+/**
+ * Draws the character menu in place of the game, straight to the whole canvas, also where the game's picture is smaller
+ * (ADR-0079 K2). It waits for the card as the game does (G-029, G-031): it redraws every frame.
+ */
+export const drawMenu = ({ engine, pacer, wholeCanvas }: MenuStage, preview: { render(dt: number): void }): void => {
+  if (!pacer.canDraw) return;
+  wholeCanvas(() => preview.render(engine.getDeltaTime() / 1000));
+  pacer.drawn();
 };
 
 /** The audio's part in a frame (`SynthAudio`). */
