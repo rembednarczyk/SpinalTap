@@ -102,6 +102,8 @@ export const takeMoves = (rig: CharacterRig, t: Transform): void => {
 const EASE_IN = 0.1;
 /** Her kick at a sprint, from a stride far off its first pose: in the tenth of a second a leg went 30 cm in a frame (G-2368). */
 const HOP_IN = 0.2;
+/** How long a move takes to come in (s): a kick begun off the ground (`air`) has the jump's pose under it, not the stride's. */
+export const moveInto = (id: MoveClipId, air: boolean | undefined): number => (id === "kickFlying" && !air ? HOP_IN : EASE_IN);
 const EASE_OUT = 0.22;
 /** The uppercut gives way sooner: its fist up over the blow, she goes back to the stance all the rest of the recovery. */
 const UPPERCUT_OUT = 0.5;
@@ -134,7 +136,7 @@ export const hopOf = (sw: { readonly move?: MeleeMove; readonly own?: boolean; r
 /** None in a dodge's roll, whose clip has all of her: a heavy blow begun in one comes as she comes up (G-2371); the simulation begins no kick in it. */
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
-  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high), id === "kickFlying" && !sw.air ? HOP_IN : EASE_IN) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));
+  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high), moveInto(id, sw.air)) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));
 };
 
 /**

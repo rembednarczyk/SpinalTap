@@ -175,6 +175,36 @@
    "testy": [
     "packages/engine/test/kick-sprint.test.ts"
    ]
+  },
+  {
+   "nazwa": "kopnięcie NPC też ustępuje wolno",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "move === \"kick\" && own && !air",
+   "zamiana": "move === \"kick\" && !air",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/blow-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kopnięcie w locie też ustępuje wolno",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "move === \"kick\" && own && !air",
+   "zamiana": "move === \"kick\" && own",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/blow-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kopnięcie w locie wchodzi w 0,2 s",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "id === \"kickFlying\" && !air",
+   "zamiana": "id === \"kickFlying\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
   }
  ]
 }

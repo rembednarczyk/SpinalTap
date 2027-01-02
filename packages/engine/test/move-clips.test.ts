@@ -8,7 +8,7 @@ import { type CharacterRig, animateRig, buildHeroine, startDeath, startStagger, 
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
-import { DODGE_TIME, MOVE_IMPACT, type MoveClipId, dodgeWeight, hopAt, hopOf, moveClipOf, moveEase, moveTime, takeMoves } from "../src/renderer/clips/move-clips";
+import { DODGE_TIME, MOVE_IMPACT, type MoveClipId, dodgeWeight, hopAt, hopOf, moveClipOf, moveEase, moveInto, moveTime, takeMoves } from "../src/renderer/clips/move-clips";
 import { swingEnd } from "../src/renderer/melee-timing";
 
 /*
@@ -221,6 +221,14 @@ describe("how a move comes in and gives way (ADR-0125 4b2a)", () => {
     expect(w(1.15 - 0.5)).toBeCloseTo(1, 6);
     expect(w(1.15 - 0.25)).toBeCloseTo(0.5, 6);
     expect(w(0.45, 1)).toBe(0);
+  });
+
+  it("her kick from the ground takes a fifth of a second to come in, one begun in the air and every other move a tenth (G-2368)", () => {
+    expect(moveInto("kickFlying", undefined)).toBe(0.2);
+    expect(moveInto("kickFlying", false)).toBe(0.2);
+    expect(moveInto("kickFlying", true)).toBe(0.1);
+    expect(moveInto("kickRound", undefined)).toBe(0.1);
+    expect(moveInto("uppercut", false)).toBe(0.1);
   });
 
   it("the flying kick lands in full, then stays as long as she is off the ground, 0.1 s on it", () => {
