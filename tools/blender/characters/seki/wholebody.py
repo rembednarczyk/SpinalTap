@@ -12,7 +12,7 @@ import os
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from PIL import Image
-from scipy.ndimage import binary_dilation, map_coordinates
+from scipy.ndimage import distance_transform_edt, map_coordinates
 from scipy.sparse import coo_matrix
 from scipy.spatial import ConvexHull, cKDTree
 
@@ -48,7 +48,7 @@ MOST_IN = .008       # what stands out further stands beside the cloth there, no
 CROTCH = .020        # metres the legs part lower than on the other figure
 IN_BOOT = .215       # under it the trousers' hem is pressed in the cuff of the boot, which is wider
 NECK_FROM = 1.298, 1.318   # from here up the neck is her own, a hair under it
-AWAY = 20            # pixels between the body's corner of a shared picture and what the game draws
+AWAY = 256, 192, 144, 112, 88, 64, 48, 32, 20  # pixels between the body's corner of a shared picture and what the game draws, as many as there is room for: the small copies of a picture blend neighbours
 UNDER_IT = .0004
 BONE = (.020, 1.277), (.040, 1.279), (.070, 1.286), (.100, 1.292)  # a collarbone: to the side, height
 
@@ -396,16 +396,18 @@ def painted(figure, kind, p, n, j, w, t, uv):
 
 
 def corner(figure, name, sizes):
-    """(x, y, side): the largest free square of `sizes` in the picture of a material, `AWAY` pixels from every place some part uses."""
+    """(x, y, side): the largest free square of `sizes` in the picture of a material, as far as it can lie from every place some part uses."""
     parts = [q for q in figure.parts.values() if name in q.name]
     used = np.any([over.Canvas(q).on for q in parts], axis=0)
-    used = binary_dilation(used, iterations=AWAY)
-    much = np.pad(used.astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
-    for size in sizes:
-        full = much[size:, size:] - much[:-size, size:] - much[size:, :-size] + much[:-size, :-size]
-        y, x = np.unravel_index(full.argmin(), full.shape)
-        if full[y, x] == 0:
-            return int(x), int(y), size
+    far = distance_transform_edt(~used)
+    for away in AWAY:
+        much = np.pad((far <= away).astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        for size in sizes:
+            full = much[size:, size:] - much[:-size, size:] - much[size:, :-size] + much[:-size, :-size]
+            y, x = np.unravel_index(full.argmin(), full.shape)
+            if full[y, x] == 0:
+                print(f'{name}: {size} px w ({x}, {y}), {away} px od najbliższego użytego miejsca')
+                return int(x), int(y), size
     raise ValueError(f'{name}: no room in the picture')
 
 
@@ -413,7 +415,7 @@ def housed(figure, body):
     """The body's sheet laid in her skin's picture, before it is filmed and made smaller with it."""
     bare, skin = body[0], figure.parts['cialo']
     side = skin.image.width
-    x, y, size = corner(figure, skin.name, range(560, 300, -16))
+    x, y, size = corner(figure, skin.name, range(560, 380, -16))
     picture = skin.image.copy()
     picture.paste(bare.image.resize((size, size), Image.LANCZOS), (x, y))
     for q in figure.parts.values():
