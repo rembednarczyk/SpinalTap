@@ -168,11 +168,11 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "granica płaskiego słońca ×0,5",
+   "nazwa": "granica płaskiego słońca ×0,5: nic nie zmienia, bo własny cień liczy się dopiero od zwrotu 0,1",
    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
    "tekst": "max(sunward, 0.05)",
    "zamiana": "max(sunward, 0.025)",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "przechodzi"
   }
  ]
 }
