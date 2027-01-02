@@ -235,6 +235,9 @@ describe("one going round lets in one that has stood 4 s before the lanes", () =
     expect([on(a + 0.3, 0), on(a - 0.3), on(b + 0.3)].every((p) => p < Infinity)).toBe(true);
     const self = at(INNER, near - 10, 5);
     expect(pace(self, waits(), at(LEFT, entry.to + 2, 0))).toBe(Infinity);
+    // No room for it with its gap behind the one ahead either, as where it stops itself.
+    expect(pace(self, waits(), at(LEFT, entry.to + GAP + 2 * halfSize("sedan").l - 1.5, 0))).toBe(Infinity);
+    expect(pace(self, waits(), at(LEFT, entry.to + GAP + 2 * halfSize("sedan").l + 1, 0))).toBeCloseTo(gently(10), 6);
     expect(pace(self, waits(), at(LEFT, entry.to + 2, 0, { damage: 1 }))).toBeCloseTo(gently(10), 6);
     // One ahead of it still on the lanes leaves them: it does not close up behind that one.
     expect(pace(self, waits(), at(INNER, near + 5, 0))).toBeCloseTo(gently(10), 6);

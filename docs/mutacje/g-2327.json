@@ -117,13 +117,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "wrak na rondzie trzyma",
-      "plik": "packages/sim/src/systems/traffic-rounds.ts",
-      "tekst": "at > by[1] || isWreck(o.vehicle) ||",
-      "zamiana": "at > by[1] ||",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "czeka na jadącego jeszcze ulicą",
       "plik": "packages/sim/src/systems/traffic-rounds.ts",
       "tekst": " || !goingRound(o)) return false;",
@@ -401,6 +394,13 @@
       "plik": "packages/sim/src/systems/traffic-rounds.ts",
       "tekst": "    if (st.queued) st.queued = 0;\n",
       "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszcza, choć za rondem brak odstępu",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "const past = e.to - v.vehicle.s + gap;\n  for (const o of live) {\n    if (o === v || o === self",
+      "zamiana": "const past = e.to - v.vehicle.s;\n  for (const o of live) {\n    if (o === v || o === self",
       "oczekiwanie": "pada"
     }
   ]

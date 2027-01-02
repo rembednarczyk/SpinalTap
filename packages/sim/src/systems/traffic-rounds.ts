@@ -50,7 +50,7 @@ const goingRound = (o: Vehicle): boolean => roundsOf(o.vehicle.route).some(([s, 
 const waitsAt = (v: Vehicle, e: Entry, o: Vehicle): boolean => {
   const by = e.by.get(o.vehicle.route);
   const at = o.vehicle.s;
-  if (!by || at > by[1] || isWreck(o.vehicle) || !goingRound(o)) return false;
+  if (!by || isWreck(o.vehicle) || !goingRound(o)) return false;
   const way = by[0] - at;
   if (by[1] - at < o.vehicle.v * timeOver(Math.max(0, e.from - v.vehicle.s), v.vehicle.v)) return false;
   if ((v.vehicle.queued ?? 0) > PATIENCE) return way < (o.vehicle.v * o.vehicle.v) / (2 * GENTLE) + THERE;
