@@ -1,0 +1,381 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-resztki3-mut.json",
+ "ref": "HEAD",
+ "sha": "3394beac8900177559e99ce0c7273d1047c77143",
+ "baseline": {
+  "files": 9,
+  "tests": 82,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "linia zwykla: sylwetka w szczelinie",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > the line-art pass leaves the slit of a figure clean in the sheet shading alone, and the city's slits as they are: AssertionError: expected [ 1, 1, 1 ] to deeply equal [ +0, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts"
+   ],
+   "key": "76fccd37c359121b"
+  },
+  {
+   "name": "linia malowana: sylwetka w szczelinie",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/sheet-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-ink.test.ts > a crease of a strip a pixel or two wide is none close by: a frame is a line itself: AssertionError: expected [ 1, 1, 1, 1 ] to deeply equal [ +0, +0, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts"
+   ],
+   "key": "1a267c44bd39fcc0"
+  },
+  {
+   "name": "neon: jasne wlosy jak tkanina",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts"
+   ],
+   "key": "04f56babbd472ac2"
+  },
+  {
+   "name": "szczelina: obrot za nia pominiety",
+   "file": "packages/engine/src/npr/figure-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 18,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/sheet-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-ink.test.ts > a crease within skin loses three fifths from 2.8 m on, nothing up to 2, and cloth loses none: AssertionError: expected [ +0, +0, 0.4 ] to deeply equal [ 1, 0.4, 0.4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts"
+   ],
+   "key": "afe2786bcf891ca8"
+  },
+  {
+   "name": "znak postaci takze w dawnym",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > the depth and the normals do so in the sheet shading alone: AssertionError: expected [ true, true ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts"
+   ],
+   "key": "2fc78afffec6b080"
+  },
+  {
+   "name": "ponowienie po 3 s",
+   "file": "packages/engine/src/file-retry.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the weapon in the menu's preview (G-2130) lost 3 times: it is in her hand after 35 s of the menu's frames, the game's standing still: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "406e68c6316dbfc5"
+  },
+  {
+   "name": "zegar plikow w menu dwa razy szybszy",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/menu-and-garment-retry.test.ts > the weapon in the menu's preview (G-2130) lost 3 times: it is in her hand after 35 s of the menu's frames, the game's standing still: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/menu-and-garment-retry.test.ts"
+   ],
+   "key": "dd0d485b81c51bce"
+  },
+  {
+   "name": "bez wspolnego pobrania",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/model-bytes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bytes.test.ts > model bytes shared by the game and the preview fetches seki.vrm once when the game asks after the preview has dressed her: AssertionError: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/model-bytes.test.ts"
+   ],
+   "key": "4b45e96a5462c88f"
+  },
+  {
+   "name": "G-2388 glowa: krok 4096",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/head-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/head-steps.test.ts > a step of the work on a file's heads turns 512 corners to the egg, and names or joins as many of a loose sheet: AssertionError: expected 3000 to be 512 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/head-steps.test.ts"
+   ],
+   "key": "3614b5ce6a500812"
+  },
+  {
+   "name": "lalka widoczna w czasie pracy",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview works her file out over the menu's frames, a slice of each, with nothing on the disc till all of it is done (G-2387): AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts"
+   ],
+   "key": "e2cfd650e7005229"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "wlasne mutacje kontroli resztek 0142",
+  "mutacje": [
+   {
+    "nazwa": "linia zwykla: sylwetka w szczelinie",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "      gap *= keeps;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linia malowana: sylwetka w szczelinie",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "gap = kept.x; turned = kept.y;",
+    "zamiana": "turned = kept.y;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "neon: jasne wlosy jak tkanina",
+    "plik": "packages/engine/src/npr/figure-neon.ts",
+    "tekst": "pale * (1.0 - hair)) * own",
+    "zamiana": "pale) * own",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szczelina: obrot za nia pominiety",
+    "plik": "packages/engine/src/npr/figure-line.ts",
+    "tekst": " * step(1.0 - dot(n, normalAt(at)), lineParams.z);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts"
+    ]
+   },
+   {
+    "nazwa": "znak postaci takze w dawnym",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "if (options.sheet) markFiguresInDepth();",
+    "zamiana": "markFiguresInDepth();",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ponowienie po 3 s",
+    "plik": "packages/engine/src/file-retry.ts",
+    "tekst": "FILE_RETRY_S = 5;",
+    "zamiana": "FILE_RETRY_S = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zegar plikow w menu dwa razy szybszy",
+    "plik": "packages/engine/src/renderer/preview-stage.ts",
+    "tekst": "fileRetriesOf(this.engine).update(dt);",
+    "zamiana": "fileRetriesOf(this.engine).update(dt * 2);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/menu-and-garment-retry.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez wspolnego pobrania",
+    "plik": "packages/engine/src/renderer/preview-stage.ts",
+    "tekst": "if (characters.heroine) modelBytesOf(this.engine).share([characters.heroine.url]);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-bytes.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2388 glowa: krok 4096",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "PER_STEP = 512",
+    "zamiana": "PER_STEP = 4096",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/head-steps.test.ts"
+    ]
+   },
+   {
+    "nazwa": "lalka widoczna w czasie pracy",
+    "plik": "packages/engine/src/renderer/preview-stage.ts",
+    "tekst": "setEnabled(!this.waiting())",
+    "zamiana": "setEnabled(true)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts"
+    ]
+   }
+  ]
+ }
+}

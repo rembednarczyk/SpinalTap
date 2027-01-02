@@ -1,0 +1,13 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { legOver } from "../src/renderer/clips/ground";
+import { tipsOf, toesUp, onToes } from "../src/renderer/toes-up";
+import { DT, figure, shoes } from "./stance-rig";
+it("dbg", { timeout: 100_000 }, async () => {
+  for (const held of ["fists", "pistol"] as const) for (const who of ["man", "seki"] as const) {
+    const f = figure(who, 0, held);
+    for (let k = 0; k < 90; k++) f.frame(0, 1);
+    for (let k = 0; k < 90; k++) { f.frame(1.2, 1); const s = shoes(f.rig); const m = Math.min(...s);
+      if (m < -0.008 || m > 0.015) appendFileSync(process.env.DBG!, [held, who, (k * DT).toFixed(2), "shoes", s.map((v) => v.toFixed(3)), "boots", [0, 1].map((i) => legOver(f.rig, i as 0).boot.toFixed(3)), "tips", tipsOf(f.rig).tip.map((v) => v.toFixed(2)), tipsOf(f.rig).w, toesUp(f.rig).map((v) => v.toFixed(2)), onToes(f.rig).toFixed(3)].join(" ") + "\n"); }
+  }
+});
