@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0132 E14a: krój warstwy podstawowej Seki, strefy ciała i siatka ciała, każda miara w obie strony. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają, więc idzie lokalnie",
+  "opis": "ADR-0132 E14a: krój warstwy podstawowej Seki, strefy ciała i siatka ciała, każda miara w obie strony. Mutuje skrypty Pythona (numpy, scipy, Pillow)",
   "testy": [
     "tools/blender/test/base-layer.test.ts"
   ],

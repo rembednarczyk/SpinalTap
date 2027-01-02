@@ -14,6 +14,8 @@ export interface Scope {
   readonly code: boolean;
   /** The map tables' generators, their data or the tables changed: job "Map tables" (ADR-0083). */
   readonly tables: boolean;
+  /** The models' generators, their clips or the models changed, or the job itself: job "Models in Python" (G-2397). */
+  readonly models: boolean;
   readonly e2e: boolean;
   readonly unit: UnitScope;
   /** For `related`: the files `vitest related` takes (sources, and test files that run as they are). */
@@ -28,6 +30,9 @@ export const DOCS = /^(docs\/|changelog\.d\/)(?!.*\.json$)|\.md$/;
 
 /** The tables' generators, their data and the tables (job "Map tables", unchanged from `ci.yml`). */
 export const TABLES = /^(tools\/osm-import\/|tools\/orto\/|data\/|packages\/sim\/src\/content\/lublin\/|packages\/app\/public\/map\/)/;
+
+/** The figures' generators and their Python, the clips and the files they make, and the workflow with the job "Models in Python" (G-2397). */
+export const MODELS = /^(tools\/blender\/|tools\/animations\/|packages\/app\/public\/models\/|\.github\/workflows\/ci\.yml$)/;
 
 /** Files every job depends on: dependencies, compiler settings, the workflows. Everything runs. */
 export const SHARED: readonly RegExp[] = [
@@ -89,11 +94,13 @@ const PACKAGE = /^(packages|tools)\/[^/]+\//;
 const any = (patterns: readonly RegExp[], file: string): boolean => patterns.some((p) => p.test(file));
 
 /** Everything, as a push to main, the nightly run and a run started by hand. */
-export const fullScope = (reason: string): Scope => ({ code: true, tables: true, e2e: true, unit: "full", unitFiles: [], reasons: [reason] });
+export const fullScope = (reason: string): Scope => ({ code: true, tables: true, models: true, e2e: true, unit: "full", unitFiles: [], reasons: [reason] });
 
-/** A push to main: everything, unless it changed docs alone (no job runs, as before). */
+const modelsOf = (changed: readonly string[]): boolean => changed.some((f) => !DOCS.test(f) && MODELS.test(f));
+
+/** A push to main: everything, the models' Python only when it changed something of theirs; nothing for docs alone (no job runs, as before). */
 export const pushScope = (changed: readonly string[]): Scope =>
-  changed.some((f) => !DOCS.test(f)) ? fullScope("push to main: everything") : { code: false, tables: false, e2e: false, unit: "none", unitFiles: [], reasons: ["docs only: nothing runs"] };
+  changed.some((f) => !DOCS.test(f)) ? { ...fullScope("push to main: everything"), models: modelsOf(changed) } : { code: false, tables: false, models: false, e2e: false, unit: "none", unitFiles: [], reasons: ["docs only: nothing runs"] };
 
 /** Every unit test with coverage and every e2e group: a pull request's run that stands for main's (`ci.yml`, job "What changed"). */
 export const isFull = (s: Scope): boolean => s.unit === "full" && s.e2e;
@@ -104,15 +111,16 @@ const testsUnder = (testFiles: readonly string[], dirs: readonly string[]): stri
 export const scope = (changed: readonly string[], testFiles: readonly string[]): Scope => {
   const code = changed.filter((f) => !DOCS.test(f));
   const tables = code.some((f) => TABLES.test(f));
-  if (code.length === 0) return { code: false, tables: false, e2e: false, unit: "none", unitFiles: [], reasons: ["docs only: nothing runs"] };
+  const models = modelsOf(code);
+  if (code.length === 0) return { code: false, tables: false, models: false, e2e: false, unit: "none", unitFiles: [], reasons: ["docs only: nothing runs"] };
   const shared = code.filter((f) => any(SHARED, f));
-  if (shared.length > 0) return { ...fullScope(`shared files: ${shared.join(", ")}`), tables };
+  if (shared.length > 0) return { ...fullScope(`shared files: ${shared.join(", ")}`), tables, models };
   const reasons: string[] = [];
   const e2eBy = code.filter((f) => any(E2E, f));
   if (e2eBy.length > 0) reasons.push(`e2e: ${e2eBy.join(", ")}`);
   else reasons.push("no e2e: nothing a browser draws changed");
   const fullBy = code.filter((f) => any(UNIT_FULL, f));
-  if (fullBy.length > 0) return { code: true, tables, e2e: e2eBy.length > 0, unit: "full", unitFiles: [], reasons: [`every unit test: ${fullBy.join(", ")}`, ...reasons] };
+  if (fullBy.length > 0) return { code: true, tables, models, e2e: e2eBy.length > 0, unit: "full", unitFiles: [], reasons: [`every unit test: ${fullBy.join(", ")}`, ...reasons] };
   const sources = new Set<string>();
   const dirs = new Set<string>();
   const unknown: string[] = [];
@@ -125,9 +133,9 @@ export const scope = (changed: readonly string[], testFiles: readonly string[]):
     else if (pkg) dirs.add(pkg); // read from disk past the import graph (baselines, ink, JSON): the package's tests
     else if (read.length === 0) unknown.push(f);
   }
-  if (unknown.length > 0) return { code: true, tables, e2e: true, unit: "full", unitFiles: [], reasons: [`files of no known area, everything: ${unknown.join(", ")}`] };
+  if (unknown.length > 0) return { code: true, tables, models, e2e: true, unit: "full", unitFiles: [], reasons: [`files of no known area, everything: ${unknown.join(", ")}`] };
   if (code.some((f) => PACKAGE.test(f) && !any(NO_UNIT, f))) for (const d of CROSS_CUTTING) dirs.add(d);
   const unitFiles = [...new Set([...sources, ...testsUnder(testFiles, [...dirs])])].sort();
-  if (unitFiles.length === 0) return { code: true, tables, e2e: e2eBy.length > 0, unit: "none", unitFiles: [], reasons: ["no unit test: no changed file has one", ...reasons] };
-  return { code: true, tables, e2e: e2eBy.length > 0, unit: "related", unitFiles, reasons: [`unit tests related to ${unitFiles.length} file(s)`, ...reasons] };
+  if (unitFiles.length === 0) return { code: true, tables, models, e2e: e2eBy.length > 0, unit: "none", unitFiles: [], reasons: ["no unit test: no changed file has one", ...reasons] };
+  return { code: true, tables, models, e2e: e2eBy.length > 0, unit: "related", unitFiles, reasons: [`unit tests related to ${unitFiles.length} file(s)`, ...reasons] };
 };
