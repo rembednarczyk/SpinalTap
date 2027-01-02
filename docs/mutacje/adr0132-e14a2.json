@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0132 E14a2: rysunek ciała Seki: co widzi każda klatka, gdzie leżą płaty i linie, brzegi cienia przypięte do linii ze wzoru, normalne do obrysu, światłocień granatowej części i krągłość. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają do czasu G-2397, więc idzie lokalnie",
+  "opis": "ADR-0132 E14a2: rysunek ciała Seki: co widzi każda klatka, gdzie leżą płaty i linie, brzegi cienia przypięte do linii ze wzoru, normalne do obrysu, światłocień granatowej części i krągłość. Mutuje skrypty Pythona (numpy, scipy, Pillow)",
   "testy": [
     "tools/blender/test/body-lines.test.ts"
   ],

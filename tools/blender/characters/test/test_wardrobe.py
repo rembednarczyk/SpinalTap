@@ -319,11 +319,11 @@ class Trousers(Worn):
             moved.append(part.p[(k := wardrobe.fork(was)[:, 0] < .02)] - was[k])
         wardrobe.over = seen
         try:
-            sewn('spodnie', rounds=8)  # in four it has not gone anywhere yet
+            sewn('spodnie', rounds=12)  # in eight, on the rounder seat of E14a2, it has hardly gone anywhere yet
         finally:
             wardrobe.over = real
         self.assertEqual([len(q) > 100 for q in moved], [True])
-        self.assertLess(np.hypot(moved[0][:, 0], moved[0][:, 2]).max(), .004)  # 9 mm where it may go every way
+        self.assertLess(np.hypot(moved[0][:, 0], moved[0][:, 2]).max(), .004)  # 11 mm where it may go every way
         self.assertGreater(np.abs(moved[0][:, 1]).max(), .008)
 
     def test_pocket_moves_out_with_the_cloth(self):
