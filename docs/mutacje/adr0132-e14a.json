@@ -1,0 +1,526 @@
+{
+  "opis": "ADR-0132 E14a: krój warstwy podstawowej Seki, strefy ciała i siatka ciała, każda miara w obie strony. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają, więc idzie lokalnie",
+  "testy": [
+    "tools/blender/test/base-layer.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "połowa paska na biodrze w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "HIP_HALF, EDGE = .0052, .0072",
+      "zamiana": "HIP_HALF, EDGE = .0026, .0072",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "połowa paska na biodrze w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "HIP_HALF, EDGE = .0052, .0072",
+      "zamiana": "HIP_HALF, EDGE = .0156, .0072",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czarny pas u góry dołu w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "HIP_HALF, EDGE = .0052, .0072",
+      "zamiana": "HIP_HALF, EDGE = .0052, .0036",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czarny pas u góry dołu w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "HIP_HALF, EDGE = .0052, .0072",
+      "zamiana": "HIP_HALF, EDGE = .0052, .0216",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "połowa taśmy w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "STRAP_HALF = .0068",
+      "zamiana": "STRAP_HALF = .0034",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "połowa taśmy w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "STRAP_HALF = .0068",
+      "zamiana": "STRAP_HALF = .0204",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miara przodu zawija się na bok w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "ROUND = .055 ",
+      "zamiana": "ROUND = .0275 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miara przodu zawija się na bok w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "ROUND = .055 ",
+      "zamiana": "ROUND = .165 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gęsta siatka przy brzegu w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "BY = .008 ",
+      "zamiana": "BY = .004 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gęsta siatka przy brzegu w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "BY = .008 ",
+      "zamiana": "BY = .024 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg nogawki z przodu na środku w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "LEG_FRONT = (0, .770), (.007, .771), (.015, .777), (.026, .788)",
+      "zamiana": "LEG_FRONT = (0, .770), (.007, .771), (.015, .771), (.026, .773)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg nogawki z przodu na środku w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "LEG_FRONT = (0, .770), (.007, .771), (.015, .777), (.026, .788)",
+      "zamiana": "LEG_FRONT = (0, .780), (.007, .784), (.015, .790), (.026, .796)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg nogawki z tyłu w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.022, .775), (.038, .780), (.055, .786)",
+      "zamiana": "(.022, .771), (.038, .772), (.055, .777)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg nogawki z tyłu w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.022, .775), (.038, .780), (.055, .786)",
+      "zamiana": "(.022, .785), (.038, .788), (.055, .792)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "góra miseczki przy taśmie w dół",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.125, 1.231), (.090, 1.230)",
+      "zamiana": "(.125, 1.221), (.090, 1.220)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "góra miseczki przy taśmie w górę",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.125, 1.231), (.090, 1.230)",
+      "zamiana": "(.125, 1.243), (.090, 1.242)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dolny brzeg mostka schodkiem",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.030, 1.107), (.048, 1.096)",
+      "zamiana": "(.018, 1.116), (.030, 1.097)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dół ramy na plecach węższy",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.051, 1.192), (.0975, 1.092)",
+      "zamiana": "(.051, 1.192), (.0885, 1.092)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dół ramy na plecach szerszy",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.051, 1.192), (.0975, 1.092)",
+      "zamiana": "(.051, 1.192), (.1160, 1.092)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "łuk w narożniku ramy bez łuku",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "(.0736, 1.1129), (.0763, 1.1157), (.0771, 1.119), (.0780, 1.134)",
+      "zamiana": "(.0736, 1.112), (.0763, 1.112), (.0771, 1.112), (.0780, 1.112)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "warstwa a ciało: pod spodem dół dalej",
+      "plik": "tools/blender/characters/seki/baselayer.py",
+      "tekst": "-.034, .004)",
+      "zamiana": "-.200, .004)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy SHOULDER w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = 0.054, .175, .340, .550",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy SHOULDER w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = 0.324, .175, .340, .550",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ARM w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = .108, 0.0875, .340, .550",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ARM w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = .108, 0.525, .340, .550",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ELBOW w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, 0.17, .550",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ELBOW w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, 1.02, .550",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy WRIST w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, 0.275",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy WRIST w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, .550",
+      "zamiana": "SHOULDER, ARM, ELBOW, WRIST = .108, .175, .340, 1.65",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy NECK w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.2900, 1.085, .945, .800, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy NECK w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.3100, 1.085, .945, .800, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy CHEST w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.0750, .945, .800, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy CHEST w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.0950, .945, .800, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy WAIST w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, 0.9350, .800, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy WAIST w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, 0.9550, .800, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy HIPS w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, 0.7900, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy HIPS w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, 0.8100, .575, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ABOVE_KNEE w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, .800, 0.5650, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ABOVE_KNEE w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, .800, 0.5850, .455, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy UNDER_KNEE w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, .800, .575, 0.4450, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy UNDER_KNEE w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, .800, .575, 0.4650, .125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ANKLE w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, .800, .575, .455, 0.1150",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy ANKLE w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "= 1.300, 1.085, .945, .800, .575, .455, .125",
+      "zamiana": "= 1.300, 1.085, .945, .800, .575, .455, 0.1350",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy tył i przód w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "p[:, 2] > .005",
+      "zamiana": "p[:, 2] > .0025",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy tył i przód w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "p[:, 2] > .005",
+      "zamiana": "p[:, 2] > .015",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy bark nad wysokością w dół",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "(y > 1.20)",
+      "zamiana": "(y > 1.10)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy bark nad wysokością w górę",
+      "plik": "tools/blender/characters/seki/zones.py",
+      "tekst": "(y > 1.20)",
+      "zamiana": "(y > 1.24)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podeszwa w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "SOLE = .019 ",
+      "zamiana": "SOLE = .0095 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podeszwa w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "SOLE = .019 ",
+      "zamiana": "SOLE = .057 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopa wzdłuż w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "FOOT_LONG, FOOT_WIDE = 1.06, 1.06",
+      "zamiana": "FOOT_LONG, FOOT_WIDE = 1.03, 1.06",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopa wzdłuż w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "FOOT_LONG, FOOT_WIDE = 1.06, 1.06",
+      "zamiana": "FOOT_LONG, FOOT_WIDE = 1.18, 1.06",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopa wszerz w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "FOOT_LONG, FOOT_WIDE = 1.06, 1.06",
+      "zamiana": "FOOT_LONG, FOOT_WIDE = 1.06, 1.03",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopa wszerz w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "FOOT_LONG, FOOT_WIDE = 1.06, 1.06",
+      "zamiana": "FOOT_LONG, FOOT_WIDE = 1.06, 1.18",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "luz pod ubraniem w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "LEAST = .0012 ",
+      "zamiana": "LEAST = .0006 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "luz pod ubraniem w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "LEAST = .0012 ",
+      "zamiana": "LEAST = .0036 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "najwięcej cofane w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "MOST_IN = .008 ",
+      "zamiana": "MOST_IN = .004 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "najwięcej cofane w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "MOST_IN = .008 ",
+      "zamiana": "MOST_IN = .024 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rozwidlenie przed obrysem w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "CROTCH = .020 ",
+      "zamiana": "CROTCH = .010 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rozwidlenie przed obrysem w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "CROTCH = .020 ",
+      "zamiana": "CROTCH = .060 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rozwidlenie po obrysie w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "FORK = .031 ",
+      "zamiana": "FORK = .0155 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rozwidlenie po obrysie w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "FORK = .031 ",
+      "zamiana": "FORK = .093 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "w bucie w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "IN_BOOT = .215 ",
+      "zamiana": "IN_BOOT = .1075 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "w bucie w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "IN_BOOT = .215 ",
+      "zamiana": "IN_BOOT = .645 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "prześwit pod rozwidleniem w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": ".75: .0300, .765: .0235, .776: .0180}",
+      "zamiana": ".75: .0150, .765: .0118, .776: .0090}",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "prześwit pod rozwidleniem w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": ".75: .0300, .765: .0235, .776: .0180}",
+      "zamiana": ".75: .0900, .765: .0705, .776: .0540}",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szyja własna od w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "NECK_FROM = 1.298, 1.318",
+      "zamiana": "NECK_FROM = 1.278, 1.298",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szyja własna od w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "NECK_FROM = 1.298, 1.318",
+      "zamiana": "NECK_FROM = 1.318, 1.338",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szyja pod własną w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "UNDER_IT = .0004",
+      "zamiana": "UNDER_IT = .0002",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szyja pod własną w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "UNDER_IT = .0004",
+      "zamiana": "UNDER_IT = .0012",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp w obrazie w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": "AWAY = 256, 192, 144, 112,",
+      "zamiana": "AWAY = 20, 192, 144, 112,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrys: boki nóg w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": ".34: (87, 105, -15, 102)",
+      "zamiana": ".34: (87, 95, -15, 102)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrys: boki nóg w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": ".34: (87, 105, -15, 102)",
+      "zamiana": ".34: (87, 115, -15, 102)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrys: talia w dół",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": ".96: (128, -115, 62)",
+      "zamiana": ".96: (118, -115, 62)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrys: talia w górę",
+      "plik": "tools/blender/characters/seki/wholebody.py",
+      "tekst": ".96: (128, -115, 62)",
+      "zamiana": ".96: (138, -115, 62)",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
