@@ -1,0 +1,190 @@
+{
+  "opis": "ADR-0145 etap 5a, runda 2 (G-2361): ruszenie w trakcie obrotu, jeden but na ziemi przy ruszaniu, w chodzie i przy zatrzymaniu, oraz miejsca bez testu z kontroli.",
+  "testy": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "chód bez wysokości z klipu",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "low <= 0 ? 0 : stands, kneelShown(rig)",
+      "zamiana": "low <= 0 ? 0 : 0, kneelShown(rig)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "chód bez ustępującego klęku",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "low <= 0 ? 0 : stands, kneelShown(rig)",
+      "zamiana": "low <= 0 ? 0 : stands, 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "klęk przy wysokiej osłonie",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": " && !rig.cover &&",
+      "zamiana": " &&",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tread LETS w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "const LETS = 0.012;",
+      "zamiana": "const LETS = 0.004;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tread LETS w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "const LETS = 0.012;",
+      "zamiana": "const LETS = 0.036;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrót: pierwsza zawsze lewa",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "return behind[1] > behind[0] + 1e-3 ? 1 : 0;",
+      "zamiana": "return 0;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "but z klęku płasko",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const w = rig.swing ? 0 : tipped;",
+      "zamiana": "const w = 0;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "but z klęku przechylony też w ciosie",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const w = rig.swing ? 0 : tipped;",
+      "zamiana": "const w = tipped;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pod stopą zawsze płasko",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "if (w <= 0 || still >= 1) return flat;",
+      "zamiana": "return flat;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pięści mierzą płaski but",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "standOn(rig, under, w * still, still);",
+      "zamiana": "standOn(rig, under, w * still);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "broń mierzy płaski but",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "standOn(rig, under, w * still, still);",
+      "zamiana": "standOn(rig, under, w * still);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zmiana kierunku: stopa na ziemi rusza od razu",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "if (side !== on || left.over[side] > 0) left.over",
+      "zamiana": "left.over",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zmiana kierunku: stopa na ziemi dostaje różnicę prędkości",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "(WHOSE[n] === on ? 0 : v)",
+      "zamiana": "v",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "palce dłoni z kroków z karabinem",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "low > 0 ? legWeights(...gait, 0) : mix",
+      "zamiana": "mix",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tread bez opuszczenia bioder",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, stands);",
+      "zamiana": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrót: palce zawsze w całości",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "standOnToes(rig, smooth(Math.min(1, w)));",
+      "zamiana": "standOnToes(rig);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrót: palce wcale",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "standOnToes(rig, smooth(Math.min(1, w)));",
+      "zamiana": "standOnToes(rig, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przechylenie nie ustępuje ziemi",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "off + on * Math.max(0, flat / (flat - low));",
+      "zamiana": "off + on;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zatrzymanie: stopa nie schodzi",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "          sunk -= under;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zatrzymanie: stopa nie wraca w kroku",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "sunk * (1 - k))",
+      "zamiana": "sunk)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tread opuszcza tylko z chodem",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, stands);",
+      "zamiana": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, k);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zatrzymanie: but z powietrza od razu na ziemi",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "side !== first && share <= 0",
+      "zamiana": "share <= 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pałka w biegu bez lotu",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "standOn(rig, under, w * still",
+      "zamiana": "standOn(rig, 0, w * still",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pod stopą dwa razy ten sam but",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "    readFoot(rig, soles, side);\n    return soles.feet[side].boot",
+      "zamiana": "    readFoot(rig, soles, 0);\n    return soles.feet[side].boot",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "na ziemi mierzone zawsze przechylonym butem",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "stepUnder(rig, still) - before",
+      "zamiana": "stepUnder(rig, 0) - before",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

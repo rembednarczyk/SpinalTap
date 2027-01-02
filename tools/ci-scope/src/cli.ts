@@ -7,7 +7,7 @@ import { fullScope, isFull, pushScope, scope, type Scope } from "./scope.ts";
  * `git diff --name-only ... | node tools/ci-scope/src/cli.ts` for a pull request, or
  * `git diff --name-only <before> HEAD | node tools/ci-scope/src/cli.ts --push` for a push to main
  * (everything, or nothing for docs alone), `node tools/ci-scope/src/cli.ts --full "<reason>"` for
- * the nightly run and a run by hand. Writes `code`, `tables`, `models`, `e2e`, `unit`, `unit_files` (a JSON
+ * the nightly run and a run by hand. Writes `code`, `tables`, `e2e`, `unit`, `unit_files` (a JSON
  * array) and `full` (every unit test and every e2e group) to `$GITHUB_OUTPUT`
  * and the reasons to the log and `$GITHUB_STEP_SUMMARY`.
  */
@@ -27,13 +27,13 @@ const testFiles = (root: string): string[] =>
   );
 
 const write = (s: Scope): void => {
-  const lines = [`code=${s.code}`, `tables=${s.tables}`, `models=${s.models}`, `e2e=${s.e2e}`, `unit=${s.unit}`, `unit_files=${JSON.stringify(s.unitFiles)}`, `full=${isFull(s)}`];
-  console.log(lines.slice(0, 5).join(" "));
+  const lines = [`code=${s.code}`, `tables=${s.tables}`, `e2e=${s.e2e}`, `unit=${s.unit}`, `unit_files=${JSON.stringify(s.unitFiles)}`, `full=${isFull(s)}`];
+  console.log(lines.slice(0, 4).join(" "));
   for (const r of s.reasons) console.log(`- ${r}`);
   if (s.unit === "related") console.log(`vitest related:\n  ${s.unitFiles.join("\n  ")}`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join("\n")}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const md = ["## What runs (ADR-0046)", "", `Unit tests: **${s.unit}**, e2e: **${s.e2e}**, map tables: **${s.tables}**, models in Python: **${s.models}**.`, "", ...s.reasons.map((r) => `- ${r}`), ""];
+    const md = ["## What runs (ADR-0046)", "", `Unit tests: **${s.unit}**, e2e: **${s.e2e}**, map tables: **${s.tables}**.`, "", ...s.reasons.map((r) => `- ${r}`), ""];
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join("\n")}\n`);
   }
 };

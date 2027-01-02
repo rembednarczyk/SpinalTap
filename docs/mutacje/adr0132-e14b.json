@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0132 E14b: krój czterech części stroju Seki, każda miara w obie strony, i miejsca podłączenia. Mutuje skrypty Pythona (numpy, scipy, Pillow)",
+  "opis": "ADR-0132 E14b: krój czterech części stroju Seki, każda miara w obie strony, i miejsca podłączenia. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają, więc idzie lokalnie",
   "testy": [
     "tools/blender/test/wardrobe.test.ts"
   ],

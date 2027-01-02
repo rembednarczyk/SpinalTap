@@ -16,7 +16,7 @@ import karta  # noqa: E402
 
 
 def asked(argv):
-    """(the arguments, the card, what is wrong with it): plain Python, so that a refusal needs no numpy (the unit tests of CI have none)."""
+    """(the arguments, the card, what is wrong with it): plain Python, so that a refusal needs no numpy (CI has none)."""
     args = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     args.add_argument('--card', required=True)
     args.add_argument('--out', required=True)

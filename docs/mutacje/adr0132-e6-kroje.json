@@ -1,5 +1,5 @@
 {
- "opis": "ADR-0132 E6: atlas, rysunek na ubraniu, liczby pliku, nosek, kołnierz i miny (Python z scipy), progi w obie strony i miejsca podłączenia. Lokalnie, bo przebieg na GitHubie nie buduje głowy: SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate <ten plik> --czesc k/n",
+ "opis": "ADR-0132 E6: atlas, rysunek na ubraniu, liczby pliku, nosek, kołnierz i miny (Python z scipy), progi w obie strony i miejsca podłączenia. Lokalnie, bo maszyny GitHuba nie mają scipy: SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate <ten plik> --czesc k/n",
  "testy": [
   "tools/blender/test/whole-figure.test.ts"
  ],

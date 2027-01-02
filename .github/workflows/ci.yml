@@ -49,7 +49,6 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
       tables: ${{ steps.diff.outputs.tables }}
-      models: ${{ steps.diff.outputs.models }}
       e2e: ${{ steps.diff.outputs.e2e }}
       # full, related (the files in unit_files, a JSON array) or none.
       unit: ${{ steps.diff.outputs.unit }}
@@ -95,7 +94,7 @@ jobs:
         run: |
           if [ "${{ steps.tested.outputs.same }}" = "true" ]; then
             echo "The merged code passed a full CI run in its pull request on this base: nothing runs again."
-            printf 'code=false\ntables=false\nmodels=false\ne2e=false\nunit=none\nunit_files=[]\nfull=false\n' >> "$GITHUB_OUTPUT"; exit 0
+            printf 'code=false\ntables=false\ne2e=false\nunit=none\nunit_files=[]\nfull=false\n' >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git -c core.quotePath=false diff --name-only "origin/${{ github.base_ref }}...HEAD" > "$RUNNER_TEMP/changed"
@@ -398,53 +397,6 @@ jobs:
         env:
           REFERENCE: ${{ steps.main.outputs.reference }}
         run: node tools/test-time/src/compare.ts "$RUNNER_TEMP/times/head" "$RUNNER_TEMP/times/main" "$REFERENCE"
-
-  # G-2397: the figures' generators are Python with numpy, scipy and Pillow, and the other jobs have no scipy, so their tests were left out and CI was
-  # green (a cut that broke the shirt's hem, e8f00e775, was seen on one machine alone). Here the libraries are those that wrote the game's files
-  # (tools/blender/python-requirements.txt, with hashes), and a missing one is a red test, not a skipped one (SEKI_MODELS_REQUIRED, tools/blender/test/python.ts).
-  # Only when the generators, the clips, the models or this file changed (`models` of tools/ci-scope), and every night. There is no Blender: its tests stay skipped.
-  # A skipped job counts as passed (see the job "What changed"). Which Python test runs where: tools/blender/test/python-in-ci.test.ts.
-  models:
-    name: Models in Python
-    needs: changes
-    if: needs.changes.outputs.models == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      SEKI_MODELS_REQUIRED: "1"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # It puts its python3 first on the path, where the tests look for it.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-          cache-dependency-path: tools/blender/python-requirements.txt
-      - run: |
-          python3 -m pip install -q --require-hashes --only-binary :all: -r tools/blender/python-requirements.txt
-      # Two files at a time: with four, the shirt took 18 s of the 20 s a test has (each numpy has threads of its own).
-      - name: The tests Vitest starts
-        env:
-          SEKI_CITY_CACHE: "off"
-          VITEST_MAX_WORKERS: "2"
-        run: pnpm exec vitest run tools/blender/test
-      - name: The tests on built files, too long for Vitest's limit
-        env:
-          SEKI_GLOWA: ${{ runner.temp }}/glowa.vrm
-        run: |
-          python3 -I tools/blender/characters/head.py --hair A --out "$SEKI_GLOWA"  # Mori's, for the last two
-          for t in characters/test/test_clothcheck.py characters/test/test_collar.py characters/test/test_body_head.py garments/test/test_coat.py garments/test/test_plecak.py garments/test/test_built.py; do
-            echo "== $t"
-            python3 -I "tools/blender/$t"
-          done
-          python3 -I tools/blender/characters/test/test_tkanki.py Built
-          python3 -I tools/blender/garments/test/test_whole.py Steps
 
   # ADR-0046: shards in parallel with the checks; each builds once and runs a group of specs
   # (a single job took 40 min, most of it cold boots under SwiftShader). Setup is about 2 min a

@@ -45,7 +45,6 @@ Wynik to tabela `| # | mutacja | plik | wynik | oczekiwano | zgodne | s |` i pod
 ## `pnpm mutate <plik.json> --ci [--maszyny 8] [--po <mutate.json,…>] [--auto-progi …]`
 Mutacje liczą maszyny GitHuba, a twoja nie (decyzja 26.12; `tools/dowod/src/ci.ts`, `.github/workflows/mutate.yml`). Narzędzie dokłada commit do jednej stałej gałęzi `proby/mutacje` (bez PR-a, więc CI nie rusza; gałąź tylko rośnie i nigdy nie jest scalana, bo serwer git sesji nie pozwala usuwać gałęzi), dzieli listę na najwyżej 8 części po co najmniej 5 mutacji, czeka i składa jedną tabelę. Wynik i kody jak lokalnie, logi w `--out/czesc-<k>`. Nie bierze miejsca w `seki-heavy`; puszczaj w tle. Gałęzi zmiany nie wypycha.
 - Mutacja z maszyny, która padła, dostaje `błąd`, nigdy nie znika z tabeli.
-- Lista, która zmienia pliki Pythona z `tools/blender/`, dostaje na maszynach numpy, scipy i Pillow (G-2397). Listy z `SEKI_GLOWA` idą lokalnie.
 - `--po`: mutacja zgodna w poprzednim wyniku nie rusza drugi raz, gdy ona sama, jej plik i jej testy są takie jak wtedy. Wiersz ma `z <sha>` zamiast czasu. Zmiany w innych plikach (np. importowanej stałej) nie widzi: gdy taki plik niesie pilnowane zachowanie, puść całość.
 - `--po` działa też bez `--ci`, a `--auto-progi` razem z oboma.
 
