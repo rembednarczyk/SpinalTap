@@ -6802,6 +6802,34 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: para z ziarna 22 mija (742; 343) bez styku na main i na gałęzi, a 6 zestawów al. Tysiąclecia nie ma więcej najechań niż przed zmianą
 
+### G-2391 Auto i trolejbus wjeżdżające obok siebie na rondo Cybulskiego od Mełgiewskiej stają dla siebie nawzajem na stałe
+- Ważność: S3 · Zasięg: rondo Cybulskiego, trasy 85 i 86 z trolejbusem trasy 87
+- Opis: Kontrola #2272, także na main. Para postawiona sama: trasa 86 zakleszcza się w 22 z 192 startów na main i na gałęzi, trasa 85 w 64-75 na main i 64-69 na gałęzi. W ruchu, 6 ziaren po 180 s: main 2 zakleszczenia, gałąź 0. Z autem gracza przy wjeździe trasy 88, ziarno 102, gałąź stała ponad 100 s, main nie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: 192 starty pary (trasa 85 i 86 z 87): żadne nie stoi dla drugiego dłużej niż 20 s, bez najechań
+
+### G-2392 Trolejbus po skręcie w Lubartowską bywa na ostatnim przystanku do 87 s zamiast 12 s
+- Ważność: S4 · Zasięg: Lubartowska, przystanek s 655, trolejbus zatrzymany po drodze dłużej niż ok. 15 s
+- Opis: Kontrola #2272: rozkład zawija się na początek pasa (paceToStop w packages/sim/src/systems/traffic-drive.ts). Gdy Seki patrzy, trolejbus na main i tak staje 22 m dalej, na końcu pasa.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: trolejbus zatrzymany przed skrętem na 20 s stoi na ostatnim przystanku najwyżej 20 s
+
+### G-2393 Auto lądujące na rondzie nie liczy drogi, którą przejedzie zaraz po lądowaniu, i zdarza się najechanie
+- Ważność: S4 · Zasięg: rondo Cybulskiego, ziarno 103, ok. 89 s, trasy 94 i 90, poza wzrokiem gracza
+- Opis: Kontrola #2272: clearBehind (packages/sim/src/systems/traffic-spawn.ts) sprawdza miejsce z tyłu, nie przód. Main nie sprawdza tego wcale. Bez testu: lądowanie z odsunięciem od osi (aside) i odstęp drugiego auta z boku (inItsWay w traffic-rounds.ts).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: ziarno 103, 180 s na Cybulskiego bez najechania; liczba aut przy rondzie nie spada
+
+### G-2394 Jadący po rondzie stoi ok. 80 s dla auta, które nie może ruszyć, bo przed nim stoi auto gracza
+- Ważność: S4 · Zasięg: rondo Cybulskiego, auto gracza przy wjeździe Mełgiewskiej
+- Opis: Kontrola #2272: paceLettingIn (packages/sim/src/systems/traffic-rounds.ts) nie sprawdza, czy wpuszczany może ruszyć. Na main w tym miejscu stoi tyle samo (83 s). Krok symulacji przy rondach ok. 5-20 % dłuższy, pomiar orientacyjny na obciążonej maszynie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: auto gracza przy wjeździe, 8 ustawień po 2 ziarna: nikt na rondzie nie stoi dla wpuszczanego dłużej niż 10 s
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
