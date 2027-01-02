@@ -1,10 +1,10 @@
 async function x(){
 const meta = {
-  name: "kucanie-domkniecie",
-  description: "Kucanie: trzy poprawki po filmie (krok w bok, obrót, zatrzymanie), osłona i unik, testy przed wejściem do gry",
+  name: 'paczka-w-dwoch-krokach',
+  description: 'Krok „autor” oddaje pracę z zielonymi bramkami, krok „kontrola” sprawdza ją równolegle z testami na GitHubie',
   phases: [{ title: 'Autor' }, { title: 'Kontrola' }],
 }
-// args: { krok: 'autor'|'kontrola', nazwa, brief, worktree, opis, typ: 'glitch-fixer'|'feature-builder', sondy, [pr], [raport], [zakres], [dodatek] (do autora od rundy 2), [dodatek_kontroli] (do kontroli od rundy 2) }
+// args: { krok: 'autor'|'kontrola'|'poprawka', nazwa, brief, worktree, opis, typ: 'glitch-fixer'|'feature-builder', sondy, [pr], [raport], [zakres], [dodatek] (do autora od rundy 2), [dodatek_kontroli] (do kontroli od rundy 2) }
 const S = '/tmp/claude-0/s/999399459739/scratchpad'
 const a = args
 const W = `/home/user/SpinalTap/.claude/worktrees/${a.worktree}`
@@ -22,7 +22,8 @@ const praca = async (p, o) => {
 }
 const autor = (n, x) => praca(`Robisz „${a.nazwa}” w Seki Senshi. Pracujesz tylko w ${W}, małymi commitami. Zlecenie: ${S}/${a.brief} (przeczytaj całe). ${RES}${x} Opis PR: ${S}/${a.opis}, do ok. 1500 znaków. Sprawdzenia przed oddaniem: typy, lint i testy samej zmiany według brief-rules.md, resztę liczy CI na PR-ze. Nie kończ, dopóki te sprawdzenia nie dadzą wyniku. Raport do 1500 znaków po polsku.`, { label: `autor ${n}`, phase: 'Autor', agentType: a.typ })
 if (a.krok === 'autor') return { r: await autor(1, '') }
-let r = a.raport, k = null
+// „poprawka”: najpierw autor według sekcji rundy w briefie (a.runda, a.raport poprzedni), potem kontrola jak zwykle
+let r = a.krok === 'poprawka' ? await autor(a.runda, ` To runda ${a.runda}: praca istnieje. Zakres tej rundy jest w briefie, w sekcji „Runda ${a.runda}”; nic ponad nią. Poprzedni raport:\n${a.raport}`) : a.raport, k = null
 for (let n = 1; n <= 2; n++) {
   k = await agent(`Niezależnie sprawdzasz „${a.nazwa}” w Seki Senshi i szukasz powodów, by zmiany nie przyjąć.${a.zakres ? ` ${a.zakres}` : ''} Worktree autora ${W} tylko do odczytu; własne próby w osobnym worktree w ${S}, usuń go po pracy. Zlecenie: ${S}/${a.brief}. ${RES}${a.pr ? ` Pełne testy idą równolegle na GitHubie w PR #${a.pr}: czytasz wynik, nie czekasz na niego i nie powtarzasz bramek.` : ''} Sprawdź: (1) test pada bez zmiany i przechodzi z nią, osobno dla każdego glitcha; (2) ${a.sondy}; (3) skutki uboczne tam, gdzie ktoś jeszcze korzysta ze zmienionego kodu; (4) przyczynę zmiany złotych śladów, jeśli się zmieniły; (5) własne mutacje w jednym przebiegu, najwyżej 10, na miejscach nieobjętych przez autora; ${a.dodatek_kontroli ? `(5a) ${a.dodatek_kontroli}; ` : ''}(6) prawdziwość opisu PR ${S}/${a.opis} i plików w changelog.d. Odrzucasz (przyjete=false, uwaga od „BLOKUJE”) tylko za błąd w zachowaniu albo miejsce bez testu, które może zepsuć grę. Błąd w samym tekście, liczbie w opisie, ADR-ze albo komentarzu wpisz w poprawki_tekstu z gotowym zdaniem i przyjmij zmianę. Raport autora to twierdzenia do sprawdzenia:\n${r}`, { label: `kontrola ${n}`, phase: 'Kontrola', schema: V, agentType: a.kontroler || 'change-verifier' })
   if (!k || k.przyjete || n === 2) break
