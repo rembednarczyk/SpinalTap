@@ -42,8 +42,9 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 | 2b | usunięcie `?ruch=dawny` i tablicy `BEFORE` (pkt 8), po pomiarze kosztu na telefonie, bo do tego czasu jest potrzebny do porównania | 2 |
 | 4 | powrót do poprawek pojedynczych ruchów, które czekały na wynik: G-2054, G-2055, G-2174, G-2179 | 2 |
 | 5a (zrobione 02.01, film przyjęty 02.01) | kucanie z `Pro Rifle Pack`: chód w ośmiu kierunkach zamiast skradania na boki i odbicia do tyłu, obrót o 90 stopni z krokami (G-2361); wysokość oczu i kuc symulacji bez zmian | klipy na Dysku (01.01) |
-| 5b | upadki: strzał w głowę od tyłu na twarz (G-2360), strzał z boku w obie strony, śmierć w kucki; biodra do `DEATH_CARRY` razem z przesuwem stóp (G-1153) | 5a; nie razem z pracami nad ciałami leżących |
+| 5b | upadki: strzał w głowę od tyłu na twarz (G-2360), strzał z boku w obie strony, śmierć w kucki; pełna droga bioder z klipu zamiast `DEATH_CARRY` (G-1153, ADR-0148 R1, decyzja 02.01) | 5a; nie razem z pracami nad ciałami leżących |
 | 5c | nogi z długą bronią w ośmiu kierunkach w chodzie i biegu: najpierw policja i strażnicy, Seki po porównaniu na filmie | 5a |
+| 5d | tułów i ręce w kucki: pochylenie i praca barków z klipów nóg, puste ręce ugięte i pracujące z krokiem, klęk bez broni z odpoczywającymi dłońmi, broń w ręku i celowanie jak dziś (użytkownik, 02.01.2027: „Tak, dodaj tułów i ręce w kucki zaraz po nogach”); film przed wejściem do gry | 5a, przed 5c |
 
 ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie po etapie 2.
 

@@ -238,6 +238,13 @@ const clearance = (a: Vec, b: Vec, sag: number, ground: CanyonGround): number =>
 };
 
 /**
+ * The board over Neon Koi's windows (`sim`'s `interiors.ts`, world x and y, on the wall at `z`), with a hand's breadth round it, and how high a cable whose end would be tied to it is tied instead
+ * (G-2214).
+ */
+export const KOI_BOARD = { x: [311.2, 319.1], y: [5, 6.1], z: -94, over: 6.5 } as const;
+export const offBoard = (p: Vec): Vec => (Math.abs(p.z - KOI_BOARD.z) < 0.3 && p.x > KOI_BOARD.x[0] && p.x < KOI_BOARD.x[1] && p.y > KOI_BOARD.y[0] && p.y < KOI_BOARD.y[1] ? { ...p, y: KOI_BOARD.over } : p);
+
+/**
  * The cables across one span at different heights and angles, some strung with lanterns
  * (`lite`, a phone: fewer, none strung). The heights go from the building's ground floor, which
  * on a slope may lie metres under the street (G-268): a cable that comes too near the paving
@@ -262,7 +269,7 @@ export const spanCables = (s: Span, lite: boolean, ground: CanyonGround): SpanCa
     const lanterns = lite || rand() > s.clutter * 0.6 ? null : (LANTERNS[Math.floor(rand() * LANTERNS.length)] ?? "#ffb000");
     const lift = Math.max(0, CABLE_CLEARANCE + (lanterns ? LANTERN_DROP : RIBBON_HALF) - clearance(a0, b0, sag, ground));
     if (lift > 0 && Math.max(a0.y, b0.y) + lift > high) continue;
-    out.push({ a: { ...a0, y: a0.y + lift }, b: { ...b0, y: b0.y + lift }, sag, lanterns });
+    out.push({ a: offBoard({ ...a0, y: a0.y + lift }), b: offBoard({ ...b0, y: b0.y + lift }), sag, lanterns });
   }
   return out;
 };

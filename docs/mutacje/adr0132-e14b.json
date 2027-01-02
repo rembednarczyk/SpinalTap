@@ -1,0 +1,540 @@
+{
+  "opis": "ADR-0132 E14b: krój czterech części stroju Seki, każda miara w obie strony, i miejsca podłączenia. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają, więc idzie lokalnie",
+  "testy": [
+    "tools/blender/test/wardrobe.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "rękaw bluzki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "SLEEVE, HEM = .262,",
+      "zamiana": "SLEEVE, HEM = .258,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rękaw bluzki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "SLEEVE, HEM = .262,",
+      "zamiana": "SLEEVE, HEM = .266,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dół bluzki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .262, .892 ",
+      "zamiana": "= .262, .888 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dół bluzki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .262, .892 ",
+      "zamiana": "= .262, .896 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dekolt z przodu w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "[1.2895, 1.2898, 1.2910",
+      "zamiana": "[1.2865, 1.2868, 1.2880",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dekolt z przodu w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "[1.2895, 1.2898, 1.2910",
+      "zamiana": "[1.2925, 1.2928, 1.2940",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kark w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "[1.2745, 1.2751, 1.2772",
+      "zamiana": "[1.2620, 1.2628, 1.2660",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kark w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "[1.2745, 1.2751, 1.2772",
+      "zamiana": "[1.2800, 1.2806, 1.2812",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lamówka w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "BINDING = .011 ",
+      "zamiana": "BINDING = .0055 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lamówka w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "BINDING = .011 ",
+      "zamiana": "BINDING = .033 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szew bluzki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "SEWN, CORE = .0028,",
+      "zamiana": "SEWN, CORE = .0014,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szew bluzki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "SEWN, CORE = .0028,",
+      "zamiana": "SEWN, CORE = .0084,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek fałdy w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .0028, .50 ",
+      "zamiana": "= .0028, .25 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek fałdy w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .0028, .50 ",
+      "zamiana": "= .0028, 1.0 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tusz w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "INK = np.array([86., 81., 85.])",
+      "zamiana": "INK = np.array([43., 41., 43.])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tusz w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "INK = np.array([86., 81., 85.])",
+      "zamiana": "INK = np.array([139., 126., 115.])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fałda bluzki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": ".985, .0050), (.122",
+      "zamiana": ".985, .0025), (.122",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fałda bluzki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": ".985, .0050), (.122",
+      "zamiana": ".985, .0150), (.122",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bluzka nad skórą na ramieniu w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "EASE, SNUG = .0030, .0100",
+      "zamiana": "EASE, SNUG = .0030, .0050",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bluzka nad skórą na ramieniu w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "EASE, SNUG = .0030, .0100",
+      "zamiana": "EASE, SNUG = .0030, .0300",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bluzka pod kurtką w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "UNDER = .0024 ",
+      "zamiana": "UNDER = .0000 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bluzka pod kurtką w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "UNDER = .0024 ",
+      "zamiana": "UNDER = .0072 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas spodni w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "WAIST, LEG_END = .965,",
+      "zamiana": "WAIST, LEG_END = .955,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas spodni w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "WAIST, LEG_END = .965,",
+      "zamiana": "WAIST, LEG_END = .975,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "koniec nogawki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .965, .152 ",
+      "zamiana": "= .965, .145 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "koniec nogawki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .965, .152 ",
+      "zamiana": "= .965, .159 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas od skóry w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "'pas': .0078",
+      "zamiana": "'pas': .0039",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas od skóry w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "'pas': .0078",
+      "zamiana": "'pas': .0234",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podwinięcie od skóry w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "'nogawka': .0065",
+      "zamiana": "'nogawka': .0032",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podwinięcie od skóry w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "'nogawka': .0065",
+      "zamiana": "'nogawka': .0195",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ściągacz od skóry w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "'sciagacz': .0064",
+      "zamiana": "'sciagacz': .0032",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ściągacz od skóry w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "'sciagacz': .0064",
+      "zamiana": "'sciagacz': .0192",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pochylenie ściągacza w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "LEAN = .006 ",
+      "zamiana": "LEAN = .000 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pochylenie ściągacza w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "LEAN = .006 ",
+      "zamiana": "LEAN = .018 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zwężenie nogawki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "GATHER = .048 ",
+      "zamiana": "GATHER = .024 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zwężenie nogawki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "GATHER = .048 ",
+      "zamiana": "GATHER = .144 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość fałdy nogawki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "(.193, .0045, 2.7)",
+      "zamiana": "(.193, .0022, 2.7)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość fałdy nogawki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "(.193, .0045, 2.7)",
+      "zamiana": "(.193, .0135, 2.7)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skos fałdy nogawki w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "ASLANT, REACH = .007,",
+      "zamiana": "ASLANT, REACH = .0035,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skos fałdy nogawki w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "ASLANT, REACH = .007,",
+      "zamiana": "ASLANT, REACH = .021,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "długość cienia fałdy w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .007, .9 ",
+      "zamiana": "= .007, .45 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "długość cienia fałdy w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= .007, .9 ",
+      "zamiana": "= .007, 2.7 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dół kurtki nad krzyżem w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "HOLLOW = .0085 ",
+      "zamiana": "HOLLOW = .0042 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dół kurtki nad krzyżem w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "HOLLOW = .0085 ",
+      "zamiana": "HOLLOW = .0255 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "grubość brzegu w dół",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "THICK, TURNED = .0030,",
+      "zamiana": "THICK, TURNED = .0015,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "grubość brzegu w górę",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "THICK, TURNED = .0030,",
+      "zamiana": "THICK, TURNED = .0090,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "głębokość podwinięcia w dół",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "= .0030, .034 ",
+      "zamiana": "= .0030, .017 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "głębokość podwinięcia w górę",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "= .0030, .034 ",
+      "zamiana": "= .0030, .102 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofnięcie spodu w dół",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "BACK = .0008 ",
+      "zamiana": "BACK = .0004 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cofnięcie spodu w górę",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "BACK = .0008 ",
+      "zamiana": "BACK = .0024 ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szew spodni w dół",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "SEAM, EDGE, LIFT = .0018,",
+      "zamiana": "SEAM, EDGE, LIFT = .0009,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szew spodni w górę",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "SEAM, EDGE, LIFT = .0018,",
+      "zamiana": "SEAM, EDGE, LIFT = .0054,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "linia brzegu w dół",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "= .0018, .0024, .0008",
+      "zamiana": "= .0018, .0012, .0008",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "linia brzegu w górę",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "= .0018, .0024, .0008",
+      "zamiana": "= .0018, .0072, .0008",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szew nad materiałem w dół",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": ".0024, .0008  #",
+      "zamiana": ".0024, .0004  #",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szew nad materiałem w górę",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": ".0024, .0008  #",
+      "zamiana": ".0024, .0024  #",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "równe miejsce w obrazie w dół",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "if room.max() >= 7:",
+      "zamiana": "if room.max() >= 3:",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "równe miejsce w obrazie w górę",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "if room.max() >= 7:",
+      "zamiana": "if room.max() >= 21:",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gęsta siatka przy dekolcie w dół",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": ".11), .013, .034))",
+      "zamiana": ".11), .034, .034))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bluzka bez brzegu 3 mm",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "lined(made, spot, THICK, .024)",
+      "zamiana": "lined(made, spot, .0012, .024)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lamówka od złego brzegu",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "neck = max(rows,",
+      "zamiana": "neck = min(rows,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek fałdy w fałdzie",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "dark, False, LIFT * 1.5)",
+      "zamiana": "dark, False, LIFT)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "linia po złej stronie brzegu",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "axis=1, keepdims=True) * far\n",
+      "zamiana": "axis=1, keepdims=True) * -far\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ściągacz bez prostego pasa",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": " - LEAN * ((levels[-1]",
+      "zamiana": " - 9 - LEAN * ((levels[-1]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cholewka stoi",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "(shaft, lambda y: soft(y, .100, .172))",
+      "zamiana": "(shaft, lambda y: 0 * y)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cholewka od samego dołu",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "soft(y, .100, .172)",
+      "zamiana": "soft(y, .030, .050)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nogawka bez bufki",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "* (1 - soft(top - y, 0, GATHER))",
+      "zamiana": "* 0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fałdy nogawki tylko narysowane",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": " + creased(y, turns * s)",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fałda dookoła nogi",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "(.55 + .45 * np.cos(turns - where))",
+      "zamiana": "1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ochraniacze zostają",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "q.p = q.p + (shift[i]",
+      "zamiana": "q.p = q.p + 0 * (shift[i]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok na dzisiejszej wysokości",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    deeper(trousers, body, .004)\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "drugie rękawy w kurtce",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "rest = piece(top, ~np.isin(kind, [main, *shirts, *doubled(top, kind, main)]))",
+      "zamiana": "rest = piece(top, ~np.isin(kind, [main, *shirts]))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bluzka w kurtce",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "[main, *shirts, *doubled",
+      "zamiana": "[main, *doubled",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kurtka bez wnętrza",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "lined(cloth, spot, THICK, None)",
+      "zamiana": "lined(cloth, spot, THICK)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kolejność butów i spodni",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "'spodnie': 20, 'buty': 25",
+      "zamiana": "'spodnie': 25, 'buty': 20",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strefy bez kolejności trójkątów",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    part.t = part.t[rows]\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
