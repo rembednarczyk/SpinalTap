@@ -188,13 +188,15 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 202 | luźne | 0132 E9 | poziom zamożności w kartach postaci, stali bywalcy z poziomem z ręki | M | E8a, K15 | engine/ui/tools |
 | 258 | zrobione | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` (#2274, 02.01) | M | E8s w grze | engine/ui/tools |
 | 263 | zrobione | 0132 E14i | kabury i paski na broń na ubranych modelach (#2264, 01.01) | M | E8s w grze | engine/ui/tools |
-| 273 | luźne | 0132 E14j | dłoń sięga po broń przy dobyciu i chowaniu (klipy Mixamo), film przed wejściem do gry; `docs/plany/warstwy-ubran.md`, `docs/animacje-mixamo.md` | M | E14i | engine/tools |
+| 273 | w toku | 0132 E14j | dłoń sięga po broń przy dobyciu i chowaniu (klipy Mixamo), film przed wejściem do gry; `docs/plany/warstwy-ubran.md`, `docs/animacje-mixamo.md` | M | E14i | engine/tools |
 | 274 | luźne | 0145 5a | kucanie w ośmiu kierunkach i obrót w kucki z krokami (G-2361); film przed wejściem do gry | M | klipy na Dysku | engine/tools |
 | 278 | luźne | 0145 5d | tułów i ręce w kucki, zaraz po nogach; film przed wejściem do gry | M | 0145 5a | engine/tools |
 | 275 | luźne | 0145 5b | upadki: głowa od tyłu (G-2360), strzał z boku, śmierć w kucki, razem z G-1153; film przed wejściem do gry | M | 0145 5a | engine/tools |
 | 279 | luźne | 0148 R1-R5 | każdy ruch dostaje tyle miejsca, ile potrzebuje: najpierw upadki (G-1153), potem powalenie, trafienia, ciosy (G-2116), zatrzymania i osłony; filmy przed wejściem do gry | L | film 0145 5b | core/sim/engine/tools |
 | 276 | luźne | 0145 5c | nogi z długą bronią w ośmiu kierunkach, najpierw policja i strażnicy; film przed wejściem do gry | M | 0145 5a | engine/tools |
 | 259 | zrobione | 0132 E14b | brakujące części stroju „Ostatni kurs” (#2277, 02.01) | L | E14a | engine/ui/tools |
+| 280 | zrobione | 0132 E14a2 | rysunek stawów, kości i mięśni na ciele Seki (#2287, 02.01) | M | E14b | engine/ui/tools |
+| 281 | w toku | 0132 E14b2 | strój Seki dopasowany do ciała i stójka kurtki (G-2405) | M | E14b | engine/ui/tools |
 | 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
 | 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |
 | 262 | luźne | 0132 E14h, E14f, E14g | komentarze przechodniów (S); ubrania katalogu w warstwach; szafa w kapsule | M na partię | E10, E14e, kapsuła | engine/ui/tools |
@@ -258,7 +260,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 270 | po próbie | 0146 11, 12 | strzały; walka wręcz i ciało | L, M | 0146 9 | engine/ui/tools |
 | 271 | po próbie | 0146 13, 14, 15 | silnik auta gracza; opony i mokra jezdnia; auta z ruchu i syrena | L, M, M | 0146 9 | engine/ui/tools |
 | 272 | po próbie | 0146 16 do 22 | mechanizmy i drzwi; wybuch i W-3; interfejs i hakowanie; ulica (zamiast 0060 D2); ludzie; pogłos; domknięcie | M każdy, 22 S | 0146 11 | engine/ui/tools |
-| 277 | luźne | 0147 | nowy HUD wybrany przez użytkownika (1.01): spokój A ze strzałką i pierścieniem, walka D, samochód B, minimapa zostaje; etapy E1-E5 za `?hud=nowy`, film przed włączeniem | L | po drobnych pozycjach pełnej mocy i Seki oraz animacjach (użytkownik 2.01) | ui, app |
+| 277 | w toku | 0147 | nowy HUD wybrany przez użytkownika (1.01): spokój A ze strzałką i pierścieniem, walka D, samochód B, minimapa zostaje; etapy E1-E5 za `?hud=nowy`, film przed włączeniem | L | po drobnych pozycjach pełnej mocy i Seki oraz animacjach (użytkownik 2.01) | ui, app |
 
 ## Co blokuje użytkownik
 - **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).

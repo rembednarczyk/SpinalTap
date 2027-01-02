@@ -6773,14 +6773,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2396 Poświata neonów miasta prześwituje przez głowę i szyję postaci
 - Ważność: S3 · Zasięg: postacie stojące przed jasnym neonem, tylko wygląd pełna moc (look=full)
 - Opis: Kontrola obrazu cieniowania (#2278): Mori z profilu z 1,3 m na Rynku, look=full i look=full,elewacje, ma zieloną plamę na szyi i żuchwie. To poświata miasta (GlowLayer) liczona bez postaci, więc szyld za głową świeci na skórze. Naprawa wymaga, żeby postacie zasłaniały poświatę w jej przebiegu, czyli połączenia dwóch przebiegów rysowania; razem z pełną mocą, przed włączeniem jej dla gracza (P2).
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: ten sam kadr Moriego z neonem i bez: jasność skóry rośnie najwyżej o 5/255
 
 ### G-2398 Cienka końcówka włosów traci linię ekranu na tle nieba
 - Ważność: S4 · Zasięg: postacie na tle nieba, nowe cieniowanie
 - Opis: Kontrola #2278: figure-line.ts uznaje niebo za postać, bo bufor normalnych jest czyszczony kolorem (0,0,0,0), a alfa 0 znaczy „postać”. Końcówka szerokości 1-2 px ma linię na tle ściany (1, 1, 1 dla 1, 2, 3 px), a na tle nieba nie (0, 0, 1). Obrys z siatki zostaje.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: końcówka 1 i 2 px przed niebem zachowuje linię tak jak przed ścianą (piksel z depthAt <= 0 liczony jako miasto)
 - Z tej samej kontroli, też drobne: pale * (1.0 - hair) w figure-neon.ts bez testu (jasne włosy w neonie), próg 0,5 długości normalnych brył tłumu bez testu (0,544), krótki biały brzeg na czubku głowy bryły jak dotąd.
@@ -6795,7 +6795,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2401 Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
 - Ważność: S4 · Zasięg: wszystkie postacie w nowym cieniowaniu, najwyraźniej gładkie powierzchnie (uda, brzuch, łokieć) w dzień
 - Opis: Próba rysunku ciała Seki (ADR-0132 E14a2, 02.01): w dzień o 13:00 na udzie leżą drobne kawałki cienia, na brzuchu przy biodrze plamka, na łokciu w ukosie skośny pas. Znikają bez cienia własnego, a na udzie także po zmianie progu SHEET_LOOK.own z 0,1 na 0,3 (jeden kadr). Innych postaci przy tym progu nikt nie sprawdził.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: na gładkiej bryle i na udzie z próby brak wysp cienia mniejszych niż 40 mm o 10:00, 13:00 i 16:00, a cień ręki na tułowiu i brody na szyi zostaje jak dziś
 
@@ -6819,6 +6819,25 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 - Test przyjęcia: oba zestawy zielone na main i uruchamiane w CI albo z powodem na liście python-in-ci.test.ts
+
+### G-2405 Kołnierz kurtki Seki wchodzi w kark przy celowaniu
+- Ważność: S2 · Zasięg: każde celowanie w widoku zza pleców, słabiej bieg i chód
+- Opis: Zgłoszenie użytkownika ze zrzutem (02.01). Gra ugina tkaninę pod przedramionami (cloth-room.ts), a kołnierz miał luz do skóry; w kołnierzu 40 % wag barków i 34 % szyi, z tyłu opadał w V. Naprawa: tkanina przy szyi się nie ugina, nowa stójka na wagach klatki
+- Status: w naprawie
+- Pakiet właściciela: engine
+- Test przyjęcia: packages/engine/test/cloth-room.test.ts, tools/blender/characters/test/test_closer.py Collar i Stand
+
+### G-2406 Wstanie z kucnięcia prosto do sprintu szarpie biodrami o ok. 13 cm na klatkę
+- Ważność: S3 · Zasięg: wstanie z kucnięcia z wciśniętym sprintem, każda postać
+- Opis: Zmierzone przy kontroli ADR-0145 5a; tak samo na main
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2407 Szyld za postacią prześwieca przez broń w jej ręku
+- Ważność: S3 · Zasięg: nocą, przy włączonej poświacie, postać z bronią przed neonem
+- Opis: Broń nie ma znacznika postaci, który gasi poświatę na ciele i ubraniu (praca G-2396). Rozszerzyć znacznik na broń w ręku i w kaburze
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
