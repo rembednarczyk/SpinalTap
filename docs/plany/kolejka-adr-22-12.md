@@ -34,7 +34,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 257 | ciężkie | 0143 ocena 2 | druga ocena fragmentu, próg 8/10 w cechach 1–6 | S, bez kodu | F1–F4 | engine/ui/tools |
 | 258a | lekkie | 0143 P3i | zrobione 1.01, #2246 (357 malunków): graffiti od nowa: wzornik, farba w silniku, rozmieszczenie bez domów z rejestru | L | nic, kafle mapy po schodach (#2231) | engine/osm-import/tools |
 | 208 | ciężkie | 0079 E3g | pomiar z telefonem: części pełnej mocy (`?koszt=moc`), dodatkowy kadr, czas startu, wnętrze Neon Koi | S | użytkownik z telefonem | pomiar |
-| 209 | ciężkie | 0079 E3h | co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms | M | E3g | engine/ui/tools |
+| 209 | ciężkie | 0079 E3h | co ujmujemy z pełnej mocy, żeby klatka zeszła do 33 ms (mniej pikseli: przełącznik #2273, czeka na pomiar użytkownika) | M | E3g | engine/ui/tools |
 | 210 | ciężkie | 0143 P2 | włączenie nowego wyglądu dla gracza, nowe migawki NPR | M | ocena 2 (8/10), 0079 E3h (33 ms); decyzje użytkownika z listy niżej | engine/ui/tools |
 | 211 | ciężkie | 0143 P3c-brama | Brama Krakowska: bryła i oś (G-2084), dziedziniec, ganki, pająk, rysa i mur ze światła | L | ocena 2 | engine/ui/tools |
 | 212 | ciężkie | 0143 P3b | reszta wschodniego Krakowskiego i nadbudowy w reszcie miasta | M | ocena 2 | engine/ui/tools |
