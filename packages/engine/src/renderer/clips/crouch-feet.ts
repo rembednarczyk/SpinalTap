@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
 import { solesOf } from "../soles";
 import { tipToes } from "../toes-up";
 import { crouchWeights } from "./crouch-walk";
-import { ankleOf, ankleTipped, hipOf, hipsAt, moveAnkle } from "./ground";
+import { ankleOf, ankleTipped, bootLow, hipOf, hipsAt, moveAnkle } from "./ground";
 import type { LegClip } from "./leg-clip";
 
 /*
@@ -148,5 +148,7 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number): void =>
       to.scaleInPlace(reach(far) / far).addInPlace(hip);
       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k));
     }
+    // Between the knee and the walk the boot is neither's: it is kept out of the ground.
+    if (k < 1) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)) * w, 0));
   }
 };

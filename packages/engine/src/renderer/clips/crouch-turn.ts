@@ -26,20 +26,24 @@ const AHEAD = 0.08;
 const AHEAD_MOST = (20 * Math.PI) / 180;
 /** How fast the rate of turning is learnt, per second. */
 const LEARN = 15;
-/** A step's time (s), slowly turned and turned at `BRISK` (radians a second) or faster, and the fastest a foot goes (m/s, 10.5 cm in a sixtieth of a second). */
+/** A step's time (s), slowly turned and turned at `BRISK` (radians a second) or faster, and the fastest a foot goes round (m/s, 7.7 cm in a sixtieth of a second). */
 const TAKES = [0.33, 0.2] as const;
 const BRISK = 2.6;
-const FAST = 6.3;
+const FAST = 4.6;
+/** Turned faster as it is on its way, a step takes the longer for it and the foot goes no faster than this (m/s). */
+const FASTEST = 4.4;
 /** The other foot follows if it stands this far from its place (m), and turned fast it sets off at this share of the step under way. */
-const FOLLOWS = 0.1;
+const FOLLOWS = 0.14;
 const OVER_AT = 0.75;
-/** The least a foot is lifted half way through its step (leg lengths): the clip's drags along the ground in some. */
-const LIFT = 0.05;
+/** The least a foot is lifted half way through its step (leg lengths), the left and the one behind the knee: the clip's drags along the ground in some. */
+const LIFT = [0.05, 0.085] as const;
+/** How much nearer the one behind is carried half way, a share of how far it stands: the knee it kneels on comes off the ground for it. */
+const TUCKS = 0.4;
 
 /** The clip's frames in a second. */
 const FRAMES = CROUCH_TURNS.crouchTurnLeft.frames / CROUCH_TURNS.crouchTurnLeft.cycle;
 /** How far the boot behind comes off its toes half way through its step: lifted flat, its shin had to go up 12 cm for the toes. */
-const OFF_TOES = 0.6;
+const OFF_TOES = 0.85;
 
 /** One step of a foot in the clip: the frames it lifts after and stands from. */
 interface Carry {
@@ -118,24 +122,28 @@ const stepOn = (s: TurnState, out: readonly [number, number], dt: number): void 
   const next = nextFoot(s, out);
   if (next !== null) {
     const brisk = TAKES[0] + (TAKES[1] - TAKES[0]) * Math.min(1, Math.abs(s.rate) / BRISK);
-    const far = Math.abs(unwrap(goalOf(s, brisk) - s.feet[next])) * out[next];
+    // `smooth` is half as fast again as its mean at most; a longer step has further to go.
+    let takes = brisk;
+    for (let i = 0; i < 3; i++) takes = Math.max(brisk, (1.5 * Math.abs(unwrap(goalOf(s, takes) - s.feet[next])) * out[next]) / FAST);
     const carries = CARRIES[unwrap(s.yaw - s.feet[next]) > 0 ? 1 : 0]![next]!;
-    // `smooth` is half as fast again as its mean at most.
-    s.steps[next] = { carry: carries[Math.min(carries.length - 1, s.done >> 1)]!, t: 0, takes: Math.max(brisk, (1.5 * far) / FAST) };
+    s.steps[next] = { carry: carries[Math.min(carries.length - 1, s.done >> 1)]!, t: 0, takes };
     [s.done, s.last] = [s.done + 1, next];
   }
   s.steps.forEach((step, side) => {
     if (!step) return;
     const was = through(step);
-    step.t += dt;
+    const left = unwrap(goalOf(s, Math.max(0, step.takes - step.t - dt)) - s.feet[side]!);
+    const goes = (by: number): number => (was < 1 ? (left * (through({ ...step, t: step.t + by }) - was)) / (1 - was) : 0);
+    const by = dt * Math.min(1, (FASTEST * dt) / Math.max(1e-6, Math.abs(goes(dt)) * out[side]!));
+    s.feet[side]! += goes(by);
+    step.t += by;
     const now = through(step);
-    if (was < 1) s.feet[side]! += unwrap(goalOf(s, Math.max(0, step.takes - step.t)) - s.feet[side]!) * ((now - was) / (1 - was));
     if (now >= 1) s.steps[side] = null;
   });
 };
 
 /** One foot as it is carried: how high, out and the knee's swing (`FootSteps`), and how far it is off the ground for good (0..1). */
-const carried = (step: FootStep): { readonly lift: number; readonly out: number; readonly knee: number; readonly up: number } => {
+const carried = (step: FootStep, side: 0 | 1): { readonly lift: number; readonly out: number; readonly knee: number; readonly up: number } => {
   const { foot, from, to } = step.carry;
   const k = through(step);
   const share = Math.min(1, step.t / step.takes);
@@ -145,7 +153,7 @@ const carried = (step: FootStep): { readonly lift: number; readonly out: number;
   const ends = smooth(Math.min(1, 3 * (1 - share), 3 * share));
   // Quicker than in the clip, the knee swings the less far for it.
   const swings = Math.min(1, (step.takes * FRAMES) / (to - from)) ** 2;
-  return { lift: Math.max(rowAt(foot.lift, f) * ends, LIFT * up), out: rowAt(foot.out, f) * ends, knee: rowAt(foot.knee, f) * ends * swings, up };
+  return { lift: Math.max(rowAt(foot.lift, f) * ends, LIFT[side] * up), out: rowAt(foot.out, f) * ends - TUCKS * up * side, knee: rowAt(foot.knee, f) * ends * swings, up };
 };
 
 /** Turns a leg about the line `axis` (the root's frame) through its hip. */
@@ -177,7 +185,7 @@ export const stepRound = (rig: CharacterRig, dt: number, w: number): void => {
   for (const side of [0, 1] as const) {
     s.feet[side] = yaw + within(unwrap(s.feet[side] - yaw), LAG);
     const step = s.steps[side];
-    poseFoot(rig, side, (s.feet[side] - yaw) * w, step && carried(step), w);
+    poseFoot(rig, side, (s.feet[side] - yaw) * w, step && carried(step, side), w);
   }
 };
 

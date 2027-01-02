@@ -253,7 +253,7 @@ const ownLegs = (rig: CharacterRig, j: number[], k: number): number[] => {
 /** Crouched, a way off the last by more than this (radians) is another way to go, not a turn on the way. */
 const ANOTHER_WAY = 0.5;
 /** What a foot had of the way before is gone in so long (s), once it is off the ground. */
-const GOES_OVER = 0.25;
+const GOES_OVER = 0.3;
 /** Moments of half a loop looked through for where a step goes on. */
 const MOMENTS = 30;
 /** Where in the loop the left foot comes down; half of it on, the right does, in all eight. */

@@ -282,7 +282,8 @@ export const bootLow = (rig: CharacterRig, side: 0 | 1): number => {
   const soles = solesOf(rig);
   const sole = soles.feet[side];
   readFoot(rig, soles, side);
-  return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnOff(sole) * (side === 0 ? 1 : 1 - onToes(rig)));
+  const { tip, w } = tipsOf(rig);
+  return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnStepped(sole, tip[side], w) * (side === 0 ? 1 : 1 - onToes(rig)));
 };
 
 /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
