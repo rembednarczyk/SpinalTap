@@ -1,10 +1,10 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
-import { onToes, putOnToes } from "../toes-up";
+import { liftToes, onToes, putOnToes } from "../toes-up";
 import { CROUCH_TURNS } from "./crouch-legs.generated";
-import { ankleOf, moveAnkle } from "./ground";
+import { ankleOf, bootLow, moveAnkle, standOnToes } from "./ground";
 import type { FootSteps, TurnSteps } from "./leg-clip";
-import { RIG_LEG, turnTowards, yawOf } from "./leg-pose";
+import { turnTowards, yawOf } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
 /*
@@ -27,7 +27,7 @@ const AHEAD_MOST = (20 * Math.PI) / 180;
 /** How fast the rate of turning is learnt, per second. */
 const LEARN = 15;
 /** A step's time (s), slowly turned and turned at `BRISK` (radians a second) or faster, and the fastest a foot goes round (m/s, 7.7 cm in a sixtieth of a second). */
-const TAKES = [0.33, 0.2] as const;
+const TAKES = [0.33, 0.18] as const;
 const BRISK = 2.6;
 const FAST = 4.6;
 /** Turned faster as it is on its way, a step takes the longer for it and the foot goes no faster than this (m/s). */
@@ -35,8 +35,14 @@ const FASTEST = 4.4;
 /** The other foot follows if it stands this far from its place (m), and turned fast it sets off at this share of the step under way. */
 const FOLLOWS = 0.14;
 const OVER_AT = 0.75;
-/** The least a foot is lifted half way through its step (leg lengths), the left and the one behind the knee: the clip's drags along the ground in some. */
-const LIFT = [0.05, 0.085] as const;
+/** How high the boot is carried half way through its step (m), the left and the one behind the knee: the clip's drags along the ground in some. */
+const LIFT = [0.045, 0.065] as const;
+/** So much of that it has over the first `UP_BY` of its step already and till the last `DOWN_BY` (shares of its time): going sideways it is off the ground. */
+const AT_ONCE = 0.35;
+const UP_BY = 0.15;
+const DOWN_BY = 0.12;
+/** The shares of its step between which a foot goes round, the left and the one behind: that one is up before and comes straight down, or its toes drag. */
+const GOES = [[0, 1], [0.04, 0.9]] as const;
 /** How much nearer the one behind is carried half way, a share of how far it stands: the knee it kneels on comes off the ground for it. */
 const TUCKS = 0.4;
 
@@ -92,7 +98,10 @@ const rowAt = (row: readonly number[], f: number): number => {
 };
 const smooth = (k: number): number => k * k * (3 - 2 * k);
 /** How far through its step a foot is (0..1), slow at both ends: the clip's own goes most of the way in a tenth of a second. */
-const through = ({ t, takes }: FootStep): number => smooth(Math.min(1, t / takes));
+const through = ({ t, takes }: FootStep, side: 0 | 1): number => {
+  const [from, to] = GOES[side];
+  return smooth(Math.min(1, Math.max(0, (t / takes - from) / (to - from))));
+};
 /** Where a foot that lands in `left` seconds goes: where the figure will face then, and a little on. */
 const goalOf = (s: TurnState, left: number): number => s.yaw + within(s.rate * left, LAG) + within(s.rate * AHEAD, AHEAD_MOST);
 
@@ -124,28 +133,28 @@ const stepOn = (s: TurnState, out: readonly [number, number], dt: number): void 
     const brisk = TAKES[0] + (TAKES[1] - TAKES[0]) * Math.min(1, Math.abs(s.rate) / BRISK);
     // `smooth` is half as fast again as its mean at most; a longer step has further to go.
     let takes = brisk;
-    for (let i = 0; i < 3; i++) takes = Math.max(brisk, (1.5 * Math.abs(unwrap(goalOf(s, takes) - s.feet[next])) * out[next]) / FAST);
+    for (let i = 0; i < 3; i++) takes = Math.max(brisk, (1.5 * Math.abs(unwrap(goalOf(s, takes) - s.feet[next])) * out[next]) / (GOES[next][1] - GOES[next][0]) / FAST);
     const carries = CARRIES[unwrap(s.yaw - s.feet[next]) > 0 ? 1 : 0]![next]!;
     s.steps[next] = { carry: carries[Math.min(carries.length - 1, s.done >> 1)]!, t: 0, takes };
     [s.done, s.last] = [s.done + 1, next];
   }
-  s.steps.forEach((step, side) => {
-    if (!step) return;
-    const was = through(step);
-    const left = unwrap(goalOf(s, Math.max(0, step.takes - step.t - dt)) - s.feet[side]!);
-    const goes = (by: number): number => (was < 1 ? (left * (through({ ...step, t: step.t + by }) - was)) / (1 - was) : 0);
-    const by = dt * Math.min(1, (FASTEST * dt) / Math.max(1e-6, Math.abs(goes(dt)) * out[side]!));
-    s.feet[side]! += goes(by);
+  for (const side of [0, 1] as const) {
+    const step = s.steps[side];
+    if (!step) continue;
+    const was = through(step, side);
+    const left = unwrap(goalOf(s, Math.max(0, step.takes - step.t - dt)) - s.feet[side]);
+    const goes = (by: number): number => (was < 1 ? (left * (through({ ...step, t: step.t + by }, side) - was)) / (1 - was) : 0);
+    const by = dt * Math.min(1, (FASTEST * dt) / Math.max(1e-6, Math.abs(goes(dt)) * out[side]));
+    s.feet[side] += goes(by);
     step.t += by;
-    const now = through(step);
-    if (now >= 1) s.steps[side] = null;
-  });
+    if (step.t >= step.takes - 1e-9) s.steps[side] = null;
+  }
 };
 
-/** One foot as it is carried: how high, out and the knee's swing (`FootSteps`), and how far it is off the ground for good (0..1). */
-const carried = (step: FootStep, side: 0 | 1): { readonly lift: number; readonly out: number; readonly knee: number; readonly up: number } => {
+/** One foot as it is carried: how high its boot is (m), how far out and the knee's swing (`FootSteps`), and how far through the middle of its step it is (0..1). */
+const carried = (step: FootStep, side: 0 | 1): { readonly high: number; readonly out: number; readonly knee: number; readonly up: number } => {
   const { foot, from, to } = step.carry;
-  const k = through(step);
+  const k = through(step, side);
   const share = Math.min(1, step.t / step.takes);
   const f = from + (to - from) * share;
   const up = 4 * k * (1 - k);
@@ -153,7 +162,8 @@ const carried = (step: FootStep, side: 0 | 1): { readonly lift: number; readonly
   const ends = smooth(Math.min(1, 3 * (1 - share), 3 * share));
   // Quicker than in the clip, the knee swings the less far for it.
   const swings = Math.min(1, (step.takes * FRAMES) / (to - from)) ** 2;
-  return { lift: Math.max(rowAt(foot.lift, f) * ends, LIFT[side] * up), out: rowAt(foot.out, f) * ends - TUCKS * up * side, knee: rowAt(foot.knee, f) * ends * swings, up };
+  const off = smooth(Math.min(1, share / UP_BY)) * smooth(Math.min(1, (1 - share) / DOWN_BY));
+  return { high: LIFT[side] * off * (AT_ONCE + (1 - AT_ONCE) * up), out: rowAt(foot.out, f) * ends - TUCKS * up * side, knee: rowAt(foot.knee, f) * ends * swings, up };
 };
 
 /** Turns a leg about the line `axis` (the root's frame) through its hip. */
@@ -192,10 +202,15 @@ export const stepRound = (rig: CharacterRig, dt: number, w: number): void => {
 /** Puts a foot of the kneel `turned` (radians) round the root from where it is, and carried in a step. */
 const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<typeof carried> | null, w: number): void => {
   if (Math.abs(turned) < 1e-4 && !c) return;
+  // It goes up from where it stands on its toes, and is not brought down onto them till it lands.
+  if (c && side === 1) {
+    standOnToes(rig);
+    liftToes(rig, w);
+  }
   const to = ankleOf(rig, side).applyRotationQuaternionInPlace(Quaternion.RotationAxis(Vector3.UpReadOnly, turned));
   if (c) {
     const out = 1 + c.out * w;
-    to.set(to.x * out, to.y + c.lift * RIG_LEG * w, to.z * out);
+    to.set(to.x * out, to.y, to.z * out);
   }
   turnLeg(rig, side, Vector3.UpReadOnly, turned);
   moveAnkle(rig, side, to.subtract(ankleOf(rig, side)));
@@ -204,4 +219,6 @@ const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<
   turnLeg(rig, side, to.subtractInPlace(hip).normalize(), c.knee * w);
   // Carried, the boot behind the knee is no more stood on its toes.
   if (side === 1) putOnToes(rig, onToes(rig) * (1 - OFF_TOES * c.up * w));
+  // The shin leans otherwise under an ankle put higher, and the boot with it: twice.
+  for (let i = 0; i < 2; i++) moveAnkle(rig, side, to.set(0, (c.high - bootLow(rig, side)) * w, 0));
 };

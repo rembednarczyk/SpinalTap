@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import { CROUCH_LEAN, fullCrouchDrop } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
 import { type Sole, type Soles, solesOf } from "../soles";
-import { onToes, putOnToes, tipsOf, toesUp, turnToes } from "../toes-up";
+import { liftedToes, onToes, putOnToes, tipsOf, toesUp, turnToes } from "../toes-up";
 import { turnTowards } from "./leg-pose";
 import { keepLegs, rotationOf, turnAboutHips } from "./pose-lay";
 
@@ -292,11 +292,12 @@ const TURNS = 4;
  * The boot behind the knee of a kneel, as far as it is down on it (`onToes`): the shin turns about the knee until
  * the boot, turned at the ankle only as far as `levelToes` will have it, stands on its toes. Laid lower,
  * the boot had to fold under the shin by 47-79° to stay out of the ground (G-2061).
- * Out of the ground it comes all the way, down onto it only as far as it kneels.
+ * Out of the ground it comes all the way, down onto it only as far as it kneels and is not on its way in a step (`liftedToes`).
  */
 export const standOnToes = (rig: CharacterRig): void => {
   const kneel = onToes(rig);
   if (kneel < 1e-3) return;
+  const down = kneel * (1 - liftedToes(rig));
   const soles = solesOf(rig);
   const sole = soles.feet[1];
   const { y, z } = sole.shin;
@@ -306,7 +307,7 @@ export const standOnToes = (rig: CharacterRig): void => {
     const low = foot.ankle + bootUnder(sole, turnOff(sole) * (1 - kneel));
     // How fast the ankle goes up as the shin turns about the knee: hardly at all under a shin within 20° of upright, which is turned the less for it.
     const lifts = up.z * y - up.y * z;
-    const by = (low * (low < 0 ? -1 : -kneel) * lifts) / Math.max(lifts * lifts, (y * y + z * z) / 9);
+    const by = (low * (low < 0 ? -1 : -down) * lifts) / Math.max(lifts * lifts, (y * y + z * z) / 9);
     turn += by;
     const [c, s] = [Math.cos(by), Math.sin(by)];
     up.set(up.x, up.y * c + up.z * s, up.z * c - up.y * s);

@@ -2,6 +2,7 @@ import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { solesOf } from "../soles";
 import { tipToes } from "../toes-up";
+import { CROUCH_LEGS } from "./crouch-legs.generated";
 import { crouchWeights } from "./crouch-walk";
 import { ankleOf, ankleTipped, bootLow, hipOf, hipsAt, moveAnkle } from "./ground";
 import type { LegClip } from "./leg-clip";
@@ -33,6 +34,8 @@ const ROLLS = 0.7;
 /** The clips drag a foot along the ground in some of the ways. Gone over it faster than the first of these (leg lengths a loop) a boot is off it, over the second by so much (leg lengths). */
 const DRAGS = [0.6, 1.8] as const;
 const CLEARS = 0.032;
+/** Ahead to the right the left one is dragged all of its way. */
+const CLEARS_RIGHT = 0.055;
 
 const smooth = (v: number): number => {
   const k = Math.min(1, Math.max(0, v));
@@ -46,6 +49,7 @@ const rowsOf = (clip: LegClip): FootRows => {
     const [x, up, z] = [0, 1, 2].map((a) => clip.legs[at + 9 + a]! - clip.legs[at + 6 + a]!) as [number, number, number];
     return Math.atan2(up, Math.hypot(x, z));
   };
+  const clears = clip === CROUCH_LEGS.crouchFwdRight ? CLEARS_RIGHT : CLEARS;
   const feet = ([0, 1] as const).map((side) => {
     const ankle = frames.map((f) => y(f, side * 4 + 2));
     const toe = frames.map((f) => y(f, side * 4 + 3));
@@ -65,7 +69,7 @@ const rowsOf = (clip: LegClip): FootRows => {
     };
     const lift = frames.map((f) => {
       const heel = ankle[f]! - stands - (HEEL * Math.sin(tip[f]!) - SOLE * (1 - Math.cos(tip[f]!)));
-      return Math.max(CLEARS * smooth((over(f) - DRAGS[0]) / (DRAGS[1] - DRAGS[0])), tip[f]! > 0 ? heel : Math.min(heel, toe[f]! - ground));
+      return Math.max(clears * smooth((over(f) - DRAGS[0]) / (DRAGS[1] - DRAGS[0])), tip[f]! > 0 ? heel : Math.min(heel, toe[f]! - ground));
     });
     return { stands, lift, tip: tip.map((v) => Math.max(-ROLLS, v)) };
   });

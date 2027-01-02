@@ -13,6 +13,7 @@ import { treadCrouched } from "./crouch-feet";
 import { stepRound } from "./crouch-turn";
 import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
+import { followFeet } from "./kneel-stop";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
 import { footUnder, levelToes, plantFeet, standOn, standOnToes, treadGround, turnOverFeet } from "./ground";
@@ -28,7 +29,7 @@ import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from 
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
-import { putOnToes } from "../toes-up";
+import { liftToes, putOnToes } from "../toes-up";
 
 export { type BodyFrame, sampleBody } from "./body-sample";
 
@@ -326,6 +327,7 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
   // Under way, the hips and the boots are as high as the walk has them (`crouch-feet.ts`).
   treadCrouched(rig, dt, low * (1 - kneelShown(rig)));
+  if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
   return x;
 };
 
@@ -370,6 +372,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   // Nor does it kneel.
   putOnToes(rig, 0);
+  liftToes(rig, 0);
   // Nor does it tilt the head sideways (an activity does, after this).
   rig.head.rotation.z = 0;
   for (const h of [rig.wristL, rig.wristR]) if (!h.rotationQuaternion) h.rotation.setAll(0);
