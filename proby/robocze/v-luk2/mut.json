@@ -1,0 +1,11 @@
+{"opis":"v-luk2: wlasne mutacje kontrolera","testy":["packages/sim/test/traffic-narrows.test.ts","packages/sim/test/traffic-narrows-drive.test.ts","packages/sim/test/traffic-route-memories.test.ts"],"mutacje":[
+{"nazwa":"w1 skret wlasny nie wylacza","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"if (turnsOut(self, n.to - st.s) || turnsOut(o, n.oTo - ot.s)) continue;","zamiana":"if (turnsOut(o, n.oTo - ot.s)) continue;"},
+{"nazwa":"w2 skret drugiego nie wylacza","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"if (turnsOut(self, n.to - st.s) || turnsOut(o, n.oTo - ot.s)) continue;","zamiana":"if (turnsOut(self, n.to - st.s)) continue;"},
+{"nazwa":"w3 ujemne miejsce przed odcinkiem","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"Math.max(0, mine - STOP_SHORT)","zamiana":"(mine - STOP_SHORT)"},
+{"nazwa":"w4 stojacy konczy na pierwszym miejscu","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"room = stands ? 0 : (room ?? Infinity);\n      continue;","zamiana":"return stands ? 0 : Infinity;"},
+{"nazwa":"w5 wpuszczony kasuje wczesniejsze czekanie","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"room = stands ? 0 : (room ?? Infinity);","zamiana":"room = stands ? 0 : Infinity;"},
+{"nazwa":"w6 miejsce liczone z pasa czekajacego","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"const inMine = theirs < STOP_SHORT && inWay(o, self, n.to);","zamiana":"const inMine = theirs < STOP_SHORT && inWay(self, o, n.oTo);"},
+{"nazwa":"w7 skrecajacy odcinek tez waski","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"b.least <= ONCOMING && b.most < 0)","zamiana":"b.least <= ONCOMING && b.most < 0.5)"},
+{"nazwa":"w8 pamiec nie slucha opuszczonych kafli","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"  leftCheck();\n","zamiana":""},
+{"nazwa":"w9 zasieg waskiego z reakcja","plik":"packages/sim/src/systems/traffic-yield.ts","tekst":"roomBeforeNarrow(self, o, reach, live)","zamiana":"roomBeforeNarrow(self, o, reach / 2, live)"},
+{"nazwa":"w10 kierowca pyta tylko o kolumne bez drugiego","plik":"packages/sim/src/systems/traffic-narrows.ts","tekst":"v.v > 0 && v.s > s","zamiana":"v.v > 1 && v.s > s"}]}

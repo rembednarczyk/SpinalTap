@@ -1,2 +1,3 @@
 2267|/home/user/SpinalTap/.claude/worktrees/luk
 2268|/home/user/SpinalTap/.claude/worktrees/kop-sprint
+2269|/home/user/SpinalTap/.claude/worktrees/obejscie
