@@ -56,16 +56,16 @@ export const doorOf = (car: Parked, d: CrewDoor): Flat => inFrame(car, (bodySpec
 
 const standingAs = (car: Car): Parked => ({ x: car.position.x, z: car.position.z, yaw: attitude(car.car.q).yaw });
 
-/** The door of the man of seat `seat` of the car `car` where it stands. */
-export const doorNow = (ctx: SimContext, car: Car, seat: number): CrewDoor => crewDoor(ctx, standingAs(car), car.position.y, seat);
+/** The door of the man of seat `seat` of the car `car` where it stands, as `crewDoor`. */
+export const doorNow = (ctx: SimContext, car: Car, seat: number, clear?: (d: CrewDoor) => boolean): CrewDoor => crewDoor(ctx, standingAs(car), car.position.y, seat, clear);
 
 /**
  * The one he gets in by: with a car standing so near that he is pushed off where its clip starts, the other side's (G-2366). He
- * got out before it came, and walked at that place for good.
+ * got out before it came, and walked at that place for good. Their own car, over a body's radius off it, is no matter.
  */
 export const doorIn = (ctx: SimContext, car: Car, seat: number): CrewDoor => {
-  const by: Gap[] = standingCars(ctx, floorOf(car), car.id).map((c) => pushGap(c, c.yaw, c.hx, c.hz));
-  return crewDoor(ctx, standingAs(car), car.position.y, seat, (d) => by.every((g) => g(inBy(car, d)) >= BODY_RADIUS));
+  const by: Gap[] = standingCars(ctx, floorOf(car)).map((c) => pushGap(c, c.yaw, c.hx, c.hz));
+  return doorNow(ctx, car, seat, (d) => by.every((g) => g(inBy(car, d)) >= BODY_RADIUS));
 };
 
 /** How far what goes on at `d` lies from where it does at that side's front door, in the world. */

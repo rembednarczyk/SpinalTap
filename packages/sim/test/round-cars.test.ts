@@ -180,7 +180,7 @@ describe("the walk round the cars standing on the way", () => {
   });
 
   it("waits at a place by a car she is in that he gets to, with the nearest walled in, and off a car's corner (G-2365)", () => {
-    const walled = [wall(-2.4, 2.4, 3.6, 3.8), wall(-2.4, -1.7, 1.5, 3.8), wall(1.7, 2.4, 1.5, 3.8)];
+    const walled = [wall(-2.4, 2.4, 3.6, 3.8), ...[-1, 1].flatMap((k) => [wall(Math.min(1.9 * k, 2.4 * k), Math.max(1.9 * k, 2.4 * k), 0.5, 3.8), wall(Math.min(1.6 * k, 2.4 * k), Math.max(1.6 * k, 2.4 * k), -0.5, 0.5)])];
     const { p } = walk(ctxWith(car(0, 0), ...walled), { x: -1, z: -7 }, { x: 0, z: 2 });
     expect(p).toEqual({ x: expect.closeTo(-1.45, 1), z: expect.closeTo(-2.75, 1) });
     // With none walled in, at the nearest; where the next car's corner pushes him off that, at the one beside it.

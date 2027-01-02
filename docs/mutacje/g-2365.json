@@ -2,7 +2,8 @@
  "opis": "Wróg przy szparze między autami (G-2365) i wsiadanie do zastawionego radiowozu (G-2366): czekanie, wylot, drzwi, limit, progi w obie strony",
  "testy": [
   "packages/sim/test/round-cars.test.ts",
-  "packages/sim/test/police-crew-blocked.test.ts"
+  "packages/sim/test/police-crew-blocked.test.ts",
+  "packages/sim/test/police-crew-fence.test.ts"
  ],
  "mutacje": [
   {
@@ -140,16 +141,6 @@
    "plik": "packages/sim/src/world/police-doors.ts",
    "tekst": "by.every((g) => g(inBy(car, d)) >= BODY_RADIUS)",
    "zamiana": "true",
-   "testy": [
-    "packages/sim/test/police-crew-blocked.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "G-2366 własny wóz zastawia drzwi",
-   "plik": "packages/sim/src/world/police-doors.ts",
-   "tekst": "standingCars(ctx, floorOf(car), car.id)",
-   "zamiana": "standingCars(ctx, floorOf(car))",
    "testy": [
     "packages/sim/test/police-crew-blocked.test.ts"
    ],
