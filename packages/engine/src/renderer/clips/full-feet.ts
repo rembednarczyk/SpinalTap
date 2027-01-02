@@ -210,7 +210,7 @@ export const fullFeet = (rig: CharacterRig, dt: number): void => {
   const body = fullBodyOf(rig);
   if (!shown || !body || rig.dying !== null) return void sunk.delete(rig);
   const high = rig.body.position.y;
-  const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!) * smooth(1 - calmLeft(rig), FOOTS);
+  const w = Math.max(shown.w[FOOT]!, shown.w[FOOT + 1]!) * smooth(1 - calmLeft(rig), FOOTS) * (1 - shown.free);
   feetAsClip(rig, shown, body, w, dt);
   riseSlowly(rig, shown, body, rig.body.position.y - high, w, dt);
 };
