@@ -319,7 +319,7 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
  */
 const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
   const c = Math.min(1, Math.max(0, crouch));
-  const stops = kneelsNow(rig, speed, dt, c >= 0.5 && left > 0.99 && !rig.cover);
+  const stops = kneelsNow(rig, speed, dt, c >= 0.5 && left > 0.99 && !rig.cover && stillTarget(rig, 0) > 0.99);
   const x = layCrouch(rig, dt, c, stillTarget(rig, stops ? 0 : speed), freeArms(rig), stood, stops);
   // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
   stepRound(rig, dt, kneelShown(rig) * left);

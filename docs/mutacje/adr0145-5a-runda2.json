@@ -28,8 +28,8 @@
     {
       "nazwa": "klęk przy wysokiej osłonie",
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": " && !rig.cover);",
-      "zamiana": ");",
+      "tekst": " && !rig.cover &&",
+      "zamiana": " &&",
       "oczekiwanie": "pada"
     },
     {
