@@ -178,149 +178,39 @@ test.describe("the city in TPP, one game", () => {
 
 });
 
-/**
- * ADR-0128 stage 2: the market's shopper on Plac Litewski by day, her shopping in her hands as she walks between the
- * benches, from a fixed camera ahead of her. A game of its own, so the shot does not hang on the scenes before it: the
- * player is put on the square at 21:00, its passers-by come in on its benches; at 10:21 the shopper is on the leg with her
- * shopping (`marketStop`) and sets off. Found by what she does (`doing()`), all in one call of the page. The figures run on
- * the simulation's clock and the film grain holds (`simClock`): the frozen game draws them the same each frame and each run
- * (the walk no longer hangs on the seconds a frame takes under SwiftShader), checked by a second shot.
- */
-test.describe("the market on Plac Litewski by day, one game", () => {
-  let page: Page;
-  test.beforeAll(async ({ browser }, info) => {
-    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
-    await startTpp(page, "/?seed=3&models=off");
-  });
-  test.afterAll(async () => {
-    await page?.close();
-  });
-
-  test("a shopper with her bag matches the approved snapshot", async () => {
-    const shot = await page.evaluate(async () => {
-      const s = window.__seki!;
-      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-      s.simClock!(true);
-      // Onto the square at night (the game starts on the deptak): its passers-by come in on their benches.
-      await s.tilesAt(128, -30);
-      s.teleport(128, -30, Math.PI);
-      s.step(5);
-      // From 21:00:00 to the second, the world rebuilt as a load would: the steps the game ran in real time before the
-      // freeze (their number depends on the machine) left the clock some seconds past the minute, which the wait command
-      // (whole minutes) kept, and the shot hung on the machine (G-1732). A step brings the night's passers-by in, then the
-      // wait: a jump straight to 10:21, or a wait in the jump's first step, puts the shopper at her leg's end, standing.
-      s.jump({ clock: { seconds: 21 * 3600 } });
-      s.step(1);
-      s.wait(13 * 60 + 21);
-      let shopper: ReturnType<typeof s.doing>[number] | undefined;
-      for (let i = 0; i < 20 && !shopper; i++) {
-        s.step(i === 0 ? 1 : 15);
-        shopper = s.doing().find((d) => d.activity === "carry_bag" && d.speed > 0.3);
-      }
-      if (!shopper) return null;
-      // Her way from one more step; the camera ahead of her on it, a little to the side, at eye height.
-      const { id, x: x0, z: z0 } = shopper;
-      s.step(1);
-      const { x, y, z } = s.doing().find((d) => d.id === id) ?? shopper;
-      const len = Math.hypot(x - x0, z - z0) || 1;
-      const [dx, dz] = [(x - x0) / len, (z - z0) / len];
-      s.view({ x: x + dx * 4.5 - dz * 1.6, y: y + 1.6, z: z + dz * 4.5 + dx * 1.6 }, { x, y: y + 0.9, z });
-      // Two frames without time bring her rig and her shopping in; half a second on, in one frame, they blend in.
-      const shown = s.frames!();
-      while (s.frames!() < shown + 2) await frame();
-      s.step(30);
-      const from = s.frames!();
-      while (!(s.frames!() > from && s.citySettled())) await frame();
-      const settled = s.frames!();
-      while (s.frames!() < settled + 2) await frame();
-      const first = s.capture!();
-      const later = s.frames!();
-      while (s.frames!() < later + 1) await frame();
-      // The same shot a frame on: under the snapshot's threshold (0.2) nothing moves in a frozen game with the figures on its clock.
-      const pixels = async (url: string) => {
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        const c = new OffscreenCanvas(img.width, img.height).getContext("2d")!;
-        c.drawImage(img, 0, 0);
-        return c.getImageData(0, 0, img.width, img.height).data;
-      };
-      const [a, b] = [await pixels(first), await pixels(s.capture!())];
-      let moved = 0;
-      for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!)) > 51) moved++;
-      return { first, moved: moved / (a.length / 4) };
-    });
-    expect(shot).not.toBeNull();
-    // The signs' flicker and the skyline's lights still run on the frames' clock: a few pixels far off (some 10 of 921 600).
-    expect(shot!.moved).toBeLessThan(0.0005);
-    expect(Buffer.from(shot!.first.slice(shot!.first.indexOf(",") + 1), "base64")).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
-  });
-});
-
-/**
- * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b) at 22:00 in clear weather, from a fixed camera
- * on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules, in the whole of the full look: the only frame whose
- * shaders of that look a browser compiles (G-2259), so one that does not compile fails it at once, however little of the frame
- * it draws. A frozen game of its own, not the reference still: that one puts its own camera back as its screen changes. The game
- * starts before the test, as for the scenes above: on CI the title and the new game took 52-63 s of the 90, and the shot did not
- * fit in the rest (#2094). At 640 x 360: at 1280 x 720 the full look makes the start 1.4 times and the shot 1.5 times as
- * long, and the shot of the fronts alone already took 66 s of the 90 on the slow runners.
- */
-test.describe("the superstructures of 2077, one game", () => {
-  let page: Page;
-  /** Fails with the browser's words for a shader that does not compile: the game waits for it, and the test would only run out of time. */
-  let broken: Promise<never>;
-  test.beforeAll(async ({ browser }, info) => {
-    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: { width: 640, height: 360 } });
-    broken = new Promise((_, fail) => page.on("console", (m) => { if (/SHADER ERROR/.test(m.text())) fail(new Error(m.text().slice(0, 500))); }));
-    broken.catch(() => {});
-    await Promise.race([startTpp(page, "/?seed=3&models=off&look=full,elewacje&weather=clear"), broken]);
-  });
-  test.afterAll(async () => {
-    await page?.close();
-  });
-
-  test("the superstructures of 2077 over Neon Koi match the approved snapshot", async () => {
-    const shot = await Promise.race([broken, page.evaluate(async () => {
-      const s = window.__seki!;
-      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-      s.simClock!(true);
-      // She stands aside, out of the camera's way.
-      s.teleport(331.5, -72, 0);
-      s.jump({ clock: { seconds: 22 * 3600 } });
-      s.step(1);
-      s.view({ x: 330, y: 0.9, z: -74 }, { x: 312, y: 17.8, z: -97 });
-      const from = s.frames!();
-      while (!(s.frames!() > from && s.citySettled())) await frame();
-      return { png: s.capture!(), camera: s.camera!() };
-    })]);
-    expect(shot.camera.x, "the camera stands where it was put").toBeCloseTo(330, 1);
-    expect(shot.camera.pitch, "and looks up at the roofs").toBeLessThan(-0.3);
-    expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
-  });
-});
-
-/**
- * ADR-0134 stage 1: the street's cars at night with their dipped beams on (after PodRcr's headlights: a soft cone from each
- * lamp, a pool of light on the road ahead, a glare on the glass looking at the camera). Aleja Tysiąclecia on Podzamcze at
- * 22:00:03, the game frozen on the simulation's clock: one car named by its lane and index (`NIGHT_CAR`), which the
- * timetable puts 11 m from the player, and the camera 16 m ahead of it, to its side, looking back at it. Nothing in the
- * frame comes of how the traffic drove before (#1894: the car with the most cars round it after three minutes of driving
- * was a different car whenever the traffic changed). The frame's draw calls and time go to the report (no budget of its own).
- */
 const NIGHT_CAR = { lane: "Aleja Tysiąclecia#podzamcze-0-0.5:0>Aleja Unii Lubelskiej#podzamcze-2-0.3:0", index: 7, x: 806.15, z: 333.81 };
 
-test.describe("the cars' headlights at night, one game", () => {
+/** The size of the shots, and the small one their game starts and settles at (G-2215). */
+const SHOT = { width: 1280, height: 720 };
+const SETTLING = { width: 320, height: 180 };
+
+/**
+ * The cars at night and the shopper by day share one game (G-1440), the cars first: the timetables run on the day as well
+ * as the hour, and on the night after the shopper's morning the named car is elsewhere. Her scene puts the world back to
+ * 21:00 itself (`jump`), and either runs alone as well. It settles at 320 x 180, and only its two shots are drawn whole
+ * (G-2215): a frame of the square at 1280 x 720 takes SwiftShader 4-6 s of all four cores on CI's machines, and the scene
+ * drew some eight of them.
+ */
+test.describe("the cars at night and the shopper by day, one game", () => {
   let page: Page;
   test.beforeAll(async ({ browser }, info) => {
-    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: SETTLING });
     await startTpp(page, "/?seed=3&models=off");
   });
   test.afterAll(async () => {
     await page?.close();
   });
 
+  /**
+   * ADR-0134 stage 1: the street's cars at night with their dipped beams on (after PodRcr's headlights: a soft cone from each
+   * lamp, a pool of light on the road ahead, a glare on the glass looking at the camera). Aleja Tysiąclecia on Podzamcze at
+   * 22:00:03, the game frozen on the simulation's clock: one car named by its lane and index (`NIGHT_CAR`), which the
+   * timetable puts 11 m from the player, and the camera 16 m ahead of it, to its side, looking back at it. Nothing in the
+   * frame comes of how the traffic drove before (#1894: the car with the most cars round it after three minutes of driving
+   * was a different car whenever the traffic changed). The frame's draw calls and time go to the report (no budget of its own).
+   */
   test("the avenue's traffic at night matches the approved snapshot", async () => {
+    await page.setViewportSize(SHOT);
     const shot = await page.evaluate(async (named) => {
       const s = window.__seki!;
       const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
@@ -364,6 +254,126 @@ test.describe("the cars' headlights at night, one game", () => {
     record("noc-ruch", { ...shot.perf, cars: shot.cars, frames: shot.frames, frameMs: shot.frameMs });
     expect(shot.perf.byName["vehicle-beams"] ?? 0, "the beams drawn").toBeGreaterThan(0);
     expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("noc-reflektory.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+  });
+
+  /**
+   * ADR-0128 stage 2: the market's shopper on Plac Litewski by day, her shopping in her hands as she walks between the
+   * benches, from a fixed camera ahead of her. Nothing in the shot hangs on the scenes before it: the player is put on the
+   * square at 21:00, its passers-by come in on its benches; at 10:21 the shopper is on the leg with her shopping
+   * (`marketStop`) and sets off. Found by what she does (`doing()`), all in one call of the page. The figures run on the
+   * simulation's clock and the film grain holds (`simClock`): the frozen game draws them the same each frame and each run
+   * (the walk no longer hangs on the seconds a frame takes under SwiftShader), checked by a second shot.
+   */
+  test("a shopper with her bag matches the approved snapshot", async () => {
+    await page.setViewportSize(SETTLING);
+    const found = await page.evaluate(async () => {
+      const s = window.__seki!;
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      s.simClock!(true);
+      // Onto the square at night (the game starts on the deptak): its passers-by come in on their benches.
+      await s.tilesAt(128, -30);
+      s.teleport(128, -30, Math.PI);
+      s.step(5);
+      // From 21:00:00 to the second, the world rebuilt as a load would: the steps the game ran in real time before the
+      // freeze (their number depends on the machine) left the clock some seconds past the minute, which the wait command
+      // (whole minutes) kept, and the shot hung on the machine (G-1732). A step brings the night's passers-by in, then the
+      // wait: a jump straight to 10:21, or a wait in the jump's first step, puts the shopper at her leg's end, standing.
+      s.jump({ clock: { seconds: 21 * 3600 } });
+      s.step(1);
+      s.wait(13 * 60 + 21);
+      let shopper: ReturnType<typeof s.doing>[number] | undefined;
+      for (let i = 0; i < 20 && !shopper; i++) {
+        s.step(i === 0 ? 1 : 15);
+        shopper = s.doing().find((d) => d.activity === "carry_bag" && d.speed > 0.3);
+      }
+      if (!shopper) return false;
+      // Her way from one more step; the camera ahead of her on it, a little to the side, at eye height.
+      const { id, x: x0, z: z0 } = shopper;
+      s.step(1);
+      const { x, y, z } = s.doing().find((d) => d.id === id) ?? shopper;
+      const len = Math.hypot(x - x0, z - z0) || 1;
+      const [dx, dz] = [(x - x0) / len, (z - z0) / len];
+      s.view({ x: x + dx * 4.5 - dz * 1.6, y: y + 1.6, z: z + dz * 4.5 + dx * 1.6 }, { x, y: y + 0.9, z });
+      // Two frames without time bring her rig and her shopping in; half a second on, in one frame, they blend in.
+      const shown = s.frames!();
+      while (s.frames!() < shown + 2) await frame();
+      s.step(30);
+      const from = s.frames!();
+      while (!(s.frames!() > from && s.citySettled())) await frame();
+      return true;
+    });
+    expect(found, "a shopper walking with her shopping").toBe(true);
+    await page.setViewportSize(SHOT);
+    const shot = await page.evaluate(async (width) => {
+      const s = window.__seki!;
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      // A whole frame at the shot's size, and the city settled in it. The canvas follows the window some frames later.
+      while (document.querySelector("canvas")!.width !== width) await frame();
+      const from = s.frames!();
+      while (!(s.frames!() > from && s.citySettled())) await frame();
+      const first = s.capture!();
+      const later = s.frames!();
+      while (s.frames!() < later + 1) await frame();
+      // The same shot a frame on: under the snapshot's threshold (0.2) nothing moves in a frozen game with the figures on its clock.
+      const pixels = async (url: string) => {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const c = new OffscreenCanvas(img.width, img.height).getContext("2d")!;
+        c.drawImage(img, 0, 0);
+        return c.getImageData(0, 0, img.width, img.height).data;
+      };
+      const [a, b] = [await pixels(first), await pixels(s.capture!())];
+      let moved = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!)) > 51) moved++;
+      return { first, moved: moved / (a.length / 4) };
+    }, SHOT.width);
+    // The signs' flicker and the skyline's lights still run on the frames' clock: a few pixels far off (some 10 of 921 600).
+    expect(shot.moved).toBeLessThan(0.0005);
+    expect(Buffer.from(shot.first.slice(shot.first.indexOf(",") + 1), "base64")).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+  });
+});
+
+/**
+ * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b) at 22:00 in clear weather, from a fixed camera
+ * on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules, in the whole of the full look: the only frame whose
+ * shaders of that look a browser compiles (G-2259), so one that does not compile fails it at once, however little of the frame
+ * it draws. A frozen game of its own, not the reference still: that one puts its own camera back as its screen changes. The game
+ * starts before the test, as for the scenes above: on CI the title and the new game took 52-63 s of the 90, and the shot did not
+ * fit in the rest (#2094). At 640 x 360: at 1280 x 720 the full look makes the start 1.4 times and the shot 1.5 times as
+ * long, and the shot of the fronts alone already took 66 s of the 90 on the slow runners.
+ */
+test.describe("the superstructures of 2077, one game", () => {
+  let page: Page;
+  /** Fails with the browser's words for a shader that does not compile: the game waits for it, and the test would only run out of time. */
+  let broken: Promise<never>;
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: { width: 640, height: 360 } });
+    broken = new Promise((_, fail) => page.on("console", (m) => { if (/SHADER ERROR/.test(m.text())) fail(new Error(m.text().slice(0, 500))); }));
+    broken.catch(() => {});
+    await Promise.race([startTpp(page, "/?seed=3&models=off&look=full,elewacje&weather=clear"), broken]);
+  });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("the superstructures of 2077 over Neon Koi match the approved snapshot", async () => {
+    const shot = await Promise.race([broken, page.evaluate(async () => {
+      const s = window.__seki!;
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      s.simClock!(true);
+      // She stands aside, out of the camera's way.
+      s.teleport(331.5, -72, 0);
+      s.jump({ clock: { seconds: 22 * 3600 } });
+      s.step(1);
+      s.view({ x: 330, y: 0.9, z: -74 }, { x: 312, y: 17.8, z: -97 });
+      const from = s.frames!();
+      while (!(s.frames!() > from && s.citySettled())) await frame();
+      return { png: s.capture!(), camera: s.camera!() };
+    })]);
+    expect(shot.camera.x, "the camera stands where it was put").toBeCloseTo(330, 1);
+    expect(shot.camera.pitch, "and looks up at the roofs").toBeLessThan(-0.3);
+    expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
   });
 });
 

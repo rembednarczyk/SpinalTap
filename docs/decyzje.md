@@ -977,3 +977,8 @@ Użytkownik po arkuszu i dwóch filmach, dosłownie: „Zgoda na 1 2 i 3”. Pyt
 **Ciało Seki, dwie uwagi po przyjęciu arkusza (użytkownik, 02.01.2027):** „majtki powinny być od tyłu bardziej wycięte (odsłaniać dolne części pośladków) - zrób bez agenta”: krój z tyłu jak na wzorze, zrobione w #2277. „Jak teraz sprawić, aby na ciele były rozróżnialne zgięcia i kształty ciała a nie beżowa bryła?”, po propozycji mapy cienia, cienkich linii i ciepłego koloru stawów: „Tak, zrób próbę rysunku ciała Seki”. To próba (ADR-0132 E14a2): arkusz idzie do użytkownika, zanim cokolwiek wejdzie do gry.
 
 **Tułów i ręce w kucki (użytkownik, 02.01.2027):** „Czy przy nowym kucaniu tors jest dalej sztywny?”, po propozycji osobnego etapu: „Tak, dodaj tułów i ręce w kucki zaraz po nogach”. Etap 5d ADR-0145, film przed wejściem do gry; nogi (5a) wchodzą wcześniej, bez czekania na niego.
+
+**Rysunek ciała i upadki (użytkownik, 02.01.2027, po arkuszu 3 i filmie 3):** „1. Tak + jeszcze dołki pod pośladkami z cieniem wraz z krągłością tych pośladków jak na referencji”: czwarta runda rysunku (ADR-0132 E14a2); fałd pod pośladkiem z cieniem i kształt z boku mierzone do arkusza wzoru, nie mocniej niż na nim, ubrana Seki bez zmian.
+
+## Ruch ma swoje miejsce (02.01.2027)
+Użytkownik, dosłownie: „2. Tak - przy okazji spraw, aby postacie jakby "nie ślizgały się w miejscu" jak ktoś się przewraca to leci do przodu, a nie pod siebie. Dotyczy zapewne wszystkich animacji - niech każdy dostaje tyle miejsca ile potrzebuje”. Zgoda na czwartą rundę upadków (ADR-0145 5b) i nowa zasada dla wszystkich ruchów: symulacja przesuwa postać o drogę ruchu. ADR-0148, etapy R1-R5; upadki pierwsze. Złote ślady mogą się z tego powodu zmienić. Filmy przed wejściem do gry jak dotąd.
