@@ -1,5 +1,20 @@
+diff --git a/packages/engine/src/renderer/mapcity/lantern-shader.ts b/packages/engine/src/renderer/mapcity/lantern-shader.ts
+index 5b7b71a88..e2a298609 100644
+--- a/packages/engine/src/renderer/mapcity/lantern-shader.ts
++++ b/packages/engine/src/renderer/mapcity/lantern-shader.ts
+@@ -34,8 +34,8 @@ export const LANTERN_LOOK = {
+   /** Vermilion, the one colour with little green and less blue, would go coral in cream: this share of the cream, and its own edge. */
+   ember: { green: 0.4, blue: 0.2, white: 0.65, edge: 0.72 },
+   /** By day the glass of a lamp that is out, of its light at night; how much brighter its middle is than its edge. */
+-  day: 0.62,
+-  noon: 0.35,
++  day: 0.85,
++  noon: 0.55,
+ } as const;
+ 
+ const L = LANTERN_LOOK;
 diff --git a/packages/engine/test/lantern-light.test.ts b/packages/engine/test/lantern-light.test.ts
-index 7fd2f0585..66f839593 100644
+index 7fd2f0585..7cadbec8c 100644
 --- a/packages/engine/test/lantern-light.test.ts
 +++ b/packages/engine/test/lantern-light.test.ts
 @@ -33,31 +33,33 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
@@ -21,8 +36,8 @@ index 7fd2f0585..66f839593 100644
 +    expect(flat(20.5)).toBeGreaterThan(0.005);
 +    expect(flat(22.1)).toBeLessThan(0.004);
 +    expect(edge(16)).toBeGreaterThan(edge(10.9) * 1.5);
-+    // 92%: by day, at 40 m, of half the colour with 35% by half its heart.
-+    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.1081, 0.3243, 0.5405, 0.62].map((v) => expect.closeTo(v, 4)));
++    // 92%: by day, at 40 m, of half the colour with 55% by half its heart.
++    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.1173, 0.3519, 0.5865, 0.85].map((v) => expect.closeTo(v, 4)));
    });
  
    it("is dimmer on the panes seen aslant, from 72% at a fifth to whole at nine tenths, only where it has no frame", () => {
@@ -42,7 +57,7 @@ index 7fd2f0585..66f839593 100644
    it("has a heart a little under the middle close by, paler from 18 m and one light from 35", () => {
      /** The heart's share, told by day by the 15% it is brighter by. */
 -    const heart = (uv: readonly number[], dist: number) => (pane([1, 1, 1], uv, dist, 1, 0)[0]! / (dist > 17 ? 0.46 : 0.5) - 1) / 0.15;
-+    const heart = (uv: readonly number[], dist: number) => (pane([1, 1, 1], uv, dist, 1, 0)[0]! / (0.5 * (1 - 0.08 * past(dist))) - 1) / 0.35;
++    const heart = (uv: readonly number[], dist: number) => (pane([1, 1, 1], uv, dist, 1, 0)[0]! / (0.5 * (1 - 0.08 * past(dist))) - 1) / 0.55;
 +    // How far it has gone over from its frame to one even light.
 +    const past = (dist: number) => { const t = Math.min(1, Math.max(0, (dist - 11) / 11)); return t * t * (3 - 2 * t); };
      const [near, high, low, aside] = [[0.5, 0.47], [0.5, 0.88], [0.5, 0.12], [0.85, 0.47]];
@@ -58,14 +73,14 @@ index 7fd2f0585..66f839593 100644
 -    expect([[0.39, 0.1], [0.41, 0.1], [0.3, 0.19], [0.3, 0.21]].map(([g, b]) => foot(g!, b!) / (1 + 0.15 * 0.2763))).toEqual([0.72, 0.5, 0.72, 0.5].map((v) => expect.closeTo(v, 3)));
 -    // Its heart takes 19% of cream.
 -    expect(pane([1, 0.3, 0.1], [0.5, 0.47], NIGH)[2]).toBeCloseTo(1.2 * (0.1 + 0.19 * 0.763), 3);
-+    expect([[0.39, 0.1], [0.41, 0.1], [0.3, 0.19], [0.3, 0.21]].map(([g, b]) => foot(g!, b!) / (1 + 0.35 * 0.2763))).toEqual([0.72, 0.5, 0.72, 0.5].map((v) => expect.closeTo(v, 3)));
++    expect([[0.39, 0.1], [0.41, 0.1], [0.3, 0.19], [0.3, 0.21]].map(([g, b]) => foot(g!, b!) / (1 + 0.55 * 0.2763))).toEqual([0.72, 0.5, 0.72, 0.5].map((v) => expect.closeTo(v, 3)));
 +    // Its heart takes 25% of cream.
 +    expect(pane([1, 0.3, 0.1], [0.5, 0.47], NIGH)[2]).toBeCloseTo(1.2 * (0.1 + 0.247 * 0.763), 3);
    });
  
    it("is lit by the lamps' own hour, and a phone's quad has no side to it", () => {
 diff --git a/packages/engine/test/lantern-look.test.ts b/packages/engine/test/lantern-look.test.ts
-index b130e7520..4342c5fd8 100644
+index b130e7520..8193112a8 100644
 --- a/packages/engine/test/lantern-look.test.ts
 +++ b/packages/engine/test/lantern-look.test.ts
 @@ -163,7 +163,7 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
@@ -73,7 +88,7 @@ index b130e7520..4342c5fd8 100644
    });
  
 -  it("is out by day: glass of its own colour alone, half of its light at night", () => {
-+  it("is out by day: glass of its own colour alone, 62% of its light at night", () => {
++  it("is out by day: glass of its own colour alone, 85% of its light at night", () => {
      const day = { intensity: 0.45, neonGain: 1 };
      const [noon, night] = [light([0.5, 0.45], day), light([0.5, 0.45])];
      const red = hexColor(RED);

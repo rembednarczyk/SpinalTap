@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/cien-resztki; export VITEST_MAX_WORKERS=2
+timeout 580 /home/user/bin/seki-heavy timeout 560 pnpm exec vitest run packages/engine/test/{head-steps,crowd,sheet-head,sheet-cast,sheet-ink,sheet-light-pixel,sheet-wiring,sheet-tones,sheet-outline,sheet-neon-pixel,painted-ink,leaf-wind-wiring,gbuffer-formats,preview-warm,renderer-preview-city,frame-work}.test.ts > $1 2>&1
