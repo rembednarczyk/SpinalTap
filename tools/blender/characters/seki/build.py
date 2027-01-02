@@ -12,6 +12,7 @@ sys.path.insert(0, HERE)
 import model  # noqa: E402  (finds the other tools)
 import colours  # noqa: E402
 import facework  # noqa: E402
+import closer  # noqa: E402
 import hairdo  # noqa: E402
 import implants  # noqa: E402
 import jacket  # noqa: E402
@@ -65,6 +66,7 @@ def main():
     jacket.collared(figure, cloth)
     jacket.hidden(figure)
     body = wholebody.made(figure, field, BASE)
+    closer.closer(figure, field)
     runs = wardrobe.counted(figure)
     merged.merged(figure)
     if a.dlonie:
