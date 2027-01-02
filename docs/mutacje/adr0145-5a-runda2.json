@@ -111,7 +111,7 @@
     {
       "nazwa": "tread bez opuszczenia bioder",
       "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
-      "tekst": "* leg), k);",
+      "tekst": "* leg), stands);",
       "zamiana": "* leg), 0);",
       "oczekiwanie": "pada"
     },
@@ -148,6 +148,13 @@
       "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
       "tekst": "sunk * (1 - k))",
       "zamiana": "sunk)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tread opuszcza tylko z chodem",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "* leg), stands);",
+      "zamiana": "* leg), k);",
       "oczekiwanie": "pada"
     }
   ]
