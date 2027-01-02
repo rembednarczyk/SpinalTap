@@ -4,7 +4,7 @@ const OWN_BIAS = "0.0012";
 /**
  * Along the sun a surface runs deeper over the texels the filter reads, the more so the flatter the sun falls on it: past the bias it stood in its own shadow, in crumbs on a
  * smooth thigh (G-2401). So many texels' depth is let go: two and the corner between them that the filter reads, and one for the bend of the surface. What stands off
- * it by a hand's width still casts there, for along so flat a light it is a metre before it.
+ * it by a hand's width still casts there on the map of 2048, for along so flat a light it is a metre before it; on the one of 1024 it takes some 21 cm.
  */
 export const OWN_TEXELS = 4;
 

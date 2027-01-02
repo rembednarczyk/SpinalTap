@@ -31,7 +31,7 @@ const added = (lights: readonly Light[], { d, mark = 0 }: { d: number; mark?: nu
 };
 /** The same of a pixel of the blur. */
 const laid = (blurred: readonly number[], { d, mark = 0 }: { d: number; mark?: number }): number[] => {
-  const read = (sampler: Value): Value => (sampler === 2 ? [d, 0, 0, 1] : sampler === 3 ? [0.5, 0.5, 1, mark] : blurred.map((v) => v / 2));
+  const read = (sampler: Value): Value => (sampler === 2 ? [d, 0, 0, 1] : sampler === 3 ? [0.5, 0.5, 1, mark] : blurred.map((v) => v * (sampler === 0 ? 0.7 : 0.3)));
   const merge = glslProgram(FIGURE_GLOW_FRAGMENT, [], { texture2D: read } as never);
   const [r, g, b, a] = merge.call("main", [], { textureSampler: 0, textureSampler2: 1, depthSampler: 2, normalSampler: 3, offset: 0.85, vUV: [0.5, 0.5], gl_FragColor: [0, 0, 0, 0] } as never).out["gl_FragColor"] as [number, number, number, number];
   return [r * a, g * a, b * a];
@@ -96,6 +96,9 @@ describe("Babylon's glow layer", () => {
     expect(made[1]).toEqual(["textureSampler", "textureSampler2", "depthSampler", "normalSampler"]);
     expect(bound).toEqual(["depthSampler depth", "normalSampler normals", "offset", "offset"]);
     expect(ShaderStore.ShadersStore[glowMapGenerationPixelShader.name]).toContain("GLOW_NEARNESS");
+    // The blur lies on the screen from corner to corner.
+    const corner = (x: number, y: number) => glslProgram(ShaderStore.ShadersStore["seekiFigureGlowVertexShader"]!.replace(/^(attribute|varying).*$/gm, "")).call("main", [], { position: [x, y], vUV: [0, 0], gl_Position: [0, 0, 0, 0] } as never).out;
+    expect([corner(-1, -1)["vUV"], corner(1, 1)["vUV"], corner(1, -1)["gl_Position"]]).toEqual([[0, 0], [1, 1], [1, -1, 0, 1]]);
   });
   it("is Babylon's own in the shading from before, and on a phone, which has no such buffer", () => {
     for (const { near, dark, made, bound } of [layer(false, "medium"), layer(true, "low")]) expect([near, dark, made[0], bound]).toEqual([false, 1, "glowMapMerge", ["offset", "offset"]]);
