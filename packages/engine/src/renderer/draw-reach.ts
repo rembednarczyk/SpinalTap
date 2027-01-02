@@ -85,11 +85,11 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
 const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly grip?: AtGrip; readonly carry: Half; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
   hip: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]] },
   back: {
-    off: 0.22, into: 0.28, ahead: 1,
-    reach: { to: [[0, 0.68], [0, 0.97], [0.03, 0.93]], bow: [0.07, -0.04, -0.57], elbow: [[0.98, -0.21, 0.04]] },
-    grip: { elbow: [0.51, -0.81, -0.29] },
-    carry: { to: [[0, 0.62], [0, 0.3], [0.15, 0.6]], bow: [0.6, -0.03, -0.43], elbow: [[0.42, -0.85, -0.32]] },
-    turns: [[[-0.24, -0.56, 0.79], [0, 0.55, -0.83]]],
+    off: 0.24, into: 0.34, ahead: 1,
+    reach: { to: [[0.04, 0.62], [0, 0.99], [0.01, 1]], bow: [0.29, -0.07, -0.56], elbow: [[0.87, -0.49, 0.07]] },
+    grip: { elbow: [0.56, -0.78, -0.29] },
+    carry: { to: [[0, 0.7], [0, 0.3], [0.12, 0.6]], bow: [0.6, 0.02, -0.41], elbow: [[0.41, -0.85, -0.32]] },
+    turns: [[[0.25, -0.53, 0.81], [-0.81, 0.3, -0.51]]],
   },
   shoulder: {
     off: 0.53, into: 0.28, ahead: 1,
