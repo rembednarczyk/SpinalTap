@@ -118,11 +118,11 @@ export class ToonMaterials {
     look?: CityLook,
     /** The line-art pass draws over the materials, so the look's ink has who draws it. */
     lineArt = true,
-    /** The characters in the sheet shading (ADR-0142, `?shading=sheet`). */
-    readonly sheet = false,
+    /** The characters in the sheet shading (ADR-0142), here the default of the whole engine; false: in the one from before (`?shading=dawne`). */
+    readonly sheet = true,
   ) {
     letClothGive();
-    if (sheet) drawSheetLinesBehind(scene);
+    if (sheet) drawSheetLinesBehind(scene, lineArt);
     this.mirrorsItself = !lineArt;
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
