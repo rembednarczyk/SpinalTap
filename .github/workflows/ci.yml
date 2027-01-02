@@ -49,6 +49,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
       tables: ${{ steps.diff.outputs.tables }}
+      models: ${{ steps.diff.outputs.models }}
       e2e: ${{ steps.diff.outputs.e2e }}
       # full, related (the files in unit_files, a JSON array) or none.
       unit: ${{ steps.diff.outputs.unit }}
@@ -94,7 +95,7 @@ jobs:
         run: |
           if [ "${{ steps.tested.outputs.same }}" = "true" ]; then
             echo "The merged code passed a full CI run in its pull request on this base: nothing runs again."
-            printf 'code=false\ntables=false\ne2e=false\nunit=none\nunit_files=[]\nfull=false\n' >> "$GITHUB_OUTPUT"; exit 0
+            printf 'code=false\ntables=false\nmodels=false\ne2e=false\nunit=none\nunit_files=[]\nfull=false\n' >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git -c core.quotePath=false diff --name-only "origin/${{ github.base_ref }}...HEAD" > "$RUNNER_TEMP/changed"

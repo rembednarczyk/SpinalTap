@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { hasPython } from "./python.ts";
 
 /*
  * The heroine's whole body and the layer that belongs to it (ADR-0132 E14a). No other figure may have it: here the code
@@ -10,7 +11,7 @@ import { describe, expect, it } from "vitest";
  */
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const TEST = join(ROOT, "tools", "blender", "characters", "test", "test_base_layer.py");
-const ready = spawnSync("python3", ["-I", "-c", "import numpy, scipy, PIL"], { encoding: "utf8" }).status === 0;
+const ready = hasPython("numpy, scipy, PIL");
 
 /** The files under `at` whose text names the layer, its mesh or its pattern. */
 const naming = (at: string, kinds: RegExp, words: RegExp): string[] =>
@@ -35,7 +36,7 @@ describe("the base layer is the heroine's alone (ADR-0132 E14a)", () => {
 });
 
 describe.skipIf(!ready)("its pattern, zones and net (Python with scipy and Pillow)", () => {
-  // The fresh build against the game's file takes 40 s, over the test limit. Run it by hand: python3 -I tools/blender/characters/test/test_base_layer.py File
+  // The fresh build against the game's file takes over a minute, past the test limit: a step of its own in the CI job "Models in Python". By hand: python3 -I tools/blender/characters/test/test_base_layer.py File
   it("every measure from both sides", () => {
     const run = spawnSync("python3", ["-I", TEST], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
