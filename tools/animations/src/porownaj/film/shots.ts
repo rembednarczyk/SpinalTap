@@ -82,6 +82,8 @@ export const CROUCH_SHOTS: readonly Shot[] = [
   { take: "kucki-obrot", name: "obrót: 20 i z powrotem, 90 w prawo i w lewo, 180", from: 0, seconds: 8, slow: 1, camera: QUARTER },
   { take: "kucki-obrot-90", name: "obrót o 90 stopni, 4 razy wolniej", from: 0.1, seconds: 1.3, slow: 4, camera: BESIDE },
   { take: "kucki-w-dol-i-w-gore", name: "kucnięcie, krok w bok, wstanie", from: -0.2, seconds: 6, slow: 1, camera: whole([4.1, 1.4, 0], [0, 0.82, 0]) },
+  { take: "stoj-90-0.4-0.15", name: "zatrzymanie po kroku w bok, 4 razy wolniej", from: 1.45, seconds: 0.75, slow: 4, camera: BESIDE },
+  { take: "kucki-obrot-180", name: "obrót o 180 stopni, 4 razy wolniej", from: 0.25, seconds: 1.15, slow: 4, camera: QUARTER },
   { take: "kucki-celowanie", name: "celowanie w kucki: boki, skos, obrót", from: 0, seconds: 6.4, slow: 1, camera: QUARTER },
   { take: "kucki-straznik", who: "guard", name: "strażnik: cztery kierunki i obrót", from: 0, seconds: 7, slow: 1, camera: whole([2.35, 1.6, 2.55], [0, 0.68, 0]) },
 ];

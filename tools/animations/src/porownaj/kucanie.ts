@@ -43,4 +43,10 @@ const MOVES: readonly Go[] = [
 /** To a stand out of every way, at six moments of the step: let go in 0.15 s (a stick) or at once (a key, `-0` at the end). */
 const STOPS: readonly Go[] = [0.15, 0].flatMap((over) => [0, 90, 180, 270].flatMap((h) => [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((d) =>
   go(`stoj-${h}-${d}-${over}`, 2.2, (t) => ({ speed: CROUCHED * (over ? 1 - swept(t, 1.2 + d, over) : t < 1.2 + d ? 1 : 0), crouch: 1 }), () => h * D))));
-export const CROUCHING: readonly Go[] = [...STEADY, ...MOVES, ...STOPS];
+/** The stop cut short 0.15 s on: off again another way, up from the crouch, or round. */
+const CUT: readonly Go[] = [
+  go("przerwane-krok", 2, (t) => ({ speed: t < 1.2 || t >= 1.35 ? CROUCHED : 0, crouch: 1 }), (t) => (t < 1.3 ? 90 : 0) * D),
+  go("przerwane-wstanie", 3, (t) => ({ speed: t < 1.2 ? CROUCHED : 0, crouch: 1 - clamp((t - 1.35) / DOWN) }), () => 90 * D),
+  go("przerwane-obrot", 2.4, (t) => ({ speed: t < 1.2 ? CROUCHED : 0, crouch: 1, yaw: 90 * D * swept(t, 1.25, 0.5) }), () => 90 * D),
+];
+export const CROUCHING: readonly Go[] = [...STEADY, ...MOVES, ...STOPS, ...CUT];
