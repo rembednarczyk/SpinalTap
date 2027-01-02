@@ -4,7 +4,7 @@
  */
 import { type AbstractMesh, Matrix, Quaternion, type Skeleton, type TransformNode, Vector3, VertexBuffer } from "../babylon";
 import type { Dressed } from "./character-models";
-import { fileNormalsOf } from "./head-form";
+import { filedNormalsOf } from "./filed-mesh";
 import { toonSourceOf } from "./model-library";
 import { normaliseBoneName } from "./model-rig";
 import { FACE_SHAPES, type FaceShape } from "./vrm-meta";
@@ -142,7 +142,7 @@ export const figureShape = (worn: Pick<Dressed, "model">, pose: "posed" | "bind"
       at.push([p.x, p.y, p.z]);
     }
     const positions = pose === "posed" ? mesh.getPositionData(true, true) : mesh.getVerticesData(VertexBuffer.PositionKind);
-    const inFile = fileNormalsOf(mesh);
+    const inFile = filedNormalsOf(mesh);
     const normals = pose === "posed" ? mesh._getData({ applySkeleton: true, applyMorph: true, updatePositionsArray: false }, inFile, VertexBuffer.NormalKind) : inFile;
     const triangles = mesh.getIndices();
     if (!positions || !normals || !triangles) continue;
