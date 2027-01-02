@@ -1,0 +1,41 @@
+import type { Transform } from "../../../../packages/core/src/index.ts";
+import type { Go } from "./przejscia.ts";
+
+/* About crouched in every direction and round on the spot (ADR-0145 stage 5a), for the film (`film.ts --kucanie`) and the numbers (`kucanie.run.ts`). */
+
+/** As the game's Seki walks crouched, m/s. */
+export const CROUCHED = 1.75;
+const D = Math.PI / 180;
+const clamp = (x: number): number => Math.min(1, Math.max(0, x));
+/** From 0 to 1 in `over` seconds from `at` on, slow at both ends, as a hand moves the mouse. */
+const swept = (t: number, at: number, over: number): number => {
+  const k = clamp((t - at) / over);
+  return k * k * (3 - 2 * k);
+};
+/** The simulation's crouch eases in so long (s). */
+const DOWN = 0.22;
+
+/** One after another, `each` seconds of every heading (degrees from ahead, to her right positive). */
+const ways = (each: number, headings: readonly number[]) => (t: number): number => headings[Math.min(headings.length - 1, Math.max(0, Math.floor(t / each + 1e-6)))]! * D;
+const go = (name: string, seconds: number, doing: (t: number) => Partial<Transform>, way?: (t: number) => number, more: Partial<Go> = {}): Go => ({ name, before: 2, seconds, doing, source: () => null, ...(way ? { way } : {}), ...more });
+const walk = (speed: number) => (): Partial<Transform> => ({ speed, crouch: 1 });
+
+export const ROUND = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+/** Each way for itself, so its steps are steady. */
+export const STEADY: readonly Go[] = [1.1, CROUCHED].flatMap((speed) => ROUND.map((h) => go(`kucki-${h}-${speed}`, 3, walk(speed), () => h * D)));
+
+/** Small moves of the mouse there and back, then a quarter right, a quarter left and half round. */
+const turned = (t: number): number => (20 * (swept(t, 0.3, 0.3) - swept(t, 1, 0.3)) + 90 * (swept(t, 1.8, 0.6) - swept(t, 3.8, 0.6)) + 180 * swept(t, 5.8, 1)) * D;
+const MOVES: readonly Go[] = [
+  go("kucki-osiem", 12, walk(CROUCHED), ways(1.5, ROUND)),
+  go("kucki-zmiana-boki", 2.4, walk(CROUCHED), ways(0.8, [90, 270, 90])),
+  go("kucki-zmiana-przod-tyl", 2.4, walk(CROUCHED), ways(0.8, [0, 180, 0])),
+  go("kucki-zmiana-skos", 2.4, walk(CROUCHED), ways(0.8, [0, 90, 225])),
+  go("kucki-obrot", 8, (t) => ({ speed: 0, crouch: 1, yaw: turned(t) })),
+  go("kucki-obrot-90", 2.2, (t) => ({ speed: 0, crouch: 1, yaw: 90 * D * (swept(t, 0.2, 0.6)) })),
+  go("kucki-w-dol-i-w-gore", 6, (t) => ({ speed: CROUCHED * (swept(t, 2, 0.15) - swept(t, 3.2, 0.15)), crouch: clamp(t / DOWN) * (1 - clamp((t - 4.4) / DOWN)) }), () => 90 * D),
+  go("kucki-obrot-i-krok", 2.6, (t) => ({ speed: CROUCHED * swept(t, 0.6, 0.15), crouch: 1, yaw: 90 * D * swept(t, 0.2, 0.6) })),
+  go("kucki-celowanie", 6.4, (t) => ({ speed: CROUCHED * (1 - swept(t, 3, 0.15)), crouch: 1, aim: 1, yaw: 90 * D * swept(t, 4, 0.7) }), ways(1, [90, 270, 225]), { armed: true }),
+  go("kucki-straznik", 7, (t) => ({ speed: CROUCHED * (1 - swept(t, 4, 0.15)), crouch: 1, aim: 1, yaw: -90 * D * swept(t, 5, 0.8) }), ways(1, [0, 90, 180, 270]), { armed: true }),
+];
+export const CROUCHING: readonly Go[] = [...STEADY, ...MOVES];

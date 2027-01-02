@@ -4,7 +4,8 @@ import { Scene, type TransformNode, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine } from "../src/renderer/characters";
 import { LEG_CLIPS } from "../src/renderer/clips/leg-clips.generated";
-import { headingOf, legWeights, poseLegsFromClips, sampleLegs, strideOf } from "../src/renderer/clips/leg-pose";
+import { strideOf } from "../src/renderer/clips/crouch-walk";
+import { headingOf, legWeights, poseLegsFromClips, sampleLegs } from "../src/renderer/clips/leg-pose";
 
 /*
  * The legs from Mixamo's locomotion clips (ADR-0090): mixed by the way the character moves against

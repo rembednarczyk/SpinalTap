@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
+import { crouchWeights, strideOf } from "./crouch-walk";
 import { sampleFingers } from "./finger-sample";
 import { fullLeg, layFeet } from "./full-pose";
 import { fullShare } from "./full-share";
@@ -12,7 +13,7 @@ import { LEG_CLIPS } from "./leg-clips.generated";
  * The legs from Mixamo's locomotion clips (ADR-0090). A clip is mixed in by the way the character
  * moves against the way it faces (forward, back, to either side, and between) and by its speed
  * (walk to run); a man's build walks and runs ahead as a man does (`rig.masculine`). Its phase runs with the ground covered, one loop per the mixed clip's stride, so
- * the feet do not slide; crouched, the crouching walks (the user's ask of 17.11). The joints'
+ * the feet do not slide; crouched, the crouching walks in eight directions (`crouch-walk.ts`). The joints'
  * paths turn into the rig's thigh and knee rotations (each limb's swing from hanging down), on top
  * of which the dressed model is posed as before (`HumanoidRetarget`). An older figure's shorter
  * stride (`pace`) takes the swing towards standing and the steps quicker. Standing still (and so
@@ -50,8 +51,8 @@ const RUNS_M: Readonly<Record<Dir, LegClip>> = { ...RUNS, fwd: LEG_CLIPS.runM };
 /** Hurt (ADR-0090 point 14): it limps ahead and back and runs holding its side; sideways it steps as ever. */
 const HURT_WALKS: Partial<Record<Dir, LegClip>> = { fwd: LEG_CLIPS.walkHurt, back: LEG_CLIPS.walkBackHurt };
 const HURT_RUNS: Partial<Record<Dir, LegClip>> = { fwd: LEG_CLIPS.runHurt, back: LEG_CLIPS.runBackHurt };
-/** Crouched: the back is a diagonal one to the side it leans to (Mixamo's rifle pack walks back only so). */
-const crouches = (side: number): Readonly<Record<Dir, LegClip>> => ({
+/** The clips a crouched figure's hands hang as in: to the sides the sneaking ones', whose hands are empty (the rifle pack's hold a gun). */
+const crouchedHands = (side: number): Readonly<Record<Dir, LegClip>> => ({
   fwd: LEG_CLIPS.crouch,
   back: side >= 0 ? LEG_CLIPS.crouchBackRight : LEG_CLIPS.crouchBackLeft,
   left: LEG_CLIPS.crouchLeft,
@@ -69,40 +70,44 @@ export const limpOf = (hurt: number): number => clamp01(hurt / LIMP_FULL);
 /** How much of a step at `speed` (m/s) is the run's, 0..1 (the walk's the rest). */
 export const runOf = (speed: number): number => (speed - WALK) / (RUN - WALK);
 
-/**
- * The clips and their weights (summing to 1) for a heading (radians: 0 the way it faces, +π/2 to
- * its right), a share of running and one of crouching, each 0..1. Crouched, it walks.
- */
-export const legWeights = (heading: number, run: number, crouch = 0, masculine = false, hurt = 0): [LegClip, number][] => {
-  const c = Math.cos(heading);
-  const s = Math.sin(heading);
+const quarters = (heading: number): readonly [Dir, number][] => {
+  const [c, s] = [Math.cos(heading), Math.sin(heading)];
   const sum = Math.abs(c) + Math.abs(s) || 1;
-  const dirs: [Dir, number][] = [
+  return [
     ["fwd", Math.max(0, c) / sum],
     ["back", Math.max(0, -c) / sum],
     ["right", Math.max(0, s) / sum],
     ["left", Math.max(0, -s) / sum],
   ];
-  const k = clamp01(crouch);
+};
+
+/** The clips of a figure upright and their weights, `1 - crouch` together. */
+const uprightWeights = (heading: number, run: number, k: number, masculine: boolean, hurt: number): [LegClip, number][] => {
   const r = clamp01(run) * (1 - k);
-  const low = crouches(s);
   const walks = masculine ? WALKS_M : WALKS;
   const runs = masculine ? RUNS_M : RUNS;
   const h = limpOf(hurt);
   /** The direction's clip, `share` of it hurt where there is a hurt one. */
   const split = (plain: LegClip, hurtClip: LegClip | undefined, x: number): [LegClip, number][] =>
     hurtClip ? [[plain, x * (1 - h)], [hurtClip, x * h]] : [[plain, x]];
-  return dirs.flatMap(([d, w]): [LegClip, number][] =>
-    [
-      ...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)),
-      ...split(runs[d], HURT_RUNS[d], w * r),
-      [low[d], w * k] as [LegClip, number],
-    ].filter(([, x]) => x > 1e-6),
-  );
+  return quarters(heading).flatMap(([d, w]) => [...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)), ...split(runs[d], HURT_RUNS[d], w * r)]);
 };
+const shown = (mix: readonly (readonly [LegClip, number])[]): [LegClip, number][] => mix.filter(([, x]) => x > 1e-6).map(([c, x]) => [c, x]);
 
-/** Ground one loop of the mix covers, in leg lengths. */
-export const strideOf = (mix: readonly [LegClip, number][]): number => mix.reduce((a, [c, w]) => a + w * Math.hypot(c.stride.x, c.stride.z), 0);
+/**
+ * The clips and their weights (summing to 1) for a heading (radians: 0 the way it faces, +π/2 to
+ * its right), a share of running and one of crouching, each 0..1. Crouched, it walks.
+ */
+export const legWeights = (heading: number, run: number, crouch = 0, masculine = false, hurt = 0): [LegClip, number][] => {
+  const k = clamp01(crouch);
+  return shown([...uprightWeights(heading, run, k, masculine, hurt), ...crouchWeights(heading).map(([c, w]) => [c, w * k] as const)]);
+};
+/** The same for the hands' fingers: crouched, `crouchedHands`. */
+const handWeights = (heading: number, run: number, crouch: number, masculine: boolean, hurt: number): [LegClip, number][] => {
+  const k = clamp01(crouch);
+  const low = crouchedHands(Math.sin(heading));
+  return shown([...uprightWeights(heading, run, k, masculine, hurt), ...quarters(heading).map(([d, w]) => [low[d], w * k] as const)]);
+};
 
 /** The 8 leg joints (hipL kneeL ankleL toeL hipR kneeR ankleR toeR) of the mix at `phase` (0..1), x y z relative to the hips, in leg lengths. */
 export const sampleLegs = (mix: readonly [LegClip, number][], phase: number): number[] => {
@@ -211,7 +216,8 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const w = clipShare(rig, speed);
   const by = stepsWhole(rig, limpOf(rig.hurt ?? 0), dt) * fullShare(rig);
   if (w <= 0) return;
-  const mix = legWeights(s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0);
+  const gait = [s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0] as const;
+  const mix = legWeights(...gait);
   const scale = Math.abs(rig.root.scaling.y) || 1;
   const pace = rig.pace ?? 1;
   s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * RIG_LEG * scale);
@@ -226,5 +232,5 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const whole = (side: 0 | 1): Parameters<typeof poseLeg>[7] => (full ? (along) => fullLeg(full.turns, side, turn!, along) : undefined);
   poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace, whole(0));
   poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace, whole(1));
-  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);
+  layFingers(rig, stepFingers(crouch > 0 ? handWeights(...gait) : mix, s.phase, rig.hands.fingers), w, w);
 };

@@ -8,7 +8,8 @@ import { KNEES, restHands } from "../hands-on-thighs";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
-import { crouchShown, layCrouch } from "./crouch-clips";
+import { crouchShown, kneelShown, layCrouch } from "./crouch-clips";
+import { stepRound } from "./crouch-turn";
 import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
@@ -38,7 +39,7 @@ export { type BodyFrame, sampleBody } from "./body-sample";
  * jolt back and the hips drop, as hard as the hit. The procedural rig stays underneath; walking,
  * crouched, in the air, on a ladder, knocked out, dying or busy with an activity the idle eases out,
  * and arms holding a weapon, a guard or a grip keep theirs. On a ladder the legs climb as in the
- * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`).
+ * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`) and steps round on it (`crouch-turn.ts`).
  */
 
 /** Below this many m/s it stands (the leg clips take over from here, `leg-pose.ts`). */
@@ -315,6 +316,8 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
  */
 const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
   const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig), stood);
+  // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
+  stepRound(rig, dt, kneelShown(rig) * left);
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
