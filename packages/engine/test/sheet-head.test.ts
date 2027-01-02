@@ -3,6 +3,8 @@ import { AssetContainer } from "@babylonjs/core/assetContainer";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { describe, expect, it } from "vitest";
 import { type Mesh, MeshClass, Scene, VertexBuffer, VertexData } from "../src/babylon";
+import { FrameWork } from "../src/renderer/frame-work";
+import { headSteps } from "../src/renderer/model-library";
 import { type Surface, bakeShade, drawLips, fringeShades } from "../src/renderer/fringe-shade";
 import { flattenSheets, headForm, headNormals, neckNormals, roundHeads } from "../src/renderer/head-form";
 
@@ -133,6 +135,32 @@ describe("a file's heads", () => {
     expect(of("hands")).toBe(of("neck"));
     expect(of("feet")).toBeUndefined();
     expect(new Set(shades.values()).size).toBe(2);
+  });
+
+  it("are worked out over the frames in play, and come out byte for byte as at once", async () => {
+    const parts = [...head, { name: "neck", material: BODY, y: 1.42, z: 0.03, wide: 0.04 }, { name: "mouth", material: MOUTH, y: 1.4, z: 0.05, wide: 0.05 }];
+    const [whole, sliced] = [fileOf(parts), fileOf(parts)], work = new FrameWork();
+    const shades = fringeShades(whole);
+    roundHeads(whole);
+    work.run(0);
+    let ready = false;
+    const coming = work.do(headSteps(sliced)).then((s) => ((ready = true), s));
+    let frames = 0;
+    for (; !ready && frames < 1000; frames++) {
+      work.run(0);
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    // A step a frame: each square's two triangles, its corners and each map are steps of their own.
+    expect(frames).toBeGreaterThan(20);
+    const over = await coming;
+    expect(over.size).toBe(shades.size);
+    whole.meshes.forEach((m, i) => {
+      const n = sliced.meshes[i]!;
+      expect(n.getVerticesData(VertexBuffer.NormalKind)).toEqual(m.getVerticesData(VertexBuffer.NormalKind));
+      expect(over.has(n)).toBe(shades.has(m));
+      if (shades.has(m)) expect(bytes(over.get(n)).every((v, o) => v === bytes(shades.get(m))[o])).toBe(true);
+    });
   });
 
   it("have the lips' line in the face's map where a mouth begins, and none without one", () => {

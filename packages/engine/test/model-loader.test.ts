@@ -94,6 +94,31 @@ describe("ModelLibrary", () => {
   });
 });
 
+describe("ModelLibrary in play (ADR-0142 C4)", () => {
+  const coming = async (sheet: boolean) => {
+    const { ModelLibrary } = await import("../src/renderer/model-library");
+    const scene = new Scene(new NullEngine()), library = new ModelLibrary(scene, new ToonMaterials(scene, undefined, null, undefined, true, sheet)), url = triangleGltf();
+    library.work.run(0);
+    const made = library.instantiate({ url }, "a");
+    // Longer than the file takes to be read.
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
+    return { library, made, url };
+  };
+
+  it("has a file ready only once the frames have worked it out", async () => {
+    const { library, made, url } = await coming(true);
+    expect(library.isLoaded(url)).toBe(false);
+    library.work.run(Infinity);
+    expect((await made).meshes.length).toBeGreaterThan(0);
+    expect(library.isLoaded(url)).toBe(true);
+  });
+
+  it("waits for no frame in the shading from before, which has nothing to work out", async () => {
+    const { library, url } = await coming(false);
+    expect(library.isLoaded(url)).toBe(true);
+  });
+});
+
 describe("ModelLibrary after a failed fetch (G-562)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

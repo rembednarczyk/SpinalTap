@@ -502,7 +502,7 @@ export class BabylonRenderer implements RenderPort {
     const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000, backdrop, this.rig.camera.maxZ);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(world);
-    this.characters.update(figures, this.stage.options.reference);
+    this.characters.update(figures, this.stage.options.reference, this.loading.pace === "play" ? build.slice / 2 : Infinity);
     this.crowd.update(figures, this.stage.options.reference);
     if (this.loading.pace !== "hold") this.vehicles.update(figures, this.stage.options.reference, this.loading.stepped);
     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as

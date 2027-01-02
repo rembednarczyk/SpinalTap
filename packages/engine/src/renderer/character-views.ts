@@ -339,9 +339,10 @@ export class CharacterViews implements FxActors {
   /**
    * Animation, the death falls, the dressed models and the loadouts on them. `frozen` stops the
    * idle clocks (breathing, blinks) and keeps the eases: the reference still is drawn after however
-   * long the page took to load, and its pose must not depend on that (G-030).
+   * long the page took to load, and its pose must not depend on that (G-030). `files`: the frame's time (ms) for the work of the model files that came in.
    */
-  update(dt: number, frozen = false): void {
+  update(dt: number, frozen = false, files = Infinity): void {
+    this.library.work.run(files);
     const clock = frozen ? 0 : dt;
     const eye = this.deps.camera.camera.position;
     const followed = this.deps.cameraTarget();

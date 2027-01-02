@@ -1,4 +1,5 @@
 import { type AbstractMesh, type AssetContainer, RawTexture, Texture, VertexBuffer } from "../babylon";
+import { type Steps, drain } from "./drones/plan-steps";
 import { readSourceMaterial } from "./source-material";
 
 /**
@@ -21,6 +22,8 @@ const FRINGE = {
   /** Where the lips meet the map holds a drawn line (0, which the shader draws): how far from the skin's edge round the mouth (m). */
   lips: 0.0011,
 } as const;
+/** Triangles a step of the work may take (`Steps`), a fraction of a millisecond each: of what casts and is small in the light's view, of what takes the shade and covers the map. */
+const PER_STEP = { casts: 128, takes: 16 } as const;
 
 /** A mesh's surface: its corners, its faces and, for what receives, its places in the texture. */
 export interface Surface {
@@ -46,7 +49,7 @@ const fill = (a: readonly [number, number], b: readonly [number, number], c: rea
 };
 
 /** The shade `casters` throw on `onto` in a light from the front (`ahead`: +1 or -1 along z) and `slope` above, in its texture, `size` to a side; `from`: nothing lower than this takes any. */
-export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: number, slope: number, size: number, from = -Infinity): Uint8Array => {
+function* shadeSteps(onto: Surface, casters: readonly Surface[], ahead: number, slope: number, size: number, from = -Infinity): Steps<Uint8Array> {
   const out = new Uint8Array(size * size).fill(128);
   const { at, uv, faces } = onto;
   if (!uv) return out;
@@ -64,6 +67,7 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
   const [wide, high] = [Math.ceil((x1 - x0) / FRINGE.cell) + 1, Math.ceil((u1 - u0) / FRINGE.cell) + 1];
   const depth = new Float32Array(wide * high).fill(-Infinity);
   for (const c of casters) for (let t = 0; t + 2 < c.faces.length; t += 3) {
+    if (t % (3 * PER_STEP.casts) === 0) yield;
     const p = [0, 1, 2].map((k) => {
       const i = 3 * c.faces[t + k]!;
       return [c.at[i]!, c.at[i + 1]!, c.at[i + 2]!] as const;
@@ -81,6 +85,7 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
     return n / 9;
   };
   for (let t = 0; t + 2 < faces.length; t += 3) {
+    if (t % (3 * PER_STEP.takes) === 0) yield;
     const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!];
     if (Math.max(...i.map((v) => at[3 * v + 1]!)) < from) continue;
     const s = i.map((v) => [uv[2 * v]! * size, uv[2 * v + 1]! * size] as const);
@@ -94,7 +99,10 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
     });
   }
   return out;
-};
+}
+
+/** The same at once. */
+export const bakeShade = (...of: Parameters<typeof shadeSteps>): Uint8Array => drain(shadeSteps(...of));
 
 /** How far `p` is from the segment from `a` to `b`; no list made, as it is asked some hundred thousand times a file. */
 const apart = (p: readonly number[], a: readonly number[], b: readonly number[]): number => {
@@ -104,7 +112,7 @@ const apart = (p: readonly number[], a: readonly number[], b: readonly number[])
 };
 
 /** Draws the line the lips close in into a face's map `out`: along the skin's edge where the mesh of the mouth begins. */
-export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8Array): void => {
+function* lipSteps(face: Surface, mouth: Surface, size: number, out: Uint8Array): Steps<void> {
   const { uv, faces } = face;
   if (!uv) return;
   const corner = (s: Surface, i: number): readonly [number, number, number] => [s.at[3 * i]!, s.at[3 * i + 1]!, s.at[3 * i + 2]!];
@@ -112,6 +120,7 @@ export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8
   const inner = new Set(Array.from(mouth.faces, (i) => named(corner(mouth, i))));
   const rim: (readonly [readonly number[], readonly number[]])[] = [];
   const sides = [[0, 1], [1, 2], [2, 0]] as const;
+  yield;
   for (let t = 0; t + 2 < faces.length; t += 3) for (const [a, b] of sides) {
     const [p, q] = [corner(face, faces[t + a]!), corner(face, faces[t + b]!)];
     if (inner.has(named(p)) && inner.has(named(q))) rim.push([p, q]);
@@ -123,6 +132,7 @@ export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8
     return least;
   };
   for (let t = 0; t + 2 < faces.length; t += 3) {
+    if (t % (3 * PER_STEP.takes) === 0) yield;
     const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!], c = i.map((v) => corner(face, v));
     // A triangle whose sides are this short reaches the line only from so near.
     const long = Math.max(...sides.map(([a, b]) => Math.hypot(...[0, 1, 2].map((k) => c[a]![k]! - c[b]![k]!))));
@@ -132,7 +142,10 @@ export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8
       if (far([0, 1, 2].map((k) => a * c[0]![k]! + b * c[1]![k]! + e * c[2]![k]!)) <= FRINGE.lips) out[o] = 0;
     });
   }
-};
+}
+
+/** The same at once. */
+export const drawLips = (...of: Parameters<typeof lipSteps>): void => drain(lipSteps(...of));
 
 const surfaceOf = (m: AbstractMesh): Surface | null => {
   const at = m.getVerticesData(VertexBuffer.PositionKind);
@@ -166,8 +179,8 @@ const sheetsOf = (meshes: readonly AbstractMesh[]): Sheet[] => {
   return [...out.values()];
 };
 
-/** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head, nor where nothing is shaded. */
-export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMesh, Texture> => {
+/** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head, nor where nothing is shaded. In steps: a file comes in the middle of a game too. */
+export function* fringeSteps(container: AssetContainer): Steps<ReadonlyMap<AbstractMesh, Texture>> {
   const found = { face: [] as AbstractMesh[], body: [] as AbstractMesh[], hair: [] as Surface[], mouth: [] as Surface[] };
   for (const m of container.meshes) {
     if (!m.material || m.getTotalVertices() === 0) continue;
@@ -189,12 +202,15 @@ export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMes
   const ahead = mean(faces) > mean(found.hair) ? 1 : -1;
   const { slope, size } = FRINGE;
   for (const f of sheetsOf(found.face)) {
-    const map = bakeShade(f.surface, found.hair, ahead, slope.face, size.face);
-    for (const mouth of found.mouth) drawLips(f.surface, mouth, size.face, map);
+    const map = yield* shadeSteps(f.surface, found.hair, ahead, slope.face, size.face);
+    for (const mouth of found.mouth) yield* lipSteps(f.surface, mouth, size.face, map);
     lay(f, size.face, map);
   }
   let chin = Infinity;
   for (const s of faces) for (const i of Array.from(s.faces)) chin = Math.min(chin, s.at[3 * i + 1]!);
-  for (const b of sheetsOf(found.body)) lay(b, size.neck, bakeShade(b.surface, faces, ahead, slope.neck, size.neck, chin - FRINGE.neck));
+  for (const b of sheetsOf(found.body)) lay(b, size.neck, yield* shadeSteps(b.surface, faces, ahead, slope.neck, size.neck, chin - FRINGE.neck));
   return out;
-};
+}
+
+/** The same at once. */
+export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMesh, Texture> => drain(fringeSteps(container));
