@@ -1,0 +1,1073 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2365dc2b8344910439cb3bd1a1a4eb90c92c50fc",
+ "baseline": {
+  "files": 2,
+  "tests": 5,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cień między palcami w dół",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ...........................F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "92389e899cf8faf1"
+  },
+  {
+   "name": "bok nogi: ile w dół",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ....F..........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "6ed03442e64be5ff"
+  },
+  {
+   "name": "światło z góry w dół",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: F..............."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "582b508002de02d4"
+  },
+  {
+   "name": "pięta w świetle w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ..F.......................F..."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "49e531bd41fd0fe9"
+  },
+  {
+   "name": "linia ciemna w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .....F........................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "3aa13402ed122c32"
+  },
+  {
+   "name": "obrót skóry w cień w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ..........F..FF."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "66d42d7122f18389"
+  },
+  {
+   "name": "światło arkusza z boku w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ..........F..FF."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "3b0b11a2542d9346"
+  },
+  {
+   "name": "palce od w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .........................F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "e8107ad16385fe4c"
+  },
+  {
+   "name": "palce stóp od w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ......FF........"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "0eb7d8c7ebe1fcb3"
+  },
+  {
+   "name": "palec do w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: .....F.........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "325e93bebc45f83b"
+  },
+  {
+   "name": "cień pod ręką: od w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............................F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "a872b8df9256a4ad"
+  },
+  {
+   "name": "cień wewnątrz nogi: do w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............................F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "b5358ace70698234"
+  },
+  {
+   "name": "oś nogi w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ...F............"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "b6409ac3460d1371"
+  },
+  {
+   "name": "fałd pod pośladkiem: bok w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ....F........................."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "a8870f2ee61442cc"
+  },
+  {
+   "name": "linia palca stopy: przód w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ...F.........................."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "ca2479e7a6c96660"
+  },
+  {
+   "name": "pas tyłu nogi w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ...............F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "43dec81e4b5a0bfa"
+  },
+  {
+   "name": "ramię z tyłu w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ...............F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "584bdf2502f8933d"
+  },
+  {
+   "name": "klatka: tył: bok w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............F................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "9be1a8e8896aab26"
+  },
+  {
+   "name": "klatka: środek tyłu w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............F................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "362017a82a30ad20"
+  },
+  {
+   "name": "klatka: kostka: normalna w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............F................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "2c03252a05017216"
+  },
+  {
+   "name": "klatka: bok tułowia: wysokość w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............F................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "cb955d7c6bab3bb3"
+  },
+  {
+   "name": "klatka: pięta w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............F................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "aa3b8dd8a46fc6b8"
+  },
+  {
+   "name": "klatka: ręka z góry w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............F................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "560dc1bcaf6ede00"
+  },
+  {
+   "name": "klatka: ręka: od w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ....F........F................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "5ddbcf90b4794f00"
+  },
+  {
+   "name": "płat w mapie tak szeroki jak w kolorze",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .......F......................"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "87f66a4951ad6d79"
+  },
+  {
+   "name": "obrys: palce stóp bez zmiany",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: ......FF........"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "dc681e44b804141e"
+  },
+  {
+   "name": "granat: jasny koniec w dół",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ................F..F.........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "71839f093df830ec"
+  },
+  {
+   "name": "granat: jasne miejsce w bok w dół",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: .................F............"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "4a08e05dccce7b7a"
+  },
+  {
+   "name": "granat cieniowany też z przodu",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ..................F..........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "39751c4646017610"
+  },
+  {
+   "name": "tułów nad udem w dół",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .......................F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "c9aa457a846e9460"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E14a2: rysunek ciała Seki: co widzi każda klatka, gdzie leżą płaty i linie, brzegi cienia przypięte do linii ze wzoru, normalne do obrysu, światłocień granatowej części i krągłość. Mutuje skrypty Pythona (numpy, scipy, Pillow)",
+  "mutacje": [
+   {
+    "nazwa": "cień między palcami w dół",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "AWAY = -40 ",
+    "zamiana": "AWAY = -60 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bok nogi: ile w dół",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "FALL = 16, 42, 28 ",
+    "zamiana": "FALL = 8, 42, 28 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło z góry w dół",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "TURN, KEY_UP, KEY_FLAT = 80, .43, .90 ",
+    "zamiana": "TURN, KEY_UP, KEY_FLAT = 80, .20, .90 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pięta w świetle w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "HEEL = 110 ",
+    "zamiana": "HEEL = 150 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linia ciemna w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "DARK = .32, .27, .25\n",
+    "zamiana": "DARK = .62, .27, .25\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrót skóry w cień w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "SKIN_EDGE, HELD, OVER = .1, 6, .0045 ",
+    "zamiana": "SKIN_EDGE, HELD, OVER = .2, 6, .0045 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "światło arkusza z boku w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "KEY = .64, .60 * .83, .42 ",
+    "zamiana": "KEY = .64, .60 * 1.20, .42 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "palce od w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "FINGERS = .628,",
+    "zamiana": "FINGERS = .634,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "palce stóp od w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "TOES = (.082, .100), .050,",
+    "zamiana": "TOES = (.088, .100), .050,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "palec do w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "FLAT = (.620, .634), -.062, 1.2655 ",
+    "zamiana": "FLAT = (.620, .660), -.062, 1.2655 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cień pod ręką: od w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "('x', 'y', .150, .566, -1)",
+    "zamiana": "('x', 'y', .155, .566, -1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cień wewnątrz nogi: do w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "('y', 'x', .130, .770, -1)",
+    "zamiana": "('y', 'x', .130, .774, -1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "oś nogi w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "(.30, .087, .042)",
+    "zamiana": "(.30, .092, .042)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "fałd pod pośladkiem: bok w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "((.1230, .7620), (.1120, .7680)",
+    "zamiana": "((.1310, .7620), (.1120, .7680)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linia palca stopy: przód w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "((a, -.1330)",
+    "zamiana": "((a, -.1280)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pas tyłu nogi w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "(.300, .0974, .018)",
+    "zamiana": "(.300, .0974, .022)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ramię z tyłu w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "(.220, 1.2977, 0)",
+    "zamiana": "(.220, 1.3000, 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka: tył: bok w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "back & (x < .175))",
+    "zamiana": "back & (x < .180))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka: środek tyłu w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "back & (x < .03))",
+    "zamiana": "back & (x < .04))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka: kostka: normalna w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "'ankle': (z, y, (x > .070) & (m[:, 0] > .2)",
+    "zamiana": "'ankle': (z, y, (x > .070) & (m[:, 0] > .3)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka: bok tułowia: wysokość w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "(y > .9) & (x < .15)",
+    "zamiana": "(y > .91) & (x < .15)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka: pięta w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "(m[:, 2] > .35)",
+    "zamiana": "(m[:, 2] > .45)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka: ręka z góry w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "(m[:, 1] > .1) & (x > .13)",
+    "zamiana": "(m[:, 1] > .2) & (x > .13)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klatka: ręka: od w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "arm = (x > .150) &",
+    "zamiana": "arm = (x > .154) &",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płat w mapie tak szeroki jak w kolorze",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "painted(p, n, texel, NARROWER)",
+    "zamiana": "painted(p, n, texel)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrys: palce stóp bez zmiany",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "((share, toe), (tip, finger))",
+    "zamiana": "((0 * share, toe), (tip, finger))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "granat: jasny koniec w dół",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
+    "zamiana": "RAMP, RIM = (.78, 1.04), 4 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "granat: jasne miejsce w bok w dół",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
+    "zamiana": "ROUND_AT, ROUND_BY = (.050, .868), (.088, .078)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "granat cieniowany też z przodu",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "behind = soft(p[:, 2], .0, .03) * ",
+    "zamiana": "behind = ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tułów nad udem w dół",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": "{.79: (168, -93, 101.5)",
+    "zamiana": "{.79: (168, -93, 98.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   }
+  ]
+ }
+}

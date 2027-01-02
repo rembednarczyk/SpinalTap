@@ -1,7 +1,7 @@
 async function x(){
 const meta = {
-  name: 'paczka-w-dwoch-krokach',
-  description: 'Krok „autor” oddaje pracę z zielonymi bramkami, krok „kontrola” sprawdza ją równolegle z testami na GitHubie',
+  name: "dobywanie-broni-domkniecie",
+  description: "Dobywanie i chowanie broni: trzy drobne poprawki ruchu, potem testy i przygotowanie do wejścia do gry",
   phases: [{ title: 'Autor' }, { title: 'Kontrola' }],
 }
 // args: { krok: 'autor'|'kontrola'|'poprawka', nazwa, brief, worktree, opis, typ: 'glitch-fixer'|'feature-builder', sondy, [pr], [raport], [zakres], [dodatek] (do autora od rundy 2), [dodatek_kontroli] (do kontroli od rundy 2) }

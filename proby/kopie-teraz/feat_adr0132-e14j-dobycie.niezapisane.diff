@@ -1,0 +1,151 @@
+diff --git a/packages/engine/src/camera/camera-rig.ts b/packages/engine/src/camera/camera-rig.ts
+index ff220fc8a..12c90a18a 100644
+--- a/packages/engine/src/camera/camera-rig.ts
++++ b/packages/engine/src/camera/camera-rig.ts
+@@ -11,7 +11,7 @@ import { type ReloadMotion, beginReload, reloadDown, reloadReach, tickReload } f
+ import { dodgeEye } from "./view-kick";
+ import { ViewMelee } from "./view-melee";
+ import type { ViewArms, ViewArmsFrame } from "./view-arms";
+-import { type ViewmodelPose, fitPose, STOWED, stowedAt, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
++import { type ViewmodelPose, fitPose, STOWED, stowedAt, turnedAt, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
+ import { buildViewmodelProps } from "./viewmodel-props";
+ 
+ /** Over-the-shoulder distance behind the pivot (ADR-0049: 2.7 m before). */
+@@ -415,6 +415,7 @@ export class CameraRig {
+     const reloading = reloadDown(this.reload) * (this.reload.reloadRound ? 0.85 + 0.15 * reloadReach(this.reload) : 1);
+     const out = this.pose.stowed ?? STOWED;
+     const stowed = stowedAt(out, this.draw);
++    const turned = turnedAt(out, this.draw);
+     const away = stowed + reloading * 0.35;
+     this.viewmodel.setEnabled(fpp && this.draw > 0.02);
+     if (endsSwing(target)) this.meleeView.stop();
+@@ -428,10 +429,10 @@ export class CameraRig {
+     this.viewmodel.position.y = base.y - Math.abs(Math.cos(t)) * 0.01 * bob - away * out.down + sw.y;
+     this.viewmodel.position.z = base.z - this.recoil * 0.035 * (1 - 0.5 * ads) + sw.z;
+     // Aimed in, the kick goes straight back: tipping up, the muzzle would rise over the crosshair.
+-    this.viewmodel.rotation.x = -this.recoil * 0.25 * (1 - ads) + away * out.tip + sw.rx;
++    this.viewmodel.rotation.x = -this.recoil * 0.25 * (1 - ads) + (turned + reloading * 0.35) * out.tip + sw.rx;
+     this.viewmodel.rotation.y = sw.ry - (this.pose.yaw ?? 0) * (1 - ads);
+     // The guard turns the weapon flat across the view.
+-    this.viewmodel.rotation.z = Math.sin(t) * 0.02 * bob + reloading * 0.7 + guard * 1.25 + stowed * out.roll + sw.rz;
++    this.viewmodel.rotation.z = Math.sin(t) * 0.02 * bob + reloading * 0.7 + guard * 1.25 + turned * out.roll + sw.rz;
+     this.poseArms({ viewmodel: this.viewmodel.isEnabled(false) ? this.viewmodel : null, look: this.look, aim: ads, choke: this.chokeArms.forearms(), fists: this.meleeView.fistsAt(this.viewmodel.position), kick: this.meleeView.kick() });
+     // At the wheel her figure sits in the car, with the clip of driving (ADR-0097, clips of 21.11).
+     // The chase camera stands metres off: the shoulder camera's place (pulled in by the car round her
+diff --git a/packages/engine/src/camera/viewmodel-poses.ts b/packages/engine/src/camera/viewmodel-poses.ts
+index e69844381..c1facdeb5 100644
+--- a/packages/engine/src/camera/viewmodel-poses.ts
++++ b/packages/engine/src/camera/viewmodel-poses.ts
+@@ -16,6 +16,8 @@ export interface ViewmodelStowed {
+   readonly roll: number;
+   /** What is left of the way goes as this power of what is left of the draw; without it the way is soft at both ends. */
+   readonly pace?: number;
++  /** The same power for the tip and the roll, if they go at another pace than the way. */
++  readonly turnPace?: number;
+ }
+ 
+ /** Where the FPP hand sits for a weapon, from the eye in camera space, and where its muzzle is from the hand. */
+@@ -118,17 +120,20 @@ const POSES: Readonly<Partial<Record<WeaponLook, ViewmodelPose>>> = {
+   // Melee weapons stand ready, upright (`VIEW_MELEE_TILT`), the fist low in front of the body at
+   // the frame's bottom edge (`fitPose` lifts it just into the frame); the sword's in both fists,
+   // nearer the middle, the second fist lower, at the pommel. Put away, such a one goes under the frame
+-  // whole, its tip too (ADR-0132 E14j): the baton to the left hip; the blade points ahead as it comes up,
+-  // for upright its tip would be by the eye and cross the frame in two pictures.
++  // whole, its tip too (ADR-0132 E14j): the baton to the left hip; the blade points ahead and down as it comes
++  // up, for upright its tip would be by the eye and cross the frame in two pictures. The hand is up sooner than the
++  // blade is upright: both at one pace, the sword came into the frame by itself for a quarter of a second.
+   baton: { ...PISTOL, stowed: { right: -0.2, down: 0.45, tip: 0.9, roll: 0.5 }, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
+-  blade: { ...PISTOL, stowed: { right: 0.3, down: 0.8, tip: 1.7, roll: 0, pace: 1.4 }, hip: { x: 0.14, y: -0.5, z: 0.45 }, low: { y: -0.12, z: 0 } },
++  blade: { ...PISTOL, stowed: { right: 0.3, down: 0.5, tip: 2.1, roll: 0, pace: 1.8, turnPace: 1.3 }, hip: { x: 0.14, y: -0.5, z: 0.45 }, low: { y: -0.12, z: 0 } },
+   // Bare fists (ADR-0125 etap 3): the viewmodel between them, low in the middle, the fists'
+   // bottoms in the frame (`fitPose`); the guard raises them before the face (`view-fists.ts`).
+   fists: { ...PISTOL, hip: { x: 0, y: -0.2, z: 0.4 }, low: { y: -0.03, z: 0 }, guard: { x: 0, y: -0.07, z: 0.3 } },
+ };
+ 
+ /** How much of the way out of the frame is left at `draw` (0 put away .. 1 in hand). */
+-export const stowedAt = ({ pace }: ViewmodelStowed, draw: number): number => (pace ? (1 - draw) ** pace : 1 - draw * draw * (3 - 2 * draw));
++export const stowedAt = ({ pace }: { readonly pace?: number | undefined }, draw: number): number => (pace ? (1 - draw) ** pace : 1 - draw * draw * (3 - 2 * draw));
++/** How much of the tip and the roll is left then. */
++export const turnedAt = ({ pace, turnPace }: ViewmodelStowed, draw: number): number => stowedAt({ pace: turnPace ?? pace }, draw);
+ 
+ /** The pose for a weapon in hand; an empty hand takes the pistol's. */
+ export const viewmodelPose = (look: WeaponLook | null): ViewmodelPose => (look ? POSES[look] : undefined) ?? HANDGUN;
+diff --git a/packages/engine/src/renderer/dropped-weapons.ts b/packages/engine/src/renderer/dropped-weapons.ts
+index 77e874f32..6f15f3cc8 100644
+--- a/packages/engine/src/renderer/dropped-weapons.ts
++++ b/packages/engine/src/renderer/dropped-weapons.ts
+@@ -24,8 +24,13 @@ export const HALF_THICK: Readonly<Record<WeaponLook, number>> = { pistol: 0.014,
+ const GRAVITY = 9.81;
+ /** Let go: out from the body (m/s, along the ground) and down. */
+ const RELEASE = { side: 0.6, down: 0.4 } as const;
+-/** Let go on its way from the back or the belt (ADR-0132 E14j): this much faster out from the body (m/s), from where its middle is (m from the grip), or the body fell on it. */
+-const ON_WAY = { side: 2.2, middle: 0.3 } as const;
++/**
++ * Let go on its way from the back or the belt (ADR-0132 E14j): it goes straight out from the body, seen from `middle` (m from
++ * the grip), to land `out` from where the body stood (m). The hand's fling clears the body in the first frames and dies away
++ * (`slows`, 1/s): at one pace it either lay a metre and a half off or the body fell on it. No faster than `most` (m/s), and its
++ * tip turns no further than `turn` (rad).
++ */
++const ON_WAY = { middle: 0.2, out: 0.55, slows: 5, most: 3, turn: 1.6 } as const;
+ /** Thrown along the hit's or the throw's way (m/s). */
+ const THROW = 1.2;
+ /** It flies no further than this from the body (m, along the ground). */
+@@ -65,6 +70,8 @@ interface Falling {
+   readonly feet: number;
+   readonly from: { readonly x: number; readonly z: number };
+   readonly vel: Vector3;
++  /** How fast its way along the ground dies away (1/s). */
++  readonly slows: number;
+   /** Let go past the edge the body is on: it goes back over it, stopped by nothing. */
+   readonly back: boolean;
+   readonly turn: { readonly from: Quaternion; readonly to: Quaternion; readonly over: number };
+@@ -129,22 +136,25 @@ export class DroppedWeapons {
+     const feet = under !== null && root.y - under > GROUND_TRUST ? under : root.y;
+     const barrel = Vector3.Down().applyRotationQuaternion(rot);
+     const from = onWay ? pos.add(barrel.scale(ON_WAY.middle)) : pos;
++    const gone = Math.hypot(from.x - root.x, from.z - root.z);
+     const side = flat(from.x - root.x, from.z - root.z) ?? new Vector3(Math.cos(rig.root.rotation.y), 0, -Math.sin(rig.root.rotation.y));
+-    const vel = side.scale(onWay ? ON_WAY.side : RELEASE.side).addInPlace(push && !onWay ? push.scale(THROW) : Vector3.Zero());
+-    vel.y = -RELEASE.down;
+     // It comes down on the side nearer the ground, the barrel turned about the vertical as it goes.
+     const sideUp = new Vector3(1, 0, 0).applyRotationQuaternion(rot).y >= 0 ? 1 : -1;
+     const heading = flat(barrel.x, barrel.z) ?? side;
+     const off = Math.atan2(Vector3.Cross(side, heading).y, Vector3.Dot(side, heading));
+-    const spin = onWay ? Math.min(SPIN, Math.max(-SPIN, -off)) : off >= 0 ? SPIN : -SPIN;
++    const spin = onWay ? Math.min(ON_WAY.turn, Math.max(-ON_WAY.turn, -off)) : off >= 0 ? SPIN : -SPIN;
+     const to = lying(heading.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), spin)), sideUp);
+     const half = HALF_THICK[look];
+     const drop = Math.max(0, pos.y - (this.groundAt(pos.x, pos.z, feet) + half));
+-    const over = (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAVITY * drop)) / GRAVITY || 1e-3;
++    const over = (Math.sqrt(RELEASE.down ** 2 + 2 * GRAVITY * drop) - RELEASE.down) / GRAVITY || 1e-3;
++    const slows = onWay ? ON_WAY.slows : 0;
++    const fling = onWay ? Math.min(ON_WAY.most, Math.max(RELEASE.side, ((ON_WAY.out - gone) * slows) / (1 - Math.exp(-slows * over)))) : RELEASE.side;
++    const vel = side.scale(fling).addInPlace(push && !onWay ? push.scale(THROW) : Vector3.Zero());
++    vel.y = -RELEASE.down;
+     const on = this.backOver(pos, root, feet);
+     const back = on !== pos;
+     if (back) vel.set((on.x - pos.x) / over, vel.y, (on.z - pos.z) / over);
+-    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, back, turn: { from: rot, to, over }, t: 0, landed: false });
++    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, slows: back ? 0 : slows, back, turn: { from: rot, to, over }, t: 0, landed: false });
+   }
+ 
+   /** A body made dead (a load, a chunk back): its weapon lies where it lay (`was`), else beside it, flat, with no flight. */
+@@ -163,7 +173,7 @@ export class DroppedWeapons {
+     at.y = this.groundAt(at.x, at.z, root.y) + HALF_THICK[look];
+     const barrel = ahead.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), BESIDE.turn));
+     this.unhook(node, was?.at ?? at, was?.turn ?? lying(barrel, 1), Vector3.One());
+-    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), back: false, turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
++    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), slows: 0, back: false, turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
+   }
+ 
+   /** The falling weapons fly on and land; those far from the camera at `eye` are not drawn (ADR-0040). */
+@@ -257,7 +267,8 @@ export class DroppedWeapons {
+     const hit = way && this.deps.wall?.({ x: p.x, y: p.y, z: p.z }, { x: way.x, y: 0, z: way.z }, step + PROBE.margin);
+     const next = way && p.add(way.scale(step + PROBE.margin));
+     if (next && !w.back && (typeof hit === "number" || Math.hypot(next.x - w.from.x, next.z - w.from.z) > REACH || this.backOver(next, p, w.feet) !== next)) w.vel.set(0, w.vel.y, 0);
+-    w.vel.y -= GRAVITY * dt;
++    const left = Math.exp(-w.slows * dt);
++    w.vel.set(w.vel.x * left, w.vel.y - GRAVITY * dt, w.vel.z * left);
+     p.addInPlace(w.vel.scale(dt));
+     const ground = this.groundAt(p.x, p.z, w.feet) + w.half;
+     if (p.y <= ground) {

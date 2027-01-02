@@ -40,3 +40,12 @@ Gałąź 3d2d79121, film3, ocena 3: kierunek 9, ruch 5, stopy 5, ułożenie 7, u
 4. Głowa od tyłu: stopa pod klękającym sunie do 0,15 m (dziś 0,34-0,43). Podskok nogi po upadku na twarz do ok. 0,35 m (dziś 0,60).
 5. Mori na boku: dłoń najwyżej 3 cm w ziemi (dziś 6-7).
 6. Śmierć w trakcie ciosu: kolano do 15 cm na klatkę (dziś 22, test death-from-here pada). Pozostałe padające testy (death-from-here 1, death-hands-model, cast-moves) rozstrzygnij: stara wartość z powodem albo błąd.
+
+## Runda 5 (zgoda użytkownika 02.01 ~18:40: „Akceptuję kierunek i długość upadków + wąska runda”)
+Kierunek, długość i ułożenie z filmu 4 są PRZYJĘTE: nie zmieniać drogi bioder (±3 cm) ani klipów. Tylko te punkty, każdy z liczbą przed i po:
+1. Płaszcz Hany na boku i na twarzy: brzeg i róg poły najwyżej 5 cm nad udem albo ziemią i najwyżej 8 cm obok ciała 0,5 s po upadku, mierzone na wierzchołkach brzegu (nie średnia tkaniny).
+2. Trafienie z boku w kucki: dłoń zostaje na brzuchu albo mija udo o co najmniej 3 cm, najwyżej 10 cm na klatkę (30 kl./s).
+3. Obrót stopy: najwyżej 20° na klatkę, stopa stojąca najwyżej 30° w całym przejściu; 8 faz kroku × kierunki × Kaito, Mori, Hana, ganger, także kucki.
+4. Śmierć w ciosie: kostka skacze o 27 cm w 1/60 s na prostym rigu (test death-from-here „nothing jumps”), na modelach stopa do 16 cm w 1/30 s. Najpierw test, potem poprawka; cel 10 cm.
+5. Kolana w kucki do 12 cm na klatkę, o ile nie psuje punktów 1-4. Podskok nogi, drżenie przy klęczeniu i fartuch Mori: bez zmian, drobne.
+Film5 i ark5 tylko ze zmienionych ujęć, kolumny: dziś | runda 4 | runda 5. Po obrazie dopiero testy: 17 padających opisać po jednym (stara granica czy błąd), granic 0,5/0,6 m nie podnosić tutaj, bo zmienia je R1 (ADR-0148) w tym samym PR.
