@@ -241,8 +241,8 @@ const clearance = (a: Vec, b: Vec, sag: number, ground: CanyonGround): number =>
  * The board over Neon Koi's windows (`sim`'s `interiors.ts`, world x and y, on the wall at `z`), with a hand's breadth round it, and how high a cable whose end would be tied to it is tied instead
  * (G-2214).
  */
-const KOI_BOARD = { x: [311.2, 319.1], y: [5, 6.1], z: -94, over: 6.5 } as const;
-const offBoard = (p: Vec): Vec => (Math.abs(p.z - KOI_BOARD.z) < 0.3 && p.x > KOI_BOARD.x[0] && p.x < KOI_BOARD.x[1] && p.y > KOI_BOARD.y[0] && p.y < KOI_BOARD.y[1] ? { ...p, y: KOI_BOARD.over } : p);
+export const KOI_BOARD = { x: [311.2, 319.1], y: [5, 6.1], z: -94, over: 6.5 } as const;
+export const offBoard = (p: Vec): Vec => (Math.abs(p.z - KOI_BOARD.z) < 0.3 && p.x > KOI_BOARD.x[0] && p.x < KOI_BOARD.x[1] && p.y > KOI_BOARD.y[0] && p.y < KOI_BOARD.y[1] ? { ...p, y: KOI_BOARD.over } : p);
 
 /**
  * The cables across one span at different heights and angles, some strung with lanterns

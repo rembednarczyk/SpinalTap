@@ -41,8 +41,8 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
     expect(flat(20.5)).toBeGreaterThan(0.005);
     expect(flat(22.1)).toBeLessThan(0.004);
     expect(edge(16)).toBeGreaterThan(edge(10.9) * 1.5);
-    // 92%: by day, at 40 m, of half the colour with 55% by half its heart, and a cold one 35% more.
-    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.158355, 0.475065, 0.791775, 0.8].map((v) => expect.closeTo(v, 4)));
+    // 92%: by day, at 40 m, of half the colour with 55% by half its heart, and a cold one 62% more.
+    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.190026, 0.570078, 0.95013, 0.8].map((v) => expect.closeTo(v, 4)));
   });
 
   it("is dimmer on the panes seen aslant, from 72% at a fifth to whole at nine tenths, only where it has no frame", () => {
@@ -84,6 +84,13 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
     expect([[0.39, 0.1], [0.41, 0.1], [0.3, 0.19], [0.3, 0.21]].map(([g, b]) => foot(g!, b!) / (1 + 0.55 * 0.2763))).toEqual([0.72, 0.5, 0.72, 0.5].map((v) => expect.closeTo(v, 3)));
     // Its heart takes 25% of cream.
     expect(pane([1, 0.3, 0.1], [0.5, 0.47], NIGH)[2]).toBeCloseTo(1.2 * (0.1 + 0.247 * 0.763), 3);
+  });
+
+  it("is by day 62% brighter in turquoise and violet, with more blue than red, and by night as bright as any", () => {
+    const foot = (r: number, blue: number, lamp: number) => pane([r, 0.5, blue], [0.5, 0.12], NIGH, 1, lamp)[1]!;
+    expect([[0.5, 0.51], [0.5, 0.5], [0.51, 0.5]].map(([r, blue]) => foot(r!, blue!, 0) / foot(1, 0.3, 0))).toEqual([1.62, 1, 1].map((v) => expect.closeTo(v, 4)));
+    expect(foot(0.5, 0.51, 0.5) / foot(1, 0.3, 0.5)).toBeGreaterThan(1.1);
+    expect(foot(0.2, 0.9, 1)).toBeCloseTo(foot(0.9, 0.9, 1), 6);
   });
 
   it("is lit by the lamps' own hour, and a phone's quad has no side to it", () => {

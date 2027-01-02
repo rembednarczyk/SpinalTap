@@ -37,7 +37,7 @@ export const LANTERN_LOOK = {
   day: 0.8,
   noon: 0.55,
   /** And so much brighter yet turquoise and violet, with more blue than red: against a grey sky their glass was dark. */
-  cool: 0.35,
+  cool: 0.62,
 } as const;
 
 const L = LANTERN_LOOK;
