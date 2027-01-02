@@ -609,14 +609,27 @@ const lateRing = (drive: Drive) => {
 };
 
 describe("the traffic's ring ahead of the player (ADR-0115 B3c6d2)", () => {
-  it("brings each route in whole before a vehicle reads it, its tiles a fetch late, she driving at 50 m/s: the vehicles round her the city's (k1583 D6)", async () => {
-    const { net, came, short, tiles } = lateRing(DRIVE);
-    setTrafficSource({ net });
-    const got = await driveThrough(DRIVE, tiles);
+  /** Her drive at 50 m/s with the tiles a fetch late, driven once for the two tests below. */
+  const atFifty = (() => {
+    let once: Promise<{ ring: ReturnType<typeof lateRing>; got: string[] }> | undefined;
+    const drive = async () => {
+      const ring = lateRing(DRIVE);
+      setTrafficSource({ net: ring.net });
+      return { ring, got: await driveThrough(DRIVE, ring.tiles) };
+    };
+    return () => (once ??= drive());
+  })();
+
+  it("brings each route in whole before a vehicle reads it, its tiles a fetch late, she driving at 50 m/s (k1583 D6)", async () => {
+    const { net, came, short } = (await atFifty()).ring;
     // Tiles came in on the way, a fetch late, and ghosts stayed (each would throw read).
     expect(came.length).toBeGreaterThan(1);
     expect([...short]).toEqual([]);
     expect(MAIN.filter((_, i) => !net.whole(i)).length).toBeGreaterThan(10);
+  });
+
+  it("has the vehicles round her the city's on that drive (k1583 D6)", async () => {
+    const { got } = await atFifty();
     setTrafficSource(SOURCE);
     const want = await driveThrough(DRIVE);
     expect(got).toEqual(want);
