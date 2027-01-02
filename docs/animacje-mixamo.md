@@ -128,8 +128,8 @@ Wszystkie klipy z `weapons` zmierzone w Blenderze (długość, kierunek, prędko
 | zgon po trafieniu w głowę od tyłu | każdy strzał w głowę gra upadek na plecy, także od tyłu (`deathClipOf`) | `death from back headshot` | pada na twarz; biodra niesie 0,98 m, limit 0,5 m (G-1153) |
 | zgon po strzale z boku | wybierany przód albo tył | `death from right` i jego odbicie | niesie 0,90 m |
 | zgon w kucki | te same upadki co ze stania | `death crouching headshot front` | niesie 0,97 m |
-| obrót w kucki | od ADR-0145 5a: do 25 stopni obracają się same biodra, dalej postać przestępuje stopa po stopie | `crouching turn 90 left/right` | z klipu są drogi stóp i kolan; czas kroku liczy gra, wysokość bioder daje klęk |
-| chód w kucki na boki i do tyłu | od ADR-0145 5a: osiem kierunków z tych klipów, mieszane po dwa sąsiednie | 8 kierunków `walk crouching …` | jedno tempo 2,05 m/s, biodra 0,70–0,74 m, więc mieszają się bez zmiany wysokości; w krokach na boki stopa na ziemi jest zatrzymana (`planted.ts`), bo w klipie jedzie ok. 9 cm |
+| obrót w kucki | postać obraca się bez kroków | `crouching turn 90 left/right` | |
+| chód w kucki na boki i do tyłu | na boki kroki ze skradania nagrane przy 1,1 m/s, a Seki idzie w kucki 1,75 m/s; w lewo do tyłu odbicie lustrzane, prosto do tyłu brak | 8 kierunków `walk crouching …` | jedno tempo 2,05 m/s, biodra 0,70–0,74 m, więc mieszają się bez zmiany wysokości |
 | chód, bieg i sprint z długą bronią | nogi z ruchu bez broni | 8 kierunków `walk`, `run`, `sprint` | strażnicy i policja; u Seki po osobnym porównaniu na filmie |
 | obrót na stojąco z długą bronią | nogi z obrotu bez broni | `turn 90 left/right` | mały zysk |
 | skok z karabinem, ruszanie i zatrzymanie | ruch bez broni i kroki liczone | `jump up/loop/down`, `start/stop walking` | mały zysk; ruszanie trwa 1,5 s, gra reaguje od razu |

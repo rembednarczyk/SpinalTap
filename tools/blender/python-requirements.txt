@@ -1,0 +1,5 @@
+# The Python of the models' tests in CI (G-2397, job "Models in Python" of ci.yml): the versions that wrote the game's figures, byte for byte.
+# The hashes are of the wheels for CPython 3.13 on x86-64 Linux; install with --require-hashes --only-binary :all:.
+numpy==2.5.3 --hash=sha256:a5fa86b80fd24bcd1aff83ad23be44ea323de3f787be8f8b15d4a65621e25321
+pillow==13.0.0 --hash=sha256:5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582
+scipy==1.18.1 --hash=sha256:fdaf5ea890a6183d0565f51a61799d67081bd5b1cf03c5f4b3fd3732108625c9
