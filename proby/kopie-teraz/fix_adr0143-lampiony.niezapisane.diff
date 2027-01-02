@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/wet-beyond.ts b/packages/engine/src/npr/wet-beyond.ts
-index 414bff3ee..781f68a50 100644
+index 414bff3ee..36d113b00 100644
 --- a/packages/engine/src/npr/wet-beyond.ts
 +++ b/packages/engine/src/npr/wet-beyond.ts
 @@ -4,11 +4,12 @@ import { NEON_SAMPLER } from "./neon-look";
@@ -10,21 +10,21 @@ index 414bff3ee..781f68a50 100644
 - * through, `strong` at the most and half of it where the grid's light is `half`; `grey` of what its three colours share is taken out, or many lanterns together would be white. As of lights far off,
 - * so `many` to a radian and so `long` (to a doubling of the way from the eye), from and to which roll on.
 + * What hangs over the street past the edge of the picture, the lanterns and the curtains' rods: blunt strokes of the brush towards the eye, `turn` of them side by side all round it and `long` one behind another
-+ * to a doubling of the way from it, as of lights far off. Each has its own width (`wide`, half of it, of its place), its edges go out over `soft` of it (across, along) and are ragged by `torn`, and its own colour:
++ * from the horizon to the eye's feet, of a like height in the picture near and far, each row its own. Each has its own width (`wide`, half of it, of its place), its edges go out over `soft` of it (across, along) and are ragged by `torn`, and its own colour:
 + * the grid's at a height (m) and so far to a side (`aside`, m) of where the mirrored ray goes through as chance has it, or neighbours would be alike. From the roll `from` on there is one, `strong` at the most and half of it where the grid's light is `half`;
 + * `grey` of what its three colours share is taken out, or many lanterns together would be white. Over `side` of the picture's width by either side they go down to so much.
   */
 -export const WET_BEYOND = { high: [5.8, 7.6], many: 95, long: 2.2, from: [0.54, 0.74], strong: 2, half: 0.14, grey: 0.9 } as const;
-+export const WET_BEYOND = { high: [5.2, 8], aside: 4, turn: 136, long: 4.6, wide: [0.28, 0.54], soft: [0.26, 0.38], torn: 0.3, from: 0.2, strong: 1.55, half: 0.09, grey: 0.9, side: [0.2, 0.55] } as const;
++export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [8, 13.5], wide: [0.28, 0.54], soft: [0.24, 0.28], torn: 0.3, from: 0.12, strong: 2.1, half: 0.06, grey: 0.9, side: [0.2, 0.55] } as const;
  /** How surely the edge of the picture shows the front a ray meets past it: `aside` from where the ray went out, of the picture's width, all of it up to the first and none from the second on, and `over` its height. */
  export const WET_SURE = { aside: [0.004, 0.02], over: [0.96, 0.99] } as const;
  
-@@ -16,16 +17,23 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Nu
+@@ -16,16 +17,24 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Nu
  const B = WET_BEYOND;
  const F = NEON_FIELD;
  
 -/** The strokes of what hangs over the street where the picture does not hold it, linear; `look` the way the eye looks over the ground, `away` how far off the street is. */
-+/** The strokes of what hangs over the street where the picture does not hold it, linear; `look` the way the eye looks over the ground, `away` how far off the street is, `roll` the band's and `fine` the stone's own. */
++/** The strokes of what hangs over the street where the picture does not hold it, linear; `look` the way the eye looks over the ground, `down` how steeply (its sine), `roll` the band's and `fine` the stone's own. */
  export const WET_BEYOND_GLSL = /* glsl */ `
 -vec3 wetBeyond(vec3 p, vec3 r, vec2 look, float away, float roll) {
 -  vec3 cell = vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)});
@@ -34,10 +34,11 @@ index 414bff3ee..781f68a50 100644
 -  vec3 c = mix(a * a, b * b, wetNoise(at * 0.5 + 31.0)) * ${f(F.most)};
 -  float top = max(c.r, max(c.g, c.b));
 -  return (c - ${f(B.grey)} * min(c.r, min(c.g, c.b))) / (top + ${f(B.half)}) * ${f(B.strong)} * smoothstep(${B.from.map(f).join(", ")}, wetNoise(at)) * (0.7 + 0.5 * roll);
-+vec3 wetBeyond(vec3 p, vec3 r, vec2 look, float away, float roll, float fine) {
++vec3 wetBeyond(vec3 p, vec3 r, vec2 look, float down, float roll, float fine) {
 +  float across = atan(look.y, look.x) * ${f(B.turn / (2 * Math.PI))};
 +  float i = mod(floor(across), ${f(B.turn)});
-+  float along = log2(away) * ${f(B.long)} + 5.0 * wetHash(vec2(i, 3.0));
++  float its = wetHash(vec2(i, 3.0));
++  float along = down * mix(${B.long.map(f).join(", ")}, its) + 31.0 * its;
 +  float j = floor(along);
 +  vec3 own = vec3(wetHash(vec2(i, j + 17.0)), wetHash(vec2(i + 211.0, j + 59.0)), wetHash(vec2(i + 401.0, j + 103.0)));
 +  vec2 in2 = vec2(across - floor(across), along - j);
@@ -53,7 +54,7 @@ index 414bff3ee..781f68a50 100644
  `;
  
 diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
-index ffe3761d4..f1df2fe31 100644
+index ffe3761d4..8470bd9c5 100644
 --- a/packages/engine/src/npr/wet-mirror.ts
 +++ b/packages/engine/src/npr/wet-mirror.ts
 @@ -77,7 +77,7 @@ export const WET_MIRROR_LOOK = {
@@ -70,7 +71,7 @@ index ffe3761d4..f1df2fe31 100644
    float shown = edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), sure * (1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y)));
    held *= shown;
 -${grid ? "  if (shown < 1.0) none += wetBeyond(p, r, look, away, roll) * (1.0 - shown) * sky.a;\n" : ""}  vec3 light = none;
-+${grid ? "  if (shown < 1.0) none += wetBeyond(p, r, look, away, roll, fine) * (1.0 - shown) * sky.a;\n" : ""}  vec3 light = none;
++${grid ? "  if (shown < 1.0) none += wetBeyond(p, r, look, (eye.y - p.y) / away, roll, fine) * (1.0 - shown) * sky.a;\n" : ""}  vec3 light = none;
    if (held > 0.0) {
      float drawn = mix(${f(L.drawn.stone)} + ${f(L.drawn.more)} * clamp(hit / 30.0, 0.0, 1.0), ${f(L.drawn.water)}, water);
      vec3 sum = vec3(0.0);

@@ -1,0 +1,1 @@
+for i in $(seq 46); do grep -q ZLOZONE /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/zloz3.log 2>/dev/null && { echo JEST; exit; }; sleep 5; done; tail -1 /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/zrob3.log | cut -c1-60
