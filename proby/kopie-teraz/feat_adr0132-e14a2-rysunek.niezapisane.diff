@@ -1,63 +1,99 @@
+diff --git a/tools/blender/characters/seki/baselayer.py b/tools/blender/characters/seki/baselayer.py
+index cb5d9805e..f4f098de7 100644
+--- a/tools/blender/characters/seki/baselayer.py
++++ b/tools/blender/characters/seki/baselayer.py
+@@ -10,6 +10,10 @@ from shape import soft
+ PLUM, NAVY, BLACK = range(1, 4)
+ COLOURS = (74, 40, 70), (46, 56, 84), (36, 35, 40)
+ PATCH = 24  # pixels a side
++# The navy's patch runs from a darker to a lighter one, so what is round behind has the sheet's calm light: the middle of each side lighter, towards the edges darker, no lines.
++RAMP, RIM = (.78, 1.10), 4   # the two ends by the colour, and the pixels at each end that are all one
++LIGHTER, DARKER = 1.08, .84
++ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)   # the lighter place: to the side and up, half its size
+ 
+ # (to the side, height). The lower part: its top edge, the openings of the legs, the strap over the hip with its bend by the belt.
+ TOP_FRONT, TOP_BACK = ((0, .873), (.052, .873), (.060, .875), (.100, .889), (.130, .901), (.150, .906), (.170, .915)), ((0, .922), (.120, .922), (.170, .915))
+@@ -27,6 +31,25 @@ STRAP_HALF = .0068
+ ROUND = .055  # metres ahead of the middle where the front's measure begins to run round the side
+ 
+ 
++def tone(p):
++    """What the navy is multiplied by at every place: the lower part behind is shaded, the rest is its one colour."""
++    far = np.hypot((np.abs(p[:, 0]) - ROUND_AT[0]) / ROUND_BY[0], (p[:, 1] - ROUND_AT[1]) / ROUND_BY[1])
++    behind = soft(p[:, 2], .0, .03) * soft(-p[:, 1], -.99, -.96)
++    return 1 + behind * (LIGHTER - (LIGHTER - DARKER) * soft(far, .25, 1.25) - 1)
++
++
++def patch(colour, k):
++    """The pixels of a colour's patch."""
++    share = ((np.arange(PATCH) - RIM + .5) / (PATCH - 2 * RIM)).clip(0, 1)
++    row = np.array(colour) * (RAMP[0] + (RAMP[1] - RAMP[0]) * share[:, None] if k == NAVY else np.ones((PATCH, 1)))
++    return np.repeat(row[None].round().astype(np.uint8), PATCH, 0)
++
++
++def along(p):
++    """How far along the navy's patch every place takes its colour, 0 to 1."""
++    return (RIM + (PATCH - 2 * RIM) * ((tone(p) - RAMP[0]) / (RAMP[1] - RAMP[0])).clip(0, 1)) / PATCH
++
++
+ def _curve(points):
+     """The line with its corners rounded: the cloth's edges are arcs."""
+     q = np.array(points, float)
 diff --git a/tools/blender/characters/seki/bodylines.py b/tools/blender/characters/seki/bodylines.py
-index 25b0d3d84..eb83b1232 100644
+index 057dd048e..877bd208d 100644
 --- a/tools/blender/characters/seki/bodylines.py
 +++ b/tools/blender/characters/seki/bodylines.py
-@@ -110,7 +110,8 @@ FINGERS = .628, .66, .70  # along the arm: the fingers part, are apart, end
- FIRST, LAST = ((.624, -.0365), (.659, -.042), (.681, -.0444), (.710, -.047)), ((.623, .0152), (.657, .0151), (.676, .0161), (.700, .0175))
- SECOND, THIRD = ((.626, -.0186), (.665, -.0212), (.690, -.0222)), ((.626, -.0018), (.663, -.0020), (.684, -.0022))
- TOES = (.082, .100), .050, (.042, .106)   # from where to where forward the foot's normals give way to the toes' one edge, under what height, and from side to side
--TIPS = (.640, .668), -.062, .0075, 1.2655   # the same along a finger; the thumb lies before the second number; half a finger's width, its middle's height
-+FLAT = (.620, .634), -.062, 1.2655   # the same along a finger; the thumb lies before the second number; the height of a finger's middle
-+TURNS = (-.007, -75), (-.0035, -30), (0, 35), (.0042, 80)   # how far up a finger's normal looks by the height over its middle: no pixel of it turns enough for ink
- # Warmer places: frame, middle, half the size along and across, colour.
- WARMER = (
-     *(('over', (.624, z), (.0065, .0055), WARMEST) for z in (-.0365, -.0186, -.0018, .0145)),  # knuckles
-@@ -283,18 +284,15 @@ def between_fingers(p, n):
+@@ -102,7 +102,7 @@ LINES = (
+     ('armback', ((0.348, 0.004), (0.358, 0.000), (0.366, -0.006)), .0024, SOFT),    # elbow
+     ('armback', ((.356, -.021), (.366, -.0245), (.376, -.0255)), .0025, DARK),
+     ('over', ((.343, .029), (.356, .0255), (.370, .022)), .0028, DARK),      # the elbow's bone from the side
+-    *(('toes', ((a, -.1275), (b, -.1165), (c, -.106), (d, -.1005)), .0025, DARK) for a, b, c, d in ((.0600, .0608, .0610, .0609), (.0722, .0742, .0754, .0760), (.0812, .0843, .0868, .0876), (.0905, .0935, .0962, .0976))),   # in the hollows between the toes
++    *(('toes', ((a, -.1275), (b, -.1165), (c, -.106), (d, -.0990), (e, -.0920)), .0028, DARK) for a, b, c, d, e in ((.0600, .0608, .0610, .0609, .0605), (.0722, .0742, .0754, .0760, .0765), (.0812, .0843, .0868, .0877, .0882), (.0905, .0935, .0962, .0977, .0992))),   # in the hollows between the toes
+     *((side, ((.612, a), (.630, b), (.648, c), (.668, d)), .0019, DARK) for side in ('over', 'under') for a, b, c, d in ((-.0262, -.0280, -.0305, -.0325), (-.0100, -.0103, -.0112, -.0118), (.0060, .0066, .0068, .0070))),  # between the fingers
+     *(('over', ((.6165, z - .0030), (.6205, z - .0006), (.6230, z + .0034)), .0026, MIDDLE) for z in (-.0365, -.0186, -.0018, .0145)),   # knuckles
+     ('over', ((.5520, -.0190), (.5560, -.0095), (.5550, .0010)), .0026, MIDDLE),     # wrist
+@@ -142,22 +142,22 @@ LEG = (.10, .072, .030), (.20, .079, .035), (.30, .087, .042), (.38, .087, .042)
  
- def unlined(p, n):
-     """The normals the game draws her lines by. Where they turn in a pixel, as on a nail and between two toes, it lays a blot of ink: the toes take those of one
--    rounded edge, the ends of the fingers those of a plain round finger, so only what is drawn in the picture is left there. No point moves."""
-+    rounded edge, the fingers those of one plain round edge, so only what is drawn in the picture is left there. No point moves."""
-     q, m = turned(p, n)
-     x, y, z = q.T
-     share = soft(-z, *TOES[0]) * (y < TOES[1])
-     across = ((x - TOES[2][0]) / (TOES[2][1] - TOES[2][0]) * 2 - 1).clip(-1, 1)
-     toe = np.stack([across ** 3, 0 * x + .7, -.7 * (1 - .5 * np.abs(across))], 1)
--    tip = (y > 1.15) * soft(x, *TIPS[0]) * (z > TIPS[1])
--    lines = np.stack([np.interp(x, *np.transpose(a)) for a in (FIRST, SECOND, THIRD, LAST)])
--    k = np.abs(z - lines).argmin(0)
--    beside = (z - lines[k, np.arange(len(z))]) / TIPS[2]
--    inner = ((k > 0) & (beside < 0)) | ((k < 3) & (beside > 0))
--    finger = np.stack([0 * x + .15, 1.2 * ((y - TIPS[3]) / .004).clip(-1, 1), beside.clip(-1, 1) * np.where(inner, .3, .8)], 1)
-+    tip = (y > 1.15) * soft(x, *FLAT[0]) * (z > FLAT[1])
-+    up = np.radians(np.interp(y - FLAT[2], *np.transpose(TURNS)))
-+    finger = np.stack([np.cos(up), np.sin(up), 0 * x], 1)
-     for much, way in ((share, toe), (tip, finger)):
-         way = way / np.linalg.norm(way, axis=1, keepdims=True)
-         m = m + (way - m) * much[:, None]
+ # Edges of shade held to a line whatever the net's corners do: the map gives there just the level at which the sheet's light, seen from one side, leaves the surface.
+ # Which limb; from where it is seen and the side the light comes from, unit vectors on the right half; across (the way the outline lies), then rows along the limb: (height or how far out, the outline there, how wide the shade is in from it).
+-SKIN_EDGE, HELD, OVER = .1, 4, .003   # the turn at which skin is in the shade (`SHEET_LOOK.edge.skin`), levels off it on both sides of a line, and over how many metres
++SKIN_EDGE, HELD, OVER = .1, 6, .0045   # the turn at which skin is in the shade (`SHEET_LOOK.edge.skin`), levels off it on both sides of a line, and over how many metres
+ KEY = .64, .60 * .83, .42   # the sheet's light: towards the eye, to its side (the game takes some of it off by where the sun is), up
+ UP = {'leg': (0, 1, 0), 'arm': (-.848, .530, 0)}   # the arm hangs, and here it is held level
+ PINS = (
+     # the back of the leg, from the side: one strip from the seat to the heel
+     ('leg', (1, 0, 0), (0, 0, -1), (0, 0, 1), .035, ((.078, .0722, 0), (.090, .0690, .013), (.100, .0672, .018), (.120, .0679, .018), (.140, .0707, .018), (.180, .0743, .018), (.220, .0810, .018), (.260, .0900, .018), (.300, .0974, .018),
+-        (.340, .1020, .018), (.380, .1005, .018), (.420, .0951, .020), (.460, .0859, .022), (.500, .0780, .021), (.540, .0748, .019), (.580, .0724, .018), (.620, .0735, .018), (.660, .0766, .019), (.700, .0798, .019), (.740, .0859, .019), (.755, .090, .019))),
++        (.340, .1020, .018), (.380, .1005, .018), (.420, .0951, .020), (.460, .0859, .022), (.500, .0780, .021), (.540, .0748, .019), (.580, .0724, .018), (.620, .0735, .018), (.660, .0766, .019), (.700, .0798, .019), (.740, .0859, .019), (.760, .0920, .020), (.780, .0990, .020), (.800, .1090, .018), (.815, .1135, .014), (.835, .1155, .006))),
+     # the inner side of the farther leg, aslant from the front
+     ('leg', (-.7071, 0, -.7071), (.7071, 0, -.7071), (-.7071, 0, .7071), .020, ((.085, .0055, 0), (.100, .0023, .014), (.120, .0046, .015), (.140, .0066, .016), (.180, .0089, .016), (.220, .0135, .017), (.260, .0196, .017), (.300, .0253, .018), (.340, .0297, .019),
+         (.380, .0291, .020), (.420, .0267, .022), (.460, .0245, .022), (.500, .0110, .020), (.540, .0080, .021), (.580, .0070, .022), (.620, .0082, .023), (.660, .0138, .024), (.700, .0168, .024), (.730, .0200, .024))),
+     # the outer side of the thigh, from behind: a narrow beginning under the layer
+     ('leg', (0, 0, 1), (-1, 0, 0), (1, 0, 0), .045, ((.600, .1425, .014), (.620, .1460, .014), (.660, .1560, .014), (.700, .1610, .014), (.740, .1640, .014), (.780, .1650, .014), (.820, .1660, .013), (.850, .1650, .010), (.880, .1580, .006))),
+-    # the outer side of the arm, from behind: no shade
+-    ('arm', (0, 0, 1), (-.530, -.848, 0), (0, 1, 0), .034, ((.155, 1.3020, 0), (.180, 1.3005, 0), (.220, 1.2977, 0), (.260, 1.2948, 0), (.300, 1.2918, 0), (.340, 1.2874, 0))),
+     # the back of the arm hanging down, from the side: from under the shoulder's muscle to the elbow
+     ('arm', (.530, .848, 0), (0, 0, -1), (0, 0, 1), .030, ((.172, .0450, 0), (.195, .0433, .015), (.220, .0410, .016), (.240, .0378, .015), (.260, .0351, .0155), (.280, .0332, .0160), (.300, .0333, .0165), (.320, .0354, .0175), (.340, .0397, .0190), (.352, .0402, .0150), (.362, .0404, 0))),
++    # the outer side of the arm, from behind: no shade; the last, as both hold a few degrees of the arm
++    ('arm', (0, 0, 1), (-.530, -.848, 0), (0, 1, 0), .034, ((.155, 1.3020, 0), (.180, 1.3005, 0), (.220, 1.2977, 0), (.260, 1.2948, 0), (.300, 1.2918, 0), (.340, 1.2874, 0))),
+ )
+ 
+ 
 diff --git a/tools/blender/characters/seki/wholebody.py b/tools/blender/characters/seki/wholebody.py
-index 44abea147..32bd63cdd 100644
+index 32bd63cdd..8547c96f8 100644
 --- a/tools/blender/characters/seki/wholebody.py
 +++ b/tools/blender/characters/seki/wholebody.py
-@@ -38,11 +38,11 @@ OF_HANDS = 10        # added to the places in the picture that are her own hands
- SOLE = .019          # metres from the floor to a bare foot inside the boot
- FOOT_LONG, FOOT_WIDE = 1.06, 1.06
- # Height: (half the width, front, back) of the trunk in millimetres: the drawing's widths, kept inside today's clothes.
--TRUNK = {.79: (168, -98, 98), .84: (166, -96, 116), .87: (161, -93, 114), .90: (151, -98, 97), .93: (139, -108, 80), .96: (128, -115, 62), .99: (117, -122, 60),
-+TRUNK = {.79: (168, -93, 107), .815: (167, -94, 116), .84: (166, -96, 117), .87: (161, -93, 114), .90: (151, -98, 97), .93: (139, -108, 80), .96: (128, -115, 62), .99: (117, -122, 60),
-          1.02: (113, -128, 56), 1.05: (113, -132, 51), 1.08: (114, -137, 48), 1.11: (117, -144, 50), 1.14: (125, -153, 59), 1.17: (133, -158, 68), 1.20: (140, -147, 76), 1.23: (146, -115, 79), 1.26: (150, -87, 78)}
- # Height: (the middle from the body's, width, front, back) of a leg in millimetres.
- LEG = {.14: (73, 64, -6, 71), .19: (77, 70, -6, 75), .24: (82, 84, -10, 86), .29: (85, 100, -13, 96), .34: (87, 105, -15, 102), .39: (86, 106, -18, 100), .44: (81, 103, -22, 91),
--       .49: (80, 101, -37, 79), .54: (80, 106, -50, 75), .59: (84, 118, -63, 73), .64: (88, 131, -78, 76), .69: (90, 143, -90, 81), .74: (91, 150, -96, 86), .79: (90, 158, -98, 98)}
-+       .49: (80, 101, -37, 79), .54: (80, 106, -50, 75), .59: (84, 118, -63, 73), .64: (88, 131, -78, 76), .69: (90, 143, -90, 81), .74: (91, 150, -93, 85), .765: (90, 154, -92, 94), .79: (90, 158, -93, 107)}
- # Height: how much less the back (and by `AHEAD` of it the front) stands out at the sides: the seat is round, not as wide as the hips.
- SIDES = {.745: 0, .79: 10, .815: 15, .845: 17, .87: 13, .90: 6, .93: 0}
- AHEAD = .35
-@@ -441,6 +441,7 @@ def painted(figure, kind, p, n, j, w, t, uv):
-     bare.image, bare.shade = sheet(canvas, flesh, hands, skin.image, bodylines.nails(bare.p, bare.t, bare.uv))
-     bare.n = bodylines.unlined(bare.p, unit(bare.n))
-     bare.name = f'Cialo_{skin.name}'  # a material of its own: the card gets its pictures when something draws it, not before
-+    bare.two = True  # as her skin is: of one side only, the game gives it a hull three millimetres out, and the outline is twice as thick and the gaps between the fingers black
-     layer = part(kind > 0, np.repeat(np.stack([kind, 0 * kind], 1)[:, None], 3, 1).astype(float))
-     layer.extras['warstwa'] = LAYER
-     return [bare, layer]
+@@ -473,9 +473,11 @@ def patched(figure, body, film=paint.film):
+     at = np.zeros((len(baselayer.COLOURS) + 1, 2))
+     for k, colour in enumerate(baselayer.COLOURS):
+         left, top = x + size * (k % 2), y + size * (k // 2)
+-        a[top:top + size, left:left + size] = (*film(np.array([colour], np.uint8))[0], 255)
++        a[top:top + size, left:left + size] = np.concatenate([film(baselayer.patch(colour, k + 1)), np.full((size, size, 1), 255, np.uint8)], 2)
+         at[k + 1] = (left + size / 2) / a.shape[1], (top + size / 2) / a.shape[0]
+-    layer.uv = at[layer.uv[:, 0].round().astype(int)]
++    kind = layer.uv[:, 0].round().astype(int)
++    layer.uv = at[kind]
++    layer.uv[:, 0] += (kind == baselayer.NAVY) * (baselayer.along(layer.p) - .5) * size / a.shape[1]
+     layer.name, layer.image = REST, Image.fromarray(a, 'RGBA')
+     for q in rest:
+         q.image = layer.image

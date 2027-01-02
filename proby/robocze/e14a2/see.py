@@ -19,7 +19,7 @@ def draw(turn,mid=(0,.8,0),half=.84,size=(620,1120),on=True,deg=58,fine=2,tilt=0
     nn=np.einsum('nk,nkc->nc',s,n[T[k]]);nn/=np.linalg.norm(nn,axis=1)[:,None]
     rp,rn=(np.einsum('nk,nkc->nc',s,v[T[k]]) for v in(P,N));rn/=np.linalg.norm(rn,axis=1)[:,None]
     right,_,to=raster.axes(turn,tilt);flat=to*[1,0,1];flat/=np.linalg.norm(flat)+1e-9
-    turnv=nn@(lambda v:v/np.linalg.norm(v))(flat*.64+right*.6*way+np.array([0,.42,0]))
+    turnv=nn@(lambda v:v/np.linalg.norm(v))(flat*.64+right*.6*.83*way+np.array([0,.42,0]))
     skin=kind[k]==0;tx=.0009
     col=np.where(skin[:,None],FLESH,np.array([[0,0,0],[74,40,70],[46,56,84],[36,35,40]],float)[kind[k]])
     if on:
