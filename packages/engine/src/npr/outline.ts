@@ -27,6 +27,8 @@ export const SHEET_OUTLINE_WIDTH = 0.003;
 export const SHEET_HAIR_WIDTH = 0.0035;
 /** How far behind its own place that line lies (m): farther than any skin of the head is under its hair, where the inside of a lock standing off it filled the gap with black. */
 const HAIR_BEHIND = 0.15;
+/** The same of the skin's line: round the skull it showed through the cracks between the locks, a ring of dots in white hair. Less than an arm is before its body, which keeps its line there. */
+const SKIN_BEHIND = 0.03;
 /** The steps of the depth buffer from the eye to the far plane. */
 const DEPTH_STEPS = 2 ** 24;
 
@@ -53,6 +55,7 @@ const isEye = (d: Drawn): boolean => ["eye", "mouth"].includes(d?.toonSource?.so
 const isGlass = (d: Drawn): boolean => d?.toonSource?.source?.tone === "glass" && !isWorn(d.toonSource.preset);
 /** The locks; not the brows and the lashes, whose tone is the hair's. */
 const isHair = (d: Drawn): boolean => d?.toonSource?.source?.part === "hair";
+const isSkin = (d: Drawn): boolean => d?.toonSource?.source?.part === "skin";
 
 export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
   for (const m of meshes) {
@@ -121,7 +124,8 @@ export const drawSheetLinesBehind = (scene: Scene, inked = true): void => {
     if (useOverlay || !material || !isSheetWidth(width)) return whole(subMesh, batch, useOverlay, pass);
     const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
     const hair = width === SHEET_HAIR_WIDTH, camera = scene.activeCamera;
-    const d = camera && width !== SHEET_OUTLINE_WIDTH ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
+    const behind = hair ? HAIR_BEHIND : width === SHEET_GLASS_WIDTH ? GLASS.behind : isSkin(mesh.metadata as Drawn) ? SKIN_BEHIND : 0;
+    const d = camera && behind > 0 ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
     const wide = shareOf(mesh, scene, inked) * (width === SHEET_GLASS_WIDTH ? glassWidth(d, camera ? camera.getProjectionMatrix().m[5]! : 1) : width);
     if (wide === 0) return;
     mesh.outlineWidth = wide;
@@ -129,7 +133,7 @@ export const drawSheetLinesBehind = (scene: Scene, inked = true): void => {
     engine.setState(!hair, 0, false, clockwise, false);
     // The renderer sets its own offset before it draws, so one given with the state above is lost.
     const { zOffset, zOffsetUnits } = lines;
-    if (width !== SHEET_OUTLINE_WIDTH) [lines.zOffset, lines.zOffsetUnits] = [0, -stepsBehind(hair ? HAIR_BEHIND : GLASS.behind, d, camera?.minZ ?? 1)];
+    if (behind > 0) [lines.zOffset, lines.zOffsetUnits] = [0, -stepsBehind(behind, d, camera?.minZ ?? 1)];
     whole(subMesh, batch, useOverlay, pass);
     [lines.zOffset, lines.zOffsetUnits] = [zOffset, zOffsetUnits];
     mesh.outlineWidth = width;
