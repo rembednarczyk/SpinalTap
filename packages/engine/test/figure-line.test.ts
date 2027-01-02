@@ -61,6 +61,9 @@ describe("the line-art pass", () => {
   };
   it("leaves the slit of a figure clean in the sheet shading alone, and the city's slits as they are", () => {
     expect([line(["SHEET_INK"], false), line(["SHEET_INK"], true), line([], false)]).toEqual([0, 1, 1]);
+    // Nor where the slit's floor is turned another way as well, as between two locks; before the city it is a crease.
+    const turned = (city: boolean) => line(["SHEET_INK"], city, (x) => ({ d: 2, city, ...(x === 1 || x === 2 ? { n: SIDE } : {}) }));
+    expect([turned(false), turned(true)]).toEqual([0, 1]);
     // A post before a figure keeps its edge.
     expect(line(["SHEET_INK"], true, (x) => (x > 0 ? { d: 2.5 } : { d: 2, city: true }))).toBe(1);
   });

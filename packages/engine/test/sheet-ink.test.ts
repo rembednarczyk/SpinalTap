@@ -73,6 +73,9 @@ describe("a crease", () => {
     // Nor of a slit in a cloth or between two locks, which a line on both sides filled with black.
     const slit = (wide: number, d = 1.5) => (x: number): Spot => ({ d: x > 0 && x <= wide ? d * 1.2 : d, c: SHIRT });
     expect([line(slit(2)), line(slit(4)), line(slit(5)), line(slit(2, 8))]).toEqual([0, 0, 1, 1]);
+    // And of one whose floor is turned another way: three pixels are more than a frame's two, so it is the slit's rule that leaves it out.
+    const turned = (wide: number) => (x: number): Spot => ({ ...slit(wide)(x), n: x > 0 && x <= wide ? SIDE : EYEWARD });
+    expect([line(turned(3)), line(turned(5))]).toEqual([0, 1]);
   });
   it("is none on the gleam of a pair of glasses, nor an outline", () => {
     expect(line((x) => ({ ...crease(1.5, SHIRT)(x), mark: INK_MARK.gleam }))).toBe(0);

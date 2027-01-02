@@ -75,6 +75,14 @@ describe("the edge of hair", () => {
     // A pixel three times as broad: under three pixels of light, on hair and on cloth none.
     for (const tone of ["hair", "cloth"] as const) expect(sun({ facing: 0.1, px: 0.0025, tone }).every((v) => Math.abs(v - 1) < 1e-6)).toBe(true);
   });
+  it("with the sun behind it comes in softly from the edge, where a cloth's is whole at once", () => {
+    const [hair, cloth] = (["hair", "cloth"] as const).map((tone) => [0.1, 0.3].map((facing) => Math.max(...sun({ facing, px: 0.0004, tone }))));
+    // A fifth of its strength so far in; with the cloth's hard edge it was three quarters.
+    expect(hair![0]).toBeGreaterThan(1.5);
+    expect(hair![1]).toBeGreaterThan(1.05);
+    expect(hair![1]).toBeLessThan(1.2);
+    expect(cloth![1]! / cloth![0]!).toBeGreaterThan(0.95);
+  });
   const crowd = (alpha: number): number => even(sun({ facing: 0.1, px: 0.0008, tone: "cloth", paint: [0.1, 0.1, 0.3], defines: ["SHEET_VERTEX_TONE", "VERTEXCOLOR"], with: { vColor: [1, 1, 1, alpha] } }));
   it("is known on the crowd's one mesh by its mark", () => {
     expect(crowd(CROWD_HAIR)).toBeLessThan(1.1);

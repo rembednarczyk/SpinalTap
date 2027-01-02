@@ -380,6 +380,54 @@
       "plik": "packages/engine/src/renderer/fringe-shade.ts",
       "tekst": "  for (let t = 0; t + 2 < faces.length; t += 3) {\n    if (t % (3 * PER_STEP.casts) === 0) yield;\n    for (const [a, b]",
       "zamiana": "  for (let t = 0; t + 2 < faces.length; t += 3) {\n    if (t === 0) yield;\n    for (const [a, b]"
+    },
+    {
+      "nazwa": "menu: praca nad plikiem za powrotem bez obrazu",
+      "plik": "packages/engine/src/renderer/preview-stage.ts",
+      "tekst": "    fileRetriesOf(this.engine).update(dt);\n    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n",
+      "zamiana": "    fileRetriesOf(this.engine).update(dt);\n    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n    this.library?.work.run(PREVIEW_SLICE);\n"
+    },
+    {
+      "nazwa": "menu: ponowne ubranie za powrotem bez obrazu",
+      "plik": "packages/engine/src/renderer/preview-stage.ts",
+      "tekst": "    fileRetriesOf(this.engine).update(dt);\n    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n",
+      "zamiana": "    fileRetriesOf(this.engine).update(dt);\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n    this.dressAgain();\n"
+    },
+    {
+      "nazwa": "menu: zegar plików za powrotem bez obrazu",
+      "plik": "packages/engine/src/renderer/preview-stage.ts",
+      "tekst": "    fileRetriesOf(this.engine).update(dt);\n    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n",
+      "zamiana": "    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n    fileRetriesOf(this.engine).update(dt);\n"
+    },
+    {
+      "nazwa": "linia zwykła: kreska zagięcia w szczelinie",
+      "plik": "packages/engine/src/npr/line-art.ts",
+      "tekst": "      turned *= keeps;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "linia malowana: kreska zagięcia w szczelinie",
+      "plik": "packages/engine/src/npr/painted-ink.ts",
+      "tekst": "gap = kept.x; turned = kept.y;",
+      "zamiana": "gap = kept.x;"
+    },
+    {
+      "nazwa": "twardy brzeg światła na włosach",
+      "plik": "packages/engine/src/npr/toon-shader-light.ts",
+      "tekst": "mix(0.63, 0.9, sheetHair)",
+      "zamiana": "0.63"
+    },
+    {
+      "nazwa": "miękki brzeg światła na włosach 0,9 w dół",
+      "plik": "packages/engine/src/npr/toon-shader-light.ts",
+      "tekst": "mix(0.63, 0.9, sheetHair)",
+      "zamiana": "mix(0.63, 0.75, sheetHair)"
+    },
+    {
+      "nazwa": "miękki brzeg światła na włosach 0,9 w górę",
+      "plik": "packages/engine/src/npr/toon-shader-light.ts",
+      "tekst": "mix(0.63, 0.9, sheetHair)",
+      "zamiana": "mix(0.63, 1.2, sheetHair)"
     }
   ]
 }
