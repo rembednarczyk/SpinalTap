@@ -12,7 +12,8 @@ afterEach(() => {
   c?.close();
   c = null;
 });
-const WAYS = [0, 45, 90, 135, 180, 225, 270, 315];
+/** Degrees round from ahead, and the most a knee may go (cm): a twentieth over what it does. */
+const WAYS = [[0, 8.4], [45, 7.3], [90, 7.6], [135, 7.3], [180, 6.8], [225, 7.8], [270, 9], [315, 6]] as const;
 const MOMENTS = [0.05, 0.25, 0.45];
 
 /** The most the hips and the knees go over the figure's own way in a sixtieth of a second (cm), from just before it crouches or gets up at `at`. */
@@ -36,11 +37,11 @@ const most = (course: Course, fps: number, way: number, up: boolean, at: number)
 
 it.each([[60, false], [60, true], [30, false], [30, true]])("at %i frames a second, up %s: in any way and moment of a step nothing jumps", async (fps, up) => {
   c = await crouchCourse();
-  for (const way of WAYS) {
+  for (const [way, far] of WAYS) {
     for (const at of MOMENTS) {
       const { hips, knees } = most(c, fps, way, up, at);
-      expect(hips, `hips, ${way} degrees, ${at} s`).toBeLessThan(5);
-      expect(knees, `knees, ${way} degrees, ${at} s`).toBeLessThan(10.3);
+      expect(hips, `hips, ${way} degrees, ${at} s`).toBeLessThan(4.5);
+      expect(knees, `knees, ${way} degrees, ${at} s`).toBeLessThan(far);
     }
   }
 });

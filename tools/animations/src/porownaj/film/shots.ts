@@ -1,3 +1,5 @@
+import { ON_THE_MOVE } from "../kucanie.ts";
+
 /** The shots of the film of the trial (G-2252): a movement of `takes.ts`, from when and how long, and the camera, from the figure's place and going with it. */
 export type Place = readonly [number, number, number];
 export interface Shot {
@@ -74,6 +76,7 @@ export const CAST_SHOTS: readonly Shot[] = [
 /** About crouched in every direction and round on the spot (`--kucanie`, ADR-0145 stage 5a), two columns: as the game plays it, the hard places four times slower. */
 const QUARTER = whole([2.05, 1.5, 2.2], [0, 0.6, 0]);
 const BESIDE = whole([3.05, 1.3, 0], [0, 0.6, 0]);
+const UPRIGHT = whole([2.75, 1.4, 2.95], [0, 0.82, 0]);
 export const CROUCH_SHOTS: readonly Shot[] = [
   { take: "kucki-osiem", name: "osiem kierunków po kolei, tempo gry", from: 0, seconds: 12, slow: 1, camera: QUARTER },
   { take: "kucki-osiem", name: "osiem kierunków po kolei, z boku", from: 0, seconds: 12, slow: 1, camera: BESIDE },
@@ -86,6 +89,8 @@ export const CROUCH_SHOTS: readonly Shot[] = [
   { take: "kucki-obrot-180", name: "obrót o 180 stopni, 4 razy wolniej", from: 0.25, seconds: 1.15, slow: 4, camera: QUARTER },
   { take: "kucki-celowanie", name: "celowanie w kucki: boki, skos, obrót", from: 0, seconds: 6.4, slow: 1, camera: QUARTER },
   { take: "kucki-straznik", who: "guard", name: "strażnik: cztery kierunki i obrót", from: 0, seconds: 7, slow: 1, camera: whole([2.35, 1.6, 2.55], [0, 0.68, 0]) },
+  { take: "kucki-w-chodzie", name: "kucnięcie i wstanie w kroku: w lewo, w prawo, w przód, w tył", from: 0, seconds: 4 * ON_THE_MOVE, slow: 1, camera: UPRIGHT },
+  ...["w lewo", "w prawo", "w przód", "w tył"].map((way, i): Shot => ({ take: "kucki-w-chodzie", name: `kucnięcie i wstanie ${way}, 4 razy wolniej`, from: i * ON_THE_MOVE + 0.72, seconds: 1.2, slow: 4, camera: UPRIGHT })),
 ];
 
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */

@@ -22,6 +22,10 @@ const reach = (share: number, as = 0): number => {
   const most = from + ((REACHES[1] - REACHES[0]) / (1 - REACHES[0])) * (1 - from);
   return share <= from ? share : most - (most - from) * Math.exp(-(share - from) / (most - from));
 };
+/** How far a knee is off its leg's line, as a share of the half of it, and a leg as straight as that (a share of its length). */
+const offLine = (share: number): number => Math.sqrt(Math.max(0, 1 - share * share));
+/** How straight a leg may get before it slows down, `low` of the way into the crouched walk: as the knee comes onto the line evenly, the last of it is most of the way up (by the length alone it went 7 cm in the last frame but one). */
+const straightest = (upright: number, low: number): number => offLine(between(offLine(upright), offLine(REACHES[0]), Math.sqrt(low)));
 type Bend = ReturnType<typeof kneeBends>;
 /** A figure as it would be without the crouched walk: how high its hips are, its ankles and the lowest points of its boots (m). */
 interface Upright {
@@ -94,7 +98,7 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
       goes.y = from ? between(from.ankles[side], walks, sinks(low)) : walks;
       goes.subtractToRef(hip, to);
       const far = to.length() / (thigh + shin.length());
-      to.scaleInPlace(reach(far, from ? between(from.far[side], REACHES[0], low) : 0) / far).addInPlace(hip);
+      to.scaleInPlace(reach(far, from ? straightest(from.far[side], low) : 0) / far).addInPlace(hip);
       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k), 0, from ? turned(from.bends[side], from.walks[side], low) : undefined);
     }
     // Between the knee and the walk the boot is neither's: it is kept out of the ground.

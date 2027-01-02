@@ -1,5 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import { ENEMY_TYPES, WEAPON_CATALOG, appearanceOfEnemy } from "@seki/core";
+import { startStagger } from "../src/renderer/characters";
 import { ROLL_TIME } from "../src/renderer/clips/roll-clips";
 import { ANKLE_L, ANKLE_R, CROUCHED, type Course, DEG, type Frame, HEAD, HIPS, KNEE_L, KNEE_R, SEKI, TOE_L, type Told, crouchCourse, goes, swept } from "./crouch-course";
 
@@ -112,4 +113,20 @@ it("stopped at a high wall she goes into its cover at once, not by way of the kn
   // The left leg, in front in the kneel, went 6.1 and 6.3 cm in a frame by way of it.
   expect(100 * Math.max(...goes(f.slice(1), KNEE_L))).toBeLessThan(5.4);
   expect(100 * Math.max(...goes(f.slice(1), TOE_L))).toBeLessThan(5.7);
+});
+
+it("hit as she stops, she is thrown out of her step at once: the way down onto the knee does not take the blow's place", async () => {
+  c = await crouchCourse();
+  const thrown = (way: number, hit: boolean): number[] => {
+    c!.rig.stagger = 0;
+    c!.go(60, 0, () => ({ speed: CROUCHED, crouch: 1, way: way * DEG }));
+    if (hit) startStagger(c!.rig, 0.45);
+    const from = c!.at.clone();
+    return Array.from({ length: 8 }, () => c!.step({ speed: 0, crouch: 1 }, 1 / 60).joints[HEAD]!.subtract(from)).flatMap((v) => v.asArray());
+  };
+  for (const way of [0, 90, 180, 270]) {
+    const [plain, struck] = [thrown(way, false), thrown(way, true)];
+    const apart = Math.max(...plain.map((v, i) => 100 * Math.abs(v - struck[i]!)));
+    expect(apart, `${way} degrees`).toBeGreaterThan(30);
+  }
 });

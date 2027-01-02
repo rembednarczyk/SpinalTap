@@ -555,8 +555,8 @@
     {
       "nazwa": "przewrót z krokiem w kucki",
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": "goesOver(rig) ? 0 : low",
-      "zamiana": "false ? 0 : low",
+      "tekst": "goesOver(rig) || low <= 0 ?",
+      "zamiana": "low <= 0 ?",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/roll-landing.test.ts"

@@ -14,22 +14,22 @@
     {
       "nazwa": "chód bez wysokości z klipu",
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": "goesOver(rig) ? 0 : low, kneelShown(rig)",
-      "zamiana": "0, kneelShown(rig)",
+      "tekst": "low <= 0 ? 0 : stands, kneelShown(rig)",
+      "zamiana": "low <= 0 ? 0 : 0, kneelShown(rig)",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "chód bez ustępującego klęku",
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": "goesOver(rig) ? 0 : low, kneelShown(rig)",
-      "zamiana": "goesOver(rig) ? 0 : low, 0",
+      "tekst": "low <= 0 ? 0 : stands, kneelShown(rig)",
+      "zamiana": "low <= 0 ? 0 : stands, 0",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "klęk przy wysokiej osłonie",
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": " && !rig.cover &&",
-      "zamiana": " &&",
+      "tekst": " && !rig.cover);",
+      "zamiana": ");",
       "oczekiwanie": "pada"
     },
     {
@@ -112,8 +112,8 @@
     {
       "nazwa": "tread bez opuszczenia bioder",
       "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
-      "tekst": "* leg), stands);",
-      "zamiana": "* leg), 0);",
+      "tekst": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, stands);",
+      "zamiana": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, 0);",
       "oczekiwanie": "pada"
     },
     {
@@ -154,8 +154,8 @@
     {
       "nazwa": "tread opuszcza tylko z chodem",
       "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
-      "tekst": "* leg), stands);",
-      "zamiana": "* leg), k);",
+      "tekst": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, stands);",
+      "zamiana": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, k);",
       "oczekiwanie": "pada"
     },
     {

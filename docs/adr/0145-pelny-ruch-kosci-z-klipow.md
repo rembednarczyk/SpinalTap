@@ -54,6 +54,7 @@ ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie 
 - **Obrót w miejscu** (`crouch-turn.ts`): do 25 stopni stopy stoją, dalej kroki, których czas maleje z szybkością obrotu. Obrót przewijany samym kątem zostawiał stopę w powietrzu, gdy mysz stanęła.
 - **Zatrzymanie** (`kneel-stop.ts`): biodra tylko opadają, najpierw staje stopa z powietrza, potem druga.
 - **Jeden but na ziemi** (`settle` w `ground.ts`): ruszając z klęku i idąc, biodra schodzą, gdy niższy but wisi wyżej niż 1,2 cm albo niż w klipie. Przy zatrzymaniu schodzi sama stopa, która stoi. Kto rusza w trakcie obrotu, coraz mniej stawia tylny but na palcach: stopa chodu bywa wtedy daleko z przodu i przeskakiwała o 75 cm.
+- **Kucnięcie i wstanie w kroku** (`uprightOf` i `turned` w `crouch-tread.ts`, `apartAt` w `leg-pose.ts`): poza chodu i poza kucania są liczone osobno, a biodra, kostki i strona kolana idą równo od jednej do drugiej, kolano zawsze przodem. Mieszane staw po stawie, kolano przeskakiwało na drugą stronę prawie prostej nogi. Kucając, krok zaczyna się w miejscu pętli, w którym stopy są najbliżej obecnych; wstając, udział ośmiu kierunków nie maleje z prędkością.
 - Symulacja, prędkości i wysokość oczu bez zmian; kto nie kuca, ma te same pozy co przedtem.
 
 ## Konsekwencje

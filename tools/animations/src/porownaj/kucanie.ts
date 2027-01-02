@@ -26,7 +26,14 @@ export const STEADY: readonly Go[] = [1.1, CROUCHED].flatMap((speed) => ROUND.ma
 
 /** Small moves of the mouse there and back, then a quarter right, a quarter left and half round. */
 const turned = (t: number): number => (20 * (swept(t, 0.3, 0.3) - swept(t, 1, 0.3)) + 90 * (swept(t, 1.8, 0.6) - swept(t, 3.8, 0.6)) + 180 * swept(t, 5.8, 1)) * D;
+/** To the left, the right, ahead and back: down into the crouch on the move and up out of it again, so many seconds each way (s). */
+export const ON_THE_MOVE = 2.4;
+const down = (t: number): number => {
+  const at = ((t % ON_THE_MOVE) + ON_THE_MOVE) % ON_THE_MOVE;
+  return clamp((at - 0.8) / DOWN) * (1 - clamp((at - 1.6) / DOWN));
+};
 const MOVES: readonly Go[] = [
+  go("kucki-w-chodzie", 4 * ON_THE_MOVE, (t) => ({ speed: CROUCHED * (2 - down(t)), crouch: down(t) }), ways(ON_THE_MOVE, [270, 90, 0, 180])),
   go("kucki-osiem", 12, walk(CROUCHED), ways(1.5, ROUND)),
   go("kucki-zmiana-boki", 2.4, walk(CROUCHED), ways(0.8, [90, 270, 90])),
   go("kucki-zmiana-przod-tyl", 2.4, walk(CROUCHED), ways(0.8, [0, 180, 0])),
