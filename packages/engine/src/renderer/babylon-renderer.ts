@@ -97,8 +97,8 @@ export interface RendererOptions {
   readonly crowdDistance?: number;
   /** The trial look of the city (ADR-0143, `?look=`); without it today's. */
   readonly look?: CityLook;
-  /** The characters' new shading (ADR-0142, `?shading=sheet`); without it today's. */
-  readonly shading?: "sheet";
+  /** False: the characters in the shading from before the sheet's (ADR-0142, `?shading=dawne`); the default is the materials'. */
+  readonly sheetShading?: boolean;
 }
 
 /** The effects over the whole frame the game sets (ADR-0030): hits, quickhacks, heat, the scanner; the fog for the map preview. */
@@ -221,13 +221,13 @@ export class BabylonRenderer implements RenderPort {
   ) {
     const { scene } = stage;
     const tier = qualityTier(stage.options.quality);
-    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt, options.shading === "sheet");
+    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt, options.sheetShading);
     const high = tier.shadowMap > 1024;
     // Before any material: the wet presets compile with the probe in them.
     const fixed = () => [this.atmosphere.skyMesh, this.signage.mesh, ...this.farCity.meshes];
     this.wet = tier.wetProbe ? new WetAsphalt({ stage, size: tier.wetProbe, fixed }) : null;
     if (this.wet) this.materials.setEnvironment(this.wet.texture, WET_PRESETS);
-    this.shadow = new MoonShadow(scene, NIGHT_RIG, 28, tier.shadowMap, options.shading === "sheet");
+    this.shadow = new MoonShadow(scene, NIGHT_RIG, 28, tier.shadowMap, this.materials.sheet);
     this.materials.setShadow({
       texture: this.shadow.texture,
       moving: this.shadow.movingTexture,
@@ -502,7 +502,7 @@ export class BabylonRenderer implements RenderPort {
     const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000, backdrop, this.rig.camera.maxZ);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(world);
-    this.characters.update(figures, this.stage.options.reference);
+    this.characters.update(figures, this.stage.options.reference, this.loading.pace === "play" ? build.slice / 2 : Infinity);
     this.crowd.update(figures, this.stage.options.reference);
     if (this.loading.pace !== "hold") this.vehicles.update(figures, this.stage.options.reference, this.loading.stepped);
     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as

@@ -8,10 +8,28 @@
  ],
  "mutacje": [
   {
+   "nazwa": "ciężki cios gra kopnięcie",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "if (move === \"heavy\") return \"uppercut\";",
+   "zamiana": "if (move === \"heavy\") return \"kickKnee\";",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
    "nazwa": "kopnięcie z powietrza jak ze sprintu",
    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
    "tekst": "if (air) return \"kickFlying\";",
    "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "NPC kopie klipem graczki",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "return own ? \"kickKnee\" : \"kickRound\";",
+   "zamiana": "return \"kickKnee\";",
    "testy": [
     "packages/engine/test/move-clips.test.ts"
    ]
@@ -636,6 +654,24 @@
    "zamiana": "const OFF_SKIN = 0.009;",
    "testy": [
     "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano wyżej w kadrze",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "kickKnee: [-0.2, -0.25, 0.78]",
+   "zamiana": "kickKnee: [-0.2, -0.13, 0.78]",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano na środku",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "kickKnee: [-0.2, -0.25, 0.78]",
+   "zamiana": "kickKnee: [0, -0.25, 0.78]",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
    ]
   },
   {

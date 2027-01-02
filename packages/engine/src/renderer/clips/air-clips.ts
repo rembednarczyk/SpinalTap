@@ -1,11 +1,9 @@
 import { Vector3 } from "../../babylon";
-import type { CharacterRig, Swing } from "../character-rig";
+import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { calmOver } from "./cut-blow";
-import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollCrouch, rollWeight, stepRoll } from "./roll-clips";
-import { hopOf } from "./move-clips";
-import { landingRollAt, outOfLanding, setLandingRoll } from "./roll-at";
+import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollWeight, stepRoll } from "./roll-clips";
 
 /*
  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
@@ -44,15 +42,6 @@ interface AirState {
 }
 const states = new WeakMap<CharacterRig, AirState>();
 
-/** Her kick at a sprint that had her off the ground as she was last posed (`hopOf`). */
-const hops = new WeakMap<CharacterRig, Swing>();
-/** The fastest the head and the hips go over out of a landing's roll into a dodge (m/s): up from the ground and round before the dodge's clip has them head down again. */
-const DODGE_IN = 8.4;
-/** The same dodge's clip is this late (s) half way through it, in time at both its ends: at its own pace it was head down with the figure not over into it yet, and threw the head by 0.4 m. */
-const LATE = 0.11;
-/** Those in a dodge out of a landing's roll. */
-const dodging = new WeakSet<CharacterRig>();
-
 /** The frame of a figure off the ground, its weight the rig's air blend; null on the ground. */
 const offGround = (rig: CharacterRig, s: AirState): BodyFrame | null => {
   if (rig.lastAir === null || rig.airBlend < 1e-3) return null;
@@ -90,41 +79,10 @@ const leaveLandingRoll = (rig: CharacterRig, air: number | undefined): void => {
   if (air !== undefined && s?.roll && s.landed !== null && s.landed < ROLL_TIME - ROLL_OVER) calmOver(rig, ROLL_UP);
 };
 
-/** A dodge takes the place of a landing's roll: laid over that half way round, its clip threw the head aside by up to 0.9 m (G-2303). Returns how far into the dodge to pose the figure (s). */
-const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | null => {
-  if (roll === null) dodging.delete(rig);
-  else if (landingRollAt(rig) !== null) {
-    calmOver(rig, DODGE_IN);
-    states.get(rig)!.landed = null;
-    dodging.add(rig);
-  }
-  return roll !== null && dodging.has(rig) ? roll - LATE * Math.sin((Math.PI * roll) / ROLL_TIME) : roll;
-};
-
-/** The fastest the head and the hips go over out of a landing's roll into a kick or a heavy blow, or out of a kick's hop (m/s). */
-const KICK_IN = 7.2;
-/** A kick or a heavy blow takes its place too, begun on the ground or in the fall: with the roll still under it the hips went the roll's way with the kick's legs, 28 cm in a frame, and a hit gave her back to it, 2 m in a frame (G-2303). */
-const strikeOutOfLanding = (rig: CharacterRig): void => {
-  if (!rig.swing?.move || landingRollAt(rig) === null) return;
-  calmOver(rig, KICK_IN);
-  states.get(rig)!.landed = null;
-  outOfLanding.add(rig.swing);
-};
-
-/** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with: none under a landing's either (G-2303). */
+/** The landing's roll and the dodge's (`stepRoll`) before the frame is posed; returns the crouch to pose it with. */
 export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: number | null, crouch: number): number => {
   leaveLandingRoll(rig, air);
-  const dodge = dodgeOutOfLanding(rig, roll);
-  strikeOutOfLanding(rig);
-  const hopped = hops.get(rig);
-  // Cut short in its hop (a hit, a dodge), she comes down out of it: at once, she fell 28 to 52 cm in a frame (G-2368).
-  if (hopped && hopped !== rig.swing) calmOver(rig, KICK_IN);
-  if (rig.swing && hopOf(rig.swing) > 0) hops.set(rig, rig.swing);
-  else hops.delete(rig);
-  const t = landingRollAt(rig);
-  // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
-  rig.landing = Math.min(rig.landing, rollCrouch(1, t));
-  return rollCrouch(stepRoll(rig, dodge, crouch), t);
+  return stepRoll(rig, roll, crouch);
 };
 
 /**
@@ -146,11 +104,10 @@ export const airFrame = (rig: CharacterRig, dt: number, speed: number): AirFrame
   } else if (s.lastAir !== null && -s.lastAir >= HARD_LANDING && rig.climbBlend < 0.5) {
     s.landed = 0;
     s.roll = s.airSpeed >= LANDING_ROLL_SPEED;
-    // The clip's crouch takes the place of the procedural dip; a roll's comes in from it (`stepRolls`).
-    if (!s.roll) rig.landing = 0;
+    // The clip's crouch takes the place of the procedural dip.
+    rig.landing = 0;
   } else if (s.landed !== null) s.landed += dt;
   s.lastAir = rig.lastAir;
-  setLandingRoll(rig, s.roll && s.landed !== null && s.landed < ROLL_TIME ? s.landed : null);
   const off = offGround(rig, s);
   if (off) return { frame: off, w: rig.airBlend, roll: false };
   if (s.landed === null) return null;
