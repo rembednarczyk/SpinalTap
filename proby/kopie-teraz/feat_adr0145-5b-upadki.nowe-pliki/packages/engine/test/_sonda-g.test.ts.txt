@@ -1,0 +1,33 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { armScene } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const W = { front: [0, 0.3, false], back: [0, -0.3, false], head: [0, 0.3, true], headBack: [0, -0.3, true], side: [0.3, 0, false], sideL: [-0.3, 0, false], kside: [0.3, 0.06, false], kfront: [0, 0.3, false], kback: [0, -0.3, false] };
+it("g", async () => {
+  const E = process.env, out = {};
+  for (const cast of (E.KTO ?? "hana").split(",")) for (const way of (E.JAK ?? "side,sideL,front,back,headBack").split(",")) {
+    const d = await s.dressed(cast, 1), low = way[0] === "k";
+    s.go(d, low ? { with: { crouch: 1 } } : {}, 30);
+    const r = d.rig, p0 = r.root.position.clone(), [x, a, h] = W[way];
+    noteHit(r, { x: p0.x + x, y: h ? 1.6 : 1.2, z: p0.z + a }, h);
+    s.go(d, { dt: 1 / 30, with: { unconscious: true, dead: true } }, Math.round(Number(E.SEK ?? 4) * 30));
+    const p = new Vector3(), pts = [];
+    for (const m of d.meshes) {
+      const bones = m.skeleton?.bones;
+      if (!bones || m.metadata?.toonSource?.source?.part === "hair" || m.name.endsWith("-pack")) continue;
+      m.skeleton.prepare(true);
+      const [at, world, of, share] = [m.getPositionData(true), m.computeWorldMatrix(true), m.getVerticesData("matricesIndices"), m.getVerticesData("matricesWeights")];
+      for (const i of new Set(m.getIndices())) {
+        let most = i * 4; for (let k = most + 1; k < i * 4 + 4; k++) if (share[k] > share[most]) most = k;
+        const q = Vector3.TransformCoordinatesFromFloatsToRef(at[i * 3], at[i * 3 + 1], at[i * 3 + 2], world, p);
+        pts.push([+(q.x - p0.x).toFixed(3), +q.y.toFixed(3), +(q.z - p0.z).toFixed(3), bones[of[most]].name, m.name]);
+      }
+    }
+    out[`${cast}/${way}`] = pts; s.leave(d);
+  }
+  writeFileSync(E.SONDA_OUT, JSON.stringify(out));
+}, 600_000);
