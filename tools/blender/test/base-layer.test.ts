@@ -25,7 +25,7 @@ describe("the base layer is the heroine's alone (ADR-0132 E14a)", () => {
   it("only her own build makes it: no other tool and no card of a figure names it", () => {
     const words = /\b(baselayer|wholebody)\b|Cialo\.baked/;
     expect(naming("tools/blender", /\.(py|json)$/, words)).toEqual(
-      ["characters/seki/build.py", "characters/seki/wholebody.py", "characters/test/test_base_layer.py"].map((f) => `tools/blender/${f}`),
+      ["characters/seki/build.py", "characters/seki/wardrobe.py", "characters/seki/wholebody.py", "characters/test/test_base_layer.py"].map((f) => `tools/blender/${f}`),
     );
   });
 
