@@ -6752,20 +6752,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: przypadek z pasem skręcającym do cosinusa ok. 0,3 pada po zmianie progu
 
-### G-2387 Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
-- Ważność: S4 · Zasięg: lalka w ekwipunku, pierwsze otwarcie po starcie gry, cieniowanie z ADR-0142 C4
-- Opis: Lalka liczy kształt głowy i linie całego pliku postaci w jednym ciągu (renderer/preview-stage.ts), 72-126 ms w pomiarze autora #2271. Na ulicy ta sama praca idzie krokami po ok. 4 ms na klatkę (FrameWork).
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: przy pierwszym otwarciu ekwipunku żadna klatka nie liczy pliku postaci dłużej niż 8 ms, a lalka wygląda jak dziś
-
-### G-2388 Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
-- Ważność: S4 · Zasięg: wczytanie nowej postaci w trakcie gry, nowe cieniowanie (ADR-0142 C4)
-- Opis: Kontrola #2271: PER_STEP.takes i PER_STEP.casts (renderer/fringe-shade.ts) oraz PER_STEP (renderer/head-form.ts) podniesione do 1e7 przechodzą testy, więc zacięcie 72-126 ms mogłoby wrócić niezauważone. Dziś podział działa: 475 i 801 kroków na plik.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: test liczy pracę jednego kroku (wierzchołki albo promienie) i pada przy podanych mutacjach
-
 ### G-2389 Kontur postaci przy 1440 i 2160 liniach sięga 2-3 razy dalej niż przy 720 i dokłada wywołań w tłumie
 - Ważność: S4 · Zasięg: komputer z dużym ekranem, jakość medium i high
 - Opis: Próg gaśnięcia konturu (LINE_PX w npr/outline.ts) liczy się w pikselach obrazu, a każda linia to dwa wywołania. Budżet wywołań na Rynku (364 z 378) sprawdzono tylko przy 720 liniach. Kontrola #2271: odczyt kodu, liczby wywołań przy 1440 i 2160 nikt nie zmierzył. Bez testu są też: okulary gasnące razem z postacią na low i kamera aktywna zamiast pierwszej w scenie.

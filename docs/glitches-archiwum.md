@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2388 Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
+- Ważność: S4 · Zasięg: wczytanie nowej postaci w trakcie gry, nowe cieniowanie (ADR-0142 C4)
+- Opis: Kontrola #2271: PER_STEP.takes i PER_STEP.casts (renderer/fringe-shade.ts) oraz PER_STEP (renderer/head-form.ts) podniesione do 1e7 przechodzą testy, więc zacięcie 72-126 ms mogłoby wrócić niezauważone. Dziś podział działa: 475 i 801 kroków na plik.
+- Status: naprawione (2.01, 2278 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: test liczy pracę jednego kroku (wierzchołki albo promienie) i pada przy podanych mutacjach
+
+### G-2387 Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
+- Ważność: S4 · Zasięg: lalka w ekwipunku, pierwsze otwarcie po starcie gry, cieniowanie z ADR-0142 C4
+- Opis: Lalka liczy kształt głowy i linie całego pliku postaci w jednym ciągu (renderer/preview-stage.ts), 72-126 ms w pomiarze autora #2271. Na ulicy ta sama praca idzie krokami po ok. 4 ms na klatkę (FrameWork).
+- Status: naprawione (2.01, 2278 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: przy pierwszym otwarciu ekwipunku żadna klatka nie liczy pliku postaci dłużej niż 8 ms, a lalka wygląda jak dziś
+
 ### G-2342 Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
 - Ważność: S4 · Zasięg: trasa 59 po #2255, przystanek s 292,3
 - Opis: Kontrola #2255, z czytania kodu: po skręcie jedzie jako gość bez rozkładu.
