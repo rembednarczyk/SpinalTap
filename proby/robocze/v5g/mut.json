@@ -1,0 +1,89 @@
+{
+ "opis": "kontrola 5a runda 4",
+ "testy": [
+  "packages/engine/test/crouch-into.test.ts",
+  "packages/engine/test/crouch-start.test.ts",
+  "packages/engine/test/crouch-steps.test.ts",
+  "packages/engine/test/crouch-turn.test.ts",
+  "packages/engine/test/crouch-parts.test.ts",
+  "packages/engine/test/crouch-moves.test.ts",
+  "packages/engine/test/crouch-clips.test.ts",
+  "packages/engine/test/fists-stance.test.ts",
+  "packages/engine/test/leg-clips.test.ts",
+  "packages/engine/test/roll-landing.test.ts",
+  "packages/engine/test/blow-changes.test.ts",
+  "packages/engine/test/npc-blows.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "stan kroku nie zeruje się po zatrzymaniu",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "    [s.shown, s.left] = [null, null];\n    return;",
+   "zamiana": "    return;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rytm w kucki liczony starą długością nogi",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "legOf(rig, low) * scale)",
+   "zamiana": "legOf(rig, 0) * scale)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kostki równo z kucnięciem, biodra wolno na początku",
+   "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "tekst": "between(from.ankles[side], walks, sinks(low))",
+   "zamiana": "between(from.ankles[side], walks, low)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "biodra bez udziału pochylenia",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "rig.legL.position.y * (1 - Math.cos(lean)) - crouchDelta",
+   "zamiana": "-crouchDelta",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poza bez kucania nie staje na ziemi",
+   "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "tekst": "  rig.body.position.y += Math.max(0, footUnder(rig)) * Math.min(1, 2 * rest);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "strona kolana w kucki brana z pozy stojącej",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "walk: of(legs) }",
+   "zamiana": "walk: of(rest.map((v) => v / (1 - low))) }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "but sprzed cięcia: łagodne przejście liczy starą miarą",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "Math.max(0, under * (1 - w) + stood * w)",
+   "zamiana": "Math.max(0, under * (1 - w) + pose.tipped * w)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "but sprzed cięcia: cios z opadaniem liczy starą miarą",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "Math.min(under, stood + FALLS * cut.t)",
+   "zamiana": "Math.min(under, pose.tipped + FALLS * cut.t)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "uniesione palce z obrotu zostają",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "  liftToes(rig, 0);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przesunięcie pętli liczone raz na zawsze przy pierwszym kroku",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "if (s.low === 0) s.apart = apartAt(s.heading);",
+   "zamiana": "if (s.low === 0 && s.crouch > 0) s.apart = apartAt(s.heading);",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

@@ -1,0 +1,231 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-e14a2-mut.json",
+ "ref": "HEAD",
+ "sha": "e305166ed8a6331f7dc91ddaa715ecce5ea7e68c",
+ "baseline": {
+  "files": 5,
+  "tests": 25,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "pomocnik liczy tez materialy nierysowane",
+   "file": "packages/engine/test/game-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 20,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/model-bounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-bounds.test.ts > the boxes of a character's meshes (G-622) seki.vrm: measured once for the vertices its meshes share, not again for a figure, and as Babylon measures them, with room for its poses: AssertionError: expected 8 to be greater than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/model-textures.test.ts",
+    "packages/engine/test/game-models.test.ts",
+    "packages/engine/test/model-bounds.test.ts"
+   ],
+   "key": "a769f9e99b57efb6"
+  },
+  {
+   "name": "pomocnik gubi rysowany material",
+   "file": "packages/engine/test/game-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/model-textures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/model-textures.test.ts > the cast's models keep only the textures the toon shader reads (ADR-0076) base-female.vrm: every kept texture paints a drawn mesh: AssertionError: F00_000_00_EyeWhite_00_EYE (Base Color): a base colour texture: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/model-textures.test.ts"
+   ],
+   "key": "ab1dd5f072a8dc53"
+  },
+  {
+   "name": "normalne ciala bez unlined",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 5,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "fa1beb9a1f927e4e"
+  },
+  {
+   "name": "kolor ciala bez rysunku",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ........................F....."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "3d626c8e7118721f"
+  },
+  {
+   "name": "granat w zlym miejscu latki",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 5,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "f241d59eb6860351"
+  },
+  {
+   "name": "mapa cienia nie trafia do pliku",
+   "file": "tools/blender/characters/seki/model.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 5,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "d65e7a5d2860e4be"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola E14a2, miejsca poza lista autora",
+  "mutacje": [
+   {
+    "nazwa": "pomocnik liczy tez materialy nierysowane",
+    "plik": "packages/engine/test/game-models.ts",
+    "tekst": "return materials.filter((_, i) => used.has(i));",
+    "zamiana": "return materials.filter((_, i) => used.has(i) || i >= 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-textures.test.ts",
+     "packages/engine/test/game-models.test.ts",
+     "packages/engine/test/model-bounds.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pomocnik gubi rysowany material",
+    "plik": "packages/engine/test/game-models.ts",
+    "tekst": "return materials.filter((_, i) => used.has(i));",
+    "zamiana": "return materials.filter((_, i) => used.has(i) && i !== 1);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/model-textures.test.ts"
+    ]
+   },
+   {
+    "nazwa": "normalne ciala bez unlined",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": "    bare.n = bodylines.unlined(bare.p, unit(bare.n))\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kolor ciala bez rysunku",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": "c.lay(slice(None), c.colour * bodylines.colours(c.p, unit(c.n), texel, rims))",
+    "zamiana": "c.lay(slice(None), c.colour)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "granat w zlym miejscu latki",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": "(baselayer.along(layer.p) - .5) * size",
+    "zamiana": "(baselayer.along(layer.p) + .5) * size",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa cienia nie trafia do pliku",
+    "plik": "tools/blender/characters/seki/model.py",
+    "tekst": "shade = None if part.shade is None else",
+    "zamiana": "shade = None if True else",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   }
+  ]
+ }
+}

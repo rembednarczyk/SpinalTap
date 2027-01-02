@@ -1,0 +1,48 @@
+diff --git a/packages/engine/src/renderer/draw-reach.ts b/packages/engine/src/renderer/draw-reach.ts
+index 13bd4d98c..2c64c0ff0 100644
+--- a/packages/engine/src/renderer/draw-reach.ts
++++ b/packages/engine/src/renderer/draw-reach.ts
+@@ -45,8 +45,8 @@ export interface ArmsNow {
+ const ON_GRIP = 0.02;
+ /** How much of the pace is even; the rest sets off and comes to rest softly. All soft, a hand made 20 cm in the middle frames. */
+ const STEADY = 0.5;
+-/** The left hand comes to the fore-end from this share of the way up on. */
+-const LEFT_FROM = 0.1;
++/** The left hand comes to the fore-end from this share of the way up on: sooner, it went before the muzzle as the gun came round (and as late off it, putting away). */
++const LEFT_FROM = 0.4;
+ /** Changing weapons, the hand turns from the one's place to the other's this far into a draw, and is on the other's way after so long (s). */
+ const [NEXT_FROM, SWITCH] = [0.34, 0.1];
+ /** A hand turns against its forearm by so much: bent, and rolled about it (radians). What the grip asks over that, the weapon turns in the fist. */
+@@ -95,11 +95,11 @@ const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: numb
+     turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]],
+   },
+   back: {
+-    off: 0.22, into: 0.34, ahead: 1,
++    off: 0.22, into: 0.42, ahead: 1,
+     reach: { to: [[0.04, 0.62], [0, 0.99], [0.01, 1]], bow: [0.5, -0.07, -0.48], elbow: [[0.87, -0.49, 0.07]] },
+-    grip: { elbow: [0.56, -0.78, -0.29] },
+-    carry: { to: [[0, 0.7], [0, 0.3], [0.12, 0.6]], bow: [0.6, 0.02, -0.41], elbow: [[0.41, -0.85, -0.32]] },
+-    turns: [[[0.25, -0.53, 0.81], [-0.81, 0.3, -0.51]]],
++    grip: { elbow: [0.42, -0.82, -0.39] },
++    carry: { to: [[0, 0.75], [0, 0.3], [0.22, 0.59]], bow: [0.6, 0, -0.36], elbow: [[0.46, -0.84, -0.28]] },
++    turns: [[[0.76, -0.45, 0.47], [-0.93, 0.33, -0.18]]],
+   },
+   shoulder: {
+     off: 0.96, into: 0.2, ahead: 1, slides: 0.11,
+@@ -109,11 +109,11 @@ const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: numb
+     turns: [[[0.23, 0.28, -0.93], [-0.86, -0.51, -0.06]], [[0.2, -0.84, -0.51], [0.52, -0.65, 0.56]]],
+   },
+   belt: {
+-    off: 1, into: 0, ahead: -1,
+-    reach: { to: [[0.01, 0.88], [0.16, 0.79], [0, 1]], bow: [-0.23, 0.35, 0.6], elbow: [[0.97, 0.13, 0.19]] },
+-    grip: { elbow: [-0.58, -0.56, 0.59], shoulder: { ahead: 0.7, slide: [-0.025, -0.025, 0.025] }, chest: 0.26, off: [-0.017, 0.015, 0.024] },
+-    carry: { to: [[0.69, 0.99], [0.3, 0.71], [0.32, 0.85]], bow: [-0.37, 0.11, 0.6], elbow: [[0.86, 0.49, 0.13]] },
+-    turns: [[[-0.17, 0.98, 0.12], [-0.67, 0.42, -0.61]]],
++    off: 0.93, into: 0.01, ahead: -1,
++    reach: { to: [[0.04, 1], [0.02, 0.99], [0, 1]], bow: [-0.25, 0.17, 0.56], elbow: [[0.98, 0.11, 0.16]] },
++    grip: { elbow: [-0.47, -0.7, 0.54], shoulder: { ahead: 0.8, slide: [-0.035, -0.035, 0.055] }, chest: 0.34, off: [-0.009, 0.014, 0.022] },
++    carry: { to: [[0.67, 1], [0.14, 0.98], [0.27, 0.85]], bow: [-0.31, -0.11, 0.53], elbow: [[0.86, 0.5, 0.13]] },
++    turns: [[[0.32, 0.95, 0.07], [-0.64, 0.56, -0.53]]],
+   },
+ };
+ type Vec = readonly [number, number, number];

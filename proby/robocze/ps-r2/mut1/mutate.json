@@ -1,0 +1,1024 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/ps-r2/mut-nowe.json",
+ "ref": "HEAD",
+ "sha": "b84e65aeba7a236e0228be8f0d791ab03883fde7",
+ "baseline": {
+  "files": 1,
+  "tests": 15,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "gasnący efekt zostaje w mieszaniu",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: dash: expected 0.37237647058823525 to be close to 0.37254901960784315, received difference is 0.0001725490196078927, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "eaa29e8f7f87eafb"
+  },
+  {
+   "name": "przezroczyste z materiału rysowane jak pełne",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: laser: expected 1 to be close to 0.8, received difference is 0.19999999999999996, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "d9dcdb124336ea71"
+  },
+  {
+   "name": "alfa w rogach bryły nie liczy się jako przezroczystość",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map adds up the alpha of what is see-through by its material or its corners, and never takes it for a distance: AssertionError: expected 0.37158469945355194 to be close to 1.05, received difference is 0.6784153005464482, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "b8b844927b01589b"
+  },
+  {
+   "name": "przezroczyste nie dokłada alfy, jak pod keepMarks",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: laser: expected +0 to be close to 1.1560000000000001, received difference is 1.1560000000000001, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "b0515915733be22a"
+  },
+  {
+   "name": "alfa przezroczystego zastępuje tę pod nim",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map adds up the alpha of what is see-through by its material or its corners, and never takes it for a distance: AssertionError: expected 0.75 to be close to 0.8, received difference is 0.050000000000000044, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "6c261924a41dcec8"
+  },
+  {
+   "name": "próg przezroczystego w górę do pełnego",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map adds up the alpha of what is see-through by its material or its corners, and never takes it for a distance: AssertionError: expected 0.4215846994535519 to be close to 1.05, received difference is 0.6284153005464481, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "433cb8ea0f65ff11"
+  },
+  {
+   "name": "próg przezroczystego o połowę w dół",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: laser: expected 0.6 to be close to 0.8, received difference is 0.20000000000000007, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "777fc948e530d081"
+  },
+  {
+   "name": "gasnący efekt rysowany w trybie po poprzednim",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map says how near a fading light is: behind a figure it is out, whatever was drawn before it: the plain game: AssertionError: dash: expected 0.032045584045584045 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "de07b9d6852d0fca"
+  },
+  {
+   "name": "tryb mieszania mapy zostaje dla sceny",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map leaves the scene's own blending as it was: what is see-through there keeps the marks under it: AssertionError: expected [ 770, 771, 1, 1 ] to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "c382820f6085c33a"
+  },
+  {
+   "name": "figure-glow.ts:97 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: dash: expected +0 to be close to 0.37254901960784315, received difference is 0.37254901960784315, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "e9a35bdcd59b5034"
+  },
+  {
+   "name": "figure-glow.ts:99 warunek",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map says how near a fading light is: behind a figure it is out, whatever was drawn before it: the plain game: AssertionError: dash: expected 0.13458333333333333 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "1b07397a679d8aa4"
+  },
+  {
+   "name": "figure-glow.ts:99 warunek 2",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map adds up the alpha of what is see-through by its material or its corners, and never takes it for a distance: AssertionError: expected 0.4215846994535519 to be close to 1.05, received difference is 0.6284153005464481, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "92ab37d70118bb21"
+  },
+  {
+   "name": "figure-glow.ts:103 warunek",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "3c5884a3296fdff5"
+  },
+  {
+   "name": "figure-glow.ts:103 argument",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "aa1cb59a39a453a4"
+  },
+  {
+   "name": "figure-glow.ts:104 warunek",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: laser: expected 1 to be close to 0.8, received difference is 0.19999999999999996, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "41af512142634720"
+  },
+  {
+   "name": "figure-glow.ts:104 warunek 2",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map adds up the alpha of what is see-through by its material or its corners, and never takes it for a distance: AssertionError: expected 0.37158469945355194 to be close to 1.05, received difference is 0.6784153005464482, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "4327d9c7e1c3004d"
+  },
+  {
+   "name": "figure-glow.ts:105 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the full look, which keeps marks: AssertionError: laser: expected +0 to be close to 1.1560000000000001, received difference is 1.1560000000000001, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "febc6da8d343ab1f"
+  },
+  {
+   "name": "figure-glow.ts:105 warunek",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: dash: expected 0.2875594296434957 to be close to 0.37254901960784315, received difference is 0.08498958996434747, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "a0e63bb020b10f84"
+  },
+  {
+   "name": "figure-glow.ts:106 warunek",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "75e44765db7377e2"
+  },
+  {
+   "name": "figure-glow.ts:106 warunek 2",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the full look, which keeps marks: AssertionError: laser: expected +0 to be close to 1.1560000000000001, received difference is 1.1560000000000001, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "e2f23596c62f2ad9"
+  },
+  {
+   "name": "figure-glow.ts:109 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the full look, which keeps marks: AssertionError: laser: expected +0 to be close to 1.1560000000000001, received difference is 1.1560000000000001, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "249be93453c75fa3"
+  },
+  {
+   "name": "figure-glow.ts:109 argument",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: laser: expected 0.05 to be close to 0.8, received difference is 0.75, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "03406b3f36a862f6"
+  },
+  {
+   "name": "figure-glow.ts:111 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: expected [] to have a length of 1 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "717efa4f1636226f"
+  },
+  {
+   "name": "figure-glow.ts:111 argument",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: dash: expected 0.2875594296434957 to be close to 0.37254901960784315, received difference is 0.08498958996434747, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "e1cc4547e0aaa879"
+  },
+  {
+   "name": "figure-glow.ts:114 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map leaves the scene's own blending as it was: what is see-through there keeps the marks under it: AssertionError: expected [ 770, 771, 1, 1 ] to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "c43d9b58e4109ba1"
+  },
+  {
+   "name": "figure-glow.ts:114 argument",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "3da9e1c706d71b33"
+  },
+  {
+   "name": "figure-glow.ts:138 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > what is drawn into the lights' map has the colours it had, of a light that fades and of a laser, and a figure behind it keeps them: the plain game: AssertionError: dash: expected 0.2875594296434957 to be close to 0.37254901960784315, received difference is 0.08498958996434747, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "1f1dc98099b31884"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "runda 2",
+  "mutacje": [
+   {
+    "nazwa": "gasnący efekt zostaje w mieszaniu",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "mixed = material.needAlphaBlending() ||",
+    "zamiana": "mixed = blended ||",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przezroczyste z materiału rysowane jak pełne",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "mixed = material.needAlphaBlending() || subMesh.getRenderingMesh().hasVertexAlpha",
+    "zamiana": "mixed = subMesh.getRenderingMesh().hasVertexAlpha",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "alfa w rogach bryły nie liczy się jako przezroczystość",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": " || subMesh.getRenderingMesh().hasVertexAlpha",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przezroczyste nie dokłada alfy, jak pod keepMarks",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "const ADD_UP = [1, 1] as const;",
+    "zamiana": "const ADD_UP = [0, 1] as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "alfa przezroczystego zastępuje tę pod nim",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "const ADD_UP = [1, 1] as const;",
+    "zamiana": "const ADD_UP = [1, 0] as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "próg przezroczystego w górę do pełnego",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "const SEE_THROUGH = 0.999;",
+    "zamiana": "const SEE_THROUGH = 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "próg przezroczystego o połowę w dół",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "const SEE_THROUGH = 0.999;",
+    "zamiana": "const SEE_THROUGH = 0.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gasnący efekt rysowany w trybie po poprzednim",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISABLE);",
+    "zamiana": "if (mixed) engine.setAlphaMode(material.alphaMode);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tryb mieszania mapy zostaje dla sceny",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    mixed = false;\n    // The next one sets its mode's own factors again.\n    engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+    "zamiana": "    mixed = false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "figure-glow.ts:97 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "colour(mesh, subMesh, material);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:97 colour(mesh, subMesh, material); → (usunięte)",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:99 warunek",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    if (mixed) color.a = Math.min(color.a, SEE_THROUGH);",
+    "zamiana": "    if (true) color.a = Math.min(color.a, SEE_THROUGH);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:99 mixed → true",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:99 warunek 2",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    if (mixed) color.a = Math.min(color.a, SEE_THROUGH);",
+    "zamiana": "    if (false) color.a = Math.min(color.a, SEE_THROUGH);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:99 mixed → false",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:103 warunek",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "!blended",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:103 !blended → false",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:103 argument",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    if (!blended || !material) return draw(subMesh, blended);",
+    "zamiana": "    if (!blended || !material) return draw(subMesh, !blended);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:103 blended → !blended",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:104 warunek",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "material.needAlphaBlending()",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:104 material.needAlphaBlending() → false",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:104 warunek 2",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "subMesh.getRenderingMesh().hasVertexAlpha",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:104 subMesh.getRenderingMesh().hasVertexAlpha → false",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:105 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISABLE);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:105 engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISAB… → (usunięte)",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:105 warunek",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISABLE);",
+    "zamiana": "    engine.setAlphaMode(true ? material.alphaMode : Constants.ALPHA_DISABLE);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:105 mixed → true",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:106 warunek",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    if (mixed) {",
+    "zamiana": "    if (true) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:106 mixed → true",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:106 warunek 2",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    if (mixed) {",
+    "zamiana": "    if (false) {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:106 mixed → false",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:109 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "state.setAlphaBlendFunctionParameters(source, target, ...ADD_UP);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:109 state.setAlphaBlendFunctionParameters(source, target, ...ADD_UP); → (usunięte)",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:109 argument",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "      state.setAlphaBlendFunctionParameters(source, target, ...ADD_UP);",
+    "zamiana": "      state.setAlphaBlendFunctionParameters(0, target, ...ADD_UP);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:109 source → 0",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:111 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "draw(subMesh, mixed);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:111 draw(subMesh, mixed); → (usunięte)",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:111 argument",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    draw(subMesh, mixed);",
+    "zamiana": "    draw(subMesh, !mixed);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:111 mixed → !mixed",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:114 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:114 engine.setAlphaMode(Constants.ALPHA_DISABLE); → (usunięte)",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:114 argument",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "    engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+    "zamiana": "    engine.setAlphaMode(0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:114 Constants.ALPHA_DISABLE → 0",
+     "symbol": "drawLights"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:138 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "drawLights(scene, thin);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:138 drawLights(scene, thin); → (usunięte)",
+     "symbol": "keepGlowBehindFigures"
+    }
+   }
+  ]
+ }
+}

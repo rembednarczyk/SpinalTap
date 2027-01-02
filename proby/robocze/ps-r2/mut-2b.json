@@ -1,0 +1,28 @@
+{
+ "opis": "runda 2b",
+ "testy": [
+  "packages/engine/test/figure-glow.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "gasnący efekt rysowany w trybie po poprzednim",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "    } else engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+   "zamiana": "    }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pełne światło wchodzi w mieszanie",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "return draw(subMesh);",
+   "zamiana": "return draw(subMesh, true);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  }
+ ]
+}
