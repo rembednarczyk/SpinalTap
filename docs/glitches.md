@@ -6724,21 +6724,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: Plac Zamkowy na 12 ziarnach bez najechania przy końcu pasa trasy 60
 
-### G-2378 Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
-- Ważność: S3 · Zasięg: ekran ekwipunku, renderer/preview-stage.ts:245
-- Opis: Podgląd tworzy ToonMaterials bez sheet, więc w ekwipunku Seki ma dzisiejsze cieniowanie, a w grze nowe (kontrola #2266, 01.01). Do naprawy przed włączeniem dla gracza (ADR-0142 C4).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: lalka w ekwipunku i Seki w grze mają ten sam rodzaj cieniowania przy obu ustawieniach
-
-### G-2379 Nowe cieniowanie: pięć miejsc bez testu
-- Ważność: S4 · Zasięg: toon-shader-light.ts, model-library.ts, toon-neon.ts, source-material.ts, babylon-renderer.ts:230
-- Opis: Przeżywają: lamp.round x3; mapa cienia niewpisana do read i zwalniana; FigureNeon bez pozycji kamery; ambientTexture nieczytana; MoonShadow bez apart (kontrola #2266, v0142/mut1). Domknąć przed C4.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: każda z pięciu mutacji kładzie test
-- Kontrola #2266 (01.01): bez testu też drugi neon postaci (toon-neon.ts, sides), tłum bez lights.sideOf (crowd-views.ts) i zwalnianie map cienia grzywki z plikiem (model-library.ts).
-
 ### G-2380 Kafle mgły neonów: zmiana rozmiaru okna bez testu
 - Ważność: S4 · Zasięg: npr/mist-tiles-pass.ts
 - Opis: Mutacja liczenia piksela obrazu raz przechodzi testy, bo żaden nie rysuje kafli po zmianie rozmiaru; w grze działa (kontrola #2265). Przy okazji komentarz w mist-tiles.ts: inne cele sceny, jak sonda mokrej ulicy, dostają w = 0.

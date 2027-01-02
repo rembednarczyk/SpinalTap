@@ -2,6 +2,21 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2379 Nowe cieniowanie: pięć miejsc bez testu
+- Ważność: S4 · Zasięg: toon-shader-light.ts, model-library.ts, toon-neon.ts, source-material.ts, babylon-renderer.ts:230
+- Opis: Przeżywają: lamp.round x3; mapa cienia niewpisana do read i zwalniana; FigureNeon bez pozycji kamery; ambientTexture nieczytana; MoonShadow bez apart (kontrola #2266, v0142/mut1). Domknąć przed C4.
+- Status: naprawione (2.01, 2271 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: każda z pięciu mutacji kładzie test
+- Kontrola #2266 (01.01): bez testu też drugi neon postaci (toon-neon.ts, sides), tłum bez lights.sideOf (crowd-views.ts) i zwalnianie map cienia grzywki z plikiem (model-library.ts).
+
+### G-2378 Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
+- Ważność: S3 · Zasięg: ekran ekwipunku, renderer/preview-stage.ts:245
+- Opis: Podgląd tworzy ToonMaterials bez sheet, więc w ekwipunku Seki ma dzisiejsze cieniowanie, a w grze nowe (kontrola #2266, 01.01). Do naprawy przed włączeniem dla gracza (ADR-0142 C4).
+- Status: naprawione (2.01, 2271 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: lalka w ekwipunku i Seki w grze mają ten sam rodzaj cieniowania przy obu ustawieniach
+
 ### G-2366 Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - Ważność: S3 · Zasięg: wezwanie patrolu, obcy wóz 0,7 do 0,9 m od boku radiowozu; jest też na main
 - Opis: Strażnik w ostatnich krokach do drzwi jest wypychany, a radiowóz zostaje w remount, bo CREW_WAIT nie obejmuje zaczętego wsiadania. Przy 0,9 m i wozie cofniętym o 2,5 m main rezygnował po 32 s w co najmniej 4 z 6 scen, po #2261 czeka bez końca w 6 z 6. Kontrola #2261.
