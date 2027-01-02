@@ -14,7 +14,7 @@ import { type ModelFilesNow, ModelMemory } from "./model-memory";
 import { skeletonsOf } from "./pose-room";
 import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
-import { wearLying } from "./clips/lying-lift";
+import { laidOf, wearLying } from "./clips/lying-lift";
 import { wearSoles } from "./soles";
 import { mayFull, noFull } from "./full-reach";
 import { SheetChains } from "./sheet-chains";
@@ -322,7 +322,7 @@ export class CharacterModels {
       pressCloth(rig, d.retarget, givesAt(off, this.deps.dentReach ?? 0));
       if (seen) this.handsHidden.delete(rig);
       else this.handsHidden.add(rig);
-      d.springs?.update(dt);
+      d.springs?.update(dt, laidOf(rig));
       d.skirt?.update();
       const reach = this.deps.sheetReach ?? 0;
       d.tissue?.update(dt, off, reach);

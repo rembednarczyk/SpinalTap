@@ -118,6 +118,17 @@ const RATE = 60;
 /** A tail this far behind its joint (metres), or four of its lengths if that is more, was left by a teleport and not by a sprint. */
 const LEFT_BEHIND = 0.3;
 
+/**
+ * The cloth of one lying (`Laid`): this much of its pull back to how it hangs on one standing is left, and as much as that was pulls it
+ * down instead. A dead one's skirt stood off her like a bell, 30 cm over the thigh, and the half under her went 12 cm into the ground.
+ */
+const LAID = { keeps: 0.08, clear: 0.015 } as const;
+/** How far down on the ground a figure is (0..1), and how high that is there (m, world). */
+export interface Laid {
+  readonly w: number;
+  readonly ground: number;
+}
+
 const UPRIGHT = Quaternion.Identity();
 const [own, inverse, turn] = [new Quaternion(), new Quaternion(), new Quaternion()];
 const [head, rest, tail, prev, next, dir, axis, end, off, bindDir] = Array.from({ length: 10 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
@@ -220,13 +231,15 @@ export class SpringBones {
     return this.joints.length;
   }
 
-  /** Call after the body pose is final for the frame (after the humanoid retarget). */
-  update(dt: number): void {
+  /** Call after the body pose is final for the frame (after the humanoid retarget); `laid`: of a figure on the ground. */
+  update(dt: number, laid: Laid | null = null): void {
     const step = Math.min(dt, 1 / 30);
     this.root.computeWorldMatrix(true).invertToRef(this.toModel);
     this.fromModel.copyFrom(this.root.getWorldMatrix());
     this.forget();
-    const gravity = Vector3.TransformNormal(new Vector3(0, -1, 0), this.toModel).normalize();
+    const gravity = Vector3.TransformNormal(new Vector3(0, -1, 0), this.toModel);
+    const perMetre = gravity.length();
+    gravity.normalize();
     if (!this.primed || step <= 0) {
       this.prime();
       return;
@@ -261,8 +274,10 @@ export class SpringBones {
       const kept = this.steady ? (1 - k.drag) ** (step * RATE) : 1 - k.drag;
       const gained = !this.steady ? step : k.drag > 0 ? ((1 - kept) / k.drag) * step : step * step * RATE;
       addScaled(next.copyFrom(tail), tail.subtractToRef(prev, off), kept * pace);
-      addScaled(next, rest, k.stiffness * gained);
-      addScaled(next, gravity, k.gravity * gained);
+      const lies = laid && j.cloth ? laid.w : 0;
+      const gives = k.stiffness * (1 - LAID.keeps) * lies;
+      addScaled(next, rest, (k.stiffness - gives) * gained);
+      addScaled(next, gravity, (k.gravity + gives) * gained);
       next.subtractToRef(head, dir).normalize();
       const swing = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(dir, rest))));
       if (swing > k.maxAngle) {
@@ -272,6 +287,7 @@ export class SpringBones {
       }
       const touched = this.collide(j);
       dir.normalize();
+      if (lies > 0) this.overGround(j, gravity, (laid!.ground + LAID.clear) * perMetre, perMetre, lies);
       addScaled(end.copyFrom(head), dir, j.length);
       const was = j.prevTail;
       j.prevTail = j.tail;
@@ -286,6 +302,19 @@ export class SpringBones {
       turn.multiplyToRef(j.bind, j.node.rotationQuaternion);
       j.link.turned = 0;
     }
+  }
+
+  /** Lays `dir` along the ground, `w` of the way, where the joint's tail would be in it. */
+  private overGround({ length }: Joint, down: Vector3, ground: number, perMetre: number, w: number): void {
+    const high = Vector3.TransformCoordinatesToRef(head, this.fromModel, off).y * perMetre - ground;
+    const at = Vector3.Dot(dir, down);
+    const most = Math.min(1, Math.max(-0.9, high / length));
+    if (at <= most) return;
+    const to = at + (most - at) * w;
+    addScaled(dir, down, -at);
+    if (dir.lengthSquared() < 1e-6) addScaled(dir.copyFrom(rest), down, -Vector3.Dot(rest, down));
+    dir.normalize().scaleInPlace(Math.sqrt(1 - to * to));
+    addScaled(dir, down, to);
   }
 
   /** Drops what was worked out from the last pose. */

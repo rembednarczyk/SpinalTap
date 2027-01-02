@@ -35,3 +35,10 @@ export const raiseLying = (rig: CharacterRig, way: LyingWay, w = 1): void => {
   const up = RISING.includes(way) ? on.risen : LOW.up;
   rig.body.position.y += (lift / 1000) * w * smooth((up - high) / (up - LOW.lying));
 };
+
+/** How far down on the ground a dying figure is (0..1), and how high the ground is there, for its clothes to lie on it (`spring-bones.ts`); null for one that is not. */
+export const laidOf = (rig: CharacterRig): { readonly w: number; readonly ground: number } | null => {
+  if (rig.dying === null) return null;
+  const w = smooth((LOW.up - hipsAt(rig) / rig.legL.position.y) / (LOW.up - LOW.lying));
+  return w > 0 ? { w, ground: rig.root.position.y } : null;
+};

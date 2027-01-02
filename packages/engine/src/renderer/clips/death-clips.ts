@@ -266,6 +266,8 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
     heelDown(rig, seatBear(rig));
     handsUp(rig, onSide(rotationOf(rig.body)));
   }
+  // On its face a hand under it had its thumb 7 cm in the ground.
+  if (kneels) handsUp(rig, 1 - carried);
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
   // goes, then lets them go; at once, a hand went 17 cm in a frame.

@@ -44,7 +44,7 @@ const lying = async (cast: string, way: Lying): Promise<Dressed> => {
     const [ahead, head] = HITS[way];
     noteHit(d.rig, { x: way === "side" ? x + 0.3 : x, y: head ? 1.6 : 1.2, z: z + ahead }, head);
   }
-  s.go(d, { with: { unconscious: true, ...(way === "prone" ? {} : { dead: true }) } }, way === "prone" || way === "down" || way === "crouch" ? 80 : 115);
+  s.go(d, { with: { unconscious: true, ...(way === "prone" ? {} : { dead: true }) } }, way === "prone" || way === "down" || way === "crouch" ? 80 : way === "headBack" ? 230 : 115);
   return d;
 };
 

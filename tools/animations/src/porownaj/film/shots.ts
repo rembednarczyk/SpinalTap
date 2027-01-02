@@ -87,6 +87,8 @@ export const FALL_SHOTS: readonly Shot[] = [
   { take: "upadek-kucki-przod-glowa", who: "kaito", name: "Kaito w kucki, w głowę, skos", from: -0.3, seconds: 2, slow: 1, camera: ASLANT },
   { take: "upadek-chod-przod-tulow", who: "kaito", name: "Kaito w chodzie, stopy, 4 razy wolniej", from: -0.1, seconds: 1.5, slow: 4, camera: whole([3.4, 0.9, 0], [0, 0.5, 0]) },
   { take: "upadek-stoi-tyl-glowa", who: "kaito", name: "Kaito, z kolan na twarz, 4 razy wolniej", from: 1.9, seconds: 1, slow: 4, camera: whole([3.4, 0.9, 0.3], [0, 0.45, 0.3]) },
+  { take: "upadek-kucki-przod-tulow", who: "kaito", name: "Kaito w kucki, z przodu, skos", from: -0.3, seconds: 2, slow: 1, camera: ASLANT },
+  { take: "upadek-kucki-przod-tulow", who: "kaito", name: "Kaito w kucki, z przodu, 4 razy wolniej", from: -0.05, seconds: 1, slow: 4, camera: whole([3.4, 0.9, -0.2], [0, 0.45, -0.2]) },
 ];
 
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
