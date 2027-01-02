@@ -48,6 +48,7 @@ MOST_IN = .008       # what stands out further stands beside the cloth there, no
 CROTCH = .020        # metres the legs part lower than on the other figure, before the outline is drawn
 FORK = .031          # metres more after it, between the thighs only: the lower part is as high as on the sheet
 IN_BOOT = .215       # under it the trousers' hem is pressed in the cuff of the boot, which is wider
+GAP = {.70: .0380, .73: .0345, .75: .0300, .765: .0235, .776: .0180}  # the widest the thighs stand apart under the fork, by height
 NECK_FROM = 1.298, 1.318   # from here up the neck is her own, a hair under it
 AWAY = 256, 192, 144, 112, 88, 64, 48, 32, 20  # pixels between the body's corner of a shared picture and what the game draws, as many as there is room for: the small copies of a picture blend neighbours
 UNDER_IT = .0004
@@ -171,6 +172,15 @@ def forked(p):
     """The place where the legs part brought down; the thighs' outline, the trunk's and the seat's stay."""
     x, y = np.abs(p[:, 0]), p[:, 1]
     return p - np.stack([0 * y, FORK * (1 - soft(x, .012, .055)) * (1 - soft(y, .808, .900)) * soft(y, .690, .806) * (1 - soft(p[:, 2], .050, .095)), 0 * y], 1)
+
+
+def closed(p, t):
+    """Just under the fork the thighs are as near as `GAP` allows: only their inner sides move, and the fork ends in an arc."""
+    at = np.arange(.700, .7761, .002)
+    own = np.array([np.abs(c[np.abs(c[:, 0]) < .2, 0]).min() for c in (slice_at(p, t, h) for h in at)])
+    x, y = np.abs(p[:, 0]), p[:, 1]
+    more = (np.interp(y, at, own) - np.interp(y, list(GAP), list(GAP.values())) / 2).clip(0) * soft(y, .690, .705) * (1 - soft(y, .776, .784))
+    return p - np.stack([np.sign(p[:, 0]) * np.minimum(more * (1 - soft(x, .020, .055)), x), 0 * y, 0 * y], 1)
 
 
 def spread(t, n):
@@ -358,6 +368,7 @@ def made(figure, field, base):
     p = drawn(lowered(p), t)
     p = forked(drawn(taut(p, t), t))
     p = evened(p, t, baselayer.under(p)[0] * (1 - soft(np.abs(p[:, 0]), .045, .085)) * (1 - soft(p[:, 1], .840, .880)) * (1 - soft(p[:, 2], .070, .100)), 16)
+    p = closed(p, t)
     p, pushed = inside(p, t, figure, field)
     p = own_neck(p, figure)
     net = finer((p, j, w, t, uv, normals(p, t)), baselayer.fine)  # the new points lie in the old triangles, so they take the old normals' mean
