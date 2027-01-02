@@ -36,7 +36,7 @@ describe("the base layer is the heroine's alone (ADR-0132 E14a)", () => {
 });
 
 describe.skipIf(!ready)("its pattern, zones and net (Python with scipy and Pillow)", () => {
-  // The fresh build against the game's file takes over a minute, past the test limit: a step of its own in the CI job "Models in Python". By hand: python3 -I tools/blender/characters/test/test_base_layer.py File
+  // The fresh build against the game's file takes two minutes and depends on the processor (python-in-ci.test.ts says how), so it runs by hand: python3 -I tools/blender/characters/test/test_base_layer.py File
   it("every measure from both sides", () => {
     const run = spawnSync("python3", ["-I", TEST], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
