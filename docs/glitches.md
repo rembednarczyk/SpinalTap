@@ -6665,14 +6665,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2365 Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
 - Ważność: S3 · Zasięg: walka wręcz z Seki między dwoma skośnie stojącymi autami, szpara 0,7 do 0,75 m
 - Opis: Dalszy ciąg G-2343 (#2261). W round-cars.ts shut jest fałszem, gdy choć jeden wylot jest wolny, więc gdy do niego nie ma drogi, lista miejsc czekania jest pusta, roundCars oddaje null i wróg do 12 s idzie w karoserię. Sceny trasa/auta/ziarno: 36/6/47, 77/5/47, 77/8/59, 91/5/17; w 77/8/59 cios z main (4,6 s) przepada. Drugi wariant: na granicy 0,7 m przy skręconych autach wypychanie cofa wroga na wylot i ten pcha zderzak 9 do 10 s (91/3/59, 77/4/31). Kierunek: gdy ways jest niepuste, a drogi nie ma, policzyć ją drugi raz ze stand. Przy okazji test ze słupem w szparze (mutacje beside[0] i pominięte fitsPast w squeezeAt przeżywają).
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: w sześciu podanych scenach wróg zadaje cios albo staje przy wylocie, najwyżej 200 kroków pchania auta
 
 ### G-2366 Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - Ważność: S3 · Zasięg: wezwanie patrolu, obcy wóz 0,7 do 0,9 m od boku radiowozu; jest też na main
 - Opis: Strażnik w ostatnich krokach do drzwi jest wypychany, a radiowóz zostaje w remount, bo CREW_WAIT nie obejmuje zaczętego wsiadania. Przy 0,9 m i wozie cofniętym o 2,5 m main rezygnował po 32 s w co najmniej 4 z 6 scen, po #2261 czeka bez końca w 6 z 6. Kontrola #2261.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: sześć scen z wozem 0,7 do 0,9 m od boku: załoga wsiada innymi drzwiami albo odjeżdża najpóźniej po CREW_WAIT
 
@@ -6798,6 +6798,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: podwojenie wirników głośniej o 2-4 dB, tail zmienia widmo, test przy 44,1 kHz; przed następną próbą i przed etapem na żywo
+
+### G-2383 Kto stoi w szparze między autami do 0,8 m, nie wychodzi z niej i pcha auto
+- Ważność: S3 · Zasięg: walka i wezwanie patrolu przy zaparkowanych autach
+- Opis: Dalszy ciąg G-2365 i G-2366 (#2269). roundCars (round-cars.ts) nie liczy wylotów dla miejsca, w którym ktoś stoi: wróg albo strażnik w szparze 0,7-0,8 m, gdy cel jest z boku, pcha auto przez 600 z 600 kroków. Radiowóz odjeżdża wtedy po CREW_WAIT (30 s) bez tego strażnika. Pomiar autora: S/obejscie/wyj.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: w szparze 0,7-0,8 m z celem z boku postać wychodzi najbliższym wylotem i nie pcha auta dłużej niż 200 kroków; radiowóz nie zostawia żywego strażnika
+
+### G-2384 Drugi strażnik drży w miejscu, czekając za pierwszym przy drzwiach radiowozu
+- Ważność: S4 · Zasięg: wsiadanie załogi radiowozu jedną stroną
+- Opis: Gdy obaj wsiadają tą samą stroną, bo drugą zastawia wóz, drugi przez ok. 1 s drobi w miejscu. Zauważone przez autora #2269.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: czekający strażnik stoi: przesuw i obrót w tym czasie do 2 cm i 5 stopni
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

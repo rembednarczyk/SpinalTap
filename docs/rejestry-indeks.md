@@ -9,8 +9,8 @@ Glitche w naprawie i w PR (8):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2365 · S3 · w naprawie · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
-- G-2366 · S3 · w naprawie · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
+- G-2365 · S3 · w PR · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
+- G-2366 · S3 · w PR · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - G-2368 · S3 · w naprawie · packages/engine · Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony,…
 - G-2371 · S3 · w naprawie · packages/engine · Kopnięcie w trakcie uniku rzuca ciałem: 0,69 m na klatkę przy 60 kl./s, 1,22 m…
 - G-2375 · S3 · w PR · packages/sim · Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93;…
@@ -98,7 +98,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1026: ID · ważność · status · pakiet · tytuł)
+## Glitche (1028: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1107,8 +1107,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2362 · S3 · zgłoszone · packages/engine · Mgła neonów gasi kolory dalekich ulic poza deptakiem
 - G-2363 · S3 · zgłoszone · packages/sim · Po dalekim przeniesieniu na Nabrzeże błąd „tile is not loaded” przy odczycie pu…
 - G-2364 · S4 · zgłoszone · packages/engine · Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
-- G-2365 · S3 · w naprawie · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
-- G-2366 · S3 · w naprawie · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
+- G-2365 · S3 · w PR · packages/sim · Wróg wręcz napiera na auto, gdy do szpary prowadzi tylko zastawiony wylot
+- G-2366 · S3 · w PR · packages/sim · Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - G-2367 · S4 · zgłoszone · packages/engine · Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
 - G-2368 · S3 · w naprawie · packages/engine · Kopnięcie w sprincie ma nienaturalną pozę: oba kolana w górze, tułów odchylony,…
 - G-2369 · S3 · zgłoszone · packages/engine · Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:40…
@@ -1125,6 +1125,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2380 · S4 · zgłoszone · packages/engine · Kafle mgły neonów: zmiana rozmiaru okna bez testu
 - G-2381 · S4 · zgłoszone · packages/engine · Lądowanie z wybicia po kopnięciu w sprincie ma szarpnięcie w jednej klatce
 - G-2382 · S4 · zgłoszone · packages/engine · Generator dźwięków: liczba wirników i promień wydechu z karty działają nie jak…
+- G-2383 · S3 · zgłoszone · packages/sim · Kto stoi w szparze między autami do 0,8 m, nie wychodzi z niej i pcha auto
+- G-2384 · S4 · zgłoszone · packages/sim · Drugi strażnik drży w miejscu, czekając za pierwszym przy drzwiach radiowozu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
