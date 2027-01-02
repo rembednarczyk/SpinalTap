@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
+import { solesOf } from "../soles";
 import { crouchWeights, strideOf } from "./crouch-walk";
 import { sampleFingers } from "./finger-sample";
 import { fullLeg, layFeet } from "./full-pose";
@@ -197,6 +198,13 @@ export const poseLeg = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]
   turnTowards(knee, to.lower, w);
 };
 
+/** A figure's leg, hip to ankle: crouched (`k`), the dressed model's own, so its feet stay where they are put. */
+const legOf = (rig: CharacterRig, k: number): number => {
+  if (k === 0) return RIG_LEG;
+  const { thigh, shin } = solesOf(rig).feet[0];
+  return RIG_LEG + (thigh + shin.length() - RIG_LEG) * k;
+};
+
 /** Crouched, a way off the last by more than this (radians) is another way to go, not a turn on the way. */
 const ANOTHER_WAY = 0.5;
 /** What the step had of the way before is gone in so long (s). */
@@ -264,7 +272,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const mix = legWeights(...gait);
   const scale = Math.abs(rig.root.scaling.y) || 1;
   const pace = rig.pace ?? 1;
-  s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * RIG_LEG * scale);
+  s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * legOf(rig, clamp01(crouch)) * scale);
   const j = stepLeft(s, sampleLegs(mix, s.phase), dt);
   const b = rig.body;
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));

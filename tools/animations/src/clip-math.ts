@@ -66,6 +66,43 @@ export const mirrored = (raw: RawClip): RawClip => {
   return { ...raw, hips, joints, hipsEnd: [hips[0]! - travel[0], hips[1]! + travel[1], hips[2]! + travel[2]] };
 };
 
+/** A knee between a hip and an ankle, `thigh` and `shin` long, on the side of the line between them it was on (`knee`). */
+const kneeBetween = (hip: readonly number[], knee: readonly number[], ankle: readonly number[], thigh: number, shin: number): number[] => {
+  const line = ankle.map((v, i) => v - hip[i]!);
+  const far = Math.hypot(...line);
+  const reach = Math.min(far, (thigh + shin) * 0.9999);
+  const unit = line.map((v) => v / far);
+  const bent = knee.map((v, i) => v - hip[i]!);
+  const along = bent.reduce((sum, v, i) => sum + v * unit[i]!, 0);
+  const out = bent.map((v, i) => v - along * unit[i]!);
+  const a = (thigh ** 2 - shin ** 2 + reach ** 2) / (2 * reach);
+  const k = Math.sqrt(Math.max(0, thigh ** 2 - a ** 2)) / (Math.hypot(...out) || 1);
+  return hip.map((v, i) => v + unit[i]! * a + out[i]! * k);
+};
+
+/**
+ * The clip over hips that go at one pace, as the game moves a figure (ADR-0145 stage 5a): in the file they
+ * sway up to 6 cm ahead of it and behind, and under hips that do not the feet on the ground slid by it. The feet stay where the file
+ * has them, the legs reach them from where the hips are.
+ */
+export const atOnePace = (raw: RawClip): RawClip => {
+  const frames = Array.from({ length: raw.frames }, (_, f) => f);
+  const travel = [0, 2].map((a) => raw.hipsEnd[a]! - raw.hips[a]!);
+  const sway = frames.map((f) => [0, 2].map((a, i) => raw.hips[f * 3 + a]! - raw.hips[a]! - (travel[i]! * f) / raw.frames));
+  const mean = [0, 1].map((i) => sway.reduce((sum, v) => sum + v[i]!, 0) / raw.frames);
+  const held = (a: readonly number[]): number[] => frames.flatMap((f) => [a[f * 3]! - sway[f]![0]! + mean[0]!, a[f * 3 + 1]!, a[f * 3 + 2]! - sway[f]![1]! + mean[1]!]);
+  const joints = { ...raw.joints };
+  for (const side of ["L", "R"] as const) {
+    const [hip, knee, ankle] = [raw.joints[`hip${side}`], raw.joints[`knee${side}`], raw.joints[`ankle${side}`]];
+    const [thigh, shin] = [dist(at(hip, 0), at(knee, 0)), dist(at(knee, 0), at(ankle, 0))];
+    const now = held(hip);
+    joints[`hip${side}`] = now;
+    joints[`knee${side}`] = frames.flatMap((f) => kneeBetween(at(now, f), at(knee, f), at(ankle, f), thigh, shin));
+  }
+  const hips = held(raw.hips);
+  return { ...raw, hips, joints, hipsEnd: [hips[0]! + travel[0]!, raw.hipsEnd[1], hips[2]! + travel[1]!] };
+};
+
 /** The clip in place and in leg lengths. */
 export const toLegClip = (raw: RawClip): LegClip => {
   const unit = legLength(raw);

@@ -1,6 +1,5 @@
 import { CROUCH_LEGS } from "./crouch-legs.generated";
 import type { LegClip } from "./leg-clip";
-import { LEG_CLIPS } from "./leg-clips.generated";
 
 /*
  * The crouched walk's legs in eight directions (ADR-0145 stage 5a), from the rifle pack: all of one
@@ -10,10 +9,10 @@ import { LEG_CLIPS } from "./leg-clips.generated";
 
 /** From the way it faces round to its right, an eighth of a turn apart. */
 const AROUND: readonly LegClip[] = [
-  LEG_CLIPS.crouch,
+  CROUCH_LEGS.crouchFwd,
   CROUCH_LEGS.crouchFwdRight,
   CROUCH_LEGS.crouchToRight,
-  LEG_CLIPS.crouchBackRight,
+  CROUCH_LEGS.crouchBackToRight,
   CROUCH_LEGS.crouchBack,
   CROUCH_LEGS.crouchBackToLeft,
   CROUCH_LEGS.crouchToLeft,

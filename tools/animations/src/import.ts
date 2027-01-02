@@ -3,7 +3,7 @@ import { join } from "node:path";
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { ARM_POINTS, type ArmPoint, type BodyClip, type BodyMode, type HipsFrom, type Quat, bodyClipsModule, toBodyClip, withoutTurn } from "./body-math.ts";
-import { LEG_JOINTS, type LegClip, type LegJoint, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
+import { LEG_JOINTS, type LegClip, type LegJoint, atOnePace, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
 import { type TurnSteps, crouchLegsModule, toTurnSteps } from "./turn-math.ts";
 import { type FingerRows, type HandPoints, bendsOf, fingerClipsModule, fingerRow, keptFingers, mirroredFingers } from "./finger-math.ts";
 
@@ -196,7 +196,7 @@ for (const [name, src] of Object.entries(manifest.crouch)) {
   }
   const s = sample(join(dir, src.file), 30);
   const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, joints: pick(s, LEG_JOINTS), hipsEnd: s.hipsEnd };
-  table[name] = src.inPlace ? toTurnSteps(raw) : toLegClip(raw);
+  table[name] = src.inPlace ? toTurnSteps(raw) : toLegClip(atOnePace(raw));
 }
 const body: Record<string, BodyClip> = {};
 const bodySources: Record<string, string> = {};
