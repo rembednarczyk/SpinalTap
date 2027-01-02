@@ -242,7 +242,7 @@ test("the Rynek with its people in their models stays within the perf budget, th
   await settle();
   await shot("rynek-brzeg-cienia");
 
-  // Walking: the first frame after the steps, before her hair settles. The square moved, and the city's map was drawn again in that very frame, apart from the figures' (ADR-0142).
+  // Walking: the first frame after the steps, before her hair settles. The square moved, so every caster is in one map.
   // The canvas read first leaves the graphics card nothing to do, so the very next frame is drawn, not only posed.
   const march = async () => {
     await page.evaluate((at) => {
@@ -263,7 +263,7 @@ test("the Rynek with its people in their models stays within the perf budget, th
       return { drawn: s.frames!() - n, kept: s.citySettled() };
     });
   };
-  await expect.poll(march, { timeout: 60_000 }).toEqual({ drawn: 1, kept: true });
+  await expect.poll(march, { timeout: 60_000 }).toEqual({ drawn: 1, kept: false });
   await shot("rynek-marsz");
   if (out) writeFileSync(join(out, "czasy.json"), JSON.stringify(laps));
 });

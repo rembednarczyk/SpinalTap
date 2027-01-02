@@ -5,6 +5,7 @@ import { onToes, putOnToes } from "../toes-up";
 import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
+import { inLandingRoll, landingRollAt, landsInRoll } from "./roll-at";
 import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
@@ -36,6 +37,10 @@ const STOP_FADE = 0.3;
 const HEAD_CALM = 1.2;
 /** A pose far from the next one (`calmOver`: a roll, a cover) gives way so soon at the earliest (s). */
 const CALM_FADE = 0.2;
+/** Stopped or struck in a landing's roll, the head and the hips go over into it no faster than this (m/s): a little faster than the roll has them go. */
+const ROLL_IN = 7.2;
+/** How much of what has given way may come back in a frame, tried one after the other. */
+const BACK = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 /** When a blow's pose has all of the figure at the latest (`readyIn`): seconds before it lands, and the share of a short windup. */
 const BLOW = 0.2;
 const READY = 0.75;
@@ -82,11 +87,18 @@ const poseOf = (rig: CharacterRig): Pose => ({
 /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
 const ARMS_FROM = 6;
 
-/** Turns `node` `w` of the way to `q`, round the way `way` goes: a chest upside down is as near by either, and half way over it went round the other one. */
+/** The turn from `from` to `to`, round the nearer way: round the other one, a leg that had hardly moved swung 57 degrees aside in a frame (G-2303). */
+const shortWay = (from: Quaternion, to: Quaternion): Quaternion => {
+  const by = Quaternion.Inverse(from).multiplyInPlace(to);
+  return by.w < 0 ? by.scaleInPlace(-1) : by;
+};
+
+/** Turns `node` `w` of the way to `q`, round the way `way` goes, and keeps in it how that goes now: a chest upside down is as near by either, and half way over it went round the other one; so did what was left of a run over a landing's roll, turned right round since it was cut (G-2303). */
 export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way: Quaternion): void => {
   const own = rotationOf(node);
   const by = Quaternion.Inverse(own).multiplyInPlace(q);
   if (Quaternion.Dot(by, way) < 0) by.scaleInPlace(-1);
+  way.copyFrom(by);
   const half = Math.acos(Math.max(-1, Math.min(1, by.w)));
   const k = half < 1e-6 ? w : Math.sin(half * w) / Math.sin(half);
   const turned = own.multiply(new Quaternion(by.x * k, by.y * k, by.z * k, Math.cos(half * w)));
@@ -284,12 +296,18 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   };
   if (cut.calm < Infinity || (cut.steps && !cut.blow && fullClears(rig))) {
     const [parts, most] = cut.calm < Infinity ? [HEAD_HIPS, cut.calm * dt] : [[HEAD], HEAD_CALM * dt];
-    const nods = (w: number): boolean => {
+    /** The most one of `parts` goes this frame (m) with `w` of the pose. */
+    const goes = (w: number): number => {
       lay(w, far);
       const now = jointsOf(rig, s.at[0]);
-      return parts.some((i) => apart(now, cut.shown, i) > most);
+      return Math.max(...parts.map((i) => apart(now, cut.shown, i)));
     };
-    if (nods(wish)) wish = upTo(cut.w, wish, nods);
+    const nods = (w: number): boolean => goes(w) > most;
+    if (nods(wish)) {
+      // A kick in a landing's roll has its body only some frames into it, and that turns over under the pose then: more of the pose again holds the head back (G-2303).
+      const held = cut.calm === ROLL_IN && nods(cut.w) ? BACK.map((share) => cut.w + (1 - cut.w) * share) : null;
+      wish = held ? held.reduce((best, w) => (goes(w) < goes(best) ? w : best)) : upTo(cut.w, wish, nods);
+    }
   }
   // Going over calmly its feet go as far round as the head and the hips let them.
   if (cut.ways) {
@@ -343,15 +361,20 @@ const GAIT = 1;
 /** What the simulation switched since the last frame that the pose may have to go over for: at once, or a little every frame (one cut goes on through that), or behind a cover for its legs' sake only (its arms bring up a gun as fast as they do, G-2120). */
 const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): "now" | "on" | "legs" | null => {
   // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058); a new one, a shorter one too, starts from upright (G-2074).
-  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total) || Math.abs(speed - s.speed) > GAIT) return "now";
+  if (rig.stagger > 0 !== s.stagger > 0 || rig.stagger > s.stagger || (rig.stagger > 0 && rig.staggerTotal !== s.total)) return "now";
+  // Once its clip is in, a landing's roll has all of the figure, however fast it goes on: half way over, the way from one run to the other threw the head aside by 34 cm (G-2303).
+  if (inLandingRoll(rig) && !landsInRoll(rig)) return null;
+  // A dodge goes by fits and starts, and what it came out of goes on giving way through them: begun again at each, it was there still as she went head down (G-2303).
+  if (Math.abs(speed - s.speed) > GAIT) return rig.roll !== null ? "on" : "now";
   const sw = rig.swing;
   // One on the way up from behind a cover adds to it, and out of a blow the figure comes back no faster than out of anything else (G-2071).
   const goes = Math.abs(speed - s.speed) > 1e-3 || (rig.stagger > 0 && (low || !!rig.cover)) || (sw !== null && sw.elapsed > sw.windup + FOLLOW);
   // The way in's clip takes a badly wounded man's legs out of his stoop at once (G-2075).
   return goes ? "on" : rig.cover ? "legs" : null;
 };
-/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
-export const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
+/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. Her kick at a sprint comes in slower (`HOP_IN`), and so does what it came out of go: gone in a tenth of a second, a leg went 31 cm in a frame as she stopped for it (G-2368). */
+export const readyIn = ({ windup, move, own, air }: Swing, quick: boolean): number =>
+  quick ? SHORT_READY * windup : Math.min(READY * windup, move === "kick" && own && !air ? Infinity : Math.max(FADE, windup - BLOW));
 
 /** Where the weapon's blow has the feet, if it lands on the other one ahead than the figure has there now; else null. */
 const throughTo = (rig: CharacterRig, sw: Swing): readonly [Vector3, Vector3] | null => {
@@ -380,7 +403,9 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const edge = turn !== null;
   const fade = swung || begun || edge ? FADE : s.asked;
   /** What is under way calmly stays so whatever is switched meanwhile, a blow or a hit that cuts it short too: only a blow's arms go at its own speed (G-2301). */
-  const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity);
+  // So is whatever stops or strikes in a landing's roll, or hits her as she goes down into it (G-2303).
+  const rolls = landingRollAt(rig) !== null && (begun || speed < STANDS || (rig.stagger > 0 && landsInRoll(rig)));
+  const calm = Math.min(s.calm, calmLeft(rig) > 0 ? s.cut!.calm : Infinity, rolls ? ROLL_IN : Infinity);
   s.asked = null;
   s.calm = Infinity;
   const stopped = stopsNow(rig, speed, feet, low);
@@ -398,7 +423,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     // With a weapon it goes over in none, but out of a run or the steps to a stand: those would go on past the blow.
     const running = longer && !rig.fists && (gait || !!s.cut?.steps);
     const quick = short || running;
-    const only = (edge && !stopped) || (longer && !running);
+    // Slowed or striking as it goes into a landing's roll it goes over however little it jumps: the clip coming in over that took the head 19 cm in a frame.
+    const only = !landsInRoll(rig) && !(begun && rolls) && ((edge && !stopped) || (longer && !running));
     const now = only ? jointsOf(rig, s.at[0]) : null;
     const shown = jointsIn(s.nodes, s.last, s.at[1]);
     const hit = low && rig.stagger > 0 !== s.stagger > 0;
@@ -418,7 +444,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
       const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
       const down = begun && speed < STANDS && feet > 0.99;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => Quaternion.Inverse(own.turns[i]!).multiplyInPlace(q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
       layShown(rig, s.nodes, s.own);
     }
   }
@@ -428,8 +454,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
     if (s.cut.w <= 0 && (s.cut.steps?.there(s.cut.t) ?? true)) s.cut = null;
   }
   keep(rig, s.nodes, s.last);
-  // Asked for by `calmOver` from its own frame; one under way may be cut by the next.
-  s.full = calmLeft(rig) > 0 ? keepFull(rig) : null;
+  // Asked for by `calmOver` from its own frame; one under way, or a landing's roll, may be cut by the next.
+  s.full = calmLeft(rig) > 0 || landingRollAt(rig) !== null ? keepFull(rig) : null;
   s.seen = rig.dying === null;
   s.swing = sw;
   s.stagger = rig.stagger;

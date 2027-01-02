@@ -1,5 +1,5 @@
 /*
- * The sheet shading of the characters (ADR-0142, the default; `?shading=dawne` gives the one from before): flat patches of light and shade as on an animator's character
+ * The sheet shading of the characters (ADR-0142, `?shading=sheet`): flat patches of light and shade as on an animator's character
  * sheet, each kind of surface with shades of its own. Data only; the light stands in `toon-shader-light.ts`.
  */
 

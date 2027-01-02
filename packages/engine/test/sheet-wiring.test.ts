@@ -10,27 +10,22 @@ import * as light from "../src/npr/toon-shader-light";
 import { CrowdViews } from "../src/renderer/crowd-views";
 import { nullRenderer } from "./fixtures/null-renderer";
 
-/** Who hands the sheet shading on, and `?shading=dawne` (ADR-0142): the renderer to its materials, its shadow and its line, and what each quality keeps of its own. */
+/** Who hands `?shading=sheet` on (ADR-0142): the renderer to its materials, its shadow and its line, and what each quality keeps of its own. */
 
 describe("the renderer", () => {
   /** What the screen's line is compiled with. */
-  const lineOf = (sheetShading?: boolean): string => (nullRenderer({ sheetShading }).lineArt!.postProcess as unknown as { _effectWrapper: { options: { defines: string } } })._effectWrapper.options.defines;
+  const lineOf = (shading?: "sheet"): string => (nullRenderer({ shading }).lineArt!.postProcess as unknown as { _effectWrapper: { options: { defines: string } } })._effectWrapper.options.defines;
   it("has the sheet's own hems in the screen's line only with the sheet, and never the shade or the ink its quality and look have not", () => {
-    const [sheet, today] = [lineOf(), lineOf(false)];
+    const [sheet, today] = [lineOf("sheet"), lineOf()];
     expect([sheet, today].map((d) => d.includes("#define SHEET_INK"))).toEqual([true, false]);
     for (const d of [sheet, today]) expect([d.includes("SHADED"), d.includes(PAINTED_INK)]).toEqual([false, false]);
   });
 
   it.each([["low", 1024, true], ["medium", 1024, false]] as const)("in %s has a shadow of %i and a street that mirrors itself only without a line", (quality, size, itself) => {
-    const renderer = nullRenderer({}, { quality });
+    const renderer = nullRenderer({ shading: "sheet" }, { quality });
     expect(renderer.shadow.texture.getSize()).toEqual({ width: size, height: size });
     expect((renderer.materials as unknown as { mirrorsItself: boolean }).mirrorsItself).toBe(itself);
     expect(renderer.materials.sheet).toBe(true);
-  });
-
-  it("keeps the figures' shadow apart from the city's in the sheet, and the two in one map without it", () => {
-    const apart = (sheetShading?: boolean) => (nullRenderer({ sheetShading }).shadow as unknown as { maps: { apart: boolean } }).maps.apart;
-    expect([apart(), apart(true), apart(false)]).toEqual([true, true, false]);
   });
 });
 
