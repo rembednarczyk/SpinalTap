@@ -1,12 +1,75 @@
-diff --git a/packages/engine/src/renderer/clips/crouch-feet.ts b/packages/engine/src/renderer/clips/crouch-feet.ts
-index a5eeea9d8..94fc44d4c 100644
---- a/packages/engine/src/renderer/clips/crouch-feet.ts
-+++ b/packages/engine/src/renderer/clips/crouch-feet.ts
-@@ -153,6 +153,6 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number): void =>
-       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k));
-     }
-     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
--    if (k < 1) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)) * w, 0));
-+    for (let i = 0; k < 1 && i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
-   }
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index d8a9292ec..878caffc7 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -85,11 +85,11 @@ const poseOf = (rig: CharacterRig): Pose => ({
+   under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig),
+ });
+ 
+-/** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
+-const ARMS_FROM = 6;
++/** The first of `nodesOf` that is a leg's (the thighs, then the shins), and that is an arm's: all after it are, and what they hold. */
++export const [LEGS_FROM, ARMS_FROM] = [2, 6] as const;
+ 
+ /** The turn from `from` to `to`, round the nearer way: round the other one, a leg that had hardly moved swung 57 degrees aside in a frame (G-2303). */
+-const shortWay = (from: Quaternion, to: Quaternion): Quaternion => {
++export const shortWay = (from: Quaternion, to: Quaternion): Quaternion => {
+   const by = Quaternion.Inverse(from).multiplyInPlace(to);
+   return by.w < 0 ? by.scaleInPlace(-1) : by;
  };
+@@ -111,12 +111,13 @@ export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way
+ const hipsOn = (at: Vector3, turn: Quaternion, rig: CharacterRig): Vector3 => new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(turn).addInPlace(at);
+ 
+ /** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it; `ways`: the way round for each (`turnOn`), the body about the hips and not its origin at the feet. */
+-const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w, ways: readonly Quaternion[] | null = null): void => {
++const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w, ways: readonly Quaternion[] | null = null, legs?: readonly Quaternion[]): void => {
+   const hips = ways && hipsOn(rig.body.position, rotationOf(rig.body), rig).scaleInPlace(1 - w).addInPlace(hipsOn(pose.body, pose.turns[0]!, rig).scaleInPlace(w));
+   stateOf(rig).nodes.nodes.forEach((n, i) => {
+     const k = i < ARMS_FROM ? w : arms;
+     if (k <= 0) return;
+-    if (ways) turnOn(n, pose.turns[i]!, k, ways[i]!);
++    const way = ways?.[i] ?? legs?.[i - LEGS_FROM];
++    if (way) turnOn(n, pose.turns[i]!, k, way);
+     else turnTowards(n, pose.turns[i]!, k);
+   });
+   if (hips) rig.body.position.addInPlace(hips.subtractInPlace(hipsOn(rig.body.position, rotationOf(rig.body), rig)));
+@@ -173,7 +174,7 @@ export interface Cut {
+   readonly kneel: KneelSteps | null;
+   /** The most the head and the hips go (m/s), Infinity: as the rest. Such a one has what of every bone it showed go with it, and each joint its way round (`turnOn`). */
+   readonly calm: number;
+-  readonly ways: readonly Quaternion[] | null;
++  readonly ways: readonly Quaternion[] | null; /** The way round of its thighs and its shins alone, for a death (`death-clips.ts`). */ legs?: readonly Quaternion[];
+   readonly full: FullKept | null;
+   /** She has gone faster since it began: its steps do not stop her any more, however slowly she goes on. */
+   offAgain: boolean;
+@@ -247,7 +248,7 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
+   if (cut.steps) cut.steps.stand(rig, cut.t);
+   // A boot cut short on its heel or its toes comes flat, and the figure down with it.
+   const stood = pose.tipped + (pose.under - pose.tipped) * tipsOf(rig).w ** 2;
+-  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways);
++  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways, cut.legs);
+   if (cut.ways) {
+     // Going over, its feet are where they are: they are only kept out of the ground.
+     rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, under * (1 - w) + stood * w));
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 6b94328b8..b80236ca2 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -7,7 +7,7 @@ import { putOnToes } from "../toes-up";
+ import type { BodyClip } from "./body-clip";
+ import { BODY_CLIPS } from "./body-clips.generated";
+ import { sampleBody } from "./body-sample";
+-import { type Cut, cutHere, stepCut } from "./cut-blow";
++import { type Cut, LEGS_FROM, cutHere, shortWay, stepCut } from "./cut-blow";
+ import { legsOnGround } from "./death-feet";
+ import { sunkBy } from "./full-feet";
+ import { backOf, keepBack } from "./full-pose";
+@@ -177,6 +177,8 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   const died = from.get(rig);
+   const cut = died?.cut;
+   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
++  // Out of a crouched step a thigh is as near to the clip's by either way round: half way over it went round the other one, and the foot 66 cm in a frame.
++  if (cut) cut.legs ??= [rig.legL, rig.legR, rig.kneeL, rig.kneeR].map((n, i) => shortWay(rotationOf(n), cut.pose.turns[LEGS_FROM + i]!));
+   if (cut && cut.w > 0) stepCut(rig, cut, dt);
+   legsOnGround(rig);
+   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
