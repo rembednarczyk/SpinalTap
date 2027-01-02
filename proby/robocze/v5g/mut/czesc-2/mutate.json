@@ -1,0 +1,296 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c9dda8088d733c7e79474091a87a22631df91bd3",
+ "baseline": {
+  "files": 12,
+  "tests": 395,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rytm w kucki liczony starą długością nogi",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 271,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > out of the walk behind a low cover and on from it: no joint jumps: AssertionError: ankles: expected 10.97455662937457 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "af96b6c98c4279a6"
+  },
+  {
+   "name": "biodra bez udziału pochylenia",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 395,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 138,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "ce8c5617874aa2bd"
+  },
+  {
+   "name": "strona kolana w kucki brana z pozy stojącej",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 236,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, up false: in any way and moment of a step nothing jumps: AssertionError: knees, 0 degrees, 0.25 s: expected 9.251931084888449 to be less than 8.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "588a979bbc673b0e"
+  },
+  {
+   "name": "but sprzed cięcia: cios z opadaniem liczy starą miarą",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 395,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 139,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "9551290b69de5dfd"
+  },
+  {
+   "name": "przesunięcie pętli liczone raz na zawsze przy pierwszym kroku",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 395,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 138,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "dcc78bfe7b5df9d6"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 5a runda 4",
+  "mutacje": [
+   {
+    "nazwa": "rytm w kucki liczony starą długością nogi",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "legOf(rig, low) * scale)",
+    "zamiana": "legOf(rig, 0) * scale)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "biodra bez udziału pochylenia",
+    "plik": "packages/engine/src/renderer/character-animation.ts",
+    "tekst": "rig.legL.position.y * (1 - Math.cos(lean)) - crouchDelta",
+    "zamiana": "-crouchDelta",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "strona kolana w kucki brana z pozy stojącej",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "walk: of(legs) }",
+    "zamiana": "walk: of(rest.map((v) => v / (1 - low))) }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "but sprzed cięcia: cios z opadaniem liczy starą miarą",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "Math.min(under, stood + FALLS * cut.t)",
+    "zamiana": "Math.min(under, pose.tipped + FALLS * cut.t)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przesunięcie pętli liczone raz na zawsze przy pierwszym kroku",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "if (s.low === 0) s.apart = apartAt(s.heading);",
+    "zamiana": "if (s.low === 0 && s.crouch > 0) s.apart = apartAt(s.heading);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   }
+  ]
+ }
+}

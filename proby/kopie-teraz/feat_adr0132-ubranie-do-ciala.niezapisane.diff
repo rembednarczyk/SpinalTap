@@ -1,16 +1,98 @@
+diff --git a/packages/app/public/models/seki.vrm b/packages/app/public/models/seki.vrm
+index a3d59d01c..3c699a12f 100644
+Binary files a/packages/app/public/models/seki.vrm and b/packages/app/public/models/seki.vrm differ
 diff --git a/packages/engine/src/renderer/cloth-room.ts b/packages/engine/src/renderer/cloth-room.ts
-index 24e094e05..c896fde67 100644
+index 24e094e05..ce1e202f9 100644
 --- a/packages/engine/src/renderer/cloth-room.ts
 +++ b/packages/engine/src/renderer/cloth-room.ts
-@@ -166,7 +166,7 @@ export const readClothRoom = (meshes: readonly AbstractMesh[], skin: Skin, tucke
-     done.add(geometry);
-     const middle = middleOf(mesh.skeleton);
-     const under = tucked.get(mesh);
--    const weights = giving(s, mesh.skeleton, LOOSE[0], (x, y, z, v) => skin.roomAt(x, y, z, middle) + OFF_SKIN - (part === "legs" ? OFF_LEGS * (1 - (under?.[v] ?? 0)) : OFF_SKIN));
-+    const weights = giving(s, mesh.skeleton, LOOSE[0], (x, y, z, v) => y > 1.22 && Math.hypot(x, z) < 0.13 ? 0 : skin.roomAt(x, y, z, middle) + OFF_SKIN - (part === "legs" ? OFF_LEGS * (1 - (under?.[v] ?? 0)) : OFF_SKIN));
-     mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, weights, false, 4);
+@@ -22,6 +22,9 @@ const WORN_ROWS = [-0.03, -0.015, 0, 0.015, 0.03] as const;
+ const SLEEVE = 0.3;
+ /** ... and with more than this on a leg it is a trouser leg's, not a skirt's. */
+ const TROUSERS = 0.5;
++/** A collar stands: so near the neck's axis (m) cloth does not give way, from the second on it does; and from so far under the neck's joint up. Aiming, the forearms before the chest pressed a jacket's collar in through the nape. */
++const COLLAR = [0.115, 0.15] as const;
++const COLLAR_LOW = [0.1, 0.07] as const;
+ /** The skin is told in slices this high (m). */
+ const SLICE = 0.02;
+ 
+@@ -87,7 +90,17 @@ export class Skin {
    }
- };
+ }
+ 
+-const hipsOf = (skeleton: Skeleton): Vector3 | undefined => skeleton.bones.find((b) => /_C_Hips$/.test(b.name))?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
++const jointOf = (skeleton: Skeleton, name: RegExp): Vector3 | undefined => skeleton.bones.find((b) => name.test(b.name))?.getAbsoluteInverseBindMatrix().clone().invert().getTranslation();
++const hipsOf = (skeleton: Skeleton): Vector3 | undefined => jointOf(skeleton, /_C_Hips$/);
++
++const smooth = (from: number, to: number, v: number): number => {
++  const s = Math.max(0, Math.min(1, (v - from) / (to - from)));
++  return s * s * (3 - 2 * s);
++};
++
++/** How much of its room the cloth at a place may use: none round the neck, where a collar stands, all of it away from there (0..1). */
++export const offCollar = (neck: { readonly x: number; readonly y: number; readonly z: number } | undefined, x: number, y: number, z: number): number =>
++  neck ? Math.max(smooth(COLLAR[0], COLLAR[1], Math.hypot(x - neck.x, z - neck.z)), 1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1;
+ 
+ /** The middle of the body the cloth goes in to, level with the hips (the file's metres). */
+ export const middleOf = (skeleton: Skeleton): readonly [number, number] => {
+@@ -140,6 +153,7 @@ export type Tucked = ReadonlyMap<AbstractMesh, Float32Array>;
+ const giving = (s: Skinned, skeleton: Skeleton, onLegs: number, roomOf: (x: number, y: number, z: number, v: number) => number): Float32Array => {
+   const [arm, leg] = [onArm(skeleton), onLeg(skeleton)];
+   const weights = plainWeights(s.weights);
++  const neck = jointOf(skeleton, /_C_Neck$/);
+   for (const v of new Set(Array.from(s.triangles))) {
+     let [sleeve, trousers, sum] = [0, 0, 0];
+     for (let k = v * 4; k < v * 4 + 4; k++) {
+@@ -148,7 +162,8 @@ const giving = (s: Skinned, skeleton: Skeleton, onLegs: number, roomOf: (x: numb
+       if (leg[s.bones[k]!]) trousers += weights[k]!;
+     }
+     if (sum <= 0) continue;
+-    const room = sleeve > SLEEVE ? 0 : Math.max(0, roomOf(s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!, v));
++    const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];
++    const room = sleeve > SLEEVE ? 0 : Math.max(0, roomOf(x, y, z, v)) * offCollar(neck, x, y, z);
+     const by = (DENT_FLAG + DENT_SCALE * (trousers > TROUSERS ? Math.min(room, onLegs) : room)) / sum;
+     for (let k = v * 4; k < v * 4 + 4; k++) weights[k]! *= by;
+   }
+diff --git a/packages/engine/test/cloth-room.test.ts b/packages/engine/test/cloth-room.test.ts
+index 51b6b1e52..660458409 100644
+--- a/packages/engine/test/cloth-room.test.ts
++++ b/packages/engine/test/cloth-room.test.ts
+@@ -1,7 +1,7 @@
+ import { beforeEach, describe, expect, it } from "vitest";
+-import { Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
++import { Bone, Matrix, type Mesh, type Scene, type Skeleton, type Vector3, VertexBuffer } from "../src/babylon";
+ import { plainWeights } from "../src/npr/cloth-dent";
+-import { DentRows, Skin, clothSkeletons, foreThick, garmentRoom, hasDents, middleOf, readClothRoom, skinOf, topOf, wornOf } from "../src/renderer/cloth-room";
++import { DentRows, Skin, clothSkeletons, foreThick, garmentRoom, hasDents, middleOf, offCollar, readClothRoom, skinOf, topOf, wornOf } from "../src/renderer/cloth-room";
+ import { SkirtCloth } from "../src/renderer/skirt-cloth";
+ import { type On, clothBones, clothMesh, clothScene, tube, vertexAt, weightsAt } from "./cloth-figure";
+ 
+@@ -62,6 +62,26 @@ describe("the room of the clothes", () => {
+   });
+ });
+ 
++describe("a collar stands", () => {
++  const neck = { x: 0, y: 1.3, z: 0.02 };
++
++  it("is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint", () => {
++    for (const [x, y, z] of [[0, 1.3, 0.085], [0.11, 1.34, 0.02], [0, 1.24, -0.09]] as const) expect(offCollar(neck, x, y, z)).toBe(0);
++    for (const [x, y, z] of [[0.15, 1.3, 0.02], [0, 1.2, 0.085], [0, 1, 0.1]] as const) expect(offCollar(neck, x, y, z)).toBe(1);
++    expect(offCollar(neck, 0.1325, 1.3, 0.02)).toBeCloseTo(0.5, 5);
++    expect(offCollar(neck, 0, 1.215, 0.02)).toBeCloseTo(0.5, 5);
++    expect(offCollar(undefined, 0, 1.3, 0)).toBe(1);
++  });
++
++  it("aiming, no forearm presses it into the nape: its points have no room, the chest's under it have", () => {
++    new Bone("J_Bip_C_Neck", bones, null, Matrix.Translation(0, 1.1, 0));
++    const cloth = tube(bones, "torso", { from: 0.8, to: 1.14, radius: 0.1 });
++    readClothRoom([cloth], skinOf([skinTube(0.06)]), new Map());
++    expect(sum(cloth, 1.12)).toBeCloseTo(2, 4);
++    expect(sum(cloth, 0.95)).toBeCloseTo(2.35, 3);
++  });
++});
++
+ describe("the room of a jacket put on over the clothes (G-2098)", () => {
+   const kinds = [VertexBuffer.PositionKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind] as const;
+   const roomOver = (off: number, on: On = { J_Bip_C_Hips: 1 }): number => {
 diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
 index 1615215cb..9bfc759c0 100644
 --- a/tools/blender/characters/seki/build.py
@@ -122,8 +204,88 @@ index 1fb7cf84c..c35a1266b 100644
 +        near = np.linalg.norm(p - at, axis=1) < .0035
          assert near.any(), (at, p[np.linalg.norm(p - at, axis=1).argmin()])
          p[near, 1] += up
+diff --git a/tools/blender/characters/test/test_closer.py b/tools/blender/characters/test/test_closer.py
+index 92f8a0938..75f215fe2 100644
+--- a/tools/blender/characters/test/test_closer.py
++++ b/tools/blender/characters/test/test_closer.py
+@@ -1,6 +1,6 @@
+ """Seki's work clothes brought to her body (`closer.py`, ADR-0132): the room they have, measured on the game's file, and the rules of the move on plain pipes.
+ 
+-Run: python3 -I tools/blender/characters/test/test_closer.py [Room|Move|Rise]
++Run: python3 -I tools/blender/characters/test/test_closer.py [Room|Collar|Move|Rise]
+ """
+ import os
+ import sys
+@@ -12,8 +12,10 @@ import numpy as np
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path.insert(0, HERE)
+ 
+-from test_wardrobe import game  # noqa: E402  (it also finds the builder's folders)
++from test_wardrobe import FILE, game  # noqa: E402  (it also finds the builder's folders)
+ import closer  # noqa: E402
++import glb  # noqa: E402
++import standcollar  # noqa: E402
+ from wholebody import LEG, TRUNK, slice_at  # noqa: E402
+ 
+ 
+@@ -98,6 +100,55 @@ def near(e, **more):
+     return trousers, jacket, closer.Nearer(trousers, jacket, (arms.p, arms.t))
+ 
+ 
++class Collar(unittest.TestCase):
++    """The jacket's stand collar in the game's file: with a share of the shoulders' in it the arms raised to aim drew it in through the nape."""
++
++    @classmethod
++    def setUpClass(cls):
++        cls.figure = game()
++        cls.neck = cls.figure.where('C_Neck')
++        g = glb.Glb(FILE)
++        rows = []
++        for mesh, kind in (('Body.baked', 'SKIN'), ('Hair001.baked', 'Eye_Mech')):  # the neck's skin; its ports and plates
++            q = next(q for m in g.json['meshes'] if m['name'] == mesh for q in m['primitives'] if kind in g.json['materials'][q['material']]['name'])['attributes']
++            rows.append([g.array(q[k]) for k in ('POSITION', 'JOINTS_0', 'WEIGHTS_0')])
++        cls.inner = types.SimpleNamespace(**dict(zip('pjw', (np.concatenate(v) for v in zip(*rows)))))
++
++    def round_neck(self, part):
++        p = part.p
++        x, z = p[:, 0], p[:, 2] - self.neck[2]
++        return np.hypot(x, z), np.abs(np.degrees(np.arctan2(-x, -z))), p[:, 1]
++
++    def test_stands_on_the_chest_alone(self):
++        top = self.figure.parts['gora']
++        far, turn, y = self.round_neck(top)
++        band = (turn > 40) & (far < .09) & (y > standcollar.at(standcollar.TOP, turn) - .004)  # its upper edge, over all the cloth
++        self.assertGreater(band.sum(), 60)
++        chest = self.figure.bone('C_UpperChest')
++        share = np.where(top.j[band] == chest, top.w[band], 0).sum(1)
++        self.assertGreater(share.min(), .999)
++
++    def test_skin_and_metal_stay_inside_and_under_its_edge_on_the_chest(self):
++        skin = self.inner
++        far, turn, y = self.round_neck(skin)
++        behind = (turn > 60) & (y > 1.285) & (y < standcollar.at(standcollar.TOP, turn)) & (far < .09)
++        self.assertGreater(behind.sum(), 20)
++        self.assertLess((far - standcollar.at(standcollar.LEAN, turn) + standcollar.THICK)[behind].max(), 0)
++        moves = [i for i, b in enumerate(self.figure.joints) if any(k in self.figure.names[b] for k in ('Shoulder', 'UpperArm', 'C_Neck', 'C_Head'))]
++        low = behind & (y < 1.303) & (far > .050)
++        self.assertGreater(low.sum(), 5)
++        self.assertLess(np.where(np.isin(skin.j[low], moves), skin.w[low], 0).sum(1).max(), .01)
++
++    def test_is_as_high_behind_as_at_the_side(self):
++        # The cloth under it ended 4 cm lower behind, and the band over that was a bib.
++        top = self.figure.parts['gora']
++        far, turn, y = self.round_neck(top)
++        for angle in (80, 110, 140, 165, 180):
++            on = (np.abs(turn - angle) < 9) & (np.abs(far - standcollar.at(standcollar.FOOT, turn) - standcollar.LIP) < .0012) & (y > 1.27)
++            high = standcollar.at(standcollar.TOP, angle) - y[on].max()
++            self.assertTrue(.009 < high < .034, f'{angle}: {high:.4f}')
++
++
+ class Move(unittest.TestCase):
+     def test_wide_cloth_comes_to_the_room_of_the_tables(self):
+         trousers, jacket, nearer = near(.018)
 diff --git a/tools/blender/garments/standcollar.py b/tools/blender/garments/standcollar.py
-index ff2dc2a15..a31241136 100644
+index ff2dc2a15..286f0c261 100644
 --- a/tools/blender/garments/standcollar.py
 +++ b/tools/blender/garments/standcollar.py
 @@ -1,4 +1,4 @@
@@ -144,7 +306,7 @@ index ff2dc2a15..a31241136 100644
 +LEAN = {0: .072, 37: .0725, 60: .0705, 90: .0690, 120: .0660, 150: .0635, 180: .0625}
  THICK = .0032
 -LOWEST = 1.2700  # behind the cloth falls away under the band
-+LIP = .0065  # the edge on the cloth stands out so far from the foot
++LIP = .0075  # the edge on the cloth stands out so far from the foot
 +LOWEST = 1.2820  # behind the cloth falls away under the band
  CLOTH, INSIDE, EDGE, SEAM = '#2f2a38', '#221e29', '#191620', '#484255'
  
@@ -166,7 +328,7 @@ index ff2dc2a15..a31241136 100644
 -    base = np.convolve(np.pad(base, 1, 'edge'), (.25, .5, .25), 'valid')
 +    base = np.max([ground(axis, turn, np.stack([foot + k for k in (.001, .003, .005, LIP)]), p, t) for p, t in cloths], 0)
 +    base = np.pad(base, 1, 'edge')
-+    base = np.maximum(np.convolve(base, (.25, .5, .25), 'valid'), base[1:-1])
++    base = np.maximum(np.convolve(base, (.25, .5, .25), 'valid'), base[1:-1]) + .0015
      base = np.minimum(np.maximum(base, LOWEST), top - .010)
      rows = []
 -    for r, y in ((foot + .0035, base - .008), (foot + .0015, base + .003), (foot * .4 + lean * .6, (base + top) / 2), (lean + .0004, top - .0016), (lean - THICK * .5, top), (lean - THICK, top - .0016), (lean - THICK, (base + top) / 2 - .002),
@@ -174,6 +336,19 @@ index ff2dc2a15..a31241136 100644
                   (foot - THICK - .002, base - .010)):
          rows.append(np.stack([axis[0] + out[:, 0] * r, y, axis[1] + out[:, 2] * r], 1))
      return sheets.Sheet(np.array(rows), paint, 'stojka', .62)
+diff --git a/tools/blender/test/closer.test.ts b/tools/blender/test/closer.test.ts
+index 74193cc6d..07d782de5 100644
+--- a/tools/blender/test/closer.test.ts
++++ b/tools/blender/test/closer.test.ts
+@@ -11,7 +11,7 @@ const TEST = fileURLToPath(new URL("../characters/test/test_closer.py", import.m
+ const ready = hasPython("numpy, scipy, PIL");
+ 
+ describe.skipIf(!ready)("the room of Seki's clothes over her body (Python with scipy and Pillow)", () => {
+-  it.each(["Room", "Move", "Rise"])("%s", (part) => {
++  it.each(["Room", "Collar", "Move", "Rise"])("%s", (part) => {
+     const run = spawnSync("python3", ["-I", TEST, part], { encoding: "utf8" });
+     expect(run.status, run.stderr).toBe(0);
+   });
 diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
 index 140c48b79..48d59f55f 100644
 --- a/tools/character-preview/src/page/main.ts

@@ -1,0 +1,300 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "c9dda8088d733c7e79474091a87a22631df91bd3",
+ "baseline": {
+  "files": 12,
+  "tests": 395,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stan kroku nie zeruje się po zatrzymaniu",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 217,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/crouch-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-start.test.ts > Seki 30 frames a second: off the knee, at once or in 0.15 s, and on, the lower boot is on the ground: AssertionError: 315 degrees, 1.75 m/s in 0 s: expected 3.2344389793447115 to be less than 1.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "f94c825eb2c523d0"
+  },
+  {
+   "name": "kostki równo z kucnięciem, biodra wolno na początku",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 236,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, up true: in any way and moment of a step nothing jumps: AssertionError: knees, 0 degrees, 0.05 s: expected 8.470305765005579 to be less than 8.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "e7fb73ffe4a3ae9d"
+  },
+  {
+   "name": "poza bez kucania nie staje na ziemi",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 395,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 168,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "d5594a63b74bf051"
+  },
+  {
+   "name": "but sprzed cięcia: łagodne przejście liczy starą miarą",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 395,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 163,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "ea4128dd66e10e1a"
+  },
+  {
+   "name": "uniesione palce z obrotu zostają",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 217,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/crouch-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-start.test.ts > a guard 60 frames a second: setting off in the middle of a turn on the spot no foot and no knee is thrown: AssertionError: 90 degrees, after a walk of 0.50 s, off at 0.36: expected 17.475889091478205 to be less than 15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-clips.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/roll-landing.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "b3c7a58468238c14"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola 5a runda 4",
+  "mutacje": [
+   {
+    "nazwa": "stan kroku nie zeruje się po zatrzymaniu",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "    [s.shown, s.left] = [null, null];\n    return;",
+    "zamiana": "    return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kostki równo z kucnięciem, biodra wolno na początku",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "between(from.ankles[side], walks, sinks(low))",
+    "zamiana": "between(from.ankles[side], walks, low)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poza bez kucania nie staje na ziemi",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "  rig.body.position.y += Math.max(0, footUnder(rig)) * Math.min(1, 2 * rest);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "but sprzed cięcia: łagodne przejście liczy starą miarą",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "Math.max(0, under * (1 - w) + stood * w)",
+    "zamiana": "Math.max(0, under * (1 - w) + pose.tipped * w)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "uniesione palce z obrotu zostają",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "  liftToes(rig, 0);\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-clips.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/roll-landing.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   }
+  ]
+ }
+}

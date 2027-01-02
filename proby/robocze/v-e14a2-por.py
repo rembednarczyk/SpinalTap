@@ -41,3 +41,8 @@ for m in range(len(A['meshes'])):
             from scipy.ndimage import distance_transform_edt as E
             dist=E(~k); line+=f' used&diff={(d&k).sum()} nearest diff px={dist[d].min() if d.any() else None}'
         print(line)
+from scipy.spatial import cKDTree
+for m in range(3,8):
+    f=lambda g,b:np.concatenate([arr(g,b,q['attributes']['POSITION']) for q in g['meshes'][m]['primitives']])
+    x,y=f(A,a),f(B,b); d=cKDTree(x).query(y)[0]*1000
+    print(A['meshes'][m]['name'],len(x),len(y),'mm median/p95/max',np.round([np.median(d),np.percentile(d,95),d.max()],2), 'bbox mm', np.round((y.max(0)-y.min(0)-x.max(0)+x.min(0))*1000,2))
