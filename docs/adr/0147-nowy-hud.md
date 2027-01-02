@@ -16,7 +16,7 @@
 | walka | ta sama linia: lewa połowa to zdrowie (pociągnięcie pędzla), prawa to naboje (kreska na nabój) i zapas; czerwone zęby nad linią: miejsce to kierunek wroga, wysokość to bliskość, grubszy ząb celuje |
 | samochód | łuk obrotów na dole, prędkość i bieg w środku; złoty klin na łuku zjeżdża ku środkowi, im bliżej skrętu, nad nim znak skrętu i metry |
 
-**Kolory.** Biel kości `#f6f1e6`: stan Seki i auta. Złoto `#ffc34a`: droga i cel. Czerwień `#ff4055`: zagrożenie i brak (zdrowie poniżej 35%, pusty magazynek). Błękit `#62efff`: to, czego można teraz użyć. Jaskrawa żółć `#ffe83d`: rozpoznanie (użytkownik 2.01); od złota celu różni ją odcień, kształt łuku i znak. Każdy znak ma też własny kształt, a tryby dla daltonistów podmieniają te pięć kolorów w jednym miejscu (`hud/tokens.ts`). Pod każdym znakiem ciemna obwódka, żeby był czytelny w dzień i na neonach.
+**Kolory.** Biel kości `#f6f1e6`: stan Seki i auta. Złoto `#ffc34a`: droga i cel. Czerwień `#ff4055`: zagrożenie i brak (zdrowie poniżej 35%, pusty magazynek). Błękit `#62efff`: to, czego można teraz użyć. Rozpoznanie zachowuje kolory dzisiejszej gry (użytkownik 2.01): bursztyn `#ffbf4a` dla `?` i `…`, czerwień `#ff4d5e` dla `!`. Każdy znak ma też własny kształt, a tryby dla daltonistów podmieniają te kolory w jednym miejscu (`hud/tokens.ts`). Pod każdym znakiem ciemna obwódka, żeby był czytelny w dzień i na neonach.
 
 **Minimapa zostaje** (decyzja użytkownika 1.01): mała, z ulicami, budynkami, celem i trasą, bez napisów i ramki. W prawym górnym rogu na komputerze i na telefonie (użytkownik 2.01), na telefonie przycisk menu stoi na lewo od niej. Dotknięcie otwiera mapę.
 
@@ -32,7 +32,7 @@
 | stałe | skaner | skaner | |
 | na lewo od mapy | menu: dotknięcie otwiera, przytrzymanie pokazuje warstwę „na żądanie”; licznik nieprzeczytanych wiadomości i wolnych punktów | jak obok | jak obok |
 
-Skok, kucnięcie i skaner mają to samo miejsce w spokoju i w walce. Zmiana kamery przechodzi do menu, na komputerze zostaje klawisz. Gdy w walce jest coś do zrobienia (rozbrojenie, dobicie, ciało), działanie dostaje własny błękitny przycisk nad dużym.
+**Łuk po prawej** (użytkownik 2.01): małe przyciski stoją na jednym okręgu o promieniu 99 px CSS wokół dużego, co 31°, od góry: przeładowanie (w spokoju broń), skaner, skok, kucnięcie, celowanie; średnica 45 px, odstęp ok. 8 px. Dzięki temu błękitne na końcu linii mają ok. 20 px wolnego miejsca. Skok, kucnięcie i skaner mają to samo miejsce w spokoju i w walce. Zmiana kamery przechodzi do menu, na komputerze zostaje klawisz. Gdy w walce jest coś do zrobienia (rozbrojenie, dobicie, ciało), działanie dostaje własny błękitny przycisk nad dużym.
 
 ### Gdzie trafia reszta dzisiejszego HUD-u
 | Dziś | Nowe miejsce |
@@ -40,7 +40,7 @@ Skok, kucnięcie i skaner mają to samo miejsce w spokoju i w walce. Zmiana kame
 | tytuł i treść zadania, pieniądze, dzień i godzina, alias, punkty życia liczbą, poziom i doświadczenie | warstwa „na żądanie” (przytrzymane M, którego dotknięcie dalej otwiera mapę, albo przytrzymany przycisk menu); treść nowego zadania pokazuje się sama na 6 s, zmiana pieniędzy i doświadczenia na 3 s |
 | dotknięcie zadania otwiera dziennik, dotknięcie zegara okno czekania (13.11) | tak samo w warstwie „na żądanie” |
 | gwiazdki poszukiwania | trzy małe czerwone znaki przy minimapie, przygasają przy szukaniu |
-| łuki rozpoznania przy celowniku (użytkownik 1.01: „te w sumie były wygodne”) | zostają w tym samym miejscu także bez wyjętej broni: kierunek, wypełnienie i znak `?` / `…` / `!`, na żółto. Po pełnym wykryciu łuk gaśnie, a na linii wyrasta czerwony ząb wroga (bez przerywanej linii między nimi, 2.01), więc jeden wróg nie ma dwóch znaków naraz; gdy wróg zgubi Seki i szuka, ząb wraca do łuku z `…` |
+| łuki rozpoznania przy celowniku (użytkownik 1.01: „te w sumie były wygodne”) | zostają w tym samym miejscu także bez wyjętej broni: kierunek, wypełnienie i znak `?` / `…` / `!`, w kolorze i kształcie dzisiejszej gry (`DetectionRing`: promień 46, łuk 36°, grubość 4, tło bieli 18%, przerywany przy szukaniu), dochodzi tylko cienka ciemna obwódka. Po pełnym wykryciu czerwony łuk z `!` stoi ok. 1,2 s i gaśnie, a na linii wyrasta czerwony ząb wroga (bez przerywanej linii między nimi, 2.01), więc jeden wróg nie ma dwóch znaków naraz; gdy wróg zgubi Seki i szuka, ząb wraca do łuku z `…` |
 | celownik i znaki trafienia, liczby obrażeń | zostają; w spokoju bez broni celownik to kropka |
 | apteczka, zryw, zdolność | znaki na końcach linii na komputerze, przyciski na telefonie; łuk odnowienia na obwodzie |
 | wzmocnienia, przebranie, przeciążony wszczep, warunek premii, lista zaczepów | małe znaki nad linią, treść w warstwie „na żądanie” |
