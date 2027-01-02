@@ -90,7 +90,7 @@ class Pattern(unittest.TestCase):
     def test_frame_on_the_back(self):
         self.same((0, 1.110, BACK, BLACK), (0, 1.114, BACK, SKIN), (.066, 1.114, BACK, SKIN), (.0765, 1.1145, BACK, BLACK))
         # as wide at its foot as the sheet's
-        self.same((.068, 1.13, BACK, SKIN), (.079, 1.13, BACK, BLACK))
+        self.same((.068, 1.13, BACK, SKIN), (.079, 1.13, BACK, BLACK), (.068, 1.15, BACK, BLACK), (.083, 1.15, BACK, SKIN))
 
     def test_front_measure_runs_round_the_side(self):
         p = np.array([(.1, 1.1, -.050), (.1, 1.1, -.060), (.1, 1.1, -.020)])
@@ -108,6 +108,10 @@ class Pattern(unittest.TestCase):
     def test_under(self):
         low, high = baselayer.under(np.array([(0, .84, FRONT), (0, 1.02, FRONT), (.07, 1.15, FRONT)]))
         self.assertEqual([low.tolist(), high.tolist()], [[1, 0, 0], [0, 0, 1]])
+        # bare skin round it is evened only for some 3 cm
+        near, far = baselayer.under(np.array([(0, .883, FRONT), (0, .913, FRONT)]))[0]
+        self.assertTrue(.1 < near < .9, near)
+        self.assertEqual(far, 0)
 
 
 class Zones(unittest.TestCase):
@@ -237,14 +241,16 @@ class Body(unittest.TestCase):
     def test_outline_is_the_tables(self):
         p, t = self.whole[0], self.whole[3]
         q = wholebody.drawn(wholebody.lowered(p), t)
-        for y in (.90, .96, 1.05, 1.11):
+        # half the width, front, back in millimetres, as her outline is under the clothes of today (#2262)
+        for y, want in {.90: (151, -98, 97), .96: (128, -115, 62), 1.05: (113, -132, 51), 1.11: (117, -144, 50)}.items():
             c = wholebody.slice_at(q, t, y)
             c = c[np.abs(c[:, 0]) < .2]
-            np.testing.assert_allclose([np.abs(c[:, 0]).max(), c[:, 1].min(), c[:, 1].max()], np.array(wholebody.TRUNK[y]) / 1000, atol=.004)
-        for y in (.24, .34, .54, .69):
+            np.testing.assert_allclose([np.abs(c[:, 0]).max(), c[:, 1].min(), c[:, 1].max()], np.array(want) / 1000, atol=.004)
+        # and a leg's middle, width, front, back
+        for y, want in {.24: (82, 84, -10, 86), .34: (87, 105, -15, 102), .54: (80, 106, -50, 75), .69: (90, 143, -90, 81)}.items():
             c = wholebody.slice_at(q, t, y)
             x = np.abs(c[:, 0])
-            np.testing.assert_allclose([(x.max() + x.min()) / 2, np.ptp(x), c[:, 1].min(), c[:, 1].max()], np.array(wholebody.LEG[y]) / 1000, atol=.004)
+            np.testing.assert_allclose([(x.max() + x.min()) / 2, np.ptp(x), c[:, 1].min(), c[:, 1].max()], np.array(want) / 1000, atol=.004)
 
     def test_picture_keeps_its_distance(self):
         from PIL import Image
