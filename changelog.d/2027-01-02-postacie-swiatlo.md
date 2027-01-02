@@ -1,1 +1,1 @@
-Szyldy i lampy miasta nie prześwitują już przez postacie, które przed nimi stoją; z gładkiej skóry zniknęły okruchy cienia, a końcówki włosów mają kreskę także na tle nieba (G-2396, G-2401, G-2398).
+Szyldy i lampy miasta nie prześwitują już przez postacie, które przed nimi stoją (średnia i wysoka jakość grafiki); z gładkiej skóry zniknęły okruchy cienia, a końcówki włosów i brzegi ubrania mają pełną kreskę także na tle nieba (G-2396, G-2401, G-2398).
