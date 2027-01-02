@@ -5,11 +5,10 @@ import { deathLift } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
 import { putOnToes } from "../toes-up";
 import type { BodyClip } from "./body-clip";
-import { mirrorFrame, sampleBody } from "./body-sample";
 import { crouchShown } from "./crouch-clips";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
-import { type Fall, fallFrom, overAt, slipAt, turnedOver } from "./death-falls";
-import { type Ankles, type Stood, bearOnGround, bootsBear, crouchedBear, legsOnGround, letFeet, shouldersAt, stepFeet } from "./death-feet";
+import { type Fall, fallFrame, fallFrom, overAt, slipAt, turnedOver } from "./death-falls";
+import { type Ankles, type Lies, ONE_BY_ONE, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, heelDown, legsOnGround, letFeet, liesAt, seatBear, stepFeet, swingHands } from "./death-feet";
 import { sunkBy } from "./full-feet";
 import { backOf, keepBack } from "./full-pose";
 import { fullClears } from "./full-share";
@@ -77,6 +76,7 @@ interface Died {
   readonly at: Vector3;
   readonly stood: Stood;
   readonly crouched: boolean;
+  readonly last: LastShown;
 }
 const from = new WeakMap<CharacterRig, Died>();
 /** Where the hips' middle is in the root's frame. */
@@ -91,7 +91,7 @@ export const dieFromHere = (rig: CharacterRig): void => {
   const sunk = fullClears(rig) ? sunkBy(rig) : 0;
   const hips = hipsAt(rig) + sunk;
   const crouched = crouchShown(rig) > CROUCHED;
-  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched });
+  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched, last: { hips: liesAt(rig).hips, arms: null } });
 };
 /**
  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
@@ -111,10 +111,14 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
   return (f * clip.cycle) / clip.frames;
 };
 
-/** One crouched goes down over its knees at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. */
-const [SINKS, SINKING] = [0.5, 0.4] as const;
-/** Seconds into its clip a figure is, so long after its death, and how far behind it is at the end. */
-const clipAt = ({ fall, skip }: Falling, dying: number): number => skip + dying - (fall.way === "crouch" ? (1 - SINKS) * Math.min(dying, SINKING) : 0);
+/** One crouched goes down at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. Not over its knees, it makes up for that again over as long as the last. */
+const [SINKS, SINKING, CATCHES_UP] = [0.5, 0.4, 0.8] as const;
+/** Seconds into its clip a figure is, so long after its death. */
+const clipAt = ({ fall, skip, at }: Falling, dying: number): number => {
+  if (!at) return skip + dying;
+  const behind = (1 - SINKS) * Math.min(dying, SINKING);
+  return skip + dying - (fall.kneels ? behind : behind * (1 - Math.min(1, Math.max(0, dying - SINKING) / CATCHES_UP)));
+};
 
 /** A figure's own fall. */
 export interface Falling {
@@ -162,7 +166,8 @@ const SITS = { lying: 0.3, up: 0.6 } as const;
 /** Seconds from the death to the last frame of the rig's death clip, the pose it died in gone (shorter than the linger: nothing has sunk yet). */
 export const deathClipEnd = (rig: CharacterRig): number => {
   const falling = chosen.get(rig) ?? fallOf(rig);
-  return Math.max(falling.fall.clip.cycle - clipAt(falling, 0) + (falling.fall.way === "crouch" ? (1 - SINKS) * SINKING : 0), from.has(rig) ? GONE : 0);
+  const whole = falling.fall.clip.cycle - falling.skip;
+  return Math.max(whole + (falling.skip + whole - clipAt(falling, whole)), from.has(rig) ? GONE : 0);
 };
 
 /** The death clip has played to its last frame: the body lies still in it (ADR-0119 E0 holds it there). */
@@ -178,8 +183,7 @@ export const fallingOf = (rig: CharacterRig): Falling | null => {
 /** The whole figure as its fall has it `t` seconds into the clip, for its build: nothing of the pose it died in, the feet with the hips. Returns where the clip has the ankles, and how much the feet carry the hips yet (0..1). */
 export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { readonly feet: Ankles; readonly carried: number } => {
   const { fall, at } = falling;
-  const own = sampleBody(fall.clip, t, false);
-  const f = fall.mirror ? mirrorFrame(own) : own;
+  const f = fallFrame(fall, t);
   const [stand, stands] = [rig.legL.position.y, ownHips(rig)];
   const leg = legOf(stands);
   const b = rig.body;
@@ -211,15 +215,15 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { 
   return { feet: [ankle(6), ankle(18)], carried };
 };
 
-const chests = new WeakMap<Falling, number>();
-/** How high the shoulders lie once the fall is over (m). Poses the figure as it lies: ask before it is posed for the frame. */
-const chestOf = (rig: CharacterRig, falling: Falling): number => {
-  let high = chests.get(falling);
-  if (high === undefined) {
+const ends = new WeakMap<Falling, Lies>();
+/** How the trunk lies once the fall is over. Poses the figure as it lies: ask before it is posed for the frame. */
+const endOf = (rig: CharacterRig, falling: Falling): Lies => {
+  let lies = ends.get(falling);
+  if (!lies) {
     layDeathClip(rig, falling, falling.fall.clip.cycle);
-    chests.set(falling, (high = shouldersAt(rig)));
+    ends.set(falling, (lies = liesAt(rig)));
   }
-  return high;
+  return lies;
 };
 
 /** How high the feet go over the ground while a fall is shortened, by `SHORTER` (m) and more. */
@@ -241,8 +245,9 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   // and lies on the ground without the lift that tip needed.
   rig.root.rotation.x = 0;
   rig.root.position.y -= deathLift(rig.dying);
-  const { kneels } = falling.fall;
-  const chest = kneels ? chestOf(rig, falling) : 0;
+  const { kneels, way } = falling.fall;
+  const aside = way === "side";
+  const lies = kneels || aside ? endOf(rig, falling) : null;
   const { feet, carried } = layDeathClip(rig, falling, t);
   const died = from.get(rig);
   const cut = died?.cut;
@@ -251,13 +256,16 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
   // One crouched is down before a foot could step.
-  const steps = !died ? [0, 0] : died.crouched ? letFeet(rig, died.stood, feet, rig.dying) : stepFeet(rig, died.stood, feet, rig.dying, carried);
+  const steps = !died ? [0, 0] : died.crouched ? letFeet(rig, died.stood, feet, rig.dying) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
   // Down over its knees it slips on them.
   const slips = kneels ? 0 : SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
-  if (kneels) bearOnGround(rig, chest, died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig));
+  if (lies) bearOnGround(rig, lies, aside ? seatBear(rig) : died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig), kneels);
+  if (died?.crouched && dt > 0) giveWay(rig, died.last, dt);
   legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)], kneels);
+  if (aside) heelDown(rig, seatBear(rig));
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
   // goes, then lets them go; at once, a hand went 17 cm in a frame.
   if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);
+  if (died?.crouched && dt > 0 && rig.dying < 2 * GONE) swingHands(rig, died.last, dt);
 };

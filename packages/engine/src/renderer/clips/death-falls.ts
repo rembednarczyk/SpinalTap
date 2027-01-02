@@ -1,8 +1,9 @@
 import type { Vec3 } from "@seki/core";
-import { Vector3 } from "../../babylon";
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
+import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
 import { DEATH_CLIPS } from "./death-clips.generated";
 import { smooth } from "./lay-frame";
 import type { LyingWay } from "./lying-lift";
@@ -76,4 +77,27 @@ export const slipAt = ({ slips: [from, to] }: Fall, t: number, skip: number): nu
 export const overAt = ({ slips: [from, to] }: Fall, t: number): number => {
   const k = Math.min(1, Math.max(0, (t - from) / (to - from)));
   return Math.sqrt(4 * k * (1 - k));
+};
+
+/** One over onto its side leans that way with the hips, not after them: the trunk is so far ahead of the clip's (s) from the first of these seconds of it on, and together with it again over the last ones. */
+const LEADS = { by: 0.09, from: [1, 1.25], to: [1.6, 1.9] } as const;
+/** From how far over on its side to how far (the sine of its roll) the trunk comes to lie along the ground, as much of the way, and the head down onto it (radians at the neck): on broader shoulders than the clip's both hung in the air. */
+const ON_SIDE = { from: 0.6, to: 0.9, flat: 0.65, head: 0.42 } as const;
+/** How far over on its side a trunk turned to `q` is, 0..1. */
+export const onSide = (q: Quaternion): number => smooth((Math.abs(Vector3.Right().applyRotationQuaternion(q).y) - ON_SIDE.from) / (ON_SIDE.to - ON_SIDE.from));
+
+/** The whole figure as the fall has it `t` seconds into its clip. */
+export const fallFrame = ({ way, clip, mirror }: Fall, t: number): BodyFrame => {
+  const at = (s: number): BodyFrame => (mirror ? mirrorFrame(sampleBody(clip, s, false)) : sampleBody(clip, s, false));
+  const own = at(t);
+  if (way !== "side") return own;
+  const { by, from, to } = LEADS;
+  const lead = by * smooth((t - from[0]) / (from[1] - from[0])) * (1 - smooth((t - to[0]) / (to[1] - to[0])));
+  const upper = lead > 0 ? at(t + lead) : own;
+  const over = onSide(upper.chest);
+  const up = Vector3.Up().applyRotationQuaternion(upper.chest);
+  const flat = new Vector3(up.x, up.y * (1 - ON_SIDE.flat * over), up.z).normalize();
+  const turn = Quaternion.FromUnitVectorsToRef(up, flat, new Quaternion());
+  const down = ON_SIDE.head * over * Math.sign(Vector3.Right().applyRotationQuaternion(upper.chest).y);
+  return { ...own, chest: turn.multiply(upper.chest), head: Quaternion.RotationAxis(Vector3.Forward(), down).multiply(upper.head), arms: upper.arms, fingers: upper.fingers };
 };
