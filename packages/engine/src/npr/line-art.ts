@@ -4,6 +4,7 @@ import { ContactShadePass } from "./contact-shade-pass";
 import { filmedHex } from "./film-curve";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { DEPTH_TEXEL_GLSL, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, halfDepth, normalDefines, webGLVersionOf } from "./gbuffer-formats";
+import { type FewerPixels, inkStep } from "./fewer-pixels";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
 import { INK_REACH_GLSL } from "./ink-reach";
 import { INK_REACH_NAMES, InkReachPass } from "./ink-reach-pass";
@@ -164,6 +165,8 @@ export interface LineArtOptions {
   readonly contactShade?: ContactShade | null;
   /** The painted ink of the trial look (ADR-0143) and the light that colours it; today's line when absent. */
   readonly painted?: InkLight | null;
+  /** The trial of fewer pixels (ADR-0079 K2). */
+  readonly pixels?: FewerPixels;
   /** The characters are in the sheet shading (ADR-0142): their hems have a line of their own. */
   readonly sheet?: boolean;
 }
@@ -217,7 +220,7 @@ export class LineArt {
     const painted = options.painted ? new PaintedInk(camera, options.painted) : null;
     this.painted = painted;
     this.sheet = options.sheet === true;
-    const stepOf = (height: number): number => Math.max(1, (thickness * height) / 720);
+    const stepOf = inkStep(thickness, options.pixels);
     const reach = painted ? new InkReachPass(scene, camera, gbuffer, { encodedNormals: encoded, halfDepth: halfDepth(lite ? formats : {}, caps), step: stepOf }) : null;
     // In front of the line art on the camera, so it is built first.
     const shadePass = shade ? new ContactShadePass(scene, camera, gbuffer, shade, params[3], () => this.enabled, encoded, reach) : null;

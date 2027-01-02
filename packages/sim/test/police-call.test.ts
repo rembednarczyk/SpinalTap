@@ -12,6 +12,7 @@ import { inPlayerView } from "../src/systems/crime-system";
 import { ownCarToEnter } from "../src/world/vehicle/car-boarding";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { carAt, teleportPlayer } from "./helpers";
+import { readAt } from "./traffic-drive";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a), in Lublin: a crime of the board foiled calls
@@ -70,20 +71,26 @@ const patrolOnStreet = (sim: Simulation): Entity => {
 
 type Drive = { arrived: number; gap: number; worst: number; bodied: boolean; stages: PoliceStage[] };
 
-/** A crime's place `ahead` m past the patrol on its lane, 5 m off it; she 20 m past that. Steps till the stage is `until` (or `most` s). */
-const answer = (sim: Simulation, ahead: number, until: PoliceStage | "released", most: number, seconds = 60): Drive & { call: Vec3 } => {
+/**
+ * A crime's place `ahead` m past the patrol on its lane, 5 m off it; she 20 m past that. `to(most)` steps on till the stage
+ * is `until` (or `most` s from the call) and says what came so far.
+ */
+const answering = (sim: Simulation, ahead: number, until: PoliceStage | "released", seconds = 60): { to(most: number): Drive & { call: Vec3 } } => {
   const patrol = patrolOnStreet(sim);
   const s = patrol.vehicle!.s;
   const p = lanePose(ROUTE, s + ahead, 5);
   const call = ground(p.x, p.z, 0);
   standAt(sim, s + ahead + 20);
   let worst = 0;
-  const off = sim.bus.on("VehicleHit", (e) => {
-    if (e.vehicleId === patrolId(GRAFA.unit)) worst = Math.max(worst, e.energy);
-  });
+  // Hears the hits of the call's steps alone: a game goes on after its call (`released`).
+  const hear = () =>
+    sim.bus.on("VehicleHit", (e) => {
+      if (e.vehicleId === patrolId(GRAFA.unit)) worst = Math.max(worst, e.energy);
+    });
   callPolice(sim.session.police, call, seconds);
   const out: Drive = { arrived: Infinity, gap: Infinity, worst: 0, bodied: true, stages: [] };
-  for (let i = 0; i < most * 60; i++) {
+  let [i, over] = [0, false];
+  const step = () => {
     sim.step();
     const u = sim.session.police.units[0];
     const stage = u?.stage;
@@ -94,11 +101,18 @@ const answer = (sim: Simulation, ahead: number, until: PoliceStage | "released",
       const c = unitCar(sim)!;
       out.gap = Math.hypot(c.position.x - call.x, c.position.z - call.z);
     }
-    if ((until === "released" && !u) || stage === until) break;
-  }
-  off();
-  return { ...out, worst, call };
+    over = (until === "released" && !u) || stage === until;
+  };
+  return {
+    to(most) {
+      const off = hear();
+      for (; i < most * 60 && !over; i++) step();
+      off();
+      return { ...out, stages: [...out.stages], worst, call };
+    },
+  };
 };
+const answer = (sim: Simulation, ahead: number, until: PoliceStage | "released", most: number, seconds = 60) => answering(sim, ahead, until, seconds).to(most);
 
 /**
  * She at `at` faces the unit's car `steps` steps (her back to it in those `away` says): the most its car
@@ -135,23 +149,23 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
     expect(sim.session.police.calls).toEqual([{ at, kind: "secure", seconds: 60 }]);
   });
 
-  // One test a seed and the median after them: the three drives in one test took 15-19.5 s on CI's
-  // runners (13.12), near the 20 s limit. Each seed's drive is kept for the median; a test run alone
-  // (`-t`) drives the seeds it lacks itself.
+  // Each seed's drive in parts, each on with the run of the one before it (G-1816), and the median after them: a whole
+  // drive in one test took 15.9 s on CI's runners (2.01), over 75 % of the 20 s limit. Part 0 brings the patrol on.
   const SEEDS = [3, 5, 9];
-  const drives = new Map<number, Drive>();
-  const driveOf = (seed: number): Drive => {
-    let r = drives.get(seed);
-    if (!r) drives.set(seed, (r = answer(game(seed), 70, "arrive", 30)));
-    return r;
-  };
+  const PARTS = [0, 3, 6, 9, 12, 16, 30];
+  const driveAt = readAt((seed) => answering(game(seed), 70, "arrive"), PARTS);
+  const driveOf = (seed: number): Drive => driveAt(seed, 30);
 
-  it.each(SEEDS)("the patrol nearest drives there by its driver's controls, through the traffic without a hit, and stops by the kerb (seed %i)", (seed) => {
-    const r = driveOf(seed);
-    expect(r.stages).toEqual(["respond", "arrive"]);
+  it.each(SEEDS.flatMap((seed) => PARTS.map((s) => [seed, s] as const)))("the patrol nearest drives there by its driver's controls, through the traffic without a hit (seed %i, the first %i s)", (seed, seconds) => {
+    const r = driveAt(seed, seconds);
     // A car with physics all the way, near her; at most a touch, no damage.
     expect(r.bodied).toBe(true);
     expect(r.worst).toBeLessThan(DAMAGE);
+  });
+
+  it.each(SEEDS)("and stops by the kerb at the place (seed %i)", (seed) => {
+    const r = driveOf(seed);
+    expect(r.stages).toEqual(["respond", "arrive"]);
     expect(r.gap).toBeLessThan(6);
   });
 

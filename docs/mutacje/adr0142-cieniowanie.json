@@ -566,7 +566,7 @@
   {
    "nazwa": "manifest bez film",
    "plik": "packages/engine/src/renderer/model-library.ts",
-   "tekst": "parts.hung, spec.film)",
+   "tekst": "parts.hung, spec.film, shades)",
    "zamiana": "parts.hung)"
   },
   {

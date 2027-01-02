@@ -1,6 +1,6 @@
 import type { HackTargetKind, ViewDescriptor } from "@seki/core";
 import { type AbstractMesh, Color3 } from "../babylon";
-import { OUTLINE_COLOR } from "../npr/outline";
+import { OUTLINE_COLOR, hasSheetLine } from "../npr/outline";
 
 /** What the scanner marks an entity as (ADR-0030): enemies, devices and cameras, bystanders. */
 export type ScanClass = "hostile" | "device" | "civilian";
@@ -30,15 +30,20 @@ export const scanClassOfTarget = (kind: HackTargetKind | undefined, view: ScanCl
 /** Outline weight while scanned, relative to the mesh's own; the focused target gets more. */
 const WIDEN = 1.6;
 const WIDEN_FOCUS = 2.2;
+/** The focused target's outline is that of a mesh this wide at least (m): a line of three millimetres, widened, was no mark from ten metres. */
+const FOCUS_LEAST = 0.02;
 
 interface Saved {
   readonly outline: boolean;
   readonly width: number;
+  /** It has an outline the scanner tints out of focus too: not the sheet shading's thin lines, which go out with the distance. */
+  readonly tinted: boolean;
 }
 
 /**
- * Tints the outlines (characters already draw an inverted hull, so the tint is free) and gives
- * the focused target a faint fill. Every change is remembered and undone when the scanner closes.
+ * Tints the outlines (the characters built in code, their plates and coats draw an inverted hull already, so the tint is free) and gives the focused
+ * target a wide one and a faint fill. The lines of the sheet shading (ADR-0142) stay as they are out of focus: tinted they came back on every figure of
+ * the square, two draws each, for a mark a fraction of a pixel wide. Every change is remembered and undone when the scanner leaves the mesh or closes.
  */
 export class ScanHighlight {
   private readonly saved = new Map<AbstractMesh, Saved>();
@@ -48,14 +53,14 @@ export class ScanHighlight {
     const color = Color3.FromHexString(SCAN_COLORS[cls]);
     for (const m of meshes) {
       if (m.isDisposed() || m.getTotalVertices() === 0) continue;
-      let s = this.saved.get(m);
-      if (!s) {
-        s = { outline: m.renderOutline === true, width: m.outlineWidth };
-        this.saved.set(m, s);
+      const known = this.saved.get(m), s = known ?? { outline: m.renderOutline === true, width: m.outlineWidth, tinted: m.renderOutline === true && !hasSheetLine(m) };
+      if (!s.tinted && !focus) {
+        if (known) this.undo(m, s);
+        continue;
       }
-      if (!s.outline && !focus) continue;
+      this.saved.set(m, s);
       m.renderOutline = true;
-      m.outlineWidth = (s.outline ? s.width : 0.02) * (focus ? WIDEN_FOCUS : WIDEN);
+      m.outlineWidth = focus ? Math.max(s.width, FOCUS_LEAST) * WIDEN_FOCUS : s.width * WIDEN;
       m.outlineColor = Color3.Lerp(OUTLINE_COLOR, color, strength);
       m.renderOverlay = focus;
       m.overlayColor = color;
@@ -65,15 +70,16 @@ export class ScanHighlight {
 
   /** Restores every mesh not in `keep`. */
   release(keep: ReadonlySet<AbstractMesh> = new Set()): void {
-    for (const [m, s] of this.saved) {
-      if (keep.has(m)) continue;
-      this.saved.delete(m);
-      if (m.isDisposed()) continue;
-      m.renderOutline = s.outline;
-      m.outlineWidth = s.width;
-      m.outlineColor = OUTLINE_COLOR;
-      m.renderOverlay = false;
-    }
+    for (const [m, s] of this.saved) if (!keep.has(m)) this.undo(m, s);
+  }
+
+  private undo(m: AbstractMesh, s: Saved): void {
+    this.saved.delete(m);
+    if (m.isDisposed()) return;
+    m.renderOutline = s.outline;
+    m.outlineWidth = s.width;
+    m.outlineColor = OUTLINE_COLOR;
+    m.renderOverlay = false;
   }
 
   get marked(): number {
