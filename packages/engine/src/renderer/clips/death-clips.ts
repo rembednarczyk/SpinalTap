@@ -146,8 +146,8 @@ const carryOf = ({ fall: { clip, mirror }, skip, at }: Falling, leg: number): { 
 
 /** Lying, the hips are as high as a clip has them on any legs (`hipsOver`); over the second share of their standing height they are as high as the figure's own legs carry them. */
 const CARRIES = { lying: 0.3, own: 0.5 } as const;
-/** Down on its face it lies on its chin (radians the head goes back): a stooped back had the head of an old one 7 cm in the ground. */
-const CHIN = 0.3;
+/** Down on its face it lies with its head back (radians, at the neck): a stooped back had the head of an old one 7 cm in the ground. */
+const CHIN = 0.6;
 /** The trunk lies under the first cosine of its lean, and over the second it is up. */
 const SITS = { lying: 0.3, up: 0.6 } as const;
 
@@ -192,7 +192,7 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { 
   b.position.addInPlaceFromFloats(-above * up.x, carried * (hipsOver(f.hips.y, stands) - high) - sits * above * up.y, -above * up.z);
   raiseLying(rig, fall.lies);
   const face = fall.kneels ? Quaternion.RotationAxis(Vector3.RightReadOnly, -CHIN * (1 - carried)) : Quaternion.Identity();
-  rig.head.rotation.copyFrom(f.head.multiply(face).toEulerAngles());
+  rig.head.rotation.copyFrom(face.multiply(f.head).toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);

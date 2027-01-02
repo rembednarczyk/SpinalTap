@@ -43,7 +43,7 @@ const lying = async (cast: string, way: Lying): Promise<Dressed> => {
     const [ahead, head] = HITS[way];
     noteHit(d.rig, { x: way === "side" ? x + 0.3 : x, y: head ? 1.6 : 1.2, z: z + ahead }, head);
   }
-  s.go(d, { with: { unconscious: true, ...(way === "prone" ? {} : { dead: true }) } }, way === "headBack" || way === "side" ? 115 : 80);
+  s.go(d, { with: { unconscious: true, ...(way === "prone" ? {} : { dead: true }) } }, way === "prone" || way === "down" || way === "crouch" ? 80 : 115);
   return d;
 };
 
@@ -73,7 +73,7 @@ describe("the skin of one lying is on the ground (G-2193)", () => {
         const [low, trunk] = [Math.round(l * 1000), Math.round(t * 1000)];
         if (env.LYING_LOG) appendFileSync(env.LYING_LOG, `${cast} ${way} ${low} ${trunk} ${of}\n`);
         s.leave(d);
-        lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? Math.max(0, Math.min(-20 - low, 30 - trunk)) : trunk > 30 ? -Math.max(0, Math.min(low + 20, trunk - 30)) : 0));
+        lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? Math.max(0, Math.min(-20 - low, (way === "headBack" || way === "crouch" ? 47 : 30) - trunk)) : trunk > 30 ? -Math.max(0, Math.min(low + 20, trunk - 30)) : 0));
       }
       for (const way of RISES) {
         const had = LYING_LIFTS[cast]?.[LYING_WAYS.indexOf(way)] ?? 0;
