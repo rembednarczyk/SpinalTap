@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0132 E3d, wagi kości tkanek (Python z scipy, którego maszyny GitHuba nie mają): lokalnie, bez --ci",
+  "opis": "ADR-0132 E3d, wagi kości tkanek (Python z scipy)",
   "testy": [
     "tools/blender/test/whole-figure.test.ts"
   ],
