@@ -198,9 +198,12 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
     for (const [x, y, z] of [[311.3, 5.5, -94], [319, 5.5, -94], [315, 5.1, -94], [315, 6, -94], [315, 5.5, -93.8], [315, 5.5, -94.2]] as const) expect(tied(x, y, z), `${x} ${y} ${z}`).toEqual({ x, y: 6.5, z });
     for (const [x, y, z] of [[311.1, 5.5, -94], [319.2, 5.5, -94], [315, 4.9, -94], [315, 6.2, -94], [315, 5.5, -93.6], [315, 5.5, -94.4]] as const) expect(tied(x, y, z), `${x} ${y} ${z}`).toEqual({ x, y, z });
     // And so do the cables of every span of the map: none ends on it.
-    const ends = frames.flatMap((f) => findSpans(f, entries.acrossAt)).flatMap((s) => spanCables(s, false, ground)).flatMap((c) => [c.a, c.b]);
+    const spans = frames.flatMap((f) => findSpans(f, entries.acrossAt));
+    // Told from the one side of the street or from the other: either end may be the one at the board.
+    const cables = [...spans, ...spans.map((s) => ({ ...s, a: s.b, b: s.a }))].flatMap((s) => spanCables(s, false, ground));
+    const ends = cables.flatMap((c) => [c.a, c.b]);
     expect(ends.filter((e) => Math.abs(e.z + 94) < 0.3 && e.x > 311.2 && e.x < 319.1 && e.y > 5 && e.y < 6.1)).toEqual([]);
-    expect(ends.filter((e) => e.y === 6.5).length).toBeGreaterThan(0);
+    for (const end of ["a", "b"] as const) expect(cables.filter((c) => c[end].y === 6.5).length, end).toBeGreaterThan(0);
   });
 
   it("keep off one another: no lantern in another nor on another's cable", () => {

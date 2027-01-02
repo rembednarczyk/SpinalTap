@@ -124,6 +124,12 @@ describe("a front met past the picture's top", () => {
   });
 });
 
+describe("the shader's numbers", () => {
+  it("are all floats: a whole one without its point does not compile among them", () => {
+    for (const glsl of [WET_BEYOND_GLSL, wetFrontGlsl(3)]) expect(glsl.replace(/\/\/.*/g, "").match(/(?<![\w.])\d+(?![\w.])/g)).toBeNull();
+  });
+});
+
 describe("the wet street of an eye that looks down", () => {
   const scene = (night: number, grid: boolean, wall = false): WetScene => ({ boxes: wall ? [{ lo: [-90, 0, 12], hi: [90, 2.4, 13], color: [1, 0.1, 0.4] }] : [], down: wall ? 0 : 0.4, mark: () => WATER, stone: [0, 0, 0], sky: [0, 0, 0, night], ...(grid ? { grid: () => [0.5, 0.3, 0.05, 0] } : {}) });
   const places = Array.from({ length: 80 }, (_, i) => [0.1 + 0.01 * i, 0.05 + 0.03 * (i % 10)] as const);
@@ -140,5 +146,12 @@ describe("the wet street of an eye that looks down", () => {
   it("has none of them where the picture holds what is mirrored", () => {
     // A lit wall of 2.4 m all over the street, seen whole.
     for (const u of [0.2, 0.5, 0.8]) expect(traced(scene(1, true, true), u, 0.37)).toEqual(close(traced(scene(1, false, true), u, 0.37)!, 3));
+  });
+
+  it("has nothing of a wall seen aslant where the edge of the picture does not show what the ray meets, and all of it where the picture does", () => {
+    // Three metres to the left and along the street: past the top its light lay in slanting shreds before the eye.
+    const aslant: WetScene = { ...scene(1, false), boxes: [{ lo: [-3.2, 0, 3], hi: [-3, 3, 60], color: [1, 0.1, 0.4] }] };
+    for (const v of [0.1, 0.15]) expect(Math.max(...traced(aslant, 0.25, v)!), `${v}`).toBeLessThan(0.01);
+    expect(Math.max(...traced(aslant, 0.25, 0.4)!)).toBeGreaterThan(1);
   });
 });
