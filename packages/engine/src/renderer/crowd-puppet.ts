@@ -56,7 +56,7 @@ const norm = (a: V3): V3 => {
 class FigureBuilder {
   /**
    * How far the boxes' normals lean round at their corners (the sheet shading, ADR-0142): the light lies on a face in patches, as on a round body; 0: flat.
-   * Leaning, they run evenly with the place and keep the length that comes of it, so the light's edge is one line over every triangle of a body and over the boxes it is built of.
+   * Leaning, they run evenly with the place over a face, longest at its widest corner, so the light's edge is one line over every triangle of a body and over the boxes it is built of.
    */
   constructor(private readonly round = 0) {}
 
@@ -111,7 +111,14 @@ class FigureBuilder {
     const mid: V3 = [cx, (y0 + y1) / 2, cz + dz1 / 2];
     const body = this.round > 0 && Math.min(w0, d0) > 0.05 && y1 - y0 > 0.05;
     const [wide, deep] = [Math.max(w0, w1) / 2, Math.max(d0, d1) / 2];
-    const lean = (p: V3, n: V3): V3 => (body ? [n[0] + (this.round * (p[0] - cx)) / wide, n[1], n[2] + (this.round * (p[2] - mid[2])) / deep] : n);
+    const lean = (p: V3, n: V3): V3 => {
+      if (!body) return n;
+      const turned = (x: number, z: number): V3 => [n[0] + this.round * x, n[1], n[2] + this.round * z];
+      const [x, z] = [(p[0] - cx) / wide, (p[2] - mid[2]) / deep];
+      // One measure for the whole face, its widest corner's: the outline stands off by the length.
+      const most = Math.hypot(...turned(Math.sign(x), Math.sign(z)));
+      return turned(x, z).map((v) => v / most) as unknown as V3;
+    };
     for (let k = 0; k < 4; k++) {
       const k2 = (k + 1) % 4;
       const a = b[k] as V3;
@@ -130,14 +137,13 @@ class FigureBuilder {
   /** A low-poly ellipsoid with smooth normals; `to` < 1 keeps only its top (a cap of hair). */
   ellipsoid(part: number, c: Rgba, center: V3, r: V3, rings = 5, segs = 8, to = 1): void {
     const base = this.pos.length / 3;
-    const even = (n: V3): V3 => [n[0] * (r[1] / r[0]), n[1], n[2] * (r[1] / r[2])];
     for (let i = 0; i <= rings; i++) {
       const v = to * (i / rings);
       const phi = v * Math.PI;
       for (let j = 0; j <= segs; j++) {
         const th = (j / segs) * Math.PI * 2;
         const n: V3 = [Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)];
-        this.vertex([center[0] + n[0] * r[0], center[1] + n[1] * r[1], center[2] + n[2] * r[2]], this.round > 0 ? even(n) : norm([n[0] / r[0], n[1] / r[1], n[2] / r[2]]), part, c);
+        this.vertex([center[0] + n[0] * r[0], center[1] + n[1] * r[1], center[2] + n[2] * r[2]], norm([n[0] / r[0], n[1] / r[1], n[2] / r[2]]), part, c);
       }
     }
     for (let i = 0; i < rings; i++) {
