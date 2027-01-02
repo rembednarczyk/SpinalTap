@@ -1,1 +1,2 @@
 2271|/home/user/SpinalTap/.claude/worktrees/cien-c4
+2272|/home/user/SpinalTap/.claude/worktrees/rondo

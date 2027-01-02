@@ -1,17 +1,17 @@
 # fix(sim): pierwszeństwo na rondzie, lądowanie przed autem z tyłu, przystanek po skręcie (G-2327, G-2341, G-2342)
 
-**Dla gracza.** Auta i trolejbusy wjeżdżające na rondo ustępują jadącym po nim i czekają, aż za rondem jest miejsce. Kto stoi przed rondem 4 s, tego wpuszcza jadący, który zwolni łagodnie (reguła gry). Trolejbus po skręcie w Lubartowską staje na przystanku. Auto poza wzrokiem wraca na rozkład tylko tam, gdzie to z tyłu wyhamuje.
+**Dla gracza.** Auta i trolejbusy wjeżdżające na rondo ustępują jadącym po nim i czekają na miejsce za rondem. Kto stoi przed rondem 4 s, tego wpuszcza jadący, który zwolni łagodnie (reguła gry). Trolejbus po skręcie w Lubartowską staje na przystanku. Auto poza wzrokiem wraca na rozkład tylko tam, gdzie to z tyłu wyhamuje.
 
-**Pomiar, main z łukiem Chmielnej (#2267) → gałąź** (8:00, 60 s, 14 ziaren; `S/rondo/r2/m0-*.txt`, `k2-*.txt`)
-- Cybulskiego: łączny postój 1634 → 2009 s (+23%), przejazdy 1121 → 1112, postoje ponad 8 s: 1 → 7, najechania 0 → 0.
-- Dmowskiego: postój ponad 40 s w 5 → 0 ziarnach, łączny postój 3798 → 1615 s, przejazdy 685 → 679.
+**Pomiar, main z #2267 → gałąź** (8:00, 60 s; `S/rondo/r2/m0-*.txt`, `k2-*.txt`)
+- Cybulskiego, 14 ziaren: postój 1634 → 2009 s (+23%), przejazdy 1121 → 1112, postoje ponad 8 s 1 → 7, najechania 0.
+- Dmowskiego, 14 ziaren: ziarna z postojem ponad 40 s 5 → 0, postój 3798 → 1615 s, przejazdy 685 → 679, najechania 0.
 - Mohyły: 1 → 1 ziarno, przejazdy 679 → 681.
-- Cicha, ziarna 1-24: 0 najechań (`k0-cicha.txt`, przed ostatnią zmianą ronda), `traffic-junction-meets` zielony bez zmian.
+- Tysiąclecia i Lubartowska, 6 zestawów: najechania 1 → 2, postój 2913 → 3169 s, przejazdy 4932 → 4927. Nowe przy (742; 343): ta sama para postawiona na main też się zderza (`para58b-main.txt`).
+- 17 wąskich miejsc: najechania 2 → 2. Cicha: 0.
+- Radiowóz na sygnale przez Cybulskiego, 76 ziaren: wezwanie do zjazdu 25,0 → 25,1 s (błąd 0,6 s), nie przejechał w 45 s: 2 → 0 (`syrena-76.txt`).
 
-**OTWARTE: radiowóz na sygnale przez Cybulskiego, 15 ziaren: od wjazdu do zjazdu 14,7 → 17,3 s (`syr-m.txt`, `syr-k.txt`).**
+**Dowód.** `pnpm dowod` pada bez zmiany, przechodzi z nią (`S/rondo/dowod2`). Typy, lint i 10 plików testów zielone.
 
-**Dowód.** Testy pakietu ronda i mutacje: `S/rondo/mut5`, `mut6`, `mut8`, `mut10`.
+**Do wpisania: złote ślady**, 6 z 23 scen `traffic-golden` (`S/rondo/slady2.txt`); do tego czasu CI będzie czerwone.
 
-**Złote ślady.** traffic-golden: 6 z 23 scen (`S/rondo/slady2.txt`), nie wpisane.
-
-**Zostaje.** Najechanie auta i trolejbusu przy (742; 343) to starszy błąd: ta sama para zderza się na main (`para58b-main.txt`).
+**Nie sprawdzono:** pełnych testów i e2e (liczy CI).

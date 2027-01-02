@@ -1,0 +1,302 @@
+diff --git a/packages/app/src/game-frame.ts b/packages/app/src/game-frame.ts
+index 1a2611b3a..923101a3a 100644
+--- a/packages/app/src/game-frame.ts
++++ b/packages/app/src/game-frame.ts
+@@ -48,6 +48,12 @@ export interface PictureStage {
+   readonly pacer: { readonly canDraw: boolean; drawn(): void };
+ }
+ 
++/** What the character menu is drawn on (`Stage`). */
++export interface MenuStage extends Pick<PictureStage, "pacer"> {
++  readonly engine: { getDeltaTime(): number };
++  readonly wholeCanvas: (draw: () => void) => void;
++}
++
+ /**
+  * Draws the game and tells the session once the picture is whole: only then is what it shows worth an autosave (G-2190).
+  * False when the card has no room for a frame (G-029); not `paced`, the reference still, is drawn as it comes.
+@@ -60,6 +66,16 @@ export const drawPicture = ({ scene, pacer }: PictureStage, session: { pictureDr
+   return true;
+ };
+ 
++/**
++ * Draws the character menu in place of the game, straight to the whole canvas, also where the game's picture is smaller
++ * (ADR-0079 K2). It waits for the card as the game does (G-029, G-031): it redraws every frame.
++ */
++export const drawMenu = ({ engine, pacer, wholeCanvas }: MenuStage, preview: { render(dt: number): void }): void => {
++  if (!pacer.canDraw) return;
++  wholeCanvas(() => preview.render(engine.getDeltaTime() / 1000));
++  pacer.drawn();
++};
++
+ /** The audio's part in a frame (`SynthAudio`). */
+ export interface WorldAudio {
+   setListener(pose: AudioListenerPose): void;
+diff --git a/packages/app/src/main.tsx b/packages/app/src/main.tsx
+index 03f736f59..e96864e3c 100644
+--- a/packages/app/src/main.tsx
++++ b/packages/app/src/main.tsx
+@@ -12,7 +12,7 @@ import { browserClock } from "./browser-clock";
+ import type { DebugApi } from "./debug-api";
+ import { createFrameLog, wireDebug } from "./debug-wiring";
+ import { GameSession } from "./game-session";
+-import { drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
++import { drawMenu, drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
+ import { runFrames } from "./game-stop";
+ import { CarAudio } from "./presenters/car-audio";
+ import { feedOwnCarLamps } from "./presenters/car-lamps";
+@@ -223,10 +223,7 @@ const loop = gameLoop(browserClock, session, {
+     if (!session.running) hearWorld(audio, session, renderer);
+     // The menu covers the game, which stays frozen: draw only the preview (and the menu colour).
+     if (session.characterScreenOpen) {
+-      // The preview waits for the GPU as the game does (G-029, G-031): it redraws every frame.
+-      if (!stage.pacer.canDraw) return;
+-      stage.wholeCanvas(() => preview.render(stage.engine.getDeltaTime() / 1000));
+-      stage.pacer.drawn();
++      drawMenu(stage, preview);
+       return;
+     }
+     renderer.effects.setScanning(ui.getState().scanning);
+diff --git a/packages/app/test/boot-params.test.ts b/packages/app/test/boot-params.test.ts
+index f87544924..64ddb5f37 100644
+--- a/packages/app/test/boot-params.test.ts
++++ b/packages/app/test/boot-params.test.ts
+@@ -74,6 +74,22 @@ describe("bootParams", () => {
+     for (const none of ["?tekstury=", "?tekstury=png", "?tekstury=constructor", "?ktx2"]) expect(bootParams(none).textures, none).toBeNull();
+   });
+ 
++  it("takes the share of pixels and the way of the trial of fewer (ADR-0079 K2), drawn up to today's size where no way is named", () => {
++    expect(bootParams("?piksele=0.85")).toEqual({ ...PLAYER, pixels: { share: 0.85, way: "upscale" } });
++    for (const share of [1, 0.85, 0.7]) {
++      expect(bootParams(`?piksele=${share},skala`).pixels).toEqual({ share, way: "upscale" });
++      expect(bootParams(`?piksele=${share},zwykle`).pixels).toEqual({ share, way: "plain" });
++    }
++    // With the measurement it is for.
++    expect(bootParams("?koszt=moc&piksele=0.85")).toMatchObject({ cost: { run: "power" }, pixels: { share: 0.85, way: "upscale" } });
++  });
++
++  it("takes a mistyped share or way as none: the player's picture, not another share's", () => {
++    for (const none of ["", "0.6", "0.5", "0,85", "85", "0.850", "1.0", "skala", "0.85,", "0.85,ostro", "0.85,upscale", "0.85,toString", "0.85,skala,zwykle", "0.85,skala,"]) expect(bootParams(`?piksele=${none}`), none).toEqual(PLAYER);
++    // The reference still is compared pixel by pixel.
++    expect(bootParams("?reference&piksele=0.85").pixels).toBeNull();
++  });
++
+   it("measures the crowd trial on today's textures unless the address names others, so the measurements compare", () => {
+     for (const trial of ["proba", "proba,46,panel", "panel"]) {
+       expect(bootParams(`?tlum=${trial}`).textures, trial).toBe("standard");
+diff --git a/packages/app/test/character-textures.test.ts b/packages/app/test/character-textures.test.ts
+index 5d9a29c27..9ac40b664 100644
+--- a/packages/app/test/character-textures.test.ts
++++ b/packages/app/test/character-textures.test.ts
+@@ -108,6 +108,15 @@ describe("the page's start", () => {
+     expect(other.stored().characterTextures).toBe("standard");
+   });
+ 
++  it("hands the stage the share of pixels the address names, and not so much as a key without it (ADR-0079 K2)", async () => {
++    await open("?piksele=0.85");
++    expect(page.calls[0]).toEqual(["stage", { reference: false, quality: "high", pixels: { share: 0.85, way: "upscale" } }]);
++    for (const today of ["", "?piksele=0.5", "?reference&piksele=0.85"]) {
++      await open(today);
++      expect(Object.keys(page.calls[0]![1] as object), today).toEqual(["reference", "quality"]);
++    }
++  });
++
+   it("takes the quality as before: the address's, else the saved one", async () => {
+     expect((await open("", { quality: "low" })).quality).toBe("low");
+     const forced = await open("?quality=medium", { quality: "low" });
+diff --git a/packages/app/test/city-cost-start.test.ts b/packages/app/test/city-cost-start.test.ts
+index 538adec91..ba51bb16c 100644
+--- a/packages/app/test/city-cost-start.test.ts
++++ b/packages/app/test/city-cost-start.test.ts
+@@ -173,6 +173,7 @@ describe("the run of the full look's parts on its pages", () => {
+     let line: string[] = [];
+     let took = 0;
+     const told: (string | undefined)[] = [];
++    const shares: unknown[] = [];
+     let first: string[] | null = null;
+     while (next !== null && pages.length < 20) {
+       const href: string = next;
+@@ -181,12 +182,14 @@ describe("the run of the full look's parts on its pages", () => {
+       document.body.replaceChildren();
+       const p = page();
+       vi.stubGlobal("location", { href, replace: (to: string) => void (next = to) });
+-      const { cost, look } = bootParams(new URL(href).search);
++      const { cost, look, pixels } = bootParams(new URL(href).search);
+       const panel = () => document.querySelector<HTMLElement>('[data-testid="city-cost"]');
+       const works = () => 20 + (look?.rooms ? 2 : 0) + (look?.dusk ? 3 : 0) + (look?.neons ? 4 : 0) + (look?.wet ? 5 : 0) + (panel()?.textContent?.includes("bez kreski") ? 0 : 12) - (panel()?.textContent?.includes("bez mgły") ? 1.5 : 0);
+       const { host, draw } = game(p, works);
++      if (pixels) Object.assign(host.stage.options, { pixels });
+       await startCityCost({ ...host, params: cost } as CityCostHost);
+       if (next !== null) continue;
++      shares.push(pixels);
+       pages.push(`${cost!.step} ${new URL(href).searchParams.get("look")}`);
+       while (p.timers.size > 0 && p.at.now < 100_000) {
+         await p.turn();
+@@ -201,9 +204,20 @@ describe("the run of the full look's parts on its pages", () => {
+       shown = panel()!.querySelector("pre")!.textContent!.split("\n");
+       line = panel()!.dataset.line!.split(" | ");
+     }
+-    return { pages, shown, line, took, told, first };
++    return { pages, shown, line, took, told, first, shares };
+   };
+ 
++  it("keeps to the share of pixels of its address on every page, and names it with the way in the line to copy (ADR-0079 K2)", async () => {
++    for (const [search, told] of [["&piksele=0.85", "0.85,skala"], ["&piksele=0.7,zwykle", "0.7,zwykle"]] as const) {
++      const { line, shares } = await runPages(`?koszt=moc${search}`);
++      expect(shares).toHaveLength(9);
++      expect(new Set(shares.map((s) => JSON.stringify(s))).size).toBe(1);
++      expect(line.find((entry) => entry.includes(" @"))).toContain(`, ekran 1024x768 @1, piksele=${told}, przeglądarka`);
++    }
++    const { line } = await runPages("?koszt=moc");
++    expect(line.find((entry) => entry.includes(" @"))).toContain(", ekran 1024x768 @1, przeglądarka");
++  });
++
+   it("measures the ink without a loading, then a page a look, and tells what each part costs", async () => {
+     const { pages, shown, line, took, told, first } = await runPages("?koszt=moc");
+     const dry = "kreska,okna,wieze,mrok,neony";
+diff --git a/packages/app/test/game-stop.test.tsx b/packages/app/test/game-stop.test.tsx
+index 389759629..618437110 100644
+--- a/packages/app/test/game-stop.test.tsx
++++ b/packages/app/test/game-stop.test.tsx
+@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
+ import type { MenuKey } from "@seki/engine";
+ import { patchUi, translate } from "@seki/ui";
+ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+-import { drawPicture, gameLoop } from "../src/game-frame";
++import { drawMenu, drawPicture, gameLoop } from "../src/game-frame";
+ import { runFrames } from "../src/game-stop";
+ import { bindHotkeys } from "../src/hotkeys";
+ import { mountGame, run, unmountGame } from "./game-ui";
+@@ -251,6 +251,25 @@ describe("the autosave asked for by a place no picture can show (G-2190)", () =>
+   });
+ });
+ 
++describe("the character menu in place of the game", () => {
++  it("is drawn on the whole canvas by the frame's time, once the card has room for it (ADR-0079 K2)", () => {
++    const told: string[] = [];
++    const pacer = { canDraw: true, drawn: () => void told.push("fence") };
++    const wholeCanvas = (draw: () => void): void => {
++      told.push("whole");
++      draw();
++      told.push("as it was");
++    };
++    const stage = { engine: { getDeltaTime: () => 20 }, pacer, wholeCanvas };
++    const preview = { render: (dt: number) => void told.push(`menu ${dt}`) };
++    drawMenu(stage, preview);
++    expect(told.splice(0)).toEqual(["whole", "menu 0.02", "as it was", "fence"]);
++    pacer.canDraw = false;
++    drawMenu(stage, preview);
++    expect(told).toEqual([]);
++  });
++});
++
+ describe("an error in every frame", () => {
+   const stopped = (touch = false, before: (p: ReturnType<typeof page>) => void = () => {}) => {
+     const p = page(touch);
+diff --git a/packages/engine/src/renderer/stage.ts b/packages/engine/src/renderer/stage.ts
+index 531e09b43..06e04bd17 100644
+--- a/packages/engine/src/renderer/stage.ts
++++ b/packages/engine/src/renderer/stage.ts
+@@ -102,10 +102,10 @@ export class Stage {
+   }
+ 
+   /** `draw` has the whole canvas and no passes of the game's (the character menu). */
+-  wholeCanvas(draw: () => void): void {
++  readonly wholeCanvas = (draw: () => void): void => {
+     if (this.larger) this.larger.whole(draw);
+     else draw();
+-  }
++  };
+ 
+   dispose(): void {
+     this.scene.dispose();
+diff --git a/packages/ui/src/credits/credits.ts b/packages/ui/src/credits/credits.ts
+index d7f8896a0..63fc3fde6 100644
+--- a/packages/ui/src/credits/credits.ts
++++ b/packages/ui/src/credits/credits.ts
+@@ -11,7 +11,7 @@ import type { CreditLicense } from "./licenses";
+  * its folder (`packages/app/test/credits.test.ts`, also against `tools/assets/sources.json`).
+  */
+ 
+-export type CreditSection = "city" | "street" | "characters" | "weapons" | "audio" | "icons" | "app";
++export type CreditSection = "city" | "street" | "characters" | "weapons" | "audio" | "icons" | "app" | "code";
+ 
+ export { CREDIT_LICENSES, type CreditLicense, LICENSES, type LicenseInfo, NON_COMMERCIAL, SHARE_ALIKE } from "./licenses";
+ 
+@@ -40,7 +40,7 @@ export interface Credit {
+ }
+ 
+ /** The order of the sections on the screen. */
+-export const CREDIT_SECTIONS: readonly CreditSection[] = ["street", "city", "characters", "weapons", "audio", "icons", "app"];
++export const CREDIT_SECTIONS: readonly CreditSection[] = ["street", "city", "characters", "weapons", "audio", "icons", "app", "code"];
+ 
+ const CITY = ["city/city-kit.glb"] as const;
+ const PROPS = ["city/city-props.glb"] as const;
+@@ -172,8 +172,8 @@ export const CREDITS: readonly Credit[] = [
+   { id: "vehicle-weapons-apparel", section: "audio", title: "Weapons and Apparel SFX Library", author: "Vehicle", url: "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library", license: "CC0-1.0", files: [...ogg("draw-baton", 0), ...ogg("draw-blade", 0, 1), ...ogg("holster", 0, 1)], changed: true },
+   // The game's own work (ADR-0063, 15.11): the app icon, cut from a shot of the game (#131).
+   { id: "seki-senshi-app-icon", section: "app", title: "Seki Senshi", author: "Seki Senshi", license: "own", files: ["icons/icon-192.png", "icons/icon-512.png"], changed: false },
+-  // The upscaling of `engine/src/npr/fewer-pixels.ts` (ADR-0079 K2), code and no file of its own.
+-  { id: "amd-fsr-1", section: "app", title: "FidelityFX Super Resolution 1.0", author: "Advanced Micro Devices, Inc.", url: "https://github.com/GPUOpen-Effects/FidelityFX-FSR", license: "MIT", files: [], changed: true },
++  // Its edge-adaptive upsampling (EASU) alone, in `engine/src/npr/fewer-pixels.ts` (ADR-0079 K2): code, no file of its own.
++  { id: "amd-fsr-1", section: "code", title: "FidelityFX Super Resolution 1.0", author: "Advanced Micro Devices, Inc.", url: "https://github.com/GPUOpen-Effects/FidelityFX-FSR", license: "MIT", files: [], changed: true },
+   // The backpack (G-2149), built and painted by `tools/blender/garments/plecak`.
+   { id: "seki-senshi-backpack", section: "characters", title: "Backpack", author: "Seki Senshi", license: "own", files: ["garments/backpack.glb"], changed: false },
+   // The patron saint's picture on the clinic (ADR-0143 P4), sculpted and painted by `tools/blender/patronka`.
+diff --git a/packages/ui/src/credits/use-credits.ts b/packages/ui/src/credits/use-credits.ts
+index af698656e..27fef7fb1 100644
+--- a/packages/ui/src/credits/use-credits.ts
++++ b/packages/ui/src/credits/use-credits.ts
+@@ -34,6 +34,7 @@ const HEADINGS: Readonly<Record<CreditSection, MessageKey>> = {
+   audio: "credits.section.audio",
+   icons: "credits.section.icons",
+   app: "credits.section.app",
++  code: "credits.section.code",
+ };
+ 
+ /** The credits grouped by section, in the screen's order, translated (ADR-0056, ADR-0063). */
+diff --git a/packages/ui/src/i18n/en.ts b/packages/ui/src/i18n/en.ts
+index f94b60683..911ab0dc7 100644
+--- a/packages/ui/src/i18n/en.ts
++++ b/packages/ui/src/i18n/en.ts
+@@ -39,6 +39,7 @@ export const en = {
+   "credits.section.audio": "Sounds",
+   "credits.section.icons": "Item icons",
+   "credits.section.app": "App icon",
++  "credits.section.code": "Code",
+   "credits.by": "by {author}",
+   "credits.changed": "changed for the game",
+   "credits.usedAs": "in the game: {name}, {desc}",
+diff --git a/packages/ui/src/i18n/pl.ts b/packages/ui/src/i18n/pl.ts
+index 7046641c5..bef1d90d0 100644
+--- a/packages/ui/src/i18n/pl.ts
++++ b/packages/ui/src/i18n/pl.ts
+@@ -36,6 +36,7 @@ export const pl = {
+   "credits.section.audio": "Dźwięki",
+   "credits.section.icons": "Ikony przedmiotów",
+   "credits.section.app": "Ikona aplikacji",
++  "credits.section.code": "Kod",
+   "credits.by": "autor: {author}",
+   "credits.changed": "zmienione na potrzeby gry",
+   "credits.usedAs": "w grze: {name}, {desc}",
+diff --git a/packages/ui/test/credits.test.tsx b/packages/ui/test/credits.test.tsx
+index c2409a349..5705c64b6 100644
+--- a/packages/ui/test/credits.test.tsx
++++ b/packages/ui/test/credits.test.tsx
+@@ -50,6 +50,16 @@ describe("credits", () => {
+     expect(screen.getByRole("button", { name: "Resume" })).toBeTruthy();
+   });
+ 
++  it("names the code written after another's, apart from the files (ADR-0079 K2)", () => {
++    mount({ screen: "title" });
++    fireEvent.click(screen.getByRole("button", { name: "Credits" }));
++    const code = screen.getByTestId("credits-code");
++    expect(code.querySelector("h4")!.textContent).toBe("Code");
++    const row = code.querySelector('[data-credit="amd-fsr-1"]')!;
++    expect(row.textContent).toBe("FidelityFX Super Resolution 1.0 by Advanced Micro Devices, Inc. · MIT · changed for the game");
++    expect([...row.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["https://github.com/GPUOpen-Effects/FidelityFX-FSR", "https://opensource.org/license/mit"]);
++  });
++
+   it("names the game's own work in the player's language, without links", () => {
+     mount({ screen: "title" });
+     fireEvent.click(screen.getByRole("button", { name: "Credits" }));
