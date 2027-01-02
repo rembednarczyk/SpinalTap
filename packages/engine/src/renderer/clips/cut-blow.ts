@@ -372,8 +372,9 @@ const switched = (rig: CharacterRig, s: CutState, speed: number, low: boolean): 
   // The way in's clip takes a badly wounded man's legs out of his stoop at once (G-2075).
   return goes ? "on" : rig.cover ? "legs" : null;
 };
-/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. */
-export const readyIn = ({ windup }: Swing, quick: boolean): number => (quick ? SHORT_READY * windup : Math.min(READY * windup, Math.max(FADE, windup - BLOW)));
+/** Seconds until a blow's pose has all of the figure at the latest, however fast it goes: the last `BLOW` of the windup, or of a short one the last quarter, are the blow's own. Her kick at a sprint comes in slower (`HOP_IN`), and so does what it came out of go: gone in a tenth of a second, a leg went 31 cm in a frame as she stopped for it (G-2368). */
+export const readyIn = ({ windup, move, own, air }: Swing, quick: boolean): number =>
+  quick ? SHORT_READY * windup : Math.min(READY * windup, move === "kick" && own && !air ? Infinity : Math.max(FADE, windup - BLOW));
 
 /** Where the weapon's blow has the feet, if it lands on the other one ahead than the figure has there now; else null. */
 const throughTo = (rig: CharacterRig, sw: Swing): readonly [Vector3, Vector3] | null => {
