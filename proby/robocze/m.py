@@ -1,34 +1,33 @@
-from PIL import Image, ImageDraw
-import numpy as np
-O='/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/'
-Z='pm/fokna/zdj3/'
-W='wizja/shots/pelna-moc-'
-def a(p): return np.asarray(Image.open(p).convert('RGB')).astype(float)/255
-w=np.array([.2126,.7152,.0722])
-def st(n,p,b):
-  v=(a(p)@w)[b[1]:b[3],b[0]:b[2]].ravel(); c=np.median(a(p)[b[1]:b[3],b[0]:b[2]].reshape(-1,3),0)
-  print(n,b,'p10 %.2f med %.2f p75 %.2f p90 %.2f'%tuple(np.percentile(v,[10,50,75,90])),'rgb',np.round(c,2))
-for k in ['zdobienia','prog','mega']:
-  for n,p in [('wizja',W+k+'.png'),('przed',Z+'przed/'+k+'.png'),('po',Z+'po/'+k+'.png')]:
-    print(k,n,'mrok %.1f'%(100*((a(p)@w)<.12).mean()),'sr %.3f'%(a(p)@w).mean())
-print('wizja')
-z=W+'zdobienia.png';p=W+'prog.png'
-st('okno',z,(872,318,928,398));st('okno2',z,(1042,340,1130,420));st('roz',z,(870,515,950,645));st('roz2',z,(764,520,822,640));st('siec',z,(1020,552,1175,660));st('koi okno zgasz',p,(520,390,555,438));st('pomar',p,(228,512,268,580));st('szyld',z,(750,435,945,492))
-print('po')
-Q=Z+'po/'
-st('okno',Q+'zdobienia.png',(845,350,912,432));st('okno klin',Q+'klinika.png',(480,242,545,332));st('roz klin',Q+'klinika.png',(830,435,905,580));st('roz3',Q+'klinika.png',(948,435,1022,582));st('drzwi',Q+'klinika.png',(600,505,636,568));st('siec roz',Q+'siec.png',(385,350,440,535));st('siec ciepl',Q+'siec.png',(565,350,622,535));st('siec drzwi',Q+'siec.png',(748,350,888,420));st('ruszt ciepl',Q+'obr.png',(300,350,435,525));st('ruszt roz',Q+'obr.png',(485,360,558,515));st('setka',Q+'setka.png',(690,350,810,475));st('setka drzwi',Q+'setka.png',(556,355,660,400));st('buks',Q+'buks.png',(480,372,535,470));st('buks prog',Q+'prog.png',(97,492,127,540));st('buks prog2',Q+'prog.png',(292,495,320,540));st('szyld',Q+'klinika.png',(748,355,995,413));st('szyld lit',Q+'klinika.png',(806,370,932,398));st('ramen',Q+'klinika.png',(300,452,405,548));st('grodz',Q+'grodzka.png',(1020,190,1150,310))
-def sheet(items,out,cols,wd,ht):
-  im=Image.new('RGB',(cols*wd,((len(items)+cols-1)//cols)*(ht+16)));d=ImageDraw.Draw(im)
-  for i,(n,p,b) in enumerate(items):
-    c=Image.open(p).convert('RGB'); c=c.crop(b) if b else c
-    s=min(wd/c.width,ht/c.height); c=c.resize((int(c.width*s),int(c.height*s)),Image.LANCZOS)
-    x,y=(i%cols)*wd,(i//cols)*(ht+16); im.paste(c,(x,y+16)); d.text((x+3,y+2),n,fill='white')
-  im.save(O+out)
-sheet([(k,Q+k+'.png',None) for k in ['dzien-zdobienia','dzien-ulica','tel-zdobienia','tel-prog','full-zdobienia','full-prog']],'a.png',2,800,450)
-b1=(560,420,980,660)
-sheet([('wizja parter',z,(570,420,990,680)),('po parter',Q+'zdobienia.png',(550,440,970,660)),('wizja okna',z,(740,300,1160,540)),('po okna',Q+'zdobienia.png',(560,300,980,540)),('wizja prog okna',p,(360,370,640,530)),('po prog okna',Q+'prog.png',(360,330,640,490)),('wizja lombard',p,(60,460,350,620)),('po buks',Q+'prog.png',(60,460,350,620))],'b.png',2,800,460)
-r=[('ruch%d %s'%(i,t),Z+f'{t}/ruch-ulica-{i}.png',(0,250,400,480)) for t in ['po','przed'] for i in range(3)]
-sheet(r+[('usch',Q+'ulica-wsch.png',(0,0,640,720))],'c.png',3,533,310)
-def roz(i,j,t):
-  D=np.abs(a(Z+f'{t}/ruch-ulica-{i}.png')@w-a(Z+f'{t}/ruch-ulica-{j}.png')@w);print('ruch',t,i,j,'sr %.4f >.15 %.2f%% okna %.4f'%(D.mean(),100*(D>.15).mean(),D[120:450,150:400].mean()))
-for t in['przed','po']: roz(0,1,t);roz(1,2,t)
+from PIL import Image; import numpy as np, json, struct, sys
+from collections import Counter
+B='/root/wzor-seki/e14a/'
+im={k:np.array(Image.open(B+f'orto-{k}/orto.png').convert('RGB')).astype(int) for k in('pod-przed','pod-r1','pod-po')}
+# tlo z lewego brzegu kadru
+def mask(a,v):
+  p=a[:,v*1120:(v+1)*1120]; bg=np.median(np.concatenate([p[:,:20],p[:,-20:]],1),axis=1)[:,None]
+  return abs(p-bg).max(2)>14
+for v,n in enumerate(('przod','bok','tyl','ukos')):
+  M={k:mask(a,v) for k,a in im.items()}
+  x=M['pod-r1']^M['pod-po']; print(n,'zarys r1/po XOR px',x.sum(),'pole',M['pod-po'].sum())
+  for y in range(300,1150,50):
+    def runs(m):
+      r=m[y];c=np.flatnonzero(np.diff(np.r_[0,r.astype(int),0]));return [(int(s-560),int(e-560)) for s,e in c.reshape(-1,2) if e-s>6]
+    print(y,*[runs(M[k]) for k in im],sep=' | ')
+d=open(B+'dist-po/models/seki.vrm','rb').read(); n=struct.unpack('<I',d[12:16])[0]; g=json.loads(d[20:20+n]); bi=d[28+n:]
+CT={5121:'B',5123:'<u2',5125:'<u4',5126:'<f4',5120:'i1',5122:'<i2'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
+def acc(i):
+  a=g['accessors'][i];v=g['bufferViews'][a['bufferView']];t=np.dtype(CT[a['componentType']]);c=NC[a['type']];o=v.get('byteOffset',0)+a.get('byteOffset',0);st=v.get('byteStride') or t.itemsize*c
+  return np.ndarray((a['count'],c),t,bi,o,(st,t.itemsize)).copy()
+print(g.get('extensionsRequired'))
+for m in g['meshes']:
+  for p in m['primitives']:
+    a=g['accessors'][p['attributes']['POSITION']]; mt=g['materials'][p['material']]['name'] if 'material' in p else None
+    print(m['name'],mt,g['accessors'][p['indices']]['count']//3,a.get('min'),a.get('max'),a['componentType'])
+    try:
+      P=acc(p['attributes']['POSITION']).astype(float); I=acc(p['indices']).reshape(-1)
+      if a['count']>4000 or 'ody' in m['name']:
+        _,w=np.unique(np.round(P,5 if a['componentType']==5126 else 0),axis=0,return_inverse=True); T=w.reshape(-1)[I].reshape(-1,3)
+        E=Counter(tuple(sorted(e)) for t in T for e in((t[0],t[1]),(t[1],t[2]),(t[2],t[0])) if e[0]!=e[1]); b=[e for e,c in E.items() if c==1]
+        idx={}; [idx.setdefault(x,i) for i,x in enumerate(w.reshape(-1))]
+        ys=[P[idx[q]][1] for e in b for q in e]; print('  brzegi',len(b),'y',min(ys,default=None),max(ys,default=None),'niemanif',sum(c>2 for c in E.values()))
+    except Exception as e: print('  ',e)

@@ -1,0 +1,109 @@
+diff --git a/tools/blender/characters/seki/baselayer.py b/tools/blender/characters/seki/baselayer.py
+index 7867ff8e4..fbd994048 100644
+--- a/tools/blender/characters/seki/baselayer.py
++++ b/tools/blender/characters/seki/baselayer.py
+@@ -13,16 +13,16 @@ PATCH = 24  # pixels a side
+ 
+ # (to the side, height). The lower part: its top edge, the openings of the legs, the strap over the hip with its bend by the belt.
+ TOP_FRONT, TOP_BACK = ((0, .873), (.052, .873), (.060, .875), (.100, .889), (.130, .901), (.150, .906), (.170, .915)), ((0, .922), (.120, .922), (.170, .915))
+-LEG_FRONT = (0, .771), (.014, .772), (.026, .779), (.040, .793), (.058, .811), (.080, .831), (.100, .846), (.120, .858), (.145, .870), (.170, .880)
+-LEG_BACK = (0, .771), (.040, .772), (.055, .777), (.070, .787), (.085, .801), (.100, .816), (.120, .841), (.140, .862), (.170, .880)
++LEG_FRONT = (0, .770), (.007, .771), (.015, .777), (.026, .788), (.040, .799), (.058, .813), (.080, .831), (.100, .846), (.120, .858), (.145, .870), (.170, .880)
++LEG_BACK = (0, .770), (.010, .771), (.022, .775), (.038, .780), (.055, .786), (.070, .794), (.085, .805), (.100, .818), (.120, .841), (.140, .862), (.170, .880)
+ HIP_FRONT, HIP_BACK = ((.045, .864), (.061, .892), (.100, .913), (.140, .937), (.185, .942)), ((.064, .915), (.083, .943), (.135, .944), (.185, .942))
+ HIP_HALF, EDGE = .0052, .0072
+ # The upper part: the cup, the band under and round it, the strap over the shoulder to the back.
+-CUP = (.094, 1.240), (.070, 1.203), (.042, 1.181), (.023, 1.152), (.020, 1.133), (.035, 1.113), (.068, 1.103), (.100, 1.107), (.124, 1.122), (.150, 1.145)  # its inner and lower edge
+-CUP_SIDE = (.094, 1.245), (.112, 1.220), (.127, 1.197), (.131, 1.150), (.124, 1.110)
+-LOW = (0, 1.118), (.018, 1.116), (.032, 1.097), (.060, 1.090), (.300, 1.088)
+-HIGH_FRONT, HIGH_BACK = ((0, 1.147), (.022, 1.147), (.032, 1.120), (.100, 1.118), (.130, 1.158), (.150, 1.158), (.190, 1.136), (.300, 1.134)), ((0, 1.112), (.0745, 1.112), (.080, 1.134), (.300, 1.134))
+-STRAP_FRONT, STRAP_BACK = ((.098, 1.221), (.077, 1.340)), ((.077, 1.340), (.051, 1.192), (.0885, 1.092))
++CUP = (.125, 1.231), (.090, 1.230), (.068, 1.201), (.042, 1.181), (.023, 1.152), (.020, 1.133), (.035, 1.113), (.068, 1.103), (.100, 1.107), (.124, 1.122), (.150, 1.145)  # its inner and lower edge
++CUP_SIDE = (.104, 1.245), (.105, 1.226), (.116, 1.210), (.127, 1.190), (.131, 1.150), (.124, 1.110)
++LOW = (0, 1.118), (.014, 1.117), (.030, 1.107), (.048, 1.096), (.072, 1.090), (.300, 1.088)
++HIGH_FRONT, HIGH_BACK = ((0, 1.147), (.022, 1.147), (.032, 1.120), (.100, 1.118), (.130, 1.158), (.150, 1.158), (.190, 1.136), (.300, 1.134)), ((0, 1.112), (.0745, 1.112), (.0790, 1.1132), (.0822, 1.1163), (.0832, 1.1200), (.0885, 1.134), (.300, 1.134))
++STRAP_FRONT, STRAP_BACK = ((.098, 1.221), (.077, 1.340)), ((.077, 1.340), (.051, 1.192), (.0975, 1.092))
+ STRAP_HALF = .0068
+ ROUND = .055  # metres ahead of the middle where the front's measure begins to run round the side
+ 
+@@ -36,7 +36,7 @@ def _curve(points):
+     return q
+ 
+ 
+-LEG_FRONT, LEG_BACK, CUP, CUP_SIDE = map(_curve, (LEG_FRONT, LEG_BACK, CUP, CUP_SIDE))
++LEG_FRONT, LEG_BACK, CUP, CUP_SIDE, LOW = map(_curve, (LEG_FRONT, LEG_BACK, CUP, CUP_SIDE, LOW))
+ 
+ 
+ def _at(x, points):
+@@ -161,7 +161,7 @@ def under(p):
+     return soft(full(panel(p)), -.034, .004), soft(np.maximum(full(cup(p)), full(band(p))), -.010, .004)
+ 
+ 
+-CORNERS = np.array([(.045, .873, -1), (.061, .892, -1), (.064, .922, 1), (.083, .943, 1), (.051, 1.192, 1), (.0745, 1.112, 1), (.080, 1.134, 1), (.030, 1.125, -1)])  # where a border turns sharp, and the side of the body it is on
++CORNERS = np.array([(.045, .873, -1), (.061, .892, -1), (.064, .922, 1), (.083, .943, 1), (.051, 1.192, 1), (.081, 1.115, 1), (.0885, 1.134, 1), (.030, 1.125, -1)])  # where a border turns sharp, and the side of the body it is on
+ 
+ 
+ def fine(p):
+diff --git a/tools/blender/characters/seki/wholebody.py b/tools/blender/characters/seki/wholebody.py
+index 8f0de5a8d..06623da7e 100644
+--- a/tools/blender/characters/seki/wholebody.py
++++ b/tools/blender/characters/seki/wholebody.py
+@@ -48,11 +48,15 @@ MOST_IN = .008       # what stands out further stands beside the cloth there, no
+ CROTCH = .020        # metres the legs part lower than on the other figure, before the outline is drawn
+ FORK = .031          # metres more after it, between the thighs only: the lower part is as high as on the sheet
+ IN_BOOT = .215       # under it the trousers' hem is pressed in the cuff of the boot, which is wider
++GAP = {.70: .0380, .73: .0345, .75: .0300, .765: .0235, .776: .0180}  # the widest the thighs stand apart under the fork, by height
+ NECK_FROM = 1.298, 1.318   # from here up the neck is her own, a hair under it
+ AWAY = 256, 192, 144, 112, 88, 64, 48, 32, 20  # pixels between the body's corner of a shared picture and what the game draws, as many as there is room for: the small copies of a picture blend neighbours
+ UNDER_IT = .0004
+ BONE = (.020, 1.277), (.040, 1.279), (.070, 1.286), (.100, 1.292)  # a collarbone: to the side, height
+ 
++KNEE = (.080, .538, -7.), (.080, .486, 9.)  # a stroke over the kneecap and one under it: the middle to the side, height, how much it bends
++KNEE_HALF = .018
++
+ 
+ def taken(path, which):
+     """The skin of a model's body, points in one place joined: (p, joints by name, weights, triangles, uv of every corner)."""
+@@ -173,6 +177,15 @@ def forked(p):
+     return p - np.stack([0 * y, FORK * (1 - soft(x, .012, .055)) * (1 - soft(y, .808, .900)) * soft(y, .690, .806) * (1 - soft(p[:, 2], .050, .095)), 0 * y], 1)
+ 
+ 
++def closed(p, t):
++    """Just under the fork the thighs are as near as `GAP` allows: only their inner sides move, and the fork ends in an arc."""
++    at = np.arange(.700, .7761, .002)
++    own = np.array([np.abs(c[np.abs(c[:, 0]) < .2, 0]).min() for c in (slice_at(p, t, h) for h in at)])
++    x, y = np.abs(p[:, 0]), p[:, 1]
++    more = (np.interp(y, at, own) - np.interp(y, list(GAP), list(GAP.values())) / 2).clip(0) * soft(y, .690, .705) * (1 - soft(y, .776, .784))
++    return p - np.stack([np.sign(p[:, 0]) * np.minimum(more * (1 - soft(x, .020, .055)), x), 0 * y, 0 * y], 1)
++
++
+ def spread(t, n):
+     """A point's mean over its neighbours, as a matrix."""
+     e, _ = edges_of(t)
+@@ -333,7 +346,7 @@ def finer(net, longest):
+ 
+ 
+ def sheet(part, flesh):
+-    """The body's sheet: her skin's colour and a few soft strokes, collarbones, navel and the back's middle."""
++    """The body's sheet: her skin's colour and a few soft strokes, collarbones, navel, knees and the back's middle."""
+     c = over.Canvas(part, SIZE)
+     c.a[..., :3], c.a[..., 3] = flesh, 255
+     x, y = np.abs(c.p[:, 0]), c.p[:, 1]
+@@ -342,6 +355,9 @@ def sheet(part, flesh):
+     ends = np.minimum(x - BONE[0][0], BONE[-1][0] - x) / .018
+     tone[front & (y > 1.24) & (np.abs(y - np.interp(x, *zip(*BONE))) < .0016 * ends.clip(0, 1))] = .86
+     tone[front & ((x / .0022) ** 2 + ((y - .965) / .0060) ** 2 < 1)] = .70
++    for middle, high, bend in KNEE:
++        v = np.abs(x - middle)
++        tone[front & (v < KNEE_HALF) & (np.abs(y - high - bend * v ** 2) < .0026 * ((KNEE_HALF - v) / .010).clip(0, 1))] = .80
+     tone[back & (x < .0035 * (np.minimum(y - .955, 1.20 - y) / .05).clip(0, 1))] = .90
+     c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
+     c.done()
+@@ -358,6 +374,7 @@ def made(figure, field, base):
+     p = drawn(lowered(p), t)
+     p = forked(drawn(taut(p, t), t))
+     p = evened(p, t, baselayer.under(p)[0] * (1 - soft(np.abs(p[:, 0]), .045, .085)) * (1 - soft(p[:, 1], .840, .880)) * (1 - soft(p[:, 2], .070, .100)), 16)
++    p = closed(p, t)
+     p, pushed = inside(p, t, figure, field)
+     p = own_neck(p, figure)
+     net = finer((p, j, w, t, uv, normals(p, t)), baselayer.fine)  # the new points lie in the old triangles, so they take the old normals' mean

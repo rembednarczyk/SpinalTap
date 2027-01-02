@@ -10,8 +10,11 @@
 - 17 wąskich miejsc: najechania 2 → 2. Cicha: 0.
 - Radiowóz na sygnale przez Cybulskiego, 76 ziaren: wezwanie do zjazdu 25,0 → 25,1 s (błąd 0,6 s), nie przejechał w 45 s: 2 → 0 (`syrena-76.txt`).
 
-**Dowód.** `pnpm dowod` pada bez zmiany, przechodzi z nią (`S/rondo/dowod2`). Typy, lint i 10 plików testów zielone.
+**Dowód.** `pnpm dowod` wobec main: cztery testy (traffic-round-drive, traffic-rounds, traffic-landing-behind, trolley-stop-after-turn) padają bez zmiany i przechodzą z nią (`S/v-rondo2-dowod-*.log`); `S/rondo/dowod2` porównuje tylko z rundą 1. Typy, lint i 10 plików testów zielone lokalnie.
 
-**Do wpisania: złote ślady**, 6 z 23 scen `traffic-golden` (`S/rondo/slady2.txt`); do tego czasu CI będzie czerwone.
+**Złote ślady**: 6 z 23 scen `traffic-golden` zmienione po niezależnej kontroli (`S/rondo/slady2.txt`), 5 przez G-2327, 1 przez G-2341. Test ronda Dmowskiego podzielony na części po 5 s.
 
-**Nie sprawdzono:** pełnych testów i e2e (liczy CI).
+**Nie sprawdzono:** pełnych testów i e2e lokalnie (liczy je CI). Zostaje znane z main zakleszczenie auta i trolejbusu wjeżdżających obok siebie na rondo Cybulskiego od Mełgiewskiej (w rejestrze).
+
+
+**Koszt:** krok symulacji przy rondach ok. 5-20 % dłuższy (pomiar orientacyjny na obciążonej maszynie).

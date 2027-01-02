@@ -1,0 +1,295 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-piksele-out/mut.json",
+ "ref": "HEAD",
+ "sha": "516c9188815b0444c15d422457dc3e616061644d",
+ "baseline": {
+  "files": 1,
+  "tests": 29,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "v kierunek bez wartości zapasowej",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "96ce6414203befbb"
+  },
+  {
+   "name": "v stromość bez dolnej granicy",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the program that draws the picture up draws a picture lying on its side or seen in a mirror the same way round: AssertionError: 1, 0: expected NaN to be close to NaN, received difference is NaN, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "d5249dab9be3858e"
+  },
+  {
+   "name": "v przebieg wraca na koniec klatkę później",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "c0f250c5b780fe9f"
+  },
+  {
+   "name": "v obcięcie jądra stałe",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the program that draws the picture up draws what was accepted on the pictures, number by number: AssertionError: expected [ [ 0.5053, 0.624, 0.3581 ], …(4) ] to deeply equal [ [ 0.4354, 0.624, 0.4065 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "af20806750e39f8a"
+  },
+  {
+   "name": "v obraz przesunięty o pół piksela",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the program that draws the picture up draws what was accepted on the pictures, number by number: AssertionError: expected [ [ 0.3494, 0.3036, 0.455 ], …(4) ] to deeply equal [ [ 0.4354, 0.624, 0.4065 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "64715768dd8bb158"
+  },
+  {
+   "name": "v rozmiar płótna bez zmiany obrazu pomijany",
+   "file": "packages/engine/src/renderer/canvas-size.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the sizes of the canvas and of the picture tells those that follow the size of every change, the picture's alone too: AssertionError: 829.1x413.99: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "a25b2390f6f8f607"
+  },
+  {
+   "name": "v obraz większy od płótna przy odczycie źródła",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the program that draws the picture up draws a picture lying on its side or seen in a mirror the same way round: AssertionError: 0, 0: expected 0.21866666666666668 to be close to 0.2, received difference is 0.018666666666666665, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "869af939702f2291"
+  },
+  {
+   "name": "v jasność bez niebieskiego",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the program that draws the picture up draws what was accepted on the pictures, number by number: AssertionError: expected [ [ 0.4399, 0.624, 0.4117 ], …(4) ] to deeply equal [ [ 0.4354, 0.624, 0.4065 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts"
+   ],
+   "key": "66e12a78afb3b525"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "kontrola piksele",
+  "mutacje": [
+   {
+    "nazwa": "v kierunek bez wartości zapasowej",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "dir = size < 1.0 / 32768.0 ? vec2(1.0, 0.0) : dir / sqrt(size);",
+    "zamiana": "dir = dir / sqrt(size);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v stromość bez dolnej granicy",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "vec2(1e-5)",
+    "zamiana": "vec2(0.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v przebieg wraca na koniec klatkę później",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "scene.onBeforeRenderObservable.add",
+    "zamiana": "scene.onAfterRenderObservable.add",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v obcięcie jądra stałe",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "float clip = 1.0 / lobe;",
+    "zamiana": "float clip = 4.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v obraz przesunięty o pół piksela",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "vUV * source - 0.5",
+    "zamiana": "vUV * source",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v rozmiar płótna bez zmiany obrazu pomijany",
+    "plik": "packages/engine/src/renderer/canvas-size.ts",
+    "tekst": "return setSize(cw, ch, true);",
+    "zamiana": "return setSize(cw, ch, force);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v obraz większy od płótna przy odczycie źródła",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "last = ivec2(source) - 1;",
+    "zamiana": "last = ivec2(source);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   },
+   {
+    "nazwa": "v jasność bez niebieskiego",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "c.g + 0.5 * (c.r + c.b)",
+    "zamiana": "c.g + 0.5 * c.r",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ]
+   }
+  ]
+ }
+}

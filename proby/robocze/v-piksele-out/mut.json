@@ -1,10 +1,56 @@
-[
-{"nazwa":"v kierunek bez wartości zapasowej","plik":"packages/engine/src/npr/fewer-pixels.ts","tekst":"dir = size < 1.0 / 32768.0 ? vec2(1.0, 0.0) : dir / sqrt(size);","zamiana":"dir = dir / sqrt(size);"},
-{"nazwa":"v stromość bez dolnej granicy","plik":"packages/engine/src/npr/fewer-pixels.ts","tekst":"vec2(1e-5)","zamiana":"vec2(0.0)"},
-{"nazwa":"v przebieg wraca na koniec klatkę później","plik":"packages/engine/src/npr/fewer-pixels.ts","tekst":"scene.onBeforeRenderObservable.add","zamiana":"scene.onAfterRenderObservable.add"},
-{"nazwa":"v obcięcie jądra stałe","plik":"packages/engine/src/npr/fewer-pixels.ts","tekst":"float clip = 1.0 / lobe;","zamiana":"float clip = 4.0;"},
-{"nazwa":"v obraz przesunięty o pół piksela","plik":"packages/engine/src/npr/fewer-pixels.ts","tekst":"vUV * source - 0.5","zamiana":"vUV * source"},
-{"nazwa":"v rozmiar płótna bez zmiany obrazu pomijany","plik":"packages/engine/src/renderer/canvas-size.ts","tekst":"return setSize(cw, ch, true);","zamiana":"return setSize(cw, ch, force);"},
-{"nazwa":"v obraz większy od płótna przy odczycie źródła","plik":"packages/engine/src/npr/fewer-pixels.ts","tekst":"last = ivec2(source) - 1;","zamiana":"last = ivec2(source);"},
-{"nazwa":"v jasność bez niebieskiego","plik":"packages/engine/src/npr/fewer-pixels.ts","tekst":"c.g + 0.5 * (c.r + c.b)","zamiana":"c.g + 0.5 * c.r"}
-]
+{
+ "opis": "kontrola piksele",
+ "testy": [
+  "packages/engine/test/fewer-pixels.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "v kierunek bez wartości zapasowej",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "dir = size < 1.0 / 32768.0 ? vec2(1.0, 0.0) : dir / sqrt(size);",
+   "zamiana": "dir = dir / sqrt(size);"
+  },
+  {
+   "nazwa": "v stromość bez dolnej granicy",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "vec2(1e-5)",
+   "zamiana": "vec2(0.0)"
+  },
+  {
+   "nazwa": "v przebieg wraca na koniec klatkę później",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "scene.onBeforeRenderObservable.add",
+   "zamiana": "scene.onAfterRenderObservable.add"
+  },
+  {
+   "nazwa": "v obcięcie jądra stałe",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "float clip = 1.0 / lobe;",
+   "zamiana": "float clip = 4.0;"
+  },
+  {
+   "nazwa": "v obraz przesunięty o pół piksela",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "vUV * source - 0.5",
+   "zamiana": "vUV * source"
+  },
+  {
+   "nazwa": "v rozmiar płótna bez zmiany obrazu pomijany",
+   "plik": "packages/engine/src/renderer/canvas-size.ts",
+   "tekst": "return setSize(cw, ch, true);",
+   "zamiana": "return setSize(cw, ch, force);"
+  },
+  {
+   "nazwa": "v obraz większy od płótna przy odczycie źródła",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "last = ivec2(source) - 1;",
+   "zamiana": "last = ivec2(source);"
+  },
+  {
+   "nazwa": "v jasność bez niebieskiego",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "c.g + 0.5 * (c.r + c.b)",
+   "zamiana": "c.g + 0.5 * c.r"
+  }
+ ]
+}
