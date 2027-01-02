@@ -41,7 +41,7 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 | 3 | sprawdzenie, czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna (decyzja 29.12), i zdjęcie pięciu wyjątków dłoni Moriego (G-2254): sprawdzone w etapie 2, wszystkie nadal potrzebne, bo dotyczą leżenia, śmierci i telefonu, które nie mają pełnego ruchu, więc zostaje prosty łokieć w pliku generatora | 2 |
 | 2b | usunięcie `?ruch=dawny` i tablicy `BEFORE` (pkt 8), po pomiarze kosztu na telefonie, bo do tego czasu jest potrzebny do porównania | 2 |
 | 4 | powrót do poprawek pojedynczych ruchów, które czekały na wynik: G-2054, G-2055, G-2174, G-2179 | 2 |
-| 5a | kucanie z `Pro Rifle Pack`: chód w ośmiu kierunkach zamiast skradania na boki i odbicia do tyłu, obrót o 90 stopni z krokami (G-2361); wysokość oczu i kuc symulacji bez zmian | klipy na Dysku (01.01) |
+| 5a (zrobione 02.01, film przyjęty 02.01) | kucanie z `Pro Rifle Pack`: chód w ośmiu kierunkach zamiast skradania na boki i odbicia do tyłu, obrót o 90 stopni z krokami (G-2361); wysokość oczu i kuc symulacji bez zmian | klipy na Dysku (01.01) |
 | 5b | upadki: strzał w głowę od tyłu na twarz (G-2360), strzał z boku w obie strony, śmierć w kucki; pełna droga bioder z klipu zamiast `DEATH_CARRY` (G-1153, ADR-0148 R1, decyzja 02.01) | 5a; nie razem z pracami nad ciałami leżących |
 | 5c | nogi z długą bronią w ośmiu kierunkach w chodzie i biegu: najpierw policja i strażnicy, Seki po porównaniu na filmie | 5a |
 | 5d | tułów i ręce w kucki: pochylenie i praca barków z klipów nóg, puste ręce ugięte i pracujące z krokiem, klęk bez broni z odpoczywającymi dłońmi, broń w ręku i celowanie jak dziś (użytkownik, 02.01.2027: „Tak, dodaj tułów i ręce w kucki zaraz po nogach”); film przed wejściem do gry | 5a, przed 5c |
@@ -49,6 +49,14 @@ Wzorzec: retargeting obrotów względem pozy wyjściowej i dosunięcie dłoni i 
 ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie po etapie 2.
 
 **Etapy 5a–5c (użytkownik, 01.01.2027: „Tak, dopisz podmianę ruchów z tabeli do kolejki”).** Klipy, pomiary i to, co robi gra dziś, są w `docs/animacje-mixamo.md`, „Broń: przegląd paczek”. Każdy etap kończy się filmem dzisiejszego i nowego ruchu obok siebie, z którym użytkownik zgadza się przed wejściem do gry. Przyjęcie: stopa na ziemi nie przesuwa się więcej niż dziś, żaden staw nie skacze między klatkami przy zmianie kierunku, a wejście w kucki i wyjście z niego mają dzisiejszy czas.
+
+**Etap 5a w kodzie (02.01.2027).** Klipy są w `crouch-legs.generated.ts` (manifest: sekcja `crouch`), bez tułowia i palców, bo paczka trzyma karabin.
+- **Chód** (`crouch-walk.ts`, `crouch-feet.ts`, `crouch-tread.ts`, `leg-pose.ts`): dwa sąsiednie kierunki z ośmiu, rytm z przebytej drogi. Wysokość bioder, wysokość buta i jego przechylenie (pięta, palce) idą z klipu. Nowy kierunek odległy o ponad pół radiana zaczyna się od tej samej stopy na ziemi, a stopa w powietrzu leci dalej ze swoją prędkością. Powyżej 3 do 3,5 m/s zostają nogi sprzed zmiany, a przy wchodzeniu w przewrót buty nie dostają kroku.
+- **Obrót w miejscu** (`crouch-turn.ts`): do 25 stopni stopy stoją, dalej kroki, których czas maleje z szybkością obrotu. Obrót przewijany samym kątem zostawiał stopę w powietrzu, gdy mysz stanęła.
+- **Zatrzymanie** (`kneel-stop.ts`): biodra tylko opadają, najpierw staje stopa z powietrza, potem druga.
+- **Jeden but na ziemi** (`settle` w `ground.ts`): ruszając z klęku i idąc, biodra schodzą, gdy niższy but wisi wyżej niż 1,2 cm albo niż w klipie. Przy zatrzymaniu schodzi sama stopa, która stoi. Kto rusza w trakcie obrotu, coraz mniej stawia tylny but na palcach: stopa chodu bywa wtedy daleko z przodu i przeskakiwała o 75 cm.
+- **Kucnięcie i wstanie w kroku** (`uprightOf` i `turned` w `crouch-tread.ts`, `apartAt` w `leg-pose.ts`): poza chodu i poza kucania są liczone osobno, a biodra, kostki i strona kolana idą równo od jednej do drugiej, kolano zawsze przodem. Mieszane staw po stawie, kolano przeskakiwało na drugą stronę prawie prostej nogi. W kucki kolano zostaje po swojej stronie także wtedy, gdy biodra schodzą. But, który nie był przechylony krokiem w kucki (sprint, lot), zostaje w przejściu na swojej wysokości (`layCut` w `cut-blow.ts`): inaczej kucnięcie ze sprintu zrzucało biodra o 6 cm w klatce. Kucając, krok zaczyna się w miejscu pętli, w którym stopy są najbliżej obecnych; wstając, udział ośmiu kierunków nie maleje z prędkością.
+- Symulacja, prędkości i wysokość oczu bez zmian; kto nie kuca, ma te same pozy co przedtem.
 
 ## Konsekwencje
 - Nowy klip z pełnym ruchem: import, tabela wierności i film trzech kolumn (`tools/animations/src/porownaj/film/film.ts`), obejrzany klatka po klatce.

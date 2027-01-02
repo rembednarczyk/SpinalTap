@@ -48,7 +48,6 @@ def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('--out', required=True)
     ask.add_argument('--surowe', action='store_true')
-    ask.add_argument('--dlonie', action='store_true', help='the body\'s drawing on the hands and the neck of today too: a trial, not the game\'s file')
     a = ask.parse_args()
     figure, field = built()
     colours.cloth(figure)
@@ -67,10 +66,9 @@ def main():
     body = wholebody.made(figure, field, BASE)
     runs = wardrobe.counted(figure)
     merged.merged(figure)
-    if a.dlonie:
-        wholebody.in_game(figure)
+    wholebody.housed(figure, body)
     if not a.surowe:
-        colours.filmed([*figure.parts.values(), body[0]])
+        colours.filmed(figure)
     merged.fitted(figure)
     wholebody.patched(figure, body, *([lambda c: c] if a.surowe else []))
     wardrobe.made(figure, runs)

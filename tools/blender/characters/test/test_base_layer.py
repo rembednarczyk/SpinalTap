@@ -252,14 +252,6 @@ class Body(unittest.TestCase):
             x = np.abs(c[:, 0])
             np.testing.assert_allclose([(x.max() + x.min()) / 2, np.ptp(x), c[:, 1].min(), c[:, 1].max()], np.array(want) / 1000, atol=.004)
 
-    def test_seat_is_as_round_as_on_the_sheet(self):
-        # the front and the back in millimetres, where the trunk's table and the legs' meet (E14a2)
-        p, t = self.whole[0], self.whole[3]
-        q = wholebody.drawn(wholebody.lowered(p), t)
-        for y, want in {.74: (-92.7, 87.5), .765: (-92.4, 94.1), .79: (-93.0, 101.7), .815: (-94.3, 110.2)}.items():
-            c = wholebody.slice_at(q, t, y)
-            np.testing.assert_allclose(np.array([c[:, 1].min(), c[:, 1].max()]) * 1000, want, atol=.8, err_msg=str(y))
-
     def test_picture_keeps_its_distance(self):
         from PIL import Image
         from model import Part

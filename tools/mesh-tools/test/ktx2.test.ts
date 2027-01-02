@@ -34,12 +34,8 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
     // One picture under the whole of the generator's file (ADR-0132), a WebP that hangs on its extension.
     const webp = before.gltf.images!.some((image) => image.mimeType === "image/webp");
     if (webp) expect(kept).toEqual([0]);
-    // Seki's has five pictures the game draws (ADR-0132 E8s) and the colour of her body (E14a2), whose shade map, the seventh, stays a PNG.
-    else if (file === "seki.vrm") {
-      expect(kept).toEqual([0, 1, 2, 3, 4, 5]);
-      expect(before.gltf.images!.slice(5).map(({ name }) => name)).toEqual(["Cialo_F00_001_01_Body_00_SKIN", "Cialo_F00_001_01_Body_00_SKIN_cien"]);
-      expect(before.gltf.images).toHaveLength(7);
-    }
+    // Seki's has five pictures and nothing else (ADR-0132 E8s).
+    else if (file === "seki.vrm") expect(kept).toEqual([0, 1, 2, 3, 4]);
     else expect(kept.length).toBeGreaterThan(8);
     // Lengths off the multiple of 4, so a view after them must move and stay aligned.
     const after = readGlb(writeGlb(withKtx2(before, new Map(kept.map((image, i) => [image, new Uint8Array(101 + i).fill(i + 1)])))));
