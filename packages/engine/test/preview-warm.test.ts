@@ -25,6 +25,12 @@ const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((ok) => setTimeout(ok, 0));
 };
 
+/** The menu's next frame. Babylon numbers them, a null engine does not: with one number for all, each passes for the first after the game's and is drawn, on low quality too. */
+const nextFrame = (preview: PreviewStage, dt: number) => {
+  (preview as unknown as { engine: { _frameId: number } }).engine._frameId++;
+  preview.render(dt);
+};
+
 /** The preview warmed, Seki's file lost `times` times. */
 const lost = async (times: number, quality: "high" | "low" = "high", sheetShading = false) => {
   const fetch = vi.fn((url: string) => (times-- > 0 ? Promise.reject(new TypeError("Failed to fetch")) : serveFile(url)));
@@ -40,7 +46,7 @@ const lost = async (times: number, quality: "high" | "low" = "high", sheetShadin
   /** Seconds of the menu's frames, one a second. */
   const seconds = async (n: number) => {
     for (let s = 0; s < n; s++) {
-      preview.render(1);
+      nextFrame(preview, 1);
       await settle();
     }
   };
@@ -52,7 +58,7 @@ const framesTillDressed = async (preview: PreviewStage) => {
   let frames = 0;
   await vi.waitFor(
     () => {
-      preview.render(0);
+      nextFrame(preview, 0);
       frames++;
       expect(preview.state.dressed).toBe(true);
     },
@@ -105,6 +111,25 @@ describe("the character menu's preview", () => {
     m.preview.dispose();
   });
 
+  it("works her file out on low quality too, where no frame asks for a picture till she is done, and then draws her once (G-2387)", async () => {
+    const m = await lost(0, "low", true);
+    m.preview.setViewport(MENU);
+    nextFrame(m.preview, 0);
+    m.preview.setModels({ heroine: { url: "seki.vrm" } });
+    nextFrame(m.preview, 0);
+    const { work } = (m.preview as unknown as { library: ModelLibrary }).library;
+    await vi.waitFor(() => expect((work as unknown as { jobs: unknown[] }).jobs.length).toBe(1), { timeout: 20_000 });
+    nextFrame(m.preview, 0);
+    const { renders } = m.preview.state;
+    for (let i = 0; i < 600 && !m.preview.state.dressed; i++) {
+      nextFrame(m.preview, 0);
+      await settle();
+    }
+    await m.seconds(3);
+    expect([m.preview.state.dressed, m.preview.state.renders - renders]).toEqual([true, 1]);
+    m.preview.dispose();
+  });
+
   it("shows the procedural heroine when her model fails to load", async () => {
     vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
     const preview = new PreviewStage(new NullEngine(), canvas);
@@ -134,11 +159,12 @@ describe("the character menu's preview", () => {
     expect(m.fetch).toHaveBeenCalledTimes(2);
     await m.seconds(9);
     expect(m.fetch).toHaveBeenCalledTimes(2);
+    const { renders } = m.preview.state;
     await m.seconds(1);
     await framesTillDressed(m.preview);
-    const { renders } = m.preview.state;
     await m.seconds(100);
-    expect(m.preview.state.renders, "she is drawn once dressed").toBeGreaterThan(renders);
+    const drawn = m.preview.state.renders - renders;
+    expect(quality === "low" ? drawn === 1 : drawn > 100, `she is drawn once dressed, on low one picture: ${drawn}`).toBe(true);
     expect(m.fetch).toHaveBeenCalledTimes(3);
     m.preview.dispose();
   });
