@@ -6744,7 +6744,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2375 Auta jadące z naprzeciwka najeżdżają na siebie na ciasnym łuku Chmielnej (-93; 325)
 - Ważność: S3 · Zasięg: ruch uliczny na łukach węższych niż dwa auta obok siebie, Chmielna przy (-93; 325)
 - Opis: Znalezione przy rondach (G-2341): w ziarnach 1-24 sceny Cichej z traffic-junction-meets main ma najechanie w 3 (5, 6, 22), 175 m od Seki. Ustępujący za późno poznaje miejsce styku i staje w torze drugiego. 11 wariantów ustępowania w samym traffic-yield.ts daje na łuku 3-6 najechań, więc nie pomagają. Kierunek: reguła wąskiego przejazdu, jeden czeka przed całym odcinkiem, na którym dwa pojazdy nie mieszczą się obok siebie. Blokuje scalenie G-2327 i G-2341.
-- Status: w PR (#2267); wcześniej: w naprawie
+- Status: w PR; wcześniej: w PR (#2267); wcześniej: w naprawie
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: ziarna 1-24 sceny Cichej i 12 ziaren samego łuku bez najechania, przejazdy nie mniej niż 98% dzisiejszych, bez postoju ponad 40 s
 
@@ -6812,6 +6812,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: czekający strażnik stoi: przesuw i obrót w tym czasie do 2 cm i 5 stopni
+
+### G-2385 Na Probostwie ruch gęstszy niż dzisiejszy zakleszcza się na pięciu wąskich miejscach
+- Ważność: S4 · Zasięg: Probostwo, trasy 109 i 110, dopiero przy aucie co 5 s i częściej z obu stron
+- Opis: Kontrola #2267: sztuczny strumień z obu stron, zatory gałąź / main: auto co 3 s 12/5 z 15 prób, co 4 s 9/3 z 25, co 5 s 4/0 z 25, co 6 s 0/0; najechań za to 1 wobec 42. W grze auta jadą co ok. 7 s: 276 przejazdów, 0 najechań, postój do 3 s. Wyjdzie przy zagęszczeniu ruchu.
+- Status: później
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: strumień co 4 s z obu stron przez 4 minuty na 25 ziarnach: nie więcej zatorów niż przed #2267 i najwyżej 2 najechania
+
+### G-2386 Próg kierunku b.most w traffic-narrows bez testu z drugiej strony
+- Ważność: S4 · Zasięg: wąskie miejsca dróg, sam test
+- Opis: Kontrola #2267: zmiana progu b.most z 0 na 0,5 w narrowsOf (traffic-narrows.ts) przechodzi testy, a dokłada wąskie miejsca ośmiu parom tras (10:16, 10:17, 13:34, 13:35, 13:36, 74:83, 127:128). Obecna wartość działa dobrze.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: przypadek z pasem skręcającym do cosinusa ok. 0,3 pada po zmianie progu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
