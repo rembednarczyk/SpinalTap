@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/npr/wet-mirror.ts b/packages/engine/src/npr/wet-mirror.ts
+index 8470bd9c5..4978f2574 100644
+--- a/packages/engine/src/npr/wet-mirror.ts
++++ b/packages/engine/src/npr/wet-mirror.ts
+@@ -407,7 +407,7 @@ ${wetFrontGlsl(L.front[1])}  if (hit < 0.0) {
+     hit = 12.0;
+   }
+   vec2 edge = smoothstep(vec2(0.0), vec2(${f(L.edge[0])}), vec2(min(uv.x, 1.0 - uv.x), uv.y));
+-  float shown = edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), sure * (1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y)));
++  float shown = edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), (1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y)));
+   held *= shown;
+ ${grid ? "  if (shown < 1.0) none += wetBeyond(p, r, look, (eye.y - p.y) / away, roll, fine) * (1.0 - shown) * sky.a;\n" : ""}  vec3 light = none;
+   if (held > 0.0) {

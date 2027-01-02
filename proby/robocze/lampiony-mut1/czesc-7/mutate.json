@@ -1,0 +1,484 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4e0f39e466a20d12142ca65a03c077326eeab63e",
+ "baseline": {
+  "files": 5,
+  "tests": 67,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "long: [5.3, 9] -> long: [2.6, 9]",
+   "file": "packages/engine/src/npr/wet-beyond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-beyond.test.ts > the strokes of what hangs past the picture's top are as they were accepted: as wide, as long, as ragged, as strong and of the same colours everywhere: AssertionError: 0: 0.15033429972622525, 0.050081472943679366: expected 0.10025282678254588 to be less than 0.0015008147294367936"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "da91c93fa8594ed1"
+  },
+  {
+   "name": "from: 0.1, -> from: 0.05,",
+   "file": "packages/engine/src/npr/wet-beyond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-beyond.test.ts > the strokes of what hangs past the picture's top are as they were accepted: as wide, as long, as ragged, as strong and of the same colours everywhere: AssertionError: 0: 0.06672021178929477, 0.050081472943679366: expected 0.016638738845615404 to be less than 0.0015008147294367936"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "12175b7725249abf"
+  },
+  {
+   "name": "near: 0.35 -> near: 0.17",
+   "file": "packages/engine/src/npr/wet-beyond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-beyond.test.ts > the strokes of what hangs past the picture's top are as they were accepted: as wide, as long, as ragged, as strong and of the same colours everywhere: AssertionError: 0: 0.017943770628213996, 0.050081472943679366: expected 0.032137702315465366 to be less than 0.0015008147294367936"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "c0c401a25ee3ab0d"
+  },
+  {
+   "name": "aside: [0.16, 0.3] -> aside: [0.08, 0.3]",
+   "file": "packages/engine/src/npr/wet-beyond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-beyond.test.ts > the strokes of what hangs past the picture's top are as they were accepted: as wide, as long, as ragged, as strong and of the same colours everywhere: AssertionError: 3: 0.7697689692732483, 0.9225728338666126: expected 0.15280386459336426 to be less than 0.010225728338666126"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "df225b04b3e5568b"
+  },
+  {
+   "name": "pewność aside: [0.012, 0.02]",
+   "file": "packages/engine/src/npr/wet-beyond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-beyond.test.ts > a front met past the picture's top counts wholly to 0.4% of the picture's width beside where the edge shows it, and not from 2% on, to either side: AssertionError: expected 1 to be close to 0.95703125, received difference is 0.04296875, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "bfb8cd96215d3404"
+  },
+  {
+   "name": "najdalszy lampion zamiast najbliższego",
+   "file": "packages/engine/src/npr/wet-beyond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-beyond.test.ts > the lanterns' colours in the wet street have for a light the one nearest to its hue, however bright it is: AssertionError: expected [ +0, 0.694081, 0.907547 ] to deeply equal [ NumberCloseTo 1 (4 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "1e16c9f0cd39a152"
+  },
+  {
+   "name": "smugi także tam, gdzie kadr trzyma odbicie",
+   "file": "packages/engine/src/npr/wet-mirror.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 31,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/wet-trace.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wet-trace.test.ts > the picture that was accepted is mirrored pixel by pixel on high: AssertionError: 0.385 0.06: 0.4087272756762929, 0.3838: expected 0.06494860780691229 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "8a243a4b4788b62a"
+  },
+  {
+   "name": "kabel przy x 354 z powrotem niżej",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) hang no lower than 5.15 m (world y) from x 352 to 360, higher than they did: AssertionError: expected 4.85124241059075 to be greater than 5.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "6d2b4c3a4b50de21"
+  },
+  {
+   "name": "y: [5, 6.1] -> y: [5, 6.4]",
+   "file": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) tie no cable of chance to the board over Neon Koi's windows: from there it goes up to 6.5 m (G-2214): AssertionError: 315 6.2 -94: expected { x: 315, y: 6.5, z: -94 } to deeply equal { x: 315, y: 6.2, z: -94 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "8d2901e94d5c922b"
+  },
+  {
+   "name": "frameless: [11, 22] -> frameless: [21, 22]",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/engine/test/lantern-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-light.test.ts > a lantern's glass by the distance (ADR-0143 P3b-3) is dimmer on the panes seen aslant, from 72% at a fifth to whole at nine tenths, only where it has no frame: AssertionError: expected 1 to be less than 0.999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "953d9de4f36fb762"
+  },
+  {
+   "name": "cool: 0.62 -> cool: 1.86",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/lantern-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-light.test.ts > a lantern's glass by the distance (ADR-0143 P3b-3) goes over from its frame to 92% of its light between 11 and 22 m: AssertionError: expected [ 0.33547800000000005, 1.006434, …(2) ] to deeply equal [ …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "9a8b7ef12160afcb"
+  },
+  {
+   "name": "wet-beyond.ts:20 argument",
+   "file": "packages/engine/src/npr/wet-beyond.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "605033638b0c7b7b"
+  },
+  {
+   "name": "lantern-lines.ts:134 działanie",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ],
+   "key": "6e12f263c8da33e4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0143, lampiony na deptaku: smugi w mokrym bruku poza górą kadru (G-2152), kable z dala od muralu, CEBULARZA i szyldu NEON KOI (G-2223, G-2214), szkło w dzień",
+  "mutacje": [
+   {
+    "nazwa": "long: [5.3, 9] -> long: [2.6, 9]",
+    "plik": "packages/engine/src/npr/wet-beyond.ts",
+    "tekst": "long: [5.3, 9]",
+    "zamiana": "long: [2.6, 9]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ]
+   },
+   {
+    "nazwa": "from: 0.1, -> from: 0.05,",
+    "plik": "packages/engine/src/npr/wet-beyond.ts",
+    "tekst": "from: 0.1,",
+    "zamiana": "from: 0.05,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ]
+   },
+   {
+    "nazwa": "near: 0.35 -> near: 0.17",
+    "plik": "packages/engine/src/npr/wet-beyond.ts",
+    "tekst": "near: 0.35",
+    "zamiana": "near: 0.17",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ]
+   },
+   {
+    "nazwa": "aside: [0.16, 0.3] -> aside: [0.08, 0.3]",
+    "plik": "packages/engine/src/npr/wet-beyond.ts",
+    "tekst": "aside: [0.16, 0.3]",
+    "zamiana": "aside: [0.08, 0.3]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pewność aside: [0.012, 0.02]",
+    "plik": "packages/engine/src/npr/wet-beyond.ts",
+    "tekst": "aside: [0.004, 0.02]",
+    "zamiana": "aside: [0.012, 0.02]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ]
+   },
+   {
+    "nazwa": "najdalszy lampion zamiast najbliższego",
+    "plik": "packages/engine/src/npr/wet-beyond.ts",
+    "tekst": "if (is > best)",
+    "zamiana": "if (is < best)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ]
+   },
+   {
+    "nazwa": "smugi także tam, gdzie kadr trzyma odbicie",
+    "plik": "packages/engine/src/npr/wet-mirror.ts",
+    "tekst": "* (1.0 - shown) * sky.a",
+    "zamiana": "* sky.a",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-trace.test.ts",
+     "packages/engine/test/wet-beyond.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kabel przy x 354 z powrotem niżej",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+    "tekst": "[354.52, 7.1, -79.84, 354.18, 5.7, -101.2,",
+    "zamiana": "[354.52, 6.8, -79.84, 354.18, 5.3, -101.2,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "y: [5, 6.1] -> y: [5, 6.4]",
+    "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+    "tekst": "y: [5, 6.1]",
+    "zamiana": "y: [5, 6.4]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "frameless: [11, 22] -> frameless: [21, 22]",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+    "tekst": "frameless: [11, 22]",
+    "zamiana": "frameless: [21, 22]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lantern-light.test.ts",
+     "packages/engine/test/lantern-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cool: 0.62 -> cool: 1.86",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+    "tekst": "cool: 0.62",
+    "zamiana": "cool: 1.86",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/lantern-light.test.ts",
+     "packages/engine/test/lantern-look.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wet-beyond.ts:20 argument",
+    "plik": "packages/engine/src/npr/wet-beyond.ts",
+    "tekst": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));",
+    "zamiana": "const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(0) : String(Number(n.toFixed(6))));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/wet-beyond.ts:20 1 → 0",
+     "symbol": "f"
+    }
+   },
+   {
+    "nazwa": "lantern-lines.ts:134 działanie",
+    "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+    "tekst": "  return { a, b, sag: LINE_SAG.least + LINE_SAG.share * Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), lanterns: color === null ? null : LANTERN_COLORS[color]!, hooks, first };",
+    "zamiana": "  return { a, b, sag: LINE_SAG.least - LINE_SAG.share * Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), lanterns: color === null ? null : LANTERN_COLORS[color]!, hooks, first };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/wet-beyond.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/lantern-lines.ts:134 + → -",
+     "symbol": "lineCable"
+    }
+   }
+  ]
+ }
+}

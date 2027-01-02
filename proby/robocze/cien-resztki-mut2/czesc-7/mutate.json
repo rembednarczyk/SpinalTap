@@ -1,0 +1,792 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9bbb4ba7f5409c86fee07aea839f77fd4276b0af",
+ "baseline": {
+  "files": 12,
+  "tests": 132,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wąskie światło do 0,2 w dół",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 123,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/hair-edge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hair-edge.test.ts > the light on hair fades in over three centimetres from the edge, and is none where it would be under three pixels wide: AssertionError: expected [ 1, +0, +0 ] to deeply equal [ 1, NumberCloseTo 0.5 (2 digits), +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "0a56c684b896141f"
+  },
+  {
+   "name": "włosy pliku nieznane",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 36,
+    "unfinished": 32,
+    "failedFiles": [
+     "packages/engine/test/hair-edge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hair-edge.test.ts > the edge of hair with the sun behind it is lit in its own colour, where a cloth is white: AssertionError: expected 3.073840171898989 to be less than 1.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "90c3a1e838a668cb"
+  },
+  {
+   "name": "neon: jasna tkanina gubi rant",
+   "file": "packages/engine/src/npr/figure-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 132,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/sheet-neon-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-neon-pixel.test.ts > the rim in a hollow of the figure stays on light cloth, and is none on dark cloth nor on hair: AssertionError: expected [ false, false, false ] to deeply equal [ true, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "2f57819d03218c8c"
+  },
+  {
+   "name": "reguła postaci od 4 m w górę",
+   "file": "packages/engine/src/npr/figure-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 86,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > a figure's line has its numbers written as the shader wants them: AssertionError: expected '/** Whether the surface at a pixel go…' to contain 'smoothstep(4.0, 5.0, d)'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "b4bb6178193c859d"
+  },
+  {
+   "name": "bufor bez znaku postaci",
+   "file": "packages/engine/src/npr/line-art.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 54,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > the depth and the normals do so in the sheet shading alone: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "dd23405ef33cc0c1"
+  },
+  {
+   "name": "kreska grzywki 0,3 w dół",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 132,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/sheet-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-ink.test.ts > hair over a face of light hair, from a brightness of 0.35 to 0.5, is three tenths as strong: whole, the tips of a white fringe were black teeth: AssertionError: expected [ 1, 0.1, 0.1 ] to deeply equal [ 1, 0.3, 0.3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "0decfb0b884216f4"
+  },
+  {
+   "name": "kosmyk patrzący od oka nieodwrócony",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 38,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/hair-edge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hair-edge.test.ts > the far side of a lock seen through a crack is lit as the locks round it; a cloth's is turned over, and hair's that looks away: AssertionError: expected 0.03594728127912975 to be close to 0.3594728127912975, received difference is 0.32352553151216773, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "7a59ad9e4c017db1"
+  },
+  {
+   "name": "HAIR_BEHIND ×3",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 132,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines that lie behind are 15 cm behind round the hair, 3 mm round glasses, 3 cm round the skin and where they are round the rest: AssertionError: expected -188743.68000000002 to be close to -62914.56, received difference is 125829.12000000002, but expected 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "ad665238450f08c4",
+   "auto": {
+    "constant": "HAIR_BEHIND",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "figure-line.ts:23 warunek 2",
+   "file": "packages/engine/src/npr/figure-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 80,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > the depth and the normals say by the normals' alpha what bones move: a figure 0, all else 1: AssertionError: expected [Function] to throw an error"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "e5108c7dab0824f1"
+  },
+  {
+   "name": "outline.ts:128 warunek",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 38,
+    "unfinished": 32,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines that lie behind are 15 cm behind round the hair, 3 mm round glasses, 3 cm round the skin and where they are round the rest: AssertionError: expected -251658.24 to be close to -62914.56, received difference is 188743.68, but expected 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "7b98b212fae49e07"
+  },
+  {
+   "name": "crowd-puppet.ts:117 działanie",
+   "file": "packages/engine/src/renderer/crowd-puppet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 80,
+    "unfinished": 23,
+    "failedFiles": [
+     "packages/engine/test/crowd.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crowd.test.ts > the crowd in the sheet shading (ADR-0142) has them lean outwards, and not at all on what is a few centimetres thin: AssertionError: expected -0.018832059985727317 to be greater than -0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "094c4080abbe5524"
+  },
+  {
+   "name": "crowd-puppet.ts:258 argument",
+   "file": "packages/engine/src/renderer/crowd-puppet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 37,
+    "unfinished": 36,
+    "failedFiles": [
+     "packages/engine/test/crowd.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crowd.test.ts > the crowd in the sheet shading (ADR-0142) has its hair marked for the light on its edges, and nothing else: AssertionError: expected [ +0 ] to deeply equal [ 0.9 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "b0c7b5ec4a6dfe7c"
+  },
+  {
+   "name": "fringe-shade.ts:127 warunek 2",
+   "file": "packages/engine/src/renderer/fringe-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 12,
+    "tests": 103,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/sheet-head.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-head.test.ts > the line of the lips is drawn 1.1 mm either side of where the mouth begins, and nowhere else: AssertionError: expected [ +0, +0, 128, +0 ] to deeply equal [ +0, +0, 128, 128 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/hair-edge.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-neon-pixel.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/head-steps.test.ts",
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
+   ],
+   "key": "ee81ff8f819beaa2"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Drobne wady nowego cieniowania postaci (ADR-0142): światło krawędzi włosów, linia w szczelinach, obrys skóry w szparach włosów, normalne brył tłumu i praca nad plikiem w krokach",
+  "mutacje": [
+   {
+    "nazwa": "wąskie światło do 0,2 w dół",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "narrow: [0.12, 0.2]",
+    "zamiana": "narrow: [0.12, 0.13]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ]
+   },
+   {
+    "nazwa": "włosy pliku nieznane",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "sheetHair = abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ? 0.0 : 1.0;",
+    "zamiana": "sheetHair = 0.0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ]
+   },
+   {
+    "nazwa": "neon: jasna tkanina gubi rant",
+    "plik": "packages/engine/src/npr/figure-neon.ts",
+    "tekst": "pale * (1.0 - hair)) * own",
+    "zamiana": "0.0) * own",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ]
+   },
+   {
+    "nazwa": "reguła postaci od 4 m w górę",
+    "plik": "packages/engine/src/npr/figure-line.ts",
+    "tekst": "far: [4, 5]",
+    "zamiana": "far: [4.9, 5]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bufor bez znaku postaci",
+    "plik": "packages/engine/src/npr/line-art.ts",
+    "tekst": "    if (options.sheet) markFiguresInDepth();",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kreska grzywki 0,3 w dół",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "over: 0.3 }",
+    "zamiana": "over: 0.1 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kosmyk patrzący od oka nieodwrócony",
+    "plik": "packages/engine/src/npr/toon-shader.ts",
+    "tekst": "<= 0.0 && dot(n, cameraPosition - vWorldPos) > 0.0)) n = -n;",
+    "zamiana": "<= 0.0)) n = -n;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ]
+   },
+   {
+    "nazwa": "HAIR_BEHIND ×3",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "const HAIR_BEHIND = 0.15;",
+    "zamiana": "const HAIR_BEHIND = 0.45;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ],
+    "auto": {
+     "constant": "HAIR_BEHIND",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "figure-line.ts:23 warunek 2",
+    "plik": "packages/engine/src/npr/figure-line.ts",
+    "tekst": "source.split(NORMAL_OUT).length !== 2",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/figure-line.ts:23 source.split(NORMAL_OUT).length !== 2 → false",
+     "symbol": "figureDepthFragment"
+    }
+   },
+   {
+    "nazwa": "outline.ts:128 warunek",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "camera && behind > 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/outline.ts:128 camera && behind > 0 → false",
+     "symbol": "drawSheetLinesBehind"
+    }
+   },
+   {
+    "nazwa": "crowd-puppet.ts:117 działanie",
+    "plik": "packages/engine/src/renderer/crowd-puppet.ts",
+    "tekst": "      const turned = (x: number, z: number): V3 => [n[0] + this.round * x, n[1], n[2] + this.round * z];",
+    "zamiana": "      const turned = (x: number, z: number): V3 => [n[0] - this.round * x, n[1], n[2] + this.round * z];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/crowd-puppet.ts:117 + → -",
+     "symbol": "FigureBuilder"
+    }
+   },
+   {
+    "nazwa": "crowd-puppet.ts:258 argument",
+    "plik": "packages/engine/src/renderer/crowd-puppet.ts",
+    "tekst": "  const hair = rgba(look.colors.hair, CROWD_HAIR);",
+    "zamiana": "  const hair = rgba(look.colors.hair, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/crowd-puppet.ts:258 CROWD_HAIR → 0",
+     "symbol": "head"
+    }
+   },
+   {
+    "nazwa": "fringe-shade.ts:127 warunek 2",
+    "plik": "packages/engine/src/renderer/fringe-shade.ts",
+    "tekst": "inner.has(named(q))",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/hair-edge.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/sheet-neon-pixel.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts",
+     "packages/engine/test/crowd.test.ts",
+     "packages/engine/test/head-steps.test.ts",
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/fringe-shade.ts:127 inner.has(named(q)) → true",
+     "symbol": "lipSteps"
+    }
+   }
+  ]
+ }
+}

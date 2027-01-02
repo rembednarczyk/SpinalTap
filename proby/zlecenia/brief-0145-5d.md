@@ -29,3 +29,16 @@ Poza zakresem: nogi i stopy, prędkości, wysokość oczu i kuca w symulacji, wy
 
 ## Dane, licencja, kolizje
 Tablice klipów osobnym plikiem `*.generated.ts` (NOT_BAKED) i w manifeście `tools/animations`; FBX, klatki i X Bot nie wchodzą do repo, na GitHub, do PR-a ani do kopii. Równolegle: 5b upadki (`death-clips`, `knockdown`), E14j dobycie (`stowage`, `carry-fit`, ręka do kabury). `body-pose.ts` i `cut-blow.ts` są blisko limitu 500 linii: nowy kod w osobnych plikach. Jedna przeglądarka naraz, VITEST_MAX_WORKERS=1, dysku ok. 5 GB.
+
+## Klipy bez broni od użytkownika (02.01, `/root/mixamo/crouch`, Dysk `locomotion/crouch`)
+Mają pierwszeństwo przed klipami z karabinem dla tułowia i rąk, gdy dłonie są puste. Pomiar X Bota:
+| klip | czas | tempo | biodra | tułów od pionu | łokieć | dłonie |
+|---|---|---|---|---|---|---|
+| Crouched Walking | 1,03 s | 1,42 m/s | 0,81-0,93 m | 35-39 st. | 97-125 st. | 0,76-0,93 m nad ziemią, rozstaw 0,66-0,85 m |
+| Crouched Sneaking Left / Right | 1,27 / 1,10 s | 1,06 / 1,13 m/s | 0,70-0,77 m | 22-33 st. | 129-162 st. | rozstaw 1,04-1,14 m, ręce szeroko |
+| Crouching Idle | 2,50 s | stoi | 0,49 m, głowa 0,78 m | 55 st. | 96-135 st. | 0,20-0,35 m, tuż nad ziemią |
+| Standing To Crouched | 0,63 s | do pozy jak w Crouching Idle | 0,98 → 0,50 m | 6-59 st. | 78-140 st. | |
+- Nogi i wysokość bioder zostają z 5a (0,70-0,74 m). Z `Crouched Walking` bierz tułów, barki i ręce względem bioder, fazą kroku zgraną z nogami.
+- Na boki ręce z klipów skradania są bardzo szeroko; zbliż je do szerokości chodu, jeśli wchodzą w ściany albo wyglądają jak balansowanie na linie.
+- Do tyłu klipu bez broni nie ma: ruch rąk z chodu do przodu w odwróconej fazie, pochylenie z klipu z karabinem `walk crouching backward`. Skosy mieszaj.
+- `Crouching Idle` jest o wiele niższy niż kucanie w grze (wysokość oczu zostaje), więc nie przenoś go wprost; może dać układ rąk. Podstawą bezruchu zostaje dzisiejszy klęk z odpoczywającymi dłońmi.

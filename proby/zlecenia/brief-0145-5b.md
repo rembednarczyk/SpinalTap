@@ -25,3 +25,6 @@ Kolumny dziś | nowe, kamera zwykła z boku i z 3/4: cztery kierunki stojąc, dw
 
 ## Kolizje i maszyna
 Porcja 5a (kucanie, `clips/crouch-clips`, `body-pose`) i E14j (ręce, kabury) czekają na decyzje użytkownika: zaczynaj od main, nie od ich gałęzi, i omijaj te pliki poza wejściem w upadek z kucania. Jedna przeglądarka naraz, VITEST_MAX_WORKERS=1, sprzątaj po sobie.
+
+## Uzupełnienie 02.01 ~10:15 (nowy klip od użytkownika)
+Na Dysku doszedł `Crouch Death` (bez broni; kopia `/root/mixamo/crouch/Crouch Death.fbx`): 2,37 s, biodra 0,50 → 0,17 m, niesie 1,03 m, postać pada do tyłu (sprawdź na klatkach). Porównaj go z `death crouching headshot front` (0,97 m) dla śmierci z kucania i weź ten, który lepiej pasuje do kierunku trafienia; oba mogą zostać, każdy na swój kierunek. Dotyczy najbliższej rundy, nie przerywaj rozpoczętej pracy.

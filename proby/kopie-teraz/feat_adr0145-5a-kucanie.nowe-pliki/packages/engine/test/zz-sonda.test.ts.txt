@@ -1,37 +1,52 @@
 import { appendFileSync } from "node:fs";
 import { it } from "vitest";
+import { sampleFeet } from "../src/renderer/clips/crouch-feet";
+import { gaitOf } from "../src/renderer/clips/leg-pose";
+import { tipsOf } from "../src/renderer/toes-up";
+import { ANKLE_L, CROUCHED, DEG, KNEE_L, crouchCourse, goes, jolts, slides } from "./crouch-course";
 const log = (...a: unknown[]): void => appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/sonda.out", a.join(" ") + "\n");
-import type { TransformNode } from "../src/babylon";
-import { legOver } from "../src/renderer/clips/ground";
-import { ROLL_DISTANCE, ROLL_TIME, rollPathAt } from "../../sim/src/world/roll";
-import { bodyJumps } from "./body-jumps";
-import { worldOf } from "./arm-scene";
-const jumps = bodyJumps();
-const G = 20;
-it("s", { timeout: 60000 }, async () => {
-  await jumps.open();
-  const see = (a: any, t: number, name: string) => {
-    const js = a.rig.root.getDescendants(false).filter((q: any) => q.name.includes("J_Bip_")) as TransformNode[];
-    const r = js.map((n) => [worldOf(n).y - a.at.y, n.name.replace(/.*J_Bip_/, "")] as const).sort((p, q) => p[0] - q[0]).slice(0, 2);
-    if (r[0]![0] < -0.012) log(name, t.toFixed(3), r.map(([v, n]) => `${n} ${(100 * v).toFixed(1)}`).join(" "), "boots", (100 * legOver(a.rig, 0).boot).toFixed(1), (100 * legOver(a.rig, 1).boot).toFixed(1));
-  };
-  for (const who of ["seki", "policeman"] as const) {
-    const fps = 30;
-    const a = await jumps.actor(true, who, fps);
-    a.go(0.4, () => ({ speed: 3.5 }));
-    a.go(0.55, (t) => ({ speed: 3.5, air: -G * t, crouch: 1 }));
-    for (let k = 0; k < 39; k++) { a.step({ speed: k / fps < 0.35 ? 1.4 : 3.5, crouch: 1 }); see(a, k / fps, "LAND " + who); }
-    a.leave();
+const n = (v: number, d = 1): string => (100 * v).toFixed(d);
+it("s", { timeout: 120000 }, async () => {
+  if (process.env.CZ?.includes("f")) for (let w = 0; w < 8; w++) for (const side of [0, 1] as const) {
+    const q = Array.from({ length: 30 }, (_, i) => sampleFeet((w * Math.PI) / 4, i / 30));
+    log("F", w * 45, side, "lift", q.map((f) => n(f.lift[side], 1)).join(" "));
+    log("F", w * 45, side, "tip ", q.map((f) => n(f.tip[side], 0)).join(" "));
   }
-  const a = await jumps.actor(true, "seki", 60);
-  a.go(0.4, () => ({ speed: 3.5 }));
-  a.go(0.55, (t) => ({ speed: 3.5, air: -G * t }));
-  a.go(0.67, (t) => ({ speed: t > 1 / 60 - 1e-6 && t < 0.35 ? 1.4 : 3.5 }));
-  for (let k = 0; k < 66; k++) {
-    const t = k / 60, S1 = 1 / 60;
-    const goes = ROLL_DISTANCE * (rollPathAt(t + S1) - rollPathAt(t)) / S1;
-    a.step(t < ROLL_TIME - 1e-6 ? { speed: goes, crouch: Math.min(1, t / 0.12), moves: { roll: t } } : { speed: 3.5, crouch: Math.max(0, 1 - (t - ROLL_TIME) / 0.22) });
-    see(a, t, "DODGE");
+  const c = await crouchCourse();
+  if (process.env.CZ?.includes("t")) {
+    for (const d of [26, 28, 30, 35, 40, 45, 50, 60, 70, 80]) for (const over of [0.1, 0.3, 0.8]) {
+      const f = c.go(60, over + 1, (t) => ({ speed: 0, crouch: 1, yaw: d * DEG * Math.min(1, Math.max(0, (t - 0.2) / over)) }));
+      const end = [0, 1].map((s) => { const [a, b] = [f[0]!.joints[ANKLE_L + s]!, f.at(-1)!.joints[ANKLE_L + s]!]; return ((Math.atan2(b.x, b.z) - Math.atan2(a.x, a.z)) / DEG - d).toFixed(0); });
+      log("T", d, over, "koniec stop za biodrami", end.join(" "));
+    }
+    for (const d of [12, -12]) { const f = c.go(60, 1, (t) => ({ speed: 0, crouch: 1, yaw: t >= 0.2 ? d * DEG : 0 })); log("FLICK", d, n(Math.max(...goes(f, ANKLE_L))), n(Math.max(...goes(f, ANKLE_L + 1)))); }
+    for (const over of [0.6, 1.5]) for (const d of [90, -90]) { const f = c.go(60, over + 1, (t) => ({ speed: 0, crouch: 1, yaw: d * DEG * Math.min(1, Math.max(0, (t - 0.2) / over)) }));
+      const r = f.map((q) => Math.hypot(q.joints[ANKLE_L + 1]!.x, q.joints[ANKLE_L + 1]!.z));
+      const g = goes(f, ANKLE_L + 1).findIndex((v) => v > 0.003);
+      log("TUCK", over, d, "stoi", n(r[0]!), "min", n(Math.min(...r)), "buty", f.slice(g, g + 5).map((q) => n(q.boots[1])).join(" ")); }
   }
-  jumps.close();
+  if (process.env.CZ?.includes("s")) for (const way of [0, 90, 180, 270]) for (const at of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) {
+    const f = c.go(60, at + 1, (t) => ({ speed: t < at ? CROUCHED : 0, crouch: 1, way: way * DEG }), 1.2);
+    const i = f.findIndex((q) => q.t >= at - 1e-6);
+    const g = [0, 1].map((s) => slides(f, ANKLE_L + s).map((v, k) => (k + 1 >= i && v > 0.002 ? k + 1 - i : -1)).filter((v) => v >= 0));
+    const o = [0, 1].map((s) => g[s]!.length ? `${g[s]![0]}-${g[s]!.at(-1)}` : "-");
+    const jj = [0, 1].map((s) => n(Math.max(...jolts(f, KNEE_L + s))));
+    log("S", way, at, "buty przed", n(f[i - 1]!.boots[0]), n(f[i - 1]!.boots[1]), "suwa", o.join(" "), "szczyt", [0, 1].map((s) => n(Math.max(...f.slice(i).map((q) => q.boots[s])))).join(" "), "dno", [0, 1].map((s) => n(Math.min(...f.slice(i).map((q) => q.boots[s])), 2)).join(" "), "kolano", jj.join(" "));
+  }
+  if (process.env.CZ?.includes("k")) for (const d of [90, -90]) { const f = c.go(60, 1.6, (t) => ({ speed: 0, crouch: 1, yaw: d * DEG * Math.min(1, Math.max(0, (t - 0.2) / 0.6)) }));
+    for (const s of [0, 1]) log("K", d, s, f.slice(10, 52).filter((_, i) => i % 3 === 0).map((q) => `${n(Math.hypot(q.joints[ANKLE_L + s]!.x - c.at.x, q.joints[ANKLE_L + s]!.z - c.at.z), 0)}/${n(Math.hypot(q.joints[KNEE_L + s]!.x - c.at.x, q.joints[KNEE_L + s]!.z - c.at.z), 0)}`).join(" ")); }
+  if (process.env.CZ?.includes("p")) {
+    const { crouchCourse: cc } = await import("./crouch-course");
+    for (const who of [{ kind: "enemy", preset: "corpo", look: 5 }, { kind: "npc", preset: "civilian", cast: "ume", umbrella: false }]) { const q = await cc(who as never);
+      for (const way of [0, 90, 270]) for (const at of [0.1, 0.25, 0.4]) { const f = q.go(60, at + 1, (t) => ({ speed: t < at - 1e-6 ? CROUCHED : 0, crouch: 1, way: way * DEG }), 1.2); const i = Math.round(at * 60);
+        log("P", who.preset, q.rig.root.scaling.y.toFixed(3), way, at, "stopy", [0, 1].map((s) => n(Math.max(...slides(f, ANKLE_L + s).slice(i)))).join(" "), "kolana", [0, 1].map((s) => n(Math.max(...jolts(f, KNEE_L + s).slice(i - 1)))).join(" "), "dno", n(Math.min(...f.flatMap((v) => v.boots)), 2)); }
+      q.close(); }
+  }
+  if (process.env.CZ?.includes("g")) {
+    for (const v of [2.9, 3.1, 3.25, 3.4, 3.6, 4]) { c.go(60, 0.5, () => ({ speed: v, crouch: 1 })); log("G", v, tipsOf(c.rig).w.toFixed(3)); }
+    for (const d of [20, 27, 30, 60]) { const r: string[] = []; c.go(60, 0.2, (t) => ({ speed: CROUCHED, crouch: 1, way: t < -1e-6 ? 0 : d * DEG })); 
+      c.go(60, 0, () => ({ speed: CROUCHED, crouch: 1, way: 0 })); 
+      for (let i = 0; i < 9; i++) { c.step({ speed: CROUCHED, crouch: 1, way: d * DEG }, 1 / 60); const g = gaitOf(c.rig)!; r.push(`${(g.heading / DEG).toFixed(1)}/${(g.phase % 1).toFixed(3)}`); } log("G", d, r.join(" ")); }
+  }
+  c.close();
 });
