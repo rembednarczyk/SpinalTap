@@ -1,11 +1,12 @@
 import { GARMENT_CATALOG } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Vector3 } from "../src/babylon";
+import { Matrix, Quaternion, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type FigurePart, type FigureShape, figureFacts, figureShape, headAt } from "../src/renderer/character-inspect";
 import { CharacterViews } from "../src/renderer/character-views";
+import { toonSourceOf } from "../src/renderer/model-library";
 import { RendererStats, type RendererStatsDeps } from "../src/renderer/renderer-stats";
 import { disposeModelScenes, modelScene, readModelFile } from "./game-models";
 
@@ -18,12 +19,12 @@ afterEach(() => {
 
 const AT = { position: { x: 5, y: 0, z: 2 }, yaw: 0, pitch: 0, speed: 0 };
 
-const dressed = async (kind: "npc" | "enemy" = "npc") => {
+const dressed = async (kind: "npc" | "enemy" = "npc", sheet?: boolean) => {
   vi.stubGlobal("fetch", (url: string) => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(readModelFile(url).slice().buffer) }));
   const scene = modelScene();
   const views = new CharacterViews({
     scene,
-    materials: new ToonMaterials(scene),
+    materials: new ToonMaterials(scene, undefined, null, undefined, true, sheet),
     shadow: { addCaster: () => undefined } as unknown as MoonShadow,
     camera: { camera: { position: new Vector3(2, 1.6, 2) } } as unknown as CameraRig,
     cameraTarget: () => (kind === "npc" ? 1 : null),
@@ -133,6 +134,30 @@ describe("a dressed character's geometry", () => {
         const { volume, agree } = facingOf(p);
         expect(volume).toBeGreaterThan(0);
         expect(agree).toBeGreaterThan(0.98);
+      }
+    }
+  });
+
+  it("has the file's own normals in either pose, whatever the shading lights the head by (ADR-0142)", async () => {
+    const [now, before] = [(await dressed("npc", true)).worn, (await dressed("npc", false)).worn];
+    const face = (w: typeof now) => w.model.meshes.find((m) => m.name.startsWith(`${w.model.prefix}Face`) && toonSourceOf(m)?.source.tone === "face")!;
+    expect(face(now).getVerticesData("normal")).not.toEqual(face(before).getVerticesData("normal"));
+    for (const pose of ["bind", "posed"] as const) {
+      const [a, b] = [figureShape(now, pose), figureShape(before, pose)];
+      expect(a.parts.map((p) => p.name)).toEqual(b.parts.map((p) => p.name));
+      a.parts.forEach((p, i) => expect(p.normals, `${pose} ${p.name}`).toEqual(b.parts[i]!.normals));
+      if (pose === "bind") {
+        // As the file has them, in the root's frame: the rig's pose turns nothing.
+        const mesh = before.model.meshes.find((m) => m.name === `${before.model.prefix}${b.parts[0]!.name}`)!, first = mesh.getIndices()![0]!, q = before.model.root.rotationQuaternion ?? Quaternion.FromEulerVector(before.model.root.rotation);
+        const filed = Vector3.TransformNormal(Vector3.FromArray(mesh.getVerticesData("normal")!, 3 * first), Matrix.Compose(before.model.root.scaling, q, Vector3.Zero())).normalize();
+        expect([...b.parts[0]!.normals.slice(0, 3)]).toEqual(filed.asArray().map((v) => expect.closeTo(v, 5)));
+      }
+      if (pose === "posed") {
+        // Turned by the bones, as what is drawn.
+        const mesh = before.model.meshes.find((m) => m.name === `${before.model.prefix}${b.parts[0]!.name}`)!, first = mesh.getIndices()![0]!;
+        const drawn = Vector3.TransformNormal(Vector3.FromArray(mesh.getNormalsData(true, true)!, 3 * first), mesh.getWorldMatrix()).normalize();
+        expect([...b.parts[0]!.normals.slice(0, 3)]).toEqual(drawn.asArray().map((v) => expect.closeTo(v, 5)));
+        expect(Math.abs(drawn.x - mesh.getVerticesData("normal")![3 * first]!)).toBeGreaterThan(1e-4);
       }
     }
   });
