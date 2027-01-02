@@ -20,6 +20,7 @@ const PLAYER: BootParams = {
   models: "./models/manifest.json",
   look: null,
   sheetShading: true,
+  pixels: null,
   textures: null,
   crowdTrial: null,
   cost: null,
@@ -71,6 +72,22 @@ describe("bootParams", () => {
     expect(bootParams("?tekstury=ktx2")).toEqual({ ...PLAYER, textures: "light" });
     expect(bootParams("?tekstury=zwykle")).toEqual({ ...PLAYER, textures: "standard" });
     for (const none of ["?tekstury=", "?tekstury=png", "?tekstury=constructor", "?ktx2"]) expect(bootParams(none).textures, none).toBeNull();
+  });
+
+  it("takes the share of pixels and the way of the trial of fewer (ADR-0079 K2), drawn up to today's size where no way is named", () => {
+    expect(bootParams("?piksele=0.85")).toEqual({ ...PLAYER, pixels: { share: 0.85, way: "upscale" } });
+    for (const share of [1, 0.85, 0.7]) {
+      expect(bootParams(`?piksele=${share},skala`).pixels).toEqual({ share, way: "upscale" });
+      expect(bootParams(`?piksele=${share},zwykle`).pixels).toEqual({ share, way: "plain" });
+    }
+    // With the measurement it is for.
+    expect(bootParams("?koszt=moc&piksele=0.85")).toMatchObject({ cost: { run: "power" }, pixels: { share: 0.85, way: "upscale" } });
+  });
+
+  it("takes a mistyped share or way as none: the player's picture, not another share's", () => {
+    for (const none of ["", "0.6", "0.5", "0,85", "85", "0.850", "1.0", "skala", "0.85,", "0.85,ostro", "0.85,upscale", "0.85,toString", "0.85,skala,zwykle", "0.85,skala,"]) expect(bootParams(`?piksele=${none}`), none).toEqual(PLAYER);
+    // The reference still is compared pixel by pixel.
+    expect(bootParams("?reference&piksele=0.85").pixels).toBeNull();
   });
 
   it("measures the crowd trial on today's textures unless the address names others, so the measurements compare", () => {

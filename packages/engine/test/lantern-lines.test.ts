@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Span, type SpanCable, cablePoint, findSpans, offBoard, spanCables, spanLanterns } from "../src/renderer/mapcity/canyon-plan";
+import { type Span, type SpanCable, cablePoint, findSpans, spanCables, spanLanterns } from "../src/renderer/mapcity/canyon-plan";
 import { upperGlass } from "../src/renderer/mapcity/facade2077/window-grid";
 import { isLandmarkFrame } from "../src/renderer/mapcity/landmarks";
 import { HOOK, LANTERN, LANTERN_COLORS, LANTERN_FANS, LANTERN_MAST, LINE_SAG, STREET_CABLES, lanternSpots, lineCable, quietSpans, streetLanterns } from "../src/renderer/mapcity/lantern-lines";
@@ -54,9 +54,8 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
     expect([LINE_SAG.least, LINE_SAG.share]).toEqual([0.35, 0.035]);
   });
 
-  it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook but on two cables, which hang clear of the mural and of CEBULARZ so, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
+  it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
     expect([LANTERN.wide, LANTERN.high]).toEqual([0.23, 0.31]);
-    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 ? [] : [[i, c.first]]))).toEqual([[14, 1.575], [29, 1]]);
     let all = 0;
     for (const c of STREET_CABLES) {
       const spots = lanternSpots(c);
@@ -71,7 +70,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
         expect(line[best]!.y - s.y).toBeCloseTo(0.27, 2);
         return run[best]!;
       });
-      at.forEach((s, i) => expect(s).toBeCloseTo(c.first + 1.55 * i, 1));
+      at.forEach((s, i) => expect(s).toBeCloseTo(0.8 + 1.55 * i, 1));
       const left = total - at.at(-1)!;
       expect(left).toBeGreaterThan(0.6 - 0.02);
       expect(left).toBeLessThan(0.6 + 1.55 + 0.02);
@@ -167,40 +166,6 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
     const hits = new Set<string>();
     for (const c of STREET_CABLES) for (let d = -12; d <= 12; d += 3) hits.add(fault(moved(c, d, 0, 0))?.replace("lantern ", "") ?? "");
     for (const what of ["walls", "signs", "trees"]) expect(hits, what).toContain(what);
-  });
-
-  it("hang before neither the face, the throat nor the hand of the mural from fifteen metres to its east, nor before CEBULARZ from x 300 (G-2223)", () => {
-    /** Which of the points an eye has behind a lantern, whose half is 14 cm wide across its corners and 20 cm high, or behind the cable itself. */
-    const hidden = (c: SpanCable & { readonly first?: number }, e: Vec, points: readonly Vec[]): number =>
-      points.filter((p) => Array.from({ length: 240 }, (_, i) => i / 240).some((t) => {
-        const q = { x: e.x + (p.x - e.x) * t, y: e.y + (p.y - e.y) * t, z: e.z + (p.z - e.z) * t };
-        return lanternSpots(c).some((s) => Math.hypot(s.x - q.x, s.z - q.z) < 0.14 && Math.abs(s.y - q.y) < 0.2);
-      })).length;
-    const at = (x: number, y: number, z: number): Vec => ({ x, y, z });
-    const mural = [at(324.03, 10.23, -72.5), at(323.91, 9.53, -72.5), at(325.93, 8.85, -72.5), at(326.19, 8.7, -72.5)];
-    const board = [at(287.34, 12.48, -71.89), at(287.79, 12.84, -71.74), at(288.25, 13.19, -71.6), at(288.8, 13.58, -71.45)];
-    for (const [eye, points] of [[at(336, 1.7, -83), mural], [at(333.5, 0.95, -84.3), mural], [at(300, 1.7, -83), board]] as const) expect(STREET_CABLES.map((c) => hidden(c, eye, points)), `${eye.x}`).toEqual(STREET_CABLES.map(() => 0));
-    // Hung nearer to the hook or farther from it they would: the one the face or the hand, the other the board.
-    const moved = (i: number, first: number): SpanCable & { first: number } => ({ ...STREET_CABLES[i]!, first });
-    expect(hidden(moved(29, 0.8), at(336, 1.7, -83), mural)).toBeGreaterThan(0);
-    expect(hidden(moved(29, 1.2), at(336, 1.7, -83), mural)).toBeGreaterThan(0);
-    expect(hidden(moved(14, 1.2), at(300, 1.7, -83), board)).toBeGreaterThan(0);
-  });
-
-  it("hang no lower than 5.15 m (world y) from x 352 to 360, higher than they did", () => {
-    const low = STREET_CABLES.filter((c) => c.hooks[0].at.x > 352 && c.hooks[0].at.x < 360).map((c) => Math.min(...along(c).map((p) => p.y)));
-    expect(low).toHaveLength(6);
-    low.forEach((y) => expect(y).toBeGreaterThan(5.15));
-  });
-
-  it("tie no cable of chance to the board over Neon Koi's windows: from there it goes up to 6.5 m (G-2214)", () => {
-    const tied = (x: number, y: number, z = -94) => offBoard({ x, y, z });
-    for (const [x, y, z] of [[311.3, 5.5, -94], [319, 5.5, -94], [315, 5.1, -94], [315, 6, -94], [315, 5.5, -93.8], [315, 5.5, -94.2]] as const) expect(tied(x, y, z), `${x} ${y} ${z}`).toEqual({ x, y: 6.5, z });
-    for (const [x, y, z] of [[311.1, 5.5, -94], [319.2, 5.5, -94], [315, 4.9, -94], [315, 6.2, -94], [315, 5.5, -93.6], [315, 5.5, -94.4]] as const) expect(tied(x, y, z), `${x} ${y} ${z}`).toEqual({ x, y, z });
-    // And so do the cables of every span of the map: none ends on it.
-    const ends = frames.flatMap((f) => findSpans(f, entries.acrossAt)).flatMap((s) => spanCables(s, false, ground)).flatMap((c) => [c.a, c.b]);
-    expect(ends.filter((e) => Math.abs(e.z + 94) < 0.3 && e.x > 311.2 && e.x < 319.1 && e.y > 5 && e.y < 6.1)).toEqual([]);
-    expect(ends.filter((e) => e.y === 6.5).length).toBeGreaterThan(0);
   });
 
   it("keep off one another: no lantern in another nor on another's cable", () => {

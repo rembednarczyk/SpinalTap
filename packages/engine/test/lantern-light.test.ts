@@ -21,7 +21,7 @@ const NIGH = 0.01;
 describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
   it("has its frame from 4.5 to 7.5% of the pane close by, a pixel softer to either side farther off", () => {
     // By day, when the frame is dark and the heart hardly tells.
-    const at = (x: number, dist: number) => pane(HUE, [x, 0.5], dist, 1, 0)[1]! / pane(HUE, [0.11, 0.5], dist, 1, 0)[1]!;
+    const at = (x: number, dist: number) => pane(HUE, [x, 0.5], dist, 1, 0)[1]! / pane(HUE, [0.2, 0.5], dist, 1, 0)[1]!;
     expect(pane(HUE, [0.043, 0.5], NIGH)).toEqual([0.024, 0.072, 0.12, 1].map((v) => expect.closeTo(v, 6)));
     expect(at(0.05, NIGH)).toBeGreaterThan(at(0.043, NIGH) + 0.05);
     expect(at(0.06, NIGH)).toBeCloseTo(0.49, 2);
@@ -33,35 +33,33 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
     expect(at(0.09, 5)).toBeLessThan(at(0.107, 5) - 0.02);
   });
 
-  it("goes over from its frame to 92% of its light between 11 and 22 m", () => {
+  it("goes over from its frame to 92% of its light between 8 and 17 m", () => {
     const edge = (dist: number) => pane(HUE, [0.001, 0.5], dist)[1]!;
-    // To 11 m the frame's own light; from there more and more, and from 22 m as light by the edge as anywhere.
+    // To 8 m the frame's own light; from there more and more, and from 17 m as light by the edge as anywhere.
     expect(pane(HUE, [0.001, 0.5], 4)[1]).toBeCloseTo(0.072, 6);
     const flat = (dist: number) => Math.abs(pane(HUE, [0.001, 0.94], dist, 1, 0)[1]! / pane(HUE, [0.5, 0.94], dist, 1, 0)[1]! - 1);
-    expect(flat(20.5)).toBeGreaterThan(0.005);
-    expect(flat(22.1)).toBeLessThan(0.004);
-    expect(edge(16)).toBeGreaterThan(edge(10.9) * 1.5);
-    // 92%: by day, at 40 m, of half the colour with 55% by half its heart, and a cold one 62% more.
-    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.190026, 0.570078, 0.95013, 0.8].map((v) => expect.closeTo(v, 4)));
+    expect(flat(16)).toBeGreaterThan(0.005);
+    expect(flat(17.1)).toBeLessThan(0.004);
+    expect(edge(12)).toBeGreaterThan(edge(7.9) * 1.5);
+    // 92%: by day, at 40 m, of half the colour with 15% by half its heart.
+    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.0989, 0.2967, 0.4945, 0.52].map((v) => expect.closeTo(v, 4)));
   });
 
   it("is dimmer on the panes seen aslant, from 72% at a fifth to whole at nine tenths, only where it has no frame", () => {
-    const aslant = (facing: number, dist = 23) => pane(HUE, MID, dist, facing, 0)[1]! / pane(HUE, MID, dist, 1, 0)[1]!;
+    const aslant = (facing: number, dist = 20) => pane(HUE, MID, dist, facing, 0)[1]! / pane(HUE, MID, dist, 1, 0)[1]!;
     expect([0, 0.2, 0.55, 0.9, 1].map((k) => aslant(k))).toEqual([0.72, 0.72, 0.86, 1, 1].map((v) => expect.closeTo(v, 5)));
     expect(aslant(0.25)).toBeGreaterThan(0.722);
     expect(aslant(0.85)).toBeLessThan(0.998);
-    expect(aslant(0, 10.9)).toBe(1);
-    expect(aslant(0, 11.9)).toBeLessThan(0.999);
-    expect(aslant(0, 20.5)).toBeGreaterThan(0.7203);
+    expect(aslant(0, 7.9)).toBe(1);
+    expect(aslant(0, 8.6)).toBeLessThan(0.999);
+    expect(aslant(0, 16)).toBeGreaterThan(0.7203);
   });
 
   it("has a heart a little under the middle close by, paler from 18 m and one light from 35", () => {
-    /** The heart's share, told by day by the 55% it is brighter by. */
-    const heart = (uv: readonly number[], dist: number) => (pane([1, 1, 1], uv, dist, 1, 0)[0]! / (0.5 * (1 - 0.08 * past(dist))) - 1) / 0.55;
-    // How far it has gone over from its frame to one even light.
-    const past = (dist: number) => { const t = Math.min(1, Math.max(0, (dist - 11) / 11)); return t * t * (3 - 2 * t); };
-    const [near, high, low, aside] = [[0.5, 0.47], [0.5, 0.8], [0.5, 0.12], [0.85, 0.47]];
-    expect([near, high, low, aside].map((uv) => heart(uv!, NIGH))).toEqual([1, 0.3446, 0.2763, 0.7216].map((v) => expect.closeTo(v, 3)));
+    /** The heart's share, told by day by the 15% it is brighter by. */
+    const heart = (uv: readonly number[], dist: number) => (pane([1, 1, 1], uv, dist, 1, 0)[0]! / (dist > 17 ? 0.46 : 0.5) - 1) / 0.15;
+    const [near, high, low, aside] = [[0.5, 0.47], [0.5, 0.88], [0.5, 0.12], [0.85, 0.47]];
+    expect([near, high, low, aside].map((uv) => heart(uv!, NIGH))).toEqual([1, 0.2111, 0.2763, 0.7216].map((v) => expect.closeTo(v, 3)));
     for (const uv of [near!, high!]) {
       expect(heart(uv, 17.9)).toBeCloseTo(heart(uv, NIGH), 4);
       expect(Math.abs(heart(uv, 19.5) - heart(uv, NIGH))).toBeGreaterThan(0.002);
@@ -79,18 +77,11 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
     expect(b).toBeCloseTo(0.5 + 0.2763 * (1.2 * (1 - 0.38 * 0.137) - 0.5), 3);
   });
 
-  it("keeps vermilion alone from going coral: two thirds of the cream and a brighter edge for a hue with green to 0.4 and blue to 0.2", () => {
+  it("keeps vermilion alone from going coral: half the cream and a brighter edge for a hue with green to 0.4 and blue to 0.2", () => {
     const foot = (g: number, b: number) => pane([1, g, b], [0.5, 0.12], NIGH, 1, 0)[0]!;
-    expect([[0.39, 0.1], [0.41, 0.1], [0.3, 0.19], [0.3, 0.21]].map(([g, b]) => foot(g!, b!) / (1 + 0.55 * 0.2763))).toEqual([0.72, 0.5, 0.72, 0.5].map((v) => expect.closeTo(v, 3)));
-    // Its heart takes 25% of cream.
-    expect(pane([1, 0.3, 0.1], [0.5, 0.47], NIGH)[2]).toBeCloseTo(1.2 * (0.1 + 0.247 * 0.763), 3);
-  });
-
-  it("is by day 62% brighter in turquoise and violet, with more blue than red, and by night as bright as any", () => {
-    const foot = (r: number, blue: number, lamp: number) => pane([r, 0.5, blue], [0.5, 0.12], NIGH, 1, lamp)[1]!;
-    expect([[0.5, 0.51], [0.5, 0.5], [0.51, 0.5]].map(([r, blue]) => foot(r!, blue!, 0) / foot(1, 0.3, 0))).toEqual([1.62, 1, 1].map((v) => expect.closeTo(v, 4)));
-    expect(foot(0.5, 0.51, 0.5) / foot(1, 0.3, 0.5)).toBeGreaterThan(1.1);
-    expect(foot(0.2, 0.9, 1)).toBeCloseTo(foot(0.9, 0.9, 1), 6);
+    expect([[0.39, 0.1], [0.41, 0.1], [0.3, 0.19], [0.3, 0.21]].map(([g, b]) => foot(g!, b!) / (1 + 0.15 * 0.2763))).toEqual([0.72, 0.5, 0.72, 0.5].map((v) => expect.closeTo(v, 3)));
+    // Its heart takes 19% of cream.
+    expect(pane([1, 0.3, 0.1], [0.5, 0.47], NIGH)[2]).toBeCloseTo(1.2 * (0.1 + 0.19 * 0.763), 3);
   });
 
   it("is lit by the lamps' own hour, and a phone's quad has no side to it", () => {

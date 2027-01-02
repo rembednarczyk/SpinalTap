@@ -1,0 +1,637 @@
+{
+  "opis": "ADR-0145 etap 5a (G-2361): kucanie w ośmiu kierunkach, obrót w miejscu z krokami i zatrzymanie z chodu. Stałe w tablicach i podłączenia; resztę dokładają --auto-progi i --auto-linie.",
+  "testy": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "DRAGS w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+      "tekst": "const DRAGS = [0.6, 1.8] as const;",
+      "zamiana": "const DRAGS = [0.2, 0.6] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DRAGS w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+      "tekst": "const DRAGS = [0.6, 1.8] as const;",
+      "zamiana": "const DRAGS = [1.8, 5.4] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "REACHES w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+      "tekst": "const REACHES = [0.93, 0.985] as const;",
+      "zamiana": "const REACHES = [0.8, 0.85] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "REACHES w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-feet.ts",
+      "tekst": "const REACHES = [0.93, 0.985] as const;",
+      "zamiana": "const REACHES = [0.999, 0.9999] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "HOLD w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const HOLD = (25 * Math.PI) / 180;",
+      "zamiana": "const HOLD = (15 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "HOLD w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const HOLD = (25 * Math.PI) / 180;",
+      "zamiana": "const HOLD = (40 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LAG w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const LAG = (72 * Math.PI) / 180;",
+      "zamiana": "const LAG = (36 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LAG w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const LAG = (72 * Math.PI) / 180;",
+      "zamiana": "const LAG = (120 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TO_COME w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const TO_COME = (60 * Math.PI) / 180;",
+      "zamiana": "const TO_COME = (20 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TO_COME w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const TO_COME = (60 * Math.PI) / 180;",
+      "zamiana": "const TO_COME = (150 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "AHEAD_MOST w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const AHEAD_MOST = (20 * Math.PI) / 180;",
+      "zamiana": "const AHEAD_MOST = (4 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "AHEAD_MOST w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const AHEAD_MOST = (20 * Math.PI) / 180;",
+      "zamiana": "const AHEAD_MOST = (60 * Math.PI) / 180;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TAKES w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const TAKES = [0.33, 0.18] as const;",
+      "zamiana": "const TAKES = [0.165, 0.09] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TAKES w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const TAKES = [0.33, 0.18] as const;",
+      "zamiana": "const TAKES = [0.6, 0.36] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LIFT obrotu w dół",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const LIFT = [0.045, 0.065] as const;",
+      "zamiana": "const LIFT = [0.03, 0.04] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LIFT obrotu w górę",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const LIFT = [0.045, 0.065] as const;",
+      "zamiana": "const LIFT = [0.065, 0.09] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "GOES: tylny but rusza od razu",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const GOES = [[0, 1], [0.04, 0.86]] as const;",
+      "zamiana": "const GOES = [[0, 1], [0, 1]] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CROUCHED_RUN w dół",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const CROUCHED_RUN = [3, 3.5] as const;",
+      "zamiana": "const CROUCHED_RUN = [1, 1.5] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CROUCHED_RUN w górę",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const CROUCHED_RUN = [3, 3.5] as const;",
+      "zamiana": "const CROUCHED_RUN = [9, 10] as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ANOTHER_WAY w dół",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const ANOTHER_WAY = 0.5;",
+      "zamiana": "const ANOTHER_WAY = 0.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ANOTHER_WAY w górę",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const ANOTHER_WAY = 0.5;",
+      "zamiana": "const ANOTHER_WAY = 3.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "na boki kroki z klipu, bez zatrzymanej stopy",
+      "plik": "packages/engine/src/renderer/clips/crouch-walk.ts",
+      "tekst": "  planted(CROUCH_LEGS.crouchToRight),",
+      "zamiana": "  CROUCH_LEGS.crouchToRight,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "w lewo kroki z klipu, bez zatrzymanej stopy",
+      "plik": "packages/engine/src/renderer/clips/crouch-walk.ts",
+      "tekst": "  planted(CROUCH_LEGS.crouchToLeft),",
+      "zamiana": "  CROUCH_LEGS.crouchToLeft,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "KNEELS w dół",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const KNEELS = { slow: 0.3, within: 0.2, steady: 0.1 } as const;",
+      "zamiana": "const KNEELS = { slow: 0.01, within: 0.01, steady: 0.1 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "KNEELS w górę",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const KNEELS = { slow: 0.3, within: 0.2, steady: 0.1 } as const;",
+      "zamiana": "const KNEELS = { slow: 0.3, within: 2, steady: 1 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "śmierć: noga dowolną stroną",
+      "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+      "tekst": "  if (cut) cut.legs ??=",
+      "zamiana": "  if (cut && rig.dying < 0) cut.legs ??=",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrót bez kroków",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "  stepRound(rig, dt, kneelShown(rig) * left);",
+      "zamiana": "  stepRound(rig, dt, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "chód bez wysokości z klipu",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "  treadCrouched(rig, dt, goesOver(rig) ? 0 : low * (1 - kneelShown(rig)));",
+      "zamiana": "  treadCrouched(rig, dt, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stopy bez prędkości przy zatrzymaniu",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "  if (!stops) followFeet(rig, dt, low > 0 && speed > 0);",
+      "zamiana": "  if (!stops) followFeet(rig, dt, false);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STANDS 0.45",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const STANDS = 0.9;",
+      "zamiana": "const STANDS = 0.45;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STANDS 2.7",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const STANDS = 0.9;",
+      "zamiana": "const STANDS = 2.7;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STOP_FADE 0.15",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const STOP_FADE = 0.3;",
+      "zamiana": "const STOP_FADE = 0.15;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STOP_FADE 0.9",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const STOP_FADE = 0.3;",
+      "zamiana": "const STOP_FADE = 0.9;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SHORT_READY 0.475",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const SHORT_READY = 0.95;",
+      "zamiana": "const SHORT_READY = 0.475;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SHORT_READY 2.85",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const SHORT_READY = 0.95;",
+      "zamiana": "const SHORT_READY = 2.85;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "WOUND 0.3",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const WOUND = 0.6;",
+      "zamiana": "const WOUND = 0.3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "WOUND 1.8",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const WOUND = 0.6;",
+      "zamiana": "const WOUND = 1.8;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "FALLS 3",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const FALLS = 6;",
+      "zamiana": "const FALLS = 3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "FALLS 18",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const FALLS = 6;",
+      "zamiana": "const FALLS = 18;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "OFF 0.5e-3",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const OFF = 1e-3;",
+      "zamiana": "const OFF = 0.5e-3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "OFF 3e-3",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const OFF = 1e-3;",
+      "zamiana": "const OFF = 3e-3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "JOINTS 12",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "const JOINTS = 13;",
+      "zamiana": "const JOINTS = 12;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ręce cięcia jak reszta",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "i < ARMS_FROM ? w : arms",
+      "zamiana": "true ? w : arms",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klęk także z chodu na stojąco",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "kneelsNow(rig, speed, dt, c >= 0.5 && left",
+      "zamiana": "kneelsNow(rig, speed, dt, true && left",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/gait-changes.test.ts",
+        "packages/engine/test/blow-changes.test.ts",
+        "packages/engine/test/stagger-again.test.ts",
+        "packages/engine/test/stop-cast.test.ts",
+        "packages/engine/test/stop-steps.test.ts",
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "IN_AIR 0.015 (wybór stopy, która rusza pierwsza, gdy obie są prawie na ziemi; oba przebiegi są gładkie)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "const IN_AIR = 0.03;",
+      "zamiana": "const IN_AIR = 0.015;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "IN_AIR 0.09 (wybór stopy, która rusza pierwsza, gdy obie są prawie na ziemi; oba przebiegi są gładkie)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "const IN_AIR = 0.03;",
+      "zamiana": "const IN_AIR = 0.09;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "SWINGS_BY 0.03 (przebieg kolana inny o mniej niż 0,7 cm na klatkę)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "const SWINGS_BY = 0.06;",
+      "zamiana": "const SWINGS_BY = 0.03;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "SWINGS_BY 0.18 (przebieg kolana inny o mniej niż 0,7 cm na klatkę)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "const SWINGS_BY = 0.06;",
+      "zamiana": "const SWINGS_BY = 0.18;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "AHEAD 0.005 (krok ilorazu różnicowego)",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const AHEAD = 0.01;",
+      "zamiana": "const AHEAD = 0.005;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "AHEAD 0.03 (krok ilorazu różnicowego)",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const AHEAD = 0.01;",
+      "zamiana": "const AHEAD = 0.03;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "ON_ITS_WAY 0.4 (jak IN_AIR)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "const ON_ITS_WAY = 0.8;",
+      "zamiana": "const ON_ITS_WAY = 0.4;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "FOLLOWS 0.42 (druga stopa i tak rusza po HOLD; 36 obrotów bez różnicy)",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "const FOLLOWS = 0.14;",
+      "zamiana": "const FOLLOWS = 0.42;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "KNEES_AHEAD 0.075 (połowa też trzyma kolano z przodu; ×3 pada)",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const KNEES_AHEAD = 0.15;",
+      "zamiana": "const KNEES_AHEAD = 0.075;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "klęk od razu bez klatki klipu (bez klatki następna linia i tak zeruje)",
+      "plik": "packages/engine/src/renderer/clips/crouch-clips.ts",
+      "tekst": "  if (f && now) s.w = standing;",
+      "zamiana": "  if (true && now) s.w = standing;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "but przechylony zawsze (płaski but daje tę samą wysokość)",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "tipped: tipsOf(rig).w > 0 ?",
+      "zamiana": "tipped: true ?",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "dwa razy ten sam but (w kroku stoi zawsze choć jeden i różnica znika w przejściu)",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "-Math.min(bootLow(rig, 0), bootLow(rig, 1))",
+      "zamiana": "-Math.min(bootLow(rig, 1), bootLow(rig, 1))",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "pełne przechylenie też nad ziemią (stopa kroku jest już ustawiona na wysokość z klipu)",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "  if (w >= 1) return to;",
+      "zamiana": "  if (true) return to;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "wysokość po przechyleniu bez przechylenia (różnica 0,2 cm w 1 z 24 zatrzymań)",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "foot.ankle + bootUnder(s, to), foot",
+      "zamiana": "foot.ankle + bootUnder(s, 0), foot",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "biodra bez wysokości (odejmuje się z obu stron)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "new Vector3(0, rig.legL.position.y, 0)",
+      "zamiana": "new Vector3(0, 0, 0)",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "skala 1 (wszystkie postacie gry mają skalę 1)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "scale: Math.abs(rig.root.scaling.y) || 1",
+      "zamiana": "scale: 1",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "stopy poza chodem zostają (pierwsza klatka chodu i tak je nadpisuje)",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "    walks.delete(rig);\n",
+      "zamiana": "",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "pusty wpis (jak brak wpisu)",
+      "plik": "packages/engine/src/renderer/toes-up.ts",
+      "tekst": "  else if (w > 0) tips.set(rig, { tip, w });",
+      "zamiana": "  else if (true) tips.set(rig, { tip, w });",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "OVER_BY w dół",
+      "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+      "tekst": "const OVER_BY = 0.45;",
+      "zamiana": "const OVER_BY = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/roll-landing.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przewrót z krokiem w kucki",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "goesOver(rig) ? 0 : low",
+      "zamiana": "false ? 0 : low",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/roll-landing.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przewrót z nogami kroku",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "goesOver(rig) ? 0 : treads",
+      "zamiana": "false ? 0 : treads",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/roll-landing.test.ts"
+      ]
+    },
+    {
+      "nazwa": "OVER_BY 0.7 (do tej chwili przewrót zakrywa nogi w całości)",
+      "plik": "packages/engine/src/renderer/clips/roll-at.ts",
+      "tekst": "const OVER_BY = 0.45;",
+      "zamiana": "const OVER_BY = 0.7;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "kolano: początek sumy",
+      "plik": "tools/animations/src/clip-math.ts",
+      "tekst": "sum + v * unit[i]!, 0);",
+      "zamiana": "sum + v * unit[i]!, 1);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/animations/test/turn-math.test.ts",
+        "tools/animations/test/clip-math.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kolano: bez długości",
+      "plik": "tools/animations/src/clip-math.ts",
+      "tekst": "(Math.hypot(...out) || 1)",
+      "zamiana": "(false || 1)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/animations/test/turn-math.test.ts",
+        "tools/animations/test/clip-math.test.ts"
+      ]
+    },
+    {
+      "nazwa": "równe tempo bez klatek",
+      "plik": "tools/animations/src/clip-math.ts",
+      "tekst": "  const travel = [0, 2].map((a) => raw.hipsEnd[a]! - raw.hips[a]!);",
+      "zamiana": "  const travel = [0, 2].map(() => 0);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/animations/test/turn-math.test.ts",
+        "tools/animations/test/clip-math.test.ts"
+      ]
+    }
+  ]
+}
