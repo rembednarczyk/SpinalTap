@@ -137,3 +137,18 @@ Wszystkie klipy z `weapons` zmierzone w Blenderze (długość, kierunek, prędko
 Etapy wdrożenia: dobycie i chowanie ADR-0132 E14j, kucanie, upadki i nogi z długą bronią ADR-0145 5a–5c.
 
 Nadal brakuje: strzał i przeładowanie pistoletu, przeładowanie strzelby, dobycie z kabury na udzie. `toss grenade` bez użycia, bo w grze nie ma granatów.
+
+## Kucanie bez broni (użytkownik, 02.01.2027)
+Folder `locomotion/crouch` na Dysku, osiem klipów. Pomiar na X Bocie (biodra i głowa w metrach nad ziemią, pochylenie linii biodra-szyja od pionu):
+
+| Klip | Czas | Tempo | Biodra | Pochylenie | Do czego |
+|---|---|---|---|---|---|
+| `Crouched Walking` | 1,03 s | 1,42 m/s | 0,81–0,93 | 35–39° | tułów i puste ręce w kucki (ADR-0145 5d); nogi zostają z `Pro Rifle Pack` |
+| `Crouched Sneaking Left`, `Right` | 1,27 i 1,10 s | 1,06 i 1,13 m/s | 0,70–0,77 | 22–33° | tułów i ręce na boki (5d); inne pliki niż te z `Action Adventure Pack` |
+| `Crouching Idle` | 2,50 s | stoi | 0,49, głowa 0,78 | 55° | niżej niż kucanie w grze, najwyżej układ rąk (5d) |
+| `Standing To Crouched` | 0,63 s | stoi | 0,98 → 0,50 | 6–59° | kończy się w pozie `Crouching Idle`, jak wyżej |
+| `Crouch Death` | 2,37 s | niesie 1,03 m | 0,50 → 0,17 | 14–93° | śmierć z kucania (5b) |
+| `Crouched To Sprinting` | 0,50 s | 2,89 m/s | 0,50 → 0,92 | 30–72° | start biegu z kucania, bez etapu |
+| `Cover To Stand` | 1,50 s | 0,98 m | 0,59 → 0,97 | 6–33° | wyjście zza niskiej osłony (ADR-0129), bez etapu |
+
+Nadal brakuje bez broni: chodu w kucki do tyłu i obrotu w miejscu.
