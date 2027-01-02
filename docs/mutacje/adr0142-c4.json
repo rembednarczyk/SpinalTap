@@ -386,7 +386,7 @@
    "nazwa": "błąd pracy nie wraca do pliku",
    "plik": "packages/engine/src/renderer/frame-work.ts",
    "tekst": "          failed(e);\n",
-   "zamiana": ""
+   "zamiana": "          done(undefined as never);\n"
   },
   {
    "nazwa": "plik w grze liczony jednym ciągiem",
@@ -411,6 +411,12 @@
    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
    "tekst": "this.loading.pace === \"play\" ? build.slice / 2 : Infinity",
    "zamiana": "Math.min(build.slice / 2, 4)"
+  },
+  {
+   "nazwa": "dawne cieniowanie też przerabia głowy",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "shades = materials.sheet ? drain",
+   "zamiana": "shades = true ? drain"
   }
  ]
 }
