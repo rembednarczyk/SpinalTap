@@ -1,0 +1,53 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { ENEMY_TYPES, appearanceOfEnemy } from "@seki/core";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import type { Vector3 } from "../src/babylon";
+import { gaitOf } from "../src/renderer/clips/leg-pose";
+import { ANKLE_L, DEG, HIPS, KNEE_L, SEKI, crouchCourse } from "./crouch-course";
+// V_OUT, V_WHO seki|guard, V_V speeds, V_K shares, V_N moments, V_FPS, V_WAYS, V_PRINT="way|v|at|up|fps"
+const clamp = (v: number): number => Math.min(1, Math.max(0, v));
+const list = (n: string, d: string): number[] => (process.env[n] ?? d).split(",").map(Number);
+it("kucwst", async () => {
+  const guard = process.env.V_WHO === "guard";
+  const c = await crouchCourse(guard ? { kind: "enemy", preset: "corpo", look: 5 } : SEKI, guard);
+  if (guard) c.stage.views.setAppearance(c.id, appearanceOfEnemy(ENEMY_TYPES.tessen_guard));
+  setWeaponDrawn(c.rig, guard, true);
+  const out: Record<string, number[]> = {};
+  let lines: string[] = []; let best: string[] = []; let top = 0;
+  const print = process.env.V_PRINT;
+  const n = Number(process.env.V_N ?? 24);
+  for (const fps of list("V_FPS", "60,30")) for (const way of list("V_WAYS", "0,45,90,135,180,225,270,315")) for (const v of list("V_V", "0.9,1.4,1.75,2.5,3.5")) for (const share of list("V_K", "0.5")) for (const up of [false, true]) for (let m = 0; m < n; m++) {
+    const at = 0.03 + (m * 0.84) / n;
+    const name = `${fps}|${way}|${v}|${share}|${up ? "up" : "down"}|${at.toFixed(3)}`;
+    if (print && !process.env.V_ALL && !name.startsWith(print)) continue;
+    lines = [name];
+    for (let i = 0; i < 20; i++) c.step({ speed: 0, crouch: 0 }, 1 / 30);
+    let p: { j: Vector3[]; at: Vector3 } | null = null;
+    let d0: Vector3[] = [];
+    const r = [0, 0, 0, -9, -9, 0];
+    for (let i = -fps; i < (at + 0.5) * fps; i++) {
+      const k = clamp((i / fps - at) / 0.22);
+      const crouch = up ? 1 - k : k;
+      const q = c.step({ speed: v * (1 - (1 - share) * crouch), crouch, way: way * DEG }, 1 / fps);
+      const d = p ? q.joints.map((j, x) => j.subtract(p!.j[x]!).subtractInPlace(c.at.subtract(p!.at))) : [];
+      if (i / fps > at - 0.05 && p) {
+        const l = d.map((x) => (100 * x.length() * fps) / 60);
+        const e = d.map((x, y) => (100 * x.subtract(d0[y]!).length() * fps) / 60);
+        r[0] = Math.max(r[0]!, l[KNEE_L]!, l[KNEE_L + 1]!);
+        r[1] = Math.max(r[1]!, l[HIPS]!);
+        r[2] = Math.max(r[2]!, l[ANKLE_L]!, l[ANKLE_L + 1]!);
+        r[3] = Math.max(r[3]!, 100 * Math.min(...q.boots));
+        r[4] = Math.max(r[4]!, -100 * Math.min(...q.boots));
+        r[5] = Math.max(r[5]!, e[KNEE_L]!, e[KNEE_L + 1]!, e[HIPS]!);
+        if (print) lines.push(`${i} c=${crouch.toFixed(2)} faza ${((gaitOf(c.rig)?.phase ?? 0) % 1).toFixed(3)} kol ${l[KNEE_L]!.toFixed(1)} ${l[KNEE_L + 1]!.toFixed(1)} kost ${l[ANKLE_L]!.toFixed(1)} ${l[ANKLE_L + 1]!.toFixed(1)} biodra ${l[HIPS]!.toFixed(1)} y ${(100 * q.joints[HIPS]!.y).toFixed(1)} buty ${q.boots.map((b) => (100 * b).toFixed(1)).join(" ")} | ${[HIPS, KNEE_L, KNEE_L + 1, ANKLE_L, ANKLE_L + 1].map((x) => q.joints[x]!.subtract(c.at).asArray().map((z) => (100 * z).toFixed(0)).join(",")).join(" ; ")}`);
+      }
+      d0 = d;
+      p = { j: q.joints.map((x) => x.clone()), at: c.at.clone() };
+    }
+    if ((!print || name.startsWith(print)) && r[Number(process.env.V_BY ?? 0)]! > top) [top, best] = [r[Number(process.env.V_BY ?? 0)]!, lines];
+    out[name] = r.map((x) => Math.round(x * 100) / 100);
+  }
+  writeFileSync(process.env.V_OUT!, print ? best.join("\n") + "\n" : JSON.stringify(out));
+  c.close();
+}, 1_200_000);

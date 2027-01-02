@@ -1,16 +1,18 @@
 diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
-index 5f6d5a145..fbdaeefc4 100644
+index 5f6d5a145..b6c80a2b7 100644
 --- a/packages/engine/src/renderer/clips/death-clips.ts
 +++ b/packages/engine/src/renderer/clips/death-clips.ts
-@@ -7,7 +7,7 @@ import { putOnToes } from "../toes-up";
+@@ -7,8 +7,8 @@ import { putOnToes } from "../toes-up";
  import type { BodyClip } from "./body-clip";
  import { crouchShown } from "./crouch-clips";
  import { type Cut, cutHere, stepCut } from "./cut-blow";
 -import { type Fall, fallFrame, fallFrom, onSide, overAt, slipAt, turnedOver } from "./death-falls";
+-import { type Ankles, type Lies, ONE_BY_ONE, sitFeet, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, letsToes, liesAt, seatBear, settles, sinkEvenly, stepFeet, swingHands } from "./death-feet";
 +import { type Fall, fallFrame, fallFrom, onSide, turnedOver } from "./death-falls";
- import { type Ankles, type Lies, ONE_BY_ONE, sitFeet, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, letsToes, liesAt, seatBear, settles, sinkEvenly, stepFeet, swingHands } from "./death-feet";
++import { type Ankles, type Lies, ONE_BY_ONE, sitFeet, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, letsToes, liesAt, seatBear, settles, sinkEvenly, stepFeet, swingHands, toppleDown, toppleFeet, type KneesShown, kneesAhead } from "./death-feet";
  import { sunkBy } from "./full-feet";
  import { backOf, keepBack } from "./full-pose";
+ import { fullClears } from "./full-share";
 @@ -27,12 +27,10 @@ import { dropUpper } from "./upper-clips";
   * (“Death From The Back”), in the head on its back and over to the side (“Death From Front
   * Headshot”). The way comes from the last hit before the death (`noteHit`, the flinch's `at`
@@ -25,7 +27,49 @@ index 5f6d5a145..fbdaeefc4 100644
  export interface Hit {
    readonly at: Vec3;
    readonly head: boolean;
-@@ -138,13 +136,10 @@ const fallOf = (rig: CharacterRig): Falling => {
+@@ -72,6 +70,7 @@ interface Died {
+   /** How high the model's own hips were (m). */
+   readonly high: number;
+   readonly last: LastShown;
++  readonly knees: KneesShown;
+ }
+ const from = new WeakMap<CharacterRig, Died>();
+ /** Where the hips' middle is in the root's frame. */
+@@ -86,7 +85,8 @@ export const dieFromHere = (rig: CharacterRig): void => {
+   const sunk = fullClears(rig) ? sunkBy(rig) : 0;
+   const hips = hipsAt(rig) + sunk;
+   const crouched = crouchShown(rig) > CROUCHED;
+-  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched, high: liesAt(rig).hips, last: { hips: liesAt(rig).hips, arms: null } });
++  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched, high: liesAt(rig).hips, last: { hips: liesAt(rig).hips, arms: null }, knees: { out: [null, null] } });
++  kneesAhead(rig, from.get(rig)!.knees, 0);
+ };
+ /**
+  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
+@@ -108,8 +108,13 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
+ 
+ /** One crouched goes down over its knees at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. */
+ const [SINKS, SINKING] = [0.5, 0.4] as const;
++/** One crouched and hit from a side goes over by the clip from this second of it on, as its trunk begins to lean, at this pace for so long (s): from as low as it is, it was down in a fifth of a second. */
++const TOPPLES = { from: 1.05, pace: 0.65, long: 0.65 } as const;
+ /** Seconds into its clip a figure is, so long after its death. */
+-const clipAt = ({ fall, skip, at }: Falling, dying: number): number => skip + dying - (at && fall.kneels ? (1 - SINKS) * Math.min(dying, SINKING) : 0);
++const clipAt = ({ fall, skip, at }: Falling, dying: number): number => {
++  const [pace, long] = at && fall.kneels ? [SINKS, SINKING] : at && fall.way === "side" ? [TOPPLES.pace, TOPPLES.long] : [1, 0];
++  return skip + dying - (1 - pace) * Math.min(dying, long);
++};
+ 
+ /** A figure's own fall. */
+ export interface Falling {
+@@ -130,7 +135,7 @@ const fallOf = (rig: CharacterRig): Falling => {
+   const stand = rig.legL.position.y;
+   const low = Math.max(0, stand - died.hips);
+   // One crouched goes down by a crouched clip from as low as it is: any further, it was on its face in a tenth of a second.
+-  const skip = downTo(fall, stand - (fall.downFrom > 0 ? low : givenAt(low)), stand);
++  const skip = died.crouched && fall.way === "side" ? TOPPLES.from : downTo(fall, stand - (fall.downFrom > 0 ? low : givenAt(low)), stand);
+   const [left, right] = died.stood.ankles;
+   return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
+ };
+@@ -138,13 +143,10 @@ const fallOf = (rig: CharacterRig): Falling => {
  /** How high the hips of the figure's own legs are: a dressed model's may be a third longer than the rig's (G-2211). */
  const ownHips = (rig: CharacterRig): number => solesOf(rig).feet[0].hip.y;
  
@@ -43,7 +87,7 @@ index 5f6d5a145..fbdaeefc4 100644
  };
  
  /** Lying, the hips are as high as a clip has them on any legs (`hipsOver`); over the second share of their standing height they are as high as the figure's own legs carry them. */
-@@ -181,11 +176,10 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): {
+@@ -181,11 +183,10 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): {
    const hip = new Vector3(0, stand, 0);
    b.rotation.copyFrom(f.chest.toEulerAngles());
    const up = hip.applyRotationQuaternion(f.chest);
@@ -58,7 +102,7 @@ index 5f6d5a145..fbdaeefc4 100644
    b.position.copyFrom(carry.subtract(up));
    const carried = smooth((high / stand - CARRIES.lying) / (CARRIES.own - CARRIES.lying));
    // The model's own hips are where the clip has them, not the rig's under them: leaning, they were 10 cm further on, and a kneeling leg bent after its foot.
-@@ -202,12 +196,7 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): {
+@@ -202,12 +203,7 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): {
    for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
    poseArms(rig, f, 1, 1);
    putOnToes(rig, 0);
@@ -72,25 +116,34 @@ index 5f6d5a145..fbdaeefc4 100644
    return { feet: [ankle(6), ankle(18)], carried };
  };
  
-@@ -222,8 +211,6 @@ const endOf = (rig: CharacterRig, falling: Falling): Lies => {
+@@ -222,11 +218,6 @@ const endOf = (rig: CharacterRig, falling: Falling): Lies => {
    return lies;
  };
  
 -/** How high the feet go over the ground while a fall is shortened, by `SHORTER` (m) and more. */
 -const [SLIPS_OVER, SHORTER] = [0.05, 0.2];
- /** How high they go as one crouched falls (m). */
- const LETS_OVER = 0.065;
- 
-@@ -257,11 +244,9 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
-   // One crouched is down before a foot could step: but for the knee it goes down over, both are off the ground while the pose it died in goes.
-   const lets = LETS_OVER * 4 * (cut?.w ?? 0) * (1 - (cut?.w ?? 0));
-   const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : back ? sitFeet(rig, died.stood, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
+-/** How high they go as one crouched falls (m). */
+-const LETS_OVER = 0.065;
+-
+ /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
+ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (rig.dying === null) return;
+@@ -254,14 +245,12 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
+   if (cut && cut.w > 0) stepCut(rig, cut, dt);
+   if (lies && died?.crouched && kneels) sinkEvenly(rig, died.high, lies, died.last, rig.dying);
+-  // One crouched is down before a foot could step: but for the knee it goes down over, both are off the ground while the pose it died in goes.
+-  const lets = LETS_OVER * 4 * (cut?.w ?? 0) * (1 - (cut?.w ?? 0));
+-  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : back ? sitFeet(rig, died.stood, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
 -  // Down over its knees it slips on them, and aside not before it sits: with its feet up it hung in the air.
 -  const slips = kneels || back ? 0 : (aside ? onSide(rotationOf(rig.body)) : 1) * SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
++  if (lies && died?.crouched && aside) toppleDown(rig, died.high, lies, rig.dying);
++  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : back ? sitFeet(rig, died.stood, rig.dying) : toppleFeet(rig, died.stood, feet, rig.dying)) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
    if (lies) bearOnGround(rig, lies, aside || back ? seatBear(rig) : died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig), kneels, died?.crouched && kneels ? settles(rig.dying) : 1);
    if (died?.crouched && dt > 0) giveWay(rig, died.last, dt);
 -  legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)], !kneels ? 0 : died?.crouched ? letsToes(rig.dying) : 1);
 +  legsOnGround(rig, 1, [steps[0]!, steps[1]!], !kneels ? 0 : died?.crouched ? letsToes(rig.dying) : 1);
++  if (died && rig.dying < 2.5 * GONE) kneesAhead(rig, died.knees, dt);
    if (aside) {
      heelDown(rig, seatBear(rig));
      handsUp(rig, onSide(rotationOf(rig.body)));
@@ -168,3 +221,138 @@ index 37d48892c..ef94f167f 100644
  /** One over onto its side leans that way with the hips, not after them: the trunk is so far ahead of the clip's (s) from the first of these seconds of it on, and together with it again over the last ones. */
  const LEADS = { by: 0.09, from: [1, 1.25], to: [1.6, 1.9] } as const;
  /** From how far over on its side to how far (the sine of its roll) the trunk comes to lie along the ground, as much of the way, and the head down onto it (radians at the neck): on broader shoulders than the clip's both hung in the air. */
+diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
+index 691a03eed..ed8d22121 100644
+--- a/packages/engine/src/renderer/clips/death-feet.ts
++++ b/packages/engine/src/renderer/clips/death-feet.ts
+@@ -121,6 +121,12 @@ export const sinkEvenly = (rig: CharacterRig, high: number, lies: Lies, last: La
+   rig.body.position.y += Math.max(0, Math.min(last.hips, high + (lies.hips - high) * down) - liesAt(rig).hips);
+ };
+ 
++/** One that topples aside has its hips down so long after it died (s), at one pace: they hung for a quarter of a second and dropped in the next. */
++const TOPPLES_DOWN = 0.52;
++export const toppleDown = (rig: CharacterRig, high: number, lies: Lies, t: number): void => {
++  if (t < TOPPLES_DOWN) rig.body.position.y += high + (lies.hips - high) * smooth(t / TOPPLES_DOWN) - liesAt(rig).hips;
++};
++
+ /** How much of the way left to the ground it is brought down meanwhile, for the same. */
+ export const settles = (t: number): number => 0.4 + 0.6 * smooth((t - SINKS[1] + 0.1) / 0.1);
+ 
+@@ -149,6 +155,50 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
+   last.arms = now;
+ };
+ 
++/** A knee goes round the way from its hip to its ankle no faster than this (m/s). */
++const KNEES = 2.4;
++/** Where each knee was bent to in the last frame, out from the line of its leg, in the root's frame; null before the first. */
++export interface KneesShown {
++  out: (Vector3 | null)[];
++}
++/**
++ * Holds each knee on its own side, ahead of its leg as the hips are turned, and on its way there from the last frame: where
++ * the pose it died in gives way to a fall that has the leg bent otherwise, a knee went 36 cm round its leg in a frame, and back the wrong way.
++ */
++export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): void => {
++  const turn = rotationOf(rig.body);
++  const right = Vector3.Right().applyRotationQuaternion(turn);
++  for (const side of [0, 1] as const) {
++    const [thigh, knee] = side === 0 ? [rig.legL, rig.kneeL] : [rig.legR, rig.kneeR];
++    const { thigh: long, shin } = solesOf(rig).feet[side];
++    const up = turn.multiply(rotationOf(thigh));
++    const k = new Vector3(0, -long, 0).applyRotationQuaternion(up);
++    const low = shin.applyRotationQuaternion(up.multiply(rotationOf(knee)));
++    const along = k.add(low).normalize();
++    const out = k.subtract(along.scale(Vector3.Dot(k, along)));
++    const r = out.length();
++    const ahead = Vector3.Cross(right, along).scaleInPlace(-1);
++    if (ahead.lengthSquared() < 1e-4 || r < 1e-3) continue;
++    ahead.normalize();
++    const to = out.scale(1 / r);
++    const behind = Vector3.Dot(to, ahead);
++    if (behind < 0) to.subtractInPlace(ahead.scale(behind));
++    if (to.lengthSquared() < 1e-4) to.copyFrom(ahead);
++    to.normalize();
++    const was = last.out[side]?.subtract(along.scale(Vector3.Dot(last.out[side]!, along)));
++    if (was && dt > 0 && was.lengthSquared() > 1e-4) {
++      was.normalize();
++      const far = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(was, to))));
++      const most = (KNEES * dt) / r;
++      if (far > most) to.copyFrom(was.scale(Math.sin(far - most)).addInPlace(to.scale(Math.sin(most))).normalize());
++    }
++    last.out[side] = to.clone();
++    const about = Quaternion.FromUnitVectorsToRef(out.scale(1 / r), to, new Quaternion());
++    const own = Quaternion.Inverse(turn).multiply(about).multiply(up);
++    turnTowards(thigh, own, 1);
++  }
++};
++
+ /** The wrist of one on its side is so high over the ground (m): the hand under it lies on it, not in it. */
+ const HAND = 0.07;
+ /** Turns an arm up about its shoulder until its wrist is, `w` of the way. */
+@@ -212,8 +262,9 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
+     const k = Math.min(1, Math.max(0, (t - (side === stood.first ? 0 : after)) / (STEP.takes * Math.max(1, ways[side] / FAR))));
+     const at = Vector3.Lerp(stood.ankles[side], to[side], smooth(k));
+     const now = ankleOf(rig, side);
+-    const goes = Math.sin(Math.PI * k) * Math.min(1, ways[side] / STRIDE);
+-    at.x += (side === 0 ? -1 : 1) * STEP.out * goes;
++    const [arc, far] = [Math.sin(Math.PI * k), Math.min(1, ways[side] / STRIDE)];
++    const goes = arc * Math.sqrt(far);
++    at.x += (side === 0 ? -1 : 1) * STEP.out * arc * far;
+     moveAnkle(rig, side, new Vector3((at.x - now.x) * w, 0, (at.z - now.z) * w), 1 - k);
+     over[side] = STEP.high * goes * w;
+   }
+@@ -254,6 +305,23 @@ export const sitFeet = (rig: CharacterRig, { ankles }: Stood, t: number): Over =
+   }
+   return over;
+ };
++/**
++ * One crouched and hit from a side goes over its feet, which stay where they stand until its hip is down; then each goes to where the
++ * fall has it, off the ground. From when (s, the nearer one and the one with further to go) and how long, and how high (m) on a way of `STRIDE`.
++ */
++const TOPPLE = { near: 0.4, far: 0.5, takes: 0.45, high: 0.08 } as const;
++export const toppleFeet = (rig: CharacterRig, { ankles }: Stood, to: Ankles, t: number): Over => {
++  const over: [number, number] = [0, 0];
++  const ways = [0, 1].map((side) => Math.hypot(to[side]!.x - ankles[side]!.x, to[side]!.z - ankles[side]!.z)) as [number, number];
++  for (const side of [0, 1] as const) {
++    const k = smooth((t - (ways[side] > ways[1 - side]! ? TOPPLE.far : TOPPLE.near)) / TOPPLE.takes);
++    if (k >= 1) continue;
++    const now = ankleOf(rig, side);
++    moveAnkle(rig, side, Vector3.Lerp(ankles[side], new Vector3(to[side].x, now.y, to[side].z), k).subtractInPlace(now), 1 - k);
++    over[side] = TOPPLE.high * Math.sqrt(4 * k * (1 - k) * Math.min(1, ways[side] / STRIDE));
++  }
++  return over;
++};
+ /** Seconds after the last of it that the feet are the fall's own again. */
+ const LET_GO = 0.15;
+ export const letFeet = (rig: CharacterRig, { ankles }: Stood, to: Ankles, t: number): Over => {
+diff --git a/packages/engine/test/death-clips.test.ts b/packages/engine/test/death-clips.test.ts
+index 66cc6ec3d..014e88fa7 100644
+--- a/packages/engine/test/death-clips.test.ts
++++ b/packages/engine/test/death-clips.test.ts
+@@ -5,7 +5,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
+ import { CharacterDeaths } from "../src/renderer/character-deaths";
+ import { type CharacterRig, buildHeroine } from "../src/renderer/characters";
+ import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+-import { DEATH_CARRY, deathClipOf, noteHit } from "../src/renderer/clips/death-clips";
++import { deathClipOf, noteHit } from "../src/renderer/clips/death-clips";
+ 
+ /*
+  * Deaths from Mixamo clips (ADR-0090): hit from the front a figure falls on its back, from behind
+@@ -54,7 +54,7 @@ describe("deaths from the clips (ADR-0090)", () => {
+     expect(headAt(back).z).toBeGreaterThan(0.8);
+   });
+ 
+-  it("carries the hips along the ground at most DEATH_CARRY (ADR-0119 §4: a kept body's hips within 0.6 m of its entity)", () => {
++  it("carries the hips along the ground at most 0.5 m (ADR-0119 §4: a kept body's hips within 0.6 m of its entity)", () => {
+     // Unshortened, “Death” ends 1.11 m from where the figure stood and “Death From The Back” 1.14 m.
+     const at = [new Vector3(0, 1.2, 0.3), new Vector3(0, 1.2, -0.3), new Vector3(0, 1.6, 0.2)];
+     for (const [i, hit] of at.entries()) {
+@@ -62,7 +62,7 @@ describe("deaths from the clips (ADR-0090)", () => {
+       r.root.computeWorldMatrix(true);
+       // The hips' middle: the body turns about it (`poseDeathFromClip`).
+       const hips = Vector3.TransformCoordinates(new Vector3(0, r.legL.position.y, 0), r.body.computeWorldMatrix(true));
+-      expect(Math.hypot(hips.x, hips.z), `hit ${i}`).toBeLessThanOrEqual(DEATH_CARRY + 1e-4);
++      expect(Math.hypot(hips.x, hips.z), `hit ${i}`).toBeLessThanOrEqual(0.5 + 1e-4);
+     }
+   });
+ });
