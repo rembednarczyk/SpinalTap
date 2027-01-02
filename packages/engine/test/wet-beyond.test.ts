@@ -154,14 +154,14 @@ describe("a front met past the picture's top", () => {
 });
 
 describe("the strokes of an eye that looks down steeply", () => {
-  it("are all there to 32 degrees, fewer and fewer from there and none from 48 on, where they stood round its feet as a firework", () => {
+  it("are all there to 30 degrees, fewer and fewer from there and none from 42 on, where they stood round its feet as a firework", () => {
     const glsl = glslProgram(WET_BEYOND_GLSL);
     const much = (deg: number) => glsl.call("wetStrokes", [Math.sin((deg * Math.PI) / 180)]).value as number;
-    expect([-30, 0, 14, 22, 30, 31.9].map(much)).toEqual([1, 1, 1, 1, 1, 1]);
-    expect(much(33.5)).toBeLessThan(0.995);
-    expect(much(40)).toBeCloseTo(1 - ease(0.53, 0.74, Math.sin((40 * Math.PI) / 180)), 5);
-    expect(much(46.5)).toBeGreaterThan(0.001);
-    expect([47.8, 50, 60, 90].map(much)).toEqual([0, 0, 0, 0]);
+    expect([-30, 0, 14, 22, 30].map(much)).toEqual([1, 1, 1, 1, 1]);
+    expect(much(32.5)).toBeLessThan(0.97);
+    expect(much(35)).toBeCloseTo(1 - ease(0.51, 0.66, Math.sin((35 * Math.PI) / 180)), 5);
+    expect(much(40)).toBeGreaterThan(0.02);
+    expect([42, 50, 60, 90].map(much)).toEqual([0, 0, 0, 0]);
   });
 });
 

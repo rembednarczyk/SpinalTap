@@ -12,7 +12,7 @@ import { NEON_SAMPLER } from "./neon-look";
  * as a lens draws them out there. They are only where the ray goes through what hangs: under lanterns or a curtain (`NeonField.hung`), no farther than the grid is known (`NEON_FIELD.fade`): a shop front, a lamp or a sign
  * lights the grid too, and laid lanterns' strokes on squares without one. An eye that looks down steeper than `steep` (the sine: all of them, none) has less and less of them, or they would stand round its feet as a firework. Before the eye's feet, where the lanterns are few, they are `feet.more` times as strong: so far from the picture's middle and so high up it (whole, none).
  */
-export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [5.3, 9], wide: [0.28, 0.54], soft: [0.24, 0.38], torn: 0.12, from: 0.1, strong: 3.3, half: 0.05, grey: 0.9, near: 0.35, side: [0.2, 0.55], slim: 0.62, feet: { more: 1.7, aside: [0.16, 0.3], up: [0.3, 0.45] }, steep: [0.53, 0.74] } as const;
+export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [5.3, 9], wide: [0.28, 0.54], soft: [0.24, 0.38], torn: 0.12, from: 0.1, strong: 3.3, half: 0.05, grey: 0.9, near: 0.35, side: [0.2, 0.55], slim: 0.62, feet: { more: 1.7, aside: [0.16, 0.3], up: [0.3, 0.45] }, steep: [0.51, 0.66] } as const;
 /** The sampler of where lanterns and curtains hang (`NeonField.hung`). */
 export const WET_HUNG_SAMPLER = "neonHung";
 /** The lanterns' colours (`LANTERN_COLORS`, whose cables are the map's): amber, magenta, turquoise, vermilion and violet. */
