@@ -1,0 +1,40 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import type { Vector3 } from "../src/babylon";
+import { HIPS, KNEE_L, crouchCourse, SEKI } from "./crouch-course";
+const D = Math.PI / 180;
+const wd = (v: number[]) => { v.sort((a, b) => a - b); return `med ${v[v.length >> 1]!.toFixed(1)} p90 ${v[Math.floor(v.length * 0.9)]!.toFixed(1)} max ${v.at(-1)!.toFixed(1)}`; };
+it("r5a2", async () => {
+  for (const who of ["seki", "guard"]) {
+    const c = await crouchCourse(who === "seki" ? SEKI : ({ kind: "guard" } as never));
+    // co: sprint->kuc; sprint->kuc przerwane (wstanie po 0.1 s do sprintu/biegu); kuc->sprint w polowie; 
+    for (const co of ["kuc", "kuc-wst", "kuc-sprint", "wst-sprint"]) for (const way of [0, 45, 315]) for (const fps of [60, 30]) {
+      const dt = 1 / fps;
+      const first: number[] = [], hips: number[] = [], knee: number[] = [], up: number[] = [];
+      for (let m = 0; m < 24; m++) {
+        for (let i = 0; i < 6; i++) c.step({ speed: 0, crouch: co === "wst-sprint" ? 1 : 0, way: 0 }, 1 / 20);
+        const n = Math.round(0.6 * fps) + m;
+        let crouch = co === "wst-sprint" ? 1 : 0;
+        let was: Vector3[] | null = null;
+        const turnAt = Math.round(0.1 * fps);
+        for (let i = 0; i < n + 0.4 * fps; i++) {
+          const t = i - n;
+          let down = false, sprint = true;
+          if (co === "wst-sprint") { down = t < 0; sprint = !down; }
+          else if (t >= 0) { down = co === "kuc" || t < turnAt; sprint = co === "kuc-sprint" && !down; }
+          if (t >= 0 || co !== "wst-sprint") crouch = Math.max(0, Math.min(1, crouch + (down ? dt : -dt) / 0.22));
+          const q = c.step({ speed: sprint ? 5.95 : 3.5 * (1 - 0.5 * crouch), crouch, way: way * D }, dt);
+          const own = q.joints.map((j) => j.subtract(c.at));
+          if (was && t >= 0) {
+            const go = (j: number) => (100 * own[j]!.subtract(was![j]!).length() * fps) / 60;
+            if (t === 0) first.push(100 * (was[HIPS]!.y - own[HIPS]!.y));
+            hips.push(go(HIPS)); knee.push(Math.max(go(KNEE_L), go(KNEE_L + 1)));
+          }
+          was = own;
+        }
+      }
+      appendFileSync(process.env.V_OUT!, `${who} ${co} ${way} ${fps}: 1.kl w dol ${wd(first)} | biodra ${wd(hips)} | kolano ${wd(knee)}\n`);
+    }
+    c.close();
+  }
+}, 600_000);

@@ -1,0 +1,23 @@
+import { appendFileSync, writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { HIPS, KNEE_L, crouchCourse } from "./crouch-course";
+it("dbg", async () => {
+  const c = await crouchCourse();
+  const fps = 60, dt = 1 / fps;
+  const g = globalThis as { DBG?: string[] | undefined };
+  const out: string[] = [];
+  for (let m = 0; m < 40; m += 3) {
+    const n = 36 + m;
+    for (let i = 0; i < 8; i++) c.step({ speed: 0, crouch: 0 }, 1 / 20);
+    let crouch = 0;
+    for (let i = 0; i < n + 4; i++) {
+      if (i >= n) { crouch = Math.min(1, crouch + dt / 0.22); g.DBG = []; }
+      const q = c.step({ speed: i < n ? 5.95 : 3.5 * (1 - 0.5 * crouch), crouch }, dt);
+      if (i >= n - 2) out.push(`${m} ${i - n} hips ${(100 * q.joints[HIPS]!.y).toFixed(1)} ${(g.DBG ?? []).join(" | ")}`);
+      g.DBG = undefined;
+    }
+  }
+  writeFileSync(process.env.V_OUT!, out.join("\n"));
+  c.close();
+}, 300_000);

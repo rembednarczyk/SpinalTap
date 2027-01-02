@@ -1,0 +1,32 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import type { Vector3 } from "../src/babylon";
+import { HIPS, KNEE_L, crouchCourse } from "./crouch-course";
+// stutter: a frame much slower than both of its neighbours, hips' height
+it("r5a5", async () => {
+  const c = await crouchCourse();
+  const fps = 60, dt = 1 / fps;
+  for (const v of [3.5, 5.95]) for (const way of [0, 45, 270]) for (const stand of [0.05, 0.3, 0.6, 1, 1.4, 3]) {
+    if (v > 5 && way === 270) continue;
+    let [worst, at, most, n3] = [0, "", 0, 0];
+    for (let m = 0; m < 30; m++) {
+      for (let i = 0; i < 12; i++) c.step({ speed: 1.75, crouch: 1, way: way * Math.PI / 180 }, 1 / 20);
+      for (let i = 0; i < stand * 20; i++) c.step({ speed: 0, crouch: 0 }, 1 / 20);
+      const n = 12 + m; let crouch = 0; const y: number[] = [];
+      for (let i = 0; i < n + 20; i++) {
+        if (i >= n) crouch = Math.min(1, crouch + dt / 0.22);
+        const q = c.step({ speed: i < n ? v : 3.5 * (1 - 0.5 * crouch), crouch, way: way * Math.PI / 180 }, dt);
+        if (i >= n - 2) y.push(100 * (q.joints[HIPS]! as Vector3).y);
+      }
+      const d = y.slice(1).map((b, i) => b - y[i]!);
+      for (let i = 1; i < d.length - 1; i++) {
+        const dip = Math.min(Math.abs(d[i]! - d[i - 1]!), Math.abs(d[i + 1]! - d[i]!)) * (Math.sign(d[i]! - d[i - 1]!) !== Math.sign(d[i + 1]! - d[i]!) ? 1 : 0);
+        if (dip > 2) n3++;
+        if (dip > worst) [worst, at] = [dip, `m${m} f${i - 1}: ${d.map((x) => x.toFixed(1)).join(" ")}`];
+      }
+      most = Math.max(most, ...d.map(Math.abs));
+    }
+    appendFileSync(process.env.V_OUT!, `v${v} ${way} stal ${stand}: najw ${most.toFixed(1)} zajakniecie ${worst.toFixed(1)} (>2: ${n3}) ${at}\n`);
+  }
+  c.close();
+}, 600_000);

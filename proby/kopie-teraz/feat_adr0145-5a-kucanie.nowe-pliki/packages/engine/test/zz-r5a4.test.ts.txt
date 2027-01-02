@@ -1,0 +1,22 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import type { Vector3 } from "../src/babylon";
+import { HIPS, crouchCourse } from "./crouch-course";
+it("r5a4", async () => {
+  const c = await crouchCourse();
+  const fps = 60, dt = 1 / fps;
+  for (const stand of [0.3, 0.6, 1, 2, 4]) for (const run of [0.2, 0.4, 0.6, 0.7, 0.8, 1, 1.5]) {
+    for (let i = 0; i < 12; i++) c.step({ speed: 1.75, crouch: 1, way: 0.78 }, 1 / 20);
+    for (let i = 0; i < stand * 20; i++) c.step({ speed: 0, crouch: 0 }, 1 / 20);
+    const n = Math.round(run * 60); let crouch = 0; let was: Vector3[] | null = null; const h: string[] = [];
+    for (let i = 0; i < n + 20; i++) {
+      if (i >= n) crouch = Math.min(1, crouch + dt / 0.22);
+      const q = c.step({ speed: 3.5 * (1 - 0.5 * crouch), crouch, way: 0.78 }, dt);
+      const own = q.joints.map((j) => j.subtract(c.at));
+      if (was && i >= n) h.push((100 * own[HIPS]!.subtract(was![HIPS]!).length()).toFixed(1));
+      was = own;
+    }
+    appendFileSync(process.env.V_OUT!, `stal ${stand} bieg ${run}: ${h.join(" ")}\n`);
+  }
+  c.close();
+}, 600_000);

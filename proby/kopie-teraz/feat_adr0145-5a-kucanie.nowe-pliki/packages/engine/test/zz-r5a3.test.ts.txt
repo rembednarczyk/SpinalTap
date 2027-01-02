@@ -1,0 +1,21 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import type { Vector3 } from "../src/babylon";
+import { HIPS, KNEE_L, crouchCourse } from "./crouch-course";
+it("r5a3", async () => {
+  const c = await crouchCourse();
+  const fps = 60, dt = 1 / fps;
+  for (const way of [0, 45]) for (let m = 0; m < 24; m++) {
+    for (let i = 0; i < 6; i++) c.step({ speed: 0, crouch: 0 }, 1 / 20);
+    const n = 36 + m; let crouch = 0; let was: Vector3[] | null = null; const h: string[] = [], k: string[] = [], y: string[] = [];
+    for (let i = 0; i < n + 20; i++) {
+      if (i >= n) crouch = Math.min(1, crouch + dt / 0.22);
+      const q = c.step({ speed: i < n ? Number(process.env.V_V ?? 5.95) : 3.5 * (1 - 0.5 * crouch), crouch, way: way * Math.PI / 180 }, dt);
+      const own = q.joints.map((j) => j.subtract(c.at));
+      if (was && i >= n - 2) { const go = (j: number) => 100 * own[j]!.subtract(was![j]!).length(); h.push(go(HIPS).toFixed(1)); k.push(Math.max(go(KNEE_L), go(KNEE_L + 1)).toFixed(1)); y.push((100 * own[HIPS]!.y).toFixed(1)); }
+      was = own;
+    }
+    appendFileSync(process.env.V_OUT!, `${way} ${m} H ${h.join(" ")}\n${way} ${m} K ${k.join(" ")}\n${way} ${m} Y ${y.join(" ")}\n`);
+  }
+  c.close();
+}, 600_000);
