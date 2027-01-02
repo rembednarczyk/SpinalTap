@@ -19,7 +19,7 @@ const give = (g: MeleeGame, def: WeaponId, traits: readonly TraitId[], slot: "me
 };
 
 /** The attack held from the picture after `slot` was asked for: how far the draw was as the blow started. */
-const drawnAtBlow = (g: MeleeGame, slot: number): number => {
+const drawnAtBlow = (g: MeleeGame, slot: 2 | 3): number => {
   g.step(1, { weaponSlot: slot });
   for (let i = 0; i < 90; i++) {
     g.step(1, { fire: true });
