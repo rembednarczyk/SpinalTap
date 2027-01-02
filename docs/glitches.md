@@ -2620,6 +2620,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 - Ustalenia (29.12, gałąź fix/ciala-po-smierci, wyjęte z paczki): stopy trzymane tam, gdzie stoi na nich klip (plan przesunięcia kostki na klatkę, commity 7e2714862, 1db13c0d6, f25069ee9), zmniejszają przesuw z 0,65 do 0,11 m w chodzie, ale skrócone biodra schodzą na stopę: ok. 0,65 s po strzale z przodu udo wchodzi w dłoń (do 41 mm, przed zmianą 0), a ok. 1,35 s po strzale z tyłu w chodzie noga przechodzi przez nogę (osie 0,5-2 cm, przed zmianą co najmniej 11). Puszczanie stopy, gdy biodra zejdą o 3-13% długości nogi (jedna próba, 360 upadków, 60 kl./s), usuwa oba błędy, ale stopy jadą dalej 14-24 cm (test na zastępczej postaci), a nogi Hany w chodzie po strzale w głowę zbliżają się do 8,5 cm (przed zmianą 14,4). Następny krok: przesunąć byt w symulacji razem z biodrami albo klip z krótszym niesieniem, zamiast trzymania stóp przy skróconych biodrach. Pilnują tego testy całego upadku w death-hands-model i death-legs-model.
+- 02.01: decyzja użytkownika, postać przesuwa się w symulacji o pełną drogę klipu, bez skracania bioder: ADR-0148 R1.
 
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
@@ -5819,6 +5820,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Zasięgi w symulacji (packages/core/src/items/catalog.ts): pięści 1,5 m, pałka 2,2 m, liczone od środka atakującego do brzegu ciała celu, więc cios trafia dalej, niż sięga ramię z klipu.
+- 02.01: krok przy ciosie daje symulacja: ADR-0148 R4.
 
 ### G-2117 Przedramię Hiny i Nao w biegu oraz ręce rannej Hany idącej bokiem wchodzą w ubranie
 - Ważność: S4 · Zasięg: Hina i Nao (dzieci) w biegu, najwięcej przy 4,2 m/s i w biegu tyłem; Hana ranna w kroku w lewo
