@@ -37,3 +37,15 @@ Najpierw wlej origin/main (ok. 100 commitów: kabury #2264 i kopnięcie #2268 s�
 3. Śmierć z ostrzem w połowie dobycia: ostrze upada z miejsca dłoni, najwyżej 1 klatka w ciele.
 Reszta uwag oceny 3 (lufa przez łokieć, lewa dłoń przed wylotem, fałda pod pachą gangera, pałka 5,5 cm w tułowiu) tylko, jeśli wychodzi przy okazji. Ujęcia: oczy-ostrze, oczy-palka, przerw-cios2, przerw-smierc2 i jedno zwykłe dobycie każdej broni.
 Gałąź jest za main o ok. 110 commitów: scalenie zrób osobnym commitem, potem `pnpm -s depcheck` i `god-measures`, `god-objects`. Dysk ma ok. 5 GB: surowe klatki filmu kasuj po złożeniu filmu, zostaje film4.mp4, ark4.png i dist-po.
+
+## Domknięcie (zgoda użytkownika 02.01 ~16:25: „Oba mogą wejść i popraw braki”)
+Film 4 przyjęty. Teraz w tej kolejności, jednym podejściem:
+1. Poprawki ruchu (każda z liczbą przed i po, klatki w `pm/dobycie/ark5.png`, film tylko trzech zmienionych ujęć `film5.mp4`):
+   a. śmierć w połowie dobycia: ostrze po wypuszczeniu z ręki ląduje 0,6-0,8 m od bioder (dziś 1,0-1,5), prędkość w tył mniejsza o 40-50 %, nadal najwyżej 1 cm w ciele; to samo dla trafienia z ośmiu kierunków;
+   b. karabin: łokieć 4-5 cm na zewnątrz albo obrót broni o 1-2 klatki później, lufa nie przechodzi przez przedramię ani łokieć; lewa dłoń dochodzi do łoża 2 klatki później i opada 3-4 klatki wcześniej przy chowaniu;
+   c. pałka: ramię najwyżej 2 cm w kurtce (dziś 5,5), łokieć 3-4 cm i bark 2 cm do przodu; cios tuż po połowie dobycia nie wkłada pałki w udo;
+   d. ostrze z oczu: dłoń widać od ok. 0,15 s (dziś 0,23), o ile krok góry ostrza zostaje do 15 % kadru na klatkę.
+   Gdy któraś poprawka psuje przyjęty ruch, zostaw stan z filmu 4 i napisz dlaczego.
+2. Cios przed połową dobycia (miecz przeskakuje z pochwy do dłoni): test, że gra nie przyjmuje ciosu przed chwilą chwytu także z cechą `balanced` (0,21 s).
+3. Scalenie main, testy progów z obu stron i miejsc podłączenia, koszt klatki przed i po (Seki, 10 postaci), lista mutacji `docs/mutacje/adr0132-e14j.json`, mutacje według `mutacje-ci.md` z `--auto-linie`, `changelog.d` (feat), opis PR `pr-0132-e14j.md` (gałąź i liczby po poprawkach).
+Kolizje: #2279 (`kucanie`) dotyka `character-views.ts`, `leg-pose.ts`, `body-pose.ts`; wejdzie pierwszy, jeśli będzie zielony wcześniej.

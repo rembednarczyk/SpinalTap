@@ -1,0 +1,240 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "626efa1637b17bff6412bd1217be99674b4b7481",
+ "baseline": {
+  "files": 6,
+  "tests": 111,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "przesunięcie w drugą stronę",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 68,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > off an edge out of the crouched walk: no joint jumps: AssertionError: knees: expected 11.161832866034166 to be less than 10.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/fists-stance.test.ts"
+   ],
+   "key": "5d762c44aff19746"
+  },
+  {
+   "name": "kolano bez swojej strony",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 111,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, up false: in any way and moment of a step nothing jumps: AssertionError: hips, 270 degrees, 0.25 s: expected 5.03902655213211 to be less than 4.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/fists-stance.test.ts"
+   ],
+   "key": "b2cc634364e410bb"
+  },
+  {
+   "name": "biodra od razu z klipu",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 57,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, up false: in any way and moment of a step nothing jumps: AssertionError: hips, 0 degrees, 0.05 s: expected 6.272709795840098 to be less than 4.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/fists-stance.test.ts"
+   ],
+   "key": "638a9dc3e1b50cad"
+  },
+  {
+   "name": "BENT 0.025 (tylko chroni dzielenie przy prostej nodze)",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 6,
+    "tests": 111,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/fists-stance.test.ts"
+   ],
+   "key": "9fad891fa6b55c3e"
+  },
+  {
+   "name": "bez warunku na klęk (mnożnik jest wtedy zerem)",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 6,
+    "tests": 111,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/fists-stance.test.ts"
+   ],
+   "key": "05faddc172d88f44"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0145 etap 5a, runda 3 (G-2361): kucnięcie i wstanie w trakcie kroku, cios w chwili zatrzymania.",
+  "mutacje": [
+   {
+    "nazwa": "przesunięcie w drugą stronę",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "s.apart = apartAt(s.heading);",
+    "zamiana": "s.apart = -apartAt(s.heading);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/fists-stance.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kolano bez swojej strony",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "from ? turned(from.bends[side], from.walks[side], low) : undefined",
+    "zamiana": "undefined",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/fists-stance.test.ts"
+    ]
+   },
+   {
+    "nazwa": "biodra od razu z klipu",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "((from ? between(from.hips, high, sinks(low)) : high)",
+    "zamiana": "((false ? 0 : high)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/fists-stance.test.ts"
+    ]
+   },
+   {
+    "nazwa": "BENT 0.025 (tylko chroni dzielenie przy prostej nodze)",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "const BENT = 0.05;",
+    "zamiana": "const BENT = 0.025;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/fists-stance.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez warunku na klęk (mnożnik jest wtedy zerem)",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "low > 0 ? Math.max(0, footUnder(rig)) * low : 0",
+    "zamiana": "Math.max(0, footUnder(rig)) * low",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/fists-stance.test.ts"
+    ]
+   }
+  ]
+ }
+}

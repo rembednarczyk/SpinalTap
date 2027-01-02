@@ -1,13 +1,13 @@
 diff --git a/tools/blender/characters/seki/bodylines.py b/tools/blender/characters/seki/bodylines.py
-index 4cc9afdd6..810265940 100644
+index 4cc9afdd6..015fe1dda 100644
 --- a/tools/blender/characters/seki/bodylines.py
 +++ b/tools/blender/characters/seki/bodylines.py
 @@ -54,6 +54,8 @@ PATCHES = (
      ('back', ((.1230, .7620), (.1120, .7680), (.0950, .7720), (.0700, .7735), (.0450, .7720), (.0100, .7700), (.0100, .6400), (.0270, .6750), (.0345, .7100), (.0420, .7290), (.0560, .7360), (.0720, .7400), (.0850, .7460), (.1020, .7540))),
      # the trunk's side before the arm, from the band down, one with the ribs' shade behind it
      ('flank', ((-.0200, 1.0950), (-.0660, 1.0950), (-.0610, 1.0800), (-.0550, 1.0650), (-.0540, 1.0400), (-.0540, 1.0220), (-.0450, 1.0060), (-.0250, .9950), (.0000, .9900), (-.0050, 1.0200))),
-+    # the shoulder's muscle from the side: its back edge, drawn out to a point on the arm; from behind a few millimetres of it
-+    ('muscle', ((.150, .0300), (.172, .0265), (.200, .0205), (.226, .0140), (.252, .0060), (.240, .0160), (.222, .0245), (.200, .0300), (.172, .0340), (.150, .0360))),
++    # the shoulder's muscle from the side: its back edge, drawn out to a point on the arm; unseen from behind
++    ('muscle', ((.150, .0225), (.172, .0195), (.200, .0145), (.226, .0085), (.254, .0000), (.240, .0105), (.222, .0190), (.200, .0245), (.172, .0285), (.150, .0300))),
      # the arm by the armpit from behind, into the shade under it
      ('armback', ((.149, -.055), (.149, -.022), (.155, -.010), (.165, -.014), (.185, -.021), (.212, -.027), (.212, -.055))),
      # the same aslant from the front: a triangle under the hook, drawn out down the inner side to the elbow
@@ -29,7 +29,7 @@ index 4cc9afdd6..810265940 100644
      ('inner', ((.054, .106), (.047, .086), (.040, .072)), .0028, DARK),
      ('armback', ((0.348, 0.004), (0.358, 0.000), (0.366, -0.006)), .0024, SOFT),    # elbow
      ('armback', ((.356, -.021), (.366, -.0245), (.376, -.0255)), .0025, DARK),
-+    ('muscle', ((.156, .0285), (.190, .0230), (.222, .0150), (.254, .0050)), .0024, MIDDLE),   # the shoulder's muscle from the side
++    ('muscle', ((.156, .0215), (.190, .0165), (.222, .0095), (.256, -.0010)), .0024, MIDDLE),   # the shoulder's muscle from the side
      ('over', ((.343, .029), (.356, .0255), (.370, .022)), .0028, DARK),      # the elbow's bone from the side
 -    *(('toes', ((a, -.1275), (b, -.1165), (c, -.106), (d, -.0990), (e, -.0920)), .0028, DARK) for a, b, c, d, e in ((.0600, .0608, .0610, .0609, .0605), (.0722, .0742, .0754, .0760, .0765), (.0812, .0843, .0868, .0877, .0882), (.0905, .0935, .0962, .0977, .0992))),   # in the hollows between the toes
 +    *(('toes', ((a, -.1330), (b, -.1200), (c, -.106), (d, -.0970), (e, -.0870)), .0036, DARK) for a, b, c, d, e in ((.0600, .0608, .0610, .0609, .0605), (.0722, .0742, .0754, .0760, .0765), (.0812, .0843, .0868, .0877, .0882), (.0905, .0935, .0962, .0977, .0992))),   # in the hollows between the toes
@@ -50,7 +50,7 @@ index 4cc9afdd6..810265940 100644
      return {'front': (x, y, front & (x < .175)), 'back': (x, y, back & (x < .175)),
              'pit': (x, y, front & (x < .30) & (y > 1.1)), 'middle': (p[:, 0], y, front & (x < .03)), 'middleback': (p[:, 0], y, back & (x < .03)),
 -            'side': (z, y, (x > .084) & (y < .2)), 'ankle': (z, y, (x > .082) & (m[:, 2] < .6) & (y < .2)), 'inner': (z, y, (x < .060) & (y < .2)), 'hollow': (x, y, (m[:, 2] > .6) & (x < .175)), 'flank': (z, y, (m[:, 0] > .5) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.6) & (y > .021) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'tendon': (x, y, (m[:, 2] > .55) & (m[:, 0] < .6) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15)), 'under': (x, z, (m[:, 1] < -.1) & (x > .6) & (y > 1.15))}
-+            'side': (z, y, (x > .070) & (m[:, 0] > .2) & (y < .2)), 'ankle': (z, y, (x > .070) & (m[:, 0] > .2) & (y < .2)), 'inner': (z, y, (x < .060) & (y < .2)), 'hollow': (x, y, (m[:, 2] > .6) & (x < .175)), 'flank': (z, y, (m[:, 0] > .5) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.6) & (y > .021) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'tendon': (x, y, (m[:, 2] > .55) & (m[:, 0] < .6) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'muscle': (x, z, arm & (m[:, 2] < .80) & (m[:, 1] > 0)), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15)), 'under': (x, z, (m[:, 1] < -.1) & (x > .6) & (y > 1.15))}
++            'side': (z, y, (x > .070) & (m[:, 0] > .2) & (y < .2)), 'ankle': (z, y, (x > .070) & (m[:, 0] > .2) & (y < .2)), 'inner': (z, y, (x < .060) & (y < .2)), 'hollow': (x, y, (m[:, 2] > .6) & (x < .175)), 'flank': (z, y, (m[:, 0] > .5) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.6) & (y > .021) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'tendon': (x, y, (m[:, 2] > .55) & (m[:, 0] < .6) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'muscle': (x, z, arm & (m[:, 2] < .62) & (m[:, 1] > 0)), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15)), 'under': (x, z, (m[:, 1] < -.1) & (x > .6) & (y > 1.15))}
  
  
  def bent(points):

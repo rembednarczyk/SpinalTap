@@ -1,0 +1,20 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { CharacterDeaths } from "../src/renderer/character-deaths";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { DT, figure, jointsAtHome } from "./stance-rig";
+it("h", () => {
+  const out = {};
+  for (const [hit, at, head] of [["front", new Vector3(0, 1.2, 0.3), false], ["back", new Vector3(0, 1.2, -0.3), false], ["side", new Vector3(0.3, 1.2, 0), false]]) {
+    const f = figure("man", 0, "pistol", 1, 1);
+    noteHit(f.rig, at, head);
+    const deaths = new CharacterDeaths(() => undefined);
+    const rows = [jointsAtHome(f.rig).map((p) => p.asArray().map((v) => +v.toFixed(3)))];
+    deaths.fall(f.rig);
+    for (let k = 0; k < 60; k++) { deaths.update(DT); rows.push(jointsAtHome(f.rig).map((p) => p.asArray().map((v) => +v.toFixed(3)))); }
+    out[hit] = rows; out["d" + hit] = globalThis.DBGL; globalThis.DBGL = [];
+  }
+  writeFileSync(process.env.SONDA_OUT, JSON.stringify(out));
+});

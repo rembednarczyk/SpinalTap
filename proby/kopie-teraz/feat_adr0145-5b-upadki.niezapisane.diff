@@ -1,0 +1,94 @@
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 5424079d8..b7ab0badc 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -15,7 +15,7 @@ import { fullClears } from "./full-share";
+ import { ankleOf, hipsAt, legOver } from "./ground";
+ import { diedDown } from "./knockdown-clips";
+ import { hipsOver, legOf, smooth } from "./lay-frame";
+-import { raiseLying } from "./lying-lift";
++import { handsLow, raiseLying } from "./lying-lift";
+ import { poseLeg } from "./leg-pose";
+ import { poseArms, rotationOf } from "./pose-lay";
+ import { solesOf } from "../soles";
+@@ -259,7 +259,7 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (stepping) down();
+   if (aside) {
+     heelDown(rig, seatBear(rig));
+-    handsUp(rig, onSide(rotationOf(rig.body)));
++    handsUp(rig, onSide(rotationOf(rig.body)), handsLow(rig));
+   }
+   // On its face a hand under it had its thumb 7 cm in the ground.
+   if (kneels) handsUp(rig, 1 - carried);
+diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
+index aea9eba56..1d5191172 100644
+--- a/packages/engine/src/renderer/clips/death-feet.ts
++++ b/packages/engine/src/renderer/clips/death-feet.ts
+@@ -150,7 +150,7 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
+ };
+ 
+ /** A knee goes round the way from its hip to its ankle no faster than this (m/s, and radians a second), and one of a leg as good as straight (m out of its line) is let be: turned about, it turned its foot. Out of the wrong side it goes as fast as `leaves` (m/s): at once, a trunk going over its knee threw it 16 cm in a 60th of a second. */
+-const KNEES = { goes: 2.2, turns: 7, leaves: 6, straight: 0.03 } as const;
++const KNEES = { goes: 2.2, turns: 7, leaves: 4, straight: 0.03 } as const;
+ /** Where each knee was in the last frame, in the root's frame; null before the first. */
+ export interface KneesShown {
+   at: (Vector3 | null)[];
+@@ -192,6 +192,7 @@ export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): voi
+         was.normalize();
+         noFurther(was, sided(noFurther(was, to, Math.min(KNEES.goes / r, KNEES.turns) * dt), ahead), (KNEES.leaves / r) * dt);
+       }
++      if (side === 0) ((globalThis as any).DBGL ??= []).push([dt.toFixed(3), "r", r.toFixed(2), "stopnie", ((Math.acos(Vector3.Dot(out, to) / r) * 180) / Math.PI).toFixed(0), "was-to", was ? ((Math.acos(Math.min(1, Vector3.Dot(was, to))) * 180) / Math.PI).toFixed(0) : "-", "waslen", last.at[side]?.subtract(from).asArray().map((v) => v.toFixed(2)).join(), "along", along.asArray().map((v) => v.toFixed(2)).join(), "k", to.scale(r).add(along.scale(Vector3.Dot(k, along))).asArray().map((v) => v.toFixed(2)).join()]);
+       const by = Math.atan2(Vector3.Dot(Vector3.Cross(out, to), along), Vector3.Dot(out, to)) * Math.min(1, r / KNEES.straight);
+       const about = Quaternion.RotationAxis(along, by);
+       turnTowards(thigh, Quaternion.Inverse(turn).multiply(about).multiply(up), 1);
+@@ -205,8 +206,8 @@ export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): voi
+ const HAND = 0.07;
+ /** How far past the wrist the fingers of a hand go (m), and how high the tips stay at least. */
+ const [FINGERS, TIPS] = [0.17, 0.02] as const;
+-/** Turns an arm up about its shoulder until its wrist is, `w` of the way. */
+-export const handsUp = (rig: CharacterRig, w: number): void => {
++/** Turns an arm up about its shoulder until its wrist is, `w` of the way; `over`: a figure's own hands hang so much lower than the rig's (m). */
++export const handsUp = (rig: CharacterRig, w: number, over = 0): void => {
+   if (!rig.reach || w <= 0) return;
+   const { upper, fore, shoulderL, shoulderR } = rig.reach;
+   const turn = rotationOf(rig.body);
+@@ -214,7 +215,7 @@ export const handsUp = (rig: CharacterRig, w: number): void => {
+     const own = rotationOf(arm).clone();
+     const way = new Vector3(0, -fore, 0).applyRotationQuaternion(rotationOf(elbow)).addInPlaceFromFloats(0, -upper, 0).applyRotationQuaternion(turn.multiply(own));
+     const from = rig.body.position.y + shoulder.applyRotationQuaternion(turn).y;
+-    const short = HAND - from - way.y;
++    const short = HAND + over - from - way.y;
+     if (short > 0) {
+       const to = new Vector3(way.x, Math.min(way.length() * 0.99, way.y + short), way.z);
+       const up = Quaternion.FromUnitVectorsToRef(way.normalizeToNew(), to.normalize(), new Quaternion());
+@@ -223,7 +224,7 @@ export const handsUp = (rig: CharacterRig, w: number): void => {
+     // The hand along the ground, not down into it past its wrist.
+     const lower = turn.multiply(rotationOf(arm)).multiply(rotationOf(elbow));
+     const hand = new Vector3(0, -1, 0).applyRotationQuaternion(rotationOf(wrist)).applyRotationQuaternion(lower);
+-    const most = (TIPS - from - Math.max(way.y, HAND - from)) / FINGERS;
++    const most = (TIPS + over - from - Math.max(way.y, HAND + over - from)) / FINGERS;
+     if (hand.y >= most || Math.hypot(hand.x, hand.z) < 1e-3) continue;
+     const flat = new Vector3(hand.x, 0, hand.z).normalize().scaleInPlace(Math.sqrt(1 - most ** 2)).addInPlaceFromFloats(0, most, 0);
+     const level = Quaternion.FromUnitVectorsToRef(hand, flat, new Quaternion());
+diff --git a/packages/engine/src/renderer/clips/lying-lift.ts b/packages/engine/src/renderer/clips/lying-lift.ts
+index b2e89d486..3e8201115 100644
+--- a/packages/engine/src/renderer/clips/lying-lift.ts
++++ b/packages/engine/src/renderer/clips/lying-lift.ts
+@@ -20,11 +20,15 @@ export type LyingWay = (typeof LYING_WAYS)[number];
+  */
+ const LOW = { lying: 0.25, up: 0.55 } as const;
+ const RISEN: Readonly<Record<string, number>> = { heroine: 0.36 };
++/** Mori's file has the elbow bent by 26 degrees at rest, the others' by 3: bent further by the clip, his hand hangs so much lower than the rig's (m, G-2254). */
++const HANDS_LOW: Readonly<Record<string, number>> = { mori: 0.065 };
+ const RISING: readonly LyingWay[] = ["woken", "knocked"];
+ 
+-const worn = new WeakMap<CharacterRig, { readonly lifts: readonly number[]; readonly risen: number }>();
++const worn = new WeakMap<CharacterRig, { readonly lifts: readonly number[]; readonly risen: number; readonly hands: number }>();
+ /** The figure of the manifest over the rig; without one, the rig's own shapes lie as the pose has them. */
+-export const wearLying = (rig: CharacterRig, who: string): void => void worn.set(rig, { lifts: LYING_LIFTS[who] ?? [], risen: RISEN[who] ?? LOW.up });
++export const wearLying = (rig: CharacterRig, who: string): void => void worn.set(rig, { lifts: LYING_LIFTS[who] ?? [], risen: RISEN[who] ?? LOW.up, hands: HANDS_LOW[who] ?? 0 });
++/** How much lower the figure's hands hang than the rig's (m). */
++export const handsLow = (rig: CharacterRig): number => worn.get(rig)?.hands ?? 0;
+ 
+ /** Raises the figure lying `way`, as far as its hips have come down, `w` of the way. */
+ export const raiseLying = (rig: CharacterRig, way: LyingWay, w = 1): void => {
