@@ -33,7 +33,7 @@ export class WeaponHands {
     const weapon = this.loadouts.drawnOf(rig);
     const arms = weapon && model.armsNow(freshWorld);
     if (!arms) return;
-    reachForWeapon(rig, weapon, arms, freshWorld);
+    model.shoulderOut = reachForWeapon(rig, weapon, arms, freshWorld);
     model.update(0);
     layInFist(rig, weapon, freshWorld);
   }
