@@ -5887,7 +5887,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
 - Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: engine (npr/wet-mirror)
 
 ### G-2153 Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbicia witryn mocniejsze od szyb
@@ -6077,7 +6077,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
 - Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
 - Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
@@ -6085,6 +6085,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
 - Status: zgłoszone
 - Pakiet właściciela: e2e
+- 02.01 w #2277 (82842ca90) obie próby przekroczyły 90 s, więc wpis blokuje już scalenia. Limitu nie podnosić: skrócić scenę (ok. 65 s idzie na własny start gry, G-1440) albo zrobić zdjęcie w grze innego przypadku.
+- Ślad biegu z 02.01: test nie wisi, pojedyncze klatki trwają 9-24 s (ostatnia w 88. sekundzie), a sąsiednie testy szły zwykłym tempem; zwykle całość trwa 46-54 s. Przyczyna długich klatek nieznana, zlecenie gotowe.
 
 ### G-2216 Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - Ważność: S4 · Zasięg: z ok. 2 m
@@ -6107,7 +6109,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
 - Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
@@ -6612,7 +6614,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2361 Obrót w miejscu w kucki bez kroków
 - Ważność: S4 · Zasięg: Seki i strzelcy kucający, obrót na miejscu
 - Opis: turnFrame dostaje wagę postoju, która w kucki spada do zera (idleTarget w body-pose.ts), więc postać obraca się bez kroków. Znalezione w kodzie 01.01, nieobejrzane w grze. Kierunek: klipy crouching turn 90 left/right z Pro Rifle Pack.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: obrót o 90 stopni w kucki: stopa na ziemi przesuwa się najwyżej o kilka centymetrów
 - 01.01: w kolejce, etap ADR-0145 5a; film do zgody użytkownika przed wejściem.
@@ -6750,20 +6752,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: przypadek z pasem skręcającym do cosinusa ok. 0,3 pada po zmianie progu
 
-### G-2387 Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
-- Ważność: S4 · Zasięg: lalka w ekwipunku, pierwsze otwarcie po starcie gry, cieniowanie z ADR-0142 C4
-- Opis: Lalka liczy kształt głowy i linie całego pliku postaci w jednym ciągu (renderer/preview-stage.ts), 72-126 ms w pomiarze autora #2271. Na ulicy ta sama praca idzie krokami po ok. 4 ms na klatkę (FrameWork).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: przy pierwszym otwarciu ekwipunku żadna klatka nie liczy pliku postaci dłużej niż 8 ms, a lalka wygląda jak dziś
-
-### G-2388 Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
-- Ważność: S4 · Zasięg: wczytanie nowej postaci w trakcie gry, nowe cieniowanie (ADR-0142 C4)
-- Opis: Kontrola #2271: PER_STEP.takes i PER_STEP.casts (renderer/fringe-shade.ts) oraz PER_STEP (renderer/head-form.ts) podniesione do 1e7 przechodzą testy, więc zacięcie 72-126 ms mogłoby wrócić niezauważone. Dziś podział działa: 475 i 801 kroków na plik.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: test liczy pracę jednego kroku (wierzchołki albo promienie) i pada przy podanych mutacjach
-
 ### G-2389 Kontur postaci przy 1440 i 2160 liniach sięga 2-3 razy dalej niż przy 720 i dokłada wywołań w tłumie
 - Ważność: S4 · Zasięg: komputer z dużym ekranem, jakość medium i high
 - Opis: Próg gaśnięcia konturu (LINE_PX w npr/outline.ts) liczy się w pikselach obrazu, a każda linia to dwa wywołania. Budżet wywołań na Rynku (364 z 378) sprawdzono tylko przy 720 liniach. Kontrola #2271: odczyt kodu, liczby wywołań przy 1440 i 2160 nikt nie zmierzył. Bez testu są też: okulary gasnące razem z postacią na low i kamera aktywna zamiast pierwszej w scenie.
@@ -6812,6 +6800,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: linia 1 piksela i szachownica dają skończony wynik; w pierwszej klatce skanera jedno rysowanie na płótno; przed włączeniem 0,85 domyślnie
+
+### G-2396 Poświata neonów miasta prześwituje przez głowę i szyję postaci
+- Ważność: S3 · Zasięg: postacie stojące przed jasnym neonem, tylko wygląd pełna moc (look=full)
+- Opis: Kontrola obrazu cieniowania (#2278): Mori z profilu z 1,3 m na Rynku, look=full i look=full,elewacje, ma zieloną plamę na szyi i żuchwie. To poświata miasta (GlowLayer) liczona bez postaci, więc szyld za głową świeci na skórze. Naprawa wymaga, żeby postacie zasłaniały poświatę w jej przebiegu, czyli połączenia dwóch przebiegów rysowania; razem z pełną mocą, przed włączeniem jej dla gracza (P2).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: ten sam kadr Moriego z neonem i bez: jasność skóry rośnie najwyżej o 5/255
+
+### G-2397 Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
+- Ważność: S3 · Zasięg: tools/blender/test/wardrobe.test.ts, część base-layer.test.ts, mutacje plików Pythona
+- Opis: Kontrola #2277: maszyny CI nie mają numpy, scipy i Pillow, więc testy kroju są tam pomijane, a wynik CI jest zielony. Wyższy krój warstwy podstawowej (e8f00e775) zepsuł test dołu bluzki i CI tego nie pokazało. Dziś liczy je tylko maszyna orkiestratora.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+- Test przyjęcia: praca CI z zależnościami Pythona (wersje przypięte) uruchamia te pliki, gdy zmienia się tools/blender albo seki.vrm, i pada na e8f00e775
+
+### G-2398 Cienka końcówka włosów traci linię ekranu na tle nieba
+- Ważność: S4 · Zasięg: postacie na tle nieba, nowe cieniowanie
+- Opis: Kontrola #2278: figure-line.ts uznaje niebo za postać, bo bufor normalnych jest czyszczony kolorem (0,0,0,0), a alfa 0 znaczy „postać”. Końcówka szerokości 1-2 px ma linię na tle ściany (1, 1, 1 dla 1, 2, 3 px), a na tle nieba nie (0, 0, 1). Obrys z siatki zostaje.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: końcówka 1 i 2 px przed niebem zachowuje linię tak jak przed ścianą (piksel z depthAt <= 0 liczony jako miasto)
+- Z tej samej kontroli, też drobne: pale * (1.0 - hair) w figure-neon.ts bez testu (jasne włosy w neonie), próg 0,5 długości normalnych brył tłumu bez testu (0,544), krótki biały brzeg na czubku głowy bryły jak dotąd.
+
+### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
+- Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
+- Opis: Kontrola #2277: przechodzą mutacje: fork() bez działania, pas z klamrą wciągnięty do kurtki (próg 1.1 w made), dół kurtki low - .003 zamiast + .003, wnętrze w lined z odwróconymi trójkątami, podeszwa z wnętrzem (próg .05 w boots). Do zrobienia przed E14c, gdy części trafią do gry.
+- Status: zgłoszone
+- Pakiet właściciela: tools/blender
+- Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
+- Kontrola 2 (#2277) dodała dwa miejsca: kieszeń uda nie odsuwa się ze spodniami (legwear, pętla po pouch i pads) i wnętrze cholewki 10 mm zamiast 50 mm. Do tego test_waist_keeps_its_distance ma tylko 0,04 mm zapasu (9,76 przy granicy 9,80 mm).
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
