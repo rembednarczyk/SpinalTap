@@ -13,7 +13,8 @@ interface Accessor {
 interface Primitive {
   readonly attributes: Readonly<Record<"POSITION" | "JOINTS_0" | "WEIGHTS_0", number>>;
   readonly indices: number;
-  readonly extras?: { readonly warstwa?: number; readonly strefy?: Readonly<Record<string, readonly [first: number, many: number]>> };
+  readonly material: number;
+  readonly extras?: { readonly warstwa?: number; readonly czesc?: string; readonly kolejnosc?: number; readonly strefy?: Readonly<Record<string, readonly [first: number, many: number]>> };
 }
 interface Gltf {
   readonly nodes: { readonly mesh?: number }[];
@@ -21,6 +22,7 @@ interface Gltf {
   readonly accessors: Accessor[];
   readonly bufferViews: { readonly byteOffset?: number; readonly byteStride?: number }[];
   readonly skins: { readonly joints: number[] }[];
+  readonly materials: { readonly name: string }[];
 }
 
 const chunkOf = (b: Uint8Array): number => new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(12, true);
@@ -128,7 +130,7 @@ describe("the base layer of the body (ADR-0132 E14a)", () => {
     expect(Math.sign(middle("dlon-L"))).not.toBe(Math.sign(middle("dlon-P")));
   });
 
-  it("the game makes no mesh of it and sends none of it to the card: the same as of a file without it", async () => {
+  it("the game makes no mesh of it or of a whole garment and sends none of them to the card: the same as of a file without them", async () => {
     const sent = async (b: Uint8Array): Promise<{ bytes: number; meshes: string[] }> => {
       const scene = modelScene();
       const engine = scene.getEngine();
@@ -144,12 +146,50 @@ describe("the base layer of the body (ADR-0132 E14a)", () => {
       return { bytes, meshes: meshes.filter((m) => m.getTotalVertices() > 0).map((m) => m.name).sort() };
     };
     const mesh = layered(gltf)[0]!;
-    const without = { ...gltf, meshes: gltf.meshes.filter((_, i) => i !== mesh) };
+    const without = { ...gltf, meshes: gltf.meshes.filter((m) => m.primitives.every((q) => q.extras?.strefy === undefined)) };
+    expect(without.meshes).toHaveLength(gltf.meshes.length - 5);
     expect(mesh).toBe(gltf.meshes.length - 1);
     const now = await sent(file);
     expect(now.bytes).toBeGreaterThan(100_000);
     expect(now).toEqual(await sent(withJson(file, without)));
     const drawn = { ...gltf, nodes: gltf.nodes.map((n, i) => (i === gltf.nodes.findIndex((m) => m.mesh !== undefined) ? { ...n, mesh } : n)) };
     expect((await sent(withJson(file, drawn))).bytes).not.toBe(now.bytes);
+  });
+});
+
+describe("the four whole garments of her dress (ADR-0132 E14b)", () => {
+  const garments = ({ meshes }: Gltf): { name: string; at: number; primitives: Primitive[] }[] =>
+    meshes.flatMap(({ name, primitives }, at) => (primitives.some((q) => q.extras?.czesc !== undefined) ? [{ name, at, primitives }] : []));
+
+  it("are in both files in the order she puts them on, and no node uses them", () => {
+    for (const name of ["seki.vrm", "ktx2/seki.vrm"]) {
+      const of = gltfOf(readModelFile(name));
+      expect(garments(of).map((m) => [m.name, ...new Set(m.primitives.map((q) => `${q.extras!.czesc} ${q.extras!.kolejnosc}`))])).toEqual([
+        ["Bluzka.baked", "bluzka 10"], ["Spodnie.baked", "spodnie 20"], ["Buty.baked", "buty 25"], ["Kurtka.baked", "kurtka 40"],
+      ]);
+      const meshes = new Set(garments(of).map((m) => m.at));
+      expect(of.nodes.filter((n) => n.mesh !== undefined && meshes.has(n.mesh))).toEqual([]);
+    }
+  });
+
+  it("bring no material of their own", () => {
+    const drawn = new Set(gltf.nodes.flatMap((n) => (n.mesh === undefined ? [] : gltf.meshes[n.mesh]!.primitives.map((q) => q.material))));
+    for (const { primitives } of garments(gltf)) for (const q of primitives) expect(drawn).toContain(q.material);
+  });
+
+  it("have every triangle in one zone of the body, and each covers what its name says", () => {
+    const covers: Record<string, readonly string[]> = { bluzka: ["klatka", "plecy", "brzuch", "ledzwie", "ramie-L", "ramie-P"], spodnie: ["biodra-przod", "biodra-tyl", "udo-L", "udo-P", "lydka-L", "lydka-P"], buty: ["lydka-L", "lydka-P", "stopa-L", "stopa-P"], kurtka: ["klatka", "plecy", "bark-L", "bark-P", "przedramie-L", "przedramie-P"] };
+    for (const { primitives } of garments(gltf)) {
+      for (const q of primitives) {
+        const runs = Object.values(q.extras!.strefy!).sort(([a], [b]) => a - b);
+        let first = 0;
+        for (const [at, many] of runs) {
+          expect(at).toBe(first);
+          first += many;
+        }
+        expect(first * 3).toBe(gltf.accessors[q.indices]!.count);
+      }
+      for (const zone of covers[primitives[0]!.extras!.czesc!]!) expect(primitives.flatMap((q) => Object.keys(q.extras!.strefy!))).toContain(zone);
+    }
   });
 });
