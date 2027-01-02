@@ -74,12 +74,7 @@ void main(void) {
   wp = vec4(onRamp, wp.w);
 #endif
   vWorldPos = wp.xyz;
-${FIGURE_NEON_VERTEX.main}#ifdef SHEET_VERTEX_TONE
-  // The crowd's run evenly over a body (crowd-puppet.ts): made one length at each corner, they bent the edge of the light along the triangles.
-  vNormal = nw;
-#else
-  vNormal = normalize(nw);
-#endif
+${FIGURE_NEON_VERTEX.main}  vNormal = normalize(nw);
 #ifdef SHEET
   // A normal kept short says a gleam, which has no outline (head-form.ts); the ink is told of it below.
   if (dot(normal, normal) < 0.25) vNormal *= 0.5;

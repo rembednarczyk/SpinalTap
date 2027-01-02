@@ -1937,7 +1937,7 @@
   },
   {
    "nazwa": "metr przy ścianie",
-   "plik": "packages/engine/src/npr/neon-tops.ts",
+   "plik": "packages/engine/src/npr/neon-field.ts",
    "tekst": "const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]",
    "zamiana": "const CORNERS = [[-0.225, -0.225], [0.225, -0.225], [-0.225, 0.225], [0.225, 0.225]]",
    "oczekiwanie": "pada",
@@ -1947,7 +1947,7 @@
   },
   {
    "nazwa": "metr przy ścianie, za szeroki",
-   "plik": "packages/engine/src/npr/neon-tops.ts",
+   "plik": "packages/engine/src/npr/neon-field.ts",
    "tekst": "const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]",
    "zamiana": "const CORNERS = [[-1.35, -1.35], [1.35, -1.35], [-1.35, 1.35], [1.35, 1.35]]",
    "oczekiwanie": "pada",
@@ -2059,7 +2059,7 @@
   {
    "nazwa": "zapamiętane dachy",
    "plik": "packages/engine/src/npr/neon-field.ts",
-   "tekst": "      this.tops.forget(bx, bz);\n",
+   "tekst": "      this.solidTops.delete(blockKey(bx, bz));\n",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -3354,7 +3354,7 @@
   },
   {
    "nazwa": "znak braku dachu -50, bez różnicy",
-   "plik": "packages/engine/src/npr/neon-tops.ts",
+   "plik": "packages/engine/src/npr/neon-field.ts",
    "tekst": "const NO_SOLID = -99;",
    "zamiana": "const NO_SOLID = -50;",
    "oczekiwanie": "przechodzi",
@@ -3364,7 +3364,7 @@
   },
   {
    "nazwa": "znak braku dachu -297, bez różnicy",
-   "plik": "packages/engine/src/npr/neon-tops.ts",
+   "plik": "packages/engine/src/npr/neon-field.ts",
    "tekst": "const NO_SOLID = -99;",
    "zamiana": "const NO_SOLID = -297;",
    "oczekiwanie": "przechodzi",

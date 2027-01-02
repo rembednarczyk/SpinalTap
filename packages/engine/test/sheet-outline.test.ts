@@ -40,7 +40,7 @@ describe("the lines that lie behind", () => {
   });
 
   /** What the outline renderer was told when it drew a box whose line is this wide, `d` metres from the eye, and what was left after. */
-  const drawn = (width: number, part = "", d = 2) => {
+  const drawn = (width: number, d = 2) => {
     const scene = new Scene(new NullEngine());
     const camera = new FreeCamera("eye", new Vector3(0, 0, -d), scene);
     camera.minZ = 0.1;
@@ -49,11 +49,8 @@ describe("the lines that lie behind", () => {
     const box: Mesh = MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
     box.material = new StandardMaterial("m", scene);
     box.outlineWidth = width;
-    if (part) box.metadata = { toonSource: { preset: "importedCoat", source: { part } } };
     box.computeWorldMatrix(true);
-    const lines = scene.getOutlineRenderer(), engine = scene.getEngine();
-    [lines.zOffset, lines.zOffsetUnits] = [0.5, 7];
-    const before = [lines.zOffset, lines.zOffsetUnits];
+    const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), before = [lines.zOffset, lines.zOffsetUnits];
     const seen: { units: number; width: number; states: unknown[][] }[] = [];
     const states = vi.spyOn(engine, "setState");
     lines.render = () => void seen.push({ units: lines.zOffsetUnits, width: box.outlineWidth, states: states.mock.calls.map((c) => [...c]) });
@@ -71,13 +68,11 @@ describe("the lines that lie behind", () => {
     }
   });
 
-  it("are 15 cm behind round the hair, 3 mm round glasses, 3 cm round the skin and where they are round the rest", () => {
+  it("are 15 cm behind round the hair, 3 mm round glasses, and where they are round the rest", () => {
     expect(drawn(SHEET_HAIR_WIDTH).units).toBeCloseTo(-stepsBehind(0.15, 2, 0.1), 0);
     expect(drawn(SHEET_GLASS_WIDTH).units).toBeCloseTo(-stepsBehind(0.003, 2, 0.1), 0);
     const body = drawn(SHEET_OUTLINE_WIDTH);
     expect(body.units).toBe(body.before);
-    expect(drawn(SHEET_OUTLINE_WIDTH, "skin").units).toBeCloseTo(-stepsBehind(0.03, 2, 0.1), 0);
-    expect(drawn(SHEET_OUTLINE_WIDTH, "torso").units).toBe(body.before);
   });
 
   it("leave every other line to the renderer as it was", () => {

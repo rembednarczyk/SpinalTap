@@ -66,9 +66,6 @@ const STUDIO_RIG: LightingRig = {
   fillColor: "#c9d3ea",
 };
 
-/** A menu frame's time for the work of her file (ms), as in play at 60 frames (`FrameWork`): done in one frame it stopped the picture for a tenth of a second (G-2387). */
-export const PREVIEW_SLICE = 4;
-
 const SLOTS: readonly WeaponSlot[] = ["primary", "secondary", "melee"];
 
 /** Name prefix of everything the preview mounts on its heroine. */
@@ -190,8 +187,6 @@ export class PreviewStage {
     // The game's frames stand still under the menu: what failed to load is asked for on the menu's (G-2130).
     fileRetriesOf(this.engine).update(dt);
     this.dressAgain();
-    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.
-    this.library?.work.run(PREVIEW_SLICE);
     const frame = this.engine.frameId;
     if (frame !== this.lastFrame + 1) this.dirty = true;
     this.lastFrame = frame;

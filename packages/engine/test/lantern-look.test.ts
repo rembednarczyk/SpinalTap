@@ -163,7 +163,7 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     expect(new Set(beat(1)).size).toBe(1);
   });
 
-  it("is out by day: glass of its own colour alone, 80% of its light at night", () => {
+  it("is out by day: glass of its own colour alone, half of its light at night", () => {
     const day = { intensity: 0.45, neonGain: 1 };
     const [noon, night] = [light([0.5, 0.45], day), light([0.5, 0.45])];
     const red = hexColor(RED);

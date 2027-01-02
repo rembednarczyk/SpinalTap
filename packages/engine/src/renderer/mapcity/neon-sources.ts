@@ -4,7 +4,7 @@ import type { NeonSource } from "../../npr/neon-field";
 import { shopLight, shopWide, warmFront } from "../../npr/shop-fronts";
 import { onClinicWall } from "../../npr/worn-mark";
 import { POND } from "../../npr/koi-pond";
-import type { MeshSink, Vec } from "../mesh-sink";
+import type { MeshSink } from "../mesh-sink";
 import type { WetPane } from "../../npr/wet-panes";
 import { type FacadeFrame, type Wall, hiddenWall, seedBin } from "./facade-frame";
 import { doorwaysOn } from "./facade-plan";
@@ -143,8 +143,8 @@ export const signSources = (sink: MeshSink, neon: readonly [string, string] | nu
 
 const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   const at = { x: x / area, y: y / area, z: z / area, color: linear(color) };
-  if (what === "lantern") return [{ ...at, power: P.lantern.power, reach: P.lantern.reach, hangs: true }];
-  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach, by: "rod", hangs: true }];
+  if (what === "lantern") return [{ ...at, power: P.lantern.power, reach: P.lantern.reach }];
+  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach, by: "rod" }];
   const len = Math.hypot(...n) || 1;
   const out: Colour = [n[0] / len, n[1] / len, n[2] / len];
   const S = P.sign;
@@ -256,9 +256,6 @@ export const signPane = (view: { readonly kind: string; readonly size?: { readon
   const color = linear([1, 3, 5].map((i) => parseInt(light.color.slice(i, i + 2), 16) / 255) as unknown as Colour);
   return { x: at.x, z: at.z, y: at.y - size.y / 2, top: at.y + size.y / 2, half: Math.max(size.x, size.z) / 2, nx: ox / len, nz: oz / len, color, seed: 0 };
 };
-
-/** The lanterns on chance's cables in the look without the fronts of 2077: boxes of the near mesh, which light nothing but hang there. */
-export const hungSources = (spots: readonly Vec[]): NeonSource[] => spots.map(({ x, y, z }) => ({ x, y, z, color: [0, 0, 0], power: 0, reach: P.lantern.reach, hangs: true }));
 
 /** The street lamps, from the list the wet street mirrors. */
 export const lampSources = (lamps: readonly { readonly x: number; readonly y: number; readonly z: number; readonly color: Colour }[]): NeonSource[] =>
