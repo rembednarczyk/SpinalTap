@@ -20,12 +20,12 @@ import { rotationOf } from "./pose-lay";
 const HOLD = (25 * Math.PI) / 180;
 /** How far behind the hips a foot stays at most (radians): turned faster than she steps, it is taken along. */
 const LAG = (65 * Math.PI) / 180;
-/** A foot goes down ahead of the turning by as much as it will do in so long (s), and at most so far (radians): in the clip some 20°. */
-const AHEAD = 0.3;
-const AHEAD_MOST = (20 * Math.PI) / 180;
+/** A foot goes down ahead of the turning by as much as it will do in so long (s), and at most so far (radians). */
+const AHEAD = 0.2;
+const AHEAD_MOST = (12 * Math.PI) / 180;
 /** How fast the rate of turning is learnt, per second. */
 const LEARN = 12;
-const FASTEST = 2;
+const FASTEST = 1.6;
 /** The least a foot is lifted half way through its step (leg lengths): the clip's drags along the ground in some. */
 const LIFT = 0.05;
 

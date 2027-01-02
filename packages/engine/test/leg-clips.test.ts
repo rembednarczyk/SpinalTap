@@ -4,6 +4,7 @@ import { Scene, type TransformNode, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine } from "../src/renderer/characters";
 import { LEG_CLIPS } from "../src/renderer/clips/leg-clips.generated";
+import { CROUCH_LEGS } from "../src/renderer/clips/crouch-legs.generated";
 import { strideOf } from "../src/renderer/clips/crouch-walk";
 import { headingOf, legWeights, poseLegsFromClips, sampleLegs } from "../src/renderer/clips/leg-pose";
 
@@ -104,9 +105,9 @@ describe("legs from the locomotion clips (ADR-0090)", () => {
     poseLegsFromClips(r, { x: 0, z: 0 }, 0, 1 / 60, 0);
     poseLegsFromClips(r, { x: 0, z: 0.01 }, 0.1, 1 / 60, 0);
     expect(r.legL.rotation.subtract(before).length()).toBeLessThan(1e-9);
-    expect(legWeights(0, 0, 1).map(([c]) => c)).toEqual([LEG_CLIPS.crouch]);
-    expect(legWeights(Math.PI * 0.9, 0, 1).map(([c]) => c)).toContain(LEG_CLIPS.crouchBackRight);
-    expect(legWeights(-Math.PI * 0.9, 0, 1).map(([c]) => c)).toContain(LEG_CLIPS.crouchBackLeft);
+    expect(legWeights(0, 0, 1).map(([c]) => c)).toEqual([CROUCH_LEGS.crouchFwd]);
+    expect(legWeights(Math.PI * 0.9, 0, 1).map(([c]) => c)).toEqual([CROUCH_LEGS.crouchBackToRight, CROUCH_LEGS.crouchBack]);
+    expect(legWeights(-Math.PI * 0.9, 0, 1).map(([c]) => c)).toEqual([CROUCH_LEGS.crouchBack, CROUCH_LEGS.crouchBackToLeft]);
     // Crouched, the knees bend deeper than walking upright.
     const knee = (crouch: number) => {
       const k = rig();
