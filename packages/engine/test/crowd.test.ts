@@ -41,6 +41,18 @@ describe("the crowd in the sheet shading (ADR-0142)", () => {
       expect([...flags(false)].every((a) => a === 0 || a === 1)).toBe(true);
     }
   });
+  it("has them lean outwards, and not at all on what is a few centimetres thin", () => {
+    const look = Array.from({ length: 40 }, (_, i) => crowdLook(i)).find((l) => l.trim)!;
+    const [flat, round] = [buildPuppet(look, false), buildPuppet(look, false, true)];
+    const at = (a: Float32Array, i: number) => [0, 1, 2].map((k) => a[3 * i + k]!);
+    let thin = 0;
+    for (let i = 0; i < flat.vertexCount; i++) if (flat.colors[4 * i + 3] === 0) { thin++; expect(at(round.normals, i)).toEqual(at(flat.normals, i)); }
+    expect(thin).toBeGreaterThan(20);
+    for (let q = 0; q + 3 < flat.vertexCount && flat.parts[q] !== PART.head; q += 4) {
+      const middle = [0, 1, 2].map((k) => [0, 1, 2, 3].reduce((sum, j) => sum + flat.positions[3 * (q + j) + k]! / 4, 0));
+      for (let i = q; i < q + 4; i++) expect(at(round.normals, i).reduce((sum, n, k) => sum + (n - flat.normals[3 * i + k]!) * (flat.positions[3 * i + k]! - middle[k]!), 0)).toBeGreaterThan(-1e-3);
+    }
+  });
   it("has them run evenly over a wall that widens: whole at its widest corner, shorter at the narrow one, and the program leaves them so", () => {
     const { normals } = buildPuppet(crowdLook(5), false, true);
     const long = Array.from({ length: normals.length / 3 }, (_, i) => Math.hypot(...normals.slice(3 * i, 3 * i + 3)));

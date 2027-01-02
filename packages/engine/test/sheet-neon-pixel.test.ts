@@ -6,7 +6,8 @@ import { type Value, glslProgram } from "./glsl-functions";
 
 type V3 = readonly number[];
 const [FIRST, SECOND]: readonly [V3, V3] = [[1, 0, 0.5], [0, 1, 1]];
-const extern = { fwidth: () => 0, dFdx: (v: Value) => (Array.isArray(v) && Math.abs(v[1]! - 1) < 1e-9 ? [1, 0, 0] : [20, 0, 0]), dFdy: () => [0, 0, 0], outerEdge: () => 1, hairEdgeAt: () => 1, hairGlow: (c: Value) => c };
+let outer = 1;
+const extern = { fwidth: () => 0, dFdx: (v: Value) => (Array.isArray(v) && Math.abs(v[1]! - 1) < 1e-9 ? [1, 0, 0] : [20, 0, 0]), dFdy: () => [0, 0, 0], outerEdge: () => outer, hairEdgeAt: () => 1, hairGlow: (c: Value) => c };
 const text = `float sheetSkin = 0.0;\nfloat sheetHair = 0.0;\nuniform vec2 sheetKind;\n${FIGURE_NEON_GLSL}`;
 const programs = { own: glslProgram(text, [FIGURE_NEON, "SHEET"], extern as never), crowd: glslProgram(text, [FIGURE_NEON, FIGURE_NEON_CROWD, "SHEET"], extern as never) };
 interface Spot {
@@ -56,6 +57,14 @@ describe("the second light's patch", () => {
     expect(Math.abs(from(-0.35) - 0.58)).toBeLessThan(0.02);
     expect(Math.abs(from(0.05) - 0.78)).toBeLessThan(0.02);
     expect(from(-0.6)).toBeGreaterThan(0.64);
+  });
+});
+
+describe("the rim in a hollow of the figure", () => {
+  it("stays on light cloth, and is none on dark cloth nor on hair", () => {
+    const rim = (paint: V3, kind: readonly [number, number]) => { const at = (toEye: number) => lit({ side: 0, skin: 0, second: 0, paint, kind, toEye }).join(); outer = 0; try { return at(0.3) !== at(1); } finally { outer = 1; } };
+    const [white, dark]: readonly [V3, V3] = [[0.8, 0.8, 0.8], [0.1, 0.1, 0.1]];
+    expect([rim(white, [0, 0.04]), rim(dark, [0, 0.04]), rim(white, [0, 0])]).toEqual([true, false, false]);
   });
 });
 

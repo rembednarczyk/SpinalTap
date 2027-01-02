@@ -10,7 +10,9 @@
     "packages/engine/test/crowd.test.ts",
     "packages/engine/test/head-steps.test.ts",
     "packages/engine/test/preview-warm.test.ts",
-    "packages/engine/test/sheet-wiring.test.ts"
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts"
   ],
   "mutacje": [
     {

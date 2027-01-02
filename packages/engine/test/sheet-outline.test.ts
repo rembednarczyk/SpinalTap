@@ -51,7 +51,9 @@ describe("the lines that lie behind", () => {
     box.outlineWidth = width;
     if (part) box.metadata = { toonSource: { preset: "importedCoat", source: { part } } };
     box.computeWorldMatrix(true);
-    const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), before = [lines.zOffset, lines.zOffsetUnits];
+    const lines = scene.getOutlineRenderer(), engine = scene.getEngine();
+    [lines.zOffset, lines.zOffsetUnits] = [0.5, 7];
+    const before = [lines.zOffset, lines.zOffsetUnits];
     const seen: { units: number; width: number; states: unknown[][] }[] = [];
     const states = vi.spyOn(engine, "setState");
     lines.render = () => void seen.push({ units: lines.zOffsetUnits, width: box.outlineWidth, states: states.mock.calls.map((c) => [...c]) });

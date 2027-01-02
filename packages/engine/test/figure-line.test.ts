@@ -31,6 +31,9 @@ describe("a figure's line", () => {
     expect(keeps((x) => (x <= 0 ? { d: 2 } : x <= 2 ? { d: 2.4 } : { d: 2, n: SIDE }))).toBe(1);
     expect(keeps((x) => (x <= 0 ? { d: 2 } : x <= 2 ? { d: 2.4 } : { d: 2, city: true }))).toBe(1);
   });
+  it("has its numbers written as the shader wants them", () => {
+    expect(FIGURE_LINE_GLSL).toContain("smoothstep(4.0, 5.0, d)");
+  });
   it("is the screen's own again from 5 m, and not yet at 4", () => {
     expect([3.95, 4.5, 5.05].map((d) => slit(2, { d }))).toEqual([0, expect.closeTo(0.5), 1]);
   });
@@ -49,8 +52,8 @@ describe("a figure's line", () => {
 describe("the line-art pass", () => {
   // The reader of shaders has no arrays of its own: the four neighbours are handed in.
   const FOUR = LINE_ART_FRAGMENT.replace(/vec2 offs\[4\];\n(\s*offs\[\d\] = .*;\n){4}/, "");
-  const line = (defines: string[], city: boolean): number => {
-    picture = (x) => ({ d: x === 1 || x === 2 ? 2.4 : 2, city });
+  const line = (defines: string[], city: boolean, spots: typeof picture = (x) => ({ d: x === 1 || x === 2 ? 2.4 : 2, city })): number => {
+    picture = spots;
     const read = (sampler: Value, uv: Value): Value => (sampler === 1 ? [at(uv).d, 0, 0, 1] : sampler === 2 ? [...(at(uv).n ?? EYE), at(uv).city ? 1 : 0] : [1, 1, 1, 1]);
     const program = glslProgram(FOUR, defines, { texture2D: read, textureLod: read, texture: read } as never);
     const globals = { gl_FragColor: [0, 0, 0, 0], textureSampler: 0, depthSampler: 1, normalSampler: 2, texel: [1, 1], lineParams: [1, 0.035, 0.35, 70], vUV: [0, 0], offs: [[1, 0], [-1, 0], [0, 1], [0, -1]], inkColor: [0, 0, 0], inkStrength: 1, shadeParams: [0, 0, 1, 0], shadeTint: [1, 1, 1] };
@@ -58,6 +61,8 @@ describe("the line-art pass", () => {
   };
   it("leaves the slit of a figure clean in the sheet shading alone, and the city's slits as they are", () => {
     expect([line(["SHEET_INK"], false), line(["SHEET_INK"], true), line([], false)]).toEqual([0, 1, 1]);
+    // A post before a figure keeps its edge.
+    expect(line(["SHEET_INK"], true, (x) => (x > 0 ? { d: 2.5 } : { d: 2, city: true }))).toBe(1);
   });
 });
 

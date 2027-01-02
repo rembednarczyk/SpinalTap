@@ -96,9 +96,12 @@ describe("the character menu's preview", () => {
     await settle();
     // No frame, no work: she waits for the menu's.
     expect([left(), m.preview.state.waiting, m.preview.state.dressed]).toEqual([1, true, false]);
+    const run = vi.spyOn(work, "run");
+    m.preview.render(1 / 60);
+    expect(run.mock.calls).toEqual([[PREVIEW_SLICE]]);
     await framesTillDressed(m.preview);
     expect(shown).toHaveBeenCalled();
-    expect(PREVIEW_SLICE).toBeLessThan(8);
+    expect([PREVIEW_SLICE > 2, PREVIEW_SLICE < 8]).toEqual([true, true]);
     m.preview.dispose();
   });
 
