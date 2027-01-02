@@ -14,8 +14,6 @@ import { toonPixel } from "./toon-pixel";
 
 /** How the trial coat is drawn (ADR-0132 E3f): its light at the outline, its hull, the light in the crease at the belt, and what its file says of it. */
 
-/** The shading from before the sheet's, where a hull is the coat's alone; the sheet's has one round every figure (`sheet-cast.test.ts`). */
-const before = (scene: Scene): ToonMaterials => new ToonMaterials(scene, undefined, null, undefined, true, false);
 const lightness = ([r, g, b]: readonly number[]): number => 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 
 describe("the light at a coat's outline", () => {
@@ -122,7 +120,7 @@ describe("which meshes hang (`hungMeshes`)", () => {
     expect([...readFileParts(bytes.slice().buffer as ArrayBuffer).hung]).toEqual([["Ubranie_30_fartuch", "importedApron"]]);
     vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(bytes.slice().buffer) }));
     const scene = new Scene(new NullEngine());
-    const model = await new ModelLibrary(scene, before(scene)).instantiate({ url: "ripperdoc.vrm" }, "m");
+    const model = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: "ripperdoc.vrm" }, "m");
     const lit = model.meshes.filter((m) => m.getTotalVertices() > 0).map((m) => [m.name, m.material!.name.split(":")[1]]);
     expect(lit.filter(([, preset]) => preset !== "importedCharacter")).toEqual([[expect.stringMatching(/Ubranie_30_fartuch$/), "importedApron"]]);
     // No hull of a coat's.
@@ -133,7 +131,7 @@ describe("which meshes hang (`hungMeshes`)", () => {
 describe("the file of a figure in a coat", () => {
   it("gives the coat's own mesh the fainter light and the hull, and the trousers neither; an apron gets nothing", async () => {
     const scene = new Scene(new NullEngine());
-    const library = new ModelLibrary(scene, before(scene));
+    const library = new ModelLibrary(scene, new ToonMaterials(scene));
     const { loose: _, ...apron } = FLAPS[0];
     const drawn = async (sheets: unknown, name: string): Promise<unknown[]> => {
       vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(file(sheets).buffer) }));

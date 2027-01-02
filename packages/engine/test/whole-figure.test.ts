@@ -147,8 +147,7 @@ describe("a whole figure of the generator, its file", () => {
     u.forEach((mine, i) => {
       const j = there.get(key(q, i));
       if (j === undefined) return;
-      // The sheet's egg gives a neck its own normals back, brought to length one again: the same but for the last bit (ADR-0142).
-      for (const k of [0, 1, 2]) expect(Math.abs(o[i * 3 + k]! - n[j * 3 + k]!)).toBeLessThan(1e-6);
+      expect(key(o, i)).toBe(key(n, j));
       expect(new Map(mine)).toEqual(new Map(w[j]));
       round.push((Math.atan2(q[i * 3]!, -q[i * 3 + 2]!) * 180) / Math.PI);
     });
