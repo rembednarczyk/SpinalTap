@@ -6813,6 +6813,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
 - Kontrola 2 (#2277) dodała dwa miejsca: kieszeń uda nie odsuwa się ze spodniami (legwear, pętla po pouch i pads) i wnętrze cholewki 10 mm zamiast 50 mm. Do tego test_waist_keeps_its_distance ma tylko 0,04 mm zapasu (9,76 przy granicy 9,80 mm).
 
+### G-2400 Miejsca bez testu w lampionach: trzy kable, barwa zimna w dzień, źródło bez mocy
+- Ważność: S4 · Zasięg: deptak, look=full (ADR-0143)
+- Opis: Kontrole #2280: mutacje przechodzą dla dokładnych położeń dwóch kabli przy x 323 (jeden wrócił na 0,47 m od szyi muralu i test milczał) i jednego przy x 304, dla warunku barwy zimnej (niebieski wobec czerwieni) w lantern-shader.ts i dla on > 0 w wet-beyond.ts. Do tego przy pochyleniu 30-35 stopni smugi nadal rozchodzą się promieniście od postaci (zgłoszone użytkownikowi).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: każda z czterech mutacji pada
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
