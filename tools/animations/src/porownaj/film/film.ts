@@ -5,6 +5,7 @@
  *   node tools/animations/src/porownaj/film/film.ts <katalog z Mixamo> <katalog klatek> --out film.mp4 [--ark ark.png]
  *
  * The cast's (`--obsada`) is two columns, and its camera is told from where the joints are in both: `--obrys` with each column first.
+ * Crouched (`--kucanie`, two columns): both are the game as it stands, so "dzis" is taken with the engine's files of main in place.
  * The first takes the pictures, a column at a time; the original follows the marks the new one leaves (`znaki.json`), so it is the last.
  */
 import { spawnSync } from "node:child_process";
@@ -14,15 +15,16 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { PUBLIC, builtPage, serve } from "../../../../character-preview/src/site.ts";
 import type {} from "./page/main.ts";
-import { CAST_SHOTS, CAST_SIZE, GOING, type Mark, type Round, SHOTS as HERS, framed, picturesOf } from "./shots.ts";
+import { CAST_SHOTS, CAST_SIZE, CROUCH_SHOTS, GOING, type Mark, type Round, SHOTS as HERS, framed, picturesOf } from "./shots.ts";
 import { xBot } from "./xbot.ts";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" }, obsada: { type: "boolean", default: false }, obrys: { type: "boolean", default: false } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { kolumna: { type: "string" }, ujecia: { type: "string" }, out: { type: "string" }, ark: { type: "string" }, jakosc: { type: "string", default: "high" }, obsada: { type: "boolean", default: false }, obrys: { type: "boolean", default: false }, kucanie: { type: "boolean", default: false } } });
 const [mixamo, folder] = positionals.map((p) => resolve(p)) as [string, string];
 if (!mixamo || !folder) throw new Error("Użycie: film.ts <katalog z Mixamo> <katalog klatek> --kolumna dzis|nowe|oryginal [--ujecia 0,1] albo --out film.mp4 [--ark ark.png]");
 /** The cast's film has no original beside it: the clips are the heroine's, looked over already. */
-const SHOTS = values.obsada ? CAST_SHOTS : HERS;
-const COLUMNS = ([["oryginal", "oryginał"], ["dzis", "dziś"], ["nowe", "nowe"]] as const).slice(values.obsada ? 1 : 0);
+const SHOTS = values.obsada ? CAST_SHOTS : values.kucanie ? CROUCH_SHOTS : HERS;
+const two = values.obsada || values.kucanie;
+const COLUMNS = ([["oryginal", "oryginał"], ["dzis", "dziś"], ["nowe", "nowe"]] as const).slice(two ? 1 : 0);
 const N = COLUMNS.length;
 const dirOf = (n: number, column: string): string => join(folder, `${String(n).padStart(2, "0")}-${column}`);
 const save = (dir: string, pictures: readonly string[]): void => {
@@ -34,7 +36,7 @@ const whole = (n: number): (typeof SHOTS)[number] => {
   if (!values.obsada) return SHOTS[n]!;
   return framed(SHOTS[n]!, COLUMNS.flatMap(([c]) => JSON.parse(readFileSync(join(dirOf(n, c), "obrys.json"), "utf8")) as Round[]), CAST_SIZE);
 };
-const asked = values.ujecia ? values.ujecia.split(",").map(Number) : [...SHOTS.keys()].filter((n) => values.obsada || n < GOING);
+const asked = values.ujecia ? values.ujecia.split(",").map(Number) : [...SHOTS.keys()].filter((n) => two || n < GOING);
 
 const shoot = async (column: string): Promise<void> => {
   const manifest = JSON.parse(readFileSync(new URL("../../../manifest.json", import.meta.url), "utf8")) as { body: Record<string, { file: string; window?: [number, number] }> };
@@ -46,12 +48,12 @@ const shoot = async (column: string): Promise<void> => {
     const page = await browser.newPage({ viewport: { width: 800, height: 760 } });
     page.on("pageerror", (e) => console.error(`błąd strony: ${e.message}`));
     page.on("console", (m) => m.type() === "error" && console.error(m.text().slice(0, 300)));
-    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" ? "&ruch=dawny" : ""}${values.obsada ? "&obsada" : ""}`);
+    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" && !values.kucanie ? "&ruch=dawny" : ""}${two ? "&obsada" : ""}${values.kucanie ? "&siatka" : ""}`);
     await page.waitForFunction(() => window.ruch !== undefined, null, { timeout: 90_000 });
     const url = (i: number): string => `${server.url}/plik/${i}/x.fbx`;
     const manifestText = readFileSync(join(PUBLIC, "models/manifest.json"), "utf8").replace(/"url": ?"/g, `"url": "${server.url}/gra/models/`);
     if (column === "oryginal") await page.evaluate(([bot, clips]) => window.ruch!.loadOriginal(bot, clips), [xBot(join(mixamo, "Female Locomotion Pack/X Bot.fbx")), Object.fromEntries(names.map((n, i) => [n, { url: url(i), from: manifest.body[n]!.window?.[0] ?? 0 }]))] as const);
-    else await page.evaluate((m) => window.ruch!.load(m), values.obsada ? JSON.parse(manifestText) : { heroine: JSON.parse(manifestText).heroine });
+    else await page.evaluate((m) => window.ruch!.load(m), two ? JSON.parse(manifestText) : { heroine: JSON.parse(manifestText).heroine });
     for (const n of asked) {
       const from = performance.now();
       const shot = SHOTS[n]!;
@@ -91,7 +93,7 @@ const cut = (out: string): void => {
 const sheet = (out: string, chosen: readonly number[], times: number): void => {
   const inputs = chosen.flatMap((n) => COLUMNS.flatMap(([c]) => Array.from({ length: times }, (_, i) => ["-i", join(dirOf(n, c), `${String(Math.round(((i + 0.5) / times) * (picturesOf(SHOTS[n]!) - 1))).padStart(4, "0")}.jpg`)]).flat()));
   // The cast's camera has the whole figure and little more: all of the picture.
-  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * (values.obsada ? CAST_SIZE.height / CAST_SIZE.width : 1.05))];
+  const [w, h] = [Math.floor(1600 / times), Math.floor((1600 / times) * (two ? CAST_SIZE.height / CAST_SIZE.width : 1.05))];
   const cells = chosen.flatMap((n, k) => COLUMNS.flatMap(([, name], c) => Array.from({ length: times }, (_, i) => `[${(k * N + c) * times + i}:v]scale=${w}:-1,crop=${w}:${h}:0:(ih-${h})*0.6${i === 0 ? `,${label(`${name}${c === 0 ? `: ${SHOTS[n]!.name}` : ""}`, "4", "4", 13)}` : ""}[c${(k * N + c) * times + i}]`)));
   const all = cells.length;
   ffmpeg([...inputs, "-filter_complex", `${cells.join(";")};${Array.from({ length: all }, (_, i) => `[c${i}]`).join("")}xstack=inputs=${all}:layout=${Array.from({ length: all }, (_, i) => `${(i % times) * w}_${Math.floor(i / times) * h}`).join("|")}[out]`, "-map", "[out]", "-frames:v", "1", resolve(out)]);

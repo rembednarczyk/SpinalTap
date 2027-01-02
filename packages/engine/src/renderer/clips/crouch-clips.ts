@@ -47,6 +47,8 @@ interface CrouchState {
   off: number;
   /** How far down the hips are shown this frame, 0 standing to 1 as low as the full crouch. */
   down: number;
+  /** How far it is down on the knee this frame (0..1): its legs are the kneel's. */
+  knee: number;
   /** The kneel's clips, chosen as it goes down (a pistol in the hand or not). */
   set: KneelSet;
 }
@@ -148,9 +150,9 @@ const step = (rig: CharacterRig, s: CrouchState, crouch: number, dt: number, sta
  * crouched is down on its knee at once. `up` is the way the body stood before the idle's clips bent it:
  * they keep the hips where they were and the body's origin goes aside for it, so the crouch's height is
  * told without that (bent over a wound by 60°, the hips went 80 cm down, G-2057). Returns the hips'
- * sideways shift (none: across they stay).
+ * sideways shift (none: across they stay). `now`: the kneel has it at once, as it steps down into it (`kneel-stop.ts`).
  */
-export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standing: number, arms: readonly [number, number], up: Vector3): number => {
+export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standing: number, arms: readonly [number, number], up: Vector3, now = false): number => {
   const b = rig.body;
   const hip = rig.legL.position.y;
   const q = rotationOf(b);
@@ -158,19 +160,21 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   const asideZ = (up.z - 2 * (q.y * q.z + q.w * q.x)) * hip;
   let s = states.get(rig);
   if (!s) {
-    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y - asideY, off: 0, down: crouch, set: kneelSetOf(rig) };
+    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y - asideY, off: 0, down: crouch, knee: 0, set: kneelSetOf(rig) };
     states.set(rig, s);
   }
   const started = step(rig, s, crouch, dt, standing);
   const depth = crouchDepth(rig, s.set.kneel);
   const before = s.shown;
   const f = frameOf(rig, s);
-  if (f) s.w += ((f.out ? 0 : standing) - s.w) * Math.min(1, dt * EASE);
+  if (f && now) s.w = standing;
+  else if (f) s.w += ((f.out ? 0 : standing) - s.w) * Math.min(1, dt * EASE);
   if (!f || (f.out && s.w < 1e-3)) [s.move, s.w] = [null, 0];
   if (!f || s.w < 1e-3) {
     s.shown = b.position.y - asideY;
     s.off = 0;
     s.down = crouch;
+    s.knee = 0;
     return 0;
   }
   const stands = b.position.y - asideY;
@@ -189,7 +193,8 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   // The rise outlasts the simulation's crouch: the hips are still down while it is back to 0.
   // Not so what the idle itself has them down by, bent over a wound: it shows as the rise eases out.
   s.down = Math.max(crouch, Math.min(1, Math.max(0, (s.shown - stands * (1 - s.w)) / fullCrouchDrop(rig))));
-  kneelLegs(rig, s.w * f.kneel * f.kneel);
+  s.knee = s.w * f.kneel * f.kneel;
+  kneelLegs(rig, s.knee);
   // Between standing and the knee neither the clip's legs nor the kneel's reach the ground just so (G-2058); down on it the kneel's do.
   if (f.kneel < 1) plantFeet(rig, under, s.w);
   if (started) easeOver(rig, MOVE_IN);
@@ -198,3 +203,6 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
 
 /** How far down the hips were shown this frame (0..1, the full crouch's drop): the crouch's, or its clips' while they play. */
 export const crouchShown = (rig: CharacterRig): number => states.get(rig)?.down ?? 0;
+
+/** How far down on the knee it was shown this frame (0..1). */
+export const kneelShown = (rig: CharacterRig): number => states.get(rig)?.knee ?? 0;

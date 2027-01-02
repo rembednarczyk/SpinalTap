@@ -114,29 +114,12 @@ describe("CI scope of a pull request (ADR-0046)", () => {
     expect(scope(["packages/app/public/audio/shot.ogg"], TESTS).unitFiles).not.toContain(PY);
   });
 
-  it("the models' Python runs for its own files, the clips, the models and the workflow, and for nothing else (G-2397)", () => {
-    const own = ["tools/blender/characters/seki/wardrobe.py", "tools/blender/test/wardrobe.test.ts", "tools/blender/python-requirements.txt", "tools/animations/src/clips.ts", "packages/app/public/models/seki.vrm", ".github/workflows/ci.yml"];
-    for (const f of own) {
-      expect(scope([f], TESTS), f).toMatchObject({ code: true, models: true });
-      expect(pushScope([f]), f).toMatchObject({ unit: "full", models: true });
-    }
-    for (const f of ["package.json", "Dockerfile", "vitest.config.ts", "e2e/smoke.spec.ts", "packages/engine/src/renderer/arm-mesh.ts", "packages/app/public/city/city-kit.glb", "tools/city_kit.py", ".github/workflows/zdjecia.yml"]) {
-      expect(scope([f], TESTS), f).toMatchObject({ code: true, models: false });
-      expect(pushScope([f]), f).toMatchObject({ unit: "full", models: false });
-    }
-    for (const f of ["tools/blender/README.md", "packages/app/public/models/LICENCJE.md"]) {
-      expect(scope([f], TESTS), f).toMatchObject({ code: false, models: false });
-      expect(scope([f, "packages/engine/src/renderer/arm-mesh.ts"], TESTS), f).toMatchObject({ code: true, models: false });
-      expect(pushScope([f]), f).toMatchObject({ code: false, models: false });
-    }
-  });
-
   it("a file of no known area runs everything", () => {
     expect(scope(["Dockerfile"], TESTS)).toMatchObject({ code: true, e2e: true, unit: "full" });
   });
 
   it("main, the nightly run and a run by hand run everything; a push of docs alone runs nothing", () => {
-    expect(fullScope("nightly")).toEqual({ code: true, tables: true, models: true, e2e: true, unit: "full", unitFiles: [], reasons: ["nightly"] });
+    expect(fullScope("nightly")).toEqual({ code: true, tables: true, e2e: true, unit: "full", unitFiles: [], reasons: ["nightly"] });
     expect(pushScope(["packages/sim/src/systems/body-system.ts", "docs/backlog.md"])).toMatchObject({ code: true, tables: true, e2e: true, unit: "full" });
     expect(pushScope(["docs/backlog.md"])).toMatchObject({ code: false, e2e: false, unit: "none" });
     // The JSON in docs/ is data the tests and the generators read: it runs them.

@@ -5,20 +5,18 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 import { afterAll, describe, expect, it } from "vitest";
-import { hasPython } from "./python.ts";
 
 /*
  * The view cube of ADR-0132 E1 (`tools/blender/characters/`): six orthographic views in a 2.0 m cube, the model's
  * silhouettes against the reference, IoU in per cent and the contours' distance in millimetres. The test lives here
- * because the workspace reads `tools/<x>/test/`; the files it runs are in `tools/blender/characters/test/`. CI runs
- * them in the job "Models in Python"; it has no Blender, so those runs skip there and guard the tool on a machine that builds characters.
+ * because the workspace reads `tools/<x>/test/`; the files it runs are in `tools/blender/characters/test/`. CI has
+ * neither Blender nor numpy, so the runs skip there and guard the tool on a machine that builds characters.
  */
 const DIR = fileURLToPath(new URL("../characters/", import.meta.url));
 const has = (cmd: string, args: string[]): boolean => spawnSync(cmd, args, { encoding: "utf8" }).status === 0;
-const numpy = hasPython("numpy");
-const pictures = hasPython("numpy, scipy, PIL");
+const numpy = has("python3", ["-I", "-c", "import numpy"]);
+const pictures = numpy && has("python3", ["-I", "-c", "import scipy, PIL"]);
 const blender = numpy && has("blender", ["-b", "--factory-startup", "--version"]);
-if (!blender) console.info("Pominięte: na tej maszynie nie ma Blendera, więc części postaci i kostka widoków z Blendera nie ruszają; w CI też go nie ma.");
 const VIEWS = ["front", "back", "left", "right", "top", "bottom"] as const;
 const work = mkdtempSync(join(tmpdir(), "views-test-"));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
