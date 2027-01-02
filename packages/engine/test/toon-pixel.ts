@@ -39,7 +39,7 @@ const PLAIN: Record<string, unknown> = {
   vWorldPos: [0, 1, 0], vNormal: [0, 0, 1], vShadowPos: [0, 0, 0, 1], vUV: [1, 1], vUV2: [0, 0], vColor: [1, 1, 1, 1], vWater: [0, 0], cameraPosition: [0, 1, 5],
   baseColor: [0.5, 0.5, 0.5], emissiveColor: [0, 0, 0], shadeColor: [0.6, 0.6, 0.8], sunDir: [0, 0, 1], sunColor: [0.3, 0.35, 0.5], ambientColor: [0.3, 0.25, 0.4],
   rimColor: [1, 1, 1], rimStrength: 0.4, rimTint: [1, 0.54, 0.84, 0.55], gloss: 0, windows: 0, fill: 0, fillColor: [0.3, 0.3, 0.3], fogColor: [0.1, 0.09, 0.15], fogDensity: 0,
-  pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
+  pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], shadowMatrix: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1e-6, 0], [0, 0, 0, 1]], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
   streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], neonTiles: 0, neonEye: [0, 0, 0, 0], neonPixel: [1, 1, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, wearSampler: WEAR, muralSampler: MURAL, shadowSampler: 0, shadowMovingSampler: 0, neonMist: MIST, sheetSampler: SHADES, neonOnStreet: STREET, neonAir: [0, 8, 1, 96], neonSteam: [0, 0, 0, 0], neonAt: [0, 12, 0, 1], gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
 };
 const programs = new Map<string, GlslProgram>();
