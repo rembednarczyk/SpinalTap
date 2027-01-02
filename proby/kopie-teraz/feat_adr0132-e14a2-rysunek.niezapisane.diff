@@ -1,5 +1,5 @@
 diff --git a/tools/blender/characters/seki/bodylines.py b/tools/blender/characters/seki/bodylines.py
-index bbb41f4fc..eb6ac0a45 100644
+index bbb41f4fc..2b996b11d 100644
 --- a/tools/blender/characters/seki/bodylines.py
 +++ b/tools/blender/characters/seki/bodylines.py
 @@ -12,89 +12,111 @@ from scipy.spatial import cKDTree
@@ -14,14 +14,14 @@ index bbb41f4fc..eb6ac0a45 100644
 +AWAY = -40           # what is turned away on the sheet, between the fingers: in the shade but where the light falls straight on it
 +INSIDE = -34         # the same inside the leg: less, or it takes half of the far leg seen aslant
  LIT = 13             # what bulges stays lit longer: on the sheet the shade is a strip by the outline
-+THIGH = 12           # the front of the thigh: more, no crumbs of shade on it
-+FALL = 24, 42, 30    # down the sides of the leg the level falls by so much, between so many degrees from the side: the edge follows the map, not the net's corners
++THIGH = 18           # the front of the thigh and the inner side before its strip: more, no crumbs of shade there, and the strip's edge is the map's
++FALL = 16, 42, 28    # down the sides of the leg the level falls by so much, between so many degrees from the side: the edge follows the map, not the net's corners
 +HEEL = 110           # the heel looks down at the back, on the sheet it is lit but for a strip by the floor
 +BELLY = 14           # its front stays clear when the light comes from the other side
  SOFT = .60, .57, .53   # a thin line's colour to the skin's round it: in the game it comes out as the sheet's
  DARK = .32, .27, .25
 +MIDDLE = .46, .41, .39
-+SHADE = .78, .72, .703  # the skin's shade to its light (`SHEET_TONES.skin`)
++SHADE = .615, .61, .60  # comes out in the game as the skin's own shade (`SHEET_TONES.skin`)
  WARM = 1.0, .965, .955  # hardly seen from 5 m
 +WARMEST = 1.0, .955, .942   # knees, knuckles, heels
  ARM = 1.261          # the height of the arm's middle line, held level
@@ -44,7 +44,7 @@ index bbb41f4fc..eb6ac0a45 100644
 -    ('back', ((.1030, .518), (.1100, .482), (.1180, .470), (.1150, .446), (.1050, .426), (.1020, .450), (.0950, .464))),
 -    ('back', ((.0540, .518), (.0480, .482), (.0395, .470), (.0425, .446), (.0530, .426), (.0550, .450), (.0620, .464))),
 +    # a tendon on each side behind the knee, pointed up and down, the outer one from the shade of the leg's side
-+    ('back', ((.1020, .518), (.0985, .490), (.0985, .470), (.1040, .452), (.1130, .430), (.1240, .412), (.1285, .415), (.1290, .440), (.1280, .462), (.1190, .480), (.1090, .496))),
++    ('back', ((.1020, .518), (.0985, .490), (.0985, .470), (.1040, .452), (.1110, .432), (.1170, .418), (.1205, .420), (.1215, .440), (.1210, .462), (.1160, .480), (.1080, .496))),
 +    ('back', ((.0550, .518), (.0605, .498), (.0640, .482), (.0600, .466), (.0530, .450), (.0450, .434), (.0440, .452), (.0490, .472), (.0530, .494))),
      # behind the armpit, towards the shoulder blade
      ('back', ((.158, 1.216), (.147, 1.215), (.130, 1.192), (.109, 1.158), (.100, 1.142), (.108, 1.138), (.135, 1.136), (.150, 1.160))),
@@ -61,7 +61,7 @@ index bbb41f4fc..eb6ac0a45 100644
 +    # the elbow from the side: the bone's hollow
 +    ('over', ((.334, .020), (.348, .0175), (.368, .012), (.366, .022), (.372, .034), (.372, .050), (.350, .050), (.348, .030))),
 +    # behind the ankle, one with the shade of the tendon
-+    ('side', ((.0590, .150), (.0535, .130), (.0515, .115), (.0480, .092), (.0385, .066), (.0320, .057), (.0430, .060), (.0550, .070), (.0610, .084), (.0620, .105), (.0610, .130))),
++    ('side', ((.0570, .146), (.0510, .130), (.0485, .115), (.0455, .092), (.0380, .066), (.0310, .057), (.0430, .060), (.0530, .070), (.0570, .084), (.0585, .105), (.0585, .130))),
 +    # the fingers from the palm
 +    ('under', ((.636, -.060), (.690, -.060), (.690, .030), (.636, .030))),
  )
@@ -103,13 +103,13 @@ index bbb41f4fc..eb6ac0a45 100644
 +    ('pit', ((.1610, 1.2530), (.1550, 1.2460), (.1510, 1.2360), (.1500, 1.2200)), .0028, DARK),  # before it
 +    ('tendon', ((.0850, .122), (.0830, .095), (.0840, .066)), .0028, MIDDLE),     # the heel's tendon
 +    ('tendon', ((.0570, .116), (.0590, .092), (.0570, .068)), .0028, MIDDLE),
-+    ('side', ((.0520, .118), (.0485, .092), (.0385, .064), (.030, .065), (.0235, .075)), .0032, DARK),  # ankle
++    ('ankle', ((.0490, .116), (.0460, .092), (.0380, .065), (.030, .065), (.0235, .075)), .0032, DARK),  # ankle
 +    ('inner', ((.054, .106), (.047, .086), (.040, .072)), .0028, DARK),
 +    ('armback', ((.338, .012), (.348, .008), (.356, .002)), .0024, SOFT),    # elbow
 +    ('armback', ((.356, -.021), (.366, -.0245), (.376, -.0255)), .0025, DARK),
 +    ('over', ((.335, .019), (.350, .0165), (.370, .010)), .0028, DARK),      # the elbow's bone from the side
-+    *(('toes', ((a, -.1275), (a, -.1165), (b, -.106), (c, -.0935), (d, -.082)), .0026, DARK) for a, b, c, d in ((.0604, .0606, .0612, .0618), (.0732, .0727, .0722, .0716), (.0840, .0829, .0815, .0800), (.0943, .0928, .0908, .0888))),
-+    *((side, ((.612, a), (.630, b), (.648, c), (.668, d)), .0022, DARK) for side in ('over', 'under') for a, b, c, d in ((-.0262, -.0280, -.0305, -.0325), (-.0100, -.0103, -.0112, -.0118), (.0060, .0066, .0068, .0070))),  # between the fingers
++    *(('toes', ((a, -.1275), (a, -.1165), (b, -.106), (c, -.0935), (d, -.082)), .0030, DARK) for a, b, c, d in ((.0604, .0606, .0612, .0618), (.0732, .0727, .0722, .0716), (.0840, .0829, .0815, .0800), (.0943, .0928, .0908, .0888))),
++    *((side, ((.612, a), (.630, b), (.648, c), (.668, d)), .0028, DARK) for side in ('over', 'under') for a, b, c, d in ((-.0262, -.0280, -.0305, -.0325), (-.0100, -.0103, -.0112, -.0118), (.0060, .0066, .0068, .0070))),  # between the fingers
      ('arm', ((.548, -.016), (.558, -.013), (.566, -.005)), .0024, DARK),     # wrist, over the thumb
  )
  NAILS = (320, 382), 808   # of 1024 pixels of the skin's layout: where the nails' own islands lie, on both sides, and from which row down
@@ -144,7 +144,7 @@ index bbb41f4fc..eb6ac0a45 100644
 -    ('y', 'x', .130, .770, -1): ((.130, .038), (.190, .0485), (.240, .0475), (.290, .0450), (.340, .0445), (.390, .0430), (.440, .0395), (.490, .0395), (.540, .0380), (.590, .0355), (.640, .0340), (.690, .0305), (.735, .0235), (.770, .006)),
 -    ('y', 'x', .900, 1.095, 1): ((.900, .1500), (.930, .1335), (.960, .1195), (.990, .1075), (1.020, .1030), (1.050, .1030), (1.080, .1050), (1.095, .1070)),
 +    ('x', 'y', .150, .566, -1): (DRAWN, (.150, 1.214), (.200, 1.236), (.260, 1.244), (.310, 1.248), (.345, 1.247), (.365, 1.244), (.400, 1.246), (.440, 1.247), (.480, 1.249), (.520, 1.2515), (.566, 1.240)),
-+    ('y', 'x', .130, .770, -1): (INSIDE, (.130, .038), (.190, .0485), (.240, .0475), (.290, .0450), (.340, .0445), (.390, .0430), (.440, .0395), (.490, .0395), (.540, .0380), (.590, .0355), (.640, .0340), (.690, .0305), (.735, .0235), (.770, .006)),
++    ('y', 'x', .130, .770, -1): (INSIDE, (.130, .038), (.190, .0455), (.240, .0440), (.290, .0410), (.340, .0395), (.390, .0375), (.440, .0345), (.490, .0345), (.540, .0330), (.590, .0305), (.640, .0285), (.690, .0250), (.735, .0190), (.770, .003)),
  }
 +# The side of the trunk under the band, one patch from the ribs to the back: by height, where it begins in front (depth) and behind (to the side).
 +RIBS = (.900, .034, .1520), (.930, .026, .1375), (.960, .010, .1240), (.985, -.018, .1070), (1.010, -.040, .0985), (1.030, -.052, .0935), (1.045, -.056, .0900), (1.065, -.052, .0860), (1.095, -.048, .0790)
@@ -163,7 +163,7 @@ index bbb41f4fc..eb6ac0a45 100644
 -            'middle': (p[:, 0], y, front & (x < .03)), 'middleback': (p[:, 0], y, back & (x < .03)),
 -            'side': (z, y, (m[:, 0] > .1) & (y < .8)), 'flank': (z, y, (m[:, 0] > .3) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.1) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15))}
 +            'pit': (x, y, front & (x < .30) & (y > 1.1)), 'middle': (p[:, 0], y, front & (x < .03)), 'middleback': (p[:, 0], y, back & (x < .03)),
-+            'side': (z, y, (m[:, 0] > .45) & (m[:, 2] < .75) & (y < .8)), 'inner': (z, y, (m[:, 0] < -.45) & (y < .2)), 'flank': (z, y, (m[:, 0] > .3) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.1) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'tendon': (x, y, (m[:, 2] > .55) & (m[:, 0] < .6) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15)), 'under': (x, z, (m[:, 1] < -.1) & (x > .6) & (y > 1.15))}
++            'side': (z, y, (x > .084) & (y < .2)), 'ankle': (z, y, (x > .082) & (m[:, 2] < .6) & (y < .2)), 'inner': (z, y, (x < .060) & (y < .2)), 'flank': (z, y, (m[:, 0] > .3) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.1) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'tendon': (x, y, (m[:, 2] > .55) & (m[:, 0] < .6) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15)), 'under': (x, z, (m[:, 1] < -.1) & (x > .6) & (y > 1.15))}
  
  
  def bent(points):
@@ -200,7 +200,7 @@ index bbb41f4fc..eb6ac0a45 100644
 +    turn = np.degrees(np.arctan2(x - np.interp(y, up, across), np.interp(y, up, deep) - z))  # 0 in front, 90 on the outer side
 +    fall, start, end = FALL
 +    leg = soft(y, .12, .18) * soft(-y, -.86, -.80)
-+    return leg * (THIGH * soft(-np.abs(turn), -45, -30) * soft(y, .50, .56) - fall * soft(-np.abs(np.abs(turn) - 90), -start, -end))
++    return leg * (THIGH * soft(turn, -80, -68) * soft(-turn, -45, -30) * np.maximum(soft(y, .50, .56), soft(-turn, 20, 35)) - fall * (turn > 0) * soft(-np.abs(np.abs(turn) - 90), -start, -end))
 +
 +
 +def painted(p, n, texel, less=0):
@@ -234,7 +234,7 @@ index bbb41f4fc..eb6ac0a45 100644
 +    lit = LIT + round_the_leg(p)
 +    u, v, which = frames['front']
 +    lit = lit + which * BELLY * soft(-u, -.085, -.06) * soft(v, .91, .94) * soft(-v, -1.10, -1.08)
-+    lit = lit + HEEL * soft(p[:, 1], SOLE_UP, SOLE_UP + .004) * soft(-p[:, 1], -.085, -.065) * soft(p[:, 2], .02, .04)
++    lit = lit + HEEL * soft(p[:, 1], SOLE_UP, SOLE_UP + .004) * soft(-p[:, 1], -.085, -.065) * (soft(p[:, 2], .02, .04) + soft(n[:, 2], 0, .06) * (p[:, 2] > -.07)).clip(0, 1)
 +    out = NEUTRAL + lit * (1 - away) + level * away
 +    out += (DRAWN - out) * painted(p, n, texel, NARROWER)
      return out
