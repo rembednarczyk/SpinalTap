@@ -135,7 +135,7 @@
   {
    "nazwa": "mapa cienia grzywki zostaje po pliku",
    "plik": "packages/engine/src/renderer/model-library.ts",
-   "tekst": "  if (shades) container.textures.push(...shades.values());\n",
+   "tekst": "  if (shades) container.textures.push(...new Set(shades.values()));\n",
    "zamiana": ""
   },
   {
