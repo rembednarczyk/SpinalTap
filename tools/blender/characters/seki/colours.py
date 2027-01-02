@@ -73,10 +73,10 @@ def sash(figure):
     c.done()
 
 
-def filmed(figure):
+def filmed(parts):
     """Every picture once; `paint.film` knows how the game darkens a file's colours."""
     done = {}
-    for part in figure.parts.values():
+    for part in parts:
         key = id(part.image)
         if key not in done:
             a = np.asarray(part.image.convert('RGBA'))
