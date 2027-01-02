@@ -16,8 +16,10 @@ import { markSolid } from "../npr/cut-outs";
 import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
 import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
-import { roundHeads } from "./head-form";
-import { fringeShades } from "./fringe-shade";
+import { type Steps, drain } from "./drones/plan-steps";
+import { FrameWork } from "./frame-work";
+import { roundSteps } from "./head-form";
+import { fringeSteps } from "./fringe-shade";
 import { type SourceMaterial, readSourceMaterial } from "./source-material";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
@@ -151,6 +153,13 @@ export const toonSourceOf = (mesh: AbstractMesh): ToonSource | null => (mesh.met
 export const pluginExtensionFor = (url: string): string | undefined =>
   url.startsWith("data:model/gltf-binary") ? ".glb" : url.startsWith("data:") ? ".gltf" : /\.vrm(\?|#|$)/i.test(url) ? ".glb" : undefined;
 
+/** A file's heads for the sheet shading: the shades on them, then the egg's normals. */
+export function* headSteps(container: AssetContainer): Steps<ReadonlyMap<AbstractMesh, Texture>> {
+  const shades = yield* fringeSteps(container);
+  yield* roundSteps(container);
+  return shades;
+}
+
 /**
  * Swaps glTF materials for toon materials and folds primitives that end up with the same
  * material back into one mesh: VRoid splits a hairstyle into dozens of primitives over one
@@ -161,16 +170,15 @@ export const pluginExtensionFor = (url: string): string | undefined =>
  * multiplied by it: `kaito.vrm` carries one of zeros and drew as a black figure (G-474).
  *
  * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`). `film`: the file's `CharacterModelSpec.film`.
+ * `shades`: what `headSteps` came to, when it was done before, over the frames.
  */
-export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false): void => {
+export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false, shades = materials.sheet ? drain(headSteps(container)) : null): void => {
   const replaced = new Set<unknown>();
   const groups = new Map<string, AbstractMesh[]>();
   const dataIds = new Map<object, number>();
   const dropped: AbstractMesh[] = [];
   const read = new Set<BaseTexture>();
   let nextDataId = 0;
-  const shades = materials.sheet ? fringeShades(container) : null;
-  if (materials.sheet) roundHeads(container);
   const lining = container.meshes.map((m) => (m.material ? readSourceMaterial(m.material).lining : null)).find((l) => l !== null);
   for (const mesh of container.meshes) {
     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
@@ -250,6 +258,8 @@ export class ModelLibrary {
   private readonly ready = new Map<string, Loaded>();
   /** When to ask again for the files that failed (G-1940): the engine's clocks, one for both scenes. */
   readonly retries: FileRetries;
+  /** What the files that come in need worked out, over the frames in play. */
+  readonly work = new FrameWork();
 
   constructor(
     private readonly scene: Scene,
@@ -386,7 +396,8 @@ export class ModelLibrary {
           const { texture } = readSourceMaterial(m);
           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
         }
-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung, spec.film);
+        const shades = this.materials.sheet ? await this.work.do(headSteps(container)) : null;
+        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung, spec.film, shades);
         boxSkinnedMeshes(container.meshes);
         shareBodyBox(container.meshes);
         reportTextures(spec.url, container.textures);
