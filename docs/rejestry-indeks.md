@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (991: ID · ważność · status · pakiet · tytuł)
+## Glitche (1025: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -736,7 +736,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-1629 · S4 · zgłoszone · sim · Trolejbus czeka do 30 s na pierwszeństwo przy wyjeździe z ronda Cybulskiego
 - G-1632 · S4 · zgłoszone · tools (osm-import) · Chopina po scaleniu main: nowe klucze height-under-nmpt i lamp-on-orto-carriage…
 - G-1637 · S4 · zgłoszone · e2e · Spec vehicle-shots nie wczytuje zbliżenia veh-cyber-hi
-- G-1638 · S4 · zgłoszone · sim · Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przod…
 - G-1641 · S3 · zgłoszone · tools (osm-import) · Probostwo: ukośny pas chodnika 0,5 m przez jezdnię
 - G-1642 · S4 · zgłoszone · tools (osm-import) · Mełgiewska południowa strona bez chodnika, jezdnia wprost do trawy
 - G-1649 · S4 · zgłoszone · sim · standsForBody: części !goesFirst i bodiesMeet bez testu
@@ -1059,32 +1058,67 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2297 · S4 · zgłoszone · packages/engine · Mała ciemna szczelina w podstopnicy na zakręcie schodów w294098693
 - G-2298 · S4 · zgłoszone · map · Żywopłot i murek oporowy stoją w tym samym miejscu, murek przebija przez żywopł…
 - G-2299 · S4 · zgłoszone · packages/engine · Z bronią w dłoni ręka Seki wchodzi w ciało do 4 cm przy przerwanym przewrocie
-- G-2300 · S4 · zgłoszone · packages/engine · Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
-- G-2301 · S4 · zgłoszone · packages/engine · Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
-- G-2302 · S4 · zgłoszone · packages/sim · Chwyt można zacząć w trakcie przewrotu
-- G-2303 · S4 · zgłoszone · packages/engine · Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
 - G-2311 · S4 · zgłoszone · packages/engine · Pasek kamizelki Seki odstaje od ciała na krawędzi
 - G-2312 · S4 · zgłoszone · tools · Narzędzie filmowe czeka stały czas zamiast na klatkę
 - G-2313 · S4 · zgłoszone · packages/engine · Przejście bramy z pokojami w oknach nie ma testu szprosów i lampy
 - G-2314 · S4 · zgłoszone · packages/sim · Przechodzień ruszający ze stopni tuż przy krawędzi pomostu Zamkowej czasem staj…
 - G-2315 · S4 · zgłoszone · packages/engine · Schody do Sądu Okręgowego kończą się przy ścianie bez narysowanego wejścia
-- G-2316 · S4 · zgłoszone · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
-- G-2317 · S4 · zgłoszone · packages/sim · Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- G-2318 · S4 · zgłoszone · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
+- G-2316 · S4 · częściowo · packages/sim · Tłum staje na ponad 2 s w siedmiu miejscach torów
+- G-2318 · S4 · częściowo · packages/sim · Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - G-2319 · S4 · zgłoszone · packages/sim · Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
 - G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
-- G-2322 · S4 · zgłoszone · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
-- G-2323 · S4 · zgłoszone · packages/sim · Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
-- G-2324 · S4 · zgłoszone · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
-- G-2325 · S3 · zgłoszone · packages/sim (traffic-yield, ai/van-way) · Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu peł…
-- G-2326 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o ni…
-- G-2327 · S3 · zgłoszone · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
+- G-2322 · S4 · częściowo · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
+- G-2324 · S4 · częściowo · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
+- G-2327 · S3 · później · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
 - G-2328 · S3 · zgłoszone · packages/sim (systems/traffic-yield, po… · Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim…
 - G-2329 · S4 · zgłoszone · packages/sim (systems/traffic-drive) · Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
 - G-2330 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Siedem końców pasów bez dalszej jazdy, choć droga biegnie dalej
 - G-2331 · S4 · zgłoszone · tools/osm-import · Brak wyspy na wylocie Cerkiewnej, auta jadą przez jej miejsce
 - G-2332 · S4 · zgłoszone · packages/sim (content/traffic-merges) · Skręt ze Słowikowskiego prowadzi auto krawędzią jezdni
 - G-2333 · S4 · zgłoszone · packages/sim (content/territory-groups,… · Hebi z Grodzkiej po pościgu nie wraca na miejsce i znów zatrzymuje dostawę
+- G-2334 · S4 · zgłoszone · sim/engine · Cios zaczęty w środku przewrotu przerzuca głowę Seki do 1,9 m w jednej klatce
+- G-2335 · S4 · zgłoszone · engine · Lądowanie od razu w przewrót przesuwa ciało Seki o 0,27-0,36 m w jednej klatce
+- G-2336 · S4 · zgłoszone · sim · W trakcie przewrotu można podnieść ciało
+- G-2337 · S4 · potwierdzone · engine · Potrącona na zjeździe Seki skacze o 0,26-0,32 m po 0,30 s lotu
+- G-2338 · S4 · potwierdzone · engine · W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
+- G-2339 · S4 · zgłoszone · engine · Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
+- G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
+- G-2341 · S4 · zgłoszone · sim · Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
+- G-2342 · S4 · zgłoszone · sim · Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
+- G-2347 · S3 · zgłoszone · packages/app · Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą ka…
+- G-2348 · S4 · zgłoszone · packages/app · Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
+- G-2349 · S4 · zgłoszone · engine · Łatki na rękawie kurtki Hebi: żółte pola rozpadają się na kilka drobnych
+- G-2350 · S4 · zgłoszone · engine · Kurtka Hebi w sprincie ma czarne kropki i kreskę pod pachą
+- G-2351 · S4 · zgłoszone · engine · Mori przy budzeniu zagłębia się 67,7 mm w ziemi
+- G-2352 · S4 · zgłoszone · engine · Testy nowej Seki: luki po wejściu modelu
+- G-2354 · S4 · zgłoszone · packages/app · Opuszczenie gołych pięści gra nagranie chowania noża
+- G-2355 · S3 · zgłoszone · packages/sim/src/systems/ai · Strzelający strażnicy Tessenu zmieniają kierunek marszu setki razy w kilkanaści…
+- G-2356 · S4 · zgłoszone · packages/sim · Zapis i wczytanie w trakcie dojścia załogi radiowozu rozjeżdża jej drogę
+- G-2357 · S3 · zgłoszone · packages/engine/src/renderer · Śmierć tuż po twardym lądowaniu przenosi ciało o 1,9-3,0 m w jednej klatce
+- G-2358 · S4 · zgłoszone · packages/engine/src/renderer · Trafienie w przewrocie po lądowaniu wkłada palce stóp do 0,23 m w ziemię
+- G-2359 · S4 · zgłoszone · packages/app · Zabicie pięścią albo obaleniem gra uderzenie w blachę
+- G-2360 · S3 · zgłoszone · packages/engine · Strzał w głowę od tyłu przewraca postać na plecy
+- G-2361 · S4 · zgłoszone · packages/engine · Obrót w miejscu w kucki bez kroków
+- G-2362 · S3 · zgłoszone · packages/engine · Mgła neonów gasi kolory dalekich ulic poza deptakiem
+- G-2363 · S3 · zgłoszone · packages/sim · Po dalekim przeniesieniu na Nabrzeże błąd „tile is not loaded” przy odczycie pu…
+- G-2364 · S4 · zgłoszone · packages/engine · Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
+- G-2367 · S4 · zgłoszone · packages/engine · Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
+- G-2369 · S3 · zgłoszone · packages/engine · Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:40…
+- G-2370 · S4 · zgłoszone · packages/engine · Kabury i paski: resztki po E14i (pałka Hebi 30-59 mm od kurtki, strzelba w kuca…
+- G-2372 · S4 · zgłoszone · packages/engine · Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
+- G-2373 · S4 · zgłoszone · packages/engine · Pierwsze ułożenie pasów na broń zajmuje 50-150 ms w jednej klatce, a ich siatki…
+- G-2374 · S4 · zgłoszone · packages/engine · Koszula gangera przebija rękawy kurtki Hebi jako różowe plamki
+- G-2376 · S4 · zgłoszone · packages/engine · Przewrót po lądowaniu rozpoznaje koniec ciosu po równej stałej, a trzy warunki…
+- G-2377 · S3 · zgłoszone · packages/sim · Plac Zamkowy: auto trasy 60 stoi na końcu pasa, a trasa 61 w nie wjeżdża
+- G-2378 · S3 · zgłoszone · packages/engine · Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
+- G-2379 · S4 · zgłoszone · packages/engine · Nowe cieniowanie: pięć miejsc bez testu
+- G-2380 · S4 · zgłoszone · packages/engine · Kafle mgły neonów: zmiana rozmiaru okna bez testu
+- G-2381 · S4 · zgłoszone · packages/engine · Lądowanie z wybicia po kopnięciu w sprincie ma szarpnięcie w jednej klatce
+- G-2382 · S4 · zgłoszone · packages/engine · Generator dźwięków: liczba wirników i promień wydechu z karty działają nie jak…
+- G-2383 · S3 · zgłoszone · packages/sim · Kto stoi w szparze między autami do 0,8 m, nie wychodzi z niej i pcha auto
+- G-2384 · S4 · zgłoszone · packages/sim · Drugi strażnik drży w miejscu, czekając za pierwszym przy drzwiach radiowozu
+- G-2385 · S4 · później · packages/sim · Na Probostwie ruch gęstszy niż dzisiejszy zakleszcza się na pięciu wąskich miej…
+- G-2386 · S4 · zgłoszone · packages/sim · Próg kierunku b.most w traffic-narrows bez testu z drugiej strony
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1097,7 +1131,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-## Decyzje (259: data · początek wpisu)
+## Decyzje (263: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1358,8 +1392,12 @@ Decyzje z 7 dni do 23.12 (69):
 - 22.12 · Mundurek (ADR-0132)
 - ? · Wszczepy na Seki (ADR-0132)
 - ? · Patrole (ADR-0114 N3, G-1752)
+- ? · Nowa Seki (#2254)
+- ? · Przewrót po twardym lądowaniu (G-2303)
+- ? · Cieniowanie postaci (ADR-0142)
+- 1.01 · Gałąź z kopiami `proby/generator-22-12`
 
-## Topografia (454: ID · miejsce · status)
+## Topografia (455: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1815,3 +1853,4 @@ Decyzje z 7 dni do 23.12 (69):
 - T-456 · Całe miasto, graffiti ADR-0143 P3i (PR #2246), zastępuje część o graffiti w T-1… · celowe
 - T-457 · Końce pasów: Żołnierzy Niepodległej w107667221 (-123; 49), Kościuszki w17460067… · do poprawy
 - T-458 · Podzamcze, wylot Cerkiewnej na al. Tysiąclecia, wyspa w821985787 (910..918; 340… · do poprawy
+- T-459 · Podzamcze, al. Tysiąclecia w739432831 > Lubartowska w154656414 (604,8; 378,9)…(… · celowe
