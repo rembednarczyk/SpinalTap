@@ -11,6 +11,7 @@ const scena = eval(cut("const scena = ", "const glowa").replace("view: o.view,",
 const C = (cast, preset = "civilian") => ({ kind: "npc", preset, cast, umbrella: false }), L = (look, body) => ({ kind: "npc", preset: "civilian", look, umbrella: false, ...(body && { body }) });
 const RZAD = { A: { kaito: C("kaito", "fixer"), ume: C("ume"), mei: C("mei"), hana: C("hana"), mori: C("mori", "ripperdoc"), genzo: C("genzo") },
   C: Object.fromEntries([1, 2, 3, 5, 8, 11].map((look, i) => ["o" + (i + 1), { kind: "crowd", look, umbrella: false }])),
+  D: { mori: C("mori", "ripperdoc"), kaito: C("kaito", "fixer"), mei: C("mei"), t1: L(1, "woman"), hana: C("hana"), ume: C("ume") },
   B: { t1: L(1, "woman"), t2: L(2, "woman"), t3: L(3, "woman"), t4: L(4, "woman"), t5: L(5, "woman"), t6: L(6, "woman") } };
 const GDZIE = { slonce: { x: 349, z: -83, yaw: -Math.PI / 2, h: 13, par: "weather=clear" }, cien: { x: 326, z: -88.5, yaw: Math.PI / 2, h: 13, par: "weather=clear" }, noc: { x: 322, z: -76, yaw: 0, h: 22, par: "weather=rain&look=full,elewacje" } };
 

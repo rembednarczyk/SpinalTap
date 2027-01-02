@@ -1,0 +1,233 @@
+{
+ "spec": "docs/mutacje/adr0132-e14a.json",
+ "ref": "HEAD",
+ "sha": "3527a12085e111f19a2592875a14292bb1c3d947",
+ "baseline": {
+  "files": 1,
+  "tests": 3,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dół ramy na plecach szerszy",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: ...F..................."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "a8a32aa94d87265d"
+  },
+  {
+   "name": "warstwa a ciało: pod spodem dół dalej",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .........F............."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "0fc92d8846a17476"
+  },
+  {
+   "name": "obrys: boki nóg w dół",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .....................F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "135d91f1e7f230d9"
+  },
+  {
+   "name": "obrys: boki nóg w górę",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .....................F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "467374a6dc8737cc"
+  },
+  {
+   "name": "obrys: talia w dół",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .....................F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "062cdecd67eea439"
+  },
+  {
+   "name": "obrys: talia w górę",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .....................F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "085c648561fdbc80"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E14a: krój warstwy podstawowej Seki, strefy ciała i siatka ciała, każda miara w obie strony. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają, więc idzie lokalnie",
+  "mutacje": [
+   {
+    "nazwa": "dół ramy na plecach szerszy",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "(.051, 1.192), (.0975, 1.092)",
+    "zamiana": "(.051, 1.192), (.1160, 1.092)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "warstwa a ciało: pod spodem dół dalej",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "-.034, .004)",
+    "zamiana": "-.200, .004)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrys: boki nóg w dół",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": ".34: (87, 105, -15, 102)",
+    "zamiana": ".34: (87, 95, -15, 102)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrys: boki nóg w górę",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": ".34: (87, 105, -15, 102)",
+    "zamiana": ".34: (87, 115, -15, 102)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrys: talia w dół",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": ".96: (128, -115, 62)",
+    "zamiana": ".96: (118, -115, 62)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obrys: talia w górę",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": ".96: (128, -115, 62)",
+    "zamiana": ".96: (138, -115, 62)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   }
+  ]
+ }
+}
