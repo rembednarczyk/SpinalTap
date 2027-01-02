@@ -336,14 +336,9 @@ export class MapCity {
   /** The box round a closed hall the eye is in (ADR-0082 §3.8), null outside. */
   private keep: Box2 | null = null;
 
-  /**
-   * Cells, near cells and street props still to build after the last update; none: the city is settled. The cells by what they are now, not by what the last
-   * flush left (`CellQueue.pending`): where the player has come to other names, the update after it marks cells to build their signs again, and the wet probe renders after them.
-   */
+  /** Cells, near cells and street props still to build after the last update; none: the city is settled. */
   get waiting(): number {
-    let due = 0;
-    for (const c of this.cells.values()) if (c.dirty || c.signsDirty) due++;
-    return due + this.waitingNear + (this.furniture.current?.waiting ?? 0) + this.deps.materials.neon.waiting;
+    return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0) + this.deps.materials.neon.waiting;
   }
 
   /**

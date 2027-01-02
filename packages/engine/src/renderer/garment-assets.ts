@@ -2,7 +2,7 @@ import type { GarmentMeshId } from "@seki/core";
 import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skeleton, type Texture, VertexBuffer, loadGltfPlugin } from "../babylon";
 import { type ToonMaterials, inLayer } from "../npr/toon-material";
 import { garmentRoom, hasDents, wornOf } from "./cloth-room";
-import { filedNormalsOf, filedOf } from "./filed-mesh";
+import { filedOf } from "./filed-mesh";
 import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
 import { BodyGrid, type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
 import { byOpening, collarsUnder, openingOf, tuckedIn } from "./garment-opening";
@@ -176,7 +176,7 @@ export const bodySurfaceOf = (meshes: readonly AbstractMesh[], skeleton: Skeleto
     if (m.skeleton !== skeleton || !UNDER.includes(part)) continue;
     // As the file has it: what gives way under an arm has other weights and lies closer (G-2110).
     const { at: pos, bones, weights, triangles } = filedOf(m);
-    const nor = filedNormalsOf(m);
+    const nor = m.getVerticesData(VertexBuffer.NormalKind);
     if (!pos || !nor || !triangles) continue;
     const set = used.get(pos) ?? new Set<number>();
     used.set(pos, set);
@@ -352,7 +352,7 @@ export class GarmentAssets {
   private uncoveredOf(fit: Fit, cloth: AbstractMesh): ClothRest | null {
     const indices = cloth.getIndices();
     const positions = cloth.getVerticesData(VertexBuffer.PositionKind);
-    const normals = filedNormalsOf(cloth);
+    const normals = cloth.getVerticesData(VertexBuffer.NormalKind);
     if (!indices || !positions || !normals) return null;
     let left = fit.uncovered.get(indices);
     if (!left) {

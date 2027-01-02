@@ -38,11 +38,6 @@ export class WetAsphalt {
     return this.probe.pending;
   }
 
-  /** The frame just drawn rendered the probe: something it shows came in, and more may come with the next. */
-  get rendered(): boolean {
-    return this.probe.rendered;
-  }
-
   /** Something the probe shows changed. */
   invalidate(): void {
     this.probe.schedule.invalidate();

@@ -4,7 +4,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 
 ## Jak czytać
 - **Grupa „ciężkie”** idzie przed krokami 1–9: pełny ruch obsady (29.12), nowa Seki i „Pełna moc”. Kolejność „Pełnej mocy” (`docs/decyzje.md`, 24.12 i „Plan po pomiarze pełnej mocy na telefonie”, 29.12): ocena fragmentu, pomiar części, co ujmujemy, włączenie, Brama Krakowska, reszta miasta. Z „Kolejności ciężkich prac” (27.12) wszystko jest w main. 0142 idzie zaraz po oknach wzorcowej ulicy (użytkownik, 31.12).
-- **Generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (zgody z 23.12, pkt 10). Mori jest w grze od 29.12 (#2195), Seki od 1.01 (#2254). Reszta kolejki korzysta z dwóch pozostałych miejsc.
+- **Generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (zgody z 23.12, pkt 10). Mori jest w grze od 29.12 (#2195), zostaje E8s. Reszta kolejki korzysta z dwóch pozostałych miejsc.
 - **Dwa miejsca na ADR-y naraz, w rozłącznych obszarach:** jedno bierze najwyższy wolny wiersz „sim”, drugie najwyższy wolny „engine/ui/tools”. Wiersz z dwoma obszarami zajmuje oba. Trzecie miejsce jest na glitche.
 - **Wolny** znaczy: wszystko z kolumny „Zależy od” jest w main. Zablokowany wiersz się omija, a nie czeka na niego.
 - **Krok „luźne”** nie ma miejsca w sekcji 6. Takie etapy wypełniają obszar, w którym nic innego nie jest wolne. Kolejność między ADR-ami w tej grupie jest umowna.
@@ -26,9 +26,10 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 203 | lekkie | 0145 2b | etap 2 zrobiony 31.12 (#2232); zostaje usunięcie `?ruch=dawny` po pomiarze kosztu na telefonie | S | pomiar na telefonie | engine |
 | 204 | ciężkie | 0145 3 | czy reguła dłoni nad ziemią (#2190, #2196) jest jeszcze potrzebna; pięć wyjątków Moriego (G-2254) | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
 | 205 | ciężkie | 0145 4 | odłożone poprawki ruchów: G-2054, G-2055, G-2174, G-2179 | bez wyceny | nic (0145 2 w main) | engine/ui/tools |
+| 206 | ciężkie | 0132 E8s | nowa Seki według wzoru z 29.12, w toku (runda 10, wąska) | L | do gry po zgodzie użytkownika na arkusz | engine/ui/tools |
 | 253 | zrobione | 0143 F1 | wzorcowa ulica, porcja 1: okna, witryny, drzwi i trzy drzewa (#2236, 31.12) | M | nic | engine/ui/tools |
 | 253a | zrobione | 0143 P3g-2 | drzewa: wiatr, płynne przejścia, korony z daleka (#2242, #2243, 31.12) | M | nic | engine |
-| 254 | zrobione | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, odbicia akwarium (#2256, 1.01) | M | F1 | engine/ui/tools |
+| 254 | ciężkie | 0143 F2 | wzorcowa ulica, porcja 2: mokry bruk i mgła, kropki na odbiciach | M | F1 | engine/ui/tools |
 | 255 | zrobione 31.12 (#2234) | 0143 F3 | wzorcowa ulica, porcja 3: pionowe szyldy, NEON KOI, drobne przedmioty | M | nic | engine/ui/tools |
 | 256 | ciężkie | 0143 F4 | wzorcowa ulica, porcja 4: tusz, fioletowe ściany i czerń | M | F1, F2 | engine/ui/tools |
 | 257 | ciężkie | 0143 ocena 2 | druga ocena fragmentu, próg 8/10 w cechach 1–6 | S, bez kodu | F1–F4 | engine/ui/tools |
@@ -47,10 +48,10 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 219 | ciężkie | 0143 P3-grunt | lżejsza siatka gruntu bez zmiany obrazu; nie blokuje innych etapów miasta | M | nic | engine/ui/tools |
 | 220 | ciężkie | 0143 P3a-4 | sterczyny, arkady i prześwit koronki kliniki, „później” (użytkownik 30.12) | do wyceny | nic | engine/ui/tools |
 | 221 | zrobione | 0142 C0 | miejsce w `toon-shader.ts`, obraz bez zmian | S | #2237, 31.12 | engine/ui/tools |
-| 222 | zrobione | 0142 C1 | nowe cieniowanie postaci za `?shading=sheet` (#2266, 01.01) | M | C0 | engine/ui/tools |
-| 223 | zrobione | 0142 C2 | strojenie: tłum, barwione ubrania, rekwizyty, neony na postaciach (#2266, 01.01) | M | C1 | engine/ui/tools |
-| 224 | zrobione | 0142 C3 | film, pomiary i niezależna ocena (#2266, 01.01) | S | C2 | engine/ui/tools |
-| 225 | ciężkie | 0142 C4 | włączenie dla gracza, stary wygląd pod przełącznikiem (w budowie od 01.01, zgoda użytkownika) | M | C3 co najmniej 7/10 w każdym punkcie | engine/ui/tools |
+| 222 | ciężkie | 0142 C1 | nowe cieniowanie postaci za `?shading=sheet` | M | C0 | engine/ui/tools |
+| 223 | ciężkie | 0142 C2 | strojenie: tłum, barwione ubrania, rekwizyty, neony na postaciach | M | C1 | engine/ui/tools |
+| 224 | ciężkie | 0142 C3 | film, pomiary i niezależna ocena | S | C2 | engine/ui/tools |
+| 225 | ciężkie | 0142 C4 | włączenie dla gracza, stary wygląd pod przełącznikiem | M | C3 co najmniej 7/10 w każdym punkcie | engine/ui/tools |
 | 7 | 2 | 0075 3 | zabicie w chwycie 0,8 s, potem ADR do archiwum | M | 0145 etap 2 (te same dłonie); nie razem z H1 P2 | sim i engine |
 | 11 | 3 | 0031 H1 K4 | silnik: tabela `AFTER_CLEAR` | M | nic; następny krok H1 | engine/ui/tools |
 | 15 | 3 | 0031 H1 P2 | `CameraRig.clear()` | M | H1 K4 | engine/ui/tools |
@@ -158,6 +159,8 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 126 | 8 | **0133 P3d i 0139 E4** | przejazd na czerwonym i quickhack na światła, jeden PR | M | 0133 P3c, 0139 E1 | sim i ui |
 | 127 | 8 | 0060 Z1 | silnik zaczepek tekstem, 24 kwestie | M | nic | sim i ui |
 | 128 | 8 | 0060 Z2 | przydomek od ulicy, 36 kwestii | M | 0060 Z1 | sim i `narrative` |
+| 129 | 8 | 0060 D1 | kroki na bruku, metalu, w kałuży, we wnętrzu; do sprawdzenia deski (G-2084) | M | nic | engine/ui/tools |
+| 130 | 8 | 0060 D2 | źródła dźwięku na ulicy | M | nic; razem z długiem kart (backlog) | engine/ui/tools |
 | 131 | 8 | **0141 E1** | **wyróżnik 4:** zmiana urazy gangu z rozmowy, `gangMood` i `GangVerdictGiven` | S | nic, może iść wcześniej | sim (`core`) i `narrative` |
 | 132 | 8 | **0141 E2** | Sędzia i Pisarz na placu, scena 0 | M | 0062 T1 (Trybunał), kurator | sim, engine i `narrative` |
 | 133 | 8 | **0141 E3** | sprawa Akane | M | 0141 E1, E2 | sim i `narrative` |
@@ -187,11 +190,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 201 | luźne | 0132 E8b | po jednej: Ume, Ren, Oyaji, Kurosawa, Genzō, Nao | S albo M na postać | E8a; od szóstego pliku E13 | engine/ui/tools |
 | 202 | luźne | 0132 E9 | poziom zamożności w kartach postaci, stali bywalcy z poziomem z ręki | M | E8a, K15 | engine/ui/tools |
 | 258 | luźne | 0132 E14a | bielizna jako warstwa podstawowa i ciało Seki bez dziur; `docs/plany/warstwy-ubran.md` | M | E8s w grze | engine/ui/tools |
-| 263 | zrobione | 0132 E14i | kabury i paski na broń na ubranych modelach (#2264, 01.01) | M | E8s w grze | engine/ui/tools |
-| 273 | luźne | 0132 E14j | dłoń sięga po broń przy dobyciu i chowaniu (klipy Mixamo), film przed wejściem do gry; `docs/plany/warstwy-ubran.md`, `docs/animacje-mixamo.md` | M | E14i | engine/tools |
-| 274 | luźne | 0145 5a | kucanie w ośmiu kierunkach i obrót w kucki z krokami (G-2361); film przed wejściem do gry | M | klipy na Dysku | engine/tools |
-| 275 | luźne | 0145 5b | upadki: głowa od tyłu (G-2360), strzał z boku, śmierć w kucki, razem z G-1153; film przed wejściem do gry | M | 0145 5a | engine/tools |
-| 276 | luźne | 0145 5c | nogi z długą bronią w ośmiu kierunkach, najpierw policja i strażnicy; film przed wejściem do gry | M | 0145 5a | engine/tools |
+| 263 | luźne | 0132 E14i | kabury i paski na broń na ubranych modelach (dziś broń wisi w powietrzu) | M | E8s w grze | engine/ui/tools |
 | 259 | luźne | 0132 E14b | brakujące części stroju „Ostatni kurs” | L | E14a | engine/ui/tools |
 | 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |
 | 261 | luźne | 0132 E14d + E14e | siedem miejsc w ekwipunku, zapis 71, ekran | M każdy | E14c | engine/ui/tools |
@@ -247,16 +246,6 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 250 | po umówionych | 0106 E7 | cicha trasa, 3 PR-y; poniżej 20% par z lepszą drogą po pierwszym reszta nie powstaje | M, M, S | E5a i E5b; drugi PR po 0107 E4e; przed E6b | engine/ui/tools |
 | 251 | po umówionych | 0099 W9 | pokoje, które pamiętają: klinika i Koi, 3 PR-y | S, S, M | W8; trzeci PR po H1 K4 i H6 | engine/ui/tools |
 | 252 | po umówionych | 0099 W10 | kapsuła na Jezuickiej, mieszkanie Seki, 4 PR-y | M, S, M, S | W9 | engine/ui/tools |
-| 264 | luźne | 0146 0 | koszt dzisiejszego dźwięku na telefonie | S | telefon użytkownika | engine/ui/tools |
-| 265 | zrobione | 0146 1 | próba: zderzenie, silnik i wentylator z budowy, gra bez zmian, nagrania „przed i po” (#2263, 01.01; odsłuch użytkownika trwa) | M | #2259 | engine/ui/tools |
-| 266 | po próbie | 0146 2 | warsztat dźwięków dla użytkownika | M | 0146 1 | engine/ui/tools |
-| 267 | po próbie | 0146 3a, 3b, 3c | nagrywanie sceny; port zna zdarzenie i spis wszystkich dźwięków; odległość, tłumik, zwolnienie czasu | S, M, M | nic | engine/ui/tools |
-| 268 | po próbie | 0146 4, 5, 6, 7 | dzisiejsza cisza: potrącenie, kula w ścianę, trolejbus i metro, hovercary i drony | S, M, M, M | 0146 1, 3b | engine/ui/tools |
-| 269 | po próbie | 0146 8, 9, 10 | zderzenia auta; deszcz i pomiar na telefonie; kroki (zamiast 0060 D1) | M każdy | 0146 3c | engine/ui/tools |
-| 270 | po próbie | 0146 11, 12 | strzały; walka wręcz i ciało | L, M | 0146 9 | engine/ui/tools |
-| 271 | po próbie | 0146 13, 14, 15 | silnik auta gracza; opony i mokra jezdnia; auta z ruchu i syrena | L, M, M | 0146 9 | engine/ui/tools |
-| 272 | po próbie | 0146 16 do 22 | mechanizmy i drzwi; wybuch i W-3; interfejs i hakowanie; ulica (zamiast 0060 D2); ludzie; pogłos; domknięcie | M każdy, 22 S | 0146 11 | engine/ui/tools |
-| 277 | luźne | 0147 | nowy HUD wybrany przez użytkownika (1.01): spokój A ze strzałką i pierścieniem, walka D, samochód B, minimapa zostaje; etapy E1-E5 za `?hud=nowy`, film przed włączeniem | L | po drobnych pozycjach pełnej mocy i Seki oraz animacjach (użytkownik 2.01) | ui, app |
 
 ## Co blokuje użytkownik
 - **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).

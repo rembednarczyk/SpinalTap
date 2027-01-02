@@ -29,8 +29,6 @@ export interface FullShown {
   readonly spread: [number, number];
   /** How far an elbow its file has bent hangs straight (0..1, `HumanoidRetarget.straighten`): in a roll and with a hand down. */
   straight: number;
-  /** How far the hips go their own way this frame (0..1, `freeHips`). */
-  free: number;
 }
 const shown = new WeakMap<CharacterRig, FullShown>();
 /** What of its clip's bones the figure shows this frame; undefined for one that never had any. */
@@ -41,7 +39,7 @@ export const clearFull = (rig: CharacterRig): void => {
   const s = shown.get(rig);
   if (!s) return;
   s.w.fill(0);
-  s.rise = s.free = 0;
+  s.rise = 0;
   s.holds[0] = s.holds[1] = s.spread[0] = s.spread[1] = 0;
 };
 
@@ -53,7 +51,7 @@ export const dipFull = (rig: CharacterRig, by: number): void => {
 
 const stateOf = (rig: CharacterRig): FullShown => {
   let s = shown.get(rig);
-  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, dips: 0, holds: [0, 0], spread: [0, 0], straight: 0, free: 0 }));
+  if (!s) shown.set(rig, (s = { turns: EXTRA.map(() => new Quaternion()), w: EXTRA.map(() => 0), low: [0, 0], rise: 0, dips: 0, holds: [0, 0], spread: [0, 0], straight: 0 }));
   return s;
 };
 
@@ -139,10 +137,12 @@ export const layKept = (rig: CharacterRig, kept: FullKept, w: number): void => {
   for (const side of [0, 1] as const) s.low[side] += (kept.low[side] - s.low[side]) * w;
 };
 
-/** A pose has the hips its own way, `w` of it, not after the feet: under a kick on the run they went down 20 cm to put the boot that kicks on the ground, and took a kick's hop (G-2368) away. */
-export const freeHips = (rig: CharacterRig, w: number): void => {
+/** High enough (leg lengths) that the hips do not go down after a foot. */
+const OFF_GROUND = 1;
+/** A pose lifts a foot off the ground, `w` of the way: the gait under it had the hips go down 20 cm to put the boot that kicks on the ground. */
+export const liftFoot = (rig: CharacterRig, side: 0 | 1, w: number): void => {
   const s = shown.get(rig);
-  if (s) s.free += (1 - s.free) * w;
+  if (s) s.low[side] += (OFF_GROUND - s.low[side]) * w;
 };
 
 /** The feet and the toes of a frame's legs, and how high a gait has the hips. */

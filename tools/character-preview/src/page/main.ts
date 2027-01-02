@@ -44,7 +44,7 @@ const PATIENCE = 3000;
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const stage = new Stage(canvas, { reference: false, quality: (params.get("quality") ?? "high") as "high" | "medium" | "low" });
-const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null, sheetShading: params.get("shading") !== "dawne" });
+const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScale: 0.35, cityKit: null, cityProps: null, detailTextures: null });
 for (const m of renderer.farCity.meshes) m.setEnabled(false);
 renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
 renderer.loading.stepped = true;

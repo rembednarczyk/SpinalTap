@@ -1,1 +1,0 @@
-W sprincie Seki kopie z lekkiego wybicia, prostą nogą na wysokość bioder, tak samo jak w skoku, w widoku z boku i z oczu (G-2368). Mocny cios zaczęty w przewrocie uniku nie rzuca już jej ciałem (G-2371).

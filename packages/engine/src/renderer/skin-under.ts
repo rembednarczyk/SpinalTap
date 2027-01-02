@@ -1,5 +1,5 @@
 import { type AbstractMesh, type Mesh, type Skeleton, Vector3, VertexBuffer } from "../babylon";
-import { filedNormalsOf, filedOf } from "./filed-mesh";
+import { filedOf } from "./filed-mesh";
 import { toonSourceOf } from "./model-library";
 import { armBoneOf } from "./model-rig";
 
@@ -71,7 +71,7 @@ export const hideSkinUnder = (meshes: readonly AbstractMesh[]): void => {
   for (const m of meshes) {
     const geometry = (m as Mesh).geometry;
     if (!geometry || partOf(m) !== "skin" || done.has(geometry)) continue;
-    const [pos, out, ix] = [m.getVerticesData(VertexBuffer.PositionKind), filedNormalsOf(m), m.getIndices()];
+    const [pos, out, ix] = [m.getVerticesData(VertexBuffer.PositionKind), m.getVerticesData(VertexBuffer.NormalKind), m.getIndices()];
     if (!pos || !out || !ix) continue;
     done.add(geometry);
     const known = new Map<number, boolean>();
@@ -169,7 +169,7 @@ const hideSkinLaidOn = (meshes: readonly AbstractMesh[], { part, done: known, wi
   for (const m of meshes) {
     const geometry = (m as Mesh).geometry;
     if (!geometry || !m.skeleton || partOf(m) !== "skin" || known.has(geometry)) continue;
-    const [pos, out, bones, weights, ix] = [m.getVerticesData(VertexBuffer.PositionKind), filedNormalsOf(m), m.getVerticesData(VertexBuffer.MatricesIndicesKind), m.getVerticesData(VertexBuffer.MatricesWeightsKind), m.getIndices()];
+    const [pos, out, bones, weights, ix] = [m.getVerticesData(VertexBuffer.PositionKind), m.getVerticesData(VertexBuffer.NormalKind), m.getVerticesData(VertexBuffer.MatricesIndicesKind), m.getVerticesData(VertexBuffer.MatricesWeightsKind), m.getIndices()];
     if (!pos || !out || !bones || !weights || !ix) continue;
     known.add(geometry);
     const names = m.skeleton.bones.map((b) => b.name);

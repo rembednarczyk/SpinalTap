@@ -4,7 +4,6 @@
  */
 import { type AbstractMesh, Matrix, Quaternion, type Skeleton, type TransformNode, Vector3, VertexBuffer } from "../babylon";
 import type { Dressed } from "./character-models";
-import { filedNormalsOf } from "./filed-mesh";
 import { toonSourceOf } from "./model-library";
 import { normaliseBoneName } from "./model-rig";
 import { FACE_SHAPES, type FaceShape } from "./vrm-meta";
@@ -19,7 +18,6 @@ export interface FigurePart {
   readonly role: string | null;
   readonly doubleSided: boolean;
   readonly positions: Float32Array;
-  /** The file's, not those the sheet shading lights its head by. */
   readonly normals: Float32Array;
   /** Triangles; (b - a) x (c - a) points out of the front, the side the file means to be seen. */
   readonly indices: Uint32Array;
@@ -142,8 +140,7 @@ export const figureShape = (worn: Pick<Dressed, "model">, pose: "posed" | "bind"
       at.push([p.x, p.y, p.z]);
     }
     const positions = pose === "posed" ? mesh.getPositionData(true, true) : mesh.getVerticesData(VertexBuffer.PositionKind);
-    const inFile = filedNormalsOf(mesh);
-    const normals = pose === "posed" ? mesh._getData({ applySkeleton: true, applyMorph: true, updatePositionsArray: false }, inFile, VertexBuffer.NormalKind) : inFile;
+    const normals = pose === "posed" ? mesh.getNormalsData(true, true) : mesh.getVerticesData(VertexBuffer.NormalKind);
     const triangles = mesh.getIndices();
     if (!positions || !normals || !triangles) continue;
     const { used, indices } = compact(triangles);

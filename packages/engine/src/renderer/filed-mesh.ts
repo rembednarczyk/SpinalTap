@@ -29,16 +29,3 @@ export const keepFiled = (meshes: readonly AbstractMesh[]): void => {
 
 /** The mesh as its file has it. */
 export const filedOf = (mesh: AbstractMesh): Filed => kept.get((mesh as Mesh).geometry ?? mesh) ?? read(mesh);
-
-type Floats = NonNullable<ReturnType<AbstractMesh["getVerticesData"]>>;
-/** The normals of a file's geometry that was given others to be lit by. A look into the file's own bytes, which its other meshes hold anyway. */
-const turned = new WeakMap<object, Floats>();
-
-/** Keeps the normals of the file before the sheet shading gives a head others (`head-form.ts`, ADR-0142). */
-export const keepNormals = (mesh: AbstractMesh, normals: Floats): void => {
-  const { geometry } = mesh as Mesh;
-  if (geometry && !turned.has(geometry)) turned.set(geometry, normals);
-};
-
-/** Which way a mesh's surface faces, as its file has it: for whoever measures it or fits something over it. What it is lit by is its `NormalKind`. */
-export const filedNormalsOf = (mesh: AbstractMesh): Floats | null => turned.get((mesh as Mesh).geometry ?? mesh) ?? mesh.getVerticesData(VertexBuffer.NormalKind);

@@ -5,15 +5,7 @@ Decyzja użytkownika 12.11: źródłem animacji ruchu jest Mixamo (konto Adobe u
 Nazwy to hasła do wyszukania w Mixamo: biblioteka bywa zmieniana, więc jeśli dokładnej nazwy nie ma, bierzemy najbliższy wariant i zapisujemy, co pobrano (plik `tools/animations/manifest.json` przy imporcie). Licencja: animacje wolno używać w grze, nie wolno udostępniać samych plików animacji; przy imporcie sprawdzamy aktualny regulamin Adobe i trzymamy pliki wyłącznie w buildzie gry.
 
 ## Gdzie leżą pliki
-Wszystkie pobrane animacje (FBX i paczki zip) są na Dysku Google użytkownika, w folderze https://drive.google.com/drive/folders/19eJMIvwtfzkuniHPTWJoTWVk4B0wn6eW (decyzja użytkownika 16.12). Od 01.01.2027 broń leży w podfolderze `weapons` (dawne `rifle`).
-Stan 01.01.2027, 111 plików:
-- `weapons` (63): `Rifle Put Away`, `Drawing Gun`, pojedyncze klipy karabinu i pistoletu, paczki `Pro Rifle Pack`, `Rifle 8-Way Locomotion Pack`, `Shooter Pack`, `Basic Shooter Pack`, `Pistol_Handgun Locomotion Pack`, `Pro Melee Axe Pack`, `Sword and Shield Pack`, `Pro Sword and Shield Pack`, `Magic Spell Pack` i cztery łuku. 13 nazw leży podwójnie z tym samym rozmiarem (`Crouch To Stand` i 12 klipów `Pistol …`), po połączeniu dawnych `pistol` i `rifle`.
-- `combat` (19): ciosy, kopnięcia, bloki, `Knocked Out`, `Getting Up`, `Stealth Assassination`.
-- `locomotion ` (7, spacja na końcu nazwy): cztery wspinaczki, `Female Locomotion Pack`, `Female Basic Locomotion Pack`, `Gestures Pack Basic`.
-- `car` (6): prowadzenie, wsiadanie, wysiadanie, klakson, potrącenie, wyciągnięcie kierowcy.
-- folder główny (16): `Action Adventure Pack (1)`, `Farming Pack`, `Male Drunk Pack`, `Male Injured Pack (1)`, telefon, tablet, palenie, trzy upadki `Death…`, `Hook Punch`, `Jumping Down`, dwa `Stand Up`.
-- Łącznik Dysku nie przenosi cudzych plików (próba 01.01: zakres zgody łącznika na to nie pozwala, udostępnienie folderu tego nie zmienia), więc porządek w folderach robi użytkownik.
-- W `tools/animations/manifest.json` zostają dawne przedrostki: to nazwy katalogów w `/root/mixamo`, a nie na Dysku. `rifle/…` i `pistol/…` bierze się teraz z `weapons` na Dysku i kładzie lokalnie pod starą nazwą; `Basic Shooter Pack/…` i inne paczki to rozpakowane zipy.
+Wszystkie pobrane animacje (FBX i paczki zip) są na Dysku Google użytkownika, w folderze https://drive.google.com/drive/folders/19eJMIvwtfzkuniHPTWJoTWVk4B0wn6eW (podfoldery m.in. `combat`, `car`, `pistol`, `rifle`). Decyzja użytkownika 16.12.
 - Pliki nie trafiają do repozytorium (licencja Mixamo); do gita idą tylko tabele generowane przez `tools/animations`.
 - Kontener sesji jest tymczasowy: pliki pobiera sesja główna albo agent ogólny (narzędzia Google Drive) do `/root/mixamo/<podfolder>` i stamtąd czyta je `node tools/animations/src/import.ts <katalog>`.
 - Agenci budujący nie mają dostępu do Dysku: brakujący klip zgłaszają w raporcie, orkiestrator go pobiera.
@@ -116,24 +108,3 @@ Klipy z Dysku (16.12), które pasowałyby do gry, a nie są jeszcze wdrożone. Z
 5. `Farming Pack/box idle`, `box walk arc`, `box turn`: postój, chód i obrót ze skrzynką przed sobą (tragarze na targu); wymaga czynności „carry” w ADR-0040 (core i sim).
 6. `_root/Climbing To Top` i `_root/Jumping Down`: wyjście z drabiny górą (dziś krok z drabiny 0,6 s w symulacji, klip trwa kilka sekund) i zeskok; wymaga stanu wyjścia lub zeskoku w `Transform` (port renderera).
 7. `rifle/Rifle Aim To Down`: opuszczenie karabinu z celowania do niskiej gotowości (dziś proceduralne).
-
-## Broń: przegląd paczek z 01.01.2027
-Wszystkie klipy z `weapons` zmierzone w Blenderze (długość, kierunek, prędkość, zapętlenie, droga dłoni). `Pro Rifle Pack` i `Rifle 8-Way Locomotion Pack` zawierają te same 50 ruchów (różnica położenia kości do 2 mm), wystarczy jedna. Kolejność według zysku w grze:
-
-| Ruch | Dziś w grze | Klip | Uwaga |
-|---|---|---|---|
-| schowanie i dobycie karabinu | broń przeskakuje z pleców do ręki w jednej klatce | `Rifle Put Away` (2,3 s) | przekłada broń pod prawym ramieniem na plecy; dobycie to ten sam klip od tyłu; w 0,4 s zmieści się droga dłoni, bez przystanków |
-| dobycie i schowanie pistoletu | jak wyżej | `Drawing Gun` (2,0 s) | dłoń sięga **za plecy, do paska**, a nie do kabury na udzie; wprost dla gangerów z bronią za paskiem, dla Seki i policji koniec drogi dłoni liczony do kabury |
-| ostrze i pałka | jak wyżej | `Pro Melee Axe Pack`: `equip/disarm over shoulder`, `equip/disarm underarm` | za prawy bark i za plecy przy pasie |
-| zgon po trafieniu w głowę od tyłu | każdy strzał w głowę gra upadek na plecy, także od tyłu (`deathClipOf`) | `death from back headshot` | pada na twarz; biodra niesie 0,98 m, limit 0,5 m (G-1153) |
-| zgon po strzale z boku | wybierany przód albo tył | `death from right` i jego odbicie | niesie 0,90 m |
-| zgon w kucki | te same upadki co ze stania | `death crouching headshot front` | niesie 0,97 m |
-| obrót w kucki | postać obraca się bez kroków | `crouching turn 90 left/right` | |
-| chód w kucki na boki i do tyłu | na boki kroki ze skradania nagrane przy 1,1 m/s, a Seki idzie w kucki 1,75 m/s; w lewo do tyłu odbicie lustrzane, prosto do tyłu brak | 8 kierunków `walk crouching …` | jedno tempo 2,05 m/s, biodra 0,70–0,74 m, więc mieszają się bez zmiany wysokości |
-| chód, bieg i sprint z długą bronią | nogi z ruchu bez broni | 8 kierunków `walk`, `run`, `sprint` | strażnicy i policja; u Seki po osobnym porównaniu na filmie |
-| obrót na stojąco z długą bronią | nogi z obrotu bez broni | `turn 90 left/right` | mały zysk |
-| skok z karabinem, ruszanie i zatrzymanie | ruch bez broni i kroki liczone | `jump up/loop/down`, `start/stop walking` | mały zysk; ruszanie trwa 1,5 s, gra reaguje od razu |
-
-Etapy wdrożenia: dobycie i chowanie ADR-0132 E14j, kucanie, upadki i nogi z długą bronią ADR-0145 5a–5c.
-
-Nadal brakuje: strzał i przeładowanie pistoletu, przeładowanie strzelby, dobycie z kabury na udzie. `toss grenade` bez użycia, bo w grze nie ma granatów.

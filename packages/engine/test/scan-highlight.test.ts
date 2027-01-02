@@ -1,7 +1,7 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Color3, MeshBuilder, Scene } from "../src/babylon";
-import { COAT_OUTLINE_WIDTH, OUTLINE_COLOR, applyOutline } from "../src/npr/outline";
+import { OUTLINE_COLOR, applyOutline } from "../src/npr/outline";
 import { SCAN_COLORS, ScanHighlight, scanClassOfTarget, scanClassOfView } from "../src/renderer/scan-highlight";
 
 describe("scanner highlight (ADR-0030)", () => {
@@ -45,25 +45,6 @@ describe("scanner highlight (ADR-0030)", () => {
     expect(body.outlineColor).toBe(OUTLINE_COLOR);
     expect(body.outlineWidth).toBeCloseTo(0.018);
     expect(h.marked).toBe(0);
-    scene.dispose();
-  });
-
-  it("tints a coat's line as before, and gives the focus no outline under 44 mm, nor one of its own less than 2.2 times as wide", () => {
-    const scene = new Scene(new NullEngine()), h = new ScanHighlight();
-    const line = (width: number, preset: string, focus: boolean): number => {
-      const m = MeshBuilder.CreateBox("coat", { size: 1 }, scene);
-      applyOutline(m, width);
-      m.metadata = { toonSource: { preset, source: { tone: "cloth" } } };
-      h.mark([m], "hostile", focus, 1);
-      return m.outlineWidth;
-    };
-    expect(line(COAT_OUTLINE_WIDTH, "importedCoat", false)).toBeCloseTo(0.0048, 9);
-    // As wide as the sheet's line, and not one: a coat's is drawn from afar too.
-    expect(line(COAT_OUTLINE_WIDTH, "importedCharacter", false)).toBe(COAT_OUTLINE_WIDTH);
-    // An outline a model was given by the manifest is no line of the sheet either.
-    expect(line(0.006, "importedCharacter", false)).toBeCloseTo(0.0096, 9);
-    expect([COAT_OUTLINE_WIDTH, 0.0199].map((w) => line(w, "importedCoat", true))).toEqual([expect.closeTo(0.044, 9), expect.closeTo(0.044, 9)]);
-    expect(line(0.021, "importedCoat", true)).toBeCloseTo(0.0462, 9);
     scene.dispose();
   });
 });

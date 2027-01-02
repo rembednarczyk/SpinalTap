@@ -51,8 +51,6 @@ export class WetProbe {
   private readonly probe: ReflectionProbe;
   readonly schedule = new ProbeSchedule();
   private renders = 0;
-  /** It rendered in the last update. */
-  rendered = false;
 
   constructor(
     scene: Scene,
@@ -88,8 +86,7 @@ export class WetProbe {
 
   /** Re-renders from under `camera` when the schedule says so. */
   update(dt: number, camera: { x: number; z: number }): void {
-    this.rendered = this.schedule.update(dt);
-    if (!this.rendered) return;
+    if (!this.schedule.update(dt)) return;
     this.probe.position = new Vector3(camera.x, PROBE_DEPTH, camera.z);
     this.probe.renderList = this.reflected();
     this.probe.cubeTexture.resetRefreshCounter();

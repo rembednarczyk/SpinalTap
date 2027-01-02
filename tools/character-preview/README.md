@@ -41,7 +41,7 @@ Dzisiejsze pliki gry mają wady przenikania w chodzie i biegu. Nowy plik porówn
 
 ## Cieniowanie
 
-`--cieniowanie` wybiera cieniowanie silnika (`src/shading.ts`), po kilku naraz (`a,b`) pliki dostają przedrostek. `gra` to cieniowanie gry (ADR-0142, płaty światła i cienia jak na arkuszu), `dawne` to wygląd sprzed niego, w grze pod `?shading=dawne`. Bez parametru: `gra`.
+`--cieniowanie` wybiera cieniowanie silnika (`src/shading.ts`), po kilku naraz (`a,b`) pliki dostają przedrostek. Dziś jest jedno, `gra`; `sheet` dojdzie z ADR-0142 C1: wiersz w `SHADINGS` i opcja przekazana rendererowi w `src/page/main.ts`.
 
 ## Ślepa ocena (`src/blind`)
 

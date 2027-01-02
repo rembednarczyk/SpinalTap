@@ -1,6 +1,4 @@
 import { type AbstractMesh, type AssetContainer, VertexBuffer } from "../babylon";
-import { type Steps, drain } from "./drones/plan-steps";
-import { keepNormals } from "./filed-mesh";
 import { readSourceMaterial } from "./source-material";
 
 /**
@@ -25,8 +23,6 @@ const HEAD = {
   /** How long the normals of a loose sheet on a pair of glasses are. */
   sheet: 0.01,
 } as const;
-/** Corners a step of the work may take (`Steps`), a fraction of a millisecond. */
-const PER_STEP = 512;
 
 type V3 = readonly [number, number, number];
 
@@ -55,11 +51,10 @@ const unit = (x: number, y: number, z: number): V3 => {
 };
 
 /** The egg's normals at a mesh's corners in place of `own`, as much of them as the part takes: hair down to its ends, round the head's axis under its middle; a face to its chin. */
-function* eggSteps(at: ArrayLike<number>, own: ArrayLike<number>, form: HeadForm, part: "face" | "hair"): Steps<Float32Array> {
+export const headNormals = (at: ArrayLike<number>, own: ArrayLike<number>, form: HeadForm, part: "face" | "hair"): Float32Array => {
   const out = Float32Array.from(own);
   const over = part === "hair" ? HEAD.hair.over : 1;
   for (let o = 0; o + 2 < at.length; o += 3) {
-    if (o % (3 * PER_STEP) === 0) yield;
     const [x, y, z] = [0, 1, 2].map((k) => (at[o + k]! - form.at[k]!) / (form.half[k]! * over)) as [number, number, number];
     const t = Math.min(1, Math.max(0, (y + HEAD.chin[0]) / (HEAD.chin[0] - HEAD.chin[1])));
     const share = part === "hair" ? HEAD.hair.share : t;
@@ -68,42 +63,27 @@ function* eggSteps(at: ArrayLike<number>, own: ArrayLike<number>, form: HeadForm
     for (const k of [0, 1, 2] as const) out[o + k] = n[k];
   }
   return out;
-}
-
-/** The same at once. */
-export const headNormals = (...of: Parameters<typeof eggSteps>): Float32Array => drain(eggSteps(...of));
+};
 
 /**
  * Normals hardly any length long at the corners of a mesh's loose sheets, pieces with more open sides than triangles: a surface is lit by the way they point, its outline stands off
  * by their length (`outline.ts`). The gleam in a pair of glasses is such a sheet, and its two strips were bars with black sides.
  */
-function* flatSteps(at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, egg: ArrayLike<number>): Steps<Float32Array> {
+export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, egg: ArrayLike<number>): Float32Array => {
   const out = Float32Array.from(own), names = new Map<string, number>(), root: number[] = [];
   const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i]!)));
-  // A file comes in the middle of a game too: each point is named once, and a side by a number, not by a text.
-  const named = new Map<number, number>();
-  const nameOf = (i: number): number => {
-    const name = `${Math.round(at[3 * i]! * 1e5)},${Math.round(at[3 * i + 1]! * 1e5)},${Math.round(at[3 * i + 2]! * 1e5)}`;
+  const corner = Array.from(faces, (i) => {
+    const name = [0, 1, 2].map((k) => Math.round(at[3 * i + k]! * 1e5)).join();
     const known = names.get(name) ?? root.push(names.size) - 1;
     names.set(name, known);
-    named.set(i, known);
     return known;
-  };
-  const corner: number[] = [];
-  for (let k = 0; k < faces.length; k++) {
-    if (k % PER_STEP === 0) yield;
-    corner.push(named.get(faces[k]!) ?? nameOf(faces[k]!));
-  }
-  const sides = new Map<number, { n: number; of: number }>(), many = root.length;
-  for (let t = 0; t + 2 < corner.length; t += 3) for (let a = 0; a < 3; a++) {
-    if (a === 0 && t % (3 * PER_STEP) === 0) yield;
-    const p = corner[t + a]!, q = corner[t + ((a + 1) % 3)]!, name = p < q ? p * many + q : q * many + p;
+  });
+  const sides = new Map<string, { n: number; of: number }>();
+  for (let t = 0; t + 2 < corner.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) {
+    const [p, q] = [corner[t + a]!, corner[t + b]!], name = p < q ? `${p},${q}` : `${q},${p}`;
     root[find(p)] = find(q);
-    const side = sides.get(name);
-    if (side) side.n++;
-    else sides.set(name, { n: 1, of: p });
+    sides.set(name, { n: (sides.get(name)?.n ?? 0) + 1, of: p });
   }
-  yield;
   const open = new Map<number, number>();
   for (const s of sides.values()) if (s.n === 1) open.set(find(s.of), (open.get(find(s.of)) ?? 0) + 1);
   for (let t = 0; t + 2 < corner.length; t += 3) open.set(find(corner[t]!), (open.get(find(corner[t]!)) ?? 0) - 1);
@@ -111,10 +91,7 @@ function* flatSteps(at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayL
   corner.forEach((c, i) => (open.get(find(c)) ?? 0) >= 0 && loose.add(faces[i]!));
   for (const i of loose) for (const k of [0, 1, 2]) out[3 * i + k] = egg[3 * i + k]! * HEAD.sheet;
   return out;
-}
-
-/** The same at once. */
-export const flattenSheets = (...of: Parameters<typeof flatSteps>): Float32Array => drain(flatSteps(...of));
+};
 
 /**
  * The normals of a neck turned to the front (`ahead` along z), `low`: the lowest point of its head. Between the plates of an implant the signs' light lay on it in strips;
@@ -133,16 +110,10 @@ export const neckNormals = (at: ArrayLike<number>, faces: ArrayLike<number>, own
   return out;
 };
 
-/** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. In steps, as `fringeSteps`. */
-export function* roundSteps(container: AssetContainer): Steps<void> {
+/** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. */
+export const roundHeads = (container: AssetContainer): void => {
   const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [], glass: AbstractMesh[] = [], body: AbstractMesh[] = [], head: AbstractMesh[] = [];
-  type Data = { readonly at: ArrayLike<number>; readonly faces: ArrayLike<number> };
-  const known = new Map<AbstractMesh, Data>();
-  const data = (m: AbstractMesh): Data => {
-    const d = known.get(m) ?? { at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] };
-    known.set(m, d);
-    return d;
-  };
+  const data = (m: AbstractMesh): { at: ArrayLike<number>; faces: ArrayLike<number> } => ({ at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] });
   const span = (m: AbstractMesh): number => {
     let [low, top] = [Infinity, -Infinity];
     const { at, faces } = data(m);
@@ -150,7 +121,6 @@ export function* roundSteps(container: AssetContainer): Steps<void> {
     return top - low;
   };
   for (const m of container.meshes) {
-    yield;
     if (!m.material || m.getTotalVertices() === 0) continue;
     const { part, tone } = readSourceMaterial(m.material);
     if (part === "hair") hair.push(m);
@@ -166,34 +136,17 @@ export function* roundSteps(container: AssetContainer): Steps<void> {
     return sum / Math.max(1, n);
   };
   // The primitives of one file's mesh share their buffer: each of these gets one of its own, and the shared one stays the others'.
-  const give = function* (m: AbstractMesh, normals: (own: ArrayLike<number>) => Steps<Float32Array>): Steps<void> {
-    yield;
+  const give = (m: AbstractMesh, normals: (own: ArrayLike<number>) => Float32Array): void => {
     const own = m.getVerticesData(VertexBuffer.NormalKind);
-    if (!own || !m.geometry) return;
-    keepNormals(m, own);
-    m.geometry.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), yield* normals(own), VertexBuffer.NormalKind, false), null, false);
+    if (own) m.geometry?.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), normals(own), VertexBuffer.NormalKind, false), null, false);
   };
   if (hair.length > 0 && head.length > 0) {
     let low = Infinity;
     for (const m of head) each(data(m).at, data(m).faces, (_, y) => (low = Math.min(low, y)));
-    const ahead = mean(head) > mean(hair) ? 1 : -1;
-    // eslint-disable-next-line require-yield
-    for (const m of body) yield* give(m, function* (own) { return neckNormals(data(m).at, data(m).faces, own, low, ahead); });
+    for (const m of body) give(m, (own) => neckNormals(data(m).at, data(m).faces, own, low, mean(head) > mean(hair) ? 1 : -1));
   }
   if (face.length === 0 || hair.length === 0) return;
   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
-  // VRoid cuts a hairstyle into dozens of parts over the same corners: the egg's normals there are worked out once.
-  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) {
-    const done = new Map<unknown, Float32Array>();
-    for (const m of list) yield* give(m, function* (own) {
-      const corners = m.getVertexBuffer(VertexBuffer.PositionKind)?.getData() ?? m;
-      const normals = done.get(corners) ?? (yield* eggSteps(data(m).at, own, form, part));
-      done.set(corners, normals);
-      return normals;
-    });
-  }
-  for (const m of glass) yield* give(m, function* (own) { return yield* flatSteps(data(m).at, data(m).faces, own, yield* eggSteps(data(m).at, own, form, "face")); });
-}
-
-/** The same at once. */
-export const roundHeads = (container: AssetContainer): void => drain(roundSteps(container));
+  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) for (const m of list) give(m, (own) => headNormals(data(m).at, own, form, part));
+  for (const m of glass) give(m, (own) => flattenSheets(data(m).at, data(m).faces, own, headNormals(data(m).at, own, form, "face")));
+};
