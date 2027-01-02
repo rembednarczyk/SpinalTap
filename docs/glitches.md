@@ -6444,15 +6444,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - 1.01: ta sama przyczyna zatrzymała CI #2256: beforeAll w police-over-tiles.test.ts (mainGraph) przekroczył 10 s na wolnej maszynie GitHuba; lokalnie graf z main 3,3 s. Szybszy graf jest w #2253.
 
-### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
-- Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
-- Opis: Pomiar przy G-2288 (1.01), S/skrety/rondo-*.txt: auta na rondzie i na wlotach stoją ponad 40 s na oczach Seki. Zator był też wcześniej. Przyczyna nieustalona; sprawdzić razem ze stojącym trolejbusem (G-1638).
-- Status: później (potrzebna reguła pierwszeństwa na rondzie); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (systems/traffic-yield)
-- 1.01: po #2255 najechania na rondzie 36 na 0, ale zator ponad 40 s dalej w 5 z 14 ziaren. Przyczyna: auto na rondzie, trolejbus i auto na wlocie al. Tysiąclecia czekają na siebie w kręgu. Poprawka: pierwszeństwo jadących po rondzie przed wlotem; zmieni złote ślady.
-- Kontrola #2255: wobec main najechania 14 na 0, zator ponad 40 s w 5 z 14 ziaren tak samo przed i po.
-- 1.01: kod gotowy na gałęzi fix/rondo-pierwszenstwo (23f2008f3), czeka na G-2375. Do poprawy przed kontrolą: postój przy rondzie Cybulskiego 1634 -> 2829 s przy tej samej liczbie przejazdów.
-
 ### G-2328 Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim, dopóki Seki patrzy
 - Ważność: S3 · Zasięg: Cerkiewna przy al. Tysiąclecia, trasa 64, (912; 346); Seki 14 m przed rogiem po prawej: 4 z 8 ziaren
 - Opis: Kontrola #2250 (1.01): auto zjeżdża przed syreną 2,8 m w prawo i blokuje róg. Bilans zmiany jest dodatni (radiowóz nie przejeżdżał w 16 z 37 rogów, teraz w 2), drugi róg to Targowa przy Ruskiej, trasa 71, zablokowana też wcześniej.
@@ -6537,21 +6528,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Test przyjęcia: lot za krawędź: stopa najwyżej 0,05 m w bryle podestu
-
-### G-2341 Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
-- Ważność: S4 · Zasięg: (704; 348), ziarno 7, ok. 50 s
-- Opis: Autor #2255 (1.01): jedyne najechanie, które zostało w 123 przebiegach 41 końców tras.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: ruch, ziarno 7, (704; 348): bez najechań przez 120 s
-- Kontrola #2255: trolejbus trasy 13 wskakuje na rozkład na przystanku (s 574,8) ok. 13 m przed autem jadącym 11,7 m/s. mayLand i freeFor w systems/traffic-spawn.ts nie liczą drogi hamowania auta z tyłu. Poza tym w 17 minutach z ziaren 1-10 i 12: dwa razy trolejbus 36 z trolejbusem 13 przy (588; 372) i raz auta tras 50 i 51 przy (580; 382), przyczyna nieustalona; 12 dalszych ziaren 0.
-
-### G-2342 Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
-- Ważność: S4 · Zasięg: trasa 59 po #2255, przystanek s 292,3
-- Opis: Kontrola #2255, z czytania kodu: po skręcie jedzie jako gość bez rozkładu.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: trolejbus po skręcie staje na przystanku nowej ulicy
 
 ### G-2347 Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą kafle mapy
 - Ważność: S3 · Zasięg: ok. x = 739, kafle 9_0, 9_1, 10_0, 10_1
