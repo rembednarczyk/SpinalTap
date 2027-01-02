@@ -1,0 +1,162 @@
+{
+  "opis": "G-2399: siedem miejsc kroju pełnych części stroju Seki, które przechodziły bez testu, i progi z obu stron. Mutuje skrypty Pythona (numpy, scipy, Pillow)",
+  "testy": [
+    "tools/blender/test/wardrobe.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "fork() bez działania",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "return 1 - k[:, None] * [1, 0, 1]",
+      "zamiana": "return 1 - 0 * k[:, None] * [1, 0, 1]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok bez fork() w legwear",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "OVER_SKIN['spodnie'], .022, fork)",
+      "zamiana": "OVER_SKIN['spodnie'], .022)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fork() węższy o połowę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .0225, .0375)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fork() szerszy trzy razy",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .135, .225)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fork() w głąb o połowę mniej",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.020, .0)) * soft(p[:, 1], .70, .74)\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fork() w głąb trzy razy więcej",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.120, .0)) * soft(p[:, 1], .70, .74)\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fork() od połowy wysokości",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .35, .37)\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "fork() ponad całą postacią",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], .70, .74)\n",
+      "zamiana": "    k = (1 - soft(np.abs(p[:, 0]), .045, .075)) * (1 - soft(p[:, 2], -.040, .0)) * soft(p[:, 1], 2.10, 2.22)\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas z klamrą w kurtce (próg 1.1 w dół)",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "[:, :, 1].max() > 1.1]",
+      "zamiana": "[:, :, 1].max() > .55]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "znak na plecach poza kurtką (próg 1.1 w górę)",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "[:, :, 1].max() > 1.1]",
+      "zamiana": "[:, :, 1].max() > 1.21]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg kurtki w dół zamiast w górę",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= low + .003\n",
+      "zamiana": "= low - .003\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg kurtki w górę o połowę mniej",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= low + .003\n",
+      "zamiana": "= low + .0015\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzeg kurtki w górę trzy razy więcej",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "= low + .003\n",
+      "zamiana": "= low + .009\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wnętrze w lined z odwróconymi trójkątami",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "part.w[at], t[keep][:, ::-1], part.image",
+      "zamiana": "part.w[at], t[keep], part.image",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wnętrze w lined ze światłem z drugiej strony",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "back, -n, np.tile(spot",
+      "zamiana": "back, n, np.tile(spot",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pasek brzegu w lined odwrócony",
+      "plik": "tools/blender/characters/seki/sewing.py",
+      "tekst": "np.concatenate([i + [0, 1, 2], i + [0, 2, 3]])",
+      "zamiana": "np.concatenate([i + [0, 2, 1], i + [0, 3, 2]])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podeszwa z wnętrzem (próg .05 w dół)",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "        if high < .05:\n",
+      "zamiana": "        if high < .025:\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cholewka bez wnętrza (próg .05 w górę)",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "        if high < .05:\n",
+      "zamiana": "        if high < .20:\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kieszeń uda zostaje na miejscu",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    for q in (pouch, pads):\n",
+      "zamiana": "    for q in (pads,):\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ochraniacze zostają na miejscu",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": "    for q in (pouch, pads):\n",
+      "zamiana": "    for q in (pouch,):\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wnętrze cholewki 10 mm",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": ".0014, .050))",
+      "zamiana": ".0014, .010))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wnętrze cholewki trzy razy głębiej",
+      "plik": "tools/blender/characters/seki/wardrobe.py",
+      "tekst": ".0014, .050))",
+      "zamiana": ".0014, .150))",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
