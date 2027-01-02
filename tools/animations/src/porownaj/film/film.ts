@@ -48,7 +48,7 @@ const shoot = async (column: string): Promise<void> => {
     const page = await browser.newPage({ viewport: { width: 800, height: 760 } });
     page.on("pageerror", (e) => console.error(`błąd strony: ${e.message}`));
     page.on("console", (m) => m.type() === "error" && console.error(m.text().slice(0, 300)));
-    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" && !values.kucanie ? "&ruch=dawny" : ""}${two ? "&obsada" : ""}`);
+    await page.goto(`${server.url}/?quality=${values.jakosc}${column === "dzis" && !values.kucanie ? "&ruch=dawny" : ""}${two ? "&obsada" : ""}${values.kucanie ? "&siatka" : ""}`);
     await page.waitForFunction(() => window.ruch !== undefined, null, { timeout: 90_000 });
     const url = (i: number): string => `${server.url}/plik/${i}/x.fbx`;
     const manifestText = readFileSync(join(PUBLIC, "models/manifest.json"), "utf8").replace(/"url": ?"/g, `"url": "${server.url}/gra/models/`);

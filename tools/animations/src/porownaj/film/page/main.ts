@@ -51,6 +51,14 @@ const game = async (models: object) => {
   renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
   renderer.loading.stepped = true;
   renderer.spawn(900, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+  // Crouched, the feet go by lines half a metre apart on the ground: a slide shows against them.
+  if (params.has("siatka")) {
+    for (let i = -24; i <= 24; i++) {
+      const line = (n: number, size: { x: number; y: number; z: number }, position: { x: number; y: number; z: number }): void => renderer.spawn(1000 + n, { kind: "block", size, material: "concrete" }, { position, yaw: 0, pitch: 0, speed: 0 });
+      line(i + 24, { x: 24, y: 0.01, z: 0.02 }, { x: 0, y: -0.003, z: i / 2 });
+      line(i + 124, { x: 0.02, y: 0.01, z: 24 }, { x: i / 2, y: -0.003, z: 0 });
+    }
+  }
   renderer.loading.setCharacterModels(models as never);
   stage.engine.setSize(SIZE.width, SIZE.height);
   renderer.playEffect({ kind: "time-of-day", daylight: 1, hour: 13 });
