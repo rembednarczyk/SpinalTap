@@ -11,20 +11,32 @@ PLUM, NAVY, BLACK = range(1, 4)
 COLOURS = (74, 40, 70), (46, 56, 84), (36, 35, 40)
 PATCH = 24  # pixels a side
 
-# (to the side, height). The lower part: its top edge, the openings of the legs, the strap over the hip; the crotch stands 25 mm higher than on the sheet.
-TOP_FRONT, TOP_BACK = ((0, .871), (.052, .871), (.060, .874), (.150, .906), (.170, .915)), ((0, .922), (.120, .922), (.170, .915))
-LEG_FRONT = (0, .790), (.010, .799), (.030, .818), (.060, .842), (.100, .864), (.150, .884), (.170, .887)
-LEG_BACK = (0, .790), (.020, .791), (.045, .799), (.070, .815), (.100, .841), (.135, .872), (.170, .887)
-HIP_FRONT, HIP_BACK = ((.046, .866), (.050, .881), (.058, .893), (.074, .903), (.135, .937), (.185, .942)), ((.060, .917), (.068, .932), (.084, .943), (.135, .944), (.185, .942))
+# (to the side, height). The lower part: its top edge, the openings of the legs, the strap over the hip with its bend by the belt.
+TOP_FRONT, TOP_BACK = ((0, .873), (.052, .873), (.060, .875), (.100, .889), (.130, .901), (.150, .906), (.170, .915)), ((0, .922), (.120, .922), (.170, .915))
+LEG_FRONT = (0, .771), (.014, .772), (.026, .779), (.040, .793), (.058, .811), (.080, .831), (.100, .846), (.120, .858), (.145, .870), (.170, .880)
+LEG_BACK = (0, .771), (.040, .772), (.055, .777), (.070, .787), (.085, .801), (.100, .816), (.120, .841), (.140, .862), (.170, .880)
+HIP_FRONT, HIP_BACK = ((.045, .864), (.061, .892), (.100, .913), (.140, .937), (.185, .942)), ((.064, .915), (.083, .943), (.135, .944), (.185, .942))
 HIP_HALF, EDGE = .0052, .0072
 # The upper part: the cup, the band under and round it, the strap over the shoulder to the back.
 CUP = (.094, 1.240), (.070, 1.203), (.042, 1.181), (.023, 1.152), (.020, 1.133), (.035, 1.113), (.068, 1.103), (.100, 1.107), (.124, 1.122), (.150, 1.145)  # its inner and lower edge
 CUP_SIDE = (.094, 1.245), (.112, 1.220), (.127, 1.197), (.131, 1.150), (.124, 1.110)
 LOW = (0, 1.118), (.018, 1.116), (.032, 1.097), (.060, 1.090), (.300, 1.088)
-HIGH_FRONT, HIGH_BACK = ((0, 1.147), (.022, 1.147), (.032, 1.120), (.100, 1.118), (.130, 1.158), (.150, 1.158), (.190, 1.136), (.300, 1.134)), ((0, 1.112), (.072, 1.112), (.092, 1.122), (.112, 1.134), (.300, 1.134))
-STRAP_FRONT, STRAP_BACK = ((.098, 1.221), (.092, 1.250), (.081, 1.295), (.077, 1.340)), ((.077, 1.340), (.071, 1.285), (.059, 1.240), (.054, 1.205), (.061, 1.165), (.082, 1.140), (.106, 1.126))
-STRAP_HALF = .0074
+HIGH_FRONT, HIGH_BACK = ((0, 1.147), (.022, 1.147), (.032, 1.120), (.100, 1.118), (.130, 1.158), (.150, 1.158), (.190, 1.136), (.300, 1.134)), ((0, 1.112), (.0745, 1.112), (.080, 1.134), (.300, 1.134))
+STRAP_FRONT, STRAP_BACK = ((.098, 1.221), (.077, 1.340)), ((.077, 1.340), (.051, 1.192), (.0885, 1.092))
+STRAP_HALF = .0068
 ROUND = .055  # metres ahead of the middle where the front's measure begins to run round the side
+
+
+def _curve(points):
+    """The line with its corners rounded: the cloth's edges are arcs."""
+    q = np.array(points, float)
+    for _ in range(3):
+        a, b = q[:-1], q[1:]
+        q = np.concatenate([q[:1], np.stack([a * .75 + b * .25, a * .25 + b * .75], 1).reshape(-1, 2)[1:-1], q[-1:]])
+    return q
+
+
+LEG_FRONT, LEG_BACK, CUP, CUP_SIDE = map(_curve, (LEG_FRONT, LEG_BACK, CUP, CUP_SIDE))
 
 
 def _at(x, points):
@@ -61,7 +73,7 @@ def top_of(p):
 
 
 def top(p):
-    return _only(top_of(p) - p[:, 1], p[:, 1], .78, .96)
+    return _only(top_of(p) - p[:, 1], p[:, 1], .74, .96)
 
 
 def legs(p):
@@ -75,7 +87,7 @@ def panel(p):
 
 def seam(p):
     """Between the front's cloth and the back's."""
-    return np.where(np.nan_to_num(panel(p), nan=-1.) > -.02, p[:, 2] - .012, np.nan)
+    return np.where(np.nan_to_num(panel(p), nan=-1.) > -.05, p[:, 2] - .012, np.nan)
 
 
 def hip(p):
@@ -115,6 +127,7 @@ def strap(p):
 
 
 LINES = top, legs, seam, hip, cup_low, cup_side, band_low, band_high, strap
+BY = .008  # metres from a border within which the net is fine
 WIDE = {hip: HIP_HALF, strap: STRAP_HALF}  # a band: a border on each side of its middle line
 
 
@@ -148,9 +161,23 @@ def under(p):
     return soft(full(panel(p)), -.034, .004), soft(np.maximum(full(cup(p)), full(band(p))), -.010, .004)
 
 
+CORNERS = np.array([(.045, .873, -1), (.061, .892, -1), (.064, .922, 1), (.083, .943, 1), (.051, 1.192, 1), (.0745, 1.112, 1), (.080, 1.134, 1), (.030, 1.125, -1)])  # where a border turns sharp, and the side of the body it is on
+
+
 def fine(p):
-    """The longest edge a place may have: short where a border turns a sharp corner (between the cups, at the ends of the straps)."""
-    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
-    gore = (x < .042) & (y > 1.085) & (y < 1.165) & (z < 0)
-    ends = (np.abs(x - np.where(z < 0, .054, .070)) < .012) & (np.abs(y - np.where(z < 0, .886, .934)) < .015)
-    return np.where(gore | ends, .011, 1.)
+    """The longest edge a place may have: short by a border, for a smooth line, shorter where it turns a sharp corner."""
+    x, y, side = np.abs(p[:, 0]), p[:, 1], np.sign(p[:, 2])
+    sharp = np.any([(np.hypot(x - a, y - b) < .014) & (side == s) for a, b, s in CORNERS], axis=0)
+    near = np.nan_to_num(np.abs(borders(p)), nan=1.).min(1) < BY
+    return np.where(sharp, .009, np.where(near, .018, 1.))
+
+
+def crossing(a, b, i):
+    """The share of the way from `a` to `b` at which border `i` is crossed: on the line itself, not where a straight net would put it."""
+    low, high = np.zeros(len(a)), np.ones(len(a))
+    sign = np.sign(borders(a)[:, i])
+    for _ in range(10):
+        mid = (low + high) / 2
+        before = np.sign(borders(a + (b - a) * mid[:, None])[:, i]) == sign
+        low, high = np.where(before, mid, low), np.where(before, high, mid)
+    return (low + high) / 2

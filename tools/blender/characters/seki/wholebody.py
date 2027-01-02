@@ -45,7 +45,8 @@ SIDES = {.745: 0, .79: 10, .815: 15, .845: 17, .87: 13, .90: 6, .93: 0}
 AHEAD = .35
 LEAST = .0012        # metres between the skin and the cloth over it
 MOST_IN = .008       # what stands out further stands beside the cloth there, not under it
-CROTCH = .020        # metres the legs part lower than on the other figure
+CROTCH = .020        # metres the legs part lower than on the other figure, before the outline is drawn
+FORK = .031          # metres more after it, between the thighs only: the lower part is as high as on the sheet
 IN_BOOT = .215       # under it the trousers' hem is pressed in the cuff of the boot, which is wider
 NECK_FROM = 1.298, 1.318   # from here up the neck is her own, a hair under it
 AWAY = 256, 192, 144, 112, 88, 64, 48, 32, 20  # pixels between the body's corner of a shared picture and what the game draws, as many as there is room for: the small copies of a picture blend neighbours
@@ -166,6 +167,12 @@ def lowered(p):
     return p - np.stack([0 * y, CROTCH * (1 - soft(x, .004, .050)) * (1 - soft(y, .815, .890)) * soft(y, .700, .800), 0 * y], 1)
 
 
+def forked(p):
+    """The place where the legs part brought down; the thighs' outline, the trunk's and the seat's stay."""
+    x, y = np.abs(p[:, 0]), p[:, 1]
+    return p - np.stack([0 * y, FORK * (1 - soft(x, .012, .055)) * (1 - soft(y, .808, .900)) * soft(y, .690, .806) * (1 - soft(p[:, 2], .050, .095)), 0 * y], 1)
+
+
 def spread(t, n):
     """A point's mean over its neighbours, as a matrix."""
     e, _ = edges_of(t)
@@ -198,12 +205,16 @@ def taut(p, t):
     far = r + (np.maximum(out, r) - r) * k
     p = p.copy()
     p[:, 0], p[:, 2] = x / r * far, z / r * far
-    near = spread(t, len(p))
     low = low * (1 - soft(np.abs(p[:, 0]), .060, .100))  # the sides are smooth as they are
-    for much, rounds in ((low, 24), (high, 10)):
-        for _ in range(rounds):  # in and out again: small forms go, the size stays
-            for step in (.60, -.62):
-                p += step * much[:, None] * (near @ p - p)
+    return evened(evened(p, t, low, 24), t, high, 10)
+
+
+def evened(p, t, much, rounds):
+    """In and out again: small forms go, the size stays."""
+    near, p = spread(t, len(p)), p.copy()
+    for _ in range(rounds):
+        for step in (.60, -.62):
+            p += step * much[:, None] * (near @ p - p)
     return p
 
 
@@ -309,12 +320,12 @@ def split(p, j, w, t, uv, lines, cut):
 
 
 def finer(net, longest):
-    """The same surface with no edge longer than `longest(points)` gives at its ends, metres."""
+    """The same surface with no edge longer than `longest(points)` gives at its ends and its middle, metres."""
     for _ in range(4):
         p, t = net[0], net[3]
         e, _n = edges_of(t)
-        most = longest(p)
-        e = e[np.linalg.norm(p[e[:, 0]] - p[e[:, 1]], axis=1) > np.minimum(*most[e.T])]
+        a, b = p[e[:, 0]], p[e[:, 1]]
+        e = e[np.linalg.norm(a - b, axis=1) > np.min([longest(a), longest((a + b) / 2), longest(b)], axis=0)]
         if not len(e):
             break
         net = split(*net, {tuple(v): .5 for v in e.tolist()})
@@ -322,7 +333,7 @@ def finer(net, longest):
 
 
 def sheet(part, flesh):
-    """The body's sheet: her skin's colour and a few soft strokes, collarbones, navel, knees and the back's middle."""
+    """The body's sheet: her skin's colour and a few soft strokes, collarbones, navel and the back's middle."""
     c = over.Canvas(part, SIZE)
     c.a[..., :3], c.a[..., 3] = flesh, 255
     x, y = np.abs(c.p[:, 0]), c.p[:, 1]
@@ -331,8 +342,6 @@ def sheet(part, flesh):
     ends = np.minimum(x - BONE[0][0], BONE[-1][0] - x) / .018
     tone[front & (y > 1.24) & (np.abs(y - np.interp(x, *zip(*BONE))) < .0016 * ends.clip(0, 1))] = .86
     tone[front & ((x / .0022) ** 2 + ((y - .965) / .0060) ** 2 < 1)] = .70
-    u = np.abs(x - .080)  # under each kneecap
-    tone[front & (u < .030) & (np.abs(y - .488 - 6 * u ** 2) < .0018 * ((.030 - u) / .012).clip(0, 1))] = .86
     tone[back & (x < .0035 * (np.minimum(y - .955, 1.20 - y) / .05).clip(0, 1))] = .90
     c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
     c.done()
@@ -347,21 +356,23 @@ def made(figure, field, base):
     assert (n == 1).sum() == 18 and n.max() == 2, 'the body has a hole'
     p = shape.figured(field(p))
     p = drawn(lowered(p), t)
-    p = drawn(taut(p, t), t)
+    p = forked(drawn(taut(p, t), t))
+    p = evened(p, t, baselayer.under(p)[0] * (1 - soft(np.abs(p[:, 0]), .045, .085)) * (1 - soft(p[:, 1], .840, .880)) * (1 - soft(p[:, 2], .070, .100)), 16)
     p, pushed = inside(p, t, figure, field)
     p = own_neck(p, figure)
-    p, j, w, t, uv, _ = finer((p, j, w, t, uv, np.zeros((len(p), 1))), baselayer.fine)
-    net = p, j, w, t, uv, baselayer.borders(p)
-    for i in range(net[5].shape[1]):  # a border is straight between two points, and so are the triangles' colours
+    net = finer((p, j, w, t, uv, normals(p, t)), baselayer.fine)  # the new points lie in the old triangles, so they take the old normals' mean
+    net = *net[:5], np.concatenate([baselayer.borders(net[0]), net[5]], 1)
+    for i in range(net[5].shape[1] - 3):
         v, (e, _n) = net[5][:, i], edges_of(net[3])
-        a, b = v[e[:, 0]], v[e[:, 1]]
-        cross = a * b < 0
-        share = a[cross] / (a[cross] - b[cross])
-        if len(share):
-            net = split(*net, {tuple(q): float(np.clip(s, .04, .96)) for q, s in zip(e[cross].tolist(), share)})
+        e = e[v[e[:, 0]] * v[e[:, 1]] < 0]
+        if len(e):
+            old, share = len(net[0]), baselayer.crossing(*net[0][e.T], i).clip(.04, .96)
+            net = split(*net, {tuple(q): float(s) for q, s in zip(e.tolist(), share)})
+            net[5][old:, i:-3] = baselayer.borders(net[0][old:])[:, i:]
+            net[5][old:, i] = 0
     p, j, w, t, uv, f = net
+    f, n = f[:, :-3], f[:, -3:] / np.linalg.norm(f[:, -3:], axis=1, keepdims=True)
     kind = baselayer.kind(f[t].mean(1))
-    n = normals(p, t)
     skin = figure.part('Body_00_SKIN')
     d, k = cKDTree(skin.p).query(p)
     own = d < .0012
