@@ -3,6 +3,7 @@ import { type Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon
 import { setTurn } from "./arm-clear";
 import type { CharacterRig } from "./character-rig";
 import { DRAW_CLIPS, type DrawKnot } from "./clips/draw-clips.generated";
+import { overThigh, thighAhead } from "./over-thigh";
 import { type ShoulderOut, shoulderBetween, shoulderPart } from "./shoulder-out";
 import type { TwoHandGrip } from "./two-hand-grip";
 import { CLIMB_SLING, type GunPose, type HandFrame, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
@@ -82,11 +83,12 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
  * of the way there the hand has left the pose it had; `into`: from this share of the way up it goes over to the pose the
  * weapon is held in. `slides`: over this share of the way up it comes straight out of its sheath before it turns.
  * `steady`: as `STEADY`, for a short way. `turns`: how the barrel and the top point between the place a weapon hangs and
- * that pose. `ahead` -1: the clip's way before the body instead of behind it.
+ * that pose. `thigh`: over a left thigh that is raised the hand goes so much higher beside it (the arm's length) and the
+ * weapon turns so much later (share of the way), the whole of it for one straight ahead. `ahead` -1: the clip's way before the body instead of behind it.
  * Out of the holster along it; a long gun round the right side, behind the body before in over the back, muzzle down; a
  * blade round the outside of the right shoulder, its tip round behind; a baton from the left hip, before the belly before over to it.
  */
-const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly grip?: AtGrip; readonly carry: Half; readonly slides?: number; readonly steady?: number; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
+const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly grip?: AtGrip; readonly carry: Half; readonly slides?: number; readonly steady?: number; readonly thigh?: { readonly up: number; readonly late: number }; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
   hip: {
     off: 0.45, into: 0.3, ahead: 1, steady: 0.9,
     reach: { to: EVEN, bow: [0, 0, 0], elbow: [[0.52, -0.73, -0.44]] },
@@ -109,7 +111,7 @@ const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: numb
     turns: [[[0.23, 0.28, -0.93], [-0.86, -0.51, -0.06]], [[0.2, -0.84, -0.51], [0.52, -0.65, 0.56]]],
   },
   belt: {
-    off: 0.93, into: 0.01, ahead: -1,
+    off: 0.93, into: 0.01, ahead: -1, thigh: { up: 0.2, late: 0.2 },
     reach: { to: [[0.04, 1], [0.02, 0.99], [0, 1]], bow: [-0.25, 0.17, 0.56], elbow: [[0.98, 0.11, 0.16]] },
     grip: { elbow: [-0.47, -0.7, 0.54], shoulder: { ahead: 0.8, slide: [-0.035, -0.035, 0.055] }, chest: 0.34, off: [-0.009, 0.014, 0.022] },
     carry: { to: [[0.67, 1], [0.14, 0.98], [0.27, 0.85]], bow: [-0.31, -0.11, 0.53], elbow: [[0.86, 0.5, 0.13]] },
@@ -367,7 +369,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
   const stowed = placeOf(w.stowed, toBody, fresh);
   if (state?.back && !state.pose) return null;
   const clip = DRAW_CLIPS[w.way];
-  const { off, into, ahead, grip: atGrip, slides = 0, ...halves } = WAYS[w.way];
+  const { off, into, ahead, grip: atGrip, slides = 0, thigh, ...halves } = WAYS[w.way];
   const long = arms.upper + arms.fore;
   const chest = rig.chest?.rotationQuaternion ?? Quaternion.Identity();
   // On a ladder the pose is the ladder's: back it goes from the one before.
@@ -377,7 +379,9 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
   const { going, linear, t } = paceOf(rig, w.way);
   // How far it is the pose's, before and after the way: 0 on it.
   const pose = going ? 1 - smooth(linear / off) : smooth((linear - into) / (1 - into));
-  const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], clamp01((t - slides) / (1 - slides)));
+  const raised = thigh ? thighAhead(rig, toBody, fresh) : 0;
+  const late = slides + (thigh?.late ?? 0) * raised;
+  const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], clamp01((t - late) / (1 - late)));
   const shoulder = shoulderAt(w.way, going ? smooth(t) : 1 - smooth(t));
   const shoulderR = shoulderNow(arms, shoulder);
   const short = atGrip?.off ? v3(atGrip.off) : Vector3.Zero();
@@ -387,6 +391,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
   const { to, bow, elbow: past } = going ? halves.reach : halves.carry;
   const [hx, hy, hz] = to.map(([a, b]) => (going ? smooth((t - a) / (b - a)) : 1 - smooth((t - a) / (b - a)))) as [number, number, number];
   wrist.addInPlace(v3(bow).scale(long * Math.sin(Math.PI * t)));
+  wrist.y += long * (thigh?.up ?? 0) * raised * overThigh(going ? 1 - t : t);
   const pole = !past || !atGrip ? Vector3.Lerp(elbow, elbowNow, pose) : pastWays(going ? [elbowNow, ...past.map(v3), v3(atGrip.elbow)] : [v3(atGrip.elbow), ...past.map(v3), elbowNow], t);
 
   let fingers = wrist.subtract(elbow).normalize();
