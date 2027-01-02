@@ -1,0 +1,337 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "cd0a7ea6a1b4f708a95ab0377fc720f4beaada19",
+ "baseline": {
+  "files": 2,
+  "tests": 24,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "G-2365 COMES_IN w górę",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 19,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way does not run at a gap the cars stand askew of where they push him back out a step past their ends (G-2365): AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "key": "c8883acb1742f6d4"
+  },
+  {
+   "name": "G-2366 własny wóz zastawia drzwi",
+   "file": "packages/sim/src/world/police-doors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "key": "725e49147eb02d31"
+  },
+  {
+   "name": "SQUEEZE ×0,5",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way gets into a gap a body is pushed along, by its mouth and down its middle, and waits at the mouth of a narrower one (G-2343): AssertionError: expected { x: +0, z: 3.45 } to deeply equal { x: +0, y: +0, z: 3.25 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "key": "459e4c10985133b6",
+   "auto": {
+    "constant": "SQUEEZE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "round-cars.ts:89 argument",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/police-crew-blocked.test.ts",
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-blocked.test.ts > the crew of a car another has stopped by gets in by the other side's doors: seed 1, side 1, 0.7 m off it, 0 m on: AssertionError: expected Infinity to be less than 20",
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way goes by the cars on a slope as on the level: the corners lie on the ground there (G-2344): AssertionError: expected { x: -1.2, z: 4 } to deeply equal { …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "key": "5d8f179e90f57e63"
+  },
+  {
+   "name": "round-cars.ts:207 warunek",
+   "file": "packages/sim/src/systems/ai/round-cars.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/round-cars.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/round-cars.test.ts > the walk round the cars standing on the way waits as near as he gets to one in a gap whose open mouth he does not get to, not at the cars (G-2365): AssertionError: expected -2.8143714544858254 to be greater than 2.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "key": "a54961f75d8854a2"
+  },
+  {
+   "name": "police-crew.ts:215 warunek",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-blocked.test.ts > the crew of a car another has stopped by gets in by the other side's doors: seed 1, side 1, 0.7 m off it, 0 m on: AssertionError: expected Infinity to be less than 20"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "key": "a1c31bde5f432e0b"
+  },
+  {
+   "name": "police-crew.ts:262 warunek 2",
+   "file": "packages/sim/src/world/police-crew.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/police-crew-blocked.test.ts > the crew of a car another has stopped by is waited for no longer than one who does not come back, with both sides shut: but one in the clip gets in: AssertionError: expected 'remount' not to be 'remount' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "key": "6dda756588f153a6"
+  },
+  {
+   "name": "beside-car.ts:112 warunek",
+   "file": "packages/sim/src/world/vehicle/beside-car.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "key": "4bd102b3d5291085"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Wróg przy szparze między autami (G-2365) i wsiadanie do zastawionego radiowozu (G-2366): czekanie, wylot, drzwi, limit, progi w obie strony",
+  "mutacje": [
+   {
+    "nazwa": "G-2365 COMES_IN w górę",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const COMES_IN = 0.315;",
+    "zamiana": "const COMES_IN = 0.945;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts"
+    ]
+   },
+   {
+    "nazwa": "G-2366 własny wóz zastawia drzwi",
+    "plik": "packages/sim/src/world/police-doors.ts",
+    "tekst": "standingCars(ctx, floorOf(car), car.id)",
+    "zamiana": "standingCars(ctx, floorOf(car))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SQUEEZE ×0,5",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "const SQUEEZE = 0.315;",
+    "zamiana": "const SQUEEZE = 0.1575;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "auto": {
+     "constant": "SQUEEZE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "round-cars.ts:89 argument",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "  const cars = standingCars(ctx, from.y);",
+    "zamiana": "  const cars = standingCars(ctx, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/round-cars.ts:89 from.y → 0",
+     "symbol": "standingNear"
+    }
+   },
+   {
+    "nazwa": "round-cars.ts:207 warunek",
+    "plik": "packages/sim/src/systems/ai/round-cars.ts",
+    "tekst": "calm.includes(p)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/systems/ai/round-cars.ts:207 calm.includes(p) → true",
+     "symbol": "firstPiece"
+    }
+   },
+   {
+    "nazwa": "police-crew.ts:215 warunek",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "  return car ? inBy(car, doorIn(ctx, car, i)) : doorOf(parked, crewDoor(ctx, parked, u.call.at.y, i));",
+    "zamiana": "  return false ? inBy(car, doorIn(ctx, car, i)) : doorOf(parked, crewDoor(ctx, parked, u.call.at.y, i));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-crew.ts:215 car → false",
+     "symbol": "goalOf"
+    }
+   },
+   {
+    "nazwa": "police-crew.ts:262 warunek 2",
+    "plik": "packages/sim/src/world/police-crew.ts",
+    "tekst": "      if (waited) return seatNow(u, key, \"gone\");",
+    "zamiana": "      if (false) return seatNow(u, key, \"gone\");",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/police-crew.ts:262 waited → false",
+     "symbol": "crewIn"
+    }
+   },
+   {
+    "nazwa": "beside-car.ts:112 warunek",
+    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+    "tekst": "    if (v.id !== self && Math.abs(v.vehicle.v) < STANDS && level(v.position.y)) out.push({ x: v.position.x, z: v.position.z, yaw: v.yaw, hx: v.vehicle.half.w, hz: v.vehicle.half.l });",
+    "zamiana": "    if (true && Math.abs(v.vehicle.v) < STANDS && level(v.position.y)) out.push({ x: v.position.x, z: v.position.z, yaw: v.yaw, hx: v.vehicle.half.w, hz: v.vehicle.half.l });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/round-cars.test.ts",
+     "packages/sim/test/police-crew-blocked.test.ts"
+    ],
+    "linia": {
+     "text": "packages/sim/src/world/vehicle/beside-car.ts:112 v.id !== self → true",
+     "symbol": "standingCars"
+    }
+   }
+  ]
+ }
+}

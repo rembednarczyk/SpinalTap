@@ -1,0 +1,62 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/luk2/mutK.json",
+ "ref": "HEAD",
+ "sha": "2d48eade2a38e32cd98e02993031a502f89d7500",
+ "baseline": {
+  "files": 3,
+  "tests": 28,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "a body in the way behind it counts",
+   "file": "packages/sim/src/systems/traffic-narrows.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 28,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/sim/test/traffic-narrows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-narrows.test.ts > the turns at Chmielna's bend (G-2375) one that stands on it with room by it stays till the other, already in it or past stopping before it, has driven by: AssertionError: expected [ null, null, 2 ] to deeply equal [ +0, Infinity, …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/sim/test/traffic-narrows.test.ts",
+    "packages/sim/test/traffic-narrows-drive.test.ts",
+    "packages/sim/test/traffic-route-memories.test.ts"
+   ],
+   "key": "3ca5ca6ec123473b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "G-2375: wąski przejazd z geometrii pasów, kolejność na nim i pamięć par tras; mutacje równoważne zmieniają tylko koszt",
+  "mutacje": [
+   {
+    "nazwa": "a body in the way behind it counts",
+    "plik": "packages/sim/src/systems/traffic-narrows.ts",
+    "tekst": "p.s >= o.vehicle.s && ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-narrows.test.ts",
+     "packages/sim/test/traffic-narrows-drive.test.ts",
+     "packages/sim/test/traffic-route-memories.test.ts"
+    ]
+   }
+  ]
+ }
+}

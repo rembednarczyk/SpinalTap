@@ -1,0 +1,33 @@
+import { it, vi } from "vitest";
+vi.mock("../src/systems/traffic-narrows", async (o) => (process.env.MAIN ? { ...(await o<object>()), roomBeforeNarrow: () => null } : await o<object>()));
+import { appendFileSync, writeFileSync } from "node:fs";
+import { hm } from "@seki/core";
+import { Simulation, ground } from "../src";
+import { TRAFFIC_ROWS, TRAFFIC_ROUTES } from "../src/content/traffic";
+import { lanePose } from "../src/world/traffic";
+import { carAt, teleportPlayer } from "./helpers";
+import { placeEntity } from "../src/world/vehicle/world-car";
+import { callPolice } from "../src/world/police-unit";
+const E = process.env;
+const corners = (v: any) => { const [fx, fz] = [Math.sin(v.yaw), Math.cos(v.yaw)]; const { l, w } = v.vehicle.half; return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [v.position.x + fx * l * a! + fz * w * b!, v.position.z + fz * l * a! - fx * w * b!] as const); };
+const overlap = (a: any, b: any) => { if (Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z) > 13) return false; const [A, B] = [corners(a), corners(b)]; for (const P of [A, B]) for (let i = 0; i < 4; i++) { const [x1, z1] = P[i]!; const [x2, z2] = P[(i + 1) % 4]!; const k = Math.hypot(z2 - z1, x1 - x2) * 0.05; const [nx, nz] = [z2 - z1, x1 - x2]; const pa = A.map(([x, z]) => x * nx + z * nz), pb = B.map(([x, z]) => x * nx + z * nz); if (Math.max(...pa) < Math.min(...pb) + k || Math.max(...pb) < Math.min(...pa) + k) return false; } return true; };
+// SCENY: "nazwa|x,z|seki x,z|tryb|route:s:aside"
+it("sceny", () => { const W = E.WYNIK!; writeFileSync(W, ""); const T = Number(E.CZAS ?? 60);
+ for (const sc of E.SCENY!.split(";")) { const [name, P, K, mode, at] = sc.split("|") as string[]; const [x, z] = P!.split(",").map(Number) as [number, number]; const [hx, hz] = K ? (K.split(",").map(Number) as [number, number]) : [x, z - 25]; const tot = { k: 0, p: 0, l: 0, st: 0 };
+ for (const seed of E.ZIARNA!.split(",").map(Number)) { const sim = Simulation.create({ seed, crowd: "high" }); const now = Math.floor((sim.clock.seconds % 86400) / 60); sim.enqueue({ type: "wait", minutes: (hm(Number(E.GODZ ?? 8)) - now + 1440) % 1440 }); sim.step(); teleportPlayer(sim, ground(hx, hz), 0);
+  const [r, s, a] = (at ?? "0:0:0").split(":").map(Number) as [number, number, number]; const pose = lanePose(TRAFFIC_ROUTES[r]!, s, a); let wr: any = null; let info = "";
+  const addCar = (id: number) => { const car = carAt(sim, "sedan", pose.x, pose.z, pose.yaw); const e = sim.world.add({ id, position: { x: pose.x, y: 0, z: pose.z }, prevPosition: { x: pose.x, y: 0, z: pose.z }, yaw: pose.yaw, prevYaw: pose.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car } as any) as any; placeEntity(e, car); return e; };
+  if (mode === "auto") addCar(9990001);
+  if (mode === "seki") teleportPlayer(sim, ground(pose.x, pose.z), pose.yaw);
+  let pairs = new Set<string>(); let n = 0; const run = new Map<any, number>(); const best = new Map<number, number>(); const pass = new Map<number, number>(); const inside = new Map<any, number>(); let st = 0; const lines: string[] = []; const R = Number(E.RAD ?? 60); let pol = 0, psum = 0, pst = 0;
+  const d = (v: any) => `r${v.vehicle.route} s${v.vehicle.s.toFixed(1)} v${v.vehicle.v.toFixed(1)} a${v.vehicle.aside.toFixed(1)} L${(v.vehicle.half.l * 2).toFixed(1)}`;
+  for (let t = 0; t < T * 60; t++) {
+   if (mode === "syrena" && t === 120) callPolice(sim.session.police, ground(pose.x, pose.z, 0), 5);
+   sim.step(); const vs = [...sim.world].filter((q: any) => q.vehicle) as any[];
+   if (mode === "wrak" && !wr) { wr = vs.find((v) => v.vehicle.route === r && v.vehicle.s >= s && v.vehicle.s < s + 4) ?? null; if (wr) { wr.vehicle.damage = 1; info = `wrak t${(t / 60).toFixed(0)} ${d(wr)}`; } }
+   for (const u of sim.session.police.units as any[]) { const c: any = [...sim.world].find((e: any) => e.id === u.id && e.car); if (c && Math.hypot(c.position.x - x, c.position.z - z) < R) { pol++; const v = Math.hypot(c.car.vel.x, c.car.vel.z); psum += v; if (v < 0.3) pst++; } }
+   const cur = new Set<string>(); for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) if (overlap(vs[i], vs[j])) { const k = vs[i].id + "-" + vs[j].id; cur.add(k); if (!pairs.has(k)) { n++; lines.push(`   t${(t / 60).toFixed(1)} ${d(vs[i])} X ${d(vs[j])}`); } } pairs = cur;
+   for (const v of vs) { if (v === wr) continue; const near = Math.hypot(v.position.x - x, v.position.z - z) < R; if (near) inside.set(v.id, v.vehicle.route); else if (inside.has(v.id)) { const q = inside.get(v.id)!; pass.set(q, (pass.get(q) ?? 0) + 1); inside.delete(v.id); } const still = near && v.vehicle.v < 0.1; const k = still ? (run.get(v.id) ?? 0) + 1 : 0; run.set(v.id, k); if (still) st++; if (k > (best.get(v.vehicle.route) ?? 0)) best.set(v.vehicle.route, k); } }
+  const P2 = [...pass.values()].reduce((a, b) => a + b, 0); const L = Math.max(0, ...best.values()) / 60; tot.k += n; tot.p += P2; tot.l = Math.max(tot.l, L); tot.st += st / 60;
+  appendFileSync(W, `${name} z${seed} kol ${n} przej ${P2} stoi ${(st / 60).toFixed(0)} najd ${L.toFixed(0)} | trasy ${[...pass].sort((a, b) => a[0] - b[0]).map(([a, b]) => `${a}:${b}`).join(" ")} | postoj>5 ${[...best].filter((b) => b[1] > 300).map(([a, b]) => `${a}:${(b / 60).toFixed(0)}`).join(" ")} ${info} ${pol ? `pol ${(pol / 60).toFixed(0)}s sr ${(psum / pol).toFixed(1)} st ${(pst / 60).toFixed(0)}` : ""}\n${lines.length ? lines.slice(0, 6).join("\n") + "\n" : ""}`); }
+ appendFileSync(W, `SUMA ${name} kol ${tot.k} przej ${tot.p} stoi ${tot.st.toFixed(0)} najd ${tot.l.toFixed(0)}\n`); } }, 3_000_000);

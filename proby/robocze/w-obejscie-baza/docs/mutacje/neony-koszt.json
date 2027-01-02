@@ -1,0 +1,180 @@
+{
+ "opis": "Mgła neonów w kaflach przed okiem, wczesne wyjścia światła neonów i okno mgły w ?koszt=moc (ADR-0079): każde podłączenie i każda granica ma test",
+ "testy": [
+  "packages/engine/test/mist-tiles.test.ts",
+  "packages/engine/test/mist-tiles-pass.test.ts",
+  "packages/engine/test/mist-tiles-picture.test.ts",
+  "packages/engine/test/neon-air.test.ts",
+  "packages/engine/test/neon-look.test.ts",
+  "packages/engine/test/neon-wiring.test.ts",
+  "packages/engine/test/city-cost.test.ts",
+  "packages/app/test/city-cost-start.test.ts",
+  "packages/app/test/city-cost-work.test.ts",
+  "packages/app/test/city-cost-power.test.ts",
+  "packages/app/test/city-cost-limit.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "odczyt kafli rozciągany na sąsiednie kafle",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "anisotropicFilteringLevel = 1;",
+   "zamiana": "anisotropicFilteringLevel = 4;"
+  },
+  {
+   "nazwa": "kafle bez określeń mokrego wyglądu",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "    if (wet) t.defines",
+   "zamiana": "    if (!wet) t.defines"
+  },
+  {
+   "nazwa": "piksel obrazu z wysokością w miejscu szerokości",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "1 / engine.getRenderWidth(true), y: 1 / engine.getRenderHeight(true)",
+   "zamiana": "1 / engine.getRenderHeight(true), y: 1 / engine.getRenderWidth(true)"
+  },
+  {
+   "nazwa": "oko kafli nigdy gotowe",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "z: at.z, w: 1 }",
+   "zamiana": "z: at.z, w: 0 }"
+  },
+  {
+   "nazwa": "sonda mokrej ulicy czyta kafle obrazu",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "      eye.w = 0;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "po sondzie obraz już bez kafli",
+   "plik": "packages/engine/src/npr/mist-tiles-pass.ts",
+   "tekst": "void (eye.w = drawn)",
+   "zamiana": "undefined"
+  },
+  {
+   "nazwa": "bez przesunięcia obiektywu",
+   "plik": "packages/engine/src/npr/mist-tiles.ts",
+   "tekst": "(at - lens.zw) / lens.xy",
+   "zamiana": "at / lens.xy"
+  },
+  {
+   "nazwa": "kafle także dla cudzego oka",
+   "plik": "packages/engine/src/npr/mist-tiles.ts",
+   "tekst": " && distance(cameraPosition, neonEye.xyz) < 0.001",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "kafle przed pierwszym narysowaniem",
+   "plik": "packages/engine/src/npr/mist-tiles.ts",
+   "tekst": "neonEye.w > 0.5 && ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez górnej granicy odległości",
+   "plik": "packages/engine/src/npr/mist-tiles.ts",
+   "tekst": "${f((T.deep - 1) / (T.to - T.from))}, 0.0, ${f(T.deep - 1)});",
+   "zamiana": "${f((T.deep - 1) / (T.to - T.from))}, 0.0, 9999.0);"
+  },
+  {
+   "nazwa": "bez dolnej granicy odległości",
+   "plik": "packages/engine/src/npr/mist-tiles.ts",
+   "tekst": "${f((T.deep - 1) / (T.to - T.from))}, 0.0, ",
+   "zamiana": "${f((T.deep - 1) / (T.to - T.from))}, -9.0, "
+  },
+  {
+   "nazwa": "kafel bez pierwiastka",
+   "plik": "packages/engine/src/npr/mist-tiles.ts",
+   "tekst": "vec4(sqrt(neonScatter(",
+   "zamiana": "vec4((neonScatter("
+  },
+  {
+   "nazwa": "kafel najbliższy zamiast dwóch",
+   "plik": "packages/engine/src/npr/mist-tiles.ts",
+   "tekst": ".rgb, deep - tile);",
+   "zamiana": ".rgb, 0.0);"
+  },
+  {
+   "nazwa": "największa mgła o połowę mniejsza",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "A.puffs.most * Math.max(",
+   "zamiana": "0.5 * A.puffs.most * Math.max("
+  },
+  {
+   "nazwa": "największa mgła bez odcienia telefonu",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": " * Math.max(...A.phone.tint) ** A.clear;",
+   "zamiana": ";"
+  },
+  {
+   "nazwa": "mgła czytana także w dzień",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "  if (neonAir.z > 0.0 && dist > ",
+   "zamiana": "  if (dist > "
+  },
+  {
+   "nazwa": "ulica czytana także w dzień i dalej",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "  if (streetLit > 0.0) color",
+   "zamiana": "  color"
+  },
+  {
+   "nazwa": "ściana czytana także poza znanym światłem",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": "    if (known > 0.0) {\n",
+   "zamiana": "    {\n"
+  },
+  {
+   "nazwa": "ściana licząca dom w dzień",
+   "plik": "packages/engine/src/npr/neon-look.ts",
+   "tekst": " && neonNight > 0.0) {",
+   "zamiana": ") {"
+  },
+  {
+   "nazwa": "kafle rysowane także w dzień",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "draw(air.z > 0)",
+   "zamiana": "draw(true)"
+  },
+  {
+   "nazwa": "wyłącznik mgły nic nie robi",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "this.misty ? this.night : 0",
+   "zamiana": "this.night"
+  },
+  {
+   "nazwa": "powierzchnie nie dostają oka kafli",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "    m.setVector4(\"neonEye\", this.tilesEye);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "powierzchnie nie dostają kafli",
+   "plik": "packages/engine/src/npr/toon-neon.ts",
+   "tekst": "      m.setTexture(MIST_TILES_SAMPLER, this.tiles.texture);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "?koszt=moc nie przywraca mgły",
+   "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+   "tekst": "void (neon.misty = true)",
+   "zamiana": "void (neon.misty = false)"
+  },
+  {
+   "nazwa": "tempo okna tylko z początku",
+   "plik": "packages/app/src/city-cost.ts",
+   "tekst": "Math.min(pace, paced())",
+   "zamiana": "(paced(), pace)"
+  },
+  {
+   "nazwa": "mgła czytana też tam, gdzie jej nie widać",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": " && dist > ${f(A.near[0])}) {",
+   "zamiana": ") {"
+  },
+  {
+   "nazwa": "mgła ucięta trzy razy dalej",
+   "plik": "packages/engine/src/npr/neon-air.ts",
+   "tekst": "&& dist > ${f(A.near[0])}) {",
+   "zamiana": "&& dist > ${f(3 * A.near[0])}) {"
+  }
+ ]
+}
