@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/e14a2; python3 szybki.py && python3 plik.py po && cp /root/wzor-seki/e14a2/pod-po.vrm /root/wzor-seki/e14a2/$1.vrm && bash orto.sh $1 && rm /root/wzor-seki/e14a2/$1.vrm && python3 okno.py $1.png $1 2,-.13,.07,.98,1.30,1900 2,-.12,.14,-.01,.20,1900 1,-.12,.16,-.01,.14,1900 0,-.16,.0,-.01,.14,1900 3,-.34,.02,.98,1.30,1500 && echo GOTOWE

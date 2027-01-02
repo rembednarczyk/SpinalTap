@@ -1,0 +1,26 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+it("m", async () => {
+  const out = {};
+  for (const cast of ["mori", "kaito"]) for (const hx of [0.3, -0.3]) {
+    const d = await s.dressed(cast, 1); s.go(d, {}, 10);
+    const r = d.rig, p = r.root.position;
+    noteHit(r, { x: p.x + hx, y: 1.2, z: p.z }, false);
+    s.go(d, { with: { unconscious: true, dead: true } }, 115);
+    const P = (v) => [v.x - p.x, v.y, v.z - p.z].map((q) => Math.round(q * 1000) / 10);
+    const all = r.root.getDescendants(false), o = {};
+    for (const side of ["L", "R"]) {
+      for (const b of ["UpperArm", "LowerArm", "Hand", "Little1", "Little3", "Middle1", "Middle3", "Thumb3"]) { const n = all.find((n) => n.name.endsWith(`J_Bip_${side}_${b}`)); if (n) o[side + b] = P(worldOf(n)); }
+      for (const b of ["arm", "elbow", "wrist"]) { const n = r[b + side]; n.computeWorldMatrix(true); o["rig" + side + b] = P(n.getAbsolutePosition()); o["rot" + side + b] = (n.rotationQuaternion ?? n.rotation).asArray().map((q) => +q.toFixed(2)); }
+    }
+    o.reach = { u: r.reach.upper, f: r.reach.fore };
+    out[`${cast} ${hx}`] = o; s.leave(d);
+  }
+  writeFileSync(process.env.SONDA_OUT, JSON.stringify(out));
+}, 600_000);

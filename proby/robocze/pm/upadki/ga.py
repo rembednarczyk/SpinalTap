@@ -1,6 +1,7 @@
 import json,sys,re,collections
 K='/tmp/claude-0/s/999399459739/scratchpad/pm/upadki/'
 J=json.load(open(K+sys.argv[1]));H=re.compile('skirt|coat',re.I);C=.03
+S=J.pop('stawy',{})
 for k,P in J.items():
     top=collections.defaultdict(float)
     for x,y,z,b,m in P:
