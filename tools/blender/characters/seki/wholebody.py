@@ -376,6 +376,7 @@ def in_game(figure):
     c = over.Canvas(shade)
     c.lay(slice(None), np.repeat(bodylines.levels(c.p, unit(c.n), METRES / MAP)[:, None], 3, 1))
     c.done()
+    part.n = bodylines.unlined(part.p, unit(part.n))
     part.shade, part.name = shade.image, f'Dlonie_{part.name}'
 
 
@@ -438,6 +439,7 @@ def painted(figure, kind, p, n, j, w, t, uv):
     skin = figure.part('Body_00_SKIN')
     canvas = Part(bare.p, bare.n, bare.uv, bare.j, bare.w, bare.t, Image.new('RGBA', (SIZE, SIZE)))
     bare.image, bare.shade = sheet(canvas, flesh, hands, skin.image, bodylines.nails(bare.p, bare.t, bare.uv))
+    bare.n = bodylines.unlined(bare.p, unit(bare.n))
     bare.name = f'Cialo_{skin.name}'  # a material of its own: the card gets its pictures when something draws it, not before
     layer = part(kind > 0, np.repeat(np.stack([kind, 0 * kind], 1)[:, None], 3, 1).astype(float))
     layer.extras['warstwa'] = LAYER

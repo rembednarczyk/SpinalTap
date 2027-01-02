@@ -7,6 +7,7 @@ the game still makes it, so a turned or bent body keeps its drawing. Joints, bon
 A place on the sheet is read in one of the frames of `seen`, metres; both halves of the body take the same.
 """
 import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
 from shape import soft
@@ -19,7 +20,11 @@ INSIDE = -34         # the same inside the leg: less, or it takes half of the fa
 LIT = 13             # what bulges stays lit longer: on the sheet the shade is a strip by the outline
 THIGH = 18           # the front of the thigh and the inner side before its strip: more, no crumbs of shade there, and the strip's edge is the map's
 FALL = 16, 42, 28    # down the sides of the leg the level falls by so much, between so many degrees from the side: the edge follows the map, not the net's corners
+TURN, KEY_UP, KEY_FLAT = 80, .43, .90   # levels to a whole turn of the light, and how high and how level the light of the sheet stands (`SHEET_LOOK.key`)
+ROUND, TALL, EVEN = 72, .01, (2, 4)     # the leg cut in so many parts round and so tall (m), and over how many of them its turn is evened
+ENDS = (0, 0), (4, -1), (28, -1), (38, 1), (88, 1), (92, -1), (144, -1), (147, 1), (162, 1), (180, 0)   # degrees round the leg: 1 where the light that leaves its shade there comes from the front of it, -1 from behind
 HEEL = 110           # the heel looks down at the back, on the sheet it is lit but for a strip by the floor
+HAND = 30            # the thumb's root threw a stain over the palm's side
 BELLY = 14           # its front stays clear when the light comes from the other side
 SOFT = .60, .57, .53   # a thin line's colour to the skin's round it: in the game it comes out as the sheet's
 DARK = .32, .27, .25
@@ -45,14 +50,18 @@ PATCHES = (
     ('back', ((.0550, .518), (.0605, .498), (.0640, .482), (.0600, .466), (.0530, .450), (.0450, .434), (.0440, .452), (.0490, .472), (.0530, .494))),
     # behind the armpit, towards the shoulder blade
     ('back', ((.158, 1.216), (.147, 1.215), (.130, 1.192), (.109, 1.158), (.100, 1.142), (.108, 1.138), (.135, 1.136), (.150, 1.160))),
-    # behind the shoulder's muscle, seen from the side: a narrow wedge out of the shade of the arm's back edge
-    ('over', ((.130, .034), (.150, .035), (.175, .031), (.205, .024), (.236, .014), (.222, .026), (.214, .034), (.250, .038), (.290, .038), (.290, .060), (.200, .060), (.185, .043), (.150, .042))),
+    # behind the shoulder's muscle, seen from the side: a narrow wedge by the arm's back edge, from behind at most ten millimetres of it
+    ('over', ((.158, .033), (.180, .0285), (.207, .0230), (.254, .013), (.232, .027), (.205, .0335), (.180, .0365), (.158, .037))),
+    # the arm by the armpit from behind, into the shade under it
+    ('armback', ((.149, -.055), (.149, -.022), (.155, -.010), (.165, -.014), (.185, -.021), (.212, -.027), (.212, -.055))),
+    # the same aslant from the front: a triangle under the hook, drawn out down the inner side to the elbow
+    ('arm', ((.150, -.060), (.150, .004), (.163, .008), (.180, .012), (.192, .006), (.205, .001), (.235, -.005), (.270, -.010), (.310, -.016), (.345, -.022), (.345, -.060))),
     # the bend of the elbow: a stroke along the arm and one across it to the shade under it
-    ('arm', ((.341, .008), (.355, .004), (.362, -.009), (.355, -.026), (.384, -.026), (.378, -.010), (.371, .008))),
+    ('arm', ((.346, .008), (.360, .004), (.367, -.009), (.360, -.026), (.389, -.026), (.383, -.010), (.376, .008))),
     # the elbow from behind: a bowl under the bone
-    ('armback', ((.344, .012), (.357, .008), (.369, -.002), (.368, -.014), (.356, -.024), (.384, -.024), (.392, -.012), (.390, .001), (.376, .013))),
+    ('armback', ((.352, .010), (.363, .006), (.374, -.003), (.373, -.014), (.361, -.024), (.390, -.024), (.399, -.012), (.398, .002), (.386, .013))),
     # the elbow from the side: the bone's hollow
-    ('over', ((.334, .020), (.348, .0175), (.368, .012), (.366, .022), (.372, .034), (.372, .050), (.350, .050), (.348, .030))),
+    ('over', ((.342, .031), (.355, .027), (.369, .024), (.370, .030), (.386, .034), (.394, .038), (.374, .041), (.350, .038))),
     # behind the ankle, one with the shade of the tendon
     ('side', ((.0570, .146), (.0510, .130), (.0485, .115), (.0455, .092), (.0380, .066), (.0310, .057), (.0430, .060), (.0530, .070), (.0570, .084), (.0585, .105), (.0585, .130))),
     # the fingers from the palm
@@ -62,8 +71,8 @@ PATCHES = (
 LINES = (
     ('front', ((.008, 1.2705), (.017, 1.2785), (.030, 1.283), (.055, 1.2845), (.077, 1.288)), .0026, SOFT),   # collarbone, in two with the strap between
     ('front', ((.091, 1.291), (.108, 1.294), (.124, 1.2955)), .0024, SOFT),
-    ('front', ((.106, 1.066), (.094, 1.046), (.082, 1.026), (.069, 1.012)), .0025, SOFT),   # the last rib
-    ('front', ((.048, 1.044), (.058, 1.030), (.066, 1.018)), .0022, SOFT),
+    ('front', ((.100, 1.056), (.090, 1.040), (.080, 1.025), (.070, 1.013)), .0025, SOFT),   # the last rib
+    ('front', ((.042, 1.049), (.049, 1.037), (.056, 1.028)), .0022, SOFT),
     ('middle', ((0, 1.082), (0, 1.050), (0, 1.008)), .0022, SOFT),           # the middle of the belly
     ('middle', ((0, .986), (0, .970), (0, .955), (0, .938)), .0044, SOFT),   # navel
     ('middle', ((0, .966), (0, .955), (0, .945)), .0050, DARK),
@@ -78,17 +87,20 @@ LINES = (
     ('back', ((.046, .946), (.054, .932), (.058, .925)), .0024, SOFT),       # over the belt, by the spine
     ('back', ((.122, .940), (.110, .950), (.092, .955)), .0024, SOFT),
     ('back', ((.142, 1.190), (.135, 1.170), (.131, 1.148)), .0025, DARK),    # behind the armpit
+    ('back', ((.113, 1.212), (.099, 1.196), (.084, 1.184), (.067, 1.178)), .0026, MIDDLE),   # the shoulder blade, from the armpit to the strap
+    ('back', ((.109, 1.234), (.092, 1.223), (.073, 1.219)), .0022, SOFT),
     ('pit', ((.1610, 1.2530), (.1550, 1.2460), (.1510, 1.2360), (.1500, 1.2200)), .0028, DARK),  # before it
-    ('tendon', ((.0850, .122), (.0830, .095), (.0840, .066)), .0028, MIDDLE),     # the heel's tendon
-    ('tendon', ((.0570, .116), (.0590, .092), (.0570, .068)), .0028, MIDDLE),
-    ('ankle', ((.0490, .116), (.0460, .092), (.0380, .065), (.030, .065), (.0235, .075)), .0032, DARK),  # ankle
+    ('tendon', ((.0850, .122), (.0830, .095), (.0840, .066)), .0032, MIDDLE),     # the heel's tendon
+    ('tendon', ((.0570, .116), (.0590, .092), (.0570, .068)), .0032, MIDDLE),
+    ('ankle', ((.0490, .116), (.0460, .092), (.0380, .065), (.030, .065), (.0235, .075)), .0036, DARK),  # ankle
     ('inner', ((.054, .106), (.047, .086), (.040, .072)), .0028, DARK),
     ('armback', ((.338, .012), (.348, .008), (.356, .002)), .0024, SOFT),    # elbow
     ('armback', ((.356, -.021), (.366, -.0245), (.376, -.0255)), .0025, DARK),
-    ('over', ((.335, .019), (.350, .0165), (.370, .010)), .0028, DARK),      # the elbow's bone from the side
-    *(('toes', ((a, -.1275), (a, -.1165), (b, -.106), (c, -.0935), (d, -.082)), .0030, DARK) for a, b, c, d in ((.0604, .0606, .0612, .0618), (.0732, .0727, .0722, .0716), (.0840, .0829, .0815, .0800), (.0943, .0928, .0908, .0888))),
+    ('over', ((.343, .029), (.356, .0255), (.370, .022)), .0028, DARK),      # the elbow's bone from the side
+    *(('toes', ((a, -.140), (a, -.1275), (b, -.1165), (c, -.106), (d, -.0935), (e, -.084)), .0036, DARK) for a, b, c, d, e in ((.0600, .0608, .0610, .0608, .0603), (.0722, .0742, .0754, .0764, .0768), (.0812, .0843, .0868, .0882, .0884), (.0905, .0935, .0962, .0989, .1010))),   # in the hollows between the toes
     *((side, ((.612, a), (.630, b), (.648, c), (.668, d)), .0028, DARK) for side in ('over', 'under') for a, b, c, d in ((-.0262, -.0280, -.0305, -.0325), (-.0100, -.0103, -.0112, -.0118), (.0060, .0066, .0068, .0070))),  # between the fingers
-    ('arm', ((.548, -.016), (.558, -.013), (.566, -.005)), .0024, DARK),     # wrist, over the thumb
+    *(('over', ((.6165, z - .0030), (.6205, z - .0006), (.6230, z + .0034)), .0026, MIDDLE) for z in (-.0365, -.0186, -.0018, .0145)),   # knuckles
+    ('over', ((.5520, -.0190), (.5560, -.0095), (.5550, .0010)), .0026, MIDDLE),     # wrist
 )
 NAILS = (320, 382), 808   # of 1024 pixels of the skin's layout: where the nails' own islands lie, on both sides, and from which row down
 NAIL_RIM = .0011
@@ -96,6 +108,9 @@ SOLE_UP = .027        # the strip of shade by the floor ends here
 FINGERS = .628, .66, .70  # along the arm: the fingers part, are apart, end
 # The middle lines of the first and the last finger (along, across): outside them no other finger shades one.
 FIRST, LAST = ((.624, -.0365), (.659, -.042), (.681, -.0444), (.710, -.047)), ((.623, .0152), (.657, .0151), (.676, .0161), (.700, .0175))
+SECOND, THIRD = ((.626, -.0186), (.665, -.0212), (.690, -.0222)), ((.626, -.0018), (.663, -.0020), (.684, -.0022))
+TOES = (.082, .100), .050, (.042, .106)   # from where to where forward the foot's normals give way to the toes' one edge, under what height, and from side to side
+TIPS = (.640, .668), -.062, .0075, 1.2655   # the same along a finger; the thumb lies before the second number; half a finger's width, its middle's height
 # Warmer places: frame, middle, half the size along and across, colour.
 WARMER = (
     *(('over', (.624, z), (.0065, .0055), WARMEST) for z in (-.0365, -.0186, -.0018, .0145)),  # knuckles
@@ -110,11 +125,11 @@ WARMER = (
 
 # What is always turned away: (along, across, from, to, 1 over the edge and -1 under it): the edge, metres.
 STRIPS = {
-    ('x', 'y', .150, .566, -1): (DRAWN, (.150, 1.214), (.200, 1.236), (.260, 1.244), (.310, 1.248), (.345, 1.247), (.365, 1.244), (.400, 1.246), (.440, 1.247), (.480, 1.249), (.520, 1.2515), (.566, 1.240)),
-    ('y', 'x', .130, .770, -1): (INSIDE, (.130, .038), (.190, .0455), (.240, .0440), (.290, .0410), (.340, .0395), (.390, .0375), (.440, .0345), (.490, .0345), (.540, .0330), (.590, .0305), (.640, .0285), (.690, .0250), (.735, .0190), (.770, .003)),
+    ('x', 'y', .150, .566, -1): (DRAWN, (.150, 1.214), (.200, 1.236), (.260, 1.244), (.310, 1.248), (.345, 1.247), (.365, 1.244), (.400, 1.246), (.440, 1.245), (.480, 1.242), (.520, 1.237), (.566, 1.226)),
+    ('y', 'x', .130, .770, -1): (INSIDE, (.130, .034), (.190, .0405), (.240, .0385), (.290, .0365), (.340, .0345), (.390, .0315), (.430, .0245), (.470, .0220), (.510, .0250), (.550, .0300), (.590, .0292), (.640, .0275), (.690, .0242), (.735, .0185), (.770, .003)),
 }
 # The side of the trunk under the band, one patch from the ribs to the back: by height, where it begins in front (depth) and behind (to the side).
-RIBS = (.900, .034, .1520), (.930, .026, .1375), (.960, .010, .1240), (.985, -.018, .1070), (1.010, -.040, .0985), (1.030, -.052, .0935), (1.045, -.056, .0900), (1.065, -.052, .0860), (1.095, -.048, .0790)
+RIBS = (.900, .042, .1520), (.930, .034, .1385), (.960, .022, .1240), (.985, .004, .1060), (1.000, -.007, .0950), (1.026, -.022, .0830), (1.045, -.030, .0840), (1.065, -.034, .0880), (1.095, -.033, .0930)
 # The middle line of the leg: height, to the side, depth.
 LEG = (.10, .072, .030), (.20, .079, .035), (.30, .087, .042), (.38, .087, .042), (.46, .081, .030), (.55, .080, .010), (.65, .088, -.002), (.75, .091, -.004), (.85, .092, .002)
 
@@ -134,14 +149,14 @@ def seen(p, n):
     front, back = m[:, 2] < .25, m[:, 2] > 0
     return {'front': (x, y, front & (x < .175)), 'back': (x, y, back & (x < .175)),
             'pit': (x, y, front & (x < .30) & (y > 1.1)), 'middle': (p[:, 0], y, front & (x < .03)), 'middleback': (p[:, 0], y, back & (x < .03)),
-            'side': (z, y, (x > .084) & (y < .2)), 'ankle': (z, y, (x > .082) & (m[:, 2] < .6) & (y < .2)), 'inner': (z, y, (x < .060) & (y < .2)), 'flank': (z, y, (m[:, 0] > .3) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.1) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'tendon': (x, y, (m[:, 2] > .55) & (m[:, 0] < .6) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15)), 'under': (x, z, (m[:, 1] < -.1) & (x > .6) & (y > 1.15))}
+            'side': (z, y, (x > .084) & (y < .2)), 'ankle': (z, y, (x > .082) & (m[:, 2] < .6) & (y < .2)), 'inner': (z, y, (x < .060) & (y < .2)), 'flank': (z, y, (m[:, 0] > .3) & (y > .9) & (x < .15)), 'toes': (x, z, (m[:, 1] > -.6) & (y > .021) & (y < .07)), 'heel': (x, y, (m[:, 2] > .35) & (y < .2)), 'tendon': (x, y, (m[:, 2] > .55) & (m[:, 0] < .6) & (y < .2)), 'arm': (x, over, front & arm), 'armback': (x, over, back & arm), 'over': (x, z, (m[:, 1] > .1) & (x > .13) & (y > 1.15)), 'under': (x, z, (m[:, 1] < -.1) & (x > .6) & (y > 1.15))}
 
 
 def bent(points):
     q = np.array(points, float)
     for _ in range(CURVED):
         a, b = q[:-1], q[1:]
-        q = np.concatenate([q[:1], np.stack([a * .75 + b * .25, a * .25 + b * .75], 1).reshape(-1, 2)[1:-1], q[-1:]])
+        q = np.concatenate([q[:1], np.stack([a * .75 + b * .25, a * .25 + b * .75], 1).reshape(-1, q.shape[1])[1:-1], q[-1:]])
     return q
 
 
@@ -191,18 +206,47 @@ def strips(p):
 def ribs(p):
     """Metres about the edge of the shade on the trunk's side, positive in it."""
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
-    up, front, back = np.transpose(RIBS)
+    up, front, back = bent(RIBS).T
     return np.where((y > up[0]) & (y < up[-1] + .02) & (x < .15), np.minimum(z - np.interp(y, up, front), x - np.interp(y, up, back)), -1)
 
 
-def round_the_leg(p):
-    """What the level gains or loses by the place round the leg alone, so that the shade's edge runs straight down it."""
-    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+def about_the_leg(x, z, y):
+    """Degrees round the leg's middle: 0 in front, 90 on the outer side."""
     up, across, deep = np.transpose(LEG)
-    turn = np.degrees(np.arctan2(x - np.interp(y, up, across), np.interp(y, up, deep) - z))  # 0 in front, 90 on the outer side
+    return np.degrees(np.arctan2(x - np.interp(y, up, across), np.interp(y, up, deep) - z))
+
+
+def round_the_leg(p, n):
+    """What the level gains or loses by the place round the leg alone, so that the shade's edge runs straight down it."""
+    y = p[:, 1]
+    turn = about_the_leg(np.abs(p[:, 0]), p[:, 2], y)
     fall, start, end = FALL
     leg = soft(y, .12, .18) * soft(-y, -.86, -.80)
-    return leg * (THIGH * soft(turn, -80, -68) * soft(-turn, -45, -30) * np.maximum(soft(y, .50, .56), soft(-turn, 20, 35)) - fall * (turn > 0) * soft(-np.abs(np.abs(turn) - 90), -start, -end))
+    lit = THIGH * soft(turn, -80, -68) * soft(-turn, -45, -30) * np.maximum(soft(y, .50, .56), soft(-turn, 20, 35)) - fall * (turn > 0) * soft(-np.abs(np.abs(turn) - 90), -start, -end)
+    return leg * (lit + evened(p, n, turn, leg > 0))
+
+
+def evened(p, n, turn, leg):
+    """What the net's corners take from the turn to the light beside a smooth leg's, or its shade has teeth. Up and down it is the same for every light; round the leg
+    it has the sign of the light whose shade ends there (`ENDS`)."""
+    k = np.flatnonzero(leg)
+    q, m = turned(p[k], n[k])
+    at = np.stack([(turn[k] + 180) / 360 * ROUND, q[:, 1] / TALL])
+    flat = np.hypot(m[:, 0], m[:, 2])
+    off = (np.degrees(np.arctan2(m[:, 0], -m[:, 2])) - turn[k] + 180) % 360 - 180
+    size = ROUND, int(1 / TALL)
+    cell = (at[0].astype(int) % ROUND) * size[1] + at[1].astype(int)
+
+    def smooth(v):
+        """The mean over a hand's breadth down the leg and a few degrees round it."""
+        much, many = (gaussian_filter(np.bincount(cell, w, size[0] * size[1]).reshape(size), EVEN, mode=('wrap', 'nearest')) for w in (v, np.ones(len(v))))
+        return map_coordinates(much / np.maximum(many, 1e-6), at - .5, order=1, mode='grid-wrap')
+
+    side = np.abs(turn[k])
+    sign = np.interp(side, *np.transpose(ENDS)) * np.where(turn[k] < 0, -1, 1)
+    out = np.zeros(len(p))
+    out[k] = TURN * (KEY_UP * (smooth(m[:, 1]) - m[:, 1]) - KEY_FLAT * flat * sign * np.sin(np.radians((smooth(off) - off).clip(-30, 30))))
+    return out
 
 
 def painted(p, n, texel, less=0):
@@ -237,6 +281,26 @@ def between_fingers(p, n):
     return soft(np.abs(m[:, 2]) - .9 * m[:, 1].clip(0), .46, .52) * soft(x, FINGERS[0], FINGERS[0] + .006) * ~out * (y > 1.15)
 
 
+def unlined(p, n):
+    """The normals the game draws her lines by. Where they turn in a pixel, as on a nail and between two toes, it lays a blot of ink: the toes take those of one
+    rounded edge, the ends of the fingers those of a plain round finger, so only what is drawn in the picture is left there. No point moves."""
+    q, m = turned(p, n)
+    x, y, z = q.T
+    share = soft(-z, *TOES[0]) * (y < TOES[1])
+    across = ((x - TOES[2][0]) / (TOES[2][1] - TOES[2][0]) * 2 - 1).clip(-1, 1)
+    toe = np.stack([across ** 3, 0 * x + .7, -.7 * (1 - .5 * np.abs(across))], 1)
+    tip = (y > 1.15) * soft(x, *TIPS[0]) * (z > TIPS[1])
+    lines = np.stack([np.interp(x, *np.transpose(a)) for a in (FIRST, SECOND, THIRD, LAST)])
+    k = np.abs(z - lines).argmin(0)
+    beside = (z - lines[k, np.arange(len(z))]) / TIPS[2]
+    inner = ((k > 0) & (beside < 0)) | ((k < 3) & (beside > 0))
+    finger = np.stack([0 * x + .15, 1.2 * ((y - TIPS[3]) / .004).clip(-1, 1), beside.clip(-1, 1) * np.where(inner, .3, .8)], 1)
+    for much, way in ((share, toe), (tip, finger)):
+        way = way / np.linalg.norm(way, axis=1, keepdims=True)
+        m = m + (way - m) * much[:, None]
+    return m * np.where(p[:, :1] < 0, [-1, 1, 1], 1) / np.linalg.norm(m, axis=1, keepdims=True)
+
+
 def levels(p, n, texel):
     """The shade map's level at every place; `texel`: metres between two."""
     frames = seen(p, n)
@@ -244,8 +308,9 @@ def levels(p, n, texel):
     away, between = (far / texel + .5).clip(0, 1) * (level != DRAWN), between_fingers(p, n)
     level = np.where(between > away, AWAY, level)
     away = np.maximum(away, between)
-    lit = LIT + round_the_leg(p)
+    lit = LIT + round_the_leg(p, n)
     u, v, which = frames['front']
+    lit = lit + HAND * (p[:, 1] > 1.15) * soft(np.abs(p[:, 0]), .53, .55)
     lit = lit + which * BELLY * soft(-u, -.085, -.06) * soft(v, .91, .94) * soft(-v, -1.10, -1.08)
     lit = lit + HEEL * soft(p[:, 1], SOLE_UP, SOLE_UP + .004) * soft(-p[:, 1], -.085, -.065) * (soft(p[:, 2], .02, .04) + soft(n[:, 2], 0, .06) * (p[:, 2] > -.07)).clip(0, 1)
     out = NEUTRAL + lit * (1 - away) + level * away
