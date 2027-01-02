@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 const { serve, chromium, LAUNCH_ARGS, setHour } = await import(process.env.ZDJECIA_LIB);
-const [kind, quality, pixels, only = "jazda,deptak,twarz,rynek,poludnie"] = process.argv.slice(2);
+const [kind, quality, pixels, only = "jazda,deptak,twarz,rynek,poludnie", count] = process.argv.slice(2);
 const v = (x, y, z) => ({ x, y, z });
 const DEPTAK = { eye: v(318, 1.6, -82), at: v(378, 6, -96.5), fov: 55 };
 const K = {
@@ -11,9 +11,9 @@ const K = {
   rynek: { eye: v(522, 1.9, -61), at: v(563, 6, -38), fov: 55 }, poludnie: { eye: v(522, 1.9, -61), at: v(563, 6, -38), fov: 55, hour: 12 },
 };
 const phone = kind !== "komputer";
-// Telefon użytkownika z pomiarów ADR-0079: obraz 1833 x 616.
+// Telefon użytkownika z pomiarów ADR-0079: obraz 1833 x 616 (rozdzielczość 70% z ustawień).
 const own = kind === "moj";
-const size0 = own ? { viewport: { width: 698, height: 235 }, deviceScaleFactor: 2.625 } : { viewport: { width: 900, height: 405 }, deviceScaleFactor: 2400 / 900 };
+const size0 = own ? { viewport: { width: 873, height: 293 }, deviceScaleFactor: 3 } : { viewport: { width: 900, height: 405 }, deviceScaleFactor: 2400 / 900 };
 const site = await serve(process.env.DIST_PO), browser = await chromium.launch({ args: LAUNCH_ARGS });
 const page = await (await browser.newContext(phone ? size0 : { viewport: { width: 1600, height: 900 } })).newPage();
 page.on("pageerror", (e) => console.log("[błąd strony]", e.message));
@@ -66,7 +66,7 @@ if (kind === "film") {
   const end = Date.now() + 17 * 60000;
   const first = Number(only) || 0;
   await page.evaluate((n) => { window.__seki.step(n); }, first * 4 + 1);
-  for (let i = first; i < first + 15 && Date.now() < end; i++) {
+  for (let i = first; i < first + (Number(count) || 15) && Date.now() < end; i++) {
     const d = (i / 15) * 1.5, f = [60 / 61.7, -14.5 / 61.7], bob = 0.02 * Math.sin((i / 15) * Math.PI * 4);
     await page.evaluate(({ eye, at }) => { const s = window.__seki; s.step(4); s.view(eye, at); }, { eye: v(318 + f[0] * d, 1.6 + bob, -82 + f[1] * d), at: v(378 + f[0] * d, 6 + bob, -96.5 + f[1] * d) });
     const { png, size } = await shot(1680, 756, "image/png", 1);
@@ -77,7 +77,7 @@ if (kind === "film") {
   const k = K[name];
   if (k?.hour) { await setHour(page, k.hour); last = null; }
   const seated = await go(k ? standOf(k) : { x: 312, z: 44, yaw: 0 }, k);
-  const { png, size } = await shot(...(own ? [1832, 616] : phone ? [2400, 1080] : [1600, 900]), "image/png");
+  const { png, size } = await shot(...(own ? [1833, 615] : phone ? [2400, 1080] : [1600, 900]), "image/png");
   console.log(name, size, seated ?? "");
   writeFileSync(join(process.env.OUT, `${kind}-${quality}-${name}-${pixels}.png`), png);
 }

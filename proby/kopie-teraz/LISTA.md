@@ -1,4 +1,5 @@
 - feat/adr0142-c4-wlaczenie: 0a5d21cdbab1ffe93990f0fa7576f85dc1049ee3, worktree cien-c4, odtworzenie: git fetch <plik> feat/adr0142-c4-wlaczenie:feat/adr0142-c4-wlaczenie
 - feat/adr0132-e14j-dobycie: 853f38ccdd2de10032c73917e7cda1e0e7f680f4, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
+- feat/adr0145-5a-kucanie: 80d8706ae8ed63cd625d2469c07dff9652077108, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
 - feat/adr0079-mniej-pikseli: a57c1a0270018a608919a61722b0876ef51ca744, worktree piksele, odtworzenie: git fetch <plik> feat/adr0079-mniej-pikseli:feat/adr0079-mniej-pikseli
 - fix/rondo-pierwszenstwo: 87dd761ec7ed4a225e3c0438e1dc9a9f3ad332e4, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

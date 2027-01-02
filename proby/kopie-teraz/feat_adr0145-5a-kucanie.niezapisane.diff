@@ -1,0 +1,283 @@
+diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
+index 8603208db..95d61e484 100644
+--- a/packages/engine/src/renderer/clips/body-pose.ts
++++ b/packages/engine/src/renderer/clips/body-pose.ts
+@@ -8,8 +8,7 @@ import { KNEES, restHands } from "../hands-on-thighs";
+ import type { BodyClip } from "./body-clip";
+ import { airFrame } from "./air-clips";
+ import { coverFrames } from "./cover-clips";
+-import { crouchShown, kneelShown, layCrouch } from "./crouch-clips";
+-import { stepRound } from "./crouch-turn";
++import { crouchShown, layCrouch } from "./crouch-clips";
+ import { fightWeight, poseFists, punchTaken } from "./fist-clips";
+ import { poseMelee } from "./melee-clips";
+ import { ladderOutFrame } from "./ladder-clips";
+@@ -39,7 +38,7 @@ export { type BodyFrame, sampleBody } from "./body-sample";
+  * jolt back and the hips drop, as hard as the hit. The procedural rig stays underneath; walking,
+  * crouched, in the air, on a ladder, knocked out, dying or busy with an activity the idle eases out,
+  * and arms holding a weapon, a guard or a grip keep theirs. On a ladder the legs climb as in the
+- * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`) and steps round on it (`crouch-turn.ts`).
++ * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`).
+  */
+ 
+ /** Below this many m/s it stands (the leg clips take over from here, `leg-pose.ts`). */
+@@ -316,8 +315,6 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
+  */
+ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
+   const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig), stood);
+-  // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
+-  stepRound(rig, dt, kneelShown(rig) * left);
+   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
+   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
+diff --git a/packages/engine/src/renderer/clips/crouch-clips.ts b/packages/engine/src/renderer/clips/crouch-clips.ts
+index 51b284611..cc2f858cf 100644
+--- a/packages/engine/src/renderer/clips/crouch-clips.ts
++++ b/packages/engine/src/renderer/clips/crouch-clips.ts
+@@ -47,8 +47,6 @@ interface CrouchState {
+   off: number;
+   /** How far down the hips are shown this frame, 0 standing to 1 as low as the full crouch. */
+   down: number;
+-  /** How far it is down on the knee this frame (0..1): its legs are the kneel's. */
+-  knee: number;
+   /** The kneel's clips, chosen as it goes down (a pistol in the hand or not). */
+   set: KneelSet;
+ }
+@@ -160,7 +158,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
+   const asideZ = (up.z - 2 * (q.y * q.z + q.w * q.x)) * hip;
+   let s = states.get(rig);
+   if (!s) {
+-    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y - asideY, off: 0, down: crouch, knee: 0, set: kneelSetOf(rig) };
++    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y - asideY, off: 0, down: crouch, set: kneelSetOf(rig) };
+     states.set(rig, s);
+   }
+   const started = step(rig, s, crouch, dt, standing);
+@@ -173,7 +171,6 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
+     s.shown = b.position.y - asideY;
+     s.off = 0;
+     s.down = crouch;
+-    s.knee = 0;
+     return 0;
+   }
+   const stands = b.position.y - asideY;
+@@ -192,8 +189,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
+   // The rise outlasts the simulation's crouch: the hips are still down while it is back to 0.
+   // Not so what the idle itself has them down by, bent over a wound: it shows as the rise eases out.
+   s.down = Math.max(crouch, Math.min(1, Math.max(0, (s.shown - stands * (1 - s.w)) / fullCrouchDrop(rig))));
+-  s.knee = s.w * f.kneel * f.kneel;
+-  kneelLegs(rig, s.knee);
++  kneelLegs(rig, s.w * f.kneel * f.kneel);
+   // Between standing and the knee neither the clip's legs nor the kneel's reach the ground just so (G-2058); down on it the kneel's do.
+   if (f.kneel < 1) plantFeet(rig, under, s.w);
+   if (started) easeOver(rig, MOVE_IN);
+@@ -202,6 +198,3 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
+ 
+ /** How far down the hips were shown this frame (0..1, the full crouch's drop): the crouch's, or its clips' while they play. */
+ export const crouchShown = (rig: CharacterRig): number => states.get(rig)?.down ?? 0;
+-
+-/** How far down on the knee it was shown this frame (0..1). */
+-export const kneelShown = (rig: CharacterRig): number => states.get(rig)?.knee ?? 0;
+diff --git a/packages/engine/src/renderer/clips/leg-pose.ts b/packages/engine/src/renderer/clips/leg-pose.ts
+index 6c4642208..0f7988ea8 100644
+--- a/packages/engine/src/renderer/clips/leg-pose.ts
++++ b/packages/engine/src/renderer/clips/leg-pose.ts
+@@ -1,7 +1,6 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+ import { layFingers } from "../finger-pose";
+-import { crouchWeights, strideOf } from "./crouch-walk";
+ import { sampleFingers } from "./finger-sample";
+ import { fullLeg, layFeet } from "./full-pose";
+ import { fullShare } from "./full-share";
+@@ -13,7 +12,7 @@ import { LEG_CLIPS } from "./leg-clips.generated";
+  * The legs from Mixamo's locomotion clips (ADR-0090). A clip is mixed in by the way the character
+  * moves against the way it faces (forward, back, to either side, and between) and by its speed
+  * (walk to run); a man's build walks and runs ahead as a man does (`rig.masculine`). Its phase runs with the ground covered, one loop per the mixed clip's stride, so
+- * the feet do not slide; crouched, the crouching walks in eight directions (`crouch-walk.ts`). The joints'
++ * the feet do not slide; crouched, the crouching walks (the user's ask of 17.11). The joints'
+  * paths turn into the rig's thigh and knee rotations (each limb's swing from hanging down), on top
+  * of which the dressed model is posed as before (`HumanoidRetarget`). An older figure's shorter
+  * stride (`pace`) takes the swing towards standing and the steps quicker. Standing still (and so
+@@ -51,8 +50,8 @@ const RUNS_M: Readonly<Record<Dir, LegClip>> = { ...RUNS, fwd: LEG_CLIPS.runM };
+ /** Hurt (ADR-0090 point 14): it limps ahead and back and runs holding its side; sideways it steps as ever. */
+ const HURT_WALKS: Partial<Record<Dir, LegClip>> = { fwd: LEG_CLIPS.walkHurt, back: LEG_CLIPS.walkBackHurt };
+ const HURT_RUNS: Partial<Record<Dir, LegClip>> = { fwd: LEG_CLIPS.runHurt, back: LEG_CLIPS.runBackHurt };
+-/** The clips a crouched figure's hands hang as in: to the sides the sneaking ones', whose hands are empty (the rifle pack's hold a gun). */
+-const crouchedHands = (side: number): Readonly<Record<Dir, LegClip>> => ({
++/** Crouched: the back is a diagonal one to the side it leans to (Mixamo's rifle pack walks back only so). */
++const crouches = (side: number): Readonly<Record<Dir, LegClip>> => ({
+   fwd: LEG_CLIPS.crouch,
+   back: side >= 0 ? LEG_CLIPS.crouchBackRight : LEG_CLIPS.crouchBackLeft,
+   left: LEG_CLIPS.crouchLeft,
+@@ -70,44 +69,40 @@ export const limpOf = (hurt: number): number => clamp01(hurt / LIMP_FULL);
+ /** How much of a step at `speed` (m/s) is the run's, 0..1 (the walk's the rest). */
+ export const runOf = (speed: number): number => (speed - WALK) / (RUN - WALK);
+ 
+-const quarters = (heading: number): readonly [Dir, number][] => {
+-  const [c, s] = [Math.cos(heading), Math.sin(heading)];
++/**
++ * The clips and their weights (summing to 1) for a heading (radians: 0 the way it faces, +π/2 to
++ * its right), a share of running and one of crouching, each 0..1. Crouched, it walks.
++ */
++export const legWeights = (heading: number, run: number, crouch = 0, masculine = false, hurt = 0): [LegClip, number][] => {
++  const c = Math.cos(heading);
++  const s = Math.sin(heading);
+   const sum = Math.abs(c) + Math.abs(s) || 1;
+-  return [
++  const dirs: [Dir, number][] = [
+     ["fwd", Math.max(0, c) / sum],
+     ["back", Math.max(0, -c) / sum],
+     ["right", Math.max(0, s) / sum],
+     ["left", Math.max(0, -s) / sum],
+   ];
+-};
+-
+-/** The clips of a figure upright and their weights, `1 - crouch` together. */
+-const uprightWeights = (heading: number, run: number, k: number, masculine: boolean, hurt: number): [LegClip, number][] => {
++  const k = clamp01(crouch);
+   const r = clamp01(run) * (1 - k);
++  const low = crouches(s);
+   const walks = masculine ? WALKS_M : WALKS;
+   const runs = masculine ? RUNS_M : RUNS;
+   const h = limpOf(hurt);
+   /** The direction's clip, `share` of it hurt where there is a hurt one. */
+   const split = (plain: LegClip, hurtClip: LegClip | undefined, x: number): [LegClip, number][] =>
+     hurtClip ? [[plain, x * (1 - h)], [hurtClip, x * h]] : [[plain, x]];
+-  return quarters(heading).flatMap(([d, w]) => [...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)), ...split(runs[d], HURT_RUNS[d], w * r)]);
++  return dirs.flatMap(([d, w]): [LegClip, number][] =>
++    [
++      ...split(walks[d], HURT_WALKS[d], w * (1 - r) * (1 - k)),
++      ...split(runs[d], HURT_RUNS[d], w * r),
++      [low[d], w * k] as [LegClip, number],
++    ].filter(([, x]) => x > 1e-6),
++  );
+ };
+-const shown = (mix: readonly (readonly [LegClip, number])[]): [LegClip, number][] => mix.filter(([, x]) => x > 1e-6).map(([c, x]) => [c, x]);
+ 
+-/**
+- * The clips and their weights (summing to 1) for a heading (radians: 0 the way it faces, +π/2 to
+- * its right), a share of running and one of crouching, each 0..1. Crouched, it walks.
+- */
+-export const legWeights = (heading: number, run: number, crouch = 0, masculine = false, hurt = 0): [LegClip, number][] => {
+-  const k = clamp01(crouch);
+-  return shown([...uprightWeights(heading, run, k, masculine, hurt), ...crouchWeights(heading).map(([c, w]) => [c, w * k] as const)]);
+-};
+-/** The same for the hands' fingers: crouched, `crouchedHands`. */
+-const handWeights = (heading: number, run: number, crouch: number, masculine: boolean, hurt: number): [LegClip, number][] => {
+-  const k = clamp01(crouch);
+-  const low = crouchedHands(Math.sin(heading));
+-  return shown([...uprightWeights(heading, run, k, masculine, hurt), ...quarters(heading).map(([d, w]) => [low[d], w * k] as const)]);
+-};
++/** Ground one loop of the mix covers, in leg lengths. */
++export const strideOf = (mix: readonly [LegClip, number][]): number => mix.reduce((a, [c, w]) => a + w * Math.hypot(c.stride.x, c.stride.z), 0);
+ 
+ /** The 8 leg joints (hipL kneeL ankleL toeL hipR kneeR ankleR toeR) of the mix at `phase` (0..1), x y z relative to the hips, in leg lengths. */
+ export const sampleLegs = (mix: readonly [LegClip, number][], phase: number): number[] => {
+@@ -144,9 +139,6 @@ interface LegState {
+   phase: number;
+   heading: number;
+   at: { x: number; z: number } | null;
+-  /** The legs' joints as last shown from the clips, and what is left of them in a step that goes on another way (`turnStep`). */
+-  shown: readonly number[] | null;
+-  left: { readonly off: readonly number[]; t: number } | null;
+ }
+ const states = new WeakMap<CharacterRig, LegState>();
+ /** Where the figure's legs are in their loop (0..1 and on) and the heading they step to, once it has stepped. */
+@@ -197,43 +189,6 @@ export const poseLeg = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]
+   turnTowards(knee, to.lower, w);
+ };
+ 
+-/** Crouched, a way off the last by more than this (radians) is another way to go, not a turn on the way. */
+-const ANOTHER_WAY = 0.5;
+-/** What the step had of the way before is gone in so long (s). */
+-const GOES_OVER = 0.25;
+-/** Moments of the loop looked through for where a step goes on. */
+-const MOMENTS = 60;
+-/** The ankles in `sampleLegs`. */
+-const ANKLES = [6, 7, 8, 18, 19, 20] as const;
+-/**
+- * Another way begun in the middle of a crouched step: it goes on from the moment of the new way's loop that has both feet nearest to where
+- * they are, the one on the ground there still. Mixed over by the heading alone, a foot went from one end of its stride to the other at once.
+- */
+-const turnStep = (s: LegState, heading: number, shown: readonly number[]): void => {
+-  const mix = legWeights(heading, 0, 1);
+-  let [best, least] = [0, Infinity];
+-  for (let i = 0; i < MOMENTS; i++) {
+-    const at = sampleLegs(mix, i / MOMENTS);
+-    const off = ANKLES.reduce((sum, k) => sum + (at[k]! - shown[k]!) ** 2, 0);
+-    if (off < least) [best, least] = [i / MOMENTS, off];
+-  }
+-  [s.heading, s.phase] = [heading, best];
+-  const at = sampleLegs(mix, best);
+-  s.left = { off: shown.map((v, k) => v - at[k]!), t: 0 };
+-};
+-/** `j` with what is left of the way before, which goes over `GOES_OVER`. */
+-const stepLeft = (s: LegState, j: number[], dt: number): number[] => {
+-  if (s.left) {
+-    s.left.t += dt;
+-    const k = Math.min(1, s.left.t / GOES_OVER);
+-    const left = 1 - k * k * (3 - 2 * k);
+-    for (let i = 0; i < 24; i++) j[i]! += s.left.off[i]! * left;
+-    if (k >= 1) s.left = null;
+-  }
+-  s.shown = j;
+-  return j;
+-};
+-
+ /**
+  * Puts the clips' legs on `rig` after `animateRig`, from where its root stands now (`at`, the
+  * world) and its speed. Keeps the phase and the heading per rig.
+@@ -243,7 +198,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
+   for (const k of [rig.kneeL, rig.kneeR]) k.rotation.y = k.rotation.z = 0;
+   let s = states.get(rig);
+   if (!s) {
+-    s = { phase: 0, heading: 0, at: null, shown: null, left: null };
++    s = { phase: 0, heading: 0, at: null };
+     states.set(rig, s);
+   }
+   const step = s.at && dt > 0 ? { x: at.x - s.at.x, z: at.z - s.at.z } : null;
+@@ -251,21 +206,16 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
+   if (step && Math.hypot(step.x, step.z) > 1e-4) {
+     const target = headingOf(step.x, step.z, yawOf(rig));
+     const d = Math.atan2(Math.sin(target - s.heading), Math.cos(target - s.heading));
+-    if (crouch > 0.5 && s.shown && Math.abs(d) > ANOTHER_WAY) turnStep(s, s.heading + d, s.shown);
+-    else s.heading += d * Math.min(1, TURN * dt);
++    s.heading += d * Math.min(1, TURN * dt);
+   }
+   const w = clipShare(rig, speed);
+   const by = stepsWhole(rig, limpOf(rig.hurt ?? 0), dt) * fullShare(rig);
+-  if (w <= 0) {
+-    [s.shown, s.left] = [null, null];
+-    return;
+-  }
+-  const gait = [s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0] as const;
+-  const mix = legWeights(...gait);
++  if (w <= 0) return;
++  const mix = legWeights(s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0);
+   const scale = Math.abs(rig.root.scaling.y) || 1;
+   const pace = rig.pace ?? 1;
+   s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * RIG_LEG * scale);
+-  const j = stepLeft(s, sampleLegs(mix, s.phase), dt);
++  const j = sampleLegs(mix, s.phase);
+   const b = rig.body;
+   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
+   // An older figure's shorter stride swings between standing and the clip: its bones have no turn of their own there.
+@@ -276,5 +226,5 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
+   const whole = (side: 0 | 1): Parameters<typeof poseLeg>[7] => (full ? (along) => fullLeg(full.turns, side, turn!, along) : undefined);
+   poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace, whole(0));
+   poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace, whole(1));
+-  layFingers(rig, stepFingers(crouch > 0 ? handWeights(...gait) : mix, s.phase, rig.hands.fingers), w, w);
++  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);
+ };
+diff --git a/tools/animations/src/porownaj/kucanie.run.ts b/tools/animations/src/porownaj/kucanie.run.ts
+index c8442ee9a..3ff5117a2 100644
+--- a/tools/animations/src/porownaj/kucanie.run.ts
++++ b/tools/animations/src/porownaj/kucanie.run.ts
+@@ -33,6 +33,7 @@ it("kucanie", { timeout: 900_000 }, async () => {
+     stage.views.setAppearance(id, guard ? appearanceOfEnemy(ENEMY_TYPES.tessen_guard) : take.armed ? { ...UNARMED, weapons: { ...UNARMED.weapons, secondary: WEAPON_CATALOG.unity9.look, active: "secondary" } } : UNARMED);
+     // A model the library has already is put on a moment later all the same.
+     for (let i = 0; i < 4000 && !stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Hips`); i++) await new Promise((ok) => setTimeout(ok, 5));
++    console.log(take.name, id, stage.scene.transformNodes.filter((n) => /Hips/.test(n.name)).map((n) => n.name).join());
+     const rig = stage.views.rigOf(id)!;
+     setWeaponDrawn(rig, take.armed ?? false, true);
+     const place = { x: 0, y: 0, z: 0 };

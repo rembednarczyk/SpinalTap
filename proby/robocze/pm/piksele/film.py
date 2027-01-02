@@ -2,7 +2,7 @@
 import glob,os,subprocess,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 P='/tmp/claude-0/s/999399459739/scratchpad/pm/piksele/'
-F={os.path.basename(x):x for x in glob.glob(P+'zdj4/**/f-*.png',recursive=True)}
+F={os.path.basename(x):x for z in ('zdj4','zdj5') for x in glob.glob(P+z+'/**/f-*.png',recursive=True)}
 f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',26)
 os.makedirs(P+'lok/film',exist_ok=True)
 V=[('1,zwykle','udział 1, jak dziś'),('0.7,skala','udział 0,7, skala')]
