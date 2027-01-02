@@ -1,7 +1,8 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
-import { TODAY_LOOK } from "../src/npr/city-look";
+import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
+import type { NeonField } from "../src/npr/neon-field";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type SpanCable, cablePoint, spanCables, spanLanterns } from "../src/renderer/mapcity/canyon-plan";
 import { CellBuilder, type CellBuilderDeps } from "../src/renderer/mapcity/cell-builder";
@@ -28,17 +29,21 @@ const rgb = (c: readonly number[]): string => c.slice(0, 3).map((x) => x.toFixed
 const fans = (cables: readonly SpanCable[]): Told[] => cables.flatMap((c) => lanternSpots(c).map((at) => ({ at, color: c.lanterns! })));
 const chance = (of: typeof spans, over = ground): Told[] => of.flatMap((s) => spanCables(s, false, over).flatMap((c) => spanLanterns(s, c, 0.2).map((at) => ({ at, color: c.lanterns! }))));
 
+/** The light in the air of the cell built last. */
+let lights: NeonField | null = null;
 /** The clinic's cell of the full look as the game builds it. */
-const build = (lite: boolean) => {
+const build = (lite: boolean, look: Partial<CityLook> = { facades: true }) => {
   const scene = new Scene(new NullEngine());
+  const materials = new ToonMaterials(scene, undefined, null, { ...TODAY_LOOK, ...look });
   const builder = new CellBuilder({
-    scene, entries, shadow: null, lite, materials: new ToonMaterials(scene, undefined, null, { ...TODAY_LOOK, facades: true }),
+    scene, entries, shadow: null, lite, materials,
     signs: { material: null, slotFor: () => null, release: () => {} }, water: { material: null }, siteTexts: () => ({}), fara: () => ({ lit: false, kagami: false, vigil: false }), allowsName: () => false,
   } as unknown as CellBuilderDeps);
   const cell = new MapCells(entries).cellOf("2:-1");
   for (const [id, b] of entries.buildings) if (b.cell === cell.key && b.ring.every((p) => p.x > 256 && p.x < 384 && p.z > -128 && p.z < 0)) cell.buildings.add(id);
   builder.cell(cell);
   builder.near(cell, null, () => []);
+  lights = materials.neon.field;
   return cell;
 };
 type Drawn = { getVerticesData(kind: string): ArrayLike<number> | null } | null;
@@ -71,6 +76,34 @@ const bare = (glass: readonly Corner[], near: Drawn): Corner[] => {
   for (let v = 0; v < at.length / 3; v++) { const key = vec(at, v).join(); body.set(key, [...(body.get(key) ?? []), vec(color, v, 4).slice(0, 3)]); }
   return glass.filter((c) => !(body.get(c.at.join()) ?? []).some((own) => own.every((x, k) => Math.abs(x - c.color[k]! * 0.35) < 1e-4)));
 };
+
+describe("where the wet street has the strokes of what hangs (ADR-0143, G-2152)", () => {
+  const WET: Partial<CityLook> = { ink: true, dusk: true, neons: true, wet: true };
+  /** How far each place is under what hangs in the clinic's cell. */
+  const hungAt = (look: Partial<CityLook>, lite = false) => {
+    const cell = build(lite, look);
+    lights!.aim(320, -64, 0);
+    lights!.write(() => false);
+    const { hung, step, cells } = lights!;
+    const on = ({ x, z }: Vec) => hung[(((Math.floor(z / step) % cells) + cells) % cells) * cells + (Math.floor(x / step) % cells)]! / 255;
+    return { cell, on };
+  };
+
+  it("is under the fans and chance's lanterns with the fronts of 2077, and without them under chance's alone", { timeout: 20_000 }, () => {
+    const full = hungAt({ ...WET, facades: true });
+    const told = [...fans(cablesIn(full.cell.bounds)), ...chance(full.cell.spans)];
+    expect(told.length).toBeGreaterThan(200);
+    for (const { at } of told) expect(full.on(at), `${at.x} ${at.z}`).toBe(1);
+    // Today's fronts: the lanterns are in the near mesh, no light among the signs.
+    const plain = hungAt(WET);
+    const own = chance(plain.cell.spans);
+    expect(own.length).toBeGreaterThan(50);
+    for (const { at } of own) expect(plain.on(at), `${at.x} ${at.z}`).toBe(1);
+    // By the curtains alone, as a dry street's light has it, some of them would hang over nothing.
+    const dry = hungAt({ ...WET, wet: false });
+    expect(own.filter(({ at }) => dry.on(at) === 0).length).toBeGreaterThan(10);
+  });
+});
 
 describe("what the lanterns are handed where they are drawn (ADR-0143 P3b-3)", () => {
   it("hang in the clinic's cell each in its own cable's colour, the fans' and chance's, glass and body alike", { timeout: 20_000 }, () => {
