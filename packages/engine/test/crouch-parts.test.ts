@@ -3,7 +3,7 @@ import { CROUCH_LEGS } from "../src/renderer/clips/crouch-legs.generated";
 import { sampleFeet } from "../src/renderer/clips/crouch-feet";
 import { strideOf } from "../src/renderer/clips/crouch-walk";
 import { LEG_CLIPS } from "../src/renderer/clips/leg-clips.generated";
-import { gaitOf } from "../src/renderer/clips/leg-pose";
+import { gaitOf, legWeights } from "../src/renderer/clips/leg-pose";
 import { tipsOf } from "../src/renderer/toes-up";
 import { ANKLE_L, CROUCHED, type Course, DEG, type Frame, KNEE_R, crouchCourse, goes, slides, swept } from "./crouch-course";
 
@@ -60,6 +60,14 @@ it("a mix of the crouched steps goes as far as they go together, one of the upri
 });
 
 describe("the crouched walk", () => {
+  it("faster than that, in a roll's or a sprint's duck, the legs of before go the same way", () => {
+    const low = (degrees: number) => legWeights(degrees * DEG, 0, 1, false, 0, 0).map(([clip, w]) => [clip, Math.round(100 * w)]);
+    expect(low(0)).toEqual([[LEG_CLIPS.crouch, 100]]);
+    expect(low(90)).toEqual([[LEG_CLIPS.crouchRight, 100]]);
+    expect(low(135)).toEqual([[LEG_CLIPS.crouchBackRight, 50], [LEG_CLIPS.crouchRight, 50]]);
+    expect(low(-135)).toEqual([[LEG_CLIPS.crouchBackLeft, 50], [LEG_CLIPS.crouchLeft, 50]]);
+  });
+
   it("has the eight directions' steps up to 3 m/s and none of them from 3.5 on", () => {
     for (const [speed, share] of [[2.9, 1], [3.25, 0.5], [3.6, 0]] as const) {
       c.go(60, 0.3, () => ({ speed, crouch: 1 }));
@@ -140,8 +148,8 @@ describe("the stop", () => {
 describe("the turn on the spot", () => {
   const evenly = (degrees: number, over: number): Frame[] => c.go(60, over + 1, (t) => ({ speed: 0, crouch: 1, yaw: degrees * DEG * Math.min(1, Math.max(0, (t - 0.2) / over)) }));
 
-  it("a jerk of the mouse by 12 degrees in one frame is no turn to step for", () => {
-    for (const degrees of [12, -12]) {
+  it("a jerk of the mouse by 14 degrees in one frame is no turn to step for", () => {
+    for (const degrees of [14, -14]) {
       const f = c.go(60, 1, (t) => ({ speed: 0, crouch: 1, yaw: t >= 0.2 ? degrees * DEG : 0 }));
       for (const side of [0, 1] as const) expect(Math.max(...goes(f, ANKLE_L + side))).toBeLessThan(0.008);
     }

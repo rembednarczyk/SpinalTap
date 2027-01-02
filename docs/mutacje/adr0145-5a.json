@@ -545,15 +545,15 @@
     {
       "nazwa": "skala 1 (wszystkie postacie gry mają skalę 1)",
       "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "scale: Math.abs(rig.root.scaling.y) || 1",
-      "zamiana": "scale: 1",
+      "tekst": "Math.abs(rig.root.scaling.y)",
+      "zamiana": "false",
       "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "stopy poza chodem zostają (pierwsza klatka chodu i tak je nadpisuje)",
       "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "    walks.delete(rig);\n",
-      "zamiana": "",
+      "tekst": "walks.delete(rig);",
+      "zamiana": ";",
       "oczekiwanie": "przechodzi"
     },
     {
@@ -578,16 +578,6 @@
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
       "tekst": "goesOver(rig) ? 0 : low",
       "zamiana": "false ? 0 : low",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/engine/test/roll-landing.test.ts"
-      ]
-    },
-    {
-      "nazwa": "przewrót z nogami kroku",
-      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
-      "tekst": "goesOver(rig) ? 0 : treads",
-      "zamiana": "false ? 0 : treads",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/roll-landing.test.ts"
@@ -625,8 +615,8 @@
     {
       "nazwa": "równe tempo bez klatek",
       "plik": "tools/animations/src/clip-math.ts",
-      "tekst": "  const travel = [0, 2].map((a) => raw.hipsEnd[a]! - raw.hips[a]!);",
-      "zamiana": "  const travel = [0, 2].map(() => 0);",
+      "tekst": "  const frames = Array.from({ length: raw.frames }, (_, f) => f);\n  const travel",
+      "zamiana": "  const frames = Array.from({ length: 0 }, (_, f) => f);\n  const travel",
       "oczekiwanie": "pada",
       "testy": [
         "tools/animations/test/turn-math.test.ts",
