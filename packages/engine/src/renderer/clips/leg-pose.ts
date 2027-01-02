@@ -144,6 +144,9 @@ interface LegState {
   phase: number;
   heading: number;
   at: { x: number; z: number } | null;
+  /** The legs' joints as last shown from the clips, and what is left of them in a step that goes on another way (`turnStep`). */
+  shown: readonly number[] | null;
+  left: { readonly off: readonly number[]; t: number } | null;
 }
 const states = new WeakMap<CharacterRig, LegState>();
 /** Where the figure's legs are in their loop (0..1 and on) and the heading they step to, once it has stepped. */
@@ -194,6 +197,43 @@ export const poseLeg = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]
   turnTowards(knee, to.lower, w);
 };
 
+/** Crouched, a way off the last by more than this (radians) is another way to go, not a turn on the way. */
+const ANOTHER_WAY = 0.5;
+/** What the step had of the way before is gone in so long (s). */
+const GOES_OVER = 0.25;
+/** Moments of the loop looked through for where a step goes on. */
+const MOMENTS = 60;
+/** The ankles in `sampleLegs`. */
+const ANKLES = [6, 7, 8, 18, 19, 20] as const;
+/**
+ * Another way begun in the middle of a crouched step: it goes on from the moment of the new way's loop that has both feet nearest to where
+ * they are, the one on the ground there still. Mixed over by the heading alone, a foot went from one end of its stride to the other at once.
+ */
+const turnStep = (s: LegState, heading: number, shown: readonly number[]): void => {
+  const mix = legWeights(heading, 0, 1);
+  let [best, least] = [0, Infinity];
+  for (let i = 0; i < MOMENTS; i++) {
+    const at = sampleLegs(mix, i / MOMENTS);
+    const off = ANKLES.reduce((sum, k) => sum + (at[k]! - shown[k]!) ** 2, 0);
+    if (off < least) [best, least] = [i / MOMENTS, off];
+  }
+  [s.heading, s.phase] = [heading, best];
+  const at = sampleLegs(mix, best);
+  s.left = { off: shown.map((v, k) => v - at[k]!), t: 0 };
+};
+/** `j` with what is left of the way before, which goes over `GOES_OVER`. */
+const stepLeft = (s: LegState, j: number[], dt: number): number[] => {
+  if (s.left) {
+    s.left.t += dt;
+    const k = Math.min(1, s.left.t / GOES_OVER);
+    const left = 1 - k * k * (3 - 2 * k);
+    for (let i = 0; i < 24; i++) j[i]! += s.left.off[i]! * left;
+    if (k >= 1) s.left = null;
+  }
+  s.shown = j;
+  return j;
+};
+
 /**
  * Puts the clips' legs on `rig` after `animateRig`, from where its root stands now (`at`, the
  * world) and its speed. Keeps the phase and the heading per rig.
@@ -203,7 +243,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   for (const k of [rig.kneeL, rig.kneeR]) k.rotation.y = k.rotation.z = 0;
   let s = states.get(rig);
   if (!s) {
-    s = { phase: 0, heading: 0, at: null };
+    s = { phase: 0, heading: 0, at: null, shown: null, left: null };
     states.set(rig, s);
   }
   const step = s.at && dt > 0 ? { x: at.x - s.at.x, z: at.z - s.at.z } : null;
@@ -211,17 +251,21 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   if (step && Math.hypot(step.x, step.z) > 1e-4) {
     const target = headingOf(step.x, step.z, yawOf(rig));
     const d = Math.atan2(Math.sin(target - s.heading), Math.cos(target - s.heading));
-    s.heading += d * Math.min(1, TURN * dt);
+    if (crouch > 0.5 && s.shown && Math.abs(d) > ANOTHER_WAY) turnStep(s, s.heading + d, s.shown);
+    else s.heading += d * Math.min(1, TURN * dt);
   }
   const w = clipShare(rig, speed);
   const by = stepsWhole(rig, limpOf(rig.hurt ?? 0), dt) * fullShare(rig);
-  if (w <= 0) return;
+  if (w <= 0) {
+    [s.shown, s.left] = [null, null];
+    return;
+  }
   const gait = [s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0] as const;
   const mix = legWeights(...gait);
   const scale = Math.abs(rig.root.scaling.y) || 1;
   const pace = rig.pace ?? 1;
   s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * RIG_LEG * scale);
-  const j = sampleLegs(mix, s.phase);
+  const j = stepLeft(s, sampleLegs(mix, s.phase), dt);
   const b = rig.body;
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
   // An older figure's shorter stride swings between standing and the clip: its bones have no turn of their own there.

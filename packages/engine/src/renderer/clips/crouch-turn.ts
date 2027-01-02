@@ -25,7 +25,7 @@ const AHEAD = 0.3;
 const AHEAD_MOST = (20 * Math.PI) / 180;
 /** How fast the rate of turning is learnt, per second. */
 const LEARN = 12;
-const FASTEST = 3;
+const FASTEST = 2;
 /** The least a foot is lifted half way through its step (leg lengths): the clip's drags along the ground in some. */
 const LIFT = 0.05;
 
@@ -64,14 +64,17 @@ const frameOf = ({ hips }: TurnSteps, share: number): number => {
   if (i <= 0) return i < 0 ? hips.length - 1 : 0;
   return i - 1 + (share - hips[i - 1]!) / (hips[i]! - hips[i - 1]!);
 };
-/** The step a foot is in at frame `f`: how far round it set off at and is put down at, or null standing. */
-const stepAt = ({ round }: FootSteps, f: number): { readonly off: number; readonly down: number } | null => {
+/** The step a foot is in at frame `f`: the frames it lifts after and stands from; null standing. */
+const stepAt = ({ round }: FootSteps, f: number): readonly [number, number] | null => {
   let [a, b] = [Math.floor(f), Math.floor(f) + 1];
   if (b >= round.length || round[b]! <= round[a]!) return null;
   while (a > 0 && round[a - 1]! < round[a]!) a--;
   while (b + 1 < round.length && round[b + 1]! > round[b]!) b++;
-  return { off: round[a]!, down: round[b]! };
+  return [a, b];
 };
+const smooth = (k: number): number => k * k * (3 - 2 * k);
+/** How far through its step a foot is at `f` (0..1), slow at both ends: the clip's own goes most of the way in a tenth of a second. */
+const through = ([a, b]: readonly [number, number], f: number): number => smooth(Math.min(1, Math.max(0, (f - a) / (b - a))));
 
 /** Takes the steps on by `dt`: the clip by the angle turned, each foot in the air towards where the figure faces. */
 const stepOn = (s: TurnState, turn: NonNullable<TurnState["turn"]>, dt: number): void => {
@@ -83,11 +86,11 @@ const stepOn = (s: TurnState, turn: NonNullable<TurnState["turn"]>, dt: number):
   turn.at = Math.min(to, before + pace * FASTEST, Math.max(before + pace, frameOf(clip, clip.hips[from]! + (1 - clip.hips[from]!) * done)));
   const goal = s.yaw + within(s.rate * AHEAD, AHEAD_MOST);
   clip.feet.forEach((foot, i) => {
-    // A long frame may pass over the end of one step: as far as the last of them.
-    const now = rowAt(foot.round, turn.at);
-    const was = rowAt(foot.round, before);
-    const end = (stepAt(foot, turn.at) ?? { down: now }).down;
-    if (now > was) s.feet[i]! += unwrap(goal - s.feet[i]!) * ((now - was) / (end - was));
+    // The step it is in, or the one this frame has ended.
+    const step = stepAt(foot, turn.at) ?? stepAt(foot, before);
+    if (!step) return;
+    const [was, now] = [through(step, before), through(step, turn.at)];
+    if (was < 1) s.feet[i]! += unwrap(goal - s.feet[i]!) * ((now - was) / (1 - was));
   });
   if (turn.at >= to) s.turn = null;
 };
@@ -96,7 +99,7 @@ const stepOn = (s: TurnState, turn: NonNullable<TurnState["turn"]>, dt: number):
 const carried = (foot: FootSteps, f: number): { readonly lift: number; readonly out: number; readonly knee: number; readonly up: number } | null => {
   const step = stepAt(foot, f);
   if (!step) return null;
-  const k = (rowAt(foot.round, f) - step.off) / (step.down - step.off);
+  const k = through(step, f);
   const up = 4 * k * (1 - k);
   return { lift: Math.max(rowAt(foot.lift, f), LIFT * up), out: rowAt(foot.out, f), knee: rowAt(foot.knee, f), up };
 };

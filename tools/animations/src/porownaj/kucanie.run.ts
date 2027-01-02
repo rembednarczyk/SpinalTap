@@ -10,27 +10,29 @@ import { lowest } from "./stopy.ts";
 import { UNARMED } from "./takes.ts";
 
 /*
- * Seki about crouched and round on the spot in numbers (ADR-0145 stage 5a): how far a boot on the ground slides in a step and how deep it
- * goes, how far the hips, the knees and the ankles go in a frame, where they are at each, and how long a frame of her takes.
+ * Seki about crouched and round on the spot in numbers (ADR-0145 stage 5a): how far the foot she stands on (the slower one) slides in a metre of the
+ * way and how deep a boot goes, how far the hips, the knees and the ankles go in a frame, where they are at each, and how long a frame of her takes.
  *
  *   PORO_OUT=<file.json> [PORO_FPS=60] [PORO_RUCH=kucki-obrot] pnpm exec vitest run --config tools/animations/src/porownaj/vitest.config.ts kucanie
  */
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
-/** A boot no higher than this is on the ground (cm). */
-const DOWN = 1.5;
 const BONES = ["C_Hips", "L_LowerLeg", "R_LowerLeg", "L_Foot", "R_Foot", "L_ToeBase", "R_ToeBase", "C_Head"] as const;
 
 it("kucanie", { timeout: 900_000 }, async () => {
   const out: Record<string, unknown> = {};
   const fps = Number(env.PORO_FPS ?? 60);
   const takes = CROUCHING.filter((t) => !env.PORO_RUCH || t.name.startsWith(env.PORO_RUCH));
-  const stage = fingerStage(() => 1 as EntityId);
-  const id = 1 as EntityId;
+  let following = 0 as EntityId;
+  const stage = fingerStage(() => following);
+
   for (const take of takes) {
+    following = (following + 1) as EntityId;
+    const id = following;
     const guard = take.name === "kucki-straznik";
     stage.views.spawn(id, (guard ? { kind: "enemy", preset: "corpo", look: 5 } : { kind: "heroine" }) as never, STAND);
     stage.views.setAppearance(id, guard ? appearanceOfEnemy(ENEMY_TYPES.tessen_guard) : take.armed ? { ...UNARMED, weapons: { ...UNARMED.weapons, secondary: WEAPON_CATALOG.unity9.look, active: "secondary" } } : UNARMED);
-    await stage.ready();
+    // A model the library has already is put on a moment later all the same.
+    for (let i = 0; i < 4000 && !stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Hips`); i++) await new Promise((ok) => setTimeout(ok, 5));
     const rig = stage.views.rigOf(id)!;
     setWeaponDrawn(rig, take.armed ?? false, true);
     const place = { x: 0, y: 0, z: 0 };
@@ -55,7 +57,8 @@ it("kucanie", { timeout: 900_000 }, async () => {
       return nodes.map((n) => n.computeWorldMatrix(true).getTranslation().clone());
     };
     let [was, before] = [read(), { ...place }];
-    const [slid, steps, deep, on] = [[0, 0], [0, 0], [0, 0], [false, false]] as [number[], number[], number[], boolean[]];
+    const deep = [0, 0];
+    let [slid, gone] = [0, 0];
     const most: { far: number; t: number }[] = BONES.map(() => ({ far: 0, t: 0 }));
     const took: number[] = [];
     const rows: number[][] = [];
@@ -68,19 +71,16 @@ it("kucanie", { timeout: 900_000 }, async () => {
         if (far > most[k]!.far) most[k] = { far: Math.round(far * 10) / 10, t: Math.round((i / fps) * 1000) / 1000 };
       });
       const boots = (["L", "R"] as const).map((side) => lowest(meshes, "foot", side)[1]);
-      boots.forEach((low, k) => {
-        deep[k] = Math.min(deep[k]!, low);
-        const stands = low < DOWN;
-        if (stands && on[k]) slid[k]! += Math.min(...[3, 5].map((b) => Math.hypot(now[b + k]!.x - was[b + k]!.x, now[b + k]!.z - was[b + k]!.z) * 100));
-        if (stands && !on[k]) steps[k]!++;
-        on[k] = stands;
-      });
+      boots.forEach((low, k) => (deep[k] = Math.min(deep[k]!, low)));
+      // Rolling from the heel to the toes, a boot that stands has one of the two still.
+      slid += Math.min(...[3, 4, 5, 6].map((b) => Math.hypot(now[b]!.x - was[b]!.x, now[b]!.z - was[b]!.z))) * 100;
+      gone += went.length();
       rows.push([i / fps, yaw, ...now.flatMap((p) => [p.x - place.x, p.y, p.z - place.z]), ...boots].map((v) => Math.round(v * 1000) / 1000));
       [was, before] = [now, { ...place }];
     }
     took.sort((a, b) => a - b);
     out[take.name] = {
-      slide: slid.map((s, k) => Math.round((s / Math.max(1, steps[k]!)) * 10) / 10), steps, deep, most: Object.fromEntries(BONES.map((b, k) => [b, most[k]])), ms: Math.round(took[took.length >> 1]! * 1000) / 1000, ...(STEADY.includes(take) ? {} : { rows }),
+      slide: Math.round((slid / Math.max(1, gone)) * 10) / 10, deep, most: Object.fromEntries(BONES.map((b, k) => [b, most[k]])), ms: Math.round(took[took.length >> 1]! * 1000) / 1000, ...(STEADY.includes(take) ? {} : { rows }),
     };
     stage.views.despawn(id, false);
   }
