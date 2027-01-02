@@ -256,7 +256,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 270 | po próbie | 0146 11, 12 | strzały; walka wręcz i ciało | L, M | 0146 9 | engine/ui/tools |
 | 271 | po próbie | 0146 13, 14, 15 | silnik auta gracza; opony i mokra jezdnia; auta z ruchu i syrena | L, M, M | 0146 9 | engine/ui/tools |
 | 272 | po próbie | 0146 16 do 22 | mechanizmy i drzwi; wybuch i W-3; interfejs i hakowanie; ulica (zamiast 0060 D2); ludzie; pogłos; domknięcie | M każdy, 22 S | 0146 11 | engine/ui/tools |
-| 277 | luźne | 0147 | nowy HUD wybrany przez użytkownika (1.01): spokój A ze strzałką i pierścieniem, walka D, samochód B, minimapa zostaje; etapy E1-E5 za `?hud=nowy`, film przed włączeniem | L | nic | ui, app |
+| 277 | luźne | 0147 | nowy HUD wybrany przez użytkownika (1.01): spokój A ze strzałką i pierścieniem, walka D, samochód B, minimapa zostaje; etapy E1-E5 za `?hud=nowy`, film przed włączeniem | L | po drobnych pozycjach pełnej mocy i Seki oraz animacjach (użytkownik 2.01) | ui, app |
 
 ## Co blokuje użytkownik
 - **Odpowiedzi (31.12):** nic nie czeka. Rozstrzygnięte: graffiti znika z zabytków i powstaje od nowa (0143 P3i), stary mundurek Seki odpada, po montażu wszczepu zmieniają się oczy i ręce albo część na karku (0132 E8s i E12), rewiry patroli będą krótsze (0114 N3).
