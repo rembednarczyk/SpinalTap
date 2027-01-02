@@ -1,0 +1,299 @@
+{
+ "opis": "Czysty obraz postaci: poświata za postacią, okruchy cienia własnego, linia na tle nieba (G-2396, G-2401, G-2398).",
+ "testy": [
+  "packages/engine/test/figure-glow.test.ts",
+  "packages/engine/test/figure-line.test.ts",
+  "packages/engine/test/sheet-light-pixel.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "mapa poświaty nie zna jasności światła",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "dot(gl_FragColor.rgb, vec3(1.0 / 3.0)) * ${f(G.half)}",
+   "zamiana": "1.0 * ${f(G.half)}",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przezroczyste też niesie bliskość",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "if (glowColor.a >= 1.0) gl",
+   "zamiana": "if (glowColor.a >= 0.5) gl",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bliskość bez odległości",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "1.0 / gl_FragCoord.w);",
+   "zamiana": "1.0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poświata nie dzieli przez jasność",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "glow.a / max(dot(glow.rgb, vec3(1.0 / 3.0)), 0.0001)",
+   "zamiana": "glow.a",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tolerancja nie rośnie z odległością",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "(from - d) / max(1.0, d / ${f(G.steady)})",
+   "zamiana": "(from - d)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tolerancja rośnie też blisko",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "max(1.0, d / ${f(G.steady)})",
+   "zamiana": "(d / ${f(G.steady)})",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "miasto traci poświatę",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "mark < 0.5 && d > 0.0",
+   "zamiana": "d > 0.0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "niebo traci poświatę",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "mark < 0.5 && d > 0.0",
+   "zamiana": "mark < 0.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poświata słabsza, alfa 1",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "glow.rgb * kept, 2.0)",
+   "zamiana": "glow.rgb * kept, 1.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pusta mapa jak dawniej",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "new Color4(0, 0, 0, 0)",
+   "zamiana": "new Color4(0, 0, 0, 1)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez definicji bliskości",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "list.push(`#define ${DEFINE}`);",
+   "zamiana": "void list;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "głębia i normalne zamienione",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "textures[gbuffer.getTextureIndex(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE)]",
+   "zamiana": "textures[gbuffer.getTextureIndex(GeometryBufferRenderer.NORMAL_TEXTURE_TYPE)]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poświata także w dawnym cieniowaniu",
+   "plik": "packages/engine/src/npr/scene-passes.ts",
+   "tekst": "if (materials.sheet) keepGlow",
+   "zamiana": "keepGlow",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "niebo nie kończy postaci",
+   "plik": "packages/engine/src/npr/figure-line.ts",
+   "tekst": "max(1.0 - figureAt(at), step(depthAt(at), 0.0))",
+   "zamiana": "(1.0 - figureAt(at))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bliska postać jak niebo",
+   "plik": "packages/engine/src/npr/figure-line.ts",
+   "tekst": "step(depthAt(at), 0.0)",
+   "zamiana": "step(depthAt(at), 1.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "miasto nie kończy postaci",
+   "plik": "packages/engine/src/npr/figure-line.ts",
+   "tekst": "max(1.0 - figureAt(at), step(depthAt(at), 0.0))",
+   "zamiana": "step(depthAt(at), 0.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapas cienia bez zmian",
+   "plik": "packages/engine/src/npr/toon-shader-light.ts",
+   "tekst": "  ownBias = ownBiasAt(dot(n, sun));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapas nie mniejszy niż dawny: bez progu",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "return max(${OWN_BIAS}, ",
+   "zamiana": "return max(0.0, ",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapas bez odjęcia zapasu słońca",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "* steep - shadowParams.x)",
+   "zamiana": "* steep)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapas bez nachylenia",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "* steep - shadowParams.x)",
+   "zamiana": "- shadowParams.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dawny zapas ×0,5",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "OWN_BIAS = \"0.0012\"",
+   "zamiana": "OWN_BIAS = \"0.0006\"",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dawny zapas ×3",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "OWN_BIAS = \"0.0012\"",
+   "zamiana": "OWN_BIAS = \"0.0036\"",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "granica płaskiego słońca ×3",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "max(sunward, 0.05)",
+   "zamiana": "max(sunward, 0.15)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "granica płaskiego słońca ×0,5: nic nie zmienia, bo własny cień liczy się dopiero od zwrotu 0,1",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "max(sunward, 0.05)",
+   "zamiana": "max(sunward, 0.025)",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "zapas ×0,5 (OWN_TEXELS)",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "OWN_TEXELS = 4",
+   "zamiana": "OWN_TEXELS = 2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapas ×3 (OWN_TEXELS)",
+   "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "tekst": "OWN_TEXELS = 4",
+   "zamiana": "OWN_TEXELS = 12",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "poświata nigdzie nie zna postaci",
+   "plik": "packages/engine/src/npr/scene-passes.ts",
+   "tekst": "if (materials.sheet) keepGlow",
+   "zamiana": "if (false) keepGlow",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gasnący efekt zostaje w mieszaniu",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "mixed = material.needAlphaBlending() ||",
+   "zamiana": "mixed = blended ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przezroczyste z materiału rysowane jak pełne",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "mixed = material.needAlphaBlending() || subMesh.getRenderingMesh().hasVertexAlpha",
+   "zamiana": "mixed = subMesh.getRenderingMesh().hasVertexAlpha",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "alfa w rogach bryły nie liczy się jako przezroczystość",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": " || subMesh.getRenderingMesh().hasVertexAlpha",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przezroczyste nie dokłada alfy, jak pod keepMarks",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const ADD_UP = [1, 1] as const;",
+   "zamiana": "const ADD_UP = [0, 1] as const;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "alfa przezroczystego zastępuje tę pod nim",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const ADD_UP = [1, 1] as const;",
+   "zamiana": "const ADD_UP = [1, 0] as const;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "próg przezroczystego w górę do pełnego",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const SEE_THROUGH = 0.999;",
+   "zamiana": "const SEE_THROUGH = 1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "próg przezroczystego o połowę w dół",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "const SEE_THROUGH = 0.999;",
+   "zamiana": "const SEE_THROUGH = 0.5;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "gasnący efekt rysowany w trybie po poprzednim",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "    } else engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+   "zamiana": "    }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tryb mieszania mapy zostaje dla sceny",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "    mixed = false;\n    // The next one sets its mode's own factors again.\n    engine.setAlphaMode(Constants.ALPHA_DISABLE);",
+   "zamiana": "    mixed = false;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pełne światło wchodzi w mieszanie",
+   "plik": "packages/engine/src/npr/figure-glow.ts",
+   "tekst": "return draw(subMesh);",
+   "zamiana": "return draw(subMesh, true);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/figure-glow.test.ts"
+   ]
+  }
+ ]
+}

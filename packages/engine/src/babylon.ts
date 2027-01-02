@@ -41,6 +41,7 @@ export { PostProcess } from "@babylonjs/core/PostProcesses/postProcess";
 export { ShaderStore } from "@babylonjs/core/Engines/shaderStore";
 export { geometryVertexShader } from "@babylonjs/core/Shaders/geometry.vertex";
 export { geometryPixelShader } from "@babylonjs/core/Shaders/geometry.fragment";
+export { glowMapGenerationPixelShader } from "@babylonjs/core/Shaders/glowMapGeneration.fragment";
 export { outlinePixelShader } from "@babylonjs/core/Shaders/outline.fragment";
 export { GeometryBufferRenderer, Uniforms as GeometryBufferUniforms } from "@babylonjs/core/Rendering/geometryBufferRenderer";
 export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
