@@ -1,5 +1,5 @@
 - feat/adr0132-e14j-dobycie: 853f38ccdd2de10032c73917e7cda1e0e7f680f4, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
-- feat/adr0132-e14a-cialo: 41cc480b4c10c46c898d40b828867d56595f593f, worktree e14a, odtworzenie: git fetch <plik> feat/adr0132-e14a-cialo:feat/adr0132-e14a-cialo
+- feat/adr0132-e14a-cialo: 650644658ce31e5695327cc90475c1a8c298dfe5, worktree e14a, odtworzenie: git fetch <plik> feat/adr0132-e14a-cialo:feat/adr0132-e14a-cialo
 - feat/adr0145-5a-kucanie: 473b095613e40a4efadfce5aaae621f01772a56b, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
-- feat/adr0079-mniej-pikseli: 86c14340e4c18a5f8931c6821a9f2f40a3309a3c, worktree piksele, odtworzenie: git fetch <plik> feat/adr0079-mniej-pikseli:feat/adr0079-mniej-pikseli
+- feat/adr0079-mniej-pikseli: b2df9ac84e7dae0b2379d408d708579cf8c9d39a, worktree piksele, odtworzenie: git fetch <plik> feat/adr0079-mniej-pikseli:feat/adr0079-mniej-pikseli
 - fix/rondo-pierwszenstwo: 822c569a28bd9127833dd1e9e9049a1428686e08, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

@@ -1,0 +1,693 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "86c14340e4c18a5f8931c6821a9f2f40a3309a3c",
+ "baseline": {
+  "files": 6,
+  "tests": 101,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wyjście w ciemne ×0,5",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the program that draws the picture up draws what was accepted on the pictures, number by number: AssertionError: expected [ [ 0.4354, 0.624, 0.4065 ], …(4) ] to deeply equal [ [ 0.4354, 0.624, 0.4065 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "c53ef6ae6234b969"
+  },
+  {
+   "name": "kierunek krawędzi bez obrotu",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the program that draws the picture up draws what was accepted on the pictures, number by number: AssertionError: expected [ [ 0.432, 0.5998, 0.4568 ], …(4) ] to deeply equal [ [ 0.4354, 0.624, 0.4065 ], …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "6705eb423ee1c160"
+  },
+  {
+   "name": "przebieg nie wraca na koniec",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the passes of a frame keeps its place behind whatever comes on later, and is put there once: AssertionError: expected [ 'fewer-pixels', 'gameplay-fx' ] to deeply equal [ 'gameplay-fx', 'fewer-pixels' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "9fdf353b66572941"
+  },
+  {
+   "name": "udział dopiero po suwaku",
+   "file": "packages/engine/src/renderer/stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the sizes of the canvas and of the picture low on a phone: today's canvas without the parameter and with it, 0.85 and 0.7 of its pixels in the picture: AssertionError: expected { canvas: [ 1464, 658 ], …(1) } to deeply equal { canvas: [ 1350, 607 ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "8b98e07be1f3422b"
+  },
+  {
+   "name": "ostatni przebieg bez rozmiaru płótna",
+   "file": "packages/engine/src/renderer/screen-fx.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the ink's step reaches the line art and the last pass through the whole renderer: AssertionError: expected { step: 1.05, at: [] } to deeply equal { step: 1.05, at: [ [ 999, 555 ] ] }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "609f332c39f70e22"
+  },
+  {
+   "name": "GRAIN_ON_PAINT ×3",
+   "file": "packages/engine/src/npr/grading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the ink's step leaves the film's grain of today's and of the painted look, the ink without the shade on medium and the still without grain: AssertionError: expected { grain: 9, shade: false } to deeply equal { grain: 3, shade: false }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "d8f7c0345c344771",
+   "auto": {
+    "constant": "GRAIN_ON_PAINT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "game-frame.ts:75 wywołanie",
+   "file": "packages/app/src/game-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 37,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/app/test/game-stop.test.tsx"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-stop.test.tsx > the character menu in place of the game is drawn on the whole canvas by the frame's time, once the card has room for it (ADR-0079 K2): AssertionError: expected [ 'fence' ] to deeply equal [ 'whole', 'menu 0.02', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "4852275f7e085de7"
+  },
+  {
+   "name": "fewer-pixels.ts:28 warunek 2",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the ink's step keeps the line round the figures in a smaller picture of more than 720 lines, and there alone: AssertionError: expected 1.05 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "f8708665046da0aa"
+  },
+  {
+   "name": "fewer-pixels.ts:191 wywołanie",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the passes of a frame tells the last one the picture's size and the film's grain as it is now: AssertionError: expected { source: [ 1244, 560 ], …(2) } to deeply equal { source: [ 1244, 560 ], …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "27989b1edd7bc178"
+  },
+  {
+   "name": "fewer-pixels.ts:199 warunek",
+   "file": "packages/engine/src/npr/fewer-pixels.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the passes of a frame keeps its place behind whatever comes on later, and is put there once: AssertionError: expected [ 'fewer-pixels', 'gameplay-fx' ] to deeply equal [ 'gameplay-fx', 'fewer-pixels' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "864a6115aafa37a7"
+  },
+  {
+   "name": "grading.ts:89 warunek",
+   "file": "packages/engine/src/npr/grading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the passes of a frame on high: today's 13 without the parameter and as the slider has it, 12 with the picture drawn up: AssertionError: expected [ 'speed-lines', 'highlights', …(5) ] to deeply equal [ 'speed-lines', 'highlights', …(6) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "c01ba30af92c478b"
+  },
+  {
+   "name": "canvas-size.ts:20 warunek",
+   "file": "packages/engine/src/renderer/canvas-size.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the sizes of the canvas and of the picture tells those that follow the size of every change, the picture's alone too: AssertionError: expected [ 1244, 829 ] to deeply equal [ 1244, 1244, 829 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "61d9946b03c2eb82"
+  },
+  {
+   "name": "canvas-size.ts:37 argument",
+   "file": "packages/engine/src/renderer/canvas-size.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > what is drawn or read past the passes the character menu has the whole canvas, and the game its picture after it, also where the menu failed: AssertionError: expected [ [ +0, 607 ], [ 1244, 560 ] ] to deeply equal [ [ 1350, 607 ], [ 1244, 560 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "4d223b35790fbe2d"
+  },
+  {
+   "name": "stage.ts:80 argument",
+   "file": "packages/engine/src/renderer/stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 101,
+    "unfinished": 28,
+    "failedFiles": [
+     "packages/engine/test/fewer-pixels.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fewer-pixels.test.ts > the sizes of the canvas and of the picture low on a phone: today's canvas without the parameter and with it, 0.85 and 0.7 of its pixels in the picture: AssertionError: expected { canvas: [ +0, +0 ], …(1) } to deeply equal { canvas: [ 1350, 607 ], …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/game-stop.test.tsx",
+    "packages/app/test/pause-still-session.test.ts"
+   ],
+   "key": "d6bec95e1e1aa945"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Mniejszy obraz powiększany do dzisiejszego płótna za ?piksele= (ADR-0079 K2): rozmiary, przebiegi, shader, kreska i to, kto komu podaje udział",
+  "mutacje": [
+   {
+    "nazwa": "wyjście w ciemne ×0,5",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "dark: 0.25",
+    "zamiana": "dark: 0.125",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kierunek krawędzi bez obrotu",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "vec2(-dir.y, dir.x)",
+    "zamiana": "vec2(dir.y, dir.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przebieg nie wraca na koniec",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "if (chain[end] === pass) return;",
+    "zamiana": "return;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "udział dopiero po suwaku",
+    "plik": "packages/engine/src/renderer/stage.ts",
+    "tekst": "if (options.pixels) this.setRenderResolution(1);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ostatni przebieg bez rozmiaru płótna",
+    "plik": "packages/engine/src/renderer/screen-fx.ts",
+    "tekst": "canvas: stage.larger",
+    "zamiana": "canvas: null",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ]
+   },
+   {
+    "nazwa": "GRAIN_ON_PAINT ×3",
+    "plik": "packages/engine/src/npr/grading.ts",
+    "tekst": "const GRAIN_ON_PAINT = 3;",
+    "zamiana": "const GRAIN_ON_PAINT = 9;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "auto": {
+     "constant": "GRAIN_ON_PAINT",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "game-frame.ts:75 wywołanie",
+    "plik": "packages/app/src/game-frame.ts",
+    "tekst": "wholeCanvas(() => preview.render(engine.getDeltaTime() / 1000));",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/app/src/game-frame.ts:75 wholeCanvas(() => preview.render(engine.getDeltaTime() / 1000)); → (usunięte)",
+     "symbol": "drawMenu"
+    }
+   },
+   {
+    "nazwa": "fewer-pixels.ts:28 warunek 2",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "step / sides > 1",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/fewer-pixels.ts:28 step / sides > 1 → true",
+     "symbol": "inkStep"
+    }
+   },
+   {
+    "nazwa": "fewer-pixels.ts:191 wywołanie",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "effect.setFloat(\"grainAmount\", grading.grain.intensity);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/fewer-pixels.ts:191 effect.setFloat(\"grainAmount\", grading.grain.intensity); → (usunięte)",
+     "symbol": "FewerPixelsPass"
+    }
+   },
+   {
+    "nazwa": "fewer-pixels.ts:199 warunek",
+    "plik": "packages/engine/src/npr/fewer-pixels.ts",
+    "tekst": "chain[end] === pass",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/fewer-pixels.ts:199 chain[end] === pass → true",
+     "symbol": "FewerPixelsPass"
+    }
+   },
+   {
+    "nazwa": "grading.ts:89 warunek",
+    "plik": "packages/engine/src/npr/grading.ts",
+    "tekst": "    const sharpen = ownLast ? 0 : (options.sharpen ?? 0);",
+    "zamiana": "    const sharpen = true ? 0 : (options.sharpen ?? 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/grading.ts:89 ownLast → true",
+     "symbol": "Grading"
+    }
+   },
+   {
+    "nazwa": "canvas-size.ts:20 warunek",
+    "plik": "packages/engine/src/renderer/canvas-size.ts",
+    "tekst": "!force",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/canvas-size.ts:20 !force → true",
+     "symbol": "LargerCanvas"
+    }
+   },
+   {
+    "nazwa": "canvas-size.ts:37 argument",
+    "plik": "packages/engine/src/renderer/canvas-size.ts",
+    "tekst": "    Object.assign(this.picture, { framebufferWidth: this.width, framebufferHeight: this.height });",
+    "zamiana": "    Object.assign(this.picture, { framebufferWidth: 0, framebufferHeight: this.height });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/canvas-size.ts:37 this.width → 0",
+     "symbol": "LargerCanvas"
+    }
+   },
+   {
+    "nazwa": "stage.ts:80 argument",
+    "plik": "packages/engine/src/renderer/stage.ts",
+    "tekst": "1 / Math.sqrt(options.pixels.share)",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/fewer-pixels.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "packages/app/test/city-cost-start.test.ts",
+     "packages/app/test/game-stop.test.tsx",
+     "packages/app/test/pause-still-session.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/stage.ts:80 1 / Math.sqrt(options.pixels.share) → 0",
+     "symbol": "Stage"
+    }
+   }
+  ]
+ }
+}

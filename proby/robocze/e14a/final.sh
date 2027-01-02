@@ -10,6 +10,6 @@ print({k:(o[k],n[k]) for k in('before','after','rgbaMiB','blockMiB')})
 open(R,'w').write(json.dumps([n if x['file']=='seki.vrm' else x for x in old],indent=1,ensure_ascii=False)+('\n' if raw.endswith('\n') else ''))
 P
 for n in stroj-po pod-po; do /home/user/bin/seki-heavy timeout 400 node tools/character-preview/src/podglad.ts $W/$n.vrm --out $W/orto-$n --arkusze orto --skala 1.04 --bez-raportu; echo "$n kod $?"; done
-VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy timeout 800 pnpm exec vitest run $(ls packages/engine/test/{seki-trousers,garment-assets,upper-fit,arm-lean,model-*,seki-eyes,game-models,body-end*,sheet-tones,whole-figure-look}.test.ts packages/app/test/{ktx2-models,character-textures,asset-licenses,model-manifest}.test.ts 2>/dev/null) > $S/testy.log 2>&1; echo testy kod $?
+VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy timeout 800 pnpm exec vitest run $(ls packages/engine/test/{base-layer,seki-trousers,garment-assets,upper-fit,arm-lean,model-*,seki-eyes,game-models,body-end*,sheet-tones,whole-figure-look}.test.ts packages/app/test/{ktx2-models,character-textures,asset-licenses,model-manifest}.test.ts 2>/dev/null) > $S/testy.log 2>&1; echo testy kod $?
 /home/user/bin/seki-heavy timeout 800 pnpm --filter @seki/app build > $S/dist.log 2>&1; echo build kod $?
 echo GOTOWE
