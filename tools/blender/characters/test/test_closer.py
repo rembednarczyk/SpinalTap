@@ -1,6 +1,6 @@
 """Seki's work clothes brought to her body (`closer.py`, ADR-0132): the room they have, measured on the game's file, and the rules of the move on plain pipes.
 
-Run: python3 -I tools/blender/characters/test/test_closer.py [Room|Collar|Move|Rise]
+Run: python3 -I tools/blender/characters/test/test_closer.py [Room|Collar|Stand|Move|Rise]
 """
 import os
 import sys
@@ -15,6 +15,7 @@ sys.path.insert(0, HERE)
 from test_wardrobe import FILE, game  # noqa: E402  (it also finds the builder's folders)
 import closer  # noqa: E402
 import glb  # noqa: E402
+import jacket  # noqa: E402
 import standcollar  # noqa: E402
 from wholebody import LEG, TRUNK, slice_at  # noqa: E402
 
@@ -147,6 +148,48 @@ class Collar(unittest.TestCase):
             on = (np.abs(turn - angle) < 9) & (np.abs(far - standcollar.at(standcollar.FOOT, turn) - standcollar.LIP) < .0012) & (y > 1.27)
             high = standcollar.at(standcollar.TOP, angle) - y[on].max()
             self.assertTrue(.009 < high < .034, f'{angle}: {high:.4f}')
+
+
+class Stand(unittest.TestCase):
+    """The rules of the collar on plain shapes."""
+    NAMES = 'C_UpperChest', 'L_Shoulder', 'R_UpperArm', 'C_Neck', 'C_Head', 'C_Spine'
+
+    def settled(self, at, bone, share=1.):
+        """The chest's share of a point at (x, y, z from the neck's axis) that had `share` on `bone` and the rest on the spine."""
+        figure = types.SimpleNamespace(names=dict(enumerate(self.NAMES)), joints=list(range(6)), bone=self.NAMES.index, where=lambda _: np.array([0, 1.3153, .0173]))
+        part = types.SimpleNamespace(p=np.array([at]) + [0, 0, .0173], j=np.array([[self.NAMES.index(bone), 5, 0, 0]]), w=np.array([[share, 1 - share, 0, 0]]))
+        jacket.settled(figure, part)
+        self.assertAlmostEqual(part.w.sum(), 1)
+        return part.w[0][part.j[0] == 0].sum()
+
+    def test_the_arms_let_go_round_the_neck_and_nowhere_else(self):
+        for bone in ('L_Shoulder', 'R_UpperArm'):
+            self.assertAlmostEqual(self.settled((.06, 1.30, .05), bone), 1)
+            self.assertAlmostEqual(self.settled((.06, 1.30, .05), bone, .4), .4)
+            self.assertAlmostEqual(self.settled((.14, 1.30, .0), bone), 0)
+            self.assertAlmostEqual(self.settled((.06, 1.22, .05), bone), 0)
+            self.assertTrue(.2 < self.settled((.11, 1.30, .0), bone) < .8)
+        self.assertAlmostEqual(self.settled((.06, 1.30, .05), 'C_Spine'), 0)
+
+    def test_the_neck_lets_go_only_under_the_edge_behind(self):
+        for bone in ('C_Neck', 'C_Head'):
+            self.assertAlmostEqual(self.settled((.0, 1.300, .055), bone), 1)
+            self.assertAlmostEqual(self.settled((.0, 1.320, .055), bone), 0)   # over it the nape turns with the head
+            self.assertAlmostEqual(self.settled((.0, 1.300, .030), bone), 0)   # inside the neck
+            self.assertAlmostEqual(self.settled((.0, 1.300, -.055), bone), 0)  # the throat
+
+    def test_its_edge_lies_on_the_highest_cloth(self):
+        p = np.array([[-.3, 0, -.3], [.3, 0, -.3], [.3, 0, .3], [-.3, 0, .3]])
+        t = np.array([[0, 2, 1], [0, 3, 2], [0, 1, 2], [0, 2, 3]])
+        sheet = standcollar.collar((0., 0.), (p + [0, 1.285, 0], t), (p + [0, 1.290, 0], t)).p
+        edge, far = sheet[0], np.hypot(sheet[0][:, 0], sheet[0][:, 2])
+        self.assertTrue(((edge[:, 1] > 1.2905) & (edge[:, 1] < 1.2925)).all())
+        turn = np.degrees(np.arctan2(-edge[:, 0], -edge[:, 2]))
+        np.testing.assert_allclose(far, standcollar.at(standcollar.FOOT, turn) + standcollar.LIP, atol=1e-6)
+        behind = np.abs(turn) > 90
+        self.assertLess(np.ptp(sheet[..., 1].max(0)[behind]), .018)
+        # A finger's room: the neck's skin is 5 cm from its axis at most.
+        self.assertGreater(standcollar.inside(np.arange(60, 181, 10), 0).min(), .057)
 
 
 class Move(unittest.TestCase):

@@ -11,7 +11,7 @@ const TEST = fileURLToPath(new URL("../characters/test/test_closer.py", import.m
 const ready = hasPython("numpy, scipy, PIL");
 
 describe.skipIf(!ready)("the room of Seki's clothes over her body (Python with scipy and Pillow)", () => {
-  it.each(["Room", "Collar", "Move", "Rise"])("%s", (part) => {
+  it.each(["Room", "Collar", "Stand", "Move", "Rise"])("%s", (part) => {
     const run = spawnSync("python3", ["-I", TEST, part], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
   });
