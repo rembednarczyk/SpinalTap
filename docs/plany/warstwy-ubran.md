@@ -108,7 +108,7 @@ Skrypty: `tools/blender/characters/seki/wardrobe.py` (części) i `sewing.py` (c
 | kurtka | 40 | kurtka, wyłogi, kołnierz, zamek, naramiennik, znak na plecach | wnętrze i grubość 3 mm przy szyi, dole i mankietach, dół z tyłu do 8,5 mm bliżej ciała |
 
 - Kamizelki (30) w tym stroju nie ma. Pas z klamrą i końcówką zostaje warstwą 70. Dwa stare rękawy, które leżą w rękawach kurtki, do części nie weszły.
-- **Plik:** 2,84 → 4,07 MB, KTX2 3,60 → 4,83 MB. Dawne siatki i obrazy są bajt w bajt te same, nowego obrazu nie ma.
+- **Plik:** 2,84 → 4,06 MB, KTX2 3,60 → 4,83 MB. Dawne siatki i obrazy są bajt w bajt te same, nowego obrazu nie ma.
 - **Ile niższa warstwa wychodzi przez wyższą**, udział miejsc ponad 1 mm i największe wyjście. Liczone do najbliższego miejsca materiału, więc pod pachą, w kroku i w bucie wynik jest górną granicą. Naprawa w ruchu należy do E14c.
 
 | Para | spoczynek | chód | bieg | kucanie | siad |
