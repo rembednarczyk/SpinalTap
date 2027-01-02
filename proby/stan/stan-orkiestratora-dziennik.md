@@ -139,3 +139,4 @@
 - 01.01 23:25 Scalone #2260 (G-2303)
 - 02.01 00:55 usunięte surowe klatki scalonych etapów (ruch, tulow2, reka, reka2, 0132-e3d/film, ok/v6-v7); filmy i plansze zostały. Brief pikseli gotowy: porcja „piksele”.
 - 02.01 01:21 Scalone #2268 (G-2368, G-2371)
+- 02.01 01:39 Scalone #2267 (G-2375)

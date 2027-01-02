@@ -1,6 +1,5 @@
 - feat/adr0142-c4-wlaczenie: daab7139389ab17d46089c719af36e266b40a8fe, worktree cien-c4, odtworzenie: git fetch <plik> feat/adr0142-c4-wlaczenie:feat/adr0142-c4-wlaczenie
 - feat/adr0132-e14j-dobycie: 8cc9911b01e1619b07a2dfa0cd3ff6ffef1640b8, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
-- fix/luk-chmielnej: 1f0d280544f3c5a51a1ec2af06d78e49a75be848, worktree luk, odtworzenie: git fetch <plik> fix/luk-chmielnej:fix/luk-chmielnej
 - fix/obejscie-aut-2: e2ccdebc972735a1bebe83c9a0824cc16a3f09b7, worktree obejscie, odtworzenie: git fetch <plik> fix/obejscie-aut-2:fix/obejscie-aut-2
 - feat/adr0079-mniej-pikseli: c13a3760cacb3c6bd65670dbf354ae159a59f866, worktree piksele, odtworzenie: git fetch <plik> feat/adr0079-mniej-pikseli:feat/adr0079-mniej-pikseli
 - fix/rondo-pierwszenstwo: 8380f2cab546ebc1965a3ebd9aa487978209ff8f, worktree rondo, odtworzenie: git fetch <plik> fix/rondo-pierwszenstwo:fix/rondo-pierwszenstwo

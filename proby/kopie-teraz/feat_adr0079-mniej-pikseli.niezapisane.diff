@@ -1,0 +1,29 @@
+diff --git a/packages/engine/src/npr/fewer-pixels.ts b/packages/engine/src/npr/fewer-pixels.ts
+index 0cf171056..4f217d196 100644
+--- a/packages/engine/src/npr/fewer-pixels.ts
++++ b/packages/engine/src/npr/fewer-pixels.ts
+@@ -24,7 +24,6 @@ export const SHARPEN = { sharp: 0.6, upscale: 0.9 } as const;
+ const FLAT = 5 / 255;
+ 
+ const HEAD = /* glsl */ `
+-#include<helperFunctions>
+ precision highp float;
+ uniform sampler2D textureSampler;
+ uniform vec2 source;
+@@ -36,10 +35,13 @@ ivec2 last;
+ vec3 at(ivec2 p) {
+   return texelFetch(textureSampler, clamp(p, ivec2(0), last), 0).rgb;
+ }
+-// The film's grain, which the grading leaves to this pass: in pixels of the canvas, and never sharpened (Babylon's own formula).
++// The film's grain, which the grading leaves to this pass: in pixels of the canvas, and never sharpened. Babylon's own
++// formula, written out: its include comes only with its own grain pass.
+ vec4 grained(vec3 c) {
+-  float way = (cos(-PI + getLuminance(c) * PI * 2.0) + 1.0) / 2.0;
+-  return vec4(max(c + dither(vUV * grainSeed, grainAmount) * way, 0.0), 1.0);
++  float luminance = dot(c, vec3(0.2126, 0.7152, 0.0722));
++  float dust = fract(sin(dot(vUV * grainSeed, vec2(12.9898, 78.233))) * 43758.5453);
++  float most = (1.0 - cos(luminance * 6.2831853)) * 0.5;
++  return vec4(max(c + mix(-1.0, 1.0, dust) * grainAmount / 255.0 * most, 0.0), 1.0);
+ }
+ `;
+ 

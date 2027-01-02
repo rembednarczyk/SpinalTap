@@ -1,0 +1,1 @@
+export OUT=/tmp/claude-0/s/999399459739/scratchpad/pm/piksele/lok DIST_PO=/tmp/claude-0/s/999399459739/scratchpad/pm/piksele/dist-po ZDJECIA_LIB=/home/user/SpinalTap/.claude/worktrees/piksele/tools/zdjecia/src/game.ts

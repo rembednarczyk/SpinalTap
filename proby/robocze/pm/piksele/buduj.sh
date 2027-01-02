@@ -1,0 +1,1 @@
+cd /home/user/SpinalTap/.claude/worktrees/piksele && /home/user/bin/seki-heavy timeout 600 pnpm --filter @seki/app build --outDir /tmp/claude-0/s/999399459739/scratchpad/pm/piksele/dist-po --emptyOutDir > /tmp/claude-0/s/999399459739/scratchpad/pm/piksele/build.log 2>&1; tail -2 /tmp/claude-0/s/999399459739/scratchpad/pm/piksele/build.log
