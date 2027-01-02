@@ -100,6 +100,8 @@ export const takeMoves = (rig: CharacterRig, t: Transform): void => {
 
 /** Seconds a move takes to come in over the pose under it, and to give way at its end. */
 const EASE_IN = 0.1;
+/** Her kick at a sprint, from a stride far off its first pose: in the tenth of a second a leg went 30 cm in a frame (G-2368). */
+const HOP_IN = 0.2;
 const EASE_OUT = 0.22;
 /** The uppercut gives way sooner: its fist up over the blow, she goes back to the stance all the rest of the recovery. */
 const UPPERCUT_OUT = 0.5;
@@ -112,9 +114,9 @@ const smooth = (t: number): number => {
 };
 
 /** How much of the figure a move has `elapsed` seconds in (0..1), `air` of the way off the ground (0..1). */
-export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recovery: number, air: number): number => {
+export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recovery: number, air: number, into = EASE_IN): number => {
   const left = swingEnd(windup, recovery) - elapsed;
-  const ease = smooth(Math.min(elapsed / EASE_IN, left / (id === "uppercut" ? UPPERCUT_OUT : EASE_OUT)));
+  const ease = smooth(Math.min(elapsed / into, left / (id === "uppercut" ? UPPERCUT_OUT : EASE_OUT)));
   return ease * (id === "kickFlying" ? Math.max(air, 1 - smooth((elapsed - windup) / AIR_OUT)) : 1 - air);
 };
 
@@ -132,7 +134,7 @@ export const hopOf = (sw: { readonly move?: MeleeMove; readonly own?: boolean; r
 /** None in a dodge's roll, whose clip has all of her: a heavy blow begun in one comes as she comes up (G-2371); the simulation begins no kick in it. */
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
-  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high)) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));
+  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, Math.max(rig.airBlend, hopOf(sw) / HOP.high), id === "kickFlying" && !sw.air ? HOP_IN : EASE_IN) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - rollWeight(rig.roll, rig.full));
 };
 
 /**

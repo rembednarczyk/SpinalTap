@@ -197,12 +197,13 @@ describe("a blow thrown crouched (G-2071)", () => {
 
   /** Where it is not 15.5 cm a frame: a short windup has 60 cm to go from the walk to the knee, and the kick's foot comes up from there. */
   const LOW: Partial<Record<Name, number>> = { "baton 2": 0.26, "her jab": 0.235, "her hook": 0.245, "her kick": 0.48 };
-  it.each(HERS)("%s: stopped for it out of a crouched walk her legs and her head go over, on the ground all along", (name) => {
+  it.each(HERS)("%s: stopped for it out of a crouched walk her legs and her head go over, on the ground all along but in a kick", (name) => {
     for (let phase = 0; phase < STRIDE; phase += 3) {
       const f = crouched(name, 1.75, phase);
       went(f, landing(name) + 6, () => f.frame(0), (k, w) => {
         smoothly(f, `crouched, phase ${phase}`, LOW[name] ?? 0.155, name === "blade 1" ? 0.18 : JUMP)(k, w);
-        expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}, frame ${k}`).toBeLessThan(0.012);
+        // But her kick: it pushes off the ground (the user's choice, G-2368), and the game begins none crouched.
+        if (name !== "her kick") expect(Math.min(...shoes(f.rig)), `the foot, phase ${phase}, frame ${k}`).toBeLessThan(0.012);
       });
       f.rig.root.dispose();
     }

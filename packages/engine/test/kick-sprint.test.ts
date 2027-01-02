@@ -64,6 +64,26 @@ describe("her kick at a sprint (G-2368)", () => {
     expect(low).toBeGreaterThan(-0.03);
   });
 
+  it.each([["sprinting on", SPEED, 0.235], ["stopped for it", 0, 0.19]] as const)("%s, no knee or foot is thrown into it, wherever in her stride it begins", async (_, speed, most) => {
+    for (let phase = 0; phase < 42; phase += 6) {
+      const a = await jumps.actor(true, "seki", 60);
+      Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+      a.go(0.9 + phase / 60, () => ({ speed: SPEED }));
+      const joints = a.rig.root.getChildTransformNodes(false, (n) => /J_Bip_._(Foot|LowerLeg)/.test(n.name));
+      const at = () => joints.map((n) => worldOf(n).subtract(a.at));
+      expect(joints).toHaveLength(4);
+      startSwing(a.rig, 0, WINDUP, RECOVERY, { own: true, move: "kick" });
+      let was = at();
+      for (let k = 1; k <= 40; k++) {
+        a.step({ speed });
+        const now = at();
+        for (const [i, p] of now.entries()) expect(p.subtract(was[i]!).length(), `${joints[i]!.name}, phase ${phase}, frame ${k}`).toBeLessThan(most);
+        was = now;
+      }
+      a.leave();
+    }
+  });
+
   /** Her head and hips, frame by frame, `told` how she moves; she kicks in frame `at`. */
   const goes = async (frames: number, told: (t: number) => { readonly speed: number }, at = -1, move: "kick" | "heavy" = "kick") => {
     const a = await jumps.actor(true, "seki", 60);

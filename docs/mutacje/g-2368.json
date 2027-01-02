@@ -155,6 +155,26 @@
    "testy": [
     "packages/engine/test/fpp-kick.test.ts"
    ]
+  },
+  {
+   "nazwa": "wejście w kopnięcie w 0,1 s",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const HOP_IN = 0.2;",
+   "zamiana": "const HOP_IN = 0.1;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/kick-sprint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poprzednia poza gaśnie w 0,1 s",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "move === \"kick\" && own && !air ? Infinity : ",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/kick-sprint.test.ts"
+   ]
   }
  ]
 }
