@@ -1,5 +1,5 @@
 - feat/adr0142-c4-wlaczenie: 7b1e9432d2e5fb36e8221b3e154653d6bb1b924f, worktree cien-c4, odtworzenie: git fetch <plik> feat/adr0142-c4-wlaczenie:feat/adr0142-c4-wlaczenie
-- feat/adr0132-e14j-dobycie: e1e7d91ccd6cf3c57f9bba19f5c70648bcd21312, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
+- feat/adr0132-e14j-dobycie: 8cc9911b01e1619b07a2dfa0cd3ff6ffef1640b8, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
 - feat/kopniecie-sprint: 6e8cde28df7a4659c32e3a8db2afb1545f895afc, worktree kop-sprint, odtworzenie: git fetch <plik> feat/kopniecie-sprint:feat/kopniecie-sprint
 - fix/luk-chmielnej: 2d48eade2a38e32cd98e02993031a502f89d7500, worktree luk, odtworzenie: git fetch <plik> fix/luk-chmielnej:fix/luk-chmielnej
 - fix/obejscie-aut-2: 294dce8d4c4d08b0089dea3c3eea9c9cd2fa86b9, worktree obejscie, odtworzenie: git fetch <plik> fix/obejscie-aut-2:fix/obejscie-aut-2

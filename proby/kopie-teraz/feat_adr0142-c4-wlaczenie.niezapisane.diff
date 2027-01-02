@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
-index 5647236e2..17d183ae2 100644
+index 5647236e2..dc8a049a9 100644
 --- a/packages/engine/src/npr/outline.ts
 +++ b/packages/engine/src/npr/outline.ts
 @@ -1,4 +1,4 @@
@@ -14,7 +14,7 @@ index 5647236e2..17d183ae2 100644
  
 +/**
 + * The sheet's lines go out with the distance (ADR-0142 C4): each is two draws, and a line under a third of a pixel only makes the figure a shade darker.
-+ * In pixels of the line round the body: whole from `whole`, gone at `gone` and under. In a picture of 720 lines that is from some 8 to 13 m, farther with the sights up.
++ * In pixels of the line round the body: whole from `whole`, gone at `gone` and under. In the game's view of 720 lines that is from some 6 to 10 m, farther with the sights up.
 + */
 +const LINE_PX = { whole: 0.36, gone: 0.22 } as const;
 +
@@ -71,3 +71,505 @@ index 5647236e2..17d183ae2 100644
      // `false`: the near side is left out. Left unsaid it is the far one, and the skin's depth, three millimetres out, hid the hair painted a millimetre over it.
      engine.setState(!hair, 0, false, clockwise, false);
      // The renderer sets its own offset before it draws, so one given with the state above is lost.
+diff --git a/packages/engine/src/renderer/character-views.ts b/packages/engine/src/renderer/character-views.ts
+index 2fcc47e07..fa0f82d17 100644
+--- a/packages/engine/src/renderer/character-views.ts
++++ b/packages/engine/src/renderer/character-views.ts
+@@ -15,6 +15,7 @@ import { CharacterKit } from "./character-kit";
+ import { withinDrawDistance } from "./character-lod";
+ import { CharacterModels, roomFor, scannedMeshes } from "./character-models";
+ import { type CharacterRig, animateRig, plantFull, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc, clearArms, clearCutArms, hangBag, keepOffBody, reachOthers } from "./characters";
++import type { FrameWork } from "./frame-work";
+ import { markEnforcer } from "./enforcer-mark";
+ import { easeLift, groundLift } from "./ground-lift";
+ import type { LadderRungs } from "./ladder-hands";
+@@ -477,6 +478,9 @@ export class CharacterViews implements FxActors {
+     for (const v of this.views.values()) if (!this.models.of(v.rig)) this.models.dress(v.rig, v.model, v.name);
+   }
+ 
++  /** What the model files that come in need worked out (`FrameWork`). */
++  get fileWork(): FrameWork { return this.library.work; }
++
+   /** The models the loading screen waits for, and those that load once the game is on screen. */
+   get modelLoading(): ModelLoading {
+     return {
+diff --git a/packages/engine/src/renderer/fringe-shade.ts b/packages/engine/src/renderer/fringe-shade.ts
+index 78da47837..0b364554e 100644
+--- a/packages/engine/src/renderer/fringe-shade.ts
++++ b/packages/engine/src/renderer/fringe-shade.ts
+@@ -1,4 +1,5 @@
+ import { type AbstractMesh, type AssetContainer, RawTexture, Texture, VertexBuffer } from "../babylon";
++import { type Steps, drain } from "./drones/plan-steps";
+ import { readSourceMaterial } from "./source-material";
+ 
+ /**
+@@ -21,6 +22,8 @@ const FRINGE = {
+   /** Where the lips meet the map holds a drawn line (0, which the shader draws): how far from the skin's edge round the mouth (m). */
+   lips: 0.0011,
+ } as const;
++/** Triangles a step of the work may take (`Steps`), a fraction of a millisecond each: of what casts and is small in the light's view, of what takes the shade and covers the map. */
++const PER_STEP = { casts: 128, takes: 16 } as const;
+ 
+ /** A mesh's surface: its corners, its faces and, for what receives, its places in the texture. */
+ export interface Surface {
+@@ -46,7 +49,7 @@ const fill = (a: readonly [number, number], b: readonly [number, number], c: rea
+ };
+ 
+ /** The shade `casters` throw on `onto` in a light from the front (`ahead`: +1 or -1 along z) and `slope` above, in its texture, `size` to a side; `from`: nothing lower than this takes any. */
+-export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: number, slope: number, size: number, from = -Infinity): Uint8Array => {
++function* shadeSteps(onto: Surface, casters: readonly Surface[], ahead: number, slope: number, size: number, from = -Infinity): Steps<Uint8Array> {
+   const out = new Uint8Array(size * size).fill(128);
+   const { at, uv, faces } = onto;
+   if (!uv) return out;
+@@ -64,6 +67,7 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
+   const [wide, high] = [Math.ceil((x1 - x0) / FRINGE.cell) + 1, Math.ceil((u1 - u0) / FRINGE.cell) + 1];
+   const depth = new Float32Array(wide * high).fill(-Infinity);
+   for (const c of casters) for (let t = 0; t + 2 < c.faces.length; t += 3) {
++    if (t % (3 * PER_STEP.casts) === 0) yield;
+     const p = [0, 1, 2].map((k) => {
+       const i = 3 * c.faces[t + k]!;
+       return [c.at[i]!, c.at[i + 1]!, c.at[i + 2]!] as const;
+@@ -81,6 +85,7 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
+     return n / 9;
+   };
+   for (let t = 0; t + 2 < faces.length; t += 3) {
++    if (t % (3 * PER_STEP.takes) === 0) yield;
+     const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!];
+     if (Math.max(...i.map((v) => at[3 * v + 1]!)) < from) continue;
+     const s = i.map((v) => [uv[2 * v]! * size, uv[2 * v + 1]! * size] as const);
+@@ -94,7 +99,10 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
+     });
+   }
+   return out;
+-};
++}
++
++/** The same at once. */
++export const bakeShade = (...of: Parameters<typeof shadeSteps>): Uint8Array => drain(shadeSteps(...of));
+ 
+ /** How far `p` is from the segment from `a` to `b`; no list made, as it is asked some hundred thousand times a file. */
+ const apart = (p: readonly number[], a: readonly number[], b: readonly number[]): number => {
+@@ -104,7 +112,7 @@ const apart = (p: readonly number[], a: readonly number[], b: readonly number[])
+ };
+ 
+ /** Draws the line the lips close in into a face's map `out`: along the skin's edge where the mesh of the mouth begins. */
+-export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8Array): void => {
++function* lipSteps(face: Surface, mouth: Surface, size: number, out: Uint8Array): Steps<void> {
+   const { uv, faces } = face;
+   if (!uv) return;
+   const corner = (s: Surface, i: number): readonly [number, number, number] => [s.at[3 * i]!, s.at[3 * i + 1]!, s.at[3 * i + 2]!];
+@@ -112,6 +120,7 @@ export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8
+   const inner = new Set(Array.from(mouth.faces, (i) => named(corner(mouth, i))));
+   const rim: (readonly [readonly number[], readonly number[]])[] = [];
+   const sides = [[0, 1], [1, 2], [2, 0]] as const;
++  yield;
+   for (let t = 0; t + 2 < faces.length; t += 3) for (const [a, b] of sides) {
+     const [p, q] = [corner(face, faces[t + a]!), corner(face, faces[t + b]!)];
+     if (inner.has(named(p)) && inner.has(named(q))) rim.push([p, q]);
+@@ -123,6 +132,7 @@ export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8
+     return least;
+   };
+   for (let t = 0; t + 2 < faces.length; t += 3) {
++    if (t % (3 * PER_STEP.takes) === 0) yield;
+     const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!], c = i.map((v) => corner(face, v));
+     // A triangle whose sides are this short reaches the line only from so near.
+     const long = Math.max(...sides.map(([a, b]) => Math.hypot(...[0, 1, 2].map((k) => c[a]![k]! - c[b]![k]!))));
+@@ -132,7 +142,10 @@ export const drawLips = (face: Surface, mouth: Surface, size: number, out: Uint8
+       if (far([0, 1, 2].map((k) => a * c[0]![k]! + b * c[1]![k]! + e * c[2]![k]!)) <= FRINGE.lips) out[o] = 0;
+     });
+   }
+-};
++}
++
++/** The same at once. */
++export const drawLips = (...of: Parameters<typeof lipSteps>): void => drain(lipSteps(...of));
+ 
+ const surfaceOf = (m: AbstractMesh): Surface | null => {
+   const at = m.getVerticesData(VertexBuffer.PositionKind);
+@@ -166,8 +179,8 @@ const sheetsOf = (meshes: readonly AbstractMesh[]): Sheet[] => {
+   return [...out.values()];
+ };
+ 
+-/** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head, nor where nothing is shaded. */
+-export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMesh, Texture> => {
++/** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head, nor where nothing is shaded. In steps: a file comes in the middle of a game too. */
++export function* fringeSteps(container: AssetContainer): Steps<ReadonlyMap<AbstractMesh, Texture>> {
+   const found = { face: [] as AbstractMesh[], body: [] as AbstractMesh[], hair: [] as Surface[], mouth: [] as Surface[] };
+   for (const m of container.meshes) {
+     if (!m.material || m.getTotalVertices() === 0) continue;
+@@ -189,12 +202,15 @@ export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMes
+   const ahead = mean(faces) > mean(found.hair) ? 1 : -1;
+   const { slope, size } = FRINGE;
+   for (const f of sheetsOf(found.face)) {
+-    const map = bakeShade(f.surface, found.hair, ahead, slope.face, size.face);
+-    for (const mouth of found.mouth) drawLips(f.surface, mouth, size.face, map);
++    const map = yield* shadeSteps(f.surface, found.hair, ahead, slope.face, size.face);
++    for (const mouth of found.mouth) yield* lipSteps(f.surface, mouth, size.face, map);
+     lay(f, size.face, map);
+   }
+   let chin = Infinity;
+   for (const s of faces) for (const i of Array.from(s.faces)) chin = Math.min(chin, s.at[3 * i + 1]!);
+-  for (const b of sheetsOf(found.body)) lay(b, size.neck, bakeShade(b.surface, faces, ahead, slope.neck, size.neck, chin - FRINGE.neck));
++  for (const b of sheetsOf(found.body)) lay(b, size.neck, yield* shadeSteps(b.surface, faces, ahead, slope.neck, size.neck, chin - FRINGE.neck));
+   return out;
+-};
++}
++
++/** The same at once. */
++export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMesh, Texture> => drain(fringeSteps(container));
+diff --git a/packages/engine/src/renderer/head-form.ts b/packages/engine/src/renderer/head-form.ts
+index e1354036f..93b112790 100644
+--- a/packages/engine/src/renderer/head-form.ts
++++ b/packages/engine/src/renderer/head-form.ts
+@@ -1,4 +1,5 @@
+ import { type AbstractMesh, type AssetContainer, VertexBuffer } from "../babylon";
++import { type Steps, drain } from "./drones/plan-steps";
+ import { readSourceMaterial } from "./source-material";
+ 
+ /**
+@@ -23,6 +24,8 @@ const HEAD = {
+   /** How long the normals of a loose sheet on a pair of glasses are. */
+   sheet: 0.01,
+ } as const;
++/** Corners a step of the work may take (`Steps`), a fraction of a millisecond. */
++const PER_STEP = 512;
+ 
+ type V3 = readonly [number, number, number];
+ 
+@@ -51,10 +54,11 @@ const unit = (x: number, y: number, z: number): V3 => {
+ };
+ 
+ /** The egg's normals at a mesh's corners in place of `own`, as much of them as the part takes: hair down to its ends, round the head's axis under its middle; a face to its chin. */
+-export const headNormals = (at: ArrayLike<number>, own: ArrayLike<number>, form: HeadForm, part: "face" | "hair"): Float32Array => {
++function* eggSteps(at: ArrayLike<number>, own: ArrayLike<number>, form: HeadForm, part: "face" | "hair"): Steps<Float32Array> {
+   const out = Float32Array.from(own);
+   const over = part === "hair" ? HEAD.hair.over : 1;
+   for (let o = 0; o + 2 < at.length; o += 3) {
++    if (o % (3 * PER_STEP) === 0) yield;
+     const [x, y, z] = [0, 1, 2].map((k) => (at[o + k]! - form.at[k]!) / (form.half[k]! * over)) as [number, number, number];
+     const t = Math.min(1, Math.max(0, (y + HEAD.chin[0]) / (HEAD.chin[0] - HEAD.chin[1])));
+     const share = part === "hair" ? HEAD.hair.share : t;
+@@ -63,13 +67,16 @@ export const headNormals = (at: ArrayLike<number>, own: ArrayLike<number>, form:
+     for (const k of [0, 1, 2] as const) out[o + k] = n[k];
+   }
+   return out;
+-};
++}
++
++/** The same at once. */
++export const headNormals = (...of: Parameters<typeof eggSteps>): Float32Array => drain(eggSteps(...of));
+ 
+ /**
+  * Normals hardly any length long at the corners of a mesh's loose sheets, pieces with more open sides than triangles: a surface is lit by the way they point, its outline stands off
+  * by their length (`outline.ts`). The gleam in a pair of glasses is such a sheet, and its two strips were bars with black sides.
+  */
+-export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, egg: ArrayLike<number>): Float32Array => {
++function* flatSteps(at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, egg: ArrayLike<number>): Steps<Float32Array> {
+   const out = Float32Array.from(own), names = new Map<string, number>(), root: number[] = [];
+   const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i]!)));
+   // A file comes in the middle of a game too: each point is named once, and a side by a number, not by a text.
+@@ -81,15 +88,21 @@ export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, o
+     named.set(i, known);
+     return known;
+   };
+-  const corner = Array.from(faces, (i) => named.get(i) ?? nameOf(i));
++  const corner: number[] = [];
++  for (let k = 0; k < faces.length; k++) {
++    if (k % PER_STEP === 0) yield;
++    corner.push(named.get(faces[k]!) ?? nameOf(faces[k]!));
++  }
+   const sides = new Map<number, { n: number; of: number }>(), many = root.length;
+   for (let t = 0; t + 2 < corner.length; t += 3) for (let a = 0; a < 3; a++) {
++    if (a === 0 && t % (3 * PER_STEP) === 0) yield;
+     const p = corner[t + a]!, q = corner[t + ((a + 1) % 3)]!, name = p < q ? p * many + q : q * many + p;
+     root[find(p)] = find(q);
+     const side = sides.get(name);
+     if (side) side.n++;
+     else sides.set(name, { n: 1, of: p });
+   }
++  yield;
+   const open = new Map<number, number>();
+   for (const s of sides.values()) if (s.n === 1) open.set(find(s.of), (open.get(find(s.of)) ?? 0) + 1);
+   for (let t = 0; t + 2 < corner.length; t += 3) open.set(find(corner[t]!), (open.get(find(corner[t]!)) ?? 0) - 1);
+@@ -97,7 +110,10 @@ export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, o
+   corner.forEach((c, i) => (open.get(find(c)) ?? 0) >= 0 && loose.add(faces[i]!));
+   for (const i of loose) for (const k of [0, 1, 2]) out[3 * i + k] = egg[3 * i + k]! * HEAD.sheet;
+   return out;
+-};
++}
++
++/** The same at once. */
++export const flattenSheets = (...of: Parameters<typeof flatSteps>): Float32Array => drain(flatSteps(...of));
+ 
+ /**
+  * The normals of a neck turned to the front (`ahead` along z), `low`: the lowest point of its head. Between the plates of an implant the signs' light lay on it in strips;
+@@ -116,8 +132,8 @@ export const neckNormals = (at: ArrayLike<number>, faces: ArrayLike<number>, own
+   return out;
+ };
+ 
+-/** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. */
+-export const roundHeads = (container: AssetContainer): void => {
++/** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. In steps, as `fringeSteps`. */
++export function* roundSteps(container: AssetContainer): Steps<void> {
+   const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [], glass: AbstractMesh[] = [], body: AbstractMesh[] = [], head: AbstractMesh[] = [];
+   type Data = { readonly at: ArrayLike<number>; readonly faces: ArrayLike<number> };
+   const known = new Map<AbstractMesh, Data>();
+@@ -133,6 +149,7 @@ export const roundHeads = (container: AssetContainer): void => {
+     return top - low;
+   };
+   for (const m of container.meshes) {
++    yield;
+     if (!m.material || m.getTotalVertices() === 0) continue;
+     const { part, tone } = readSourceMaterial(m.material);
+     if (part === "hair") hair.push(m);
+@@ -148,26 +165,32 @@ export const roundHeads = (container: AssetContainer): void => {
+     return sum / Math.max(1, n);
+   };
+   // The primitives of one file's mesh share their buffer: each of these gets one of its own, and the shared one stays the others'.
+-  const give = (m: AbstractMesh, normals: (own: ArrayLike<number>) => Float32Array): void => {
++  const give = function* (m: AbstractMesh, normals: (own: ArrayLike<number>) => Steps<Float32Array>): Steps<void> {
++    yield;
+     const own = m.getVerticesData(VertexBuffer.NormalKind);
+-    if (own) m.geometry?.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), normals(own), VertexBuffer.NormalKind, false), null, false);
++    if (own) m.geometry?.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), yield* normals(own), VertexBuffer.NormalKind, false), null, false);
+   };
+   if (hair.length > 0 && head.length > 0) {
+     let low = Infinity;
+     for (const m of head) each(data(m).at, data(m).faces, (_, y) => (low = Math.min(low, y)));
+-    for (const m of body) give(m, (own) => neckNormals(data(m).at, data(m).faces, own, low, mean(head) > mean(hair) ? 1 : -1));
++    const ahead = mean(head) > mean(hair) ? 1 : -1;
++    // eslint-disable-next-line require-yield
++    for (const m of body) yield* give(m, function* (own) { return neckNormals(data(m).at, data(m).faces, own, low, ahead); });
+   }
+   if (face.length === 0 || hair.length === 0) return;
+   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
+   // VRoid cuts a hairstyle into dozens of parts over the same corners: the egg's normals there are worked out once.
+   for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) {
+     const done = new Map<unknown, Float32Array>();
+-    for (const m of list) give(m, (own) => {
++    for (const m of list) yield* give(m, function* (own) {
+       const corners = m.getVertexBuffer(VertexBuffer.PositionKind)?.getData() ?? m;
+-      const normals = done.get(corners) ?? headNormals(data(m).at, own, form, part);
++      const normals = done.get(corners) ?? (yield* eggSteps(data(m).at, own, form, part));
+       done.set(corners, normals);
+       return normals;
+     });
+   }
+-  for (const m of glass) give(m, (own) => flattenSheets(data(m).at, data(m).faces, own, headNormals(data(m).at, own, form, "face")));
+-};
++  for (const m of glass) yield* give(m, function* (own) { return yield* flatSteps(data(m).at, data(m).faces, own, yield* eggSteps(data(m).at, own, form, "face")); });
++}
++
++/** The same at once. */
++export const roundHeads = (container: AssetContainer): void => drain(roundSteps(container));
+diff --git a/packages/engine/src/renderer/model-library.ts b/packages/engine/src/renderer/model-library.ts
+index f63fbfb67..67bb94412 100644
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -16,8 +16,10 @@ import { markSolid } from "../npr/cut-outs";
+ import { SHEET_OUTLINE_WIDTH, outlineModelMeshes } from "../npr/outline";
+ import { leggingsOn } from "./model-coverings";
+ import type { PresetName } from "../npr/presets";
+-import { roundHeads } from "./head-form";
+-import { fringeShades } from "./fringe-shade";
++import { type Steps, drain } from "./drones/plan-steps";
++import { FrameWork } from "./frame-work";
++import { roundSteps } from "./head-form";
++import { fringeSteps } from "./fringe-shade";
+ import { type SourceMaterial, readSourceMaterial } from "./source-material";
+ import { importedWith, type ToonMaterials } from "../npr/toon-material";
+ import { FaceRig } from "./face";
+@@ -151,6 +153,13 @@ export const toonSourceOf = (mesh: AbstractMesh): ToonSource | null => (mesh.met
+ export const pluginExtensionFor = (url: string): string | undefined =>
+   url.startsWith("data:model/gltf-binary") ? ".glb" : url.startsWith("data:") ? ".gltf" : /\.vrm(\?|#|$)/i.test(url) ? ".glb" : undefined;
+ 
++/** A file's heads for the sheet shading: the shades on them, then the egg's normals. */
++function* headSteps(container: AssetContainer): Steps<ReadonlyMap<AbstractMesh, Texture>> {
++  const shades = yield* fringeSteps(container);
++  yield* roundSteps(container);
++  return shades;
++}
++
+ /**
+  * Swaps glTF materials for toon materials and folds primitives that end up with the same
+  * material back into one mesh: VRoid splits a hairstyle into dozens of primitives over one
+@@ -161,16 +170,15 @@ export const pluginExtensionFor = (url: string): string | undefined =>
+  * multiplied by it: `kaito.vrm` carries one of zeros and drew as a black figure (G-474).
+  *
+  * `hung`: the meshes with a light at the outline of their own instead of `preset` (`hungMeshes`). `film`: the file's `CharacterModelSpec.film`.
++ * `shades`: what `headSteps` came to, when it was done before, over the frames.
+  */
+-export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false): void => {
++export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false, shades = materials.sheet ? drain(headSteps(container)) : null): void => {
+   const replaced = new Set<unknown>();
+   const groups = new Map<string, AbstractMesh[]>();
+   const dataIds = new Map<object, number>();
+   const dropped: AbstractMesh[] = [];
+   const read = new Set<BaseTexture>();
+   let nextDataId = 0;
+-  const shades = materials.sheet ? fringeShades(container) : null;
+-  if (materials.sheet) roundHeads(container);
+   const lining = container.meshes.map((m) => (m.material ? readSourceMaterial(m.material).lining : null)).find((l) => l !== null);
+   for (const mesh of container.meshes) {
+     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
+@@ -250,6 +258,8 @@ export class ModelLibrary {
+   private readonly ready = new Map<string, Loaded>();
+   /** When to ask again for the files that failed (G-1940): the engine's clocks, one for both scenes. */
+   readonly retries: FileRetries;
++  /** What the files that come in need worked out, over the frames in play. */
++  readonly work = new FrameWork();
+ 
+   constructor(
+     private readonly scene: Scene,
+@@ -386,7 +396,8 @@ export class ModelLibrary {
+           const { texture } = readSourceMaterial(m);
+           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
+         }
+-        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung, spec.film);
++        const shades = this.materials.sheet ? await this.work.do(headSteps(container)) : null;
++        convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !parts.vrm, parts.hung, spec.film, shades);
+         boxSkinnedMeshes(container.meshes);
+         shareBodyBox(container.meshes);
+         reportTextures(spec.url, container.textures);
+diff --git a/packages/engine/src/renderer/renderer-loading.ts b/packages/engine/src/renderer/renderer-loading.ts
+index 3f79308e8..76edf1828 100644
+--- a/packages/engine/src/renderer/renderer-loading.ts
++++ b/packages/engine/src/renderer/renderer-loading.ts
+@@ -153,8 +153,10 @@ export class RendererLoading {
+     return this.deps.characters.modelLoading.textures();
+   }
+ 
+-  /** Drives the stages that wait on frames; called at the end of every frame. */
++  /** Drives the stages that wait on frames, and the work of files that come in play, in half a slice of the frame; called at the end of every frame. */
+   tick(): void {
++    const { characters, stage } = this.deps;
++    characters.fileWork.run(this.pace === "play" ? frameSlice(stage.engine.getDeltaTime()) / 2 : Infinity);
+     this.prep.tick();
+   }
+ 
+diff --git a/packages/engine/test/sheet-outline.test.ts b/packages/engine/test/sheet-outline.test.ts
+index 2dae06505..6d7263e65 100644
+--- a/packages/engine/test/sheet-outline.test.ts
++++ b/packages/engine/test/sheet-outline.test.ts
+@@ -1,7 +1,7 @@
+ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+ import { describe, expect, it, vi } from "vitest";
+-import { FreeCamera, type Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from "../src/babylon";
+-import { IMPORTED_OUTLINE_WIDTH, SHEET_GLASS_WIDTH, SHEET_HAIR_WIDTH, SHEET_OUTLINE_WIDTH, drawSheetLinesBehind, glassWidth, stepsBehind } from "../src/npr/outline";
++import { FreeCamera, type Mesh, MeshBuilder, Scene, StandardMaterial, TransformNode, Vector3 } from "../src/babylon";
++import { COAT_OUTLINE_WIDTH, IMPORTED_OUTLINE_WIDTH, SHEET_GLASS_WIDTH, SHEET_HAIR_WIDTH, SHEET_OUTLINE_WIDTH, drawSheetLinesBehind, glassWidth, lineShare, stepsBehind } from "../src/npr/outline";
+ 
+ import { ToonMaterials } from "../src/npr/toon-material";
+ 
+@@ -73,7 +73,6 @@ describe("the lines that lie behind", () => {
+     expect(drawn(SHEET_GLASS_WIDTH).units).toBeCloseTo(-stepsBehind(0.003, 2, 0.1), 0);
+     const body = drawn(SHEET_OUTLINE_WIDTH);
+     expect(body.units).toBe(body.before);
+-    expect(drawn(SHEET_GLASS_WIDTH, 6).width).toBe(0);
+   });
+ 
+   it("leave every other line to the renderer as it was", () => {
+@@ -81,3 +80,103 @@ describe("the lines that lie behind", () => {
+     expect([states.length, all]).toEqual([0, 0]);
+   });
+ });
++
++describe("the lines of a figure farther off", () => {
++  it("are whole from 0.36 of a pixel, gone at 0.22, and go out smoothly between", () => {
++    // 3 mm under a lens of 2 in a picture of 720 lines: 2.16 / d of a pixel.
++    const at = (px: number) => lineShare(2.16 / px, 2, 720);
++    expect([at(0.75), at(0.37)]).toEqual([1, 1]);
++    expect([at(0.21), at(0.1)]).toEqual([0, 0]);
++    expect(at(0.29)).toBeCloseTo(0.5, 6);
++    expect([at(0.35), at(0.23)].map((s) => s > 0 && s < 1)).toEqual([true, true]);
++    expect(at(0.35)).toBeGreaterThan(0.98);
++    expect(at(0.23)).toBeLessThan(0.02);
++    // Half the lens or half the lines is twice as far.
++    expect(lineShare(8, 1, 720)).toBeCloseTo(lineShare(16, 2, 720), 9);
++    expect(lineShare(8, 2, 360)).toBeCloseTo(lineShare(16, 2, 720), 9);
++  });
++
++  const TORSO = { toonSource: { preset: "importedCharacter", source: { tone: "cloth" } } };
++  /** A figure with one mesh, 1.5 m up on a bone, in a picture of 720 lines: the widths its line was drawn with, a frame each `at` metres off. */
++  const figure = (width = SHEET_OUTLINE_WIDTH, metadata: object | null = TORSO) => {
++    const scene = new Scene(new NullEngine({ renderWidth: 1280, renderHeight: 720, textureSize: 512, deterministicLockstep: false, lockstepMaxSteps: 1 }));
++    const camera = new FreeCamera("eye", new Vector3(0, 0, -2), scene);
++    camera.minZ = 0.1;
++    camera.fov = 0.9;
++    const root = new TransformNode("figure", scene), bone = new TransformNode("bone", scene), mesh: Mesh = MeshBuilder.CreateBox("torso", { size: 0.2 }, scene);
++    bone.parent = root;
++    mesh.parent = bone;
++    bone.position.set(0, 1.5, 0);
++    mesh.material = new StandardMaterial("m", scene);
++    [mesh.metadata, mesh.renderOutline, mesh.outlineWidth] = [metadata, true, width];
++    const lines = scene.getOutlineRenderer(), seen: number[] = [];
++    lines.render = () => void seen.push(mesh.outlineWidth);
++    drawSheetLinesBehind(scene);
++    const at = (d: number): number[] => {
++      camera.position.z = -d;
++      camera.getViewMatrix(true);
++      camera.getProjectionMatrix(true);
++      for (const n of [root, bone, mesh]) n.computeWorldMatrix(true);
++      seen.length = 0;
++      lines.render(mesh.subMeshes[0]!, {} as never, false);
++      return [...seen];
++    };
++    return { at, camera, mesh, root };
++  };
++
++  it("are there from two metres, not drawn at all from twenty, and back as the eye comes back", () => {
++    const { at, mesh } = figure();
++    expect(at(2)).toEqual([SHEET_OUTLINE_WIDTH]);
++    expect(at(20)).toEqual([]);
++    // The scanner, the fade by the camera and the loading screen go by these two: they stay as they were.
++    expect([mesh.renderOutline, mesh.outlineWidth]).toEqual([true, SHEET_OUTLINE_WIDTH]);
++    expect(at(2)).toEqual([SHEET_OUTLINE_WIDTH]);
++  });
++
++  it("are thinner on the way out, never in one go", () => {
++    const { at } = figure();
++    const way = Array.from({ length: 1201 }, (_, i) => at(3 + i / 100)[0] ?? 0);
++    expect([way[0], way.at(-1)]).toEqual([SHEET_OUTLINE_WIDTH, 0]);
++    // A centimetre of the way takes under a hundredth of the line.
++    for (let i = 1; i < way.length; i++) expect(way[i - 1]! - way[i]!).toBeGreaterThanOrEqual(0);
++    expect(Math.max(...way.slice(1).map((w, i) => way[i]! - w))).toBeLessThan(SHEET_OUTLINE_WIDTH / 100);
++  });
++
++  it("come back with the sights up: a longer lens brings them nearer", () => {
++    const { at, camera } = figure();
++    expect(at(16)).toEqual([]);
++    camera.fov = 0.3;
++    expect(at(16)).toEqual([SHEET_OUTLINE_WIDTH]);
++  });
++
++  it("go out by where the figure stands, not by the mesh: all of them at once", () => {
++    const near = figure(), far = figure(SHEET_HAIR_WIDTH);
++    // The hair of one and the body of the other, each in its own place on the figure.
++    far.mesh.position.set(0, 0.2, 2);
++    const share = near.at(8)[0]! / SHEET_OUTLINE_WIDTH;
++    expect(share).toBeGreaterThan(0.1);
++    expect(share).toBeLessThan(0.9);
++    expect(far.at(8)[0]! / SHEET_HAIR_WIDTH).toBeCloseTo(share, 9);
++    near.root.position.z = -6;
++    expect(near.at(8)).toEqual([SHEET_OUTLINE_WIDTH]);
++  });
++
++  it("round glasses go out nearer, and are not drawn once they have no width", () => {
++    const { at } = figure(SHEET_GLASS_WIDTH);
++    expect(at(3)).toHaveLength(1);
++    expect(at(6)).toEqual([]);
++  });
++
++  it("stay on a coat with loose flaps and on a plate put on it, from afar too", () => {
++    expect(figure(COAT_OUTLINE_WIDTH, { toonSource: { preset: "importedCoat", source: { tone: "cloth" } } }).at(40)).toEqual([COAT_OUTLINE_WIDTH]);
++    expect(figure(COAT_OUTLINE_WIDTH, null).at(40)).toEqual([COAT_OUTLINE_WIDTH]);
++  });
++
++  it("do not go by the distance under a lens without perspective", () => {
++    const { at, camera } = figure();
++    camera.mode = 1;
++    [camera.orthoTop, camera.orthoBottom, camera.orthoLeft, camera.orthoRight] = [1, -1, -1.8, 1.8];
++    expect(at(2)).toEqual(at(40));
++    expect(at(40)).toEqual([SHEET_OUTLINE_WIDTH]);
++  });
++});

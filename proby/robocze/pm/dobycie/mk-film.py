@@ -14,4 +14,10 @@ films['zmiana-karabin']=shot('seki','pistolet','stoi',cues=[{'at':10,'look':n,'d
 films['policjant-karabin']=shot('pol','karabin','stoi'); films['ganger-pistolet']=shot('gang','pistolet','stoi'); films['ganger-palka']=shot('gang','palka','stoi')
 for b in('pistolet','karabin','ostrze','palka'):
     s=shot('seki',b,'stoi'); s['figs']=[{**s['figs'][0],'at':[0,0,0],'yaw':0}]; s['eyes']=True; films['oczy-'+b]=s
+P=json.load(open('przerw.json')); E0=22
+for n,b in(('unik','karabin'),('cios2','ostrze'),('smierc','palka'),('drabina','karabin')):
+    q=P[n+'-'+b+('-16' if b=='ostrze' else '-18')]; s=shot('seki',b,'stoi',cues=[{'at':6,'drawn':True}]+[{**c,'at':E0} for c in q['cues'][1:]]); s.pop('aims',None)
+    if 'rollAt' in q: s['rollAt']=E0
+    if 'tAt' in q: s['tAt']=E0; s['t']=q['t']
+    films['przerw-'+n]=s
 json.dump(films,open('film.json','w')); print(len(films))
