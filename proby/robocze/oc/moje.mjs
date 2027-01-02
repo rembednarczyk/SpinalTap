@@ -1,0 +1,48 @@
+// node kadry.mjs <przedrostek> <tel|maly|pc> <nowy|stary> <kadr,kadr,…> [parametry]: HUD w prawdziwej grze, zrzut całej strony.
+import { serve, setHour, LAUNCH_ARGS, START_MS } from "/home/user/SpinalTap/.claude/worktrees/narzedzie/tools/zdjecia/src/game.ts";
+import pw from "/opt/node-tools/node_modules/playwright/index.js";
+const [, , pre, ekran, hud, lista, ...reszta] = process.argv; const opcje = Object.fromEntries(reszta.map((r) => r.split("=")));
+const OUT = "/tmp/claude-0/s/999399459739/scratchpad/pm/hud-gra/";
+const [w, h] = { tel: [900, 405], maly: [667, 375], pc: [1600, 900] }[ekran]; const dotyk = ekran !== "pc";
+const site = await serve(OUT + "dist-po"); const b = await pw.chromium.launch({ args: LAUNCH_ARGS });
+const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dotyk ? 2 : 1, hasTouch: dotyk, isMobile: dotyk, locale: "pl-PL" }); const page = await ctx.newPage();
+page.on("pageerror", (e) => console.log("BŁĄD STRONY", String(e).slice(0, 300)));
+await page.goto(`${site.url}?seed=3&wake=off&weather=rain&look=full,elewacje&quality=high${hud === "nowy" ? "&hud=nowy" : ""}${dotyk ? "&touch" : ""}`);
+await page.evaluate(async () => { const end = performance.now() + 60000; for (const re of [/^(New Game|Nowa gra)$/i, /^(Start|Zacznij|Rozpocznij)$/i]) for (;;) { const x = [...document.querySelectorAll('[data-testid="title-screen"] button')].find((q) => re.test(q.textContent?.trim() ?? "") && !q.disabled); if (x) { x.click(); break; } if (performance.now() > end) throw new Error("brak przycisku " + re); await new Promise((r) => setTimeout(r, 50)); } });
+await page.waitForFunction(() => window.__seki?.state().screen === "playing", null, { timeout: START_MS });
+await page.evaluate((o) => { const s = window.__seki; s.setPaused(true); s.simClock(true); s.session.intents.changeSettings({ locale: "pl", hints: false, ...(o.skala ? { hudScale: Number(o.skala) } : {}), ...(o.paleta ? { colorblind: o.paleta } : {}) }); if (o.fpp !== "1") s.step(1, { toggleCamera: true }); }, opcje);
+await setHour(page, Number(opcje.godzina ?? 21.5));
+const walka = async (hp, stany, at) => page.evaluate(async ([hp, stany, AT]) => { const s = window.__seki; await s.tilesAt(563, -37);
+  s.emit("InteractionFocusChanged", { targetId: null, prompt: null });
+  s.teleport(563, -37, 1.5, 0); s.step(2); const d = s.session.sim.domain, sim = s.session.sim, p = sim.player(), yaw = p.yaw, f = [Math.sin(yaw), Math.cos(yaw)], r = [f[1], -f[0]];
+  d.character.cyberware = { ...d.character.cyberware, skeleton: "kitsune_tendons", nervous: "kairos_overclock" }; d.inventory = { ...d.inventory, stacks: { ...d.inventory.stacks, medkit: 1 }, items: [...d.inventory.items.filter((x) => !x.uid.startsWith('h')), ...[['h1','tessen_ar5'],['h2','unity9'],['h3','shirasaya']].map(([uid, def]) => ({ uid, def, rarity: 'common', level: 1, mods: {}, ...(uid === 'h3' ? {} : { loaded: uid === 'h1' ? 30 : hp === 1 ? 12 : 8 }) }))] }; d.ammo = { ...d.ammo, '9mm': 48 }; d.equipment = { ...d.equipment, primary: 'h1', secondary: 'h2', melee: 'h3', active: 'secondary' }; if (p.combatant) p.combatant.holstered = false; 
+  const g = [...sim.world].filter((e) => e.ai && e.health).slice(0, 4), at = AT;
+  const put = () => g.forEach((e, i) => { const [a, b] = at[i]; e.position = { x: p.position.x + f[0] * a + r[0] * b, y: p.position.y, z: p.position.z + f[1] * a + r[1] * b }; e.prevPosition = e.position; e.yaw = e.prevYaw = yaw + Math.PI; if (e.velocity) e.velocity = { x: 0, y: 0, z: 0 }; });
+  for (let i = 0; i < 8; i++) { put(); s.step(1, { fire: i === 3 }); } put(); p.health = { ...p.health, current: p.health.max * hp };
+  g.forEach((e, i) => { const st = stany[i] ?? "unaware"; if (st !== "unaware") e.ai.alerted = st === "alerted"; s.emit("AwarenessChanged", { observerId: e.id, state: st, level: st === "suspicious" ? 0.35 : st === "searching" ? 0.7 : 1, lastKnown: null }); });
+  s.session.intents.changeSettings({}); return { n: g.length, hol: p.combatant?.holstered, bron: d.equipment.active }; }, [hp, stany, at]);
+const S = "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/oc/"; let nn = 0;
+const czekaj = (ms) => page.evaluate(async (ms) => { const s = window.__seki, n = s.frames(), t = performance.now(); while (!(s.frames() > n + 2 && s.citySettled() && s.modelsLoading() === 0 && performance.now() - t > ms) && performance.now() - t < 45000) await new Promise((r) => requestAnimationFrame(r)); }, ms);
+const zd = async (n) => { if (++nn > 6) throw new Error("limit"); await page.screenshot({ path: S + n + ".png" }); console.log("KADR", n, Date.now()); };
+const pola = () => page.evaluate(() => { const o = []; for (const e of document.querySelectorAll('.hud2 *, .touch2 *, .line-hud *')) { const id = e.getAttribute("data-testid"); if (!id) continue; const r = e.getBoundingClientRect(); o.push([id, +r.x.toFixed(1), +r.y.toFixed(1), +r.width.toFixed(1), +r.height.toFixed(1), e.tagName, e.getAttribute("data-mode") ?? e.getAttribute("data-aims") ?? ""]); } return o; });
+const ma = (id) => page.evaluate((id) => document.querySelectorAll(`[data-testid="${id}"]`).length, id);
+const klik = async (id, ms = 30) => { await page.evaluate(async ([id, ms]) => { const e = document.querySelector(`[data-testid="${id}"]`); const r = e.getBoundingClientRect(); const o = { bubbles: true, cancelable: true, pointerId: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }; const top = document.elementFromPoint(o.clientX, o.clientY); window.__top = top === e || e.contains(top) ? "ok" : String(top?.className?.baseVal ?? top?.className); e.dispatchEvent(new PointerEvent("pointerdown", o)); await new Promise((r) => setTimeout(r, ms)); document.querySelector(`[data-testid="${id}"]`)?.dispatchEvent(new PointerEvent("pointerup", o)); }, [id, ms]); return page.evaluate(() => window.__top); };
+const J = JSON.stringify;
+// 1. prawdziwa rozmowa: zwykły początek gry, bez podstawionego zdarzenia
+const rozmowa = async () => page.evaluate(async () => { const s = window.__seki; await s.tilesAt(340, -92); s.teleport(338, -91.5, 1.57, -0.02); s.step(2); const sim = s.session.sim; const p = sim.player();
+  const k = [...sim.world].filter((e) => e.interactable && e.position && /talk|chat/.test(e.interactable.prompt)).map((e) => ({ e, d: Math.hypot(e.position.x - p.position.x, e.position.z - p.position.z) })).sort((a, b) => a.d - b.d)[0]; if (!k) return "brak";
+  const q = k.e.position; const a = Math.atan2(q.x - p.position.x, q.z - p.position.z); s.teleport(q.x - Math.sin(a) * 2, q.z - Math.cos(a) * 2, a, 0); s.session.intents.setWaypoint(430, -150); s.step(20); return { pr: k.e.interactable.prompt, d: k.d, eq: s.session.sim.domain.equipment }; });
+console.log("rozmowa", J(await rozmowa())); await czekaj(0); console.log("ring", await ma("action-ring"), "use", await ma("touch-use")); await zd("w1-tel-rozmowa"); console.log("POLA", J(await pola()));
+await page.evaluate(() => window.__seki.session.intents.changeSettings({ hudScale: 0.8 })); await page.setViewportSize({ width: 667, height: 375 }); await czekaj(0); console.log("POLA 0.8", J(await pola()));
+await page.evaluate(() => window.__seki.session.intents.changeSettings({ hudScale: 1 })); await czekaj(0); await zd("w2-667-rozmowa"); console.log("POLA 667", J(await pola()));
+await page.setViewportSize({ width: 900, height: 405 });
+const A = [[9, 1.6], [13, -5], [-9, -4]], B = [[9, 3], [7, -10], [-7, 9]];
+console.log("rozp", J(await walka(1, ["searching", "suspicious", "searching"], B))); await czekaj(300); await walka(1, ["alerted", "suspicious", "searching"], B); await page.evaluate(() => new Promise((r) => setTimeout(r, 120))); await zd("w3-tel-rozp");
+console.log("walka", J(await walka(0.62, ["alerted", "alerted", "alerted"], A))); await czekaj(2500); console.log("zeby", await ma("line-tooth")); await zd("w4-tel-walka"); console.log("POLA walka", J(await pola()));
+// akordeon
+console.log("klik broń", await klik("line-weapon-button")); await new Promise((r) => setTimeout(r, 200)); console.log("otwarty", await ma("line-accordion"), J((await pola()).filter((x) => /slot|dash|ability|medkit/.test(x[0]))));
+await new Promise((r) => setTimeout(r, 3200)); console.log("po 3,4 s", await ma("line-accordion"));
+await klik("line-weapon-button"); await new Promise((r) => setTimeout(r, 200)); console.log("wybór", await klik("line-slot-1")); await page.evaluate(() => { window.__seki.step(3); window.__seki.session.syncHud(); }); await new Promise((r) => setTimeout(r, 400)); console.log("aktywna", await page.evaluate(() => window.__seki.session.sim.domain.equipment.active), "otwarty", await ma("line-accordion")); await zd("w5-tel-karabin");
+await klik("line-weapon-button", 700); await page.evaluate(() => { window.__seki.step(3); window.__seki.session.syncHud(); }); await new Promise((r) => setTimeout(r, 300)); console.log("schowana", await page.evaluate(() => window.__seki.session.sim.player().combatant?.holstered), "akordeon", await ma("line-accordion"));
+console.log("mapa: góra", await page.evaluate(() => { const e = document.querySelector('[data-testid="corner-map"]'); const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); e.click(); return t === e ? "ok" : String(t?.className?.baseVal ?? t?.className); })); await new Promise((r) => setTimeout(r, 500)); console.log("mapa otwarta", await page.evaluate(() => [...document.querySelectorAll("[data-testid]")].map((e) => e.dataset.testid).filter((x) => /map|character/.test(x)).join()));
+await b.close(); site.stop(); process.exit(0);

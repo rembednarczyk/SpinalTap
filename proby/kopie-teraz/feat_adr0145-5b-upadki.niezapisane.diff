@@ -1,89 +1,40 @@
-diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
-index bec4d41fd..193a8572f 100644
---- a/packages/engine/src/renderer/clips/death-clips.ts
-+++ b/packages/engine/src/renderer/clips/death-clips.ts
-@@ -271,6 +271,8 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
-   if (died && dt > 0) {
-     steadyBoots(rig, died.boots, dt);
-     down();
-+    // Again: a boot brought up out of the ground turns with its shin.
-+    steadyBoots(rig, died.boots, dt);
-     steadyToes(rig, died.boots, dt);
-   }
-   if (aside) {
-diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
-index 4be579052..f440e9784 100644
---- a/packages/engine/src/renderer/clips/death-feet.ts
-+++ b/packages/engine/src/renderer/clips/death-feet.ts
-@@ -151,7 +151,7 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number, aside
- };
+diff --git a/packages/engine/src/renderer/character-deaths.ts b/packages/engine/src/renderer/character-deaths.ts
+index 128d7e4ad..abf265475 100644
+--- a/packages/engine/src/renderer/character-deaths.ts
++++ b/packages/engine/src/renderer/character-deaths.ts
+@@ -200,6 +200,8 @@ export class CharacterDeaths {
  
- /** A knee goes round the way from its hip to its ankle no faster than this (m/s, and radians a second), and one of a leg as good as straight (m out of its line) is let be: turned about, it turned its foot. From the hip it goes no faster than `swings` (m/s) at all: of a leg folded as the hips come down on its heel it went 16 cm in a 60th of a second. */
--const KNEES = { goes: 2.2, turns: 7, swings: 5, crouched: 3.2, straight: 0.03 } as const;
-+const KNEES = { goes: 2.2, turns: 7, swings: 4, crouched: 3.2, straight: 0.03 } as const;
- /** Where each knee was in the last frame, in the root's frame; null before the first. */
- export interface KneesShown {
-   at: (Vector3 | null)[];
-diff --git a/tools/animations/src/porownaj/film/film.ts b/tools/animations/src/porownaj/film/film.ts
-index f01e96fa7..0603c1830 100644
---- a/tools/animations/src/porownaj/film/film.ts
-+++ b/tools/animations/src/porownaj/film/film.ts
-@@ -24,7 +24,7 @@ if (!mixamo || !folder) throw new Error("Użycie: film.ts <katalog z Mixamo> <ka
- /** The cast's film has no original beside it: the clips are the heroine's, looked over already. */
- const SHOTS = values.obsada ? CAST_SHOTS : values.upadki ? FALL_SHOTS : HERS;
- const two = values.obsada || values.upadki;
--const COLUMNS: readonly (readonly [string, string])[] = values.upadki ? [["dzis", "dziś"], ["runda", "runda 3"], ["nowe", "runda 4"]] : ([["oryginal", "oryginał"], ["dzis", "dziś"], ["nowe", "nowe"]] as const).slice(two ? 1 : 0);
-+const COLUMNS: readonly (readonly [string, string])[] = values.upadki ? [["dzis", "dziś"], ["runda", "runda 4"], ["nowe", "runda 5"]] : ([["oryginal", "oryginał"], ["dzis", "dziś"], ["nowe", "nowe"]] as const).slice(two ? 1 : 0);
- const N = COLUMNS.length;
- const dirOf = (n: number, column: string): string => join(folder, `${String(n).padStart(2, "0")}-${column}`);
- const save = (dir: string, pictures: readonly string[]): void => {
-diff --git a/tools/animations/src/porownaj/film/shots.ts b/tools/animations/src/porownaj/film/shots.ts
-index 13690590d..033c76c4c 100644
---- a/tools/animations/src/porownaj/film/shots.ts
-+++ b/tools/animations/src/porownaj/film/shots.ts
-@@ -93,6 +93,7 @@ export const FALL_SHOTS: readonly Shot[] = [
-   { take: "upadek-kucki-prawo-tulow", who: "kaito", name: "Kaito w kucki, z prawej", from: -0.3, seconds: 2, slow: 1, camera: LEFT },
-   { take: "upadek-kucki-przod-tulow", who: "kaito", name: "Kaito w kucki, z przodu", from: -0.3, seconds: 2, slow: 1, camera: BACKWARDS },
-   { take: "upadek-kucki-prawo-tulow", who: "kaito", name: "Kaito w kucki, z prawej, 4 razy wolniej", from: -0.05, seconds: 1, slow: 4, camera: whole([-0.2, 1.2, 4], [-0.45, 0.45, 0]) },
-+  { take: "upadek-cios-przod-tulow", who: "kaito", name: "Kaito w ciosie, z przodu, 4 razy wolniej", from: -0.15, seconds: 1.2, slow: 4, camera: whole([4.4, 0.9, -0.3], [0, 0.6, -0.3]) },
- ];
- 
- /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
-diff --git a/tools/animations/src/porownaj/upadki.ts b/tools/animations/src/porownaj/upadki.ts
-index 1d3d179fd..4072415fc 100644
---- a/tools/animations/src/porownaj/upadki.ts
-+++ b/tools/animations/src/porownaj/upadki.ts
-@@ -1,13 +1,14 @@
- import type { Transform } from "../../../../packages/core/src/index.ts";
- import type { CharacterRig } from "../../../../packages/engine/src/renderer/character-rig.ts";
-+import { startSwing } from "../../../../packages/engine/src/renderer/characters.ts";
- import { noteHit } from "../../../../packages/engine/src/renderer/clips/death-clips.ts";
- import type { Go } from "./przejscia.ts";
- 
--/* Shot dead (ADR-0145 stage 5b) as the game has it, for the film (`--upadki`): from each side, in the head or the trunk, standing, walking and crouched. */
-+/* Shot dead (ADR-0145 stage 5b) as the game has it, for the film (`--upadki`): from each side, in the head or the trunk, standing, walking, crouched and in the middle of a blow. */
- 
- /** Where a hit lands on the simulation's hit boxes (`world/hitboxes.ts`): to the figure's right and ahead (m). */
- const SIDES = { przod: [0, 0.13], tyl: [0, -0.13], prawo: [0.32, 0], lewo: [-0.32, 0] } as const;
--const DOING = { stoi: {}, chod: { speed: 1.4 }, kucki: { crouch: 1 } } as const satisfies Readonly<Record<string, Partial<Transform>>>;
-+const DOING = { stoi: {}, chod: { speed: 1.4 }, kucki: { crouch: 1 }, cios: {} } as const satisfies Readonly<Record<string, Partial<Transform>>>;
- 
- /** The hit, in the take's first picture: the same one that kills. */
- const hit = (rig: CharacterRig, side: keyof typeof SIDES, head: boolean, crouched: boolean): void => {
-@@ -15,6 +16,8 @@ const hit = (rig: CharacterRig, side: keyof typeof SIDES, head: boolean, crouche
-   const [right, ahead] = SIDES[side];
-   noteHit(rig, { x: x + right, y: head ? 1.65 : 1.2, z: z + ahead + (crouched ? 0.06 : 0) }, head);
- };
-+/** The blow begins so long before the death (s): its foot is in the air, or far ahead. */
-+const BLOW = { from: -0.4, windup: 0.45, recovery: 0.22 } as const;
- const DEAD = { speed: 0, unconscious: true, dead: true } as const;
- 
- export const FALLING: readonly Go[] = (Object.keys(DOING) as (keyof typeof DOING)[]).flatMap((state) =>
-@@ -24,6 +27,7 @@ export const FALLING: readonly Go[] = (Object.keys(DOING) as (keyof typeof DOING
-       before: 2,
-       seconds: 4,
-       doing: (t, rig) => {
-+        if (rig && state === "cios" && t > BLOW.from && t < BLOW.from / 2 && !rig.swing) startSwing(rig, 0, BLOW.windup, BLOW.recovery, { own: false });
-         if (rig && t > -1e-6 && rig.dying === null) hit(rig, side, head, state === "kucki");
-         return t > -1e-6 ? DEAD : DOING[state];
-       },
+   /** Plays the falls; the finished ones of the removed go, the kept ones come to rest. */
+   update(dt: number): void {
++    // While the world stands (a pause) a falling body stays as it is: laid anew in no time, with nothing held from the frame before, its boots and hands jumped.
++    if (dt <= 0) return;
+     this.looks = LOOKS;
+     for (const [rig, left] of this.sinking) {
+       rig.root.position.y -= SINK_SPEED * Math.min(dt, left);
+diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
+index 6d336668b..4882278ec 100644
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -322,7 +322,8 @@ export class CharacterModels {
+       pressCloth(rig, d.retarget, givesAt(off, this.deps.dentReach ?? 0));
+       if (seen) this.handsHidden.delete(rig);
+       else this.handsHidden.add(rig);
+-      d.springs?.update(dt, laidOf(rig));
++      // In no time (a pause) the springs hang the cloth as its file has it: off one lying dead the coat stood up again.
++      if (dt > 0 || rig.dying === null) d.springs?.update(dt, laidOf(rig));
+       d.skirt?.update();
+       const reach = this.deps.sheetReach ?? 0;
+       d.tissue?.update(dt, off, reach);
+diff --git a/packages/engine/src/renderer/spring-bones.ts b/packages/engine/src/renderer/spring-bones.ts
+index da2b1f256..fbd24129b 100644
+--- a/packages/engine/src/renderer/spring-bones.ts
++++ b/packages/engine/src/renderer/spring-bones.ts
+@@ -131,7 +131,7 @@ const LEFT_BEHIND = 0.3;
+  * and is drawn to the thighs by `hugs` of that pull: let fall, it lay spread out 20 cm beside them.
+  */
+ const LAID = { keeps: 0.08, clear: 0.015, swings: 1.6, pulls: 1, slows: 0, hugs: 0 } as const;
+-const LAID_SKIRT: Readonly<Record<keyof typeof LAID, number>> = { keeps: 0.02, clear: 0.015, swings: 2.2, pulls: 4.5, slows: 0.2, hugs: 2 };
++const LAID_SKIRT: Readonly<Record<keyof typeof LAID, number>> = { keeps: 0.02, clear: 0.015, swings: 2.2, pulls: 4.5, slows: 0.2, hugs: 1 };
+ const SKIRT = /skirt|coat/i;
+ /** How far down on the ground a figure is (0..1), and how high that is there (m, world). */
+ export interface Laid {

@@ -1,0 +1,56 @@
+diff --git a/tools/character-preview/src/page/main.ts b/tools/character-preview/src/page/main.ts
+index 48d59f55f..db9f1b6cc 100644
+--- a/tools/character-preview/src/page/main.ts
++++ b/tools/character-preview/src/page/main.ts
+@@ -73,7 +73,7 @@ const standing = (stance: Stance) => {
+   return {
+     position: { x, y, z },
+     yaw: stance.yaw ?? 0,
+-    pitch: 0,
++    pitch: (stance as any).pitch ?? 0,
+     speed: stance.speed ?? 0,
+     ...(stance.crouch ? { crouch: stance.crouch } : {}),
+     ...(stance.air !== undefined ? { air: stance.air } : {}),
+@@ -87,6 +87,8 @@ const spawn = (who: Actor, stance: Stance): void => {
+   const at = standing(stance);
+   renderer.spawn(id, who === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", umbrella: false, cast: KEYS[who] }, at);
+   if (who === "seki") renderer.playEffect({ kind: "weapon", entityId: id, drawn: !!stance.aim, instant: true });
++  if ((stance as any).pitch !== undefined) (renderer as any).characters.deps.cameraTarget = () => id;
++  if ((stance as any).look) renderer.setAppearance(id, (stance as any).look);
+   renderer.setActivity(id, stance.activity ?? null);
+ };
+ 
+@@ -110,6 +112,7 @@ const place = async (who: Cell["who"], first = 1): Promise<void> => {
+     spawn(actor, stance);
+   }
+   await patiently("modele", () => renderer.stats.modelsLoading === 0);
++  await nap(600);
+ };
+ 
+ const walk = (steps: number): void => {
+diff --git a/tools/character-preview/src/sheets.ts b/tools/character-preview/src/sheets.ts
+index 5ed3300e2..5e378618a 100644
+--- a/tools/character-preview/src/sheets.ts
++++ b/tools/character-preview/src/sheets.ts
+@@ -295,6 +295,12 @@ export const bodiesSheet = (count: number): Sheet => {
+   };
+ };
+ 
++const A = (label: string, stance: any, steps: number, angle: number, first = true) => ({ label, camera: { from: [Math.sin(angle * Math.PI / 180) * 0.95, 1.5, Math.cos(angle * Math.PI / 180) * 0.95] as const, to: [0, 1.27, 0] as const, fov: 0.42 }, who: { seki: stance }, steps, keep: !first });
++const H = { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: { id: "hebi_jacket", tint: "jacket-hebi", attachments: [{ point: "chest", mesh: "jacket-techwear" }] } }, implants: [] };
++const TMP: Sheet[] = [
++  { width: 400, height: 320, columns: 4, daylight: 1, cells: [-1.2, -0.8, 0.8, 1.2].flatMap((p) => [20, 340].map((a, i) => A(`pitch ${p} kat ${a}`, { aim: 1, pitch: p }, i ? 0 : 34, a, i === 0))) },
++  { width: 400, height: 320, columns: 4, daylight: 1, cells: ([["stoi", { look: H }, 20], ["celuje", { look: H, aim: 1 }, 34], ["bieg", { look: H, speed: 3.5 }, 42]] as const).flatMap(([l, st, n]) => [180, 130, 230, 0].map((a, i) => A(`hebi ${l} ${a}`, st, i ? 0 : n, a, i === 0))) },
++];
+ export const SHEETS = {
+   szybki: [quick],
+   obrot: [turn],
+@@ -302,7 +308,7 @@ export const SHEETS = {
+   pozy: [poses],
+   miny: [faces],
+   glowa: [head],
+-  kolnierz: [collar],
++  kolnierz: TMP,
+   rozmowa: [talk],
+   odleglosci: [afar(3), afar(10), afar(25)],
+   szereg: [lineUp],

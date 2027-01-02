@@ -1,0 +1,29 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { ENEMY_TYPES, appearanceOfEnemy } from "@seki/core";
+import { DEG, HIPS, KNEE_L, SEKI, crouchCourse } from "./crouch-course";
+it("e", async () => {
+  const guard = process.env.V_WHO === "guard"; const out: string[] = [];
+  const c = await crouchCourse(guard ? { kind: "enemy", preset: "corpo", look: 5 } : SEKI, guard);
+  if (guard) c.stage.views.setAppearance(c.id, appearanceOfEnemy(ENEMY_TYPES.tessen_guard));
+  for (const up of process.env.V_UPS ? [true] : [false, true]) for (const ramp of [0, 0.12]) for (const late of (process.env.V_LATE ?? "0,0.05,0.1,0.15,0.2,0.3,0.5").split(",").map(Number)) {
+    const H: [number, string][] = [], K: [number, string][] = [], B: number[] = [];
+    for (const way of [0, 45, 90, 135, 180, 225, 270, 315]) for (let m = 0; m < 6; m++) {
+      for (let i = 0; i < 20 + m * 5; i++) c.step({ speed: 1.75, crouch: 1, way: way * DEG }, 1 / 60);
+      for (let i = 0; i < 50; i++) c.step({ speed: 0, crouch: up ? 1 : 0 }, 1 / 20);
+      let p: number[][] | null = null, hm = 0, km = 0, kw = ""; let bm = 0;
+      for (let i = -3; i < 54; i++) {
+        const t = i / 60; const a = Math.min(1, Math.max(0, (i + 1) / 60 / 0.22)); const crouch = up ? 1 - a : a;
+        const q = c.step({ speed: (3.5 - 1.75 * crouch) * (t < late ? 0 : ramp ? Math.min(1, (t - late) / ramp) : 1), crouch, way: way * DEG }, 1 / 60);
+        const j = [HIPS, KNEE_L, KNEE_L + 1].map((k) => [q.joints[k]!.x - c.at.x, q.joints[k]!.y, q.joints[k]!.z - c.at.z]);
+        if (p) { const g = j.map((v, n) => 100 * Math.hypot(...v.map((x, d) => x - p![n]![d]!))); hm = Math.max(hm, g[0]!); if (Math.max(g[1]!, g[2]!) > km) [km, kw] = [Math.max(g[1]!, g[2]!), `${i - Math.round(late * 60)}${g[1]! > g[2]! ? "L" : "R"}`]; }
+        if (t >= late && crouch === 1) bm = Math.max(bm, 100 * Math.min(...q.boots));
+        p = j;
+      }
+      H.push([hm, `${way}/${m}`]); K.push([km, `${way}/${m}:${kw}`]); B.push(bm);
+    }
+    const top = (x: [number, string][]): string => x.sort((a, b) => b[0] - a[0]).slice(0, 4).map(([v, n]) => `${v.toFixed(1)}@${n}`).join(" ");
+    out.push(`${up ? "up" : "down"} ${ramp} ${late}: hips ${top(H)} | knee (>7: ${K.filter(([v]) => v > 7).length}/48) ${top(K)} | but ${Math.max(...B).toFixed(1)}`);
+  }
+  writeFileSync(process.env.V_OUT!, out.join("\n") + "\n"); c.close();
+}, 400_000);

@@ -1,5 +1,5 @@
 - feat/adr0132-e14j-dobycie: b596d254fd14c14d796fb29d6ee14183954de181, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
 - feat/adr0147-nowy-hud: 6561a0cc8149dea6dee124216ec28a4f7a92dd67, worktree hud, odtworzenie: git fetch <plik> feat/adr0147-nowy-hud:feat/adr0147-nowy-hud
-- feat/adr0145-5a-kucanie: 9e2f06f77853018c6b4c4b38379d7e023efbfaf8, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
-- feat/adr0132-ubranie-do-ciala: 1fccb655bef768d03f7464c2c3d8101ec9dfede3, worktree ubranie-do-ciala, odtworzenie: git fetch <plik> feat/adr0132-ubranie-do-ciala:feat/adr0132-ubranie-do-ciala
-- feat/adr0145-5b-upadki: 3818b2a40bac1fe5db669dc078cbcd60f65334d8, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki
+- feat/adr0145-5a-kucanie: a45f73867813d583a27b4d1fae8794aa79722d7c, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
+- feat/adr0132-ubranie-do-ciala: da6722939b34e06b48c2d9fe399f57124d00b261, worktree ubranie-do-ciala, odtworzenie: git fetch <plik> feat/adr0132-ubranie-do-ciala:feat/adr0132-ubranie-do-ciala
+- feat/adr0145-5b-upadki: 38023e800f6560964a7eb947244235f83897f784, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki

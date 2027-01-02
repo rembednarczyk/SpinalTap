@@ -1,0 +1,68 @@
+import type { EntityId } from "@seki/core";
+// @ts-expect-error node
+import { appendFileSync } from "node:fs";
+import { afterAll, expect, it } from "vitest";
+import { Matrix, type Mesh, Vector3, VertexBuffer } from "../src/babylon";
+import { setWeaponDrawn } from "../src/renderer/characters";
+import { toonSourceOf } from "../src/renderer/model-library";
+import { armScene } from "./arm-scene";
+import { pressedIn } from "./dented";
+import { posesOf } from "./cloth-left";
+import { plainWeights, DENT_FLAG, DENT_SCALE } from "../src/npr/cloth-dent";
+declare const process: { env: Record<string, string | undefined> };
+const scene = armScene();
+afterAll(() => scene.stage.scene.getEngine().dispose());
+const V = (a: ArrayLike<number>, v: number): number[] => [a[v * 3]!, a[v * 3 + 1]!, a[v * 3 + 2]!];
+it("probe", async () => {
+  const d = await scene.dressed("seki", 999);
+  setWeaponDrawn(d.rig, true, true);
+  const top = d.meshes.find((m) => toonSourceOf(m)?.source.part === "torso") as Mesh;
+  const at = top.getVerticesData(VertexBuffer.PositionKind)!, idx = top.getIndices()!;
+  const [bones, raw] = [top.getVerticesData(VertexBuffer.MatricesIndicesKind)!, top.getVerticesData(VertexBuffer.MatricesWeightsKind)!];
+  const w = plainWeights(raw);
+  const room = (v: number) => { const s = raw[v*4]!+raw[v*4+1]!+raw[v*4+2]!+raw[v*4+3]!; return s > 1.5 ? (s - DENT_FLAG) / DENT_SCALE : 0; };
+  const key = (v: number) => V(at, v).map((c) => Math.round(c * 1e5)).join();
+  const first = new Map<string, string>(); const find = (k: string): string => { while (first.get(k)! !== k) k = first.get(k)!; return k; };
+  for (const v of idx) if (!first.has(key(v))) first.set(key(v), key(v));
+  for (let t = 0; t < idx.length; t += 3) for (const k of [1, 2]) first.set(find(key(idx[t + k]!)), find(key(idx[t]!)));
+  const pieces = new Map<string, number[]>();
+  for (let t = 0; t < idx.length; t += 3) { const k = find(key(idx[t]!)); (pieces.get(k) ?? pieces.set(k, []).get(k)!).push(t); }
+  const lines: string[] = [];
+  const isShirt = (ts: number[]) => { const ps = ts.flatMap((t) => [0,1,2].map((k) => V(at, idx[t+k]!))); const mx = Math.max(...ps.map((p) => p[0]!)), my = Math.max(...ps.map((p) => p[1]!)), mz = Math.min(...ps.map((p) => p[2]!)); return mx > .07 && mx < .09 && my > 1.28 && my < 1.31 && mz < -.12; };
+  const shirt = [...pieces.values()].filter(isShirt).flat(); const set = new Set(shirt);
+  lines.push(`shirt tris ${shirt.length} of ${idx.length / 3}, pieces ${[...pieces.values()].filter(isShirt).length}`);
+  const coat = Array.from({ length: idx.length / 3 }, (_, i) => i * 3).filter((t) => !set.has(t));
+  const ahead = (p: ArrayLike<number>, x: number, y: number): number => { let best = Infinity;
+    for (const t of coat) { const [a, b, c] = [0,1,2].map((k) => idx[t + k]! * 3) as [number, number, number];
+      const [x1,y1,x2,y2,x3,y3] = [p[a]!,p[a+1]!,p[b]!,p[b+1]!,p[c]!,p[c+1]!];
+      const dd = (y2-y3)*(x1-x3)+(x3-x2)*(y1-y3); if (Math.abs(dd)<1e-12) continue;
+      const u = ((y2-y3)*(x-x3)+(x3-x2)*(y-y3))/dd, v = ((y3-y1)*(x-x3)+(x1-x3)*(y-y3))/dd;
+      if (u<0||v<0||u+v>1) continue; best = Math.min(best, u*p[a+2]!+v*p[b+2]!+(1-u-v)*p[c+2]!); } return best; };
+  const samples = (p: ArrayLike<number>) => shirt.flatMap((t) => { const q = [0,1,2].map((k) => V(p, idx[t+k]!)); const m = (s: number[][]) => [0,1,2].map((a) => s.reduce((o, c) => o + c[a]!, 0) / s.length); return [q[0]!, q[1]!, q[2]!, m(q), m(q.slice(0,2)), m(q.slice(1)), m([q[0]!, q[2]!])]; });
+  const bind = samples(at).map((s) => s[2]! - ahead(at, s[0]!, s[1]!));
+  const under = bind.map((o) => o > 0.0005 && o < .06);
+  lines.push(`under ${under.filter(Boolean).length} of ${bind.length}; bind gaps p10 ${(bind.filter((_, i) => under[i]).sort((a,b)=>a-b)[Math.floor(under.filter(Boolean).length*.1)]!*1000).toFixed(1)}`);
+  const ids = top.skeleton!.bones.map((b, i) => [b.name.replace(/.*J_Bip_/, ""), i] as const);
+  const chest = ids.find(([n]) => n === "C_UpperChest")![1];
+  for (const dents of [true, false]) for (const pitch of [0, -1.2, -1, -.8, -.5, 0, .5, .8, 1, 1.2]) {
+    scene.go(d, { with: { aim: 1, pitch } }, 40);
+    const poses = posesOf(top, top.skeleton!);
+    const back = poses[chest]!.clone().invert();
+    const toMesh = top.getWorldMatrix().clone().invert();
+    const posed = new Float64Array(at.length);
+    for (const v of new Set(Array.from(idx))) { const p = Vector3.FromArray(at, v * 3), o = Vector3.Zero();
+      for (let k = v*4; k < v*4+4; k++) if (w[k]! > 0) o.addInPlace(Vector3.TransformCoordinates(p, poses[bones[k]!]!).scaleInPlace(w[k]!));
+      const r = dents ? Vector3.TransformCoordinates(pressedIn(top, Vector3.TransformCoordinates(o, top.getWorldMatrix()), room(v)), toMesh) : o;
+      Vector3.TransformCoordinates(r, back).toArray(posed as never, v * 3); }
+    const s = samples(posed); const out = s.map((q, i) => under[i] ? ahead(posed, q[0]!, q[1]!) - q[2]! : 0).map((o) => Number.isFinite(o) ? o : 0);
+    const worst = out.map((o, i) => [o, i] as const).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([o, i]) => `${(o*1000).toFixed(1)}@${samples(at)[i]!.map((c) => (c*1000).toFixed(0)).join(",")}`);
+    lines.push(`dents ${dents} pitch ${pitch}: over>1mm ${out.filter((o) => o > .001).length} max ${worst.join("  ")}`);
+  }
+  // The weights: of shirt points and of the jacket over them.
+  const say = (v: number) => [0,1,2,3].filter((k) => w[v*4+k]! > .01).map((k) => `${ids[bones[v*4+k]!]![0]} ${w[v*4+k]!.toFixed(2)}`).join(" ");
+  const seen = new Set<string>();
+  for (const t of shirt) for (const k of [0,1,2]) { const v = idx[t+k]!; const p = V(at, v); if (p[2]! > -.03 || seen.has(key(v))) continue; seen.add(key(v));
+    let best = -1, bd = .03; for (const c of coat) for (const j of [0,1,2]) { const u = idx[c+j]!; const q = V(at, u); const dd = Math.hypot(q[0]!-p[0]!, q[1]!-p[1]!, q[2]!-p[2]!); if (dd < bd) { bd = dd; best = u; } }
+    lines.push(`${p.map((c) => (c*1000).toFixed(0)).join(",")} room ${(room(v)*1000).toFixed(0)} [${say(v)}] coat ${best < 0 ? "-" : `${V(at,best).map((c) => (c*1000).toFixed(0)).join(",")} room ${(room(best)*1000).toFixed(0)} [${say(best)}]`}`); }
+  appendFileSync(process.env.P_OUT!, lines.join("\n") + "\n"); expect(1).toBe(1);
+}, 200000);

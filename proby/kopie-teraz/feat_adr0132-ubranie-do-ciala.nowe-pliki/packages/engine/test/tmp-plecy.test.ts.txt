@@ -1,0 +1,99 @@
+// @ts-expect-error The engine is typed for the browser; the tests read the files off disk.
+import { readFileSync, appendFileSync } from "node:fs";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import type { AppearanceDescriptor } from "@seki/core";
+import { GARMENT_CATALOG } from "@seki/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { type AbstractMesh, type Mesh, MeshBuilder, Scene, Vector3, VertexBuffer } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { buildCivilian, buildHeroine } from "../src/renderer/characters";
+import { GarmentAssets, bodySurfaceOf } from "../src/renderer/garment-assets";
+import { BodyGrid, GARMENT_LIFT, TRANSFER_FULL, fitGarment } from "../src/renderer/garment-fit";
+import { activityJoints } from "../src/renderer/activity-poses";
+import { applyActivityPose } from "../src/renderer/activity-rig";
+import { Loadouts } from "../src/renderer/loadout";
+import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+import { DentRows, clothSkeletons } from "../src/renderer/cloth-room";
+import { readFigure } from "../src/renderer/upper-fit";
+import { plainWeights } from "../src/npr/cloth-dent";
+import { HumanoidRetarget } from "../src/renderer/model-rig";
+import { WeaponMounts } from "../src/renderer/weapon-mount";
+
+const read = readFileSync as (u: URL | string) => Uint8Array;
+declare const process: { env: Record<string,string|undefined> };
+
+/** The game's model and garment files, served from disk to `fetch`. */
+const serve = (): void => {
+  vi.stubGlobal("fetch", (url: string) => {
+    const path = url.replace(/^\.\//, "");
+    const b = process.env.P_VRM && path==='seki.vrm' ? read(process.env.P_VRM) : read(new URL(`../../app/public/${path.startsWith("garments/") ? path : `models/${path}`}`, import.meta.url));
+    return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
+  });
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+/** The look of a Hebi ganger: the Hebi jacket (the techwear jacket in the gang's green) and cargo trousers. */
+const HEBI: AppearanceDescriptor = {
+  weapons: { primary: null, secondary: null, melee: null, active: "secondary" },
+  garments: { torso: GARMENT_CATALOG.hebi_jacket.look, legs: GARMENT_CATALOG.cargo_pants.look },
+  implants: [],
+};
+const PLAIN: AppearanceDescriptor = { ...HEBI, garments: { legs: GARMENT_CATALOG.cargo_pants.look } };
+
+const tops = (meshes: readonly AbstractMesh[]) => meshes.filter((m) => toonSourceOf(m)?.source.garment === "torso");
+
+/** A cast file dressed over a rig as the game does it, wearing a look. */
+const dress = async (file: string, look: AppearanceDescriptor, ready: (meshes: readonly AbstractMesh[]) => void = () => {}) => {
+  serve();
+  const scene = new Scene(new NullEngine());
+  const materials = new ToonMaterials(scene);
+  const library = new ModelLibrary(scene, materials);
+  const loadouts = new Loadouts(scene, materials, new WeaponMounts(library), () => {});
+  const model = await library.instantiate({ url: file }, "c");
+  ready(model.meshes);
+  const rig = file === "seki.vrm" ? buildHeroine(scene, materials, "r") : buildCivilian(scene, materials, "r", false);
+  const retarget = HumanoidRetarget.create(rig, model.root, model.prefix)!;
+  loadouts.set(rig, look, "c");
+  loadouts.setModel(rig, { retarget, meshes: model.meshes });
+  await loadouts.dress.settled();
+  const jacket = scene.getMeshByName("c-jacket-techwear") as Mesh | null;
+  return { scene, loadouts, rig, model, jacket };
+};
+
+
+it("probe", async () => {
+  const files = (process.env.P_WHO ?? "seki.vrm").split(",");
+  for (const file of files) {
+  const { scene, jacket } = await dress(file, HEBI);
+  const jp = jacket!.getVerticesData(VertexBuffer.PositionKind)!, ji = jacket!.getIndices()!;
+  const zOf = (x: number, y: number): number => {
+    let best = -Infinity;
+    for (let t = 0; t < ji.length; t += 3) {
+      const [a,b,c] = [ji[t]!*3, ji[t+1]!*3, ji[t+2]!*3];
+      const [x1,y1,x2,y2,x3,y3] = [jp[a]!,jp[a+1]!,jp[b]!,jp[b+1]!,jp[c]!,jp[c+1]!];
+      const d = (y2-y3)*(x1-x3)+(x3-x2)*(y1-y3); if (Math.abs(d)<1e-12) continue;
+      const u = ((y2-y3)*(x-x3)+(x3-x2)*(y-y3))/d, v = ((y3-y1)*(x-x3)+(x1-x3)*(y-y3))/d;
+      if (u<0||v<0||u+v>1) continue;
+      best = Math.max(best, u*jp[a+2]!+v*jp[b+2]!+(1-u-v)*jp[c+2]!);
+    }
+    return best;
+  };
+  for (const m of scene.meshes.filter((m) => m.name.endsWith("-rest"))) {
+    const p = m.getVerticesData(VertexBuffer.PositionKind)!, ix = m.getIndices()!;
+    let n = 0, out: string[] = [];
+    for (let t = 0; t < ix.length; t += 3) {
+      const q = [0,1,2].map((k) => [0,1,2].map((a) => p[ix[t+k]!*3+a]!));
+      const c = [0,1,2].map((a) => (q[0]![a]!+q[1]![a]!+q[2]![a]!)/3);
+      if (c[2]! < 0.03 || c[1]! < 1.0 || Math.abs(c[0]!) > 0.16) continue;
+      const over = [...q, c, [0,1,2].map((a)=>(q[0]![a]!+q[1]![a]!)/2), [0,1,2].map((a)=>(q[1]![a]!+q[2]![a]!)/2), [0,1,2].map((a)=>(q[0]![a]!+q[2]![a]!)/2)].map((s) => s[2]! - zOf(s[0]!, s[1]!));
+      if (over.every((o) => o === Infinity)) continue;
+      n++;
+      out.push(`${q.map((s)=>s.map((v)=>(v*1000).toFixed(0)).join(",")).join(" | ")} over ${over.map((o)=>(o*1000).toFixed(1)).join(" ")}`);
+    }
+    appendFileSync(process.env.P_OUT!, [file, m.name, ix.length/3, "behind under jacket:", n].join(" ") + "\n" + out.join("\n") + "\n");
+  }
+  }
+}, 60000);

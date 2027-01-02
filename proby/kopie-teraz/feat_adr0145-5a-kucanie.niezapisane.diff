@@ -1,117 +1,46 @@
-diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
-index cdd82ab04..36cfb9f6b 100644
---- a/packages/engine/src/renderer/clips/body-pose.ts
-+++ b/packages/engine/src/renderer/clips/body-pose.ts
-@@ -24,7 +24,7 @@ import { turnFrame } from "./turn-clips";
- import { keepPelvis, poseUpper } from "./upper-clips";
- import { BODY_CLIPS } from "./body-clips.generated";
- import { type BodyFrame, sampleBody } from "./body-sample";
--import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-+import { RIG_LEG, clipShare, poseLeg, turnTowards } from "./leg-pose";
- import { easeCuts, kneelsNow, stopsNow } from "./cut-blow";
- import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
- import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
-@@ -329,7 +329,7 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
-   const up = low > 0 ? Math.max(0, footUnder(rig)) * low : 0;
-   rig.body.position.y += up;
-   // Under way, the hips and the boots are as high as the walk has them (`crouch-tread.ts`).
--  treadCrouched(rig, dt, goesOver(rig) || low <= 0 ? 0 : stands, kneelShown(rig), up, c);
-+  treadCrouched(rig, dt, goesOver(rig) || low <= 0 ? 0 : stands, kneelShown(rig), clipShare(rig, speed) <= 0, up, c);
-   if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
-   return x;
- };
 diff --git a/packages/engine/src/renderer/clips/crouch-tread.ts b/packages/engine/src/renderer/clips/crouch-tread.ts
-index c56925754..33fe0eb68 100644
+index bc8b33971..dcf75c94b 100644
 --- a/packages/engine/src/renderer/clips/crouch-tread.ts
 +++ b/packages/engine/src/renderer/clips/crouch-tread.ts
-@@ -4,6 +4,7 @@ import type { CharacterRig } from "../character-rig";
- import { solesOf } from "../soles";
- import { tipToes } from "../toes-up";
- import { type Over, treadOf } from "./crouch-feet";
-+import { hipsShown } from "./cut-blow";
- import { ankleOf, ankleTipped, bootLow, footUnder, hipOf, hipsAt, kneeBends, moveAnkle, settle } from "./ground";
- import { turnTowards } from "./leg-pose";
- import { rotationOf } from "./pose-lay";
-@@ -65,19 +66,38 @@ const turned = (a: Bend, b: Bend, low: number): number => {
+@@ -66,17 +66,19 @@ const turned = (a: Bend, b: Bend, low: number): number => {
    return between(a.way, b.way, Math.abs(grows) < 1e-3 ? low : Math.log(1 + grows * low) / Math.log(1 + grows));
  };
  
-+/** Off from a stand half way down into the crouch the hips are on their way to the walk's height for so long (s). */
-+const COMES = 0.3;
-+const smooth = (k: number): number => k * k * (3 - 2 * k);
-+/** A figure off from a stand: how far on its way to the walk's height (0..1), and how high its hips were there and how far down on the knee it was. */
-+const offs = new WeakMap<CharacterRig, { gone: number; high: number; knelt: number }>();
-+/** How high the hips are shown from there on, as the walk has them `high`, and how much of the way they have gone: off the knee all of it, that is the kneel's to give way. */
-+const comesDown = (rig: CharacterRig, dt: number, still: boolean, kneel: number): { readonly come: number; readonly from: number } => {
-+  const o = offs.get(rig) ?? { gone: 1, high: 0, knelt: 1 };
-+  offs.set(rig, o);
-+  if (still) [o.gone, o.knelt] = [0, kneel];
-+  else {
-+    if (o.gone === 0) o.high = hipsShown(rig);
-+    o.gone = Math.min(1, o.gone + dt / COMES);
-+  }
-+  return { come: between(o.knelt ** 2, 1, smooth(o.gone)), from: o.high };
-+};
-+
- const to = new Vector3();
- const hip = new Vector3();
- /**
-  * Puts the hips as high as the walk has them and the boots as far off the ground, `w` of what the legs have of it. Up from the knee (`kneel`, 0..1, how
-  * far down on it she still is) the walk has the rest only.
-  */
--export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: number, up = 0, crouch = 1): void => {
-+export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: number, still: boolean, up = 0, crouch = 1): void => {
-+  const { come, from: stood } = comesDown(rig, dt, still, kneel);
-   const s = treadOf(rig);
-   if (!s) return;
-   const stands = s.w * w;
-   const k = stands * (1 - kneel);
-   const low = s.over?.low ?? 1;
--  const from = s.over && stands >= 1e-3 ? uprightOf(rig, s.over, crouch, up) : null;
-+  // Off from a stand nothing has been laid of an upright walk yet: the legs go over to the crouched one from where they stood.
-+  const from = s.over && stands >= 1e-3 && come >= 1 ? uprightOf(rig, s.over, crouch, up) : null;
-   s.tipped = Math.max(k * low, s.tipped - dt / TIP_GOES);
-   s.w = 0;
-   tipToes(rig, s.feet.tip, s.tipped);
-@@ -86,7 +106,7 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
-   const leg = soles.feet[0].thigh + soles.feet[0].shin.length();
-   const flat = (soles.feet[0].ankle + soles.feet[1].ankle) / 2;
-   const high = s.feet.high * leg + flat;
--  rig.body.position.y += ((from ? between(from.hips, high, sinks(low)) : high) - hipsAt(rig)) * k;
-+  rig.body.position.y += ((from ? between(from.hips, high, sinks(low)) : between(stood, high, come)) - hipsAt(rig)) * k;
-   const deep = (side: 0 | 1): number => (from ? Math.min(0, from.boots[side]) * (1 - low) : 0);
-   for (const side of [0, 1] as const) {
-     const { thigh, shin } = soles.feet[side];
-@@ -99,8 +119,14 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
-       const walks = s.feet.lift[side] * leg + ankleTipped(rig, side, s.feet.tip[side]);
-       goes.y = from ? between(from.ankles[side], walks, sinks(low)) : walks;
-       goes.subtractToRef(hip, to);
--      const far = to.length() / (thigh + shin.length());
--      to.scaleInPlace(reach(far, from ? straightest(from.far[side], low) : 0) / far).addInPlace(hip);
-+      const whole = thigh + shin.length();
-+      const far = to.length() / whole;
-+      const goesTo = reach(far, from ? straightest(from.far[side], low) : 0);
-+      // Under hips still on their way down a foot too far off steps nearer: left off the ground, it had them drop for it.
-+      const near = come < 1 && far > goesTo ? Math.sqrt(Math.max(0, (goesTo * whole) ** 2 - to.y ** 2)) / Math.hypot(to.x, to.z) : 0;
-+      if (near > 0) to.set(to.x * near, to.y, to.z * near);
-+      else to.scaleInPlace(goesTo / far);
-+      to.addInPlace(hip);
-       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k), 0, way);
-     }
-     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
-diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index 70cd45f40..2b7c75d6c 100644
---- a/packages/engine/src/renderer/clips/cut-blow.ts
-+++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -233,6 +233,11 @@ export const calmOver = (rig: CharacterRig, most: number): void => {
-   keep(rig, s.nodes, s.last);
-   s.full = keepFull(rig);
- };
-+/** How high its hips were last shown (m). */
-+export const hipsShown = (rig: CharacterRig): number => {
-+  const at = jointsIn(stateOf(rig).nodes, stateOf(rig).last, stateOf(rig).at[1]);
-+  return (at[7]! + at[10]!) / 2;
-+};
- /** How much of a pose that gives way calmly still shows (0..1). */
- export const calmLeft = (rig: CharacterRig): number => {
-   const cut = states.get(rig)?.cut;
+-/** Off from a stand, half way down into the crouch or up out of it, the hips are on their way to the walk's height for so long (s). */
++/** Off from a stand half way down into the crouch the hips are on their way to the walk's height for so long (s), and its legs to their steps, if it was not down on the knee as far as this (0..1) yet. */
+ const COMES = 0.5;
+-/** And its legs for so long, if it was not down on the knee as far as this (0..1) yet. */
+ const LEGS = 0.2;
+ const DOWN = 0.99;
++/** Off half way up, no further down than this any more (0..1), both are on their way up for so long (s). */
++const RISES = 0.3;
++const RISEN = 0.6;
+ const smooth = (k: number): number => k * k * (3 - 2 * k);
+ interface Off {
+   /** How far on its way from the stand it is (0..1); over once it is all the way down in the walk too. */
+   gone: number;
+   over: boolean;
+-  /** How high its hips were shown in the stand, how far down on the knee it was, and whether it was on its way up. */
++  /** How high its hips were shown in the stand, how far down on the knee it was, and whether it was well on its way up. */
+   high: number;
+   knelt: number;
+   rises: boolean;
+@@ -91,11 +93,13 @@ const goesOff = (rig: CharacterRig, dt: number, still: boolean, kneel: number, c
+   offs.set(rig, o);
+   if (still) Object.assign(o, { gone: 0, over: false, knelt: kneel, rises: false });
+   else if (!o.over) {
+-    if (o.gone === 0) [o.high, o.rises] = [hipsShown(rig), crouch < o.crouch];
+-    if (o.gone === 0) o.low = o.rises ? 1 : 0;
+-    // A leg that stood nearly straight has its knee 10 cm ahead for the first centimetre it bends: more slowly out of the stand.
+-    if (o.gone === 0 && crouch > 0 && (o.rises || o.knelt < DOWN)) easeOver(rig, LEGS);
+-    o.gone = Math.min(1, o.gone + dt / COMES);
++    if (o.gone === 0) {
++      const up = crouch < o.crouch;
++      Object.assign(o, { high: hipsShown(rig), rises: up && crouch < RISEN, low: up ? 1 : 0 });
++      // A leg that stood nearly straight has its knee 10 cm ahead for the first centimetre it bends: more slowly out of the stand.
++      if (crouch > 0 && (o.rises || (!up && o.knelt < DOWN))) easeOver(rig, o.rises ? RISES : LEGS);
++    }
++    o.gone = Math.min(1, o.gone + dt / (o.rises ? RISES : COMES));
+     o.low = Math.max(o.low, low);
+     o.over = o.gone === 1 && (low === 1 || low === 0);
+   }
