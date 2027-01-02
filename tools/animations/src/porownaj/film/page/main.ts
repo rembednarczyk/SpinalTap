@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import type { EntityId, Transform, ViewDescriptor } from "../../../../../../packages/core/src/index.ts";
+import { type AppearanceDescriptor, ENEMY_TYPES, type EntityId, type Transform, type ViewDescriptor, WEAPON_CATALOG, appearanceOfEnemy } from "../../../../../../packages/core/src/index.ts";
 import { Quaternion } from "../../../../../../packages/engine/src/babylon.ts";
 import { BabylonRenderer, Stage } from "../../../../../../packages/engine/src/index.ts";
 import { setWeaponDrawn } from "../../../../../../packages/engine/src/renderer/character-animation.ts";
@@ -12,6 +12,7 @@ import type { CharacterRig } from "../../../../../../packages/engine/src/rendere
 import { BODY_CLIPS } from "../../../../../../packages/engine/src/renderer/clips/body-clips.generated.ts";
 import type { BodyClip } from "../../../../../../packages/engine/src/renderer/clips/body-clip.ts";
 import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips/body-sample.ts";
+import { CROUCHING } from "../../kucanie.ts";
 import { GOES, type Go } from "../../przejscia.ts";
 import { FISTS, TAKES, UNARMED } from "../../takes.ts";
 import type { Skin } from "../xbot.ts";
@@ -34,7 +35,11 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
 
 /** Whom a shot is of, as the game has them come. */
 const viewOf = (who?: string): ViewDescriptor =>
-  (!who ? { kind: "heroine" } : who === "ganger" || who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)), body: Number(who.slice(4)) % 2 ? "man" : "woman" } : { kind: "npc", preset: "civilian", cast: who }) as ViewDescriptor;
+  (!who ? { kind: "heroine" } : who === "guard" ? { kind: "enemy", preset: "corpo", look: 5 } : who === "ganger" || who === "corpo" ? { kind: "enemy", preset: who, look: 5 } : who.startsWith("look") ? { kind: "npc", preset: "civilian", look: Number(who.slice(4)), body: Number(who.slice(4)) % 2 ? "man" : "woman" } : { kind: "npc", preset: "civilian", cast: who }) as ViewDescriptor;
+
+/** What they hold: a guard his own gun and clothes, Seki with a gun her pistol. */
+const wornBy = (shot: Shot, take: Go): AppearanceDescriptor =>
+  shot.who === "guard" ? appearanceOfEnemy(ENEMY_TYPES.tessen_guard) : take.armed ? { ...UNARMED, weapons: { ...UNARMED.weapons, secondary: WEAPON_CATALOG.unity9.look, active: "secondary" } } : take.fists ? FISTS : UNARMED;
 
 /** How far the body goes round a joint (m): the skull with its hair round the head's, the skirt and the apron round a thigh's, the palm and the boot round the rest. */
 const roundOf = (joint: string): number => (joint.endsWith("C_Head") ? 0.27 : /_(UpperLeg|LowerLeg)$/.test(joint) ? 0.16 : 0.09);
@@ -53,25 +58,29 @@ const game = async (models: object) => {
   let id = 0;
   /** Pictures of a shot from its first, and where the original is at each; `outline`: no pictures, but where the joints are at each. */
   return async (shot: Shot, outline = false): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[]; readonly joints: Round[] }> => {
-    const take: Go = [...TAKES, ...GOES].find((x) => x.name === shot.take)!;
+    const take: Go = [...TAKES, ...GOES, ...CROUCHING].find((x) => x.name === shot.take)!;
     if (id > 0) renderer.despawn(id, "unloaded");
     id++;
     random = 1;
+    let x = 0;
     let z = -(take.before + shot.from) * (take.doing(-1).speed ?? 0);
-    const at = (t: number): Transform => ({ position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed: 0, ...take.doing(t, rigOf(id)) }) as Transform;
+    const at = (t: number): Transform => ({ position: { x, y: 0, z }, yaw: 0, pitch: 0, speed: 0, ...take.doing(t, rigOf(id)) }) as Transform;
     renderer.spawn(id, viewOf(shot.who), at(-take.before));
-    renderer.setAppearance(id, take.fists ? FISTS : UNARMED);
+    renderer.setAppearance(id, wornBy(shot, take));
     await patiently("model", () => renderer.stats.modelsLoading === 0);
     const rig = rigOf(id);
-    if (!take.fists) setWeaponDrawn(rig, false, true);
+    if (!take.fists) setWeaponDrawn(rig, take.armed ?? false, true);
     const aim = (): void => {
-      const point = ([x, y, back]: Place) => ({ x, y, z: z + back });
+      const point = ([aside, y, back]: Place) => ({ x: x + aside, y, z: z + back });
       renderer.rig.setReferenceView(point(shot.camera.from), point(shot.camera.to));
       renderer.frame(0);
       renderer.rig.camera.fov = shot.camera.fov;
     };
     const step = (t: number, dt: number): void => {
-      z += (take.doing(t).speed ?? 0) * dt;
+      const { speed = 0, yaw = 0 } = take.doing(t);
+      const way = take.way ? yaw + take.way(t) : 0;
+      x += Math.sin(way) * speed * dt;
+      z += Math.cos(way) * speed * dt;
       renderer.updateTransform(id, at(t));
       renderer.frame(dt);
     };

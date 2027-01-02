@@ -152,5 +152,5 @@ const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<
   const hip = (side === 0 ? rig.legL : rig.legR).position.applyRotationQuaternion(rotationOf(rig.body)).addInPlace(rig.body.position);
   turnLeg(rig, side, to.subtractInPlace(hip).normalize(), c.knee * w);
   // Carried, the boot behind the knee is no more stood on its toes.
-  if (side === 1) putOnToes(rig, onToes(rig) * (1 - Math.min(1, 2 * c.up) * w));
+  if (side === 1) putOnToes(rig, onToes(rig) * (1 - c.up * w));
 };

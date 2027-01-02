@@ -71,6 +71,21 @@ export const CAST_SHOTS: readonly Shot[] = [
   ...of("setsuko", "Setsuko", [WALK, RUN, GETS_UP]),
 ];
 
+/** About crouched in every direction and round on the spot (`--kucanie`, ADR-0145 stage 5a), two columns: as the game plays it, the hard places four times slower. */
+const QUARTER = whole([2.5, 1.5, 2.7], [0, 0.6, 0]);
+const BESIDE = whole([3.6, 1.35, 0], [0, 0.6, 0]);
+export const CROUCH_SHOTS: readonly Shot[] = [
+  { take: "kucki-osiem", name: "osiem kierunków po kolei, tempo gry", from: 0, seconds: 12, slow: 1, camera: QUARTER },
+  { take: "kucki-osiem", name: "osiem kierunków po kolei, z boku", from: 0, seconds: 12, slow: 1, camera: BESIDE },
+  { take: "kucki-zmiana-boki", name: "prawo, lewo, prawo w pół kroku, 4 razy wolniej", from: 0.6, seconds: 1.4, slow: 4, camera: QUARTER },
+  { take: "kucki-zmiana-przod-tyl", name: "przód, tył, przód w pół kroku, 4 razy wolniej", from: 0.6, seconds: 1.4, slow: 4, camera: BESIDE },
+  { take: "kucki-obrot", name: "obrót: 20 i z powrotem, 90 w prawo i w lewo, 180", from: 0, seconds: 8, slow: 1, camera: QUARTER },
+  { take: "kucki-obrot-90", name: "obrót o 90 stopni, 4 razy wolniej", from: 0.1, seconds: 1.3, slow: 4, camera: BESIDE },
+  { take: "kucki-w-dol-i-w-gore", name: "kucnięcie, krok w bok, wstanie", from: -0.2, seconds: 6, slow: 1, camera: BESIDE },
+  { take: "kucki-celowanie", name: "celowanie w kucki: boki, skos, obrót", from: 0, seconds: 6.4, slow: 1, camera: QUARTER },
+  { take: "kucki-straznik", who: "guard", name: "strażnik: cztery kierunki i obrót", from: 0, seconds: 7, slow: 1, camera: whole([2.9, 1.6, 3.1], [0, 0.65, 0]) },
+];
+
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
 export type Round = readonly [x: number, y: number, z: number, r: number];
 /** How much of the picture's half the figure fills at most, across and up: the captions are over and under it. */
