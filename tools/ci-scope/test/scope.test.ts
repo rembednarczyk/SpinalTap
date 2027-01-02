@@ -128,6 +128,7 @@ describe("CI scope of a pull request (ADR-0046)", () => {
       expect(scope([f], TESTS), f).toMatchObject({ code: false, models: false });
       expect(scope([f, "packages/engine/src/renderer/arm-mesh.ts"], TESTS), f).toMatchObject({ code: true, models: false });
       expect(pushScope([f]), f).toMatchObject({ code: false, models: false });
+      expect(pushScope([f, "packages/engine/src/renderer/arm-mesh.ts"]), f).toMatchObject({ code: true, models: false });
     }
   });
 
