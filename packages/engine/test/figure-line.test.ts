@@ -43,6 +43,12 @@ describe("a figure's line", () => {
     expect(strip(2)).toBe(1);
     expect(strip(2, { long: false, city: true })).toBe(1);
   });
+  it("is whole on the tip of a lock before the sky, which has a figure's mark and no depth", () => {
+    const tip = (wide: number, d: number) => keeps((x, y) => (x > 0 || x <= -wide || y !== 0 ? { d } : { d: 2 }));
+    expect([1, 2, 3].map((wide) => tip(wide, 0))).toEqual([1, 1, 1]);
+    // Any depth at all is a figure's.
+    expect([1, 2].map((wide) => tip(wide, 0.5))).toEqual([0, 0]);
+  });
   it("goes on two pixels each way to be a hem's", () => {
     const hem = (up: number, down: number) => keeps((x, y) => (x > 0 ? { d: 2.5, n: SIDE } : x > -2 && y <= up && y >= -down ? { d: 2 } : { d: 2.5, n: SIDE }));
     expect([hem(2, 2), hem(1, 2), hem(2, 1)]).toEqual([1, 0, 0]);
