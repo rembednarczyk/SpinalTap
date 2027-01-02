@@ -241,6 +241,8 @@ importers:
 
   tools/dowod: {}
 
+  tools/dzwieki: {}
+
   tools/flora: {}
 
   tools/gates: {}

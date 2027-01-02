@@ -7,6 +7,7 @@
       "why": "the maps' citations `path:line symbol`, and the choice of tests itself, checked on this tree"
     },
     { "reads": "^(packages|tools)/[^/]+/test/.*\\.test\\.tsx?$|^tools/test-time/data/", "tests": ["tools/test-time/test/split.test.ts", "tools/test-time/test/coverage.test.ts", "tools/test-related/test/readers.test.ts"], "why": "list every test file" },
+    { "reads": "^packages/[^/]+/src/.*\\.tsx?$", "tests": ["tools/dzwieki/test/proba.test.ts"], "why": "no source of the game imports the sound generator's trial (ADR-0146)" },
     {
       "reads": "^packages/[^/]+/(src/.*\\.tsx?|package\\.json)$",
       "tests": [
