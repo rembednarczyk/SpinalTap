@@ -82,42 +82,42 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok nogi, ile w dół",
+      "nazwa": "bok nogi: ile w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "FALL = 16, 42, 28 ",
       "zamiana": "FALL = 8, 42, 28 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok nogi, ile w górę",
+      "nazwa": "bok nogi: ile w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "FALL = 16, 42, 28 ",
       "zamiana": "FALL = 24, 42, 28 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok nogi, początek w dół",
+      "nazwa": "bok nogi: początek w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "FALL = 16, 42, 28 ",
       "zamiana": "FALL = 16, 36, 28 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok nogi, początek w górę",
+      "nazwa": "bok nogi: początek w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "FALL = 16, 42, 28 ",
       "zamiana": "FALL = 16, 50, 28 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok nogi, koniec w dół",
+      "nazwa": "bok nogi: koniec w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "FALL = 16, 42, 28 ",
       "zamiana": "FALL = 16, 42, 20 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok nogi, koniec w górę",
+      "nazwa": "bok nogi: koniec w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "FALL = 16, 42, 28 ",
       "zamiana": "FALL = 16, 42, 36 ",
@@ -313,28 +313,28 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "przypięcie, ile w dół",
+      "nazwa": "przypięcie: ile w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "SKIN_EDGE, HELD, OVER = .1, 6, .0045 ",
       "zamiana": "SKIN_EDGE, HELD, OVER = .1, 3, .0045 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "przypięcie, ile w górę",
+      "nazwa": "przypięcie: ile w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "SKIN_EDGE, HELD, OVER = .1, 6, .0045 ",
       "zamiana": "SKIN_EDGE, HELD, OVER = .1, 12, .0045 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "przypięcie, szerokość w dół",
+      "nazwa": "przypięcie: szerokość w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "SKIN_EDGE, HELD, OVER = .1, 6, .0045 ",
       "zamiana": "SKIN_EDGE, HELD, OVER = .1, 6, .0020 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "przypięcie, szerokość w górę",
+      "nazwa": "przypięcie: szerokość w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "SKIN_EDGE, HELD, OVER = .1, 6, .0045 ",
       "zamiana": "SKIN_EDGE, HELD, OVER = .1, 6, .0100 ",
@@ -453,14 +453,14 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "paznokcie, wiersz w dół",
+      "nazwa": "paznokcie: wiersz w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "NAILS = (320, 382), 808 ",
       "zamiana": "NAILS = (320, 382), 804 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "paznokcie, wiersz w górę",
+      "nazwa": "paznokcie: wiersz w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "NAILS = (320, 382), 808 ",
       "zamiana": "NAILS = (320, 382), 812 ",
@@ -495,14 +495,14 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "palce stóp, wysokość w dół",
+      "nazwa": "palce stóp: wysokość w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "TOES = (.082, .100), .050,",
       "zamiana": "TOES = (.082, .100), .046,",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "palce stóp, wysokość w górę",
+      "nazwa": "palce stóp: wysokość w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "TOES = (.082, .100), .050,",
       "zamiana": "TOES = (.082, .100), .054,",
@@ -579,112 +579,112 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień pod ręką, od w dół",
+      "nazwa": "cień pod ręką: od w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('x', 'y', .150, .566, -1)",
       "zamiana": "('x', 'y', .146, .566, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień pod ręką, od w górę",
+      "nazwa": "cień pod ręką: od w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('x', 'y', .150, .566, -1)",
       "zamiana": "('x', 'y', .155, .566, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień pod ręką, do w dół",
+      "nazwa": "cień pod ręką: do w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('x', 'y', .150, .566, -1)",
       "zamiana": "('x', 'y', .150, .562, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień pod ręką, do w górę",
+      "nazwa": "cień pod ręką: do w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('x', 'y', .150, .566, -1)",
       "zamiana": "('x', 'y', .150, .570, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień pod ręką, brzeg w dół",
+      "nazwa": "cień pod ręką: brzeg w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.200, 1.236)",
       "zamiana": "(.200, 1.233)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień pod ręką, brzeg w górę",
+      "nazwa": "cień pod ręką: brzeg w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.200, 1.236)",
       "zamiana": "(.200, 1.239)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień wewnątrz nogi, od w dół",
+      "nazwa": "cień wewnątrz nogi: od w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('y', 'x', .130, .770, -1)",
       "zamiana": "('y', 'x', .126, .770, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień wewnątrz nogi, od w górę",
+      "nazwa": "cień wewnątrz nogi: od w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('y', 'x', .130, .770, -1)",
       "zamiana": "('y', 'x', .134, .770, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień wewnątrz nogi, do w dół",
+      "nazwa": "cień wewnątrz nogi: do w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('y', 'x', .130, .770, -1)",
       "zamiana": "('y', 'x', .130, .766, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień wewnątrz nogi, do w górę",
+      "nazwa": "cień wewnątrz nogi: do w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('y', 'x', .130, .770, -1)",
       "zamiana": "('y', 'x', .130, .774, -1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień wewnątrz nogi, brzeg w dół",
+      "nazwa": "cień wewnątrz nogi: brzeg w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.190, .0405)",
       "zamiana": "(.190, .0385)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "cień wewnątrz nogi, brzeg w górę",
+      "nazwa": "cień wewnątrz nogi: brzeg w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.190, .0405)",
       "zamiana": "(.190, .0425)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok tułowia, przód w dół",
+      "nazwa": "bok tułowia: przód w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.960, .022, .1240)",
       "zamiana": "(.960, .015, .1240)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok tułowia, przód w górę",
+      "nazwa": "bok tułowia: przód w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.960, .022, .1240)",
       "zamiana": "(.960, .029, .1240)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok tułowia, tył w dół",
+      "nazwa": "bok tułowia: tył w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.960, .022, .1240)",
       "zamiana": "(.960, .022, .1200)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bok tułowia, tył w górę",
+      "nazwa": "bok tułowia: tył w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.960, .022, .1240)",
       "zamiana": "(.960, .022, .1280)",
@@ -705,14 +705,14 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "rzepka, dół w dół",
+      "nazwa": "rzepka: dół w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.0780, .405), (.0680, .410)",
       "zamiana": "(.0780, .396), (.0680, .410)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "rzepka, dół w górę",
+      "nazwa": "rzepka: dół w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.0780, .405), (.0680, .410)",
       "zamiana": "(.0780, .414), (.0680, .410)",
@@ -733,112 +733,112 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "środek pleców, góra w dół",
+      "nazwa": "środek pleców: góra w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(-.01, .944), (-.01, 1.210)",
       "zamiana": "(-.01, .944), (-.01, 1.190)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "środek pleców, góra w górę",
+      "nazwa": "środek pleców: góra w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(-.01, .944), (-.01, 1.210)",
       "zamiana": "(-.01, .944), (-.01, 1.230)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "fałd pod pośladkiem, bok w dół",
+      "nazwa": "fałd pod pośladkiem: bok w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "((.1230, .7620), (.1120, .7680)",
       "zamiana": "((.1150, .7620), (.1120, .7680)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "fałd pod pośladkiem, bok w górę",
+      "nazwa": "fałd pod pośladkiem: bok w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "((.1230, .7620), (.1120, .7680)",
       "zamiana": "((.1310, .7620), (.1120, .7680)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bark z boku, koniec w dół",
+      "nazwa": "bark z boku: koniec w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.226, .0085), (.254, .0000)",
       "zamiana": "(.226, .0085), (.246, .0000)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bark z boku, koniec w górę",
+      "nazwa": "bark z boku: koniec w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.226, .0085), (.254, .0000)",
       "zamiana": "(.226, .0085), (.262, .0000)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "kostka, góra w dół",
+      "nazwa": "kostka: góra w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('side', ((.0570, .146)",
       "zamiana": "('side', ((.0570, .138)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "kostka, góra w górę",
+      "nazwa": "kostka: góra w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "('side', ((.0570, .146)",
       "zamiana": "('side', ((.0570, .154)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia obojczyka, koniec w dół",
+      "nazwa": "linia obojczyka: koniec w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.124, 1.2955)",
       "zamiana": "(.118, 1.2955)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia obojczyka, koniec w górę",
+      "nazwa": "linia obojczyka: koniec w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.124, 1.2955)",
       "zamiana": "(.130, 1.2955)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia palca stopy, przód w dół",
+      "nazwa": "linia palca stopy: przód w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "((a, -.1330)",
       "zamiana": "((a, -.1380)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia palca stopy, przód w górę",
+      "nazwa": "linia palca stopy: przód w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "((a, -.1330)",
       "zamiana": "((a, -.1280)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia fałdu, koniec w dół",
+      "nazwa": "linia fałdu: koniec w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.094, .7505), (.104, .7540)",
       "zamiana": "(.094, .7505), (.096, .7540)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia fałdu, koniec w górę",
+      "nazwa": "linia fałdu: koniec w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(.094, .7505), (.104, .7540)",
       "zamiana": "(.094, .7505), (.112, .7540)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia kręgosłupa, góra w dół",
+      "nazwa": "linia kręgosłupa: góra w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "((0, 1.180), (0, 1.140)",
       "zamiana": "((0, 1.170), (0, 1.140)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "linia kręgosłupa, góra w górę",
+      "nazwa": "linia kręgosłupa: góra w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "((0, 1.180), (0, 1.140)",
       "zamiana": "((0, 1.190), (0, 1.140)",
@@ -943,70 +943,70 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: przód, normalna w dół",
+      "nazwa": "klatka: przód: normalna w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "front, back = m[:, 2] < .25,",
       "zamiana": "front, back = m[:, 2] < .24,",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: przód, normalna w górę",
+      "nazwa": "klatka: przód: normalna w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "front, back = m[:, 2] < .25,",
       "zamiana": "front, back = m[:, 2] < .26,",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: przód, bok w dół",
+      "nazwa": "klatka: przód: bok w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "front & (x < .175)), 'back'",
       "zamiana": "front & (x < .170)), 'back'",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: przód, bok w górę",
+      "nazwa": "klatka: przód: bok w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "front & (x < .175)), 'back'",
       "zamiana": "front & (x < .180)), 'back'",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: tył, bok w dół",
+      "nazwa": "klatka: tył: bok w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "back & (x < .175))",
       "zamiana": "back & (x < .170))",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: tył, bok w górę",
+      "nazwa": "klatka: tył: bok w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "back & (x < .175))",
       "zamiana": "back & (x < .180))",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: pacha, bok w dół",
+      "nazwa": "klatka: pacha: bok w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(x < .30) & (y > 1.1)",
       "zamiana": "(x < .29) & (y > 1.1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: pacha, bok w górę",
+      "nazwa": "klatka: pacha: bok w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(x < .30) & (y > 1.1)",
       "zamiana": "(x < .31) & (y > 1.1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: pacha, wysokość w dół",
+      "nazwa": "klatka: pacha: wysokość w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(x < .30) & (y > 1.1)",
       "zamiana": "(x < .30) & (y > 1.09)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: pacha, wysokość w górę",
+      "nazwa": "klatka: pacha: wysokość w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(x < .30) & (y > 1.1)",
       "zamiana": "(x < .30) & (y > 1.11)",
@@ -1055,14 +1055,14 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: bok stopy, normalna w dół",
+      "nazwa": "klatka: bok stopy: normalna w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "'side': (z, y, (x > .070) & (m[:, 0] > .2)",
       "zamiana": "'side': (z, y, (x > .070) & (m[:, 0] > .1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: bok stopy, normalna w górę",
+      "nazwa": "klatka: bok stopy: normalna w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "'side': (z, y, (x > .070) & (m[:, 0] > .2)",
       "zamiana": "'side': (z, y, (x > .070) & (m[:, 0] > .3)",
@@ -1083,14 +1083,14 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: kostka, normalna w dół",
+      "nazwa": "klatka: kostka: normalna w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "'ankle': (z, y, (x > .070) & (m[:, 0] > .2)",
       "zamiana": "'ankle': (z, y, (x > .070) & (m[:, 0] > .1)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: kostka, normalna w górę",
+      "nazwa": "klatka: kostka: normalna w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "'ankle': (z, y, (x > .070) & (m[:, 0] > .2)",
       "zamiana": "'ankle': (z, y, (x > .070) & (m[:, 0] > .3)",
@@ -1125,70 +1125,70 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: bok tułowia, normalna w dół",
+      "nazwa": "klatka: bok tułowia: normalna w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "'flank': (z, y, (m[:, 0] > .5)",
       "zamiana": "'flank': (z, y, (m[:, 0] > .4)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: bok tułowia, normalna w górę",
+      "nazwa": "klatka: bok tułowia: normalna w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "'flank': (z, y, (m[:, 0] > .5)",
       "zamiana": "'flank': (z, y, (m[:, 0] > .6)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: bok tułowia, wysokość w dół",
+      "nazwa": "klatka: bok tułowia: wysokość w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > .9) & (x < .15)",
       "zamiana": "(y > .89) & (x < .15)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: bok tułowia, wysokość w górę",
+      "nazwa": "klatka: bok tułowia: wysokość w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > .9) & (x < .15)",
       "zamiana": "(y > .91) & (x < .15)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: palce stóp, normalna w dół",
+      "nazwa": "klatka: palce stóp: normalna w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 1] > -.6)",
       "zamiana": "(m[:, 1] > -.7)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: palce stóp, normalna w górę",
+      "nazwa": "klatka: palce stóp: normalna w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 1] > -.6)",
       "zamiana": "(m[:, 1] > -.5)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: palce stóp, dół w dół",
+      "nazwa": "klatka: palce stóp: dół w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > .021) & (y < .07)",
       "zamiana": "(y > .018) & (y < .07)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: palce stóp, dół w górę",
+      "nazwa": "klatka: palce stóp: dół w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > .021) & (y < .07)",
       "zamiana": "(y > .024) & (y < .07)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: palce stóp, góra w dół",
+      "nazwa": "klatka: palce stóp: góra w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > .021) & (y < .07)",
       "zamiana": "(y > .021) & (y < .066)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: palce stóp, góra w górę",
+      "nazwa": "klatka: palce stóp: góra w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > .021) & (y < .07)",
       "zamiana": "(y > .021) & (y < .074)",
@@ -1209,28 +1209,28 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ścięgno, tył w dół",
+      "nazwa": "klatka: ścięgno: tył w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 2] > .55) & (m[:, 0] < .6)",
       "zamiana": "(m[:, 2] > .45) & (m[:, 0] < .6)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ścięgno, tył w górę",
+      "nazwa": "klatka: ścięgno: tył w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 2] > .55) & (m[:, 0] < .6)",
       "zamiana": "(m[:, 2] > .65) & (m[:, 0] < .6)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ścięgno, bok w dół",
+      "nazwa": "klatka: ścięgno: bok w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 2] > .55) & (m[:, 0] < .6)",
       "zamiana": "(m[:, 2] > .55) & (m[:, 0] < .5)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ścięgno, bok w górę",
+      "nazwa": "klatka: ścięgno: bok w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 2] > .55) & (m[:, 0] < .6)",
       "zamiana": "(m[:, 2] > .55) & (m[:, 0] < .7)",
@@ -1265,14 +1265,14 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ręka z góry, od w dół",
+      "nazwa": "klatka: ręka z góry: od w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 1] > .1) & (x > .13)",
       "zamiana": "(m[:, 1] > .1) & (x > .12)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ręka z góry, od w górę",
+      "nazwa": "klatka: ręka z góry: od w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 1] > .1) & (x > .13)",
       "zamiana": "(m[:, 1] > .1) & (x > .14)",
@@ -1293,42 +1293,42 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: dłoń od spodu, od w dół",
+      "nazwa": "klatka: dłoń od spodu: od w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 1] < -.1) & (x > .6)",
       "zamiana": "(m[:, 1] < -.1) & (x > .59)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: dłoń od spodu, od w górę",
+      "nazwa": "klatka: dłoń od spodu: od w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(m[:, 1] < -.1) & (x > .6)",
       "zamiana": "(m[:, 1] < -.1) & (x > .61)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ręka, od w dół",
+      "nazwa": "klatka: ręka: od w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "arm = (x > .150) &",
       "zamiana": "arm = (x > .146) &",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ręka, od w górę",
+      "nazwa": "klatka: ręka: od w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "arm = (x > .150) &",
       "zamiana": "arm = (x > .154) &",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ręka, do w dół",
+      "nazwa": "klatka: ręka: do w dół",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > 1.15) & (x < .60)\n",
       "zamiana": "(y > 1.15) & (x < .59)\n",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klatka: ręka, do w górę",
+      "nazwa": "klatka: ręka: do w górę",
       "plik": "tools/blender/characters/seki/bodylines.py",
       "tekst": "(y > 1.15) & (x < .60)\n",
       "zamiana": "(y > 1.15) & (x < .61)\n",
@@ -1468,126 +1468,126 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, ciemny koniec w dół",
+      "nazwa": "granat: ciemny koniec w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
       "zamiana": "RAMP, RIM = (.70, 1.10), 4 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, ciemny koniec w górę",
+      "nazwa": "granat: ciemny koniec w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
       "zamiana": "RAMP, RIM = (.86, 1.10), 4 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasny koniec w dół",
+      "nazwa": "granat: jasny koniec w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
       "zamiana": "RAMP, RIM = (.78, 1.04), 4 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasny koniec w górę",
+      "nazwa": "granat: jasny koniec w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
       "zamiana": "RAMP, RIM = (.78, 1.18), 4 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, brzeg w dół",
+      "nazwa": "granat: brzeg w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
       "zamiana": "RAMP, RIM = (.78, 1.10), 1 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, brzeg w górę",
+      "nazwa": "granat: brzeg w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
       "zamiana": "RAMP, RIM = (.78, 1.10), 8 ",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jaśniej w dół",
+      "nazwa": "granat: jaśniej w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "LIGHTER, DARKER = 1.08, .84\n",
       "zamiana": "LIGHTER, DARKER = 1.03, .84\n",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jaśniej w górę",
+      "nazwa": "granat: jaśniej w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "LIGHTER, DARKER = 1.08, .84\n",
       "zamiana": "LIGHTER, DARKER = 1.13, .84\n",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, ciemniej w dół",
+      "nazwa": "granat: ciemniej w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "LIGHTER, DARKER = 1.08, .84\n",
       "zamiana": "LIGHTER, DARKER = 1.08, .79\n",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, ciemniej w górę",
+      "nazwa": "granat: ciemniej w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "LIGHTER, DARKER = 1.08, .84\n",
       "zamiana": "LIGHTER, DARKER = 1.08, .89\n",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce w bok w dół",
+      "nazwa": "granat: jasne miejsce w bok w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.050, .868), (.088, .078)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce w bok w górę",
+      "nazwa": "granat: jasne miejsce w bok w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.090, .868), (.088, .078)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce w górę w dół",
+      "nazwa": "granat: jasne miejsce w górę w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.070, .850), (.088, .078)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce w górę w górę",
+      "nazwa": "granat: jasne miejsce w górę w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.070, .886), (.088, .078)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce, szerokość w dół",
+      "nazwa": "granat: jasne miejsce: szerokość w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.070, .868), (.070, .078)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce, szerokość w górę",
+      "nazwa": "granat: jasne miejsce: szerokość w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.070, .868), (.110, .078)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce, wysokość w dół",
+      "nazwa": "granat: jasne miejsce: wysokość w dół",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .060)",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "granat, jasne miejsce, wysokość w górę",
+      "nazwa": "granat: jasne miejsce: wysokość w górę",
       "plik": "tools/blender/characters/seki/baselayer.py",
       "tekst": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)",
       "zamiana": "ROUND_AT, ROUND_BY = (.070, .868), (.088, .095)",
