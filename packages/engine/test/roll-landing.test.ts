@@ -315,10 +315,11 @@ describe("the roll of a hard landing (G-2303)", () => {
       let lowest = Infinity;
       does(a, fps, KICKS.kicks!, at, () => {
         const t = a.rig.swing?.elapsed ?? 0;
-        if (t > 0.2 && t < 0.6) lowest = Math.min(lowest, a.hips().y);
+        // Down again out of the kick's hop from 0.48 s, her knees give as in any kick at a sprint (G-2368).
+        if (t > 0.2 && t < 0.48) lowest = Math.min(lowest, a.hips().y);
       });
-      expect(lowest, `${at} s after she lands`).toBeGreaterThan(0.84);
-      expect(lowest, `${at} s after she lands`).toBeLessThan(1);
+      expect(lowest, `${at} s after she lands`).toBeGreaterThan(0.87);
+      expect(lowest, `${at} s after she lands`).toBeLessThan(1.15);
       a.leave();
     }
   });
