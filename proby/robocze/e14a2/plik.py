@@ -18,10 +18,16 @@ def strona(src,out,body):
             t=t[(c[:,1]>1.34)&(abs(c[:,0])<.2)].astype('<u4').ravel();q[0]['indices']=acc(t,'SCALAR');m['primitives']=q
     i=next(k for k,m in enumerate(J['meshes']) if m['name']=='Cialo.baked')
     if body:
-        b=body[0];co=tex(b.image,'c');sh=tex(b.shade,'m')
+        b=body[0]
+        import os,wariant
+        nn,bez=wariant.daj(b,os.environ.get('WAR',''))
+        co=tex(b.image,'c');sh=tex(b.shade,'m')
         J['materials'].append({'name':b.name,'pbrMetallicRoughness':{'baseColorTexture':{'index':co},'metallicFactor':0.,'roughnessFactor':.9},'occlusionTexture':{'index':sh}})
         J['extensions']['VRM']['materialProperties'].append({**J['extensions']['VRM']['materialProperties'][0],'name':b.name})
-        J['meshes'][i]['primitives'][0].update(material=len(J['materials'])-1,attributes={'POSITION':acc(b.p.astype('<f4'),'VEC3',True),'NORMAL':acc(model.unit(b.n).astype('<f4'),'VEC3'),'TEXCOORD_0':acc(b.uv.astype('<f4'),'VEC2'),'JOINTS_0':acc(b.j.astype('<u2'),'VEC4'),'WEIGHTS_0':acc((b.w/b.w.sum(1,keepdims=True)).astype('<f4'),'VEC4')},indices=acc(b.t.ravel().astype('<u4'),'SCALAR'))
+        J['meshes'][i]['primitives'][0].update(material=len(J['materials'])-1,attributes={'POSITION':acc(b.p.astype('<f4'),'VEC3',True),'NORMAL':acc(nn.astype('<f4'),'VEC3'),'TEXCOORD_0':acc(b.uv.astype('<f4'),'VEC2'),'JOINTS_0':acc(b.j.astype('<u2'),'VEC4'),'WEIGHTS_0':acc((b.w/b.w.sum(1,keepdims=True)).astype('<f4'),'VEC4')},indices=acc(b.t[~bez].ravel().astype('<u4'),'SCALAR'))
+        if bez.any():
+            J['materials'].append({**J['materials'][-1],'name':b.name+'_bez','doubleSided':True});J['extensions']['VRM']['materialProperties'].append({**J['extensions']['VRM']['materialProperties'][-1],'name':b.name+'_bez'})
+            q=dict(J['meshes'][i]['primitives'][0]);q.update(material=len(J['materials'])-1,indices=acc(b.t[bez].ravel().astype('<u4'),'SCALAR'));J['meshes'][i]['primitives'].append(q)
     b=next(k for k,n in enumerate(J['nodes']) if 'mesh' in n and J['meshes'][n['mesh']]['name']=='Body.baked')
     J['nodes'].append({**J['nodes'][b],'name':'Cialo','mesh':i});k=len(J['nodes'])-1;up=[x for x in J['nodes'] if b in x.get('children',[])]
     (up[0]['children'] if up else J['scenes'][0]['nodes']).append(k);J['buffers'][0]['byteLength']=len(B);open(out,'wb').write(glb.pack(J,bytes(B)))

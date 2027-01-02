@@ -1,0 +1,80 @@
+diff --git a/tools/blender/characters/seki/bodylines.py b/tools/blender/characters/seki/bodylines.py
+index 2b996b11d..b005c6894 100644
+--- a/tools/blender/characters/seki/bodylines.py
++++ b/tools/blender/characters/seki/bodylines.py
+@@ -7,6 +7,7 @@ the game still makes it, so a turned or bent body keeps its drawing. Joints, bon
+ A place on the sheet is read in one of the frames of `seen`, metres; both halves of the body take the same.
+ """
+ import numpy as np
++from scipy.ndimage import gaussian_filter, map_coordinates
+ from scipy.spatial import cKDTree
+ 
+ from shape import soft
+@@ -19,6 +20,9 @@ INSIDE = -34         # the same inside the leg: less, or it takes half of the fa
+ LIT = 13             # what bulges stays lit longer: on the sheet the shade is a strip by the outline
+ THIGH = 18           # the front of the thigh and the inner side before its strip: more, no crumbs of shade there, and the strip's edge is the map's
+ FALL = 16, 42, 28    # down the sides of the leg the level falls by so much, between so many degrees from the side: the edge follows the map, not the net's corners
++TURN, KEY_UP, KEY_FLAT = 80, .43, .90   # levels to a whole turn of the light, and how high and how level the light of the sheet stands (`SHEET_LOOK.key`)
++ROUND, TALL, EVEN = 72, .01, (2, 4)     # the leg cut in so many parts round and so tall (m), and over how many of them its turn is evened
++ENDS = (0, 0), (4, -1), (28, -1), (38, 1), (88, 1), (92, -1), (144, -1), (147, 1), (162, 1), (180, 0)   # degrees round the leg: 1 where the light that leaves its shade there comes from the front of it, -1 from behind
+ HEEL = 110           # the heel looks down at the back, on the sheet it is lit but for a strip by the floor
+ BELLY = 14           # its front stays clear when the light comes from the other side
+ SOFT = .60, .57, .53   # a thin line's colour to the skin's round it: in the game it comes out as the sheet's
+@@ -195,14 +199,43 @@ def ribs(p):
+     return np.where((y > up[0]) & (y < up[-1] + .02) & (x < .15), np.minimum(z - np.interp(y, up, front), x - np.interp(y, up, back)), -1)
+ 
+ 
+-def round_the_leg(p):
+-    """What the level gains or loses by the place round the leg alone, so that the shade's edge runs straight down it."""
+-    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
++def about_the_leg(x, z, y):
++    """Degrees round the leg's middle: 0 in front, 90 on the outer side."""
+     up, across, deep = np.transpose(LEG)
+-    turn = np.degrees(np.arctan2(x - np.interp(y, up, across), np.interp(y, up, deep) - z))  # 0 in front, 90 on the outer side
++    return np.degrees(np.arctan2(x - np.interp(y, up, across), np.interp(y, up, deep) - z))
++
++
++def round_the_leg(p, n):
++    """What the level gains or loses by the place round the leg alone, so that the shade's edge runs straight down it."""
++    y = p[:, 1]
++    turn = about_the_leg(np.abs(p[:, 0]), p[:, 2], y)
+     fall, start, end = FALL
+     leg = soft(y, .12, .18) * soft(-y, -.86, -.80)
+-    return leg * (THIGH * soft(turn, -80, -68) * soft(-turn, -45, -30) * np.maximum(soft(y, .50, .56), soft(-turn, 20, 35)) - fall * (turn > 0) * soft(-np.abs(np.abs(turn) - 90), -start, -end))
++    lit = THIGH * soft(turn, -80, -68) * soft(-turn, -45, -30) * np.maximum(soft(y, .50, .56), soft(-turn, 20, 35)) - fall * (turn > 0) * soft(-np.abs(np.abs(turn) - 90), -start, -end)
++    return leg * (lit + evened(p, n, turn, leg > 0))
++
++
++def evened(p, n, turn, leg):
++    """What the net's corners take from the turn to the light beside a smooth leg's, or its shade has teeth. Up and down it is the same for every light; round the leg
++    it has the sign of the light whose shade ends there (`ENDS`)."""
++    k = np.flatnonzero(leg)
++    q, m = turned(p[k], n[k])
++    at = np.stack([(turn[k] + 180) / 360 * ROUND, q[:, 1] / TALL])
++    flat = np.hypot(m[:, 0], m[:, 2])
++    off = (np.degrees(np.arctan2(m[:, 0], -m[:, 2])) - turn[k] + 180) % 360 - 180
++    size = ROUND, int(1 / TALL)
++    cell = (at[0].astype(int) % ROUND) * size[1] + at[1].astype(int)
++
++    def smooth(v):
++        """The mean over a hand's breadth down the leg and a few degrees round it."""
++        much, many = (gaussian_filter(np.bincount(cell, w, size[0] * size[1]).reshape(size), EVEN, mode=('wrap', 'nearest')) for w in (v, np.ones(len(v))))
++        return map_coordinates(much / np.maximum(many, 1e-6), at - .5, order=1, mode='grid-wrap')
++
++    side = np.abs(turn[k])
++    sign = np.interp(side, *np.transpose(ENDS)) * np.where(turn[k] < 0, -1, 1)
++    out = np.zeros(len(p))
++    out[k] = TURN * (KEY_UP * (smooth(m[:, 1]) - m[:, 1]) - KEY_FLAT * flat * sign * np.sin(np.radians((smooth(off) - off).clip(-30, 30))))
++    return out
+ 
+ 
+ def painted(p, n, texel, less=0):
+@@ -244,7 +277,7 @@ def levels(p, n, texel):
+     away, between = (far / texel + .5).clip(0, 1) * (level != DRAWN), between_fingers(p, n)
+     level = np.where(between > away, AWAY, level)
+     away = np.maximum(away, between)
+-    lit = LIT + round_the_leg(p)
++    lit = LIT + round_the_leg(p, n)
+     u, v, which = frames['front']
+     lit = lit + which * BELLY * soft(-u, -.085, -.06) * soft(v, .91, .94) * soft(-v, -1.10, -1.08)
+     lit = lit + HEEL * soft(p[:, 1], SOLE_UP, SOLE_UP + .004) * soft(-p[:, 1], -.085, -.065) * (soft(p[:, 2], .02, .04) + soft(n[:, 2], 0, .06) * (p[:, 2] > -.07)).clip(0, 1)
