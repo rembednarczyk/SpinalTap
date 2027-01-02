@@ -102,10 +102,10 @@ export class Stage {
   }
 
   /** `draw` has the whole canvas and no passes of the game's (the character menu). */
-  wholeCanvas(draw: () => void): void {
+  readonly wholeCanvas = (draw: () => void): void => {
     if (this.larger) this.larger.whole(draw);
     else draw();
-  }
+  };
 
   dispose(): void {
     this.scene.dispose();

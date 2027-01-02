@@ -173,6 +173,7 @@ describe("the run of the full look's parts on its pages", () => {
     let line: string[] = [];
     let took = 0;
     const told: (string | undefined)[] = [];
+    const shares: unknown[] = [];
     let first: string[] | null = null;
     while (next !== null && pages.length < 20) {
       const href: string = next;
@@ -181,12 +182,14 @@ describe("the run of the full look's parts on its pages", () => {
       document.body.replaceChildren();
       const p = page();
       vi.stubGlobal("location", { href, replace: (to: string) => void (next = to) });
-      const { cost, look } = bootParams(new URL(href).search);
+      const { cost, look, pixels } = bootParams(new URL(href).search);
       const panel = () => document.querySelector<HTMLElement>('[data-testid="city-cost"]');
       const works = () => 20 + (look?.rooms ? 2 : 0) + (look?.dusk ? 3 : 0) + (look?.neons ? 4 : 0) + (look?.wet ? 5 : 0) + (panel()?.textContent?.includes("bez kreski") ? 0 : 12) - (panel()?.textContent?.includes("bez mgły") ? 1.5 : 0);
       const { host, draw } = game(p, works);
+      if (pixels) Object.assign(host.stage.options, { pixels });
       await startCityCost({ ...host, params: cost } as CityCostHost);
       if (next !== null) continue;
+      shares.push(pixels);
       pages.push(`${cost!.step} ${new URL(href).searchParams.get("look")}`);
       while (p.timers.size > 0 && p.at.now < 100_000) {
         await p.turn();
@@ -201,8 +204,19 @@ describe("the run of the full look's parts on its pages", () => {
       shown = panel()!.querySelector("pre")!.textContent!.split("\n");
       line = panel()!.dataset.line!.split(" | ");
     }
-    return { pages, shown, line, took, told, first };
+    return { pages, shown, line, took, told, first, shares };
   };
+
+  it("keeps to the share of pixels of its address on every page, and names it with the way in the line to copy (ADR-0079 K2)", async () => {
+    for (const [search, told] of [["&piksele=0.85", "0.85,skala"], ["&piksele=0.7,zwykle", "0.7,zwykle"]] as const) {
+      const { line, shares } = await runPages(`?koszt=moc${search}`);
+      expect(shares).toHaveLength(9);
+      expect(new Set(shares.map((s) => JSON.stringify(s))).size).toBe(1);
+      expect(line.find((entry) => entry.includes(" @"))).toContain(`, ekran 1024x768 @1, piksele=${told}, przeglądarka`);
+    }
+    const { line } = await runPages("?koszt=moc");
+    expect(line.find((entry) => entry.includes(" @"))).toContain(", ekran 1024x768 @1, przeglądarka");
+  });
 
   it("measures the ink without a loading, then a page a look, and tells what each part costs", async () => {
     const { pages, shown, line, took, told, first } = await runPages("?koszt=moc");

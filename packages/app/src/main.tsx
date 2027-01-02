@@ -12,7 +12,7 @@ import { browserClock } from "./browser-clock";
 import type { DebugApi } from "./debug-api";
 import { createFrameLog, wireDebug } from "./debug-wiring";
 import { GameSession } from "./game-session";
-import { drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
+import { drawMenu, drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
 import { runFrames } from "./game-stop";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
@@ -223,10 +223,7 @@ const loop = gameLoop(browserClock, session, {
     if (!session.running) hearWorld(audio, session, renderer);
     // The menu covers the game, which stays frozen: draw only the preview (and the menu colour).
     if (session.characterScreenOpen) {
-      // The preview waits for the GPU as the game does (G-029, G-031): it redraws every frame.
-      if (!stage.pacer.canDraw) return;
-      stage.wholeCanvas(() => preview.render(stage.engine.getDeltaTime() / 1000));
-      stage.pacer.drawn();
+      drawMenu(stage, preview);
       return;
     }
     renderer.effects.setScanning(ui.getState().scanning);
