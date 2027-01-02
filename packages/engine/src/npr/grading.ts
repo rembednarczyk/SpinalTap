@@ -1,6 +1,5 @@
 import { Color4, ColorCurves, type Camera, DefaultRenderingPipeline, type PostProcess, type Scene, ShaderStore } from "../babylon";
 import { FlashLimiter } from "../effects/flash-limiter";
-import { type CanvasSize, type FewerPixels, FewerPixelsPass } from "./fewer-pixels";
 import { DISTRICT_PALETTES, type DistrictPalette } from "./district-palette";
 import { PassGate } from "./pass-gate";
 import { BLOOM_THRESHOLD } from "./quality";
@@ -60,7 +59,7 @@ export class Grading {
   constructor(
     scene: Scene,
     camera: Camera,
-    options: { reference: boolean; sharpen?: number; bloom?: number; grain?: number; pixels?: FewerPixels & CanvasSize },
+    options: { reference: boolean; sharpen?: number; bloom?: number; grain?: number },
     private readonly limiter: FlashLimiter = new FlashLimiter(),
   ) {
     const p = new DefaultRenderingPipeline("grading", false, scene, [camera]);
@@ -79,14 +78,12 @@ export class Grading {
     this.setPalette(this.palette);
     p.chromaticAberrationEnabled = true;
     p.chromaticAberration.aberrationAmount = 0;
-    // With fewer pixels its own last pass sharpens and grains (ADR-0079 K2).
-    const ownLast = options.pixels && options.pixels.way !== "plain";
-    p.grainEnabled = !options.reference && !ownLast;
+    p.grainEnabled = !options.reference;
     this.grain = options.grain ?? GRAIN;
     p.grain.intensity = this.grain;
     p.grain.animated = !options.reference;
     // After FXAA: gives back the crispness it takes from the ink lines (graphics backlog 13.11).
-    const sharpen = ownLast ? 0 : (options.sharpen ?? 0);
+    const sharpen = options.sharpen ?? 0;
     p.sharpenEnabled = sharpen > 0;
     if (sharpen > 0) {
       p.sharpen.edgeAmount = sharpen;
@@ -103,7 +100,6 @@ export class Grading {
       p.bloomKernel = 32;
       p.bloomScale = 0.5;
     }
-    if (options.pixels && options.pixels.way !== "plain") new FewerPixelsPass(scene, camera, options.pixels.way, p, options.pixels.canvas, !options.reference);
     this.pipeline = p;
     this.bloomWeight = bloom;
     this.chromatic = new PassGate<PostProcess>(camera, () => this.pipeline.chromaticAberration);

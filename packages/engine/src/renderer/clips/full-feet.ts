@@ -8,7 +8,6 @@ import { fullClears } from "./full-share";
 import { moveAnkle } from "./ground";
 import { rotationOf } from "./pose-lay";
 import { ROLL_TIME } from "./roll-clips";
-import { rollAt } from "./roll-at";
 import { calmLeft } from "./cut-blow";
 import { getsUp, heldBack } from "./takedown-clips";
 
@@ -112,7 +111,7 @@ const rolled = new WeakMap<CharacterRig, number>();
 const rolledFor = (rig: CharacterRig, dt: number): number | null => {
   const last = rolled.get(rig);
   // One that ended before its time ends there.
-  const t = rollAt(rig) ?? (last !== undefined && last > ROLL_TIME - 0.1 ? Math.max(last, ROLL_TIME) + dt : null);
+  const t = rig.roll ?? (last !== undefined && last > ROLL_TIME - 0.1 ? Math.max(last, ROLL_TIME) + dt : null);
   if (t === null || t >= UP_BY || rig.dying !== null) rolled.delete(rig);
   else rolled.set(rig, t);
   return rolled.get(rig) ?? null;
@@ -135,13 +134,12 @@ export const rollOnGround = (rig: CharacterRig, dt: number): void => {
 
 /** A head going over in a roll is no lower than this (its joint, m): a man's longer back put it 8 cm in the ground. */
 const HEAD = 0.045;
-/** Rolling, the body goes up as far as the head asks, or the lower elbow `elbow` high (m), the feet where they are. */
-export const headOffGround = (rig: CharacterRig, elbow: number): void => {
+/** Rolling, the body goes up as far as the head asks, the feet where they are. */
+export const headOffGround = (rig: CharacterRig): void => {
   const shown = fullShown(rig);
   const body = fullBodyOf(rig);
-  if (!shown || !body || rollAt(rig) === null || rig.dying !== null) return;
-  const head = rig.body.position.y + headJoint(rig, body).applyRotationQuaternion(rotationOf(rig.body)).y;
-  const up = Math.max(HEAD - head, -elbow) * shown.w[EXTRA.indexOf("upperChest")]!;
+  if (!shown || !body || rig.roll === null || rig.dying !== null) return;
+  const up = (HEAD - rig.body.position.y - headJoint(rig, body).applyRotationQuaternion(rotationOf(rig.body)).y) * shown.w[EXTRA.indexOf("upperChest")]!;
   if (up <= 1e-4) return;
   rig.body.position.y += up;
   for (const side of SIDES) liftAnkle(rig, shown, side, -up);
@@ -158,7 +156,7 @@ const LAST = 0.2;
 /** As what is left of a pose cut short goes from a quarter to nothing its feet come to their clip's heights: leaning still, she was pulled down to them by 40 cm. */
 const FOOTS = [0.75, 1] as const;
 /** In a roll or on its way out of one cut short, or of a cover gone: the hips go as that pose has them, not after the feet. */
-const ownWay = (rig: CharacterRig): boolean => rollAt(rig) !== null || calmLeft(rig) > 0;
+const ownWay = (rig: CharacterRig): boolean => rig.roll !== null || calmLeft(rig) > 0;
 /** How high a getting up last had the hips (m). */
 const risen = new WeakMap<CharacterRig, number>();
 /** How far the feet had the hips off their pose last frame (m), how much of the clip showed then, and how much lower they still are than that. */

@@ -137,14 +137,6 @@ export const layKept = (rig: CharacterRig, kept: FullKept, w: number): void => {
   for (const side of [0, 1] as const) s.low[side] += (kept.low[side] - s.low[side]) * w;
 };
 
-/** High enough (leg lengths) that the hips do not go down after a foot. */
-const OFF_GROUND = 1;
-/** A pose lifts a foot off the ground, `w` of the way: the gait under it had the hips go down 20 cm to put the boot that kicks on the ground. */
-export const liftFoot = (rig: CharacterRig, side: 0 | 1, w: number): void => {
-  const s = shown.get(rig);
-  if (s) s.low[side] += (OFF_GROUND - s.low[side]) * w;
-};
-
 /** The feet and the toes of a frame's legs, and how high a gait has the hips. */
 export const layFeet = (rig: CharacterRig, f: FullTurns | null, w: number, rise = 0): void => {
   if (!rig.full || w <= 0) return;
