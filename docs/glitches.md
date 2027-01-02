@@ -6820,6 +6820,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: każda z czterech mutacji pada
 
+### G-2401 Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
+- Ważność: S4 · Zasięg: wszystkie postacie w nowym cieniowaniu, najwyraźniej gładkie powierzchnie (uda, brzuch, łokieć) w dzień
+- Opis: Próba rysunku ciała Seki (ADR-0132 E14a2, 02.01): w dzień o 13:00 na udzie leżą drobne kawałki cienia, na brzuchu przy biodrze plamka, na łokciu w ukosie skośny pas. Znikają bez cienia własnego, a na udzie także po zmianie progu SHEET_LOOK.own z 0,1 na 0,3 (jeden kadr). Innych postaci przy tym progu nikt nie sprawdził.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: na gładkiej bryle i na udzie z próby brak wysp cienia mniejszych niż 40 mm o 10:00, 13:00 i 16:00, a cień ręki na tułowiu i brody na szyi zostaje jak dziś
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

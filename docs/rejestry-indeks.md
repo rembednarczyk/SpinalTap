@@ -94,7 +94,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1029: ID · ważność · status · pakiet · tytuł)
+## Glitche (1030: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1124,6 +1124,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2398 · S4 · zgłoszone · packages/engine · Cienka końcówka włosów traci linię ekranu na tle nieba
 - G-2399 · S4 · zgłoszone · tools/blender · Pięć miejsc kroju pełnych części stroju Seki bez testu
 - G-2400 · S4 · zgłoszone · packages/engine · Miejsca bez testu w lampionach: trzy kable, barwa zimna w dzień, źródło bez mocy
+- G-2401 · S4 · zgłoszone · packages/engine · Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
