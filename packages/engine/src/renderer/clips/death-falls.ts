@@ -65,8 +65,11 @@ export const fallFrom = (rig: CharacterRig, hit: { readonly at: Vec3; readonly h
 /** The same fall the other way round, its other foot ahead. */
 export const turnedOver = (fall: Fall): Fall => FALLS[fall.way][fall.mirror ? 0 : 1];
 
-/** How much of what a fall is shortened by is gone `t` seconds into its clip. */
-export const slipAt = ({ slips: [from, to] }: Fall, t: number): number => smooth((t - from) / (to - from));
+/** How much of what a fall is shortened by is gone `t` seconds into its clip, none of it yet at `skip`, where the fall begins. */
+export const slipAt = ({ slips: [from, to] }: Fall, t: number, skip: number): number => {
+  const gone = smooth((skip - from) / (to - from));
+  return gone < 1 ? (smooth((t - from) / (to - from)) - gone) / (1 - gone) : 1;
+};
 /** How high the feet go over the ground meanwhile, of 1 at the fastest. */
 export const overAt = ({ slips: [from, to] }: Fall, t: number): number => {
   const k = Math.min(1, Math.max(0, (t - from) / (to - from)));

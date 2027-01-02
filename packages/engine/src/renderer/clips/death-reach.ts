@@ -2,6 +2,7 @@ import type { Reach, Side } from "../body-lay";
 import type { CharacterRig } from "../character-rig";
 import { fallingOf, layDeathClip } from "./death-clips";
 import type { Fall } from "./death-falls";
+import { solesOf } from "../soles";
 import { diedDown, layDiedDown, poseKnockdown } from "./knockdown-clips";
 import { blankShown, jointsIn, keep, skeletonOf } from "./shown-pose";
 
@@ -72,7 +73,7 @@ export const deathReach = (rig: CharacterRig): Reach | null => {
   let builds = reaches.get(fall);
   if (!builds) reaches.set(fall, (builds = new Map()));
   // One already low as it died begins its fall further on, from where its hips were.
-  const build = [rig.legL.position.y * 1000, skip * 10, at.x * 20, at.z * 20].map(Math.round).join();
+  const build = [rig.legL.position.y * 1000, solesOf(rig).feet[0].hip.y * 100, skip * 10, (at?.x ?? 0) * 20, (at?.z ?? 0) * 20].map(Math.round).join();
   let reach = builds.get(build);
   if (!reach) builds.set(build, (reach = reckon(rig, (share) => layDeathClip(rig, falling, skip + (fall.clip.cycle - skip) * share))));
   return reach;

@@ -9,16 +9,17 @@ import { mirrorFrame, sampleBody } from "./body-sample";
 import { crouchShown } from "./crouch-clips";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { type Fall, fallFrom, overAt, slipAt, turnedOver } from "./death-falls";
-import { legsOnGround } from "./death-feet";
+import { type Ankles, type Stood, legsOnGround, stepFeet } from "./death-feet";
 import { sunkBy } from "./full-feet";
 import { backOf, keepBack } from "./full-pose";
 import { fullClears } from "./full-share";
-import { ankleOf, hipsAt } from "./ground";
+import { ankleOf, hipsAt, legOver } from "./ground";
 import { diedDown } from "./knockdown-clips";
 import { hipsOver, legOf, smooth } from "./lay-frame";
 import { raiseLying } from "./lying-lift";
 import { poseLeg } from "./leg-pose";
 import { poseArms, rotationOf } from "./pose-lay";
+import { solesOf } from "../soles";
 import { dropUpper } from "./upper-clips";
 
 /*
@@ -70,12 +71,10 @@ interface Died {
   readonly hips: number;
   readonly sunk: number;
   readonly back: readonly number[];
-  /** Where the hips and the ankles were in it, in the root's frame, and whether it was crouched. */
+  /** Where the hips and the feet were in it, in the root's frame, and whether it was crouched. */
   readonly at: Vector3;
-  readonly ankles: readonly [Vector3, Vector3];
+  readonly stood: Stood;
   readonly crouched: boolean;
-  /** How far each foot goes over the ground to where the clip has it (m), from the first frame on. */
-  strides: readonly [number, number] | null;
 }
 const from = new WeakMap<CharacterRig, Died>();
 /** Where the hips' middle is in the root's frame. */
@@ -89,7 +88,7 @@ export const dieFromHere = (rig: CharacterRig): void => {
   chosen.delete(rig);
   const sunk = fullClears(rig) ? sunkBy(rig) : 0;
   const hips = hipsAt(rig) + sunk;
-  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], crouched: crouchShown(rig) > CROUCHED, strides: null });
+  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched: crouchShown(rig) > CROUCHED });
 };
 /**
  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
@@ -98,6 +97,10 @@ export const dieFromHere = (rig: CharacterRig): void => {
 const COMES_UP = 0.6;
 /** He gives further than he was already down by this share of it, in the same fade: from as low as he was the knees took 6 frames to go. */
 const GIVES = 0.5;
+/** The idles stand with the hips up to so far down (m): nobody in them is low yet, and his clip is played from its beginning. */
+const IDLES = 0.08;
+/** How far the clip's hips are to be down as the fall begins (m), of a figure whose own are `low` down. */
+const givenAt = (low: number): number => (1 + GIVES) * Math.max(0, low - IDLES * Math.max(0, 1 - low / (3 * IDLES)));
 /** Seconds into the clip its hips have come down to `hips` (m over the ground, `stand` upright). */
 const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number => {
   let f = Math.round((downFrom * clip.frames) / clip.cycle);
@@ -110,10 +113,9 @@ export interface Falling {
   readonly fall: Fall;
   /** Seconds of the clip left out: he is that low already. */
   readonly skip: number;
-  /** Where the hips are along the ground as it begins, in the root's frame (m). */
-  readonly at: { readonly x: number; readonly z: number };
+  /** Where the hips of one crouched were along the ground (m, the root's frame): it falls from there; null: from where the clip stands. */
+  readonly at: { readonly x: number; readonly z: number } | null;
 }
-const ON_ROOT = { x: 0, z: 0 } as const;
 const chosen = new WeakMap<CharacterRig, Falling>();
 /** The other foot further ahead than this (m), the clip is turned over: it starts with the left one ahead. */
 const OTHER_FOOT = 0.06;
@@ -121,20 +123,27 @@ const fallOf = (rig: CharacterRig): Falling => {
   // Killed while knocked down it settles as the knockdown has it, over as long as the whole clip.
   const died = diedDown(rig) ? undefined : from.get(rig);
   const fall = fallFrom(rig, lastHitOf(rig), died?.crouched ?? false);
-  if (!died) return { fall, skip: 0, at: ON_ROOT };
+  if (!died) return { fall, skip: 0, at: null };
   const stand = rig.legL.position.y;
-  const skip = downTo(fall, died.hips - GIVES * Math.max(0, stand - died.hips), stand);
-  const [left, right] = died.ankles;
-  return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: skip > 0 ? { x: died.at.x, z: died.at.z } : ON_ROOT };
+  const skip = downTo(fall, stand - givenAt(Math.max(0, stand - died.hips)), stand);
+  const [left, right] = died.stood.ankles;
+  return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
 };
 
-/** How far over the ground (x and z, leg lengths) a fall is shortened: what its clip carries the hips further than `DEATH_CARRY` from where it begins, for a build that stands `stand` high. */
-const tooFar = ({ clip }: Fall, skip: number, stand: number): readonly [number, number] => {
+/** How high the hips of the figure's own legs are: a dressed model's may be a third longer than the rig's (G-2211). */
+const ownHips = (rig: CharacterRig): number => solesOf(rig).feet[0].hip.y;
+
+/** The clip's hips (x and z, m, unmirrored) on legs of `leg`, from where the fall begins, and how much too far over the ground they are at its end: what is over `DEATH_CARRY` from the root. */
+const carryOf = ({ fall: { clip, mirror }, skip, at }: Falling, leg: number): { readonly from: readonly [number, number]; readonly over: readonly [number, number] } => {
   const [a, b] = [Math.round((skip * clip.frames) / clip.cycle) * 3, (clip.frames - 1) * 3];
-  const [x, z] = [clip.hips[b]! - clip.hips[a]!, clip.hips[b + 2]! - clip.hips[a + 2]!];
-  const over = Math.max(0, 1 - DEATH_CARRY / (Math.hypot(x, z) * legOf(stand)));
-  return [x * over, z * over];
+  const from = at ? ([clip.hips[a]! * leg, clip.hips[a + 2]! * leg] as const) : ([0, 0] as const);
+  const [x, z] = [clip.hips[b]! * leg - from[0] + (mirror ? -1 : 1) * (at?.x ?? 0), clip.hips[b + 2]! * leg - from[1] + (at?.z ?? 0)];
+  const over = Math.max(0, 1 - DEATH_CARRY / Math.hypot(x, z));
+  return { from, over: [x * over, z * over] };
 };
+
+/** Lying, the hips are as high as a clip has them on any legs (`hipsOver`); over the second share of their standing height they are as high as the figure's own legs carry them. */
+const CARRIES = { lying: 0.25, own: 0.5 } as const;
 
 /** Seconds from the death to the last frame of the rig's death clip, the pose it died in gone (shorter than the linger: nothing has sunk yet). */
 export const deathClipEnd = (rig: CharacterRig): number => {
@@ -152,20 +161,25 @@ export const fallingOf = (rig: CharacterRig): Falling | null => {
   return chosen.get(rig)!;
 };
 
-/** The whole figure as its fall has it `t` seconds into the clip, for its build: nothing of the pose it died in, the feet with the hips. */
-export const layDeathClip = (rig: CharacterRig, { fall, skip, at }: Falling, t: number): void => {
+/** The whole figure as its fall has it `t` seconds into the clip, for its build: nothing of the pose it died in, the feet with the hips. Returns where the clip has the ankles, and how much the feet carry the hips yet (0..1). */
+export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { readonly feet: Ankles; readonly carried: number } => {
+  const { fall, at } = falling;
   const own = sampleBody(fall.clip, t, false);
   const f = fall.mirror ? mirrorFrame(own) : own;
-  const stand = rig.legL.position.y;
-  const leg = legOf(stand);
+  const [stand, stands] = [rig.legL.position.y, ownHips(rig)];
+  const leg = legOf(stands);
   const b = rig.body;
   const hip = new Vector3(0, stand, 0);
   b.rotation.copyFrom(f.chest.toEulerAngles());
+  const up = hip.applyRotationQuaternion(f.chest);
   // About the hips, carried as far as the clip carries them from where it begins, but for what is too far.
-  const begins = Math.round((skip * fall.clip.frames) / fall.clip.cycle) * 3;
-  const [[farX, farZ], slipped, turn] = [tooFar(fall, skip, stand), slipAt(fall, t), fall.mirror ? -1 : 1];
-  const carry = new Vector3(at.x + (f.hips.x - turn * (fall.clip.hips[begins]! + farX * slipped)) * leg, hipsOver(f.hips.y, stand) - stand, at.z + (f.hips.z - fall.clip.hips[begins + 2]! - farZ * slipped) * leg);
-  b.position.copyFrom(hip.subtract(hip.applyRotationQuaternion(f.chest)).add(carry));
+  const { from: began, over } = carryOf(falling, leg);
+  const slipped = slipAt(fall, t, falling.skip);
+  const high = hipsOver(f.hips.y, stand);
+  const carry = new Vector3((at?.x ?? 0) + f.hips.x * leg - (fall.mirror ? -1 : 1) * (began[0] + over[0] * slipped), high, (at?.z ?? 0) + f.hips.z * leg - began[1] - over[1] * slipped);
+  b.position.copyFrom(carry.subtract(up));
+  const carried = smooth((high / stand - CARRIES.lying) / (CARRIES.own - CARRIES.lying));
+  b.position.y += carried * (hipsOver(f.hips.y, stands) - high - ((stands - stand) * up.y) / stand);
   raiseLying(rig, fall.lies);
   rig.head.rotation.copyFrom(f.head.toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
@@ -174,15 +188,14 @@ export const layDeathClip = (rig: CharacterRig, { fall, skip, at }: Falling, t: 
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   poseArms(rig, f, 1, 1);
   putOnToes(rig, 0);
+  const ankle = (i: number): Vector3 => new Vector3(carry.x + f.legs[i]! * leg, 0, carry.z + f.legs[i + 2]! * leg);
+  return { feet: [ankle(6), ankle(18)], carried };
 };
 
-/** How high the feet go over the ground (m): while a fall is shortened, and from where he stood as he died to where the clip has them, a whole `STRIDE` (m) off. */
-const [SLIPS_OVER, STEPS_OVER, STRIDE] = [0.05, 0.07, 0.2];
-/** How far over the ground the foot is where the clip has it from where it was as the figure died (m). */
-const strideOf = (rig: CharacterRig, died: Died, side: 0 | 1): number => {
-  const [now, was] = [ankleOf(rig, side), died.ankles[side]];
-  return Math.hypot(now.x - was.x, now.z - was.z);
-};
+/** How high the feet go over the ground while a fall is shortened, by `SHORTER` (m) and more. */
+const [SLIPS_OVER, SHORTER] = [0.05, 0.2];
+/** How high they go as one crouched falls (m). */
+const LETS_OVER = 0.07;
 
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
@@ -200,15 +213,18 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   // and lies on the ground without the lift that tip needed.
   rig.root.rotation.x = 0;
   rig.root.position.y -= deathLift(rig.dying);
-  layDeathClip(rig, falling, t);
+  const { feet, carried } = layDeathClip(rig, falling, t);
   const died = from.get(rig);
   const cut = died?.cut;
-  if (died && !died.strides) died.strides = [0, 1].map((side) => strideOf(rig, died, side as 0 | 1)) as [number, number];
+  // The hips never come up over where they were.
+  if (died) rig.body.position.y -= Math.max(0, hipsAt(rig) - died.hips);
   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
-  const slips = SLIPS_OVER * overAt(falling.fall, t) * (Math.hypot(...tooFar(falling.fall, falling.skip, rig.legL.position.y)) > 0 ? 1 : 0);
-  const gives = cut && cut.w > 0 ? 4 * cut.w * (1 - cut.w) : 0;
-  legsOnGround(rig, 1, [0, 1].map((side) => Math.max(slips, STEPS_OVER * gives * Math.min(1, (died?.strides?.[side] ?? 0) / STRIDE))) as [number, number]);
+  // One crouched is down before a foot could step: both are off the ground while the pose it died in goes.
+  const lets = died?.crouched ? LETS_OVER * 4 * died.cut.w * (1 - died.cut.w) : 0;
+  const steps = died && !died.crouched ? stepFeet(rig, died.stood, feet, rig.dying, carried) : [lets, lets];
+  const slips = SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
+  legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)]);
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
   // goes, then lets them go; at once, a hand went 17 cm in a frame.
