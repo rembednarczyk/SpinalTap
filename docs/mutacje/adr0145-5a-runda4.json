@@ -1,7 +1,8 @@
 {
   "opis": "ADR-0145 etap 5a, runda 4 (G-2361): kucnięcie ze sprintu, także zaraz po wstaniu.",
   "testy": [
-    "packages/engine/test/crouch-into.test.ts"
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts"
   ],
   "mutacje": [
     {

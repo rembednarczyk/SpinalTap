@@ -130,3 +130,14 @@ it("hit as she stops, she is thrown out of her step at once: the way down onto t
     expect(apart, `${way} degrees`).toBeGreaterThan(30);
   }
 });
+
+it("hit as she stops, in any moment of a step, the boot on its heel or its toes comes down flat and stays on the ground", async () => {
+  c = await crouchCourse();
+  for (let m = 0; m < 16; m++) {
+    c.rig.stagger = 0;
+    for (let i = 0; i < 50 + 3 * m; i++) c.step({ speed: CROUCHED, crouch: 1 }, 1 / 60);
+    startStagger(c.rig, 0.45);
+    // As high as it was on its heel, it stood 1.8 cm over the ground.
+    for (let i = 0; i < 12; i++) expect(100 * Math.min(...c.step({ speed: 0, crouch: 1 }, 1 / 60).boots), `moment ${m}, frame ${i}`).toBeLessThan(1);
+  }
+});
