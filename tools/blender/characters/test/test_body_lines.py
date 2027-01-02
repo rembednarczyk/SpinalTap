@@ -213,7 +213,7 @@ class Drawing(unittest.TestCase):
     def test_lines_are_of_the_width_of_a_pen(self):
         for frame, points, wide, colour in bodylines.LINES:
             self.assertTrue(.0019 <= wide <= .0050, (frame, points))
-            self.assertIn(colour, (bodylines.SOFT, bodylines.DARK, bodylines.MIDDLE))
+            self.assertIn(colour, ((.60, .57, .53), (.32, .27, .25), (.46, .41, .39)))
 
     def test_warm_places(self):
         self.assertEqual([(w[0], w[1]) for w in bodylines.WARMER[-4:]], [('heel', (.0720, .040)), ('front', (.078, .482)), ('armback', (.356, .000)), ('over', (.165, .004))])
@@ -321,8 +321,8 @@ class Leg(unittest.TestCase):
             self.assertAlmostEqual(self.row(out, y)[90], want, delta=.6, msg=y)
 
     def test_a_net_with_corners_has_the_shade_s_edge_of_a_smooth_one(self):
-        # every strip of the net is turned off by up to four degrees, in turns
-        odd = np.where(np.round(self.y / .005).astype(int) % 2, 1, -1)
+        # every centimetre of the net is turned off by four degrees, in turns
+        odd = np.where(np.round(self.y / .005).astype(int) // 2 % 2, 1, -1)
         rough = self.off(4 * odd)
         which = (self.y > .2) & (self.y < .75)
 
@@ -454,6 +454,8 @@ class Normals(unittest.TestCase):
         rows = [((x, y, z), BEHIND) for x, y, z in ((.07, .03, -.0815), (.07, .03, -.101), (.07, .0495, -.101), (.07, .0505, -.101))]
         out = bodylines.unlined(*(np.array(k, float) for k in zip(*rows)))
         self.assertEqual((np.abs(out - [BEHIND]).max(1) > 1e-6).tolist(), [False, True, True, False])
+        half = bodylines.unlined(np.array([(.074, .03, -.091)]), np.array([BEHIND], float))[0]   # between the two numbers half of each
+        np.testing.assert_allclose(half, unit(np.array([(0, .7, -.7)]) / (2 * .98 ** .5) + [(0, 0, .5)])[0], atol=1e-9)
         # one rounded edge: up and ahead in its middle, aside at its ends
         across = np.array([(.042, .03, -.101), (.074, .03, -.101), (.106, .03, -.101)])
         want = unit(np.array([(-1, .7, -.35), (0, .7, -.7), (1, .7, -.35)]))
@@ -463,6 +465,8 @@ class Normals(unittest.TestCase):
         rows = [(.6195, 1.2655, 0), (.6345, 1.2655, 0), (.65, 1.2655, -.0615), (.65, 1.2655, -.0625), (.65, 1.14, 0)]
         out = bodylines.unlined(np.array(rows), np.tile([UP], (5, 1)).astype(float))
         self.assertEqual((np.abs(out - [UP]).max(1) > 1e-6).tolist(), [False, True, True, False, False])
+        half = bodylines.unlined(np.array([(.627, 1.2655, 0)]), np.array([UP], float))[0]
+        np.testing.assert_allclose(half, [np.cos(np.radians(62.5)), np.sin(np.radians(62.5)), 0], atol=1e-9)   # half way from straight up to 35 degrees
         # a plain round edge: the normal looks along the finger in its middle, up over it, down under it
         high = np.array([(.65, 1.2655 + k, 0) for k in (-.007, -.0035, 0, .0042)])
         got = np.degrees(np.arcsin(bodylines.unlined(high, np.tile([UP], (4, 1)).astype(float))[:, 1]))
