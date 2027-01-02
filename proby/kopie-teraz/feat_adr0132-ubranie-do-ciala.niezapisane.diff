@@ -1,3 +1,91 @@
+diff --git a/packages/app/public/models/ktx2/raport.json b/packages/app/public/models/ktx2/raport.json
+index 0a6ea5997..dfbf8f00b 100644
+--- a/packages/app/public/models/ktx2/raport.json
++++ b/packages/app/public/models/ktx2/raport.json
+@@ -879,10 +879,10 @@
+  },
+  {
+   "file": "seki.vrm",
+-  "sha256": "d85f9a68edfa12434d727fa4571346d907d16c0e12f0e912b5f639074736a47d",
++  "sha256": "12dd2e592e377748cbe65dcce23d4a5475cdf3f80165ef25117c19040d37dbe0",
+   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
+-  "before": 4393064,
+-  "after": 5249044,
++  "before": 4391472,
++  "after": 5247452,
+   "rgbaMiB": 48,
+   "blockMiB": 12,
+   "textures": [
+diff --git a/packages/app/public/models/ktx2/seki.vrm b/packages/app/public/models/ktx2/seki.vrm
+index 58c4b26eb..c66bc2c75 100644
+Binary files a/packages/app/public/models/ktx2/seki.vrm and b/packages/app/public/models/ktx2/seki.vrm differ
 diff --git a/packages/app/public/models/seki.vrm b/packages/app/public/models/seki.vrm
 index 2ff7d0e66..a3d59d01c 100644
 Binary files a/packages/app/public/models/seki.vrm and b/packages/app/public/models/seki.vrm differ
+diff --git a/packages/engine/test/arm-lean.test.ts b/packages/engine/test/arm-lean.test.ts
+index 4274f67e4..d505e1274 100644
+--- a/packages/engine/test/arm-lean.test.ts
++++ b/packages/engine/test/arm-lean.test.ts
+@@ -33,7 +33,7 @@ const leans = (d: Vector3): number => Math.asin(d.x) * DEGREE;
+ 
+ /** The lean of each file's arms (degrees) walking and at a full run, by a figure on it: what its hips and clothes ask for. */
+ const LEANS: readonly (readonly [string, string, number, number])[] = [
+-  ["seki", "seki.vrm", 16.6, 22.3],
++  ["seki", "seki.vrm", 16, 22.3],
+   ["mei", "civilian.vrm", 17.5, 22.3],
+   ["hana", "mori.vrm", 20.6, 22.3],
+   ["ume", "base-female.vrm", 17.2, 22.3],
+diff --git a/packages/engine/test/seki-trousers.test.ts b/packages/engine/test/seki-trousers.test.ts
+index b55a49080..d53cfff52 100644
+--- a/packages/engine/test/seki-trousers.test.ts
++++ b/packages/engine/test/seki-trousers.test.ts
+@@ -47,11 +47,12 @@ it("her clothes give way 1 mm under the arms, and not in a jacket, whose hem sta
+   const [now, still] = [beside(d.rig.armsOut.room!), beside(readArmsOut(meshes, by, true)!.room!)];
+   now.forEach((v, i) => expect(v - still[i]!, `${i}`).toBeCloseTo(0.001, 5));
+   const worn = readArmsOut(meshes, by, false, 0, true)!.room!;
+-  expect(worn.flare).toBe(1);
++  const HEM = 0.928; // her hips stand 4.6 cm further out than her waist at the elbows, a skirt's whole flare is 5
++  expect(worn.flare).toBeCloseTo(HEM, 2);
+   beside(worn).forEach((v, i) => expect(v, `${i}`).toBeCloseTo(still[i]!, 5));
+   scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] });
+   for (let i = 0; i < 400 && d.rig.armsOut.room!.flare === 0; i++) await new Promise((ok) => setTimeout(ok, 0));
+-  expect(d.rig.armsOut.room!.flare).toBe(1);
++  expect(d.rig.armsOut.room!.flare).toBeCloseTo(HEM, 2);
+   scene.leave(d);
+ });
+ 
+diff --git a/packages/engine/test/upper-fit.test.ts b/packages/engine/test/upper-fit.test.ts
+index d0ecc0bba..41a76026a 100644
+--- a/packages/engine/test/upper-fit.test.ts
++++ b/packages/engine/test/upper-fit.test.ts
+@@ -71,7 +71,7 @@ describe("the clothes give way near the camera", () => {
+ describe("the arms of a figure", () => {
+   /** One turn for a body: a woman's and a child's files share one, an old one's is bent, a man's is wider and has 2.2 cm of room to his trousers; Seki's own has shoulders of its own width and is read off her clothes, for it has no skin under them (ADR-0132 E8s); the collar bones and the pelvis of the grown ones go with the clip (G-2252). */
+   it.each([
+-    ["seki", 5.7, 5.7],
++    ["seki", 5.2, 2.9],
+     ["hina", 2.9, 5.2],
+     ["ume", 6.3, -1.1],
+     ["kurosawa", 1.1, -0.6],
+diff --git a/tools/blender/characters/test/test_wardrobe.py b/tools/blender/characters/test/test_wardrobe.py
+index e479b7467..7f714cce6 100644
+--- a/tools/blender/characters/test/test_wardrobe.py
++++ b/tools/blender/characters/test/test_wardrobe.py
+@@ -229,7 +229,7 @@ class Shirt(Worn):
+         far = sewing.nearest(c, jacket.p, jacket.t, 40)[0]
+         trunk, sleeve, chest = (y > 1.0) & (y < 1.15) & (x < .13), (x > .19) & (x < .25), (y > 1.0) & (y < 1.2)
+         self.within(np.percentile(d[chest], 2), .0028, .0042, 'skin')
+-        self.within(np.median(d[sleeve]), .0085, .0110, 'sleeve')
++        self.within(np.median(d[sleeve]), .0066, .0090, 'sleeve')
+         self.within(np.median(far[trunk]), -.0013, .0006, 'jacket')
+ 
+ 
+@@ -258,7 +258,7 @@ class Trousers(Worn):
+     def test_waist_keeps_its_distance(self):
+         middle = np.zeros(2)
+         far = [reach(self.cloth.p, self.cloth.t, .955, middle, self.turns)[0], reach(*self.skin, .955, middle, self.turns)[0]]
+-        self.within(np.nanmedian(far[0] - far[1]), .0066, .0098)
++        self.within(np.nanmedian(far[0] - far[1]), .0068, .0100)
+ 
+     def test_hem(self):
+         out, thick = self.gap(.156)

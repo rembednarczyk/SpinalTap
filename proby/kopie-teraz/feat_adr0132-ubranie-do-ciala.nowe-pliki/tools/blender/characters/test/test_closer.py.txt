@@ -1,0 +1,187 @@
+"""Seki's work clothes brought to her body (`closer.py`, ADR-0132): the room they have, measured on the game's file, and the rules of the move on plain pipes.
+
+Run: python3 -I tools/blender/characters/test/test_closer.py [Room|Move|Rise]
+"""
+import os
+import sys
+import types
+import unittest
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+from test_wardrobe import game  # noqa: E402  (it also finds the builder's folders)
+import closer  # noqa: E402
+from wholebody import LEG, TRUNK, slice_at  # noqa: E402
+
+
+class Room(unittest.TestCase):
+    """What the game's file has: millimetres from the body to the cloth, from both sides."""
+
+    @classmethod
+    def setUpClass(cls):
+        figure = game()
+        cls.top, cls.low, cls.body = figure.parts['gora'], figure.parts['dol'], (figure.plain[0], figure.plain[3])
+
+    def within(self, v, low, high, what):
+        self.assertTrue(low <= v <= high, f'{what}: {v:.1f} not in {low}..{high}')
+
+    def test_hips_and_legs(self):
+        for y, low, high in self.LEGS:
+            for s in (-1, 1):
+                far = [1000 * (s * slice_at(p, t, y)[:, 0]).max() for p, t in ((self.low.p, self.low.t), self.body)]
+                self.within(far[0] - far[1], low, high, f'{y} side {s}')
+
+    def test_jacket(self):
+        for y, low, high in self.COAT:
+            for s in (-1, 1):
+                cuts = [slice_at(p, t, y) for p, t in ((self.top.p, self.top.t), self.body)]
+                far = [1000 * (s * c[np.abs(c[:, 0]) < .19][:, 0]).max() for c in cuts]
+                self.within(far[0] - far[1], low, high, f'{y} side {s}')
+
+    def test_shoulders_and_sleeves(self):
+        turned = lambda p, s: np.stack([p[:, 1], s * p[:, 0], p[:, 2]], 1)
+        for s, rows in self.ARMS.items():
+            for x, low, high in rows:
+                over = [1000 * slice_at(turned(p, s), t, x)[:, 0].max() for p, t in ((self.top.p, self.top.t), self.body)]
+                self.within(over[0] - over[1], low, high, f'over the arm {s * x}')
+
+    LEGS = ()
+    COAT = ()
+    ARMS = {}
+
+
+TURNS = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+
+
+def rings(rows):
+    """A pipe of ovals, each (height, left, right, front, back), its points and triangles."""
+    p = np.array([((a + b) / 2 + (b - a) / 2 * np.sin(t), y, (f + k) / 2 + (k - f) / 2 * np.cos(t)) for y, a, b, f, k in rows for t in TURNS])
+    n = len(TURNS)
+    i, k = np.meshgrid(np.arange(len(rows) - 1), np.arange(n), indexing='ij')
+    a, b = (i * n + k).ravel(), (i * n + (k + 1) % n).ravel()
+    return p, np.concatenate([np.stack([a, b, a + n], 1), np.stack([b, b + n, a + n], 1)])
+
+
+def joined(*nets):
+    first = np.cumsum([0] + [len(p) for p, _t in nets])
+    return types.SimpleNamespace(p=np.concatenate([p for p, _t in nets]), t=np.concatenate([t + o for (_p, t), o in zip(nets, first)]))
+
+
+def legs(e, fold=lambda y: 0):
+    """Trousers that stand `e` metres off the body's tables everywhere, and a `fold` more by height."""
+    at = np.arange(.20, 1.0, .005)
+    leg, trunk = closer.table({y: (1000 * (m - w / 2), 1000 * (m + w / 2), 1000 * f, 1000 * b) for y, (m, w, f, b) in LEG.items()}), closer.table({y: 1000 * np.array(r) for y, r in TRUNK.items()})
+    grown = lambda y, r: (y, r[0] - e - fold(y), r[1] + e + fold(y), r[2] - e - fold(y), r[3] + e + fold(y))
+    right = [grown(y, leg(y)) for y in at if y <= .80]
+    left = [(y, -b, -a, f, k) for y, a, b, f, k in right]
+    return joined(rings(right), rings(left), rings([grown(y, (-trunk(y)[0], *trunk(y))) for y in at if y > .78]))
+
+
+def coat(e, arm=.045):
+    """A jacket `e` off the body: its trunk and two straight sleeves; an arm is a pipe of the radius `arm`."""
+    trunk = closer.table({y: 1000 * np.array(r) for y, r in TRUNK.items()})
+    body = [(y, -trunk(y)[0] - e, trunk(y)[0] + e, trunk(y)[1] - e, trunk(y)[2] + e) for y in np.arange(.93, 1.26, .005)]
+    return joined(rings(body), *sleeves(arm + e))
+
+
+def sleeves(r):
+    out = []
+    for s in (-1, 1):
+        p, t = rings([(x, 1.26 - r, 1.26 + r, -r, r) for x in np.arange(.06, .60, .005)])
+        out.append((np.stack([s * p[:, 1], p[:, 0], p[:, 2]], 1), t if s < 0 else t[:, ::-1]))
+    return out
+
+
+def near(e, **more):
+    trousers, jacket, arms = legs(e, **more), coat(e), joined(*sleeves(.045))
+    return trousers, jacket, closer.Nearer(trousers, jacket, (arms.p, arms.t))
+
+
+class Move(unittest.TestCase):
+    def test_wide_cloth_comes_to_the_room_of_the_tables(self):
+        trousers, jacket, nearer = near(.035)
+        low, top = nearer(trousers.p, 0.), nearer(jacket.p, 1.)
+        for y in (.34, .50, .66, .72):
+            m, w, f, b = closer.table({k: 1000 * np.array(r) for k, r in LEG.items()})(y)
+            c = slice_at(low, trousers.t, y)
+            got = 1000 * np.array([c[:, 0].max() - m - w / 2, m - w / 2 - c[c[:, 0] > 0][:, 0].min(), f - c[:, 1].min(), c[:, 1].max() - b])
+            np.testing.assert_allclose(got, 1000 * closer.table(closer.LEG_ROOM)(y), atol=1.2, err_msg=f'leg {y}')
+        for part, p, rows, heights in ((trousers, low, closer.HIP_ROOM, (.85, .90)), (jacket, top, closer.JACKET_ROOM, (1.0, 1.08, 1.14))):
+            for y in heights:
+                w, f, b = closer.table({k: 1000 * np.array(r) for k, r in TRUNK.items()})(y)
+                c = slice_at(p, part.t, y)
+                got = 1000 * np.array([c[:, 0].max() - w, f - c[:, 1].min(), c[:, 1].max() - b])
+                np.testing.assert_allclose(got, 1000 * closer.table(rows)(y), atol=1.2, err_msg=f'trunk {y}')
+        for s in (-1, 1):
+            for x in (.20, .30, .45):
+                c = slice_at(np.stack([top[:, 1], s * top[:, 0], top[:, 2]], 1), jacket.t, x)
+                got = 1000 * np.array([1.26 - .045 - c[:, 0].min(), c[:, 0].max() - 1.26 - .045, -.045 - c[:, 1].min(), c[:, 1].max() - .045])
+                want = 1000 * (closer.table(closer.ARM_ROOM)(x) + (s > 0) * closer.table(closer.PLATE)(x))
+                np.testing.assert_allclose(got, want, atol=1.2, err_msg=f'arm {s * x}')
+
+    def test_cloth_with_less_room_stays(self):
+        trousers, jacket, nearer = near(.001)
+        for p, on in ((trousers.p, 0.), (jacket.p, 1.)):
+            self.assertLess(np.abs(nearer(p, on) - p).max(), 1e-9)
+
+    def test_boot_and_collar_stay(self):
+        trousers, jacket, nearer = near(.035)
+        for p, on, still in ((trousers.p, 0., trousers.p[:, 1] < closer.CUFF[0]), (jacket.p, 1., (jacket.p[:, 1] > closer.CHEST[1]) & (np.abs(jacket.p[:, 0]) < closer.SHOULDER[0]))):
+            self.assertGreater(still.sum(), 30)
+            self.assertLess(np.abs(nearer(p, on) - p)[still].max(), 1e-9)
+
+    def test_a_fold_keeps_its_height(self):
+        fold = lambda y: .004 * np.exp(-((y - .52) / .008) ** 2)
+        trousers, _jacket, nearer = near(.020, fold=fold)
+        p = nearer(trousers.p, 0.)
+        out = lambda y: slice_at(p, trousers.t, y)[:, 0].max()
+        m, w = np.array([closer.table({k: 1000 * np.array(r) for k, r in LEG.items()})(y)[:2] for y in (.48, .52, .56)]).T
+        room = np.array([out(y) for y in (.48, .52, .56)]) - m - w / 2
+        self.assertAlmostEqual(1000 * (room[1] - (room[0] + room[2]) / 2), 4, delta=.8)
+
+    def test_what_lies_on_the_cloth_goes_with_it(self):
+        trousers, _jacket, nearer = near(.035)
+        k = np.flatnonzero((np.abs(trousers.p[:, 1] - .60) < .05) & (trousers.p[:, 0] > .12))
+        over = trousers.p[k] + [.02, 0, 0]
+        np.testing.assert_allclose(nearer(over, 0.) - over, nearer(trousers.p[k], 0.) - trousers.p[k], atol=.004)
+
+
+class Rise(unittest.TestCase):
+    """`eased` on a flat body at z = 0 whose cloth lies `deep` under it in one round place."""
+
+    def run_(self, deep, over=False):
+        x, y = (c.ravel() for c in np.meshgrid(np.arange(-.1, .101, .005), np.arange(-.1, .101, .005)))
+        flat = np.stack([x, y, 0 * x], 1)
+        cloth = types.SimpleNamespace(p=flat + [0, 0, .002])
+        cloth.p[:, 2] -= (deep + .002) * (np.hypot(x, y) < .02)
+        was = cloth.p.copy()
+
+        def pressed(p, _figure, _field, _most=None):
+            much = np.maximum(0, p[:, 2] - cloth.p[:, 2])
+            return much, np.tile([0, 0, -1.], (len(p), 1))
+        real, closer.pressed = closer.pressed, pressed
+        try:
+            closer.eased(types.SimpleNamespace(plain=(flat,)), None, [cloth], np.full(len(flat), over))
+        finally:
+            closer.pressed = real
+        return was, cloth.p, np.hypot(x, y)
+
+    def test_cloth_comes_out_of_the_body_and_only_near_it(self):
+        was, now, far = self.run_(.004)
+        self.assertGreater(now[:, 2].min(), -.0002)
+        self.assertLess(np.abs(now - was)[far > .08].max(), 1e-9)
+
+    def test_by_a_centimetre_at_most(self):
+        was, now, _far = self.run_(.030)
+        self.assertAlmostEqual(np.linalg.norm(now - was, axis=1).max(), closer.RISE, delta=1e-4)
+
+    def test_not_where_the_body_was_over_it_before(self):
+        was, now, _far = self.run_(.004, over=True)
+        np.testing.assert_array_equal(was, now)
+
+
+if __name__ == '__main__':
+    unittest.main()

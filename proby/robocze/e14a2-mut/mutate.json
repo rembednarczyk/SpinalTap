@@ -1,0 +1,233 @@
+{
+ "spec": "docs/mutacje/adr0132-e14a2.json",
+ "ref": "HEAD",
+ "sha": "c05cf86c60cae275189a459599c45cda28dfd2fc",
+ "baseline": {
+  "files": 2,
+  "tests": 5,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wyrównanie dookoła w dół",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: F..............."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "cf1a6f324705c3a0"
+  },
+  {
+   "name": "bok tułowia: przód w górę",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ............................F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "95278559a9f74e89"
+  },
+  {
+   "name": "płat bez mapy",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ..F....F...................F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "f2a40e0e7b77a295"
+  },
+  {
+   "name": "mapa bez przypięć",
+   "file": "tools/blender/characters/seki/bodylines.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_light.py: every frame, patch, line and edge of shade from both sides: AssertionError: .............F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "f0a34648a05c67ff"
+  },
+  {
+   "name": "granat: brzeg w górę",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/body-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/body-lines.test.ts > the drawing on Seki's body (Python with scipy and Pillow) test_body_lines.py: every frame, patch, line and edge of shade from both sides: AssertionError: ...................F.........."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/body-lines.test.ts"
+   ],
+   "key": "4435506fb5e7c809"
+  },
+  {
+   "name": "krągłość z tyłu w dół",
+   "file": "tools/blender/characters/seki/wholebody.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "unfinished": 0,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .......................F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "fa8bd476f30d2830"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E14a2: rysunek ciała Seki: co widzi każda klatka, gdzie leżą płaty i linie, brzegi cienia przypięte do linii ze wzoru, normalne do obrysu, światłocień granatowej części i krągłość. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają do czasu G-2397, więc idzie lokalnie",
+  "mutacje": [
+   {
+    "nazwa": "wyrównanie dookoła w dół",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "EVEN = 72, .01, (2, 4) ",
+    "zamiana": "EVEN = 72, .01, (0, 0) ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bok tułowia: przód w górę",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "(.960, .022, .1240)",
+    "zamiana": "(.960, .029, .1240)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "płat bez mapy",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "out += (DRAWN - out) *",
+    "zamiana": "out += 0 * (DRAWN - out) *",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa bez przypięć",
+    "plik": "tools/blender/characters/seki/bodylines.py",
+    "tekst": "out = pinned(p, n, NEUTRAL + lit * (1 - away) + level * away)",
+    "zamiana": "out = NEUTRAL + lit * (1 - away) + level * away",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "granat: brzeg w górę",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "RAMP, RIM = (.78, 1.10), 4 ",
+    "zamiana": "RAMP, RIM = (.78, 1.10), 8 ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/body-lines.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krągłość z tyłu w dół",
+    "plik": "tools/blender/characters/seki/wholebody.py",
+    "tekst": ".765: (90, 154, -92, 89.5)",
+    "zamiana": ".765: (90, 154, -92, 86.5)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   }
+  ]
+ }
+}
