@@ -26,5 +26,5 @@ for r,n in enumerate(R):
     for k,v in enumerate(('przed','po')):
         for c,i in enumerate(K):
             y=(2*r+k)*(h+4); A.paste(Image.open(f'{D}kl-{v}/{n}/{i:04d}.jpg').resize((w,h)),(c*w,y))
-            d.text((c*w+4,y+4),f'{"dziś" if v=="przed" else "nowe"} {(i-6)/60:.2f} s'+(' '+nazwa(n) if c==0 else ''),font=f,fill=(255,235,120))
+            d.text((c*w+4,y+4),f'{"dziś" if v=="przed" else "nowe"} {(i-6)/60:.2f} s'+('\n'+nazwa(n) if c==0 else ''),font=f,fill=(255,235,120))
 A.save(D+'ark1.png'); print('arkusz',A.size)

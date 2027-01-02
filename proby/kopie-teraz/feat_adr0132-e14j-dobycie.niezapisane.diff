@@ -1,0 +1,57 @@
+diff --git a/packages/engine/src/renderer/draw-reach.ts b/packages/engine/src/renderer/draw-reach.ts
+index c588037a9..4257bf65b 100644
+--- a/packages/engine/src/renderer/draw-reach.ts
++++ b/packages/engine/src/renderer/draw-reach.ts
+@@ -177,9 +177,23 @@ interface Shown {
+   /** The arm where another weapon took over, and how much of that still shows. */
+   from?: readonly Quaternion[];
+   fades: number;
++  /** While the arm changes hands: each turn from the pose to the way last frame, so that it stays on its side of a half turn. */
++  sides: (Quaternion | undefined)[];
+ }
+ const states = new WeakMap<CharacterRig, Shown>();
+ 
++/** From `a` towards `b` by `share`, the way round it went last frame: the shorter way would change sides as the two turn past a half turn, and the arm jump. */
++const partWay = (state: Shown | undefined, i: number, a: Quaternion, b: Quaternion, share: number): Quaternion => {
++  if (!state || share >= 1) return b;
++  const turn = Quaternion.Inverse(a).multiply(b);
++  const last = state.sides[i];
++  if (last ? Quaternion.Dot(last, turn) < 0 : turn.w < 0) turn.scaleInPlace(-1);
++  state.sides[i] = turn;
++  const axis = new Vector3(turn.x, turn.y, turn.z);
++  const sin = axis.length();
++  return sin < 1e-6 ? a : a.multiply(Quaternion.RotationAxis(axis.scale(1 / sin), 2 * Math.atan2(sin, turn.w) * share));
++};
++
+ /** Nothing else has the arm. */
+ const armFree = (rig: CharacterRig): boolean =>
+   rig.dying === null && !rig.swing && !rig.fists && rig.roll === null && !rig.ladderOut && rig.climbBlend < 0.02 && rig.knockout <= 0 && rig.stagger <= 0;
+@@ -204,8 +218,9 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
+     return false;
+   }
+   const to = armFree(rig) ? 1 : 0;
+-  if (!s) states.set(rig, (s = { share: to, fades: 0 }));
++  if (!s) states.set(rig, (s = { share: to, fades: 0, sides: [] }));
+   s.share += Math.sign(to - s.share) * Math.min(Math.abs(to - s.share), dt * LETS_GO);
++  if (s.share <= 0 || s.share >= 1) s.sides = [];
+   s.fades = Math.max(0, s.fades - dt / SWITCH);
+   return s.share > 0;
+ };
+@@ -281,7 +296,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+   const upper = Quaternion.Inverse(chest).multiply(Quaternion.FromEulerAngles(s.arm.x, s.arm.y, s.arm.z));
+   const solvedJoints = [upper, Quaternion.RotationAxis(Vector3.Right(), s.elbow), s.wrist] as const;
+   [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => {
+-    const q = Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share);
++    const q = partWay(state, i, joints[i]!, solvedJoints[i]!, share);
+     setTurn(n, state?.from && state.fades > 0 ? Quaternion.Slerp(q, state.from[i]!, smooth(state.fades)) : q);
+   });
+   if (w.grip && !rig.leftHold) freeLeftArm(rig);
+@@ -290,7 +305,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+   // The weapon as the way has it, in the fist; what the arm lacks to the grip it makes up on the way.
+   const fist = at.add(arms.shoulderR).add(centreInHand(w, arms, hand));
+   const origin = fist.add(lack.scale(1 - smooth(t * 2))).subtract(centreOf(w, Vector3.Zero(), turn));
+-  const [origin1, turn1] = [Vector3.Lerp(ready.at, origin, share), Quaternion.Slerp(ready.turn, turn, share)];
++  const [origin1, turn1] = [Vector3.Lerp(ready.at, origin, share), partWay(state, 3, ready.turn, turn, share)];
+   drawnPlaces.set(rig, { origin: origin1, turn: turn1 });
+   if (w.grip) {
+     rig.gunHold.position.copyFrom(origin1);
