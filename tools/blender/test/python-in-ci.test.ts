@@ -64,6 +64,13 @@ describe("the figures' Python tests in CI (G-2397)", () => {
     for (const row of read("tools/blender/python-requirements.txt").split("\n").filter((l) => l && !l.startsWith("#"))) expect(row).toMatch(/^\w+==[\d.]+ --hash=sha256:[0-9a-f]{64}$/);
   });
 
+  it("the mutations of a generator get the same libraries on GitHub's machines", () => {
+    const mutate = read(".github/workflows/mutate.yml");
+    expect(mutate).toContain("if grep -q 'tools/blender/' \"$RUNNER_TEMP/lista.json\"; then echo \"python=true\"");
+    expect(mutate).toContain("--require-hashes --only-binary :all: -r narzedzie/tools/blender/python-requirements.txt");
+    expect(mutate).toContain('echo "SEKI_MODELS_REQUIRED=1" >> "$GITHUB_ENV"');
+  });
+
   it("a missing library leaves the test out with a sentence, and with the switch the test runs and is red", () => {
     const said = vi.spyOn(console, "info").mockImplementation(() => undefined);
     vi.stubEnv("SEKI_MODELS_REQUIRED", "");
