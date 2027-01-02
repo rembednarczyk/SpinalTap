@@ -2620,6 +2620,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 - Ustalenia (29.12, gałąź fix/ciala-po-smierci, wyjęte z paczki): stopy trzymane tam, gdzie stoi na nich klip (plan przesunięcia kostki na klatkę, commity 7e2714862, 1db13c0d6, f25069ee9), zmniejszają przesuw z 0,65 do 0,11 m w chodzie, ale skrócone biodra schodzą na stopę: ok. 0,65 s po strzale z przodu udo wchodzi w dłoń (do 41 mm, przed zmianą 0), a ok. 1,35 s po strzale z tyłu w chodzie noga przechodzi przez nogę (osie 0,5-2 cm, przed zmianą co najmniej 11). Puszczanie stopy, gdy biodra zejdą o 3-13% długości nogi (jedna próba, 360 upadków, 60 kl./s), usuwa oba błędy, ale stopy jadą dalej 14-24 cm (test na zastępczej postaci), a nogi Hany w chodzie po strzale w głowę zbliżają się do 8,5 cm (przed zmianą 14,4). Następny krok: przesunąć byt w symulacji razem z biodrami albo klip z krótszym niesieniem, zamiast trzymania stóp przy skróconych biodrach. Pilnują tego testy całego upadku w death-hands-model i death-legs-model.
+- 02.01: decyzja użytkownika, postać przesuwa się w symulacji o pełną drogę klipu, bez skracania bioder: ADR-0148 R1.
 
 ### G-1156 Zaparkowane auto PARKED_CARS na pasie łącznicy Ruskiej w216655518
 - Ważność: S4 · Zasięg: Podzamcze, (1065,5; 449,3), jedno auto
@@ -5819,6 +5820,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Zasięgi w symulacji (packages/core/src/items/catalog.ts): pięści 1,5 m, pałka 2,2 m, liczone od środka atakującego do brzegu ciała celu, więc cios trafia dalej, niż sięga ramię z klipu.
+- 02.01: krok przy ciosie daje symulacja: ADR-0148 R4.
 
 ### G-2117 Przedramię Hiny i Nao w biegu oraz ręce rannej Hany idącej bokiem wchodzą w ubranie
 - Ważność: S4 · Zasięg: Hina i Nao (dzieci) w biegu, najwięcej przy 4,2 m/s i w biegu tyłem; Hana ranna w kroku w lewo
@@ -5883,12 +5885,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zostaje po #2136 (tabele w opisie PR, sekcja Znane): but, który stoi, sunie przy szybkim zatrzymaj-ruszaj do 121 cm bez broni (main 88), średnio z biegu 35 cm; cios w klatce zatrzymania: kostka 15-25 cm (main 67-77); prosty klatkę po ruszeniu do 18,6 cm (main 37); prędkość drgająca do 25 cm (main 33). Bez testu: drugie puszczenie w tym samym przejściu (offAgain), feet > 0.99 przy throughTo, gait w strikes.
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
-- Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
-- Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: engine (npr/wet-mirror)
 
 ### G-2153 Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbicia witryn mocniejsze od szyb
 - Ważność: S4 · Zasięg: ?look=full, noc, deszcz; NEON KOI, Rynek, klinika, OBRĄCZKI
@@ -6074,12 +6070,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
-- Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
-- Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
-- Status: w PR; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
 ### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
 - Ważność: S4 · Zasięg: e2e npr-perf, „a shopper with her bag matches the approved snapshot”
 - Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
@@ -6104,12 +6094,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: pojedyncze klatki 26-42 mm przy 5,2-7 m/s
 - Opis: Znalezione w kontroli #2174. Razem z luką w testach: osobna półka plików przy wczytywaniu z wyprzedzeniem i wersje dalekie L1-L3.
 - Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
-- Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
-- Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
-- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
@@ -6830,6 +6814,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/blender
 - Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
 - Kontrola 2 (#2277) dodała dwa miejsca: kieszeń uda nie odsuwa się ze spodniami (legwear, pętla po pouch i pads) i wnętrze cholewki 10 mm zamiast 50 mm. Do tego test_waist_keeps_its_distance ma tylko 0,04 mm zapasu (9,76 przy granicy 9,80 mm).
+
+### G-2400 Miejsca bez testu w lampionach: trzy kable, barwa zimna w dzień, źródło bez mocy
+- Ważność: S4 · Zasięg: deptak, look=full (ADR-0143)
+- Opis: Kontrole #2280: mutacje przechodzą dla dokładnych położeń dwóch kabli przy x 323 (jeden wrócił na 0,47 m od szyi muralu i test milczał) i jednego przy x 304, dla warunku barwy zimnej (niebieski wobec czerwieni) w lantern-shader.ts i dla on > 0 w wet-beyond.ts. Do tego przy pochyleniu 30-35 stopni smugi nadal rozchodzą się promieniście od postaci (zgłoszone użytkownikowi).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: każda z czterech mutacji pada
+
+### G-2401 Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
+- Ważność: S4 · Zasięg: wszystkie postacie w nowym cieniowaniu, najwyraźniej gładkie powierzchnie (uda, brzuch, łokieć) w dzień
+- Opis: Próba rysunku ciała Seki (ADR-0132 E14a2, 02.01): w dzień o 13:00 na udzie leżą drobne kawałki cienia, na brzuchu przy biodrze plamka, na łokciu w ukosie skośny pas. Znikają bez cienia własnego, a na udzie także po zmianie progu SHEET_LOOK.own z 0,1 na 0,3 (jeden kadr). Innych postaci przy tym progu nikt nie sprawdził.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: na gładkiej bryle i na udzie z próby brak wysp cienia mniejszych niż 40 mm o 10:00, 13:00 i 16:00, a cień ręki na tułowiu i brody na szyi zostaje jak dziś
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

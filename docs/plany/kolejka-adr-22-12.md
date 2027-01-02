@@ -192,6 +192,7 @@ Jedna lista etapów, które zostały w `docs/adr` (wiersz znika po scaleniu, num
 | 274 | luźne | 0145 5a | kucanie w ośmiu kierunkach i obrót w kucki z krokami (G-2361); film przed wejściem do gry | M | klipy na Dysku | engine/tools |
 | 278 | luźne | 0145 5d | tułów i ręce w kucki, zaraz po nogach; film przed wejściem do gry | M | 0145 5a | engine/tools |
 | 275 | luźne | 0145 5b | upadki: głowa od tyłu (G-2360), strzał z boku, śmierć w kucki, razem z G-1153; film przed wejściem do gry | M | 0145 5a | engine/tools |
+| 279 | luźne | 0148 R1-R5 | każdy ruch dostaje tyle miejsca, ile potrzebuje: najpierw upadki (G-1153), potem powalenie, trafienia, ciosy (G-2116), zatrzymania i osłony; filmy przed wejściem do gry | L | film 0145 5b | core/sim/engine/tools |
 | 276 | luźne | 0145 5c | nogi z długą bronią w ośmiu kierunkach, najpierw policja i strażnicy; film przed wejściem do gry | M | 0145 5a | engine/tools |
 | 259 | zrobione | 0132 E14b | brakujące części stroju „Ostatni kurs” (#2277, 02.01) | L | E14a | engine/ui/tools |
 | 260 | luźne | 0132 E14c | strefy, zakrywanie i scalanie warstw w grze | L | E14b | engine/ui/tools |

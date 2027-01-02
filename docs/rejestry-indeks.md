@@ -5,13 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (7):
+Glitche w naprawie i w PR (4):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
-- G-2152 · S3 · w PR · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
-- G-2214 · S4 · w PR · packages/engine · Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
-- G-2223 · S4 · w PR · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-2361 · S4 · w PR · packages/engine · Obrót w miejscu w kucki bez kroków
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -97,7 +94,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1031: ID · ważność · status · pakiet · tytuł)
+## Glitche (1030: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -983,7 +980,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2142 · S3 · odłożone · engine · Próbny płaszcz: kreska w kucaniu, koszt i wrażliwość pół na chwilę startu, do z…
 - G-2143 · S4 · częściowo · sim · Radiowóz na wezwaniu stoi za przeszkodą na Grafa przy dużym ruchu, choć objazd…
 - G-2147 · S4 · zgłoszone · packages/engine/src/renderer/clips · Ślizg buta i resztki przeskoków przy puszczaniu gałki i ciosie w klatce zatrzym…
-- G-2152 · S3 · w PR · engine (npr/wet-mirror) · Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22…
 - G-2153 · S4 · później · engine (npr/wet-*, neon-field, neon-air) · Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbic…
 - G-2156 · S4 · zgłoszone · packages/engine/src/renderer · Przechodzień po ciosie bez pozycji pięści trzyma dłoń w spodniach
 - G-2157 · S3 · potwierdzone · tools/blender · Testy ciał generatora test_body_poses.py i test_body_end_poses.py są czerwone n…
@@ -1014,12 +1010,10 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2210 · S4 · zgłoszone · packages/ui · Granice błędu metra i komunikatu o mapie nie mają własnego testu
 - G-2212 · S4 · potwierdzone · packages/engine · Głowa zabitego od tyłu leży głębiej po powrocie kafla niż przed zniknięciem wid…
 - G-2213 · S4 · zgłoszone · packages/engine · Luki w testach leżącego ciała
-- G-2214 · S4 · w PR · packages/engine · Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
 - G-2215 · S4 · zgłoszone · e2e · Migawka przechodnia z torbą przekracza czasem 90 s w CI
 - G-2216 · S4 · zgłoszone · packages/engine · Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - G-2217 · S4 · zgłoszone · packages/engine · Znacznik akwarium blisko progu precyzji
 - G-2218 · S4 · zgłoszone · packages/engine · Plecak odstaje od talii w szybkim biegu mężczyzn
-- G-2223 · S4 · w PR · packages/engine · Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - G-2226 · S4 · zgłoszone · packages/engine/src/renderer/clips · Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
 - G-2227 · S4 · zgłoszone · packages/engine/src/renderer · Włosy Tomo wystają pod daszkiem czapki
 - G-2228 · S4 · zgłoszone · packages/engine/src/renderer · Dłoń w kurtce wchodzi do 57 mm w ubranie na low i dalej niż 16 m
@@ -1129,6 +1123,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2397 · S3 · zgłoszone · tools · Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
 - G-2398 · S4 · zgłoszone · packages/engine · Cienka końcówka włosów traci linię ekranu na tle nieba
 - G-2399 · S4 · zgłoszone · tools/blender · Pięć miejsc kroju pełnych części stroju Seki bez testu
+- G-2400 · S4 · zgłoszone · packages/engine · Miejsca bez testu w lampionach: trzy kable, barwa zimna w dzień, źródło bez mocy
+- G-2401 · S4 · zgłoszone · packages/engine · Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
