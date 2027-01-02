@@ -41,8 +41,8 @@ const zlec = async (o, say) => {
   }
   if (o.film) { const [n, b, d] = o.film.kto.split("-"), dir = `${o.out}/film-${o.q}-${o.nazwa}-${n}`; mkdirSync(dir, { recursive: true });
     await glowa(g.page, { kto: kto[n], d: +d / 10, az: AZ[b[0]], el: 0, fov: 40, sam: 1 });
-    await g.page.evaluate(([x, z, yaw]) => { const s = window.__seki, w = s.session.sim.world; window.__chodzi = [...w].filter((e) => e.view && Math.hypot(e.position.x - x, e.position.z - z) < 0.3); for (const e of window.__chodzi) e.velocity = { x: Math.sin(yaw) * 1.4, y: 0, z: Math.cos(yaw) * 1.4 }; }, [...kto[n], G.yaw]);
-    for (let i = -6; i < o.film.n; i++) { const u = await g.page.evaluate(async ([dt, zapis]) => { const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())); const od = s.frames(); globalThis.__dt = dt; s.session.render?.(1); while (s.frames() === od) await kl(); globalThis.__dt = 0; return zapis ? s.capture() : null; }, [o.film.dt, i >= 0]);
+    await g.page.evaluate(([x, z, yaw]) => { const s = window.__seki, w = s.session.sim.world; window.__chodzi = [...w].filter((e) => e.view && Math.hypot(e.position.x - x, e.position.z - z) < 0.3); window.__idz = () => { for (const e of window.__chodzi) { e.home ??= { ...e.position }; e.position = { ...e.home }; e.prevPosition = { ...e.home }; e.yaw = e.prevYaw = yaw; e.velocity = { x: Math.sin(yaw) * 1.4, y: 0, z: Math.cos(yaw) * 1.4 }; } return window.__chodzi.length; }; return window.__idz(); }, [...kto[n], G.yaw]);
+    for (let i = -6; i < o.film.n; i++) { const u = await g.page.evaluate(async ([dt, zapis]) => { const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())); const od = s.frames(); s.step(Math.round(dt * 0.06)); window.__idz(); globalThis.__dt = dt; s.session.render?.(1); while (s.frames() === od) await kl(); globalThis.__dt = 0; return zapis ? s.capture() : null; }, [o.film.dt, i >= 0]);
       if (u) writeFileSync(`${dir}/${String(i).padStart(3, "0")}.png`, Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); if (i % 10 === 0) say(`film ${n} ${i} ${s()}`); } }
   await setAsleep(g.page, true);
 };
