@@ -1,0 +1,1 @@
+Wróg walczący wręcz nie napiera już na auto, gdy Seki stoi w szparze, do której nie ma jak wejść: czeka obok. Strażnicy wsiadają do radiowozu z drugiej strony, gdy inny wóz zastawi im drzwi, a radiowóz nie czeka na nich bez końca (G-2365, G-2366).

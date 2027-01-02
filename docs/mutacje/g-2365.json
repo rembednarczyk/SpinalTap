@@ -1,0 +1,211 @@
+{
+ "opis": "Wróg przy szparze między autami (G-2365) i wsiadanie do zastawionego radiowozu (G-2366): czekanie, wylot, drzwi, limit, progi w obie strony",
+ "testy": [
+  "packages/sim/test/round-cars.test.ts",
+  "packages/sim/test/police-crew-blocked.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "G-2365 bez czekania, gdy do wylotu nie ma drogi",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "?? (gap || inCar ? wait : null)",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 czekanie tylko przy aucie na celu",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "(gap || inCar ? wait : null)",
+   "zamiana": "(inCar ? wait : null)",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 czekanie tylko w szparze",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "(gap || inCar ? wait : null)",
+   "zamiana": "(gap ? wait : null)",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 czekanie także bez szpary",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "(gap || inCar ? wait : null)",
+   "zamiana": "wait",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 wylot bez miary za końcem auta",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": " && room(mouth, sides)",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 COMES_IN w dół",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "const COMES_IN = 0.315;",
+   "zamiana": "const COMES_IN = 0.1575;",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 COMES_IN w górę",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "const COMES_IN = 0.315;",
+   "zamiana": "const COMES_IN = 0.945;",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 boki aut z następnego rzędu też wydłużone",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "(beside.includes(c) ? c.sides : c.gap)",
+   "zamiana": "c.sides",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 czeka tam, skąd spycha go narożnik",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "if (calm.includes(p)) reached",
+   "zamiana": "reached",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 najbliższe miejsce bez wypychania",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "shut ? calm.filter(",
+   "zamiana": "shut ? corners.filter(",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2365 człowiek spycha jak auto",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": ", push: () => Infinity });",
+   "zamiana": "});",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2343 pierwsze auto zamiast najbliższego",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": "beside.find((c) => beside.every((d) => c.gap(goal) <= d.gap(goal)))",
+   "zamiana": "beside[0]",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2343 słup w szparze pominięty",
+   "plik": "packages/sim/src/systems/ai/round-cars.ts",
+   "tekst": " && fitsPast(solids, p, goal, goal)",
+   "zamiana": "",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2366 drzwi bez patrzenia na stojące wozy",
+   "plik": "packages/sim/src/world/police-doors.ts",
+   "tekst": "by.every((g) => g(inBy(car, d)) >= BODY_RADIUS)",
+   "zamiana": "true",
+   "testy": [
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2366 własny wóz zastawia drzwi",
+   "plik": "packages/sim/src/world/police-doors.ts",
+   "tekst": "standingCars(ctx, floorOf(car), car.id)",
+   "zamiana": "standingCars(ctx, floorOf(car))",
+   "testy": [
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2366 zaczęte wsiadanie bez limitu",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "(!waited && (!car || doorIn(ctx, car, seat).right === act.right))",
+   "zamiana": "!car || doorIn(ctx, car, seat).right === act.right",
+   "testy": [
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2366 zaczęte wsiadanie bez zmiany drzwi",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "(!car || doorIn(ctx, car, seat).right === act.right)",
+   "zamiana": "true",
+   "testy": [
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-2366 limit przerywa klip wsiadania",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "!onTheWay(act.act) || (!waited",
+   "zamiana": "(!waited",
+   "testy": [
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STANDS w dół",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "export const STANDS = 0.3;",
+   "zamiana": "export const STANDS = 0.15;",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STANDS w górę",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "export const STANDS = 0.3;",
+   "zamiana": "export const STANDS = 0.9;",
+   "testy": [
+    "packages/sim/test/round-cars.test.ts",
+    "packages/sim/test/police-crew-blocked.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
