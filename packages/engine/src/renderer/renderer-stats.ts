@@ -97,11 +97,12 @@ export class RendererStats {
   /**
    * Every cell near the camera is drawn in detail, the wet probe has caught up (G-114) and the moon
    * shadow keeps its statics, drawn (#553: a frame before that draws them with the rest, 13 calls
-   * more on Krakowskie); tests wait for it before a sample.
+   * more on Krakowskie); tests wait for it before a sample. A frame that rendered the probe is not yet one: the scenery
+   * comes two pieces a frame (`ScenerySync`), each lands built, and the probe renders after every one till the last.
    */
   get citySettled(): boolean {
     const { map, wet, metro, shadow } = this.deps;
-    return (map.current?.waiting ?? 0) === 0 && !(wet?.pending && !metro.active) && shadow.settled;
+    return (map.current?.waiting ?? 0) === 0 && (metro.active || !(wet?.pending || wet?.rendered)) && shadow.settled;
   }
 
   /** Renders of the wet-asphalt probe so far, null without one. */

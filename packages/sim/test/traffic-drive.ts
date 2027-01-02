@@ -1,7 +1,8 @@
 import { hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
-import { teleportPlayer } from "./helpers";
+import { placeEntity } from "../src/world/vehicle/world-car";
+import { carAt, teleportPlayer } from "./helpers";
 
 /** A minute of the traffic by a junction or a bend, as the traffic tests drive it (ADR-0055, G-006, G-744). */
 
@@ -46,6 +47,14 @@ const rushAt = (seed: number, player: { readonly x: number; readonly z: number }
   return sim;
 };
 
+/** A sedan of the player's left standing at `at`, a car with physics (ADR-0097) no traffic moves. */
+const leaveCar = (sim: Simulation, at: { readonly x: number; readonly z: number; readonly yaw: number }): void => {
+  const position = { x: at.x, y: 0, z: at.z };
+  const car = carAt(sim, "sedan", at.x, at.z, at.yaw);
+  const e = { id: 9_990_001 as Entity["id"], position, prevPosition: { ...position }, yaw: at.yaw, prevYaw: at.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car } as Entity;
+  placeEntity(sim.world.add(e) as Entity & { car: NonNullable<Entity["car"]> }, car);
+};
+
 /**
  * The morning rush as `drive` drives it, played on in pieces: `to(seconds)` steps it on to that
  * many seconds from the start and gives what `drive` gives for the run so far. Tests split one
@@ -53,9 +62,11 @@ const rushAt = (seed: number, player: { readonly x: number; readonly z: number }
  *
  * `held`: the same of the vehicles alone seen on a route whose id `of` picks, on whatever route they drive on from there and on
  * a lane's last 40 m too (a lane ending in view is where they stood, G-1597), and `longest` the most one stood at a stretch.
+ * `left`: where a car of the player's is left standing (G-2375).
  */
-export const driving = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, of?: (route: string) => boolean) => {
+export const driving = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, of?: (route: string) => boolean, left?: Parameters<typeof leaveCar>[1]) => {
   const sim = rushAt(seed, player);
+  if (left) leaveCar(sim, left);
   const pairs = new Set<string>();
   let collisions = 0;
   let stacked = 0;

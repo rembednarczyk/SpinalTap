@@ -4324,13 +4324,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e
 - 19.12 G-1636: kabinę cyber z bliska spec wczytuje (cyber-wnetrze-dzien, cyber-wnetrze-bok-dzien), ujęć z zewnątrz nie (pokazuje wersję daleką).
 
-### G-1638 Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przodem w pasie aut
-- Ważność: S4 · Zasięg: rondo Dmowskiego, Al. Unii Lubelskiej
-- Opis: Przy G-1631 (chopina-fix 74220c98): koniec pasa trolejbusu Al. Unii Lubelskiej przy rondzie Dmowskiego ma przód pojazdu w pasie aut; przewód w OSM idzie dalej przez rondo, ale rondo nie ma pasa trolejbusu (rodzina G-1614: TROLLEY_RINGS).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Pomiar przy G-2288 (1.01): trolejbus stojący na końcu trasy przy (1098; 266) i auta, które ocierają się o niego w pasie.
-
 ### G-1641 Probostwo: ukośny pas chodnika 0,5 m przez jezdnię
 - Ważność: S3 · Zasięg: Probostwo, czechowka-1-2 (ok. 360,688)
 - Opis: Znalezione przy G-1633 (sonda nawierzchni na chopina-fix 8cc5e7c7): ukośny pas chodnika szerokości 0,5 m przecina jezdnię Probostwa; jest z przedłużeniami osi G-1546 i bez nich. Dane: scratchpad g1633-probe/.
@@ -5894,7 +5887,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
 - Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
 - Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: engine (npr/wet-mirror)
 
 ### G-2153 Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbicia witryn mocniejsze od szyb
@@ -6084,7 +6077,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
 - Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
 - Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
@@ -6092,6 +6085,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
 - Status: zgłoszone
 - Pakiet właściciela: e2e
+- 02.01 w #2277 (82842ca90) obie próby przekroczyły 90 s, więc wpis blokuje już scalenia. Limitu nie podnosić: skrócić scenę (ok. 65 s idzie na własny start gry, G-1440) albo zrobić zdjęcie w grze innego przypadku.
+- Ślad biegu z 02.01: test nie wisi, pojedyncze klatki trwają 9-24 s (ostatnia w 88. sekundzie), a sąsiednie testy szły zwykłym tempem; zwykle całość trwa 46-54 s. Przyczyna długich klatek nieznana, zlecenie gotowe.
 
 ### G-2216 Szczelina między ościeżnicą a drzwiami Neon Koi widoczna z boku
 - Ważność: S4 · Zasięg: z ok. 2 m
@@ -6114,7 +6109,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
 - Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
 - Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
@@ -6383,30 +6378,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2300 Potrącenie w osłonie przestawia ciało o 0,57 m w jednej klatce
-- Ważność: S4 · Zasięg: Seki, ganger i policjant w osłonie, potrącenie autem
-- Opis: Kontrola #2240: poza potrącenia zastępuje całą pozę, więc przejście jej nie obejmuje; ze stania 0,13 m.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2301 Cios zaczęty w klatce, w której urywa się przewrót, przerzuca głowę o 0,9-1,5 m
-- Ważność: S4 · Zasięg: Seki, cios dokładnie na końcu przewrotu
-- Opis: Kontrola #2240, tak samo na main: cios celowo omija przejście. Sprawdzić najpierw, czy gracz może do tego doprowadzić.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2302 Chwyt można zacząć w trakcie przewrotu
-- Ważność: S4 · Zasięg: przewrót obok przeciwnika i klawisz chwytu
-- Opis: Kontrola #2240: takedownCandidate nie sprawdza roll, przewrót gra dalej pod pozą trzymania. Stan sprzed zmiany. Razem z tym: trzymany zaraz po przewrocie ma skok głowy 1,86 m (dziś nieosiągalne, przewrót robi tylko gracz).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2303 Przewrót po twardym lądowaniu ma głowę do 0,39 m pod ziemią
-- Ważność: S4 · Zasięg: twarde lądowanie w biegu
-- Opis: Autor #2240 (31.12), tak samo na main.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
 ### G-2311 Pasek kamizelki Seki odstaje od ciała na krawędzi
 - Ważność: S4 · Zasięg: model Seki, kamizelka
 - Opis: Pomiar z rundy postaci: prześwit do 21 mm na krawędzi paska. Do sprawdzenia przy wejściu nowej Seki do gry, bo strój się zmienia.
@@ -6441,19 +6412,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2316 Tłum staje na ponad 2 s w siedmiu miejscach torów
 - Ważność: S4 · Zasięg: stare-miasto-1-1-0 (624; 30), krakowskie-2-1-square-2 i targ-stalls przy murku (414,5; 81–95), targ-square (436; 80)
 - Opis: Pomiar autora #2247, tak samo na main; przyczyna nieustalona. Pomiary: S/przejscia.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2317 Po teleporcie na nabrzeże krok symulacji rzuca błąd niewczytanego kafla 9_0
-- Ważność: S4 · Zasięg: okolice (2395; 190), uchwyt testowy __seki.teleport i step
-- Opis: Kontrola #2246, tak samo na main: chunk nabrzeze-0-0: its tile is not loaded, streets read (map tile 9_0), także po 30 s ponawiania. Najpierw sprawdzić, czy trafia na to gracz (metro, wczytanie zapisu, szybka jazda); jeśli tak, ważność rośnie.
-- Status: zgłoszone
+- Status: częściowo (#2253); wcześniej: w PR (#2253), częściowo; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2318 Strażnicy z radiowozu grzęzną przy ścianie i przy własnym wozie
 - Ważność: S4 · Zasięg: (−313; −204) przy wezwaniu na trasie 118 i (86,5; 308)
 - Opis: Kontrola #2244: idą z pełną prędkością, a przesuwają się coraz wolniej wzdłuż ściany i nie dochodzą na miejsce. Nawigacja pieszych, poza zmianą z #2244.
-- Status: zgłoszone
+- Status: częściowo (#2253); wcześniej: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2319 Radiowóz ociera się na łuku trasy 126 bez ruchu ulicznego
@@ -6471,39 +6436,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2322 Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kroku
 - Ważność: S4 · Zasięg: world/police-crew.ts, trasa 118
 - Opis: Pomiar autora #2244 (koszt3.txt): jednorazowo w nowym miejscu, kolejne poniżej 1 ms. Możliwe widoczne przycięcie. Kierunek: rozłożyć szukanie na kroki.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2323 Jeden ze strażników grzęźnie na aucie stojącym na jego drodze
-- Ważność: S4 · Zasięg: wezwania stay 4 29 1777 40, stay 5 30 311 40, stay 5 30 1777 220
-- Opis: 3 z 19 pełnych przebiegów załogi w #2244. Drugi dochodzi, wóz odjeżdża. Podobne do G-2318.
-- Status: zgłoszone
+- Status: częściowo (#2253); wcześniej: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2324 Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
 - Ważność: S4 · Zasięg: packages/sim/test/police-over-tiles.test.ts:87, limit hooka 10 s
 - Opis: CI #2244 (1.01): budowa grafu pasów całego miasta w beforeAll; lokalnie 3,3 s, na obciążonej maszynie GitHuba ponad 10 s. Limitu nie podnosić: podzielić test na dwa pliki albo przyspieszyć makeLaneGraph (test clearOfParked na każdy węzeł).
-- Status: zgłoszone
+- Status: częściowo (#2253: szybszy graf ulic; do potwierdzenia czasem testów w CI); wcześniej: w PR (#2253); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-2325 Przechodzień napierający na tył auta dostawczego zatrzymuje je albo każe mu pełznąć
-- Ważność: S3 · Zasięg: Grodzka d/0, ziarno 8, s 87-94: 7 m w ok. 140 s; 74 z 79 nieukończonych ustawień sondy
-- Opis: Znalezione przy G-2305-2307 (1.01), jest też na main: lookAhead w traffic-yield.ts:276 (fwd < -st.half.l - BODY) i ten sam próg w systems/ai/van-way.ts liczą człowieka dotykającego tylnego zderzaka jako stojącego na drodze.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (traffic-yield, ai/van-way)
-- Kontrola #2249 (1.01): to samo na Grodzkiej d/0 s 60, ziarno 42, Seki z boku albo za autem: trzech przechodniów przy tyle auta przez 64-90 s, auto pełznie.
-
-### G-2326 Trolejbus kończy trasę w pasie aut przy Lubartowskiej, a auta ocierają się o niego
-- Ważność: S3 · Zasięg: (598; 380), razem z (1098; 266) z G-1638: 20 najechań w 123 przebiegach z G-2288, wcześniej 13
-- Opis: Pomiar przy G-2288 (1.01): trolejbus dojeżdża do końca trasy i stoi w pasie, gdy Seki patrzy; auto jadące tym pasem zahacza o niego. Rodzina G-1638 i G-1614: pas trolejbusu powinien iść dalej albo kończyć się poza pasem aut.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (content/traffic-net, traffic-merges)
-
-### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
-- Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
-- Opis: Pomiar przy G-2288 (1.01), S/skrety/rondo-*.txt: auta na rondzie i na wlotach stoją ponad 40 s na oczach Seki. Zator był też wcześniej. Przyczyna nieustalona; sprawdzić razem ze stojącym trolejbusem (G-1638).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (systems/traffic-yield)
+- 1.01: ta sama przyczyna zatrzymała CI #2256: beforeAll w police-over-tiles.test.ts (mainGraph) przekroczył 10 s na wolnej maszynie GitHuba; lokalnie graf z main 3,3 s. Szybszy graf jest w #2253.
 
 ### G-2328 Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim, dopóki Seki patrzy
 - Ważność: S3 · Zasięg: Cerkiewna przy al. Tysiąclecia, trasa 64, (912; 346); Seki 14 m przed rogiem po prawej: 4 z 8 ziaren
@@ -6540,6 +6481,355 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola #2249 (1.01), tak samo na main: HoldPosition uznaje powrót już 0,3 m od miejsca (POST_ARRIVE), a zapas po G-2305 ma 0,2 m. Propozycja: miejsce ok. 0,5 m bliżej środka i test z okręgiem 0,3 m.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (content/territory-groups, systems/ai)
+
+### G-2334 Cios zaczęty w środku przewrotu przerzuca głowę Seki do 1,9 m w jednej klatce
+- Ważność: S4 · Zasięg: Seki, klawisz ciosu w trakcie przewrotu
+- Opis: Autor #2252 (1.01): handlePlayer w melee-system.ts pozwala zacząć cios w trakcie przewrotu, ciało przechodzi z przewrotu do ciosu bez przejścia. #2252 naprawia tylko cios zaczęty w klatce, w której przewrót się urywa. Rozstrzygnąć: cios po przewrocie albo przejście jak w cut-blow.ts.
+- Status: zgłoszone
+- Pakiet właściciela: sim/engine
+- Test przyjęcia: cios wciśnięty w każdej ćwiartce przewrotu: głowa najwyżej 0,25 m na klatkę przy 30 kl./s
+
+### G-2335 Lądowanie od razu w przewrót przesuwa ciało Seki o 0,27-0,36 m w jednej klatce
+- Ważność: S4 · Zasięg: Seki, skok i lądowanie z przewrotem bez zwolnienia
+- Opis: Autor #2252 (1.01): największy ruch głowy i bioder w klatce lądowania 0,27-0,36 m, tak samo na main sprzed #2252.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: lądowanie z przewrotem: głowa i biodra najwyżej 0,15 m na klatkę przy 60 kl./s
+
+### G-2336 W trakcie przewrotu można podnieść ciało
+- Ważność: S4 · Zasięg: przewrót obok leżącego i klawisz noszenia
+- Opis: Autor #2252 (1.01), z czytania kodu, nie odtworzone: freeHands w on-foot.ts nie sprawdza przewrotu. Ta sama rodzina co G-2302 (chwyt w przewrocie).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: w przewrocie nie ma podniesienia ciała ani jego podpowiedzi, wracają po nim
+
+### G-2337 Potrącona na zjeździe Seki skacze o 0,26-0,32 m po 0,30 s lotu
+- Ważność: S4 · Zasięg: potrącenie na zjeździe 10% przy 14 m/s, także na stojąco
+- Opis: Kontrola #2252 (1.01): ciało jest trzymane nie niżej niż w chwili uderzenia i puszczane naraz po CAUGHT (ragdolls.ts, show). Na main 0,20 m. Na płaskim i na zjeździe 5% skoku nie ma. Propozycja: wygaszać trzymanie razem z przejściem.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+- Test przyjęcia: potrącenie na zjeździe 10% przy 14 m/s: głowa i biodra najwyżej 0,15 m na klatkę ponad ruch lotu
+
+### G-2338 W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
+- Ważność: S4 · Zasięg: Seki, przewrót na schodach; po lądowaniu na schodach w górę do 0,26 m
+- Opis: Kontrola #2252 (1.01), symulacja areny: zwykły przewrót tak samo na main, po lądowaniu na main 0,13 m (ciało wisiało wyżej), po #2252 0,26 m.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+- Test przyjęcia: przewrót na schodach w górę i w dół: stopa najwyżej 0,05 m w stopniu
+
+### G-2339 Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
+- Ważność: S4 · Zasięg: Seki, twarde lądowanie z przytrzymanym kucnięciem
+- Opis: Autor #2252 (1.01), tak samo na main.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+- Test przyjęcia: lądowanie w kucnięciu: żaden staw głębiej niż 0,03 m
+
+### G-2340 W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
+- Ważność: S4 · Zasięg: Seki, przewrót albo skok za krawędź
+- Opis: Kontrola #2252 (1.01), symulacja areny, tak samo na main (0,51-0,64 m pod podłogą podestu).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+- Test przyjęcia: lot za krawędź: stopa najwyżej 0,05 m w bryle podestu
+
+### G-2347 Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą kafle mapy
+- Ważność: S3 · Zasięg: ok. x = 739, kafle 9_0, 9_1, 10_0, 10_1
+- Opis: Kontrola #2257, tak samo przed zmianą: ekran z nazwami kafli i ponowieniem pojawia się dopiero po 4 nieudanych próbach; połączenie bez bajtu odpada po 30 s, więc ok. 2 minut obraz stoi bez komunikatu. Naprawa: napis o wczytywaniu mapy po ok. 1 s stania i wcześniejsze pobieranie w kierunku jazdy.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2348 Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
+- Ważność: S4 · Zasięg: kiosk metra
+- Opis: Kontrola #2257: po kupnie biletu okno znika i do przyjścia kafli nic się nie pokazuje; przejazd rusza po ich przyjściu. Przy okazji test polskiego komunikatu metro.refusal.map, kierunku W3_SLICE_SPOT.yaw oraz teleportu testowego, po którym Seki spada, gdy kafle przyjdą dopiero z ponowienia.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2349 Łatki na rękawie kurtki Hebi: żółte pola rozpadają się na kilka drobnych
+- Ważność: S4 · Zasięg: rysunek
+- Opis: Kontrola nowej Seki (#2254): na rękawie kurtki Hebi jedna większa żółta łata jest w kilku małych kawałkach. Na main wada w innym układzie. Do obejrzenia przy warstwach ubrań (ADR-0132 E14).
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
+### G-2350 Kurtka Hebi w sprincie ma czarne kropki i kreskę pod pachą
+- Ważność: S4 · Zasięg: rysunek
+- Opis: Kontrola nowej Seki (#2254): w biegu pod ramieniem kurtki Hebi linia rysunku rozpada się na kropki i krótką kreskę.
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
+### G-2351 Mori przy budzeniu zagłębia się 67,7 mm w ziemi
+- Ważność: S4 · Zasięg: rysunek
+- Opis: Zmierzone w kontroli #2254, tak samo na main. Test rise-skin dopuszcza 50 mm i nie obejmuje tej sceny.
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
+### G-2352 Testy nowej Seki: luki po wejściu modelu
+- Ważność: S4 · Zasięg: testy
+- Opis: Kontrola #2254: WORN_ROWS bez testu, GARMENT_LIFT 9,5 wobec 8 bez różnicy w testach, zapas GIVES.still bez testu, model-holes.ts:16 ma wzorce materiałów dawnej Seki (w nowym pliku jest Eye_Mech).
+- Status: zgłoszone (1.01), do naprawy
+- Pakiet właściciela: engine
+
+### G-2354 Opuszczenie gołych pięści gra nagranie chowania noża
+- Ważność: S4 · Zasięg: każde wyjście z gardy bez broni
+- Opis: WeaponToggled z drawn=false w packages/app/src/presenters/combat.ts nie patrzy na broń i gra holster-000/001.ogg (knife-sheathe). Podniesienie pięści gra weapon-switch (lekka blacha). Znalezione przy kontroli #2258 z kodu, bez odsłuchu. Naturalne miejsce: ADR-0146 etap 12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2355 Strzelający strażnicy Tessenu zmieniają kierunek marszu setki razy w kilkanaście sekund
+- Ważność: S3 · Zasięg: każda strzelanina ze strażnikiem (tessen_guard)
+- Opis: Kontrola #2261 (1.01): w 18 scenach po 15 s naliczono ok. 21,5 tys. zmian kierunku o ponad 120°, tyle samo na main i po zmianie. Strażnik w walce strzeleckiej drepcze w miejscu. Sonda: S/v-obch-out.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim/src/systems/ai
+
+### G-2356 Zapis i wczytanie w trakcie dojścia załogi radiowozu rozjeżdża jej drogę
+- Ważność: S4 · Zasięg: 3 z 89 porównań, trasy 9, 60 i 82
+- Opis: Kontrola #2261 (1.01): po 4 s od wczytania członek załogi stoi 0,4-2,9 m od miejsca z przebiegu bez zapisu, tak samo na main. Część stanu dojścia nie trafia do zapisu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2357 Śmierć tuż po twardym lądowaniu przenosi ciało o 1,9-3,0 m w jednej klatce
+- Ważność: S3 · Zasięg: ganger i policjant na main, ok. 0,3 s po lądowaniu; Seki po #2260
+- Opis: Kontrola #2260 (1.01), jedna chwila i jedna sonda, więc możliwy błąd pomiaru: odtworzyć przed naprawą. Dla Seki w pełnym ruchu main 0,17 m, z przewrotem z #2260 1,92 m.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2358 Trafienie w przewrocie po lądowaniu wkłada palce stóp do 0,23 m w ziemię
+- Ważność: S4 · Zasięg: 1-9 klatek, trafienie 0,20-0,43 s po lądowaniu z zatrzymaniem
+- Opis: Kontrola #2260 (1.01): main 0,18-0,22 m przy trafieniu po 0,20 s, po zmianie do 0,23 m także później; zwykły unik do 0,27 m (Seki) i 0,30 m (ganger).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer
+
+### G-2359 Zabicie pięścią albo obaleniem gra uderzenie w blachę
+- Ważność: S4 · Zasięg: każde zabicie bez broni
+- Opis: Zdarzenie EntityKilled nie mówi, czym zabito, więc gra kill-plate-000 albo kill-metal-000. Z kodu, przy kontroli #2258. Naturalne miejsce: ADR-0146 etap 12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-2360 Strzał w głowę od tyłu przewraca postać na plecy
+- Ważność: S3 · Zasięg: każda śmierć od strzału w głowę od tyłu i z boku, całe miasto
+- Opis: deathClipOf (packages/engine/src/renderer/clips/death-clips.ts) dla trafienia w głowę zawsze wybiera deathHead, bez sprawdzenia kierunku. Znalezione w kodzie przy przeglądzie klipów 01.01, nieobejrzane w grze. Kierunek: klip death from back headshot z Pro Rifle Pack (docs/animacje-mixamo.md), biodra skrócone do DEATH_CARRY razem z G-1153.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: trafienie w głowę od tyłu: klatka piersiowa leżącego w dół, od przodu w górę
+- 01.01: w kolejce, etap ADR-0145 5b; film do zgody użytkownika przed wejściem.
+
+### G-2361 Obrót w miejscu w kucki bez kroków
+- Ważność: S4 · Zasięg: Seki i strzelcy kucający, obrót na miejscu
+- Opis: turnFrame dostaje wagę postoju, która w kucki spada do zera (idleTarget w body-pose.ts), więc postać obraca się bez kroków. Znalezione w kodzie 01.01, nieobejrzane w grze. Kierunek: klipy crouching turn 90 left/right z Pro Rifle Pack.
+- Status: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: obrót o 90 stopni w kucki: stopa na ziemi przesuwa się najwyżej o kilka centymetrów
+- 01.01: w kolejce, etap ADR-0145 5a; film do zgody użytkownika przed wejściem.
+
+### G-2362 Mgła neonów gasi kolory dalekich ulic poza deptakiem
+- Ważność: S3 · Zasięg: ?look=full na komputerze, noc, długie ulice, najmocniej Podzamcze (795, 339)
+- Opis: Zasłona od 48 m i bursztyn mgły od 32 m (neon-air.ts, NEON_AIR_LOOK.veil i end) nie mają warunku miejsca ani deszczu, więc dalekie różowe i zielone plamy neonów brązowieją, a okna domów w głębi giną. Kontrola #2256. Kierunek: bursztyn ważony barwą światła w tym miejscu albo ograniczony do deptaka; obejrzeć na czterech ulicach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: na kadrze Podzamcza nasycenie dalekich neonów nie spada o więcej niż 10% wobec main, a kadr deptaka zostaje bez zmian
+
+### G-2363 Po dalekim przeniesieniu na Nabrzeże błąd „tile is not loaded” przy odczycie punktów
+- Ważność: S3 · Zasięg: raz na cztery biegi zdjęć z teleportem na Nabrzeże
+- Opis: Błąd strony „chunk nabrzeze-0-0: its tile is not loaded, pois read (map tile 9_0)”. Kontrola #2256, która nie rusza packages/sim; przyczyna nieustalona, prawdopodobnie kolejność ładowania kafli. Nieodtworzone drugi raz.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: test przeniesienia na Nabrzeże przy opóźnionym kaflu 9_0: bez wyjątku, punkty pojawiają się po wczytaniu
+
+### G-2364 Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
+- Ważność: S4 · Zasięg: ?look=full, deptak nocą w deszczu
+- Opis: Zostało po F2 (#2256): fioletowa łata na koronie drzewa przy Koi, mleczna plama przy latarni (prawdopodobnie różowe światło szyldu), ochra latarni zakrywa odbicie stawu, pas chodnika przy ścianie bez odbicia, druga turkusowa witryna pod samym look=full, 6,6% kadru prog ciemniejsze niż L 0,05.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: kadry deptaka i Neon Koi obejrzane przez niezależną ocenę bez tych uwag
+
+### G-2367 Kopnięcie i trafienie tuż po twardym lądowaniu w przewrocie dalej szarpią ciałem
+- Ważność: S4 · Zasięg: twarde lądowanie z wysokości w biegu (przewrót), Seki, ganger i policjant
+- Opis: Dalszy ciąg G-2303 (#2260). Największy skok głowy albo bioder na klatkę: kopnięcie do 0,37 m przy 60 kl./s i 0,64 m przy 30 (main 1,83 i 1,80); w 16 ze 164 pomiarów gorzej niż na main, o 3-5 cm przy 60 i 4-15 cm przy 30, np. kopnięcie 0,03 s po lądowaniu (zgoda użytkownika 1.01). Kopnięcie zaczęte tuż przed lądowaniem 0,26-0,37 m. Drugie twarde lądowanie w trakcie przewrotu: policjant 0,45 m (main 0,30), Seki 0,28. Trafienie albo pałka 0,23-0,47 s po lądowaniu: najniższy staw do 0,24 m pod ziemią. Ganger i policjant w zwykłym lądowaniu przy 30 kl./s do 0,29 m. Dawny ruch: palce stóp w uniku do 0,76 m pod ziemią. Bez testu: quick, calmLeft i gałąź on w cut-blow.ts, kolejność w rollAt.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: w podanych scenach skok głowy i bioder do 0,20 m na klatkę przy 60 kl./s i 0,35 m przy 30, staw najwyżej 3 cm pod ziemią
+- 1.01, 19:00: kopnięcie i mocny cios kończą przewrót jak unik (c11963c74): 304 kopnięcia i 128 kopnięć z trafieniem najwyżej 0,2 cm gorzej niż main. Zostaje mocny cios: stopa w pojedynczych chwilach do 15 cm w ziemi (main do 10), oraz kopnięcie zaczęte jeszcze w locie (0,30 m na klatkę przy 60 kl./s, main do 1,95).
+- Trzecia kontrola #2260 (01.01): kopnięcie zaczęte w locie ok. 0,26 s przed ziemią, z dalszym biegiem, rzuca ciałem 0,69 i 0,77 m przy 60 kl./s (main 0,57 i 0,63). Próba bez warunku rig.swing.air w strikeOutOfLanding: 0,69 na 0,27 m. Mocny cios w pierwszych 0,07 s po lądowaniu: do 0,19 m na klatkę przy 60 kl./s, w sondzie klipów do 10 cm gorzej niż main. W symulacji występuje przy trzymanym przycisku ataku (start 0 i 0,03 s po lądowaniu) i jest tam najwyżej 0,2 cm gorszy niż main. Mocny cios zaczęty w locie tuż przed lądowaniem (trzymany przycisk) z puszczeniem biegu zastępuje przewrót: do 0,17 m na klatkę (main 0,49), stopa chwilami do 15 cm w ziemi (main 14).
+- 01.01, 22:10: f29d2a434 (#2260): cios i kopnięcie zaczęte w locie zastępują przewrót. Kopnięcie 0,03-0,27 s przed ziemią do 0,25 m na klatkę (main 1,94), przy 30 kl./s 0,31 m (1,80). Kontrola w toku.
+- Kontrola #2260: brak testu, że zwykły cios pięścią (bez rig.swing.move) nie kończy przewrotu po lądowaniu; mutacja „każdy cios” w strikeOutOfLanding przechodzi roll-landing.test.ts. Mocny cios z lotu wpuszcza stopę w ziemię do 13 cm w symulacji (main 5).
+- Kontrola #2268 (01.01): lądowanie z zatrzymaniem po 0,2 s i kopnięciem opuszcza stopę 26 cm zamiast 22 przy 60 kl./s, 45 zamiast 34 przy 30.
+
+### G-2369 Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:409 i 450)
+- Ważność: S3 · Zasięg: kamizelka kuloodporna na postaciach
+- Opis: Mutacja postaci pochylonej o 1 rad dwa razy zawiesiła test do 900 s. W grze kamizelka kroi się teraz zawsze na wyprostowanej postaci, więc dziś się nie zdarza; brak limitu może kiedyś zawiesić wczytanie. Przy okazji: kamizelka różni się do 3,8 mm zależnie od kierunku, w którym stała postać przy wczytaniu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: pętle mają limit obrotów i przy jego przekroczeniu oddają ostatni kształt, a wynik nie zależy od kierunku postaci
+
+### G-2370 Kabury i paski: resztki po E14i (pałka Hebi 30-59 mm od kurtki, strzelba w kucaniu 53 mm, pas Seki chowa się w fałdzie uda)
+- Ważność: S4 · Zasięg: schowana broń na postaciach, kucanie i bieg
+- Opis: Pomiary autora z domknięcia E14i (#2264). Pas biodrowy Seki w kucaniu i w 2 z 6 faz biegu znika pod fałdą uda. Dobycie: dłoń 12 cm od osi kabury w staniu, 39 w kucaniu, ok. 50 od pałki, to zakres E14j (ruch rąk).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: rękojeść pałki do 15 mm od kurtki, strzelba w kucaniu do 50 mm, pas widoczny na całym obwodzie w kucaniu i biegu
+
+### G-2372 Kurtka Hebi z dwoma lub trzema pasami na broń ma do 1196 trójkątów na pasach
+- Ważność: S4 · Zasięg: członkowie gangu w kurtce z kilkoma sztukami broni, Seki w kurtce Hebi
+- Opis: Po E14i (#2264): Seki i kaito do 1196 trójkątów na high i 342 na low, ganger do 824 na high (cel 600 i 250). Przyczyna: 60 kawałków na pas ułożony na kurtce. Liczba siatek w kadrze nie rośnie. Kierunek: mniej kawałków tam, gdzie pas biegnie prosto, z nowym obejrzeniem obrazu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: każdy zestaw z kurtką: do 600 trójkątów na high i 250 na low, odstęp pasa od kurtki co najmniej 1 mm
+
+### G-2373 Pierwsze ułożenie pasów na broń zajmuje 50-150 ms w jednej klatce, a ich siatki nie są zwalniane
+- Ważność: S4 · Zasięg: pierwsze pojawienie się zestawu broni i pierwsze wsiadanie z bronią białą
+- Opis: Kontrola E14i (#2264), Node na obciążonej maszynie: 50 ms bez kurtki, 120-150 ms w kurtce, wsiadanie 68-250 ms; potem wynik jest z pamięci. Siatka -carry zostaje po zwolnieniu pliku postaci (carry-gear.ts, makeFor i takeOff), 0,13-0,16 MB na wczytanie. Kierunek: liczyć przy wczytywaniu albo w częściach, zwalniać razem z plikiem. Zmierzyć na telefonie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: ułożenie pasów nie zajmuje w jednej klatce więcej niż 8 ms w Node, a po zwolnieniu pliku nie zostaje geometria -carry
+
+### G-2374 Koszula gangera przebija rękawy kurtki Hebi jako różowe plamki
+- Ważność: S4 · Zasięg: ganger.vrm w kurtce Hebi, celowanie, bieg i kucanie
+- Opis: Błąd sprzed E14i, na main w tych samych miejscach (kontrola #2264, 5 par kadrów).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: kadry gangera w kurtce w celowaniu, biegu i kucaniu bez pikseli koszuli na rękawach
+
+### G-2376 Przewrót po lądowaniu rozpoznaje koniec ciosu po równej stałej, a trzy warunki nie mają testu
+- Ważność: S4 · Zasięg: air-clips.ts, cut-blow.ts, move-clips.ts
+- Opis: KICK_IN i ROLL_IN mają tę samą wartość 7,2, a stepCut rozpoznaje przewrót po cut.calm === ROLL_IN, więc zmiana jednej stałej po cichu wyłącza gałąź dla kopnięcia. Usunięcie rig.swing.air i move w strikeOutOfLanding oraz outOfLanding.has(sw) przechodzi testy (kontrola #2260, 01.01).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: rozpoznanie przewrotu po rodzaju, nie po liczbie; usunięcie każdego z trzech warunków kładzie test
+- Kontrola #2260 (01.01): bez testu też rig.swing?.move i outOfLanding.has(sw) oraz kopiąca stopa (obie stopy, od razu cała, w połowie). Gałąź held w cut-blow.ts trafia w KICK_IN tylko przez równą wartość 7,2 z ROLL_IN.
+
+### G-2377 Plac Zamkowy: auto trasy 60 stoi na końcu pasa, a trasa 61 w nie wjeżdża
+- Ważność: S3 · Zasięg: (740; 281), trasy 60 i 61
+- Opis: Auto trasy 60 stoi na końcu pasa 41-50 s, a auto trasy 61 w nie wjeżdża (ziarno 1). Tak samo na main; znalezione przy G-2375 (01.01). Może dotyczyć tego samego miejsca co zderzenie (742; 343) zgłoszone przy rondach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: Plac Zamkowy na 12 ziarnach bez najechania przy końcu pasa trasy 60
+
+### G-2380 Kafle mgły neonów: zmiana rozmiaru okna bez testu
+- Ważność: S4 · Zasięg: npr/mist-tiles-pass.ts
+- Opis: Mutacja liczenia piksela obrazu raz przechodzi testy, bo żaden nie rysuje kafli po zmianie rozmiaru; w grze działa (kontrola #2265). Przy okazji komentarz w mist-tiles.ts: inne cele sceny, jak sonda mokrej ulicy, dostają w = 0.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: po zmianie rozmiaru silnika i drugim rysowaniu neonPixel jest nowy
+
+### G-2381 Lądowanie z wybicia po kopnięciu w sprincie ma szarpnięcie w jednej klatce
+- Ważność: S4 · Zasięg: renderer/clips/{move-clips,full-feet}.ts, 0,52-0,57 s kopnięcia
+- Opis: W 2-3 fazach biegu na 20 biodra spadają o 10-12 cm między klatkami po ok. 4 cm (5,95 m/s: 12 cm, 6,6 m/s: 14 cm); zwykłe lądowanie ze skoku ma 27 cm. Trafienie w trakcie przy 30 kl./s 25 -> 30 cm. Kontrola kopnięcia 01.01.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: 20 faz biegu przy trzech prędkościach: biodra do 8 cm na klatkę przy lądowaniu z kopnięcia
+
+### G-2382 Generator dźwięków: liczba wirników i promień wydechu z karty działają nie jak w fizyce
+- Ważność: S4 · Zasięg: packages/engine/src/audio/gen, tools/dzwieki; gra tego nie ładuje
+- Opis: Podwojenie liczby wirników ścisza o 3 dB zamiast dodać ok. 3 dB. Pole tail nic nie robi, granica 600 Hz jest na sztywno. Pętla silnika w próbie ma zamkniętą przepustnicę w czasie zmiany biegu (jazda.ts), czego gra nie robi. Brak testu przy częstotliwości innej niż 48 kHz; strażnik importu siedzi w teście ze skrótami i liczy się przy każdej zmianie packages/*/src (kontrola #2263, 01.01).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: podwojenie wirników głośniej o 2-4 dB, tail zmienia widmo, test przy 44,1 kHz; przed następną próbą i przed etapem na żywo
+
+### G-2383 Kto stoi w szparze między autami do 0,8 m, nie wychodzi z niej i pcha auto
+- Ważność: S3 · Zasięg: walka i wezwanie patrolu przy zaparkowanych autach
+- Opis: Dalszy ciąg G-2365 i G-2366 (#2269). roundCars (round-cars.ts) nie liczy wylotów dla miejsca, w którym ktoś stoi: wróg albo strażnik w szparze 0,7-0,8 m, gdy cel jest z boku, pcha auto przez 600 z 600 kroków. Radiowóz odjeżdża wtedy po CREW_WAIT (30 s) bez tego strażnika. Pomiar autora: S/obejscie/wyj.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: w szparze 0,7-0,8 m z celem z boku postać wychodzi najbliższym wylotem i nie pcha auta dłużej niż 200 kroków; radiowóz nie zostawia żywego strażnika
+- Kontrola #2269 (440 nowych scen): pchanie ponad 200 kroków zostało w 10 (main 52), np. trasa/auta/ziarno 44/2/101, 60/6/101, 12/6/307. Przy szparze 0,65-0,75 m między skręconymi autami wróg czeka 2,8-3,3 m od Seki, dawniej czasem się wcisnął (ciosy 256, main 260). Pościg przy obu stronach radiowozu zastawionych na 0,7 m: po 32 s załoga zostaje na ulicy, na main wsiadała po 32-39 s. Korek ruszający co 1,5 s: komplet wsiada w 12 z 24 scen.
+
+### G-2384 Drugi strażnik drży w miejscu, czekając za pierwszym przy drzwiach radiowozu
+- Ważność: S4 · Zasięg: wsiadanie załogi radiowozu jedną stroną
+- Opis: Gdy obaj wsiadają tą samą stroną, bo drugą zastawia wóz, drugi przez ok. 1 s drobi w miejscu. Zauważone przez autora #2269.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: czekający strażnik stoi: przesuw i obrót w tym czasie do 2 cm i 5 stopni
+
+### G-2385 Na Probostwie ruch gęstszy niż dzisiejszy zakleszcza się na pięciu wąskich miejscach
+- Ważność: S4 · Zasięg: Probostwo, trasy 109 i 110, dopiero przy aucie co 5 s i częściej z obu stron
+- Opis: Kontrola #2267: sztuczny strumień z obu stron, zatory gałąź / main: auto co 3 s 12/5 z 15 prób, co 4 s 9/3 z 25, co 5 s 4/0 z 25, co 6 s 0/0; najechań za to 1 wobec 42. W grze auta jadą co ok. 7 s: 276 przejazdów, 0 najechań, postój do 3 s. Wyjdzie przy zagęszczeniu ruchu.
+- Status: później
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: strumień co 4 s z obu stron przez 4 minuty na 25 ziarnach: nie więcej zatorów niż przed #2267 i najwyżej 2 najechania
+
+### G-2386 Próg kierunku b.most w traffic-narrows bez testu z drugiej strony
+- Ważność: S4 · Zasięg: wąskie miejsca dróg, sam test
+- Opis: Kontrola #2267: zmiana progu b.most z 0 na 0,5 w narrowsOf (traffic-narrows.ts) przechodzi testy, a dokłada wąskie miejsca ośmiu parom tras (10:16, 10:17, 13:34, 13:35, 13:36, 74:83, 127:128). Obecna wartość działa dobrze.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: przypadek z pasem skręcającym do cosinusa ok. 0,3 pada po zmianie progu
+
+### G-2389 Kontur postaci przy 1440 i 2160 liniach sięga 2-3 razy dalej niż przy 720 i dokłada wywołań w tłumie
+- Ważność: S4 · Zasięg: komputer z dużym ekranem, jakość medium i high
+- Opis: Próg gaśnięcia konturu (LINE_PX w npr/outline.ts) liczy się w pikselach obrazu, a każda linia to dwa wywołania. Budżet wywołań na Rynku (364 z 378) sprawdzono tylko przy 720 liniach. Kontrola #2271: odczyt kodu, liczby wywołań przy 1440 i 2160 nikt nie zmierzył. Bez testu są też: okulary gasnące razem z postacią na low i kamera aktywna zamiast pierwszej w scenie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: liczba wywołań na Rynku w tłumie przy 2160 liniach najwyżej 10 % większa niż przy 720
+
+### G-2390 Auta na zakręcie przy (742; 343) zderzają się, bo styk widać dopiero 0,8 m przed nim
+- Ważność: S3 · Zasięg: al. Tysiąclecia i Lubartowska, skręt przy (742; 343), ziarno 22, 8:00
+- Opis: Autor ronda (fix/rondo-pierwszenstwo, runda 2): dwie jadące z ruchu ocierają się o siebie przy (742; 343). Ta sama para postawiona na main też się zderza (S/rondo, para58b-main.txt). bodiesMeet (packages/sim/src/systems/traffic-bodies.ts) rozpoznaje przecięcie obrysów ok. 0,8 m przed stykiem, za późno na hamowanie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: para z ziarna 22 mija (742; 343) bez styku na main i na gałęzi, a 6 zestawów al. Tysiąclecia nie ma więcej najechań niż przed zmianą
+
+### G-2391 Auto i trolejbus wjeżdżające obok siebie na rondo Cybulskiego od Mełgiewskiej stają dla siebie nawzajem na stałe
+- Ważność: S3 · Zasięg: rondo Cybulskiego, trasy 85 i 86 z trolejbusem trasy 87
+- Opis: Kontrola #2272, także na main. Para postawiona sama: trasa 86 zakleszcza się w 22 z 192 startów na main i na gałęzi, trasa 85 w 64-75 na main i 64-69 na gałęzi. W ruchu, 6 ziaren po 180 s: main 2 zakleszczenia, gałąź 0. Z autem gracza przy wjeździe trasy 88, ziarno 102, gałąź stała ponad 100 s, main nie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: 192 starty pary (trasa 85 i 86 z 87): żadne nie stoi dla drugiego dłużej niż 20 s, bez najechań
+
+### G-2392 Trolejbus po skręcie w Lubartowską bywa na ostatnim przystanku do 87 s zamiast 12 s
+- Ważność: S4 · Zasięg: Lubartowska, przystanek s 655, trolejbus zatrzymany po drodze dłużej niż ok. 15 s
+- Opis: Kontrola #2272: rozkład zawija się na początek pasa (paceToStop w packages/sim/src/systems/traffic-drive.ts). Gdy Seki patrzy, trolejbus na main i tak staje 22 m dalej, na końcu pasa.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: trolejbus zatrzymany przed skrętem na 20 s stoi na ostatnim przystanku najwyżej 20 s
+
+### G-2393 Auto lądujące na rondzie nie liczy drogi, którą przejedzie zaraz po lądowaniu, i zdarza się najechanie
+- Ważność: S4 · Zasięg: rondo Cybulskiego, ziarno 103, ok. 89 s, trasy 94 i 90, poza wzrokiem gracza
+- Opis: Kontrola #2272: clearBehind (packages/sim/src/systems/traffic-spawn.ts) sprawdza miejsce z tyłu, nie przód. Main nie sprawdza tego wcale. Bez testu: lądowanie z odsunięciem od osi (aside) i odstęp drugiego auta z boku (inItsWay w traffic-rounds.ts).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: ziarno 103, 180 s na Cybulskiego bez najechania; liczba aut przy rondzie nie spada
+
+### G-2394 Jadący po rondzie stoi ok. 80 s dla auta, które nie może ruszyć, bo przed nim stoi auto gracza
+- Ważność: S4 · Zasięg: rondo Cybulskiego, auto gracza przy wjeździe Mełgiewskiej
+- Opis: Kontrola #2272: paceLettingIn (packages/sim/src/systems/traffic-rounds.ts) nie sprawdza, czy wpuszczany może ruszyć. Na main w tym miejscu stoi tyle samo (83 s). Krok symulacji przy rondach ok. 5-20 % dłuższy, pomiar orientacyjny na obciążonej maszynie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: auto gracza przy wjeździe, 8 ustawień po 2 ziarna: nikt na rondzie nie stoi dla wpuszczanego dłużej niż 10 s
+
+### G-2395 Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
+- Ważność: S4 · Zasięg: tylko z parametrem ?piksele= (ADR-0079 K2)
+- Opis: Kontrola #2273. Bez testu: kierunek zapasowy przy zerowym gradiencie (packages/engine/src/npr/fewer-pixels.ts, size < 1.0 / 32768.0), bez niego dzielenie 0/0 w środku cienkiej linii, oraz powrót ostatniego przebiegu na koniec łańcucha w pierwszej klatce po włączeniu skanera. Z odczytu kodu: ?koszt= z wyłączoną częścią post nie zdejmuje z parametrem wszystkich przebiegów; ?koszt=moc tego nie używa.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: linia 1 piksela i szachownica dają skończony wynik; w pierwszej klatce skanera jedno rysowanie na płótno; przed włączeniem 0,85 domyślnie
+
+### G-2396 Poświata neonów miasta prześwituje przez głowę i szyję postaci
+- Ważność: S3 · Zasięg: postacie stojące przed jasnym neonem, tylko wygląd pełna moc (look=full)
+- Opis: Kontrola obrazu cieniowania (#2278): Mori z profilu z 1,3 m na Rynku, look=full i look=full,elewacje, ma zieloną plamę na szyi i żuchwie. To poświata miasta (GlowLayer) liczona bez postaci, więc szyld za głową świeci na skórze. Naprawa wymaga, żeby postacie zasłaniały poświatę w jej przebiegu, czyli połączenia dwóch przebiegów rysowania; razem z pełną mocą, przed włączeniem jej dla gracza (P2).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: ten sam kadr Moriego z neonem i bez: jasność skóry rośnie najwyżej o 5/255
+
+### G-2397 Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
+- Ważność: S3 · Zasięg: tools/blender/test/wardrobe.test.ts, część base-layer.test.ts, mutacje plików Pythona
+- Opis: Kontrola #2277: maszyny CI nie mają numpy, scipy i Pillow, więc testy kroju są tam pomijane, a wynik CI jest zielony. Wyższy krój warstwy podstawowej (e8f00e775) zepsuł test dołu bluzki i CI tego nie pokazało. Dziś liczy je tylko maszyna orkiestratora.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+- Test przyjęcia: praca CI z zależnościami Pythona (wersje przypięte) uruchamia te pliki, gdy zmienia się tools/blender albo seki.vrm, i pada na e8f00e775
+
+### G-2398 Cienka końcówka włosów traci linię ekranu na tle nieba
+- Ważność: S4 · Zasięg: postacie na tle nieba, nowe cieniowanie
+- Opis: Kontrola #2278: figure-line.ts uznaje niebo za postać, bo bufor normalnych jest czyszczony kolorem (0,0,0,0), a alfa 0 znaczy „postać”. Końcówka szerokości 1-2 px ma linię na tle ściany (1, 1, 1 dla 1, 2, 3 px), a na tle nieba nie (0, 0, 1). Obrys z siatki zostaje.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: końcówka 1 i 2 px przed niebem zachowuje linię tak jak przed ścianą (piksel z depthAt <= 0 liczony jako miasto)
+- Z tej samej kontroli, też drobne: pale * (1.0 - hair) w figure-neon.ts bez testu (jasne włosy w neonie), próg 0,5 długości normalnych brył tłumu bez testu (0,544), krótki biały brzeg na czubku głowy bryły jak dotąd.
+
+### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
+- Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
+- Opis: Kontrola #2277: przechodzą mutacje: fork() bez działania, pas z klamrą wciągnięty do kurtki (próg 1.1 w made), dół kurtki low - .003 zamiast + .003, wnętrze w lined z odwróconymi trójkątami, podeszwa z wnętrzem (próg .05 w boots). Do zrobienia przed E14c, gdy części trafią do gry.
+- Status: zgłoszone
+- Pakiet właściciela: tools/blender
+- Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
+- Kontrola 2 (#2277) dodała dwa miejsca: kieszeń uda nie odsuwa się ze spodniami (legwear, pętla po pouch i pads) i wnętrze cholewki 10 mm zamiast 50 mm. Do tego test_waist_keeps_its_distance ma tylko 0,04 mm zapasu (9,76 przy granicy 9,80 mm).
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

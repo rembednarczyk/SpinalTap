@@ -120,4 +120,25 @@ describe("the map city's cells in a slice of the frame (ADR-0115 commit 5)", () 
     whole.scene.dispose();
     sliced.scene.dispose();
   });
+
+  it("count as waiting once the names chosen changed, though the flush before had built every one (ADR-0142 C4)", () => {
+    const w = world(false);
+    // A game stepped by hand, as the scenes of the perf budget: all else is built in the frame it comes.
+    w.city.pace = "whole";
+    w.frames(2, START);
+    w.settle(START);
+    expect(w.city.waiting).toBe(0);
+    // In the first frame at the new place the cells come and are built, and its update chooses other names: their signs are of the next frame, and the wet probe's render after it.
+    w.frames(1, KANAL);
+    const marked = [...w.cells.values()].filter((c) => c.signsDirty).length;
+    expect(marked).toBeGreaterThan(0);
+    expect([...w.cells.values()].some((c) => c.dirty)).toBe(false);
+    expect(w.city.waiting).toBe(marked);
+    w.settle(KANAL);
+    expect(w.city.waiting).toBe(0);
+    // And a cell touched since the last flush, before the next one.
+    [...w.cells.values()][0]!.dirty = true;
+    expect(w.city.waiting).toBe(1);
+    w.scene.dispose();
+  });
 });

@@ -1,11 +1,9 @@
-import { type Vec3, bodySpec } from "@seki/core";
+import type { Vec3 } from "@seki/core";
 import { BODY_RADIUS } from "../../content/walker-size";
-import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
-import { type Gap, type P2, carGap, fits, fitsPiece, floorOf, offBy, offThem, solidGaps } from "../../world/vehicle/beside-car";
+import { type Gap, type P2, STANDS, carGap, fits, fitsPiece, offBy, offThem, pushGap, solidGaps, standingCars } from "../../world/vehicle/beside-car";
 import { aboveGround } from "../../world/ground";
 import { BODY } from "../../world/factory";
-import type { CarState } from "../../world/vehicle/state";
 import { STEP_HEIGHT } from "../step";
 import { detourStep, straightWalk, walkLength } from "./steering";
 
@@ -22,8 +20,6 @@ import { detourStep, straightWalk, walkLength } from "./steering";
 const CARS_NEAR = 8;
 /** Cars whose middles are nearer than this stand in one queue (m): bumper to bumper, no body gets between them. */
 const QUEUE = 7;
-/** A car slower than this stands (m/s). */
-const STANDS = 0.3;
 /** How far off a car's box its corners are passed (m): over a body's radius, as her way to a door (`CLEAR`). */
 const OFF = 0.45;
 /**
@@ -36,6 +32,11 @@ const AT_CORNER = 0.06;
  * where it stands farther in than that, and back out of the gap where the 0.065 m one who runs comes on in a step is less.
  */
 const SQUEEZE = 0.315;
+/**
+ * A step past where the push of a car's end stops him (m, a body's radius off it): there, not at the end, a gap between two that
+ * stand askew must be as wide as `SQUEEZE` has it, or they push him back out and he runs at the bumper for good (G-2365).
+ */
+const COMES_IN = 0.315;
 /** A wall, which pushes nobody aside but stops him, he goes by this far off it (m): a hair over a body's radius. */
 const OFF_WALL = BODY_RADIUS + 0.003;
 /** On the way into a gap he is pushed about by less than this (m): so near its line he goes on, not back to the mouth. */
@@ -51,6 +52,10 @@ const apart = (a: P2, b: P2): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 interface Standing {
   readonly gap: Gap;
+  /** How far off its sides a point by its ends is, as the push has it (`traffic-push.ts`): its box lengthened by `OFF`. */
+  readonly sides: Gap;
+  /** How far off it a point is, as the push has it. */
+  readonly push: Gap;
   readonly corners: readonly P2[];
   /** From `p` by it the place straight `off` it, and the two at the `ends` of the side (or bumper) it is by, as far off that as `p`; `out` off the car. */
   readonly by: (p: P2) => { readonly off: P2; readonly out: P2; readonly ends: readonly { readonly at: P2; readonly on: P2 }[] };
@@ -69,11 +74,11 @@ const standing = (at: P2, yaw: number, hx: number, hz: number): Standing => {
       ? { off: place(side * w, b), out: right(side), ends: [1, -1].map((k) => ({ at: place(a, k * hz), on: ahead(k) })) }
       : { off: place(a, tip * l), out: ahead(tip), ends: [1, -1].map((k) => ({ at: place(k * hx, b), on: right(k) })) };
   };
-  return { gap: carGap(at, yaw, hx, hz), corners: [place(-w, l), place(w, l), place(w, -l), place(-w, -l)], by };
+  return { gap: carGap(at, yaw, hx, hz), sides: carGap(at, yaw, hx, l), push: pushGap(at, yaw, hx, hz), corners: [place(-w, l), place(w, l), place(w, -l), place(-w, -l)], by };
 };
 
 /** One standing, as wide as its body: none who stands where the walk is headed. */
-const person = (at: P2, r: number): Standing => ({ ...standing(at, 0, r, r), gap: (p) => Math.max(0, Math.hypot(p.x - at.x, p.z - at.z) - r) });
+const person = (at: P2, r: number): Standing => ({ ...standing(at, 0, r, r), gap: (p) => Math.max(0, Math.hypot(p.x - at.x, p.z - at.z) - r), push: () => Infinity });
 
 /**
  * The cars standing on his floor within `CARS_NEAR` of `from`, and on from each of them those within `QUEUE` of it: the way round
@@ -81,18 +86,13 @@ const person = (at: P2, r: number): Standing => ({ ...standing(at, 0, r, r), gap
  * line for good. Then the people there, off `to`: she and the passers-by, as the stuck check's repath goes round all others.
  */
 const standingNear = (ctx: SimContext, from: Vec3, to: P2): Standing[] => {
-  const cars: (P2 & { readonly s: () => Standing })[] = [];
+  const cars = standingCars(ctx, from.y);
   const level = (y: number): boolean => Math.abs(y - from.y) < BODY.height;
-  for (const v of ctx.world.with("vehicle")) if (Math.abs(v.vehicle.v) < STANDS && level(v.position.y)) cars.push({ x: v.position.x, z: v.position.z, s: () => standing(v.position, v.yaw, v.vehicle.half.w, v.vehicle.half.l) });
-  for (const e of ctx.world.with("car") as Iterable<Entity & { car: CarState }>) {
-    const { x, z } = bodySpec(e.car.model).half;
-    if (Math.hypot(e.car.vel.x, e.car.vel.z) < STANDS && level(floorOf(e))) cars.push({ x: e.position.x, z: e.position.z, s: () => standing(e.position, e.yaw, x, z) });
-  }
   const seen = cars.filter((c) => apart(c, from) < CARS_NEAR);
   for (const c of seen) for (const d of cars) if (apart(c, d) < QUEUE && !seen.includes(d)) seen.push(d);
   // A person alone in the way is slid past; beside a car there is no way but round.
   if (seen.length === 0) return [];
-  const out = seen.map((c) => c.s());
+  const out = seen.map((c) => standing(c, c.yaw, c.hx, c.hz));
   for (const b of ctx.world.with("body")) {
     if ((!b.player && !b.passerby) || apart(b.position, from) >= CARS_NEAR || apart(b.position, to) < b.body.radius + BODY_RADIUS) continue;
     if (level(b.position.y) && Math.hypot(b.velocity?.x ?? 0, b.velocity?.z ?? 0) < STANDS) out.push(person(b.position, b.body.radius));
@@ -133,7 +133,8 @@ const squeezeAt = (cars: readonly Standing[], solids: readonly Gap[], goal: P2):
   const by = car?.by(goal);
   if (!car || !by || fits(all, by.off)) return null;
   const near = all.map((g) => (g === car.gap ? SQUEEZE : BODY_RADIUS));
-  const room = (p: P2): boolean => offThem(all, near, p) !== null;
+  const room = (p: P2, by = all): boolean => offThem(by, near, p) !== null;
+  const sides = [...cars.map((c) => (beside.includes(c) ? c.sides : c.gap)), ...solids];
   const [mouths, ways]: [P2[], P2[]] = [[], []];
   for (const { at, on } of by.ends) {
     const here = car.gap(at);
@@ -141,7 +142,8 @@ const squeezeAt = (cars: readonly Standing[], solids: readonly Gap[], goal: P2):
     const p = { x: at.x + by.out.x * k + on.x * OFF, z: at.z + by.out.z * k + on.z * OFF };
     if (!fits(all, p)) continue;
     mouths.push(p);
-    if (room(goal) && room(at) && fitsPast(gaps, p, goal, goal, SQUEEZE) && fitsPast(solids, p, goal, goal)) ways.push(p);
+    const mouth = { x: at.x + on.x * COMES_IN, z: at.z + on.z * COMES_IN };
+    if (room(goal) && room(at) && room(mouth, sides) && fitsPast(gaps, p, goal, goal, SQUEEZE) && fitsPast(solids, p, goal, goal)) ways.push(p);
   }
   return { mouths, ways };
 };
@@ -168,13 +170,24 @@ const stepOn = (ctx: SimContext, p: Vec3, goal: Vec3): Onward | null => {
 /** A piece of the way not looked at yet: to corner `at`, the way there `cost` m long with it, by `first` (null while still by him); `least`: as long as the whole way is at the least. */
 type Piece = { readonly at: number; readonly from: P2; readonly cost: number; readonly first: P2 | null; readonly least: number };
 
+/** The first piece of the way to that of the corners `reached` nearest `last`, of those as near the one with the shortest way to it; `from` itself at it. */
+const nearestTo = (last: P2, corners: readonly P2[], reached: readonly Piece[], from: P2): P2 | null => {
+  const off = (r: Piece): number => apart(corners[r.at]!, last);
+  const nearest = Math.min(...reached.map(off));
+  const near = reached.filter((r) => off(r) < nearest + AS_NEAR);
+  const at = near.find((r) => near.every((q) => r.cost <= q.cost));
+  return at ? (at.first ?? from) : null;
+};
+
 /**
  * The first piece of the shortest way from `from` over the `corners` to `last`, the last of them, or with `onward` to where that
- * leads on from any of them; or to the first of the corners `stand`, where none leads to `last`, and `from` itself at it; null with none. A*
+ * leads on from any of them; or to the first of the corners `stand`, where none leads to `last`, and `from` itself at it. With no
+ * way, where to `wait`: the nearest to `last` he gets to of the `calm` corners (G-2365). A*
  * with each piece looked at (`open`) only when the way by it is the next shortest (G-2344): by a queue of six cars most of the
  * 300 between their corners never are, and a look goes along the ground.
  */
-const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b: P2) => boolean, onward: ((p: P2) => Onward | null) | null, stand: readonly P2[]): P2 | null => {
+const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b: P2) => boolean, onward: ((p: P2) => Onward | null) | null, stand: readonly P2[], calm: readonly P2[]): { readonly way: P2 | null; readonly wait: P2 | null } => {
+  const reached: Piece[] = [];
   const left: Piece[] = [];
   const done = corners.map(() => false);
   const add = (at: number, via: P2, cost: number, first: P2 | null): void => void left.push({ at, from: via, cost, first, least: cost + Math.max(0, apart(corners[at]!, last) - (onward ? IN_CELLS : 0)) });
@@ -185,14 +198,15 @@ const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b:
     let best = -1;
     for (let i = 0; i < left.length; i++) if (best < 0 || left[i]!.least < left[best]!.least) best = i;
     const piece = left[best];
-    if (!piece || piece.least >= length) return way;
+    if (!piece || piece.least >= length) return { way, wait: way ? null : nearestTo(last, corners, reached, from) };
     left[best] = left[left.length - 1]!;
     left.pop();
     const p = corners[piece.at]!;
     if (done[piece.at] || (piece.first && !open(piece.from, p))) continue;
     done[piece.at] = true;
-    if (!onward && p === last) return piece.first ?? last;
-    if (stand.includes(p)) return piece.first ?? from;
+    if (calm.includes(p)) reached.push(piece);
+    if (!onward && p === last) return { way: piece.first ?? last, wait: null };
+    if (stand.includes(p)) return { way: piece.first ?? from, wait: null };
     const on = onward?.(p);
     // No way by it is shorter than straight to where it leads on from.
     if (on && apart(from, on.to) + on.rest < length && open(p, on.to)) {
@@ -208,8 +222,8 @@ const firstPiece = (from: P2, corners: readonly P2[], last: P2, open: (a: P2, b:
 /**
  * Where one at `from` heads on his way to `to`: `to` itself with no car standing in the way, else the first corner of the way
  * round them. One nearer a car than a body is wide he walks up to, and into a gap the cars left her from its mouth, along its
- * middle (`squeezeAt`, G-2343). With `to` in a car, or in a gap he gets in by neither mouth, to the place nearest it he can
- * stand at, and there he stays. Null where the cars and the walls leave no way.
+ * middle (`squeezeAt`, G-2343). With `to` in a car, or in a gap he gets in by neither mouth or not to the one he could, to the
+ * place nearest it he gets to and can stand at, and there he stays. Null where the cars and the walls leave no way.
  *
  * A step of the steering's way round the walls to a `goal` farther on is another from every place: taken from where he is for
  * all of the way, it had him turn back at one corner for the other, and there for the first, for good (G-2318). So each
@@ -236,9 +250,12 @@ export const roundCars = (ctx: SimContext, from: Vec3, to: P2, goal: Vec3 | null
   }
   if (to === last && open(from, last)) return to;
   const corners = [...cars.flatMap((c) => c.corners).filter((p) => fits(all, p)), ...(gap?.mouths ?? [])];
-  const nearest = Math.min(...corners.map((p) => apart(p, last)));
-  const stand = shut ? corners.filter((p) => apart(p, last) < nearest + AS_NEAR) : [];
+  // To wait at, those the cars do not push him off.
+  const calm = corners.filter((p) => cars.every((c) => c.push(p) >= BODY_RADIUS));
+  const nearest = Math.min(...calm.map((p) => apart(p, last)));
+  const stand = shut ? calm.filter((p) => apart(p, last) < nearest + AS_NEAR) : [];
   const onward = shut ? null : goal && ((p: P2): Onward | null => stepOn(ctx, onFloor(ctx, from, p), goal));
   // With a car on the steering's step from every corner too, the way to the step from here at least.
-  return firstPiece(from, goal || shut ? corners : [...corners, last], last, open, onward, stand) ?? (goal && roundCars(ctx, from, to));
+  const { way, wait } = firstPiece(from, goal || shut ? corners : [...corners, last], last, open, onward, stand, calm);
+  return way ?? (goal && roundCars(ctx, from, to)) ?? (gap || inCar ? wait : null);
 };

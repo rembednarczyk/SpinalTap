@@ -84,7 +84,7 @@ export class CrowdViews {
     const key = `${view.look}:${view.umbrella ? 1 : 0}`;
     let template = this.templates.get(key);
     if (!template) {
-      template = buildPuppet(crowdLook(view.look), view.umbrella);
+      template = buildPuppet(crowdLook(view.look), view.umbrella, this.deps.materials.sheet);
       this.templates.set(key, template);
     }
     this.members.set(id, { template, umbrella: view.umbrella, transform: t, state: freshPuppet(), lift: (this.deps.lift ?? groundLift)(t.position.x, t.position.y, t.position.z), offset: 0, shown: false });
@@ -141,7 +141,7 @@ export class CrowdViews {
       const pose = puppetPose(m.state, t.speed, m.template.dims, m.umbrella);
       poseParts(this.parts, m.template.dims, pose, p.x, p.y + m.lift, p.z, t.yaw);
       this.write(m);
-      if (lights) lights.crowd.add((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2, p, lights.follow(m, p, dt));
+      if (lights) lights.crowd.add((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2, p, lights.follow(m, p, dt), lights.sideOf(m));
       this.min.set(Math.min(this.min.x, p.x - PAD), Math.min(this.min.y, p.y - 0.2), Math.min(this.min.z, p.z - PAD));
       this.max.set(Math.max(this.max.x, p.x + PAD), Math.max(this.max.y, p.y + TOP), Math.max(this.max.z, p.z + PAD));
     }

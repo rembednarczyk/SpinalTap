@@ -4,6 +4,7 @@ import type { EntityId } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Scene } from "../src/babylon";
 import type { CityKitLoader } from "../src/renderer/city-kit-loader";
+import type { FrameWork } from "../src/renderer/frame-work";
 import type { Cell } from "../src/renderer/mapcity/map-cells";
 import type { MapCity } from "../src/renderer/mapcity/map-city";
 import type { RendererLoading } from "../src/renderer/renderer-loading";
@@ -142,5 +143,26 @@ describe("the renderer's pace of the city's detail at a start (G-2132)", () => {
     expect([over, looks.includes(false)]).toEqual([true, false]);
     expect(ready).toBeGreaterThan(100);
     stage.scene.dispose();
+  });
+});
+
+/** A character's file that comes in play is worked out over the frames (ADR-0142 C4), one behind the loading screen and in a game stepped by hand at once. */
+describe("the renderer's time for the files of characters", () => {
+  it("is half a slice of a frame in play, and has no end behind the loading screen or in a game stepped by hand", () => {
+    const renderer = nullRenderer({}, { quality: "low" });
+    const { stage, loading, characters } = renderer as unknown as { stage: { scene: { dispose: () => void } }; loading: RendererLoading; characters: { library: { work: FrameWork } } };
+    const slices = vi.spyOn(characters.library.work, "run");
+    renderer.frame(1 / 60);
+    renderer.frame(0.2);
+    loading.stepped = true;
+    renderer.frame(1 / 60);
+    loading.stepped = false;
+    void renderer.prepare({ x: START.x, y: 0, z: START.z }, () => {});
+    expect(loading.pace).not.toBe("play");
+    renderer.frame(1 / 60);
+    expect(slices.mock.calls.map(([ms]) => ms)).toEqual([4, 10, Infinity, Infinity]);
+    loading.cancel();
+    stage.scene.dispose();
+    vi.restoreAllMocks();
   });
 });

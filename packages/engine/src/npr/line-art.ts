@@ -1,9 +1,11 @@
 import { type Camera, Color3, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore } from "../babylon";
 import { CONTACT_SHADE_TINT, type ContactShade, SHADE_STEP } from "./contact-shade";
 import { ContactShadePass } from "./contact-shade-pass";
+import { FIGURE_LINE_GLSL, markFiguresInDepth } from "./figure-line";
 import { filmedHex } from "./film-curve";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { DEPTH_TEXEL_GLSL, type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, halfDepth, normalDefines, webGLVersionOf } from "./gbuffer-formats";
+import { type FewerPixels, inkStep } from "./fewer-pixels";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
 import { INK_REACH_GLSL } from "./ink-reach";
 import { INK_REACH_NAMES, InkReachPass } from "./ink-reach-pass";
@@ -48,6 +50,8 @@ const bufferReads = (read: (sampler: string) => string): string => /* glsl */ `
 float depthAt(vec2 uv) { return ${read("depthSampler")}.r; }
 ${NORMAL_DECODE_GLSL}
 vec3 normalAt(vec2 uv) { return decodeNormal(${read("normalSampler")}); }
+/** 1 on a character (\`figure-line.ts\`). */
+float figureAt(vec2 uv) { return 1.0 - step(0.5, ${read("normalSampler")}.a); }
 `;
 
 /**
@@ -73,6 +77,8 @@ ${bufferReads((sampler) => `textureLod(${sampler}, uv, 0.0)`)}
 #else
 ${bufferReads((sampler) => `texture2D(${sampler}, uv)`)}
 #endif
+#ifdef SHEET_INK
+${FIGURE_LINE_GLSL}#endif
 #ifdef PAINTED_INK
 ${INK_REACH_GLSL}
 vec4 reach = vec4(0.0);
@@ -119,12 +125,23 @@ void main(void) {
   vec3 n = normalAt(vUV);
   float dEdge = 0.0;
   float nEdge = 0.0;
+#ifdef SHEET_INK
+  float figure = figureAt(vUV);
+#endif
   for (int i = 0; i < 4; i++) {
     float dn = depthAt(vUV + offs[i]);
     // Only the nearer side draws the line, so silhouettes stay one pixel wide.
     float gap = dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;
+    float turned = 1.0 - dot(n, normalAt(vUV + offs[i]));
+#ifdef SHEET_INK
+    if ((gap > lineParams.y || turned > lineParams.z) && figure > 0.5) {
+      float keeps = figureKeeps(n, d, offs[i]);
+      gap *= keeps;
+      turned *= keeps;
+    }
+#endif
     dEdge = max(dEdge, gap);
-    nEdge = max(nEdge, 1.0 - dot(n, normalAt(vUV + offs[i])));
+    nEdge = max(nEdge, turned);
   }
   float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
   line *= 1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d);
@@ -149,8 +166,8 @@ void main(void) {
 export const shadeDefines = (on: boolean): string => (on ? "#define SHADED" : "");
 
 /** All of the line art's defines: the contact shade and the normals' encoding. */
-const lineDefines = (shade: boolean, encoded: boolean, painted: boolean): string =>
-  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : ""].filter((d) => d).join("\n");
+const lineDefines = (shade: boolean, encoded: boolean, painted: boolean, sheet: boolean): string =>
+  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : "", sheet ? "#define SHEET_INK" : ""].filter((d) => d).join("\n");
 
 export interface LineArtOptions {
   /** Line weight at 720p; scaled with the render height. */
@@ -164,6 +181,10 @@ export interface LineArtOptions {
   readonly contactShade?: ContactShade | null;
   /** The painted ink of the trial look (ADR-0143) and the light that colours it; today's line when absent. */
   readonly painted?: InkLight | null;
+  /** The trial of fewer pixels (ADR-0079 K2). */
+  readonly pixels?: FewerPixels;
+  /** The characters are in the sheet shading (ADR-0142): their hems have a line of their own. */
+  readonly sheet?: boolean;
 }
 
 /**
@@ -185,6 +206,7 @@ export class LineArt {
   enabled = true;
   /** The painted ink of the trial look, null with today's line. */
   private readonly painted: PaintedInk | null;
+  private readonly sheet: boolean;
 
   constructor(
     scene: Scene,
@@ -202,6 +224,7 @@ export class LineArt {
     gbuffer.enableNormal = true;
     gbuffer.enableDepth = true;
     keepCutOutDepth(gbuffer.getGBuffer());
+    if (options.sheet) markFiguresInDepth();
     this.gbuffer = gbuffer;
     this.gbufferBytesPerPixel = gbufferBytes(lite ? formats : {}, caps);
     const encoded = gbuffer.normalsAreUnsigned;
@@ -213,7 +236,8 @@ export class LineArt {
     const engine = scene.getEngine();
     const painted = options.painted ? new PaintedInk(camera, options.painted) : null;
     this.painted = painted;
-    const stepOf = (height: number): number => Math.max(1, (thickness * height) / 720);
+    this.sheet = options.sheet === true;
+    const stepOf = inkStep(thickness, options.pixels);
     const reach = painted ? new InkReachPass(scene, camera, gbuffer, { encodedNormals: encoded, halfDepth: halfDepth(lite ? formats : {}, caps), step: stepOf }) : null;
     // In front of the line art on the camera, so it is built first.
     const shadePass = shade ? new ContactShadePass(scene, camera, gbuffer, shade, params[3], () => this.enabled, encoded, reach) : null;
@@ -229,7 +253,7 @@ export class LineArt {
       undefined,
       undefined,
       undefined,
-      lineDefines(this.shadeOn, encoded, painted !== null),
+      lineDefines(this.shadeOn, encoded, painted !== null, this.sheet),
     );
     this.postProcess.onApply = (effect) => {
       const w = engine.getRenderWidth();
@@ -276,7 +300,7 @@ export class LineArt {
       pass.colourSource.samples = 1;
       pass.detach(this.camera);
     }
-    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null));
+    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null, this.sheet));
   }
 
   /** Keeps a mesh out of the line pass (glow sprites, rain, VFX). */

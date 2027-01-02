@@ -30,7 +30,8 @@ const boot = async () => {
 };
 /** Waits till the boot made its `n`th request, then lets its wait of `ms` run out. */
 const failedThenWait = async (n: number, ms: number) => {
-  await vi.waitFor(() => expect(port.asked).toBe(n));
+  await port.request(n);
+  expect(port.asked).toBe(n);
   await vi.advanceTimersByTimeAsync(ms);
 };
 const retryButton = () => document.querySelector<HTMLButtonElement>("[role=alert] button");

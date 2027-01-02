@@ -23,7 +23,13 @@ describe("the cast's models keep only the textures the toon shader reads (ADR-00
       const scene = new Scene(new NullEngine());
       const library = new ModelLibrary(scene, new ToonMaterials(scene));
       const model = await library.instantiate({ url }, "m");
-      const kept = await library.texturesOf({ url });
+      const all = await library.texturesOf({ url });
+      // The sheet's maps of shade (ADR-0142), a byte a texel and no mips: one for the face, one for the neck.
+      const shades = new Set<unknown>(model.meshes.map((m) => toonSourceOf(m)?.source.shade).filter((t) => t));
+      const [kept, laid] = [all.filter((t) => !shades.has(t)), all.filter((t) => shades.has(t))];
+      expect(laid.length).toBe(shades.size);
+      const laidMib = laid.reduce((sum, t) => sum + t.getSize().width * t.getSize().height, 0) / 2 ** 20;
+      expect(laidMib).toBeLessThanOrEqual(1.25);
       const painting = new Set<unknown>(model.meshes.map((m) => toonSourceOf(m)?.source.texture).filter((t) => t));
       const pixels = basePixelsOf(url);
       // Five materials of the generator's file read one picture, which the card has once.
@@ -37,7 +43,7 @@ describe("the cast's models keep only the textures the toon shader reads (ADR-00
       }
       expect(kept.some((t) => /eyeextra/i.test(t.name))).toBe(false);
       // Base colour only: 41.7-47.0 MiB a file after the release, 44.3-49.7 before (ADR-0076 §4).
-      expect(mib).toBeLessThan(50);
+      expect(mib + laidMib).toBeLessThan(50);
       model.dispose();
     });
   }

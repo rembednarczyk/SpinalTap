@@ -6,7 +6,7 @@ import type { MessageKey } from "../i18n/en";
  * terms allow non-commercial use and redistribution, and the game's own work. CC BY 3.0 only for
  * the icons of game-icons.net (ADR-0073); "VRoid Hub License 1.0" for the VRoid Project samples;
  * the terms of Free Tree for the shapes of the trees (ADR-0143 P3g, the user's order of 31.12): its
- * exported models may be used and changed in games, also commercial ones.
+ * exported models may be used and changed in games, also commercial ones; MIT for code after another's (ADR-0079 K2).
  */
 export type CreditLicense =
   | "CC0-1.0"
@@ -18,6 +18,7 @@ export type CreditLicense =
   | "VRoid-Hub-1.0"
   | "VRoid-Hub-NC"
   | "Free-Tree"
+  | "MIT"
   | "own";
 
 /**
@@ -41,6 +42,8 @@ export const LICENSES: Readonly<Record<CreditLicense, LicenseInfo>> = {
   "VRoid-Hub-1.0": { name: "VRoid Hub License 1.0" },
   "VRoid-Hub-NC": { key: "credits.license.vroidNc" },
   "Free-Tree": { name: "Free Tree Terms of Use", url: "https://freetreemodels.com/" },
+  // Code only: its copyright and permission notice stand in the file written after it.
+  MIT: { name: "MIT", url: "https://opensource.org/license/mit" },
   own: { key: "credits.license.own" },
 };
 

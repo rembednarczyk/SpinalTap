@@ -1,8 +1,8 @@
 /**
  * Runs straight-line pieces of the engine's own GLSL in a test, so a rule of a shader is checked in
  * the source the card compiles and not in a copy of it (ADR-0132 E0). Knows what those pieces use:
- * declarations, `=` and `*=`, `if (…) statement`, `discard`, arithmetic, comparisons, swizzles,
- * `vec3`, `vec4`, `dot` and `texture2D`. Anything else, or a name nobody gave, throws.
+ * declarations, `=` (to `.rgb` too) and `*=`, `if (…) statement`, `discard`, arithmetic, comparisons, swizzles,
+ * `vec3`, `vec4`, `dot`, `texture2D` and the functions a test gives. Anything else, or a name nobody gave, throws.
  */
 
 export type Value = number | boolean | readonly number[];
@@ -57,7 +57,7 @@ const CALLS: Readonly<Record<string, (...args: Value[]) => Value>> = {
 };
 
 /** The statements of `source`, ready to run on an environment, which they change. */
-export const program = (source: string): Step => {
+export const program = (source: string, given: Readonly<Record<string, (...args: Value[]) => Value>> = {}): Step => {
   const tokens = source.match(/\d+\.?\d*|\w+|\*=|<=|>=|&&|\|\||[-+*/<>=().,;{}]/g) ?? [];
   if (tokens.join("") !== source.replace(/\s+/g, "")) throw new Error(`GLSL: more than the tests read in ${source}`);
   let at = 0;
@@ -95,7 +95,7 @@ export const program = (source: string): Step => {
         take(")");
         value = (env) => read(env, sampler);
       } else if (peek() === "(") {
-        const f = CALLS[t];
+        const f = CALLS[t] ?? given[t];
         if (!f) throw new Error(`GLSL: no "${t}" in the tests`);
         const list = args();
         value = (env) => f(...list.map((a) => a(env)));
@@ -138,6 +138,15 @@ export const program = (source: string): Step => {
     }
     if (/^(float|vec[234])$/.test(peek())) take();
     const name = take();
+    if (peek() === ".") {
+      for (const t of [".", "rgb", "="]) take(t);
+      const value = expression(0);
+      take(";");
+      return (env) => {
+        env[name] = [...(value(env) as readonly number[]), ...(read(env, name) as readonly number[]).slice(3)];
+        return false;
+      };
+    }
     const op = take();
     if (op !== "=" && op !== "*=") throw new Error(`GLSL: "${op}" after "${name}" in ${source}`);
     const value = expression(0);

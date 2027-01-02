@@ -25,10 +25,16 @@ vi.mock("@seki/engine", async () => {
     fetchFile,
     Stage,
     BabylonRenderer: class {
+      constructor(_: unknown, options: unknown) {
+        page.calls.push(["renderer", options]);
+      }
       // The start asks nothing again within a test: what failed waits.
       loading = { loadCharacterModels: listens("loadCharacterModels"), setWeaponModels: listens("setWeaponModels"), retries: { failed: () => 5, again: () => new Promise(() => undefined) } };
     },
     PreviewStage: class {
+      constructor(_engine: unknown, _canvas: unknown, options: unknown) {
+        page.calls.push(["preview", options]);
+      }
       setModels = listens("setModels");
       warm = listens("warm");
     },
@@ -108,10 +114,27 @@ describe("the page's start", () => {
     expect(other.stored().characterTextures).toBe("standard");
   });
 
+  it("hands the stage the share of pixels the address names, and not so much as a key without it (ADR-0079 K2)", async () => {
+    await open("?piksele=0.85");
+    expect(page.calls[0]).toEqual(["stage", { reference: false, quality: "high", pixels: { share: 0.85, way: "upscale" } }]);
+    for (const today of ["", "?piksele=0.5", "?reference&piksele=0.85"]) {
+      await open(today);
+      expect(Object.keys(page.calls[0]![1] as object), today).toEqual(["reference", "quality"]);
+    }
+  });
+
   it("takes the quality as before: the address's, else the saved one", async () => {
     expect((await open("", { quality: "low" })).quality).toBe("low");
     const forced = await open("?quality=medium", { quality: "low" });
     expect([forced.quality, forced.settings.applied.quality]).toEqual(["medium", "medium"]);
+  });
+
+  it("shades the heroine in the menu as in the street, at either setting (G-2378)", async () => {
+    const shadings = async (search: string) => {
+      await open(search);
+      return ["renderer", "preview"].map((part) => (page.calls.find(([name]) => name === part)![1] as { sheetShading?: boolean }).sheetShading ?? true);
+    };
+    expect([await shadings(""), await shadings("?shading=dawne"), await shadings("?shading=sheet")]).toEqual([[true, true], [false, false], [true, true]]);
   });
 });
 

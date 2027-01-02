@@ -1,0 +1,10 @@
+{
+  "name": "@seki/dzwieki",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The sound generator's bakery (ADR-0146): stage 1 is a trial, sounds made from a thing's build beside the game's recordings, measured, as files to listen to and blind pairs.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

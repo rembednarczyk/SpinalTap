@@ -108,11 +108,13 @@ describe("the light on the edges of a dent", () => {
     expect(ShaderStore.IncludesShadersStore["bonesVertex"]).toContain("vDent.x = max(vDent.x, kickedLegs(positionUpdated.y));");
   });
 
-  it("is taken from both the day's and the night's edge light, once each", () => {
+  it("is taken from both the day's and the night's edge light, once each in both shadings", () => {
     const text = dentedFragment(TOON_FRAGMENT);
-    expect(text.split("dentEdge()").length - 1).toBe(3);
+    // Its own body, then the day's and the night's rim of today's shading and of the sheet's (ADR-0142).
+    expect(text.split("dentEdge()").length - 1).toBe(5);
+    expect(() => dentedFragment(TOON_FRAGMENT.replace("* sheetEdge *", "* edge *"))).toThrow(/edge light/);
     expect(() => dentedFragment(TOON_FRAGMENT.replace("* rimStrength *", "* rim *"))).toThrow(/edge light/);
-    expect(() => dentedFragment(TOON_FRAGMENT.replace("duskRim(color", "duskRims(color"))).toThrow(/edge light/);
+    expect(() => dentedFragment(TOON_FRAGMENT.replaceAll("duskRim(color", "duskRims(color"))).toThrow(/edge light/);
   });
 });
 

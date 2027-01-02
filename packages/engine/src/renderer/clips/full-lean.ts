@@ -8,6 +8,7 @@ import { type Hand, HEEL, HIGH, type Leaning, by, flatOf, handAt, layHand, offTh
 import { EXTRA, type FullShown, fullShown } from "./full-pose";
 import { fullClears } from "./full-share";
 import { rotationOf } from "./pose-lay";
+import { inLandingRoll } from "./roll-at";
 import { getsUp, heldBack } from "./takedown-clips";
 
 /*
@@ -207,7 +208,10 @@ const STRAIGHTENS = 4;
 export const plantFull = (rig: CharacterRig, dt: number): void => {
   fullFeet(rig, dt);
   rollOnGround(rig, dt);
-  if (fullClears(rig)) headOffGround(rig);
+  // A landing's roll has the arms of the run over the clip's back (`upper-clips.ts`): their elbows stay out of the ground too.
+  const body = inLandingRoll(rig) ? fullBodyOf(rig) : null;
+  if (body) headOffGround(rig, Math.min(...SIDES.map((side) => handAt(rig, side, shoulderJoint(rig, body, side)).elbow.y)));
+  else if (fullClears(rig)) headOffGround(rig, 0);
   const shown = fullShown(rig);
   if (shown) shown.straight = goTo(shown.straight, rig.roll !== null || Math.max(...shown.holds) > 0.05 ? 1 : 0, STRAIGHTENS * dt);
   // Its getting up stands still, and so do the hands and the body on them: woken, they go on from there with it (G-2237).
