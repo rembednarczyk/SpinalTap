@@ -1,0 +1,249 @@
+diff --git a/packages/engine/src/renderer/draw-reach.ts b/packages/engine/src/renderer/draw-reach.ts
+index 3f2647451..a04e57a4b 100644
+--- a/packages/engine/src/renderer/draw-reach.ts
++++ b/packages/engine/src/renderer/draw-reach.ts
+@@ -2,6 +2,7 @@ import { type Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon
+ import { setTurn } from "./arm-clear";
+ import type { CharacterRig } from "./character-rig";
+ import { DRAW_CLIPS, type DrawKnot } from "./clips/draw-clips.generated";
++import { type ShoulderOut, shoulderBetween, shoulderPart } from "./shoulder-out";
+ import type { TwoHandGrip } from "./two-hand-grip";
+ import { type GunPose, type HandFrame, freeLeftArm, gunPoint, leftArmTo, rightHand, solveArm, wristFor } from "./two-hand-hold";
+ 
+@@ -32,6 +33,8 @@ export interface ArmsNow {
+   readonly elbowR: Vector3;
+   readonly wristR: Vector3;
+   readonly shoulderL: Vector3;
++  /** Where the right collar bone turns; null for a file without one. */
++  readonly collarR: Vector3 | null;
+   readonly upper: number;
+   readonly fore: number;
+   readonly palm: Vector3;
+@@ -60,6 +63,14 @@ type Over = readonly [from: number, to: number];
+ interface Half {
+   readonly to: readonly [Over, Over, Over];
+   readonly bow: Vec;
++  /** Which ways the elbow points from the shoulder between the pose and the grip, in the order of the hand's way; the clip's own without them. */
++  readonly elbow?: readonly Vec[];
++}
++/** The elbow with the hand on the grip, and for a grip across the body how the shoulder comes along (`ShoulderOut`) and how far off the grip's middle the fist closes (m). */
++interface AtGrip {
++  readonly elbow: Vec;
++  readonly shoulder?: { readonly ahead: number; readonly slide: Vec };
++  readonly off?: Vec;
+ }
+ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
+ 
+@@ -71,7 +82,7 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
+  * Out of the holster along it; a long gun round the right side, behind the body before in over the back, muzzle down; a
+  * blade over the right shoulder, its tip round behind; a baton from the left hip, before the belly before over to it.
+  */
+-const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly carry: Half; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
++const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly grip?: AtGrip; readonly carry: Half; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
+   hip: { off: 0.45, into: 0.3, ahead: 1, reach: { to: EVEN, bow: [0, 0, 0] }, carry: { to: EVEN, bow: [0, 0, 0] }, turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]] },
+   back: {
+     off: 0.45, into: 0.45, ahead: 1,
+@@ -145,6 +156,21 @@ const withinWrist = (q: Quaternion): Quaternion => {
+   return less(bend, WRIST.bend).multiply(less(roll, WRIST.roll));
+ };
+ 
++const shoulderAt = (way: DrawWay, much: number): ShoulderOut | null => {
++  const s = WAYS[way].grip?.shoulder;
++  return s && much > 0 ? { turn: Quaternion.RotationAxis(Vector3.Up(), -s.ahead * much), slide: v3(s.slide).scale(much) } : null;
++};
++
++/** Where that has the shoulder. */
++const shoulderNow = (arms: ArmsNow, out: ShoulderOut | null): Vector3 =>
++  out && arms.collarR ? arms.shoulderR.subtract(arms.collarR).applyRotationQuaternion(out.turn).add(arms.collarR).add(out.slide) : arms.shoulderR;
++/** The way from the first direction to the last past the ones between, as a Bezier curve goes: an elbow led so never changes sides. */
++const pastWays = (ways: readonly Vector3[], t: number): Vector3 => {
++  let now = ways.map((w) => w.normalizeToNew());
++  while (now.length > 1) now = now.slice(1).map((b, i) => Vector3.Lerp(now[i]!, b, t).normalize());
++  return now[0]!;
++};
++
+ const poseOf = (origin: Vector3, turn: Quaternion): GunPose => {
+   const { y, z } = frameOf(turn);
+   return { origin, barrel: y.negate(), top: z };
+@@ -175,13 +201,15 @@ interface Shown {
+   /** How far the arm is on the way (1) and not something else's (0). */
+   share: number;
+   /** The arm where another weapon took over, and how much of that still shows. */
+-  from?: readonly Quaternion[];
++  from?: { readonly joints: readonly Quaternion[]; readonly shoulder: ShoulderOut | null };
+   fades: number;
+   /** The arms and the weapon as they were when something else took them: that fades, the way is over for this draw. */
+-  left?: { readonly joints: readonly Quaternion[]; place: Place | undefined; turns: (Quaternion | undefined)[] };
++  left?: { readonly joints: readonly Quaternion[]; readonly shoulder: ShoulderOut | null; place: Place | undefined; turns: (Quaternion | undefined)[] };
+   /** The joints as the way left them last frame, and where it had the weapon. */
+   last?: readonly Quaternion[];
+   place?: Place | undefined;
++  /** How the shoulder went along last frame. */
++  shoulder?: ShoulderOut | null;
+ }
+ interface Place {
+   readonly origin: Vector3;
+@@ -230,7 +258,7 @@ export const reachesForWeapon = (rig: CharacterRig, dt: number): boolean => {
+   }
+   const to = !s?.left && armFree(rig) ? 1 : 0;
+   if (!s) states.set(rig, (s = { share: to, fades: 0 }));
+-  if (s.last && !to && !s.left) s.left = { joints: s.last, place: s.place, turns: [] };
++  if (s.last && !to && !s.left) s.left = { joints: s.last, shoulder: s.shoulder ?? null, place: s.place, turns: [] };
+   s.share += Math.sign(to - s.share) * Math.min(Math.abs(to - s.share), dt * LETS_GO);
+   s.fades = Math.max(0, s.fades - dt / SWITCH);
+   return s.share > 0;
+@@ -247,24 +275,24 @@ export const takeNext = (rig: CharacterRig): void => {
+   rig.putsAway = false;
+   const s = states.get(rig);
+   if (s?.left) s.left.place = undefined;
+-  else if (s) [s.from, s.fades] = [[rig.armR, rig.elbowR, rig.wristR].map(readTurn), 1];
++  else if (s) [s.from, s.fades] = [{ joints: [rig.armR, rig.elbowR, rig.wristR].map(readTurn), shoulder: s.shoulder ?? null }, 1];
+ };
+ 
+ /**
+  * Turns the right arm (a long gun's left one too) for this frame of a draw and puts the weapon in the hand where the
+- * hand has it. Call after the model follows the rig and the weapons are in their places; the model is to follow the rig again after it.
++ * hand has it; returns how the shoulder goes along. Call after the model follows the rig and the weapons are in their places; the model is to follow the rig again after it.
+  */
+-export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow, fresh: (n: TransformNode) => Matrix): void => {
++export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow, fresh: (n: TransformNode) => Matrix): ShoulderOut | null => {
+   const state = states.get(rig);
+   const share = state?.share ?? 0;
+   const toBody = fresh(rig.body).clone().invert();
+   if (state?.left) {
+     letGo(rig, w, state.left, smooth(share), placeOf(w.held, toBody, fresh));
+-    return;
++    return shoulderPart(state.left.shoulder, smooth(share));
+   }
+   const [stowed, ready] = [placeOf(w.stowed, toBody, fresh), placeOf(w.held, toBody, fresh)];
+   const clip = DRAW_CLIPS[w.way];
+-  const { off, into, ahead, ...halves } = WAYS[w.way];
++  const { off, into, ahead, grip: atGrip, ...halves } = WAYS[w.way];
+   const long = arms.upper + arms.fore;
+   const chest = rig.chest?.rotationQuaternion ?? Quaternion.Identity();
+   const joints = [readTurn(rig.armR), readTurn(rig.elbowR), readTurn(rig.wristR)] as const;
+@@ -276,13 +304,17 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+   // How far it is the pose's, before and after the way: 0 on it.
+   const pose = going ? 1 - smooth(linear / off) : smooth((linear - into) / (1 - into));
+   const turn = going ? stowed.turn : alongTurns([stowed.turn, ...VIA[w.way], ready.turn], t);
+-  const grip = centreOf(w, stowed.at, stowed.turn);
++  const shoulder = shoulderAt(w.way, going ? smooth(t) : 1 - smooth(t));
++  const shoulderR = shoulderNow(arms, shoulder);
++  const short = atGrip?.off ? v3(atGrip.off) : Vector3.Zero();
++  const grip = centreOf(w, stowed.at, stowed.turn).add(short);
+   const { wrist, elbow } = knotAt(going ? clip.reach : clip.carry, t, long, ahead);
+   const end = knotAt(going ? clip.reach : clip.carry, going ? 1 : 0, long, ahead).wrist;
+-  const { to, bow } = going ? halves.reach : halves.carry;
++  const { to, bow, elbow: past } = going ? halves.reach : halves.carry;
+   const [hx, hy, hz] = to.map(([a, b]) => (going ? smooth((t - a) / (b - a)) : 1 - smooth((t - a) / (b - a)))) as [number, number, number];
+   wrist.addInPlace(v3(bow).scale(long * Math.sin(Math.PI * t)));
+-  const pole = Vector3.Lerp(elbow, arms.elbowR.subtract(arms.shoulderR), pose);
++  const elbowNow = arms.elbowR.subtract(arms.shoulderR);
++  const pole = !past || !atGrip ? Vector3.Lerp(elbow, elbowNow, pose) : pastWays(going ? [elbowNow, ...past.map(v3), v3(atGrip.elbow)] : [v3(atGrip.elbow), ...past.map(v3), elbowNow], t);
+ 
+   let fingers = wrist.subtract(elbow).normalize();
+   let hand = handNow;
+@@ -297,9 +329,9 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+       const fore = Quaternion.FromEulerAngles(solved.arm.x, solved.arm.y, solved.arm.z).multiply(Quaternion.RotationAxis(Vector3.Right(), solved.elbow));
+       hand = fore.multiply(withinWrist(Quaternion.Inverse(fore).multiply(wanted)));
+     } else hand = wanted;
+-    const onGrip = wristOn(w, arms, grip, hand).subtract(arms.shoulderR);
++    const onGrip = wristOn(w, arms, grip, hand).subtract(shoulderR);
+     const way = wrist.add(onGrip.subtract(end).multiplyByFloats(hx, hy, hz));
+-    at = Vector3.Lerp(way, arms.wristR.subtract(arms.shoulderR), pose);
++    at = Vector3.Lerp(way, arms.wristR.subtract(shoulderR), pose);
+     lack = at;
+     const least = Math.sqrt(arms.upper ** 2 + arms.fore ** 2 - 2 * arms.upper * arms.fore * Math.cos(ELBOW_LEAST));
+     if (at.length() < least) at = at.normalizeToNew().scale(least);
+@@ -313,15 +345,16 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+   const solvedJoints = [upper, Quaternion.RotationAxis(Vector3.Right(), s.elbow), s.wrist] as const;
+   [rig.armR, rig.elbowR, rig.wristR].forEach((n, i) => {
+     const q = Quaternion.Slerp(joints[i]!, solvedJoints[i]!, share);
+-    setTurn(n, state?.from && state.fades > 0 ? Quaternion.Slerp(q, state.from[i]!, smooth(state.fades)) : q);
++    setTurn(n, state?.from && state.fades > 0 ? Quaternion.Slerp(q, state.from.joints[i]!, smooth(state.fades)) : q);
+   });
++  const shown = state?.from && state.fades > 0 ? shoulderBetween(shoulderPart(shoulder, share), state.from.shoulder, smooth(state.fades)) : shoulderPart(shoulder, share);
+   if (w.grip && !rig.leftHold) freeLeftArm(rig);
+-  if (state) [state.last, state.place] = [jointsOf(rig).map(readTurn), undefined];
+-  if (going) return;
++  if (state) [state.last, state.place, state.shoulder] = [jointsOf(rig).map(readTurn), undefined, shown];
++  if (going) return shown;
+ 
+   // The weapon as the way has it, in the fist; what the arm lacks to the grip it makes up on the way.
+-  const fist = at.add(arms.shoulderR).add(centreInHand(w, arms, hand));
+-  const origin = fist.add(lack.scale(1 - smooth(t * 2))).subtract(centreOf(w, Vector3.Zero(), turn));
++  const fist = at.add(shoulderR).add(centreInHand(w, arms, hand));
++  const origin = fist.add(lack.subtract(short).scale(1 - smooth(t * 2))).subtract(centreOf(w, Vector3.Zero(), turn));
+   const [origin1, turn1] = [Vector3.Lerp(ready.at, origin, share), Quaternion.Slerp(ready.turn, turn, share)];
+   drawnPlaces.set(rig, { origin: origin1, turn: turn1 });
+   if (state) state.place = { origin: origin1, turn: turn1 };
+@@ -332,6 +365,7 @@ export const reachForWeapon = (rig: CharacterRig, w: DrawnWeapon, arms: ArmsNow,
+     if (lw > 0 && !rig.leftHold) leftArmTo(rig, poseOf(origin1, turn1), w.grip, arms.shoulderL, chest, lw);
+     if (state) state.last = jointsOf(rig).map(readTurn);
+   }
++  return shown;
+ };
+ 
+ /** What took the arm has it by `1 - share`, and the weapon in it. */
+diff --git a/packages/engine/src/renderer/model-rig.ts b/packages/engine/src/renderer/model-rig.ts
+index 9040a6697..89bbc26e0 100644
+--- a/packages/engine/src/renderer/model-rig.ts
++++ b/packages/engine/src/renderer/model-rig.ts
+@@ -104,6 +104,9 @@ export class HumanoidRetarget {
+   spine: SpineBend | null = null;
+   /** The bones the rig has no joint for, once a clip turns them (`CharacterRig.full`). */
+   private full: FullBones | null = null;
++  private collar: CollarOut | null = null;
++  /** How the right shoulder goes along with its hand, for the next `update` alone. */
++  shoulderOut: ShoulderOut | null = null;
+ 
+   private constructor(
+     private readonly root: TransformNode,
+@@ -203,6 +206,8 @@ export class HumanoidRetarget {
+       palm,
+     };
+     self.shoulders = [found.upperArmL!, found.upperArmR!];
++    const collar = found.upperArmR!.parent as TransformNode;
++    if ((COLLAR.R as readonly string[]).includes(normaliseBoneName(collar.name, prefix))) self.collar = new CollarOut(collar, found.upperArmR!, { toBody: self.toBody, turnOf: (n) => self.modelRotation(n), forget: (n) => self.memo.delete(n), at: (n) => self.bodyPosition(n) });
+     self.anchors.set("head", { bone: found.head!, rest: restOf.get("head")! });
+     const nodes = root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n);
+     const chest = CHEST.map((alias) => nodes.find((n) => normaliseBoneName(n.name, prefix) === alias)).find((n) => n !== undefined);
+@@ -227,6 +232,7 @@ export class HumanoidRetarget {
+     const { joint, tmp, delta, local, back, q } = scratch;
+     const toModel = this.toBody.transposeToRef(scratch.toModel);
+     const full = fullShown(this.rig);
++    this.collar?.release();
+     this.full?.release();
+     if (this.spine) this.spine.bend(this.rig.chest!.rotationQuaternion!);
+     if (full) {
+@@ -234,6 +240,8 @@ export class HumanoidRetarget {
+       this.readWhole().layBack(full);
+       this.memo.clear();
+     }
++    if (this.shoulderOut) this.collar?.lay(this.shoulderOut, Math.abs(this.root.scaling.y) || 1);
++    this.shoulderOut = null;
+     for (const b of this.bones) {
+       // Joint rotation relative to the body: child local first, then its parents.
+       Matrix.IdentityToRef(delta);
+@@ -334,7 +342,7 @@ export class HumanoidRetarget {
+     const toBody = fresh(this.rig.body).clone().invert();
+     const at = (n: TransformNode) => Vector3.TransformCoordinates(fresh(n).getTranslation(), toBody);
+     const { upper, fore, palm } = this.reach;
+-    return { shoulderR: at(right), elbowR: at(elbow as TransformNode), wristR: at(this.rightHand), shoulderL: at(left), upper, fore, palm };
++    return { shoulderR: at(right), elbowR: at(elbow as TransformNode), wristR: at(this.rightHand), shoulderL: at(left), collarR: this.collar ? at(right.parent as TransformNode) : null, upper, fore, palm };
+   }
+ 
+   /** The model's shoulders and arm lengths in the rig body's frame, for a hold the rig solves for them (G-282). */
+diff --git a/packages/engine/src/renderer/weapon-hands.ts b/packages/engine/src/renderer/weapon-hands.ts
+index eb775d00b..b3634764f 100644
+--- a/packages/engine/src/renderer/weapon-hands.ts
++++ b/packages/engine/src/renderer/weapon-hands.ts
+@@ -33,7 +33,7 @@ export class WeaponHands {
+     const weapon = this.loadouts.drawnOf(rig);
+     const arms = weapon && model.armsNow(freshWorld);
+     if (!arms) return;
+-    reachForWeapon(rig, weapon, arms, freshWorld);
++    model.shoulderOut = reachForWeapon(rig, weapon, arms, freshWorld);
+     model.update(0);
+     layInFist(rig, weapon, freshWorld);
+   }
