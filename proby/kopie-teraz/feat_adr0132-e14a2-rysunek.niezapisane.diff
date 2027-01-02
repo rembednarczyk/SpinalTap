@@ -1,12 +1,22 @@
 diff --git a/tools/blender/characters/seki/build.py b/tools/blender/characters/seki/build.py
-index f3955f97a..ef8ab5644 100644
+index f3955f97a..66ec2fa21 100644
 --- a/tools/blender/characters/seki/build.py
 +++ b/tools/blender/characters/seki/build.py
-@@ -66,9 +66,8 @@ def main():
+@@ -48,6 +48,7 @@ def main():
+     ask = argparse.ArgumentParser()
+     ask.add_argument('--out', required=True)
+     ask.add_argument('--surowe', action='store_true')
++    ask.add_argument('--dlonie', action='store_true', help='the body\'s drawing on the hands and the neck of today too: a trial, not the game\'s file')
+     a = ask.parse_args()
+     figure, field = built()
+     colours.cloth(figure)
+@@ -66,9 +67,10 @@ def main():
      body = wholebody.made(figure, field, BASE)
      runs = wardrobe.counted(figure)
      merged.merged(figure)
 -    wholebody.housed(figure, body)
++    if a.dlonie:
++        wholebody.in_game(figure)
      if not a.surowe:
 -        colours.filmed(figure)
 +        colours.filmed([*figure.parts.values(), body[0]])
@@ -53,7 +63,7 @@ index 5ec3eea53..16f31d536 100644
                                  'JOINTS_0': out.array(part.j.astype('<u2'), 'VEC4'), 'WEIGHTS_0': out.array((part.w / part.w.sum(1, keepdims=True)).astype('<f4'), 'VEC4')},
                   'indices': out.array(part.t.ravel().astype('<u4'), 'SCALAR'), 'material': numbers[part.name]}
 diff --git a/tools/blender/characters/seki/wholebody.py b/tools/blender/characters/seki/wholebody.py
-index c249a5fda..b3e0df010 100644
+index c249a5fda..c7a28535b 100644
 --- a/tools/blender/characters/seki/wholebody.py
 +++ b/tools/blender/characters/seki/wholebody.py
 @@ -4,8 +4,8 @@ Her own file keeps of the skin what the clothes show. The rest comes from two fi
@@ -101,7 +111,7 @@ index c249a5fda..b3e0df010 100644
  
  
  def taken(path, which):
-@@ -342,20 +344,21 @@ def finer(net, longest):
+@@ -342,20 +344,39 @@ def finer(net, longest):
      return net
  
  
@@ -131,10 +141,28 @@ index c249a5fda..b3e0df010 100644
 +    c.lay(slice(None), np.repeat(bodylines.levels(c.p, unit(c.n), METRES / MAP)[:, None], 3, 1))
 +    c.done()
 +    return colour, part.image
++
++
++def in_game(figure):
++    """A trial (`build.py --dlonie`): the same drawing on the hands, the forearms and the neck the game draws today. Their picture stays the
++    face's too, the shade map is theirs alone: with one on the face's material the hair would throw no shade on it (`fringe-shade.ts`)."""
++    part = figure.parts['cialo']
++    old = part.image
++    c = over.Canvas(part)
++    c.lay(slice(None), c.colour * bodylines.colours(c.p, unit(c.n), METRES / SIZE, bodylines.nails(part.p, part.t, part.uv)))
++    c.done()
++    for q in figure.parts.values():
++        if q.image is old:
++            q.image = part.image
++    shade = Part(part.p, part.n, part.uv, part.j, part.w, part.t, Image.new('RGBA', (MAP, MAP), (bodylines.NEUTRAL,) * 3 + (255,)))
++    c = over.Canvas(shade)
++    c.lay(slice(None), np.repeat(bodylines.levels(c.p, unit(c.n), METRES / MAP)[:, None], 3, 1))
++    c.done()
++    part.shade, part.name = shade.image, f'Dlonie_{part.name}'
  
  
  def made(figure, field, base):
-@@ -412,8 +415,12 @@ def painted(figure, kind, p, n, j, w, t, uv):
+@@ -412,8 +433,12 @@ def painted(figure, kind, p, n, j, w, t, uv):
          return q
  
      bare = part(kind == 0, uv)
@@ -149,7 +177,7 @@ index c249a5fda..b3e0df010 100644
      layer = part(kind > 0, np.repeat(np.stack([kind, 0 * kind], 1)[:, None], 3, 1).astype(float))
      layer.extras['warstwa'] = LAYER
      return [bare, layer]
-@@ -435,24 +442,9 @@ def corner(figure, name, sizes):
+@@ -435,24 +460,9 @@ def corner(figure, name, sizes):
      raise ValueError(f'{name}: no room in the picture')
  
  
