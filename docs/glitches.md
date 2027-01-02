@@ -6834,6 +6834,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: końcówka 1 i 2 px przed niebem zachowuje linię tak jak przed ścianą (piksel z depthAt <= 0 liczony jako miasto)
+- Z tej samej kontroli, też drobne: pale * (1.0 - hair) w figure-neon.ts bez testu (jasne włosy w neonie), próg 0,5 długości normalnych brył tłumu bez testu (0,544), krótki biały brzeg na czubku głowy bryły jak dotąd.
 
 ### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
 - Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
