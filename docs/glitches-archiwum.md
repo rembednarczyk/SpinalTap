@@ -2,6 +2,21 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
+- Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
+- Opis: Kontrola #2277: przechodzą mutacje: fork() bez działania, pas z klamrą wciągnięty do kurtki (próg 1.1 w made), dół kurtki low - .003 zamiast + .003, wnętrze w lined z odwróconymi trójkątami, podeszwa z wnętrzem (próg .05 w boots). Do zrobienia przed E14c, gdy części trafią do gry.
+- Status: naprawione (2.01, 2285 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: tools/blender
+- Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
+- Kontrola 2 (#2277) dodała dwa miejsca: kieszeń uda nie odsuwa się ze spodniami (legwear, pętla po pouch i pads) i wnętrze cholewki 10 mm zamiast 50 mm. Do tego test_waist_keeps_its_distance ma tylko 0,04 mm zapasu (9,76 przy granicy 9,80 mm).
+
+### G-2397 Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
+- Ważność: S3 · Zasięg: tools/blender/test/wardrobe.test.ts, część base-layer.test.ts, mutacje plików Pythona
+- Opis: Kontrola #2277: maszyny CI nie mają numpy, scipy i Pillow, więc testy kroju są tam pomijane, a wynik CI jest zielony. Wyższy krój warstwy podstawowej (e8f00e775) zepsuł test dołu bluzki i CI tego nie pokazało. Dziś liczy je tylko maszyna orkiestratora.
+- Status: naprawione (2.01, 2285 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Test przyjęcia: praca CI z zależnościami Pythona (wersje przypięte) uruchamia te pliki, gdy zmienia się tools/blender albo seki.vrm, i pada na e8f00e775
+
 ### G-1440 Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
 - Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, czas CI
 - Opis: beforeAll sceny zakupowiczki (startTpp) trwa ok. 65 s poza czasem testu; dokłada do czasu shardu e2e. Autor ADR-0128 e2, 17.12.

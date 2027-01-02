@@ -6777,13 +6777,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: ten sam kadr Moriego z neonem i bez: jasność skóry rośnie najwyżej o 5/255
 
-### G-2397 Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
-- Ważność: S3 · Zasięg: tools/blender/test/wardrobe.test.ts, część base-layer.test.ts, mutacje plików Pythona
-- Opis: Kontrola #2277: maszyny CI nie mają numpy, scipy i Pillow, więc testy kroju są tam pomijane, a wynik CI jest zielony. Wyższy krój warstwy podstawowej (e8f00e775) zepsuł test dołu bluzki i CI tego nie pokazało. Dziś liczy je tylko maszyna orkiestratora.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: tools
-- Test przyjęcia: praca CI z zależnościami Pythona (wersje przypięte) uruchamia te pliki, gdy zmienia się tools/blender albo seki.vrm, i pada na e8f00e775
-
 ### G-2398 Cienka końcówka włosów traci linię ekranu na tle nieba
 - Ważność: S4 · Zasięg: postacie na tle nieba, nowe cieniowanie
 - Opis: Kontrola #2278: figure-line.ts uznaje niebo za postać, bo bufor normalnych jest czyszczony kolorem (0,0,0,0), a alfa 0 znaczy „postać”. Końcówka szerokości 1-2 px ma linię na tle ściany (1, 1, 1 dla 1, 2, 3 px), a na tle nieba nie (0, 0, 1). Obrys z siatki zostaje.
@@ -6791,14 +6784,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: końcówka 1 i 2 px przed niebem zachowuje linię tak jak przed ścianą (piksel z depthAt <= 0 liczony jako miasto)
 - Z tej samej kontroli, też drobne: pale * (1.0 - hair) w figure-neon.ts bez testu (jasne włosy w neonie), próg 0,5 długości normalnych brył tłumu bez testu (0,544), krótki biały brzeg na czubku głowy bryły jak dotąd.
-
-### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
-- Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
-- Opis: Kontrola #2277: przechodzą mutacje: fork() bez działania, pas z klamrą wciągnięty do kurtki (próg 1.1 w made), dół kurtki low - .003 zamiast + .003, wnętrze w lined z odwróconymi trójkątami, podeszwa z wnętrzem (próg .05 w boots). Do zrobienia przed E14c, gdy części trafią do gry.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: tools/blender
-- Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
-- Kontrola 2 (#2277) dodała dwa miejsca: kieszeń uda nie odsuwa się ze spodniami (legwear, pętla po pouch i pads) i wnętrze cholewki 10 mm zamiast 50 mm. Do tego test_waist_keeps_its_distance ma tylko 0,04 mm zapasu (9,76 przy granicy 9,80 mm).
 
 ### G-2400 Miejsca bez testu w lampionach: trzy kable, barwa zimna w dzień, źródło bez mocy
 - Ważność: S4 · Zasięg: deptak, look=full (ADR-0143)
