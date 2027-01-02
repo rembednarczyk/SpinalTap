@@ -30,11 +30,12 @@ type Dressed = Awaited<ReturnType<typeof s.dressed>>;
 /** The ways of the lifts one lies still in; in the others it is getting up. */
 type Lying = Exclude<LyingWay, Rise>;
 const LIES = LYING_WAYS.filter((way): way is Lying => !(RISES as readonly string[]).includes(way));
-const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true], headBack: [-0.3, true], side: [0, false], crouch: [-0.3, false] } as const;
+const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true], headBack: [-0.3, true], side: [0, false], crouch: [-0.3, false], crouchFront: [0.3, false] } as const;
 /** `cast` lying `way`, once it is still. */
 const lying = async (cast: string, way: Lying): Promise<Dressed> => {
   const d = await s.dressed(cast);
-  s.go(d, way === "crouch" ? { with: { crouch: 1 } } : {}, way === "crouch" ? 30 : 10);
+  const crouched = way === "crouch" || way === "crouchFront";
+  s.go(d, crouched ? { with: { crouch: 1 } } : {}, crouched ? 30 : 10);
   if (way === "down") {
     startStagger(d.rig, MELEE_KNOCKDOWN);
     s.go(d, {}, 45);
@@ -73,7 +74,7 @@ describe("the skin of one lying is on the ground (G-2193)", () => {
         const [low, trunk] = [Math.round(l * 1000), Math.round(t * 1000)];
         if (env.LYING_LOG) appendFileSync(env.LYING_LOG, `${cast} ${way} ${low} ${trunk} ${of}\n`);
         s.leave(d);
-        lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? Math.max(0, Math.min(-20 - low, (way === "headBack" || way === "crouch" ? 47 : 30) - trunk)) : trunk > 30 ? -Math.max(0, Math.min(low + 20, trunk - 30)) : 0));
+        lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? Math.max(0, Math.min(-20 - low, 30 - trunk)) : trunk > 30 ? -Math.max(0, Math.min(low + 20, trunk - 30)) : 0));
       }
       for (const way of RISES) {
         const had = LYING_LIFTS[cast]?.[LYING_WAYS.indexOf(way)] ?? 0;

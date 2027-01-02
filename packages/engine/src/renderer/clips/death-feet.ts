@@ -41,15 +41,15 @@ const restShin = (rig: CharacterRig, side: 0 | 1, w: number): void => {
   turnTowards(shin, rotationOf(shin).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, lean(ankle - down - knee) - lean(ankle - knee))), 1);
 };
 
-/** Brings each shin and boot up out of the ground, as far as it has to, or as high as `over` has it; `w` of the way from how the poses under the clip had the feet. `points`: one on its front comes down onto it too, its toes back. */
-export const legsOnGround = (rig: CharacterRig, w = 1, over = DOWN, points = false): void => {
+/** Brings each shin and boot up out of the ground, as far as it has to, or as high as `over` has it; `w` of the way from how the poses under the clip had the feet. `points` (0..1): one on its front comes down onto it too, its toes back. */
+export const legsOnGround = (rig: CharacterRig, w = 1, over = DOWN, points: number = 0): void => {
   const upright = uprightOf(rig);
   const [left, right] = toesUp(rig);
   turnToes(rig, 0, 0);
   levelToes(rig, upright);
   const [l, r] = toesUp(rig);
-  if (points) for (const side of [0, 1] as const) restShin(rig, side, w * (1 - upright));
-  const back = (side: 0 | 1): number => (points ? POINTS * (1 - upright) * smooth(legOver(rig, side).prone) : 0);
+  if (points > 0) for (const side of [0, 1] as const) restShin(rig, side, points * w * (1 - upright));
+  const back = (side: 0 | 1): number => (points > 0 ? points * POINTS * (1 - upright) * smooth(legOver(rig, side).prone) : 0);
   turnToes(rig, left + (l + back(0) - left) * w, right + (r + back(1) - right) * w);
   for (const side of [0, 1] as const) {
     const { ankle, boot, lies } = legOver(rig, side);
@@ -78,7 +78,7 @@ export const liesAt = (rig: CharacterRig): Lies => ({ shoulders: shouldersAt(rig
  * then on its trunk as it lies at last. The clip's hips come down for its own thighs: a dressed body knelt up to 10 cm
  * over the ground, and raised for its chest to lie on it, flew 16 over it from the knees to there.
  */
-export const bearOnGround = (rig: CharacterRig, lies: Lies, boots: number, kneels: boolean): void => {
+export const bearOnGround = (rig: CharacterRig, lies: Lies, boots: number, kneels: boolean, w = 1): void => {
   const { feet } = solesOf(rig);
   const thigh = feet[0].thigh;
   const bears = ([0, 1] as const).map((side) => {
@@ -88,13 +88,14 @@ export const bearOnGround = (rig: CharacterRig, lies: Lies, boots: number, kneel
   const seat = SEAT * thigh;
   const now = liesAt(rig);
   const trunk = Math.min(now.shoulders - lies.shoulders, now.hips - (kneels ? HIPS * thigh : seat + (lies.hips - seat) * onSide(rotationOf(rig.body))));
-  rig.body.position.y -= Math.max(Math.min(trunk, 0), Math.min(trunk, ...bears));
+  const over = Math.max(Math.min(trunk, 0), Math.min(trunk, ...bears));
+  rig.body.position.y -= over > 0 ? over * w : over;
   if (kneels) for (const side of [0, 1] as const) raiseKnee(rig, side, KNEE * thigh);
 };
 /** How much the boots bear one standing that goes down over its knees: as long as they are flat to the ground. */
 export const bootsBear = uprightOf;
 /** The same of one that sits down and goes over: until its hips are under the second share of their standing height. */
-const SITTING = [0.3, 0.42] as const;
+const SITTING = [0.2, 0.5] as const;
 export const seatBear = (rig: CharacterRig): number => {
   const { y } = solesOf(rig).feet[0].hip;
   return smooth((trunkAt(rig, y) / y - SITTING[0]) / (SITTING[1] - SITTING[0]));
@@ -112,6 +113,17 @@ export interface LastShown {
   hips: number;
   arms: readonly Quaternion[] | null;
 }
+/** From when to when (s) the hips of one crouched go down over the knee, at one pace: they fell on it in a tenth of a second, stood there and fell again. */
+const SINKS = [0.13, 0.45] as const;
+/** Holds them up as high as that has them, from `high` (m) as it died to as it lies at last. */
+export const sinkEvenly = (rig: CharacterRig, high: number, lies: Lies, last: LastShown, t: number): void => {
+  const down = Math.min(1, Math.max(0, (t - SINKS[0]) / (SINKS[1] - SINKS[0])));
+  rig.body.position.y += Math.max(0, Math.min(last.hips, high + (lies.hips - high) * down) - liesAt(rig).hips);
+};
+
+/** How much of the way left to the ground it is brought down meanwhile, for the same. */
+export const settles = (t: number): number => 0.4 + 0.6 * smooth((t - SINKS[1] + 0.1) / 0.1);
+
 /** Holds the hips of one crouched back in their fall, as far as its lower boot is still on the ground. */
 export const giveWay = (rig: CharacterRig, last: LastShown, dt: number): void => {
   const now = liesAt(rig).hips;
@@ -212,9 +224,36 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
  * One crouched goes down over the knee behind: that foot stays where it is on its toes until the knee is on the ground, and then goes
  * after it along it; the one ahead goes back under it meanwhile, at once. From when and how long (s) each, and how high the one ahead goes (m).
  */
-const LETS = { ahead: [0, 0.36], behind: [0.26, 0.24], high: 0.05 } as const;
+const LETS = { ahead: [0, 0.36], behind: [0.45, 0.35], high: 0.05 } as const;
+/** That foot rolls over its toes as the shin lies down, its ankle so much of the shin's length ahead of them: about the ankle, the toes went 30 cm back along the ground (from when and how long, s). */
+const ROLLS = { by: 0.35, from: 0.2, takes: 0.25 } as const;
+/** ... and lets go of them, its boot down along the ground, as it is down on its face. */
+export const letsToes = (t: number): number => smooth((t - 0.5) / 0.2);
 /** How much the boots bear one crouched, `t` seconds into its fall: until the knee behind is down. */
 export const crouchedBear = (t: number): number => 1 - smooth((t - 0.16) / 0.24);
+/**
+ * One crouched and hit from the front goes back over the foot ahead, which stays where it is until the seat is down, while the one
+ * behind comes out from under it, `out` of its way to the other (m): then both are the fall's own. From when and how long (s), and how high it goes (m).
+ */
+const SITS_BACK = { out: [0.04, 0.36], by: 0.62, lies: [0.3, 0.8], high: 0.05 } as const;
+export const sitFeet = (rig: CharacterRig, { ankles }: Stood, t: number): Over => {
+  const over: [number, number] = [0, 0];
+  const down = smooth((t - SITS_BACK.lies[0]) / SITS_BACK.lies[1]);
+  if (down >= 1) return over;
+  const ahead = ankles[0].z > ankles[1].z ? 0 : 1;
+  const out = smooth((t - SITS_BACK.out[0]) / SITS_BACK.out[1]);
+  for (const side of [0, 1] as const) {
+    const at = ankles[side].clone();
+    if (side !== ahead) {
+      at.z += (ankles[ahead].z - at.z) * SITS_BACK.by * out;
+      over[side] = SITS_BACK.high * 4 * out * (1 - out);
+    }
+    const now = ankleOf(rig, side);
+    at.y = now.y;
+    moveAnkle(rig, side, at.subtractInPlace(now).scaleInPlace(1 - down), 1 - down);
+  }
+  return over;
+};
 /** Seconds after the last of it that the feet are the fall's own again. */
 const LET_GO = 0.15;
 export const letFeet = (rig: CharacterRig, { ankles }: Stood, to: Ankles, t: number): Over => {
@@ -227,6 +266,7 @@ export const letFeet = (rig: CharacterRig, { ankles }: Stood, to: Ankles, t: num
     const k = smooth((t - from) / takes);
     const now = ankleOf(rig, side);
     const at = Vector3.Lerp(ankles[side], new Vector3(to[side]!.x, now.y, to[side]!.z), k);
+    if (side !== ahead) at.z += ROLLS.by * solesOf(rig).feet[side].shin.length() * smooth((t - ROLLS.from) / ROLLS.takes) * (1 - k);
     moveAnkle(rig, side, at.subtractInPlace(now).scaleInPlace(w), 1 - k);
     if (side === ahead) over[side] = LETS.high * 4 * k * (1 - k);
   }

@@ -35,7 +35,8 @@
   "deaths": {
     "deathHeadBack": { "file": "Pro Rifle Pack/death from back headshot.fbx", "mode": "pose", "fps": 15, "hipsFrom": "first" },
     "deathRight": { "file": "Pro Rifle Pack/death from right.fbx", "mode": "pose", "fps": 15, "hipsFrom": "first" },
-    "deathCrouch": { "file": "Pro Rifle Pack/death crouching headshot front.fbx", "mode": "pose", "fps": 15, "hipsFrom": "stand" }
+    "deathCrouch": { "file": "Pro Rifle Pack/death crouching headshot front.fbx", "mode": "pose", "fps": 15, "hipsFrom": "stand" },
+    "deathCrouchFront": { "file": "crouch/Crouch Death.fbx", "mode": "pose", "fps": 15, "hipsFrom": "stand" }
   },
   "body": {
     "idle": {
