@@ -3,7 +3,7 @@
  * what the shading of the characters changes stands here, the city's own light in `dusk-look.ts` and `neon-*.ts`.
  */
 import { DUSK_LOOK } from "./dusk-look";
-import { SHEET_FILM, SHEET_TONES } from "./sheet-tones";
+import { CROWD_HAIR, SHEET_FILM, SHEET_TONES } from "./sheet-tones";
 
 /** The numbers of the sheet shading (ADR-0142). */
 export const SHEET_LOOK = {
@@ -46,6 +46,12 @@ export const SHEET_LOOK = {
   lamp: { round: 0.68, body: 1.2 },
   /** The light from behind, across from the key: how strong. */
   back: 0.8,
+  /**
+   * On hair it is the hair's own colour, so many times as bright at most, and fades in from the edge over so much (m): in white it lay on long red hair as a stripe of another colour.
+   */
+  hair: { bright: 2, deep: 0.03 },
+  /** It is none on an edge where the surface turns so fast that the light would be under two pixels wide (the turn in a pixel, from, to): a row of dots. */
+  narrow: [0.12, 0.2],
 } as const;
 
 const S = SHEET_LOOK;
@@ -76,6 +82,8 @@ uniform float sheetFilm;
 uniform vec2 sheetKind;
 /** How much of skin a point is (the crowd's by its colour). */
 float sheetSkin = 0.0;
+/** 1 on hair. */
+float sheetHair = 0.0;
 #ifndef INSTANCES
 /** Its place in the world is the figure's. */
 uniform mat4 world;
@@ -96,6 +104,21 @@ float outerEdgeOf(vec3 right, vec3 down, vec2 deeper, vec2 bend, vec3 n, vec3 v,
 float outerEdge(vec3 n, vec3 v, float away) {
   float d = length(cameraPosition - vWorldPos), facing = dot(n, v);
   return outerEdgeOf(dFdx(vWorldPos), dFdy(vWorldPos), vec2(dFdx(d), dFdy(d)), vec2(dFdx(facing), dFdy(facing)), n, v, away);
+}
+/** Hair in a light on its edge: its own colour, so many times as bright at most. */
+vec3 hairGlow(vec3 hair) {
+  return hair * min(${f(S.hair.bright)}, 1.0 / max(max(hair.r, hair.g), max(hair.b, 0.01)));
+}
+/** How much of that light is so far (m) from the edge, the surface turning so much in a pixel. */
+float hairEdge(float toEdge, float turn) {
+  return (1.0 - smoothstep(0.0, ${f(S.hair.deep)}, toEdge)) * (1.0 - smoothstep(${pair(S.narrow)}, turn));
+}
+/** The same at a pixel, for the lights of the night. */
+float hairEdgeAt(vec3 n, vec3 v) {
+  float facing = dot(n, v);
+  vec3 right = dFdx(vWorldPos);
+  float turn = length(vec2(dFdx(facing), dFdy(facing)));
+  return hairEdge(max(facing, 0.0) * length(right - v * dot(right, v)) / max(turn, 1e-5), turn);
 }
 vec3 sheetPainted(vec3 c) {
   c = mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
@@ -205,10 +228,13 @@ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
   // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
   float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
   sheetSkin = max(sheetKind.x, 0.0);
+  sheetHair = abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ? 0.0 : 1.0;
 #ifdef SHEET_VERTEX_TONE
   // Skin and cloth on one material: skin is what is painted warm, not dark and not too clear.
   float warm = smoothstep(0.05, 0.09, albedo.r - albedo.g) * smoothstep(0.02, 0.05, albedo.g - albedo.b) * smoothstep(0.3, 0.38, albedo.r) * (1.0 - smoothstep(0.55, 0.65, 1.0 - albedo.b / max(albedo.r, 0.01)));
   sheetSkin = warm;
+  // The crowd's hair says so itself (crowd-puppet.ts).
+  sheetHair = step(${f(CROWD_HAIR - 0.05)}, vColor.a) * (1.0 - step(${f(CROWD_HAIR + 0.05)}, vColor.a));
 #endif
   float seen = dot(albedo, vec3(0.299, 0.587, 0.114));
   float drawn = 1.0;
@@ -258,14 +284,19 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
   if (fres > 0.6) {
     float toEdge = max(facing, 0.0) * length(right1 - v * dot(right1, v)) / max(length(bend1), 1e-5);
     float line = outerEdgeOf(right1, down1, deeper1, bend1, n, v, 0.0) * (1.0 - smoothstep(0.012, 0.026, toEdge));
-    float back = smoothstep(0.6, 0.63, fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
+    line *= mix(1.0 - smoothstep(${pair(S.narrow)}, length(bend1)), hairEdge(toEdge, length(bend1)), sheetHair);
+    float back = smoothstep(0.6, mix(0.63, 0.9, sheetHair), fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
 #ifdef DUSK
     back *= 1.0 - duskNow.x;
 #endif
-    color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
+    vec3 glow = albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7 * mix(vec3(1.0), hairGlow(albedo), sheetHair);
+    color = mix(color, glow * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
   }
 #ifdef DUSK
-  color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)));
+  vec3 night = duskRim(color, rimTint.rgb, dot(n, v), dist);
+  // On hair no hue of another: the tint lay on brown hair as a grey stripe.
+  night = mix(night, min(night, hairGlow(color)), sheetHair);
+  color = mix(color, night, sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)) * mix(1.0, hairEdgeAt(n, v), sheetHair));
 #endif
 #else
 #ifdef DUSK

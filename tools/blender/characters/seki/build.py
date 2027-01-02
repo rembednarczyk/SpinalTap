@@ -20,7 +20,6 @@ import lighter  # noqa: E402
 import merged  # noqa: E402
 import neckline  # noqa: E402
 import shape  # noqa: E402
-import wholebody  # noqa: E402
 
 BASE = os.path.join(HERE, '..', 'chars', 'seki', 'baza.vrm')
 
@@ -62,13 +61,10 @@ def main():
         legs.slimmed(figure.part(key), field.axis_now)
     jacket.collared(figure, cloth)
     jacket.hidden(figure)
-    body = wholebody.made(figure, field, BASE)
     merged.merged(figure)
-    wholebody.housed(figure, body)
     if not a.surowe:
         colours.filmed(figure)
     merged.fitted(figure)
-    wholebody.patched(figure, body, *([lambda c: c] if a.surowe else []))
     size = figure.save(a.out)
     print(f'{a.out}: {size / 2 ** 20:.2f} MiB, {sum(figure.triangles().values())} trójkątów, {len({p.name for p in figure.parts.values()})} materiałów', figure.triangles())
 

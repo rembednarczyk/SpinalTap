@@ -93,7 +93,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1029: ID · ważność · status · pakiet · tytuł)
+## Glitche (1025: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1069,6 +1069,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2321 · S4 · zgłoszone · packages/sim · Radiowóz pcha Seki mocniej przy końcu trasy 30
 - G-2322 · S4 · częściowo · packages/sim · Pierwsze szukanie drogi pieszo dla załogi radiowozu trwa do 180 ms w jednym kro…
 - G-2324 · S4 · częściowo · packages/sim · Przygotowanie testu police-over-tiles przekracza na GitHubie 10 s
+- G-2327 · S3 · później · packages/sim (systems/traffic-yield) · Zator na rondzie Dmowskiego dłuższy niż 40 s
 - G-2328 · S3 · zgłoszone · packages/sim (systems/traffic-yield, po… · Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim…
 - G-2329 · S4 · zgłoszone · packages/sim (systems/traffic-drive) · Auto spóźnione na Browarnej wraca na rozkład kilka metrów od Seki
 - G-2330 · S3 · zgłoszone · packages/sim (content/traffic-net, traf… · Siedem końców pasów bez dalszej jazdy, choć droga biegnie dalej
@@ -1082,6 +1083,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2338 · S4 · potwierdzone · engine · W przewrocie na schodach palce stopy wchodzą w stopień do 0,36 m
 - G-2339 · S4 · zgłoszone · engine · Lądowanie w kucnięciu wkłada palce stóp do 9 cm w ziemię na 2-3 klatki
 - G-2340 · S4 · potwierdzone · engine · W locie za krawędź podestu stopa Seki przechodzi przez podest do 0,6 m
+- G-2341 · S4 · zgłoszone · sim · Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
+- G-2342 · S4 · zgłoszone · sim · Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
 - G-2347 · S3 · zgłoszone · packages/app · Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą ka…
 - G-2348 · S4 · zgłoszone · packages/app · Kiosk metra na wolnym łączu nie mówi, że bilet czeka na mapę stacji
 - G-2349 · S4 · zgłoszone · engine · Łatki na rękawie kurtki Hebi: żółte pola rozpadają się na kilka drobnych
@@ -1107,6 +1110,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2374 · S4 · zgłoszone · packages/engine · Koszula gangera przebija rękawy kurtki Hebi jako różowe plamki
 - G-2376 · S4 · zgłoszone · packages/engine · Przewrót po lądowaniu rozpoznaje koniec ciosu po równej stałej, a trzy warunki…
 - G-2377 · S3 · zgłoszone · packages/sim · Plac Zamkowy: auto trasy 60 stoi na końcu pasa, a trasa 61 w nie wjeżdża
+- G-2378 · S3 · zgłoszone · packages/engine · Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
+- G-2379 · S4 · zgłoszone · packages/engine · Nowe cieniowanie: pięć miejsc bez testu
 - G-2380 · S4 · zgłoszone · packages/engine · Kafle mgły neonów: zmiana rozmiaru okna bez testu
 - G-2381 · S4 · zgłoszone · packages/engine · Lądowanie z wybicia po kopnięciu w sprincie ma szarpnięcie w jednej klatce
 - G-2382 · S4 · zgłoszone · packages/engine · Generator dźwięków: liczba wirników i promień wydechu z karty działają nie jak…
@@ -1114,15 +1119,6 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2384 · S4 · zgłoszone · packages/sim · Drugi strażnik drży w miejscu, czekając za pierwszym przy drzwiach radiowozu
 - G-2385 · S4 · później · packages/sim · Na Probostwie ruch gęstszy niż dzisiejszy zakleszcza się na pięciu wąskich miej…
 - G-2386 · S4 · zgłoszone · packages/sim · Próg kierunku b.most w traffic-narrows bez testu z drugiej strony
-- G-2387 · S4 · zgłoszone · packages/engine · Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
-- G-2388 · S4 · zgłoszone · packages/engine · Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
-- G-2389 · S4 · zgłoszone · packages/engine · Kontur postaci przy 1440 i 2160 liniach sięga 2-3 razy dalej niż przy 720 i dok…
-- G-2390 · S3 · zgłoszone · packages/sim · Auta na zakręcie przy (742; 343) zderzają się, bo styk widać dopiero 0,8 m prze…
-- G-2391 · S3 · zgłoszone · packages/sim · Auto i trolejbus wjeżdżające obok siebie na rondo Cybulskiego od Mełgiewskiej s…
-- G-2392 · S4 · zgłoszone · packages/sim · Trolejbus po skręcie w Lubartowską bywa na ostatnim przystanku do 87 s zamiast…
-- G-2393 · S4 · zgłoszone · packages/sim · Auto lądujące na rondzie nie liczy drogi, którą przejedzie zaraz po lądowaniu,…
-- G-2394 · S4 · zgłoszone · packages/sim · Jadący po rondzie stoi ok. 80 s dla auta, które nie może ruszyć, bo przed nim s…
-- G-2395 · S4 · zgłoszone · packages/engine · Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

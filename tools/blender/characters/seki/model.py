@@ -37,7 +37,6 @@ class Part:
     alpha: str = 'OPAQUE'
     two: bool = False
     targets: list = field(default_factory=list)
-    extras: dict = field(default_factory=dict)
 
     def compact(self):
         """The same part without points no triangle uses."""
@@ -98,7 +97,6 @@ class Figure:
         self.joints = tree['skins'][0]['joints']
         self.at = np.array([self._place(i) for i in range(len(self.names))])  # every node's place at rest; nothing is turned
         self.parts = {}
-        self.unseen = []  # parts the file carries in a mesh of their own no node uses: the game does not draw them yet
         for node in tree['nodes']:
             if 'mesh' not in node:
                 continue
@@ -151,9 +149,8 @@ class Figure:
             skin['inverseBindMatrices'] = out.array(back.reshape(-1, 16), 'MAT4')
         out.json['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]
         old = [m['name'] for m in tree['meshes']]
-        old += [name for name in dict.fromkeys(q.mesh for q in self.unseen)]
         meshes, pictures, numbers = {name: [] for name in old}, {}, {}
-        for part in [*self.parts.values(), *self.unseen]:
+        for part in self.parts.values():
             key = id(part.image)
             if key not in pictures:
                 pictures[key] = out.texture(part.name, png(part.image if part.alpha != 'OPAQUE' else part.image.convert('RGB')))
@@ -165,8 +162,6 @@ class Figure:
             if part.targets:
                 q['targets'] = [{'POSITION': out.array(d.astype('<f4'), 'VEC3')} for d in part.targets]
                 q['extras'] = {'targetNames': self.expressions}
-            if part.extras:
-                q['extras'] = {**q.get('extras', {}), **part.extras}
             meshes[part.mesh].append(q)
         out.json['meshes'] = [{'name': name, 'primitives': meshes[name]} for name in old]
         vrm = out.json['extensions']['VRM']

@@ -32,11 +32,6 @@ Układ „Ostatniego kursu” bez zmian: fioletowa kurtka z pomarańczową podsz
 
 Głowa z włosami ma podobną wielkość (różnica do 7 %). **Runda 8 (użytkownik, 31.12):** biust mniejszy niż w rundzie 6, wysunięcie ok. 1 cm. **Runda 6 (użytkownik, 31.12):** wydatniejszy biust i podkreślone pośladki w granicach z 22.12, a wszczep szyi ma być zintegrowany z ciałem, bez nagłego ucięcia; pozostałe wszczepy bez zmian. Sylwetka jest bardziej wysportowana: szersze barki, mocniejsza szyja i ramiona, więcej materiału w nogawkach. Pomiar z grafiki 1344 × 756, dokładność ok. 0,3 punktu.
 
-## Ciało pod strojem (E14a, 02.01)
-- Jedna siatka: tors, ramiona, dłonie, nogi i stopy, otwarta przy szyi, na której leży jej własna szyja z wszczepem. Obrys według tabel `TRUNK` i `LEG` w `wholebody.py`, w spoczynku prawie cały pod dzisiejszym strojem; miejsca, które wychodzą, są w `docs/plany/warstwy-ubran.md`, „Pomiar E14a”. Gra jej jeszcze nie rysuje.
-- Warstwa podstawowa, kolejność 0, pod każdym ubraniem. Krój w `baselayer.py` jako linie na siatce, kolory: góra granatowa z czarną taśmą, dół z przodu śliwkowy, z tyłu granatowy, czarny pas. Brzegi odchodzą od linii kroju najwyżej o 1,3 mm.
-- Kolana bez kreski: piksel skóry ma tam ok. 4 mm, więc krótkie łuki wychodziły rozmyte.
-
 ## Uwagi do budowy
 - Własna postać: Seki rozpoznaje się po spince, znaku kuriera, asymetrii rękawów i fiolecie. Wszczepy rysujemy po swojemu, bez kopiowania istniejących postaci.
 - Kamera gry pokazuje głównie plecy i kark: najpierw porty na karku, tył kurtki, nogawki i buty.
