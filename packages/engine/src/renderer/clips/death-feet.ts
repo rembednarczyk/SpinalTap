@@ -112,11 +112,13 @@ export interface LastShown {
   hips: number;
   arms: readonly Quaternion[] | null;
 }
-/** Holds the hips of one crouched back in their fall. */
+/** Holds the hips of one crouched back in their fall, as far as its lower boot is still on the ground. */
 export const giveWay = (rig: CharacterRig, last: LastShown, dt: number): void => {
   const now = liesAt(rig).hips;
-  rig.body.position.y += Math.max(0, last.hips - now - GIVES_WAY * dt);
-  last.hips = Math.max(now, last.hips - GIVES_WAY * dt);
+  const boots = Math.min(legOver(rig, 0).boot, legOver(rig, 1).boot);
+  const held = Math.min(Math.max(0, last.hips - now - GIVES_WAY * dt), Math.max(0, -boots));
+  rig.body.position.y += held;
+  last.hips = now + held;
 };
 /** The same for its hands, each held back on its way from where the arm was. */
 export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void => {
