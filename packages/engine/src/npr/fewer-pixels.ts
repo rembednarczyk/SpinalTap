@@ -194,7 +194,7 @@ export class FewerPixelsPass {
     // The scanner's pass and a rebuilt grading put themselves at the end of the chain: this one goes behind them.
     scene.onBeforeRenderObservable.add(() => {
       // A pass taken off leaves its slot empty.
-      if (camera._postProcesses.findLast((p) => p !== null) === pass) return;
+      if (camera._postProcesses.filter((p) => p !== null).at(-1) === pass) return;
       camera.detachPostProcess(pass);
       camera.attachPostProcess(pass);
     });
