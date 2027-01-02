@@ -49,6 +49,11 @@ describe("hair over a face", () => {
   it("has a line on the skin beside it, up to 5 cm off it and none from 8 on", () => {
     expect([0.0035, 0.0065, 0.045, 0.085].map((drop) => line(lock(drop)))).toEqual([0, 1, 1, 0]);
   });
+  it("of light hair, from a brightness of 0.35 to 0.5, is three tenths as strong: whole, the tips of a white fringe were black teeth", () => {
+    const over = (v: number) => line((x) => (x <= 0 ? { d: 1.5, c: SKIN } : { d: 1.48, c: [v, v, v] }));
+    expect([0.34, 0.51, 0.95].map((v) => Math.round(over(v) * 100) / 100)).toEqual([1, 0.3, 0.3]);
+    expect(over(0.425)).toBeCloseTo(0.65, 2);
+  });
   it("only on what is warm as skin is, and not under a gleam", () => {
     expect(line(lock(0.02, [0.5, 0.5, 0.5]))).toBe(0);
     expect(line((x) => (x <= 0 ? { d: 1.5, c: SKIN } : { d: 1.48, c: HAIR, mark: INK_MARK.gleam }))).toBe(0);
@@ -67,7 +72,7 @@ describe("a crease", () => {
     expect([line(strip(1)), line(strip(5)), line(strip(1, 8))]).toEqual([0, 1, 1]);
     // Nor of a slit in a cloth or between two locks, which a line on both sides filled with black.
     const slit = (wide: number, d = 1.5) => (x: number): Spot => ({ d: x > 0 && x <= wide ? d * 1.2 : d, c: SHIRT });
-    expect([line(slit(2)), line(slit(5)), line(slit(2, 8))]).toEqual([0, 1, 1]);
+    expect([line(slit(2)), line(slit(4)), line(slit(5)), line(slit(2, 8))]).toEqual([0, 0, 1, 1]);
   });
   it("is none on the gleam of a pair of glasses, nor an outline", () => {
     expect(line((x) => ({ ...crease(1.5, SHIRT)(x), mark: INK_MARK.gleam }))).toBe(0);

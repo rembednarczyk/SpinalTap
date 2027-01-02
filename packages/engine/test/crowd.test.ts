@@ -1,4 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { TOON_VERTEX } from "../src/npr/toon-shader-vertex";
+import { preprocess } from "./glsl-functions";
 import { describe, expect, it } from "vitest";
 import { type Crossing, SIDEWALKS, SIDEWALK_HEIGHT, type Walkway } from "@seki/sim";
 import { Scene } from "../src/babylon";
@@ -30,6 +32,24 @@ const lowest = (look: number, umbrella: boolean, pose = puppetPose(freshPuppet()
 };
 
 describe("the crowd in the sheet shading (ADR-0142)", () => {
+  it("has its hair marked for the light on its edges, and nothing else", () => {
+    const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+    for (const seed of [1, 2, 3, 5, 8]) {
+      const look = crowdLook(seed), { colors } = buildPuppet(look, false, true), hair = hex(look.colors.hair);
+      const flags = (own: boolean) => new Set(Array.from({ length: colors.length / 4 }, (_, i) => i).filter((i) => hair.every((v, k) => Math.abs(colors[4 * i + k]! - v) < 1e-6) === own).map((i) => Math.round(colors[4 * i + 3]! * 100) / 100));
+      expect([...flags(true)]).toEqual([0.9]);
+      expect([...flags(false)].every((a) => a === 0 || a === 1)).toBe(true);
+    }
+  });
+  it("has them run evenly over a wall that widens: whole at its widest corner, shorter at the narrow one, and the program leaves them so", () => {
+    const { normals } = buildPuppet(crowdLook(5), false, true);
+    const long = Array.from({ length: normals.length / 3 }, (_, i) => Math.hypot(...normals.slice(3 * i, 3 * i + 3)));
+    expect(Math.max(...long)).toBeCloseTo(1, 5);
+    expect(long.filter((l) => l < 0.99).length).toBeGreaterThan(40);
+    expect(Math.min(...long)).toBeGreaterThan(0.7);
+    const end = (defines: string[]) => /vNormal = (.*);/.exec(preprocess(TOON_VERTEX, defines))![1];
+    expect([end(["SHEET", "SHEET_VERTEX_TONE"]), end(["SHEET"]), end([])]).toEqual(["nw", "normalize(nw)", "normalize(nw)"]);
+  });
   it("has the normals of its boxes lean round at their corners, and the same shape", () => {
     const [flat, round] = [buildPuppet(crowdLook(5), false), buildPuppet(crowdLook(5), false, true)];
     expect([round.positions, round.colors]).toEqual([flat.positions, flat.colors]);
