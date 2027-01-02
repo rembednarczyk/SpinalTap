@@ -101,16 +101,25 @@ const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
   readBoot(s);
 };
 
-/** How far under the ground the lower boot is in the figure's pose, lying flat or, in a crouched step, tipped as that has it (m, negative over it). */
+/** How far under the ground the lower boot is in the figure's pose, lying flat (m, negative over it). */
 export const footUnder = (rig: CharacterRig): number => {
   const soles = solesOf(rig);
+  readFoot(rig, soles, 0);
+  const left = foot.high;
+  readFoot(rig, soles, 1);
+  return -Math.min(left, foot.high);
+};
+/** The same on the move (`still` 0, standing 1): in a crouched step the boots are tipped, on the heel or the toes, and the lower one's lowest point tells. */
+export const stepUnder = (rig: CharacterRig, still: number): number => {
+  const flat = footUnder(rig);
   const { tip, w } = tipsOf(rig);
-  const high = (side: 0 | 1): number => {
-    const s = soles.feet[side];
+  if (w <= 0 || still >= 1) return flat;
+  const soles = solesOf(rig);
+  const low = (side: 0 | 1): number => {
     readFoot(rig, soles, side);
-    return w > 0 && !s.boot ? foot.high + (foot.ankle + bootUnder(s, turnStepped(s, tip[side], w)) - foot.high) * w : foot.high;
+    return soles.feet[side].boot ? foot.high : foot.ankle + bootUnder(soles.feet[side], turnStepped(soles.feet[side], tip[side], w));
   };
-  return -Math.min(high(0), high(1));
+  return flat * still - Math.min(low(0), low(1)) * (1 - still);
 };
 
 /** How high over the ground the ankle of a leg is, the lowest point of its boot as it is turned now (m), and how far its shin lies down, 0 upright to 1 along the ground. */
@@ -122,10 +131,10 @@ export const legOver = (rig: CharacterRig, side: 0 | 1): { readonly ankle: numbe
 
 /**
  * Puts the lower foot on the ground, up or down, `w` of the way from where it was (`before`, the
- * `footUnder` of the pose the layers were laid on): the layers themselves neither lift nor sink it.
+ * `footUnder` of the pose the layers were laid on, or with `still` its `stepUnder`): the layers themselves neither lift nor sink it.
  */
-export const standOn = (rig: CharacterRig, before: number, w: number): void => {
-  rig.body.position.y += footUnder(rig) - before * (1 - w);
+export const standOn = (rig: CharacterRig, before: number, w: number, still = 1): void => {
+  rig.body.position.y += stepUnder(rig, still) - before * (1 - w);
 };
 
 /** Only a shin leant ahead by more than this (radians) goes further ahead; the others fold back, which does not flip on the way down. */
@@ -332,7 +341,9 @@ export const standOnToes = (rig: CharacterRig, share = 1): void => {
   const soles = solesOf(rig);
   const sole = soles.feet[1];
   const { y, z } = sole.shin;
-  const { tip, w } = tipsOf(rig);
+  // Off the knee into a crouched step the boot is tipped as that has it; in a blow it comes down flat.
+  const { tip, w: tipped } = tipsOf(rig);
+  const w = rig.swing ? 0 : tipped;
   readFoot(rig, soles, 1);
   let turn = 0;
   for (let i = 0; i < TURNS; i++) {

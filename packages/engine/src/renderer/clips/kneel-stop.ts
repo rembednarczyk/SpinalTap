@@ -26,6 +26,8 @@ const LIFT = 0.042;
 /** A foot this much higher than the other (m) is the one in the air; with both down one this much faster (m/s) is on its way, else the one further from its place goes first. */
 const IN_AIR = 0.03;
 const ON_ITS_WAY = 0.8;
+/** As the second foot sets off both may be this far off the ground (m). */
+const LETS = 0.012;
 /** What both boots were off the ground by is gone in so long (s). */
 const SETTLES_IN = 0.1;
 /** The share of its step after which the boot behind comes down onto its toes. */
@@ -91,6 +93,8 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
   const over = Math.max(0, Math.min(bootLow(rig, 0), bootLow(rig, 1)));
   /** How far the foot that stands has come down since: caught on its heel or its toes, its boot comes flat, higher under the same ankle. */
   let sunk = 0;
+  /** How far the hips have come down for the foot that stands, beside their way to the kneel: they do not go up again. */
+  let dip = 0;
   const [sits, knees] = [hips.clone(), { toes: 0 }];
   /** Which foot goes first, how long each one's step takes and when the second sets off (s), once the kneel is known. */
   let pace: { readonly first: 0 | 1; readonly one: number; readonly off: number; readonly two: number } | null = null;
@@ -116,6 +120,7 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
       const { first, one, off, two } = paceOf();
       const gone = smooth(t / (off + two));
       r.body.position.copyFrom(Vector3.Lerp(hips, sits, gone).subtractInPlace(hipsOff(r)));
+      r.body.position.y -= dip * (1 - gone);
       const high = over * (1 - smooth(t / SETTLES_IN));
       for (const side of [0, 1] as const) {
         const share = clamp01(side === first ? t / one : (t - off) / two);
@@ -135,7 +140,9 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
         }
       }
       // Hips too high for the foot that stands, or both off the ground as the walk had them: down for the lower one.
-      settle(r, high);
+      const hung = r.body.position.y;
+      settle(r, Math.max(LETS, high));
+      if (gone < 1) dip += (hung - r.body.position.y) / (1 - gone);
     },
   };
 };

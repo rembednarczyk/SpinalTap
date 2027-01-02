@@ -7,6 +7,8 @@ import { ankleOf, ankleTipped, bootLow, hipOf, hipsAt, moveAnkle, settle } from 
 
 /* The hips and the boots of a figure that goes about crouched (ADR-0145 stage 5a), put where its walk's clips have them (`crouch-feet.ts`). */
 
+/** Under way both boots may be this far off the ground (m), or as far as the clips have them. */
+const LETS = 0.012;
 /** A foot caught tipped comes flat in so long (s). */
 const TIP_GOES = 0.05;
 
@@ -50,5 +52,5 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
     for (let i = 0; k < 1 && i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
   }  // A leg too short for it, or half way between the knee and the walk, had both boots up to 3 cm over the ground: the hips come down for the lower one.
-  settle(rig, Math.min(...s.feet.lift) * leg * k, stands);
+  settle(rig, Math.max(LETS, Math.min(...s.feet.lift) * leg) * k, stands);
 };
