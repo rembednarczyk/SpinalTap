@@ -129,15 +129,6 @@ export const timetable = (plan: VehiclePlan, clock: GameClock): { readonly s: nu
   return { s: Math.min(r.length, at + left * plan.speed), v: plan.speed };
 };
 
-/**
- * `plan` with the phase that puts its timetable at arc length `s` of its lane at the clock's time (G-2342): a trolleybus
- * driven on from another line's end (`TrafficRoute.then`) serves the line's stops from there by the same timetable.
- */
-export const plannedFrom = (plan: VehiclePlan, s: number, clock: GameClock): VehiclePlan => {
-  const dwells = stopsOf(plan.route).filter((stop) => stop < s).length * TROLLEY_DWELL;
-  return { ...plan, phase: s / plan.speed + dwells - realSeconds(clock) };
-};
-
 /** The pose on a lane at arc length `s`, stepped `aside` metres to the right of it. */
 export const lanePose = (route: TrafficRoute, s: number, aside = 0): { x: number; z: number; yaw: number; tx: number; tz: number } => {
   const p = pointOn(route.points, s);

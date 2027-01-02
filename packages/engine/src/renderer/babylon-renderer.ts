@@ -262,7 +262,7 @@ export class BabylonRenderer implements RenderPort {
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: options.crowdDistance ?? CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
     // Before the grading pipeline, so the ink gets graded too.
-    this.lineArt = buildScenePasses(scene, this.rig.camera, { materials: this.materials, quality: stage.options.quality, pixels: stage.options.pixels, scan: () => this.fx.fx.uniforms.scan });
+    this.lineArt = buildScenePasses(scene, this.rig.camera, { materials: this.materials, quality: stage.options.quality, scan: () => this.fx.fx.uniforms.scan });
     this.speedLines = new SpeedLines(scene, this.rig.camera);
     this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk, this.materials.cityLook.neons);
     const world = options.world ?? WORLD_CHUNKS;

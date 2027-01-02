@@ -21,10 +21,6 @@ export interface ToonPixel {
   readonly drawn?: number;
   /** How much a varying changes from pixel to pixel; 0 without it. */
   readonly fwidth?: number;
-  /** What a value changes by from pixel to pixel, to the right and down; nothing without it. */
-  readonly slope?: (v: Value, down: boolean) => Value;
-  /** The surface's far side. */
-  readonly back?: boolean;
   /** What the neons' light in the air (`neon-field.ts`) holds at a place of its texture, wherever it is looked at; none without it. */
   readonly air?: (at: readonly number[]) => readonly number[];
   /** What the mist's own grid (`neonMist`) holds at a place of its texture; none without it. */
@@ -55,7 +51,6 @@ let wear: NonNullable<ToonPixel["wear"]> = [0.5, 0.5, 0, 0];
 let probe: readonly number[] = [0, 0, 0];
 let pattern: NonNullable<ToonPixel["pattern"]> = () => [0.5, 0.5];
 let width = 0;
-let slope: ToonPixel["slope"];
 let [texel, drawn]: [readonly number[], number] = [[0.5, 0.5, 0.5, 1], 128];
 const dark = (): number[] => [0, 0, 0, 0];
 let air: NonNullable<ToonPixel["air"]> = dark;
@@ -77,18 +72,17 @@ export const toonCost = (p: ToonPixel): { readonly color: number[]; readonly ops
 /** The colour and the alpha `main` leaves. */
 export const toonPixel = (p: ToonPixel, cost: Tally | null = null): number[] => {
   const key = `${cost ? "counted " : ""}${p.defines.join(" ")}`;
-  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureLod: () => dark(), textureCube: () => [...probe, 1], detailTex: () => [0.5, 0.5, 0.5, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : sampler === SHADES ? [drawn / 255, 0, 0, 1] : [...texel]), dFdx: (v) => (slope ? slope(v, false) : flat(v)), dFdy: (v) => (slope ? slope(v, true) : flat(v)), fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) }, cost);
+  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureLod: () => dark(), textureCube: () => [...probe, 1], detailTex: () => [0.5, 0.5, 0.5, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : sampler === SHADES ? [drawn / 255, 0, 0, 1] : [...texel]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) }, cost);
   programs.set(key, program);
   probe = p.probe ?? [0, 0, 0];
   pattern = p.pattern ?? (() => [0.5, 0.5]);
   wear = p.wear ?? [0.5, 0.5, 0, 0];
   width = p.fwidth ?? 0;
-  slope = p.slope;
   [texel, drawn] = [p.texel ?? [0.5, 0.5, 0.5, 1], p.drawn ?? 128];
   air = p.air ?? dark;
   mist = p.mist ?? dark;
   street = p.street ?? dark;
   picture = p.picture ?? dark;
-  const globals = structuredClone({ ...PLAIN, ...(p.back === undefined ? {} : { gl_FrontFacing: !p.back }), ...p.with }) as Record<string, Value>;
+  const globals = structuredClone({ ...PLAIN, ...p.with }) as Record<string, Value>;
   return program.call("main", [], globals).out["gl_FragColor"] as number[];
 };

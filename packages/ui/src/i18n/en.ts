@@ -39,7 +39,6 @@ export const en = {
   "credits.section.audio": "Sounds",
   "credits.section.icons": "Item icons",
   "credits.section.app": "App icon",
-  "credits.section.code": "Code",
   "credits.by": "by {author}",
   "credits.changed": "changed for the game",
   "credits.usedAs": "in the game: {name}, {desc}",

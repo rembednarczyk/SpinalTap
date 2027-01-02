@@ -49,7 +49,7 @@ const fill = (a: readonly [number, number], b: readonly [number, number], c: rea
 };
 
 /** The shade `casters` throw on `onto` in a light from the front (`ahead`: +1 or -1 along z) and `slope` above, in its texture, `size` to a side; `from`: nothing lower than this takes any. */
-export function* shadeSteps(onto: Surface, casters: readonly Surface[], ahead: number, slope: number, size: number, from = -Infinity): Steps<Uint8Array> {
+function* shadeSteps(onto: Surface, casters: readonly Surface[], ahead: number, slope: number, size: number, from = -Infinity): Steps<Uint8Array> {
   const out = new Uint8Array(size * size).fill(128);
   const { at, uv, faces } = onto;
   if (!uv) return out;
@@ -112,7 +112,7 @@ const apart = (p: readonly number[], a: readonly number[], b: readonly number[])
 };
 
 /** Draws the line the lips close in into a face's map `out`: along the skin's edge where the mesh of the mouth begins. */
-export function* lipSteps(face: Surface, mouth: Surface, size: number, out: Uint8Array): Steps<void> {
+function* lipSteps(face: Surface, mouth: Surface, size: number, out: Uint8Array): Steps<void> {
   const { uv, faces } = face;
   if (!uv) return;
   const corner = (s: Surface, i: number): readonly [number, number, number] => [s.at[3 * i]!, s.at[3 * i + 1]!, s.at[3 * i + 2]!];
@@ -120,12 +120,10 @@ export function* lipSteps(face: Surface, mouth: Surface, size: number, out: Uint
   const inner = new Set(Array.from(mouth.faces, (i) => named(corner(mouth, i))));
   const rim: (readonly [readonly number[], readonly number[]])[] = [];
   const sides = [[0, 1], [1, 2], [2, 0]] as const;
-  for (let t = 0; t + 2 < faces.length; t += 3) {
-    if (t % (3 * PER_STEP.casts) === 0) yield;
-    for (const [a, b] of sides) {
-      const [p, q] = [corner(face, faces[t + a]!), corner(face, faces[t + b]!)];
-      if (inner.has(named(p)) && inner.has(named(q))) rim.push([p, q]);
-    }
+  yield;
+  for (let t = 0; t + 2 < faces.length; t += 3) for (const [a, b] of sides) {
+    const [p, q] = [corner(face, faces[t + a]!), corner(face, faces[t + b]!)];
+    if (inner.has(named(p)) && inner.has(named(q))) rim.push([p, q]);
   }
   if (rim.length === 0) return;
   const far = (p: readonly number[]): number => {

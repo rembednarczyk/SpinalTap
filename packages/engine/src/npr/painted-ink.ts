@@ -86,8 +86,8 @@ export const INK = {
   face: [0.005, 0.04],
   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
   figure: [40, 75],
-  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are; `lock`: the most that hair stands off the face under it (m, from, to); light hair, from which brightness on, has so much of that line (`over`), or the tips of a white fringe are black teeth. */
-  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2], lock: [0.05, 0.08], light: [0.35, 0.5], over: 0.3 },
+  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are; `lock`: the most that hair stands off the face under it (m, from, to). */
+  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2], lock: [0.05, 0.08] },
   /** What a line within a character's skin loses on the sheet shading, and from how far off (m). */
   bare: { less: 0.6, from: [2, 2.8] },
   /** What the haze takes of a line's strength where it is thickest. */
@@ -252,6 +252,7 @@ vec4 figureLine(vec3 n, float d, float alpha) {
     if (gap > lineParams.y) behind = max(behind, dot(sceneAt(at), vec3(0.299, 0.587, 0.114)));
     // The outermost pixel is a mix with what is behind it: the next one in says who it is.
     person = max(person, inkPerson(markAt(at)));
+    dEdge = max(dEdge, gap);
 #ifdef SHEET_INK
     float turned = 1.0 - dot(n, normalAt(at));
     // What is a pixel or two wide (the frame of a pair of glasses) is a line itself: creases on both its sides broke it into dashes.
@@ -261,15 +262,10 @@ vec4 figureLine(vec3 n, float d, float alpha) {
       float wide = max(inkTurn(n, vUV + to * 3.0), inkTurn(n, vUV + to * 4.0)) * max(inkTurn(m, vUV - to * 2.0), inkTurn(m, vUV - to * 3.0));
       turned *= step(0.5, wide);
     }
-    if ((gap > lineParams.y || turned > lineParams.z) && figureAt(vUV) > 0.5) {
-      vec2 kept = vec2(gap, turned) * figureKeeps(n, d, at - vUV);
-      gap = kept.x; turned = kept.y;
-    }
     nEdge = max(nEdge, turned);
 #else
     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
 #endif
-    dEdge = max(dEdge, gap);
   }
   float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
   float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);
@@ -292,7 +288,7 @@ vec4 figureLine(vec3 n, float d, float alpha) {
       float drop = d - lock - max(lock - depthAt(vUV + to * 2.0), 0.0);
       if (lock <= 0.0 || drop < ${f(INK.hem.drop[0])} || inkTurn(n, vUV + to) > 0.5 || inkGleam(markAt(vUV + to)) > 0.5) continue;
       vec3 a = sceneAt(vUV - to), b = sceneAt(vUV + to * 2.0);
-      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(${f(INK.hem.lock[0])}, ${f(INK.hem.lock[1])}, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(0.03, 0.08, a.r - a.g) * (1.0 - smoothstep(0.03, 0.08, b.r - b.g)) * (1.0 - ${f(1 - INK.hem.over)} * smoothstep(${f(INK.hem.light[0])}, ${f(INK.hem.light[1])}, dot(b, eye))));
+      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(${f(INK.hem.lock[0])}, ${f(INK.hem.lock[1])}, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(0.03, 0.08, a.r - a.g) * (1.0 - smoothstep(0.03, 0.08, b.r - b.g)));
     }
   }
 #endif

@@ -23,7 +23,7 @@ Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny
 
 **Wynik 0b (czwarty pomiar, 26.12, ADR-0079): klatkę trzyma karta.** Dlatego dalsze odchudzanie dotyczy karty, bez zmiany wyglądu:
 - **K1. Kreska bez drugiego rysowania miasta** (do 6,4 ms, górna granica z wyłączenia całości): głębokość i normalne z tego samego przebiegu, co obraz (kilka celów naraz, WebGL2), albo tylko głębokość, a normalne z niej. Najpierw próba na jednej scenie z porównaniem pikseli i pomiarem na telefonie; kreska ma zostać taka sama.
-- **K2. Rozdzielczość na telefonie** (połowa pikseli daje 6,5 ms): mniej pikseli z ostrzejszym powiększeniem, napisy HUD bez zmian. To zmienia obraz, więc zdjęcia i decyzja użytkownika. 2.01: przełącznik `?piksele=0.85` do pomiaru na telefonie, domyślnie wyłączony (ADR-0079, „K2”).
+- **K2. Rozdzielczość na telefonie** (połowa pikseli daje 6,5 ms): mniej pikseli z ostrzejszym powiększeniem, napisy HUD bez zmian. To zmienia obraz, więc zdjęcia i decyzja użytkownika.
 - **K3. Meble w kaflach 64 m** (rezerwa 8, warunek spełniony; warunki w „Karta”, B2): bez mebli trzeci pomiar pokazał -1,9 ms, więc zysk będzie mniejszy.
 - Potem równe 30 kl./s (E3d) i piąty pomiar. Każdy nowy przebieg „Pełnej mocy” dostaje wersję na telefon z kosztem na karcie.
 
