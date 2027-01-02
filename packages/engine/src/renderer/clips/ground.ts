@@ -60,8 +60,6 @@ const turnOff = ({ toe, heel }: Sole): number => {
   const high = Math.max(0, foot.high);
   return foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level));
 };
-/** How often the share of a boot's tip that has it on the ground is looked for: its lowest point does not go down evenly as it turns. */
-const SHARES = 3;
 /**
  * As `turnOff`, tipped as a crouched step has the boot (`tipToes`) as far as that is shown, and all of that `share` of the way (the boot behind a kneeling
  * knee is stood on its toes for the rest); while the tip goes away, no lower than the ground.
@@ -71,14 +69,8 @@ const turnStepped = (s: Sole, tip: number, w: number, share = 1): number => {
   if (w <= 0) return off;
   const on = (foot.level - tip) * share * w - off * w;
   if (w >= 1) return off + on;
-  const at = (k: number): number => foot.ankle + bootUnder(s, off + on * k);
-  const flat = at(0);
-  let [k, low] = [1, at(1)];
-  for (let i = 0; i < SHARES && low < 0 && low < flat; i++) {
-    k *= Math.max(0, flat / (flat - low));
-    low = at(k);
-  }
-  return off + on * k;
+  const [low, flat] = [foot.ankle + bootUnder(s, off + on), foot.ankle + bootUnder(s, off)];
+  return low >= 0 || flat <= low ? off + on : off + on * Math.max(0, flat / (flat - low));
 };
 /** The boot on the shin `up` is told in the frame of, under a knee at `foot.knee`. */
 const readBoot = (s: Sole): void => {
@@ -309,21 +301,9 @@ export const bootLow = (rig: CharacterRig, side: 0 | 1): number => {
   return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnStepped(sole, tip[side], w, side === 0 ? 1 : 1 - onToes(rig)));
 };
 
-/** The boots turn at the ankles as they come down, up to twice as far as the hips: how far is told from the way before, this often. */
-const SETTLES = 3;
 /** Brings the figure down till its lower boot is no more than `over` (m) off the ground, `w` of the way; one that stands on it stays. */
-export const settle = (rig: CharacterRig, over: number, w = 1): void => {
-  let low = Math.min(bootLow(rig, 0), bootLow(rig, 1));
-  let by = (low - over) * w;
-  if (by <= 1e-4) return;
-  const to = low - by;
-  for (let i = 0; i < SETTLES && Math.abs(by) > 1e-5; i++) {
-    rig.body.position.y -= by;
-    const now = Math.min(bootLow(rig, 0), bootLow(rig, 1));
-    by = (now - to) / Math.min(2, Math.max(0.5, (low - now) / by));
-    low = now;
-  }
-  rig.body.position.y += Math.max(0, Math.min(0, to) - low);
+export const settle = (rig: CharacterRig, over: number, w: number): void => {
+  rig.body.position.y -= Math.max(0, Math.min(bootLow(rig, 0), bootLow(rig, 1)) - over) * w;
 };
 
 /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */

@@ -46,80 +46,10 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "tread bez opuszczenia bioder",
-      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
-      "tekst": "* k, stands);",
-      "zamiana": "* k, 0);",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "tread opuszcza tylko z chodem",
-      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
-      "tekst": "* k, stands);",
-      "zamiana": "* k, k);",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "tread nad ziemią bez udziału chodu",
-      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
-      "tekst": "* leg) * k, stands);",
-      "zamiana": "* leg), stands);",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "obrót TOES_TILL w dół",
-      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
-      "tekst": "const TOES_TILL = 0.5;",
-      "zamiana": "const TOES_TILL = 0;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "obrót TOES_TILL w górę",
-      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
-      "tekst": "const TOES_TILL = 0.5;",
-      "zamiana": "const TOES_TILL = 0.999;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "obrót: palce zawsze w całości",
-      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
-      "tekst": "standOnToes(rig, smooth(Math.max(0, w - TOES_TILL) / (1 - TOES_TILL)));",
-      "zamiana": "standOnToes(rig);",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "obrót: pierwsza zawsze lewa",
       "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
       "tekst": "return behind[1] > behind[0] + 1e-3 ? 1 : 0;",
       "zamiana": "return 0;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "przechylenie: jedno szukanie",
-      "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "const SHARES = 3;",
-      "zamiana": "const SHARES = 1;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "przechylenie: bez szukania",
-      "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "const SHARES = 3;",
-      "zamiana": "const SHARES = 0;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "opuszczenie: jeden krok",
-      "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "const SETTLES = 3;",
-      "zamiana": "const SETTLES = 1;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "opuszczenie bez powrotu znad ziemi",
-      "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "  rig.body.position.y += Math.max(0, Math.min(0, to) - low);\n",
-      "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
@@ -158,55 +88,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "zatrzymanie LETS w dół",
-      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "const LETS = 0.012;",
-      "zamiana": "const LETS = 0;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "zatrzymanie LETS w górę",
-      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "const LETS = 0.012;",
-      "zamiana": "const LETS = 0.036;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "zatrzymanie SETTLES_IN w dół",
-      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "const SETTLES_IN = 0.1;",
-      "zamiana": "const SETTLES_IN = 0.01;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "zatrzymanie SETTLES_IN w górę",
-      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "const SETTLES_IN = 0.1;",
-      "zamiana": "const SETTLES_IN = 0.3;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "zatrzymanie: stopa nie schodzi",
-      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "          sunk -= under + high;\n",
-      "zamiana": "",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "zatrzymanie: biodra wracają w górę",
-      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "      r.body.position.y -= dip * (1 - gone);\n",
-      "zamiana": "",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "zatrzymanie bez opuszczenia bioder",
-      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
-      "tekst": "      settle(r, Math.max(LETS, high));\n",
-      "zamiana": "",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "zmiana kierunku: stopa na ziemi rusza od razu",
       "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
       "tekst": "if (side !== on || left.over[side] > 0) left.over",
@@ -225,6 +106,48 @@
       "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
       "tekst": "low > 0 ? legWeights(...gait, 0) : mix",
       "zamiana": "mix",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tread bez opuszczenia bioder",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "* leg), k);",
+      "zamiana": "* leg), 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrót: palce zawsze w całości",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "standOnToes(rig, smooth(Math.min(1, w)));",
+      "zamiana": "standOnToes(rig);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrót: palce wcale",
+      "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+      "tekst": "standOnToes(rig, smooth(Math.min(1, w)));",
+      "zamiana": "standOnToes(rig, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przechylenie nie ustępuje ziemi",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "off + on * Math.max(0, flat / (flat - low));",
+      "zamiana": "off + on;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zatrzymanie: stopa nie schodzi",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "          sunk -= under;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zatrzymanie: stopa nie wraca w kroku",
+      "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+      "tekst": "sunk * (1 - k))",
+      "zamiana": "sunk)",
       "oczekiwanie": "pada"
     }
   ]

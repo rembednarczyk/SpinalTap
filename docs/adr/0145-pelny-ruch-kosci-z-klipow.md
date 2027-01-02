@@ -53,7 +53,7 @@ ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie 
 - **Chód** (`crouch-walk.ts`, `crouch-feet.ts`, `crouch-tread.ts`, `leg-pose.ts`): dwa sąsiednie kierunki z ośmiu, rytm z przebytej drogi. Wysokość bioder, wysokość buta i jego przechylenie (pięta, palce) idą z klipu. Nowy kierunek odległy o ponad pół radiana zaczyna się od tej samej stopy na ziemi, a stopa w powietrzu leci dalej ze swoją prędkością. Powyżej 3 do 3,5 m/s zostają nogi sprzed zmiany, a przy wchodzeniu w przewrót buty nie dostają kroku.
 - **Obrót w miejscu** (`crouch-turn.ts`): do 25 stopni stopy stoją, dalej kroki, których czas maleje z szybkością obrotu. Obrót przewijany samym kątem zostawiał stopę w powietrzu, gdy mysz stanęła.
 - **Zatrzymanie** (`kneel-stop.ts`): biodra tylko opadają, najpierw staje stopa z powietrza, potem druga.
-- **Jeden but na ziemi** (`settle` w `ground.ts`): ruszając z klęku, idąc i zatrzymując się, biodra schodzą, gdy niższy but wisi wyżej niż 1,2 cm albo niż w klipie. Kto rusza w trakcie obrotu, nie staje już tylnym butem na palcach: stopa chodu bywa wtedy daleko z przodu i przeskakiwała o 75 cm.
+- **Jeden but na ziemi** (`settle` w `ground.ts`): ruszając z klęku i idąc, biodra schodzą, gdy niższy but wisi wyżej niż 1,2 cm albo niż w klipie. Przy zatrzymaniu schodzi sama stopa, która stoi. Kto rusza w trakcie obrotu, coraz mniej stawia tylny but na palcach: stopa chodu bywa wtedy daleko z przodu i przeskakiwała o 75 cm.
 - Symulacja, prędkości i wysokość oczu bez zmian; kto nie kuca, ma te same pozy co przedtem.
 
 ## Konsekwencje
