@@ -1,11 +1,12 @@
 diff --git a/tools/blender/characters/seki/sewing.py b/tools/blender/characters/seki/sewing.py
-index 4f480936f..49bd8dd40 100644
+index 4f480936f..b88a5bf2f 100644
 --- a/tools/blender/characters/seki/sewing.py
 +++ b/tools/blender/characters/seki/sewing.py
-@@ -119,6 +119,18 @@ def level(p, n, t, edge):
+@@ -119,7 +119,19 @@ def level(p, n, t, edge):
      return way, back
  
  
+-def ribbon(part, mid, wide, spot, closed=True):
 +def along_edge(part, row, far, many=64):
 +    """The open edge `row` as evenly spaced places `far` metres into the cloth: for a line by the edge, or the seam of its binding."""
 +    own, at = welded(part.p)
@@ -18,19 +19,29 @@ index 4f480936f..49bd8dd40 100644
 +    return p + into / np.linalg.norm(into, axis=1, keepdims=True) * far
 +
 +
- def ribbon(part, mid, wide, spot, closed=True):
++def ribbon(part, mid, wide, spot, closed=True, lift=LIFT):
      """A narrow band of one colour on the cloth along a row of places: a seam, a fold or the line of an edge. `wide`: metres, one or a place."""
      _, which, n = nearest(mid, part.p, part.t, 40)
+     mid = closest(mid, *(part.p[part.t[which, k]] for k in range(3)))
+@@ -132,7 +144,7 @@ def ribbon(part, mid, wide, spot, closed=True):
+     n /= np.linalg.norm(n, axis=1, keepdims=True)
+     side = np.cross(n, along)
+     side *= np.broadcast_to(wide, len(mid))[:, None] / 2 / (np.linalg.norm(side, axis=1, keepdims=True) + 1e-12)
+-    p = np.concatenate([mid + side, mid - side]) + np.tile(n, (2, 1)) * LIFT
++    p = np.concatenate([mid + side, mid - side]) + np.tile(n, (2, 1)) * lift
+     m = len(mid)
+     i = np.arange(m if closed else m - 1)
+     k = (i + 1) % m
 diff --git a/tools/blender/characters/seki/wardrobe.py b/tools/blender/characters/seki/wardrobe.py
-index 35ef6f392..76b9292ee 100644
+index 35ef6f392..6392efefb 100644
 --- a/tools/blender/characters/seki/wardrobe.py
 +++ b/tools/blender/characters/seki/wardrobe.py
-@@ -15,14 +15,15 @@ import zones
+@@ -15,14 +15,17 @@ import zones
  from legs import four, lent
  from merged import REST_AT
  from model import BODY, Part, normals, pieces
 -from sewing import EDGE, SEAM, THICK, clipped, colour_of, cut, lined, loops, nearest, piece, plain, refined, ribbon, rims, round_at, together, welded
-+from sewing import EDGE, SEAM, THICK, along_edge, clipped, colour_of, cut, lined, loops, nearest, piece, plain, refined, ribbon, rims, round_at, together, welded
++from sewing import EDGE, LIFT, SEAM, THICK, along_edge, clipped, colour_of, cut, lined, loops, nearest, piece, plain, refined, ribbon, rims, round_at, together, welded
  from shape import soft
  
  # name: its number in the order of what she wears (docs/plany/warstwy-ubran.md)
@@ -40,10 +51,12 @@ index 35ef6f392..76b9292ee 100644
 -NAPE = ([0, .015, .030, .045, .060, .072, .084, .30], [1.2620, 1.2628, 1.2660, 1.2730, 1.2860, 1.3020, 1.345, 1.40])  # and behind, under the jacket's collar
 +NAPE = ([0, .015, .030, .045, .060, .072, .084, .30], [1.2745, 1.2751, 1.2772, 1.2818, 1.2900, 1.3020, 1.345, 1.40])  # and behind, under the jacket's collar
 +BINDING = .011                     # how wide the band round its neck is, from the edge to its seam
++SEWN, CORE = .0028, .36            # the width of its seams, and how much of a fold is its dark middle
++INK = np.array([86., 81., 85.])    # the lines on it: the sheet shading shows any lighter one of its picture paler than the cloth, or pink
  FOLDS = [(.118, 1.010, .060, .985, .0050), (.122, .965, .045, .950, .0060), (.110, .935, .070, .920, .0040)]  # over the waist, on each side: |x| and height of both ends, width
  EASE, SNUG = .0030, .0100          # the shirt's distance from the skin: at least, and at most on the arm
  LEVELS, TURNS = np.arange(.86, 1.241, .01), np.radians(np.arange(-180, 180, 5.))
-@@ -30,6 +31,10 @@ UNDER = .0024                      # and how far it stays under the jacket
+@@ -30,6 +33,10 @@ UNDER = .0024                      # and how far it stays under the jacket
  WAIST, LEG_END = .965, .152        # the trousers' upper edge and their hems, in the boots
  OPEN_LEG = .226                    # under it today's trouser leg is pressed in the boot's cuff and ragged
  OVER_SKIN = {'bluzka': .0034, 'spodnie': .0018, 'buty': .0016, 'kurtka': .0010}
@@ -54,7 +67,7 @@ index 35ef6f392..76b9292ee 100644
  LOOSE = {'pas': .0078, 'nogawka': .0065, 'sciagacz': .0064}  # from the skin to the outside of the waist, the trousers' hem and the boot's cuff, 3 mm of cloth with it
  ROUNDS = 45                        # of moving a garment off the skin
  HEMMED = 26                        # points round a hem
-@@ -125,7 +130,7 @@ def shirt(front, jacket, trousers, body, arms, net):
+@@ -125,7 +132,7 @@ def shirt(front, jacket, trousers, body, arms, net):
      keep = (np.abs(hers[:, 0]) < SLEEVE + .06) & (hers[:, 1] > HEM - .06) & (hers[:, 1] < 1.36)
      used, t = np.unique(t[keep], return_inverse=True)
      net = p[used], j[used], w[used], t.reshape(-1, 3), np.zeros((keep.sum(), 3, 2)), np.zeros((len(used), 1))
@@ -63,7 +76,7 @@ index 35ef6f392..76b9292ee 100644
      p, t = net[0], net[3]
      n = wholebody.evened(normals(p, t), t, np.ones(len(p)), 6)
      n /= np.linalg.norm(n, axis=1, keepdims=True)
-@@ -166,16 +171,19 @@ def shirt(front, jacket, trousers, body, arms, net):
+@@ -166,47 +173,54 @@ def shirt(front, jacket, trousers, body, arms, net):
      spot = plain(front, colour_of(front))
      made = Part(p, normals(p, t), np.tile(spot, (len(p), 1)), j, w, t, front.image, front.name)
      over(made, body, arms, OVER_SKIN['bluzka'])
@@ -76,18 +89,28 @@ index 35ef6f392..76b9292ee 100644
 +    """The seams of the shirt's sleeves and hems, the band round its neck, and a few folds over its waist."""
      c = colour_of(made)
 -    dark, fold = plain(made, c * .7), plain(made, c * .8)
-+    edge, dark, fold = plain(made, c * .5), plain(made, c * .6), plain(made, c * .72)
-     out = [ribbon(made, round_at(made, HEM + .016), SEAM, dark)]
+-    out = [ribbon(made, round_at(made, HEM + .016), SEAM, dark)]
++    dark, fold = plain(made, INK), plain(made, c * .8)
++    out = [ribbon(made, round_at(made, HEM + .016), SEWN, dark)]
      own, at = welded(made.p)
 -    out += [ribbon(made, made.p[at][row], SEAM, dark) for row in loops(rims(own[made.t])) if len(row) > 7]  # and the line of each edge
 +    rows = [row for row in loops(rims(own[made.t])) if len(row) > 7]
-+    out += [ribbon(made, along_edge(made, row, EDGE / 2), EDGE, edge) for row in rows]  # and the line of each edge
++    out += [ribbon(made, along_edge(made, row, EDGE / 2), EDGE, dark) for row in rows]  # and the line of each edge
 +    neck = max(rows, key=lambda row: made.p[at][row][:, 1].mean())
-+    out.append(ribbon(made, along_edge(made, neck, BINDING), SEAM, dark))
++    out.append(ribbon(made, along_edge(made, neck, BINDING), SEWN, dark))
      for s in (-1, 1):
-         out += [ribbon(made, round_at(made, s * x, 0, 40, lambda c: c[:, 0] > 1.1), SEAM, dark) for x in (.158, SLEEVE - .014)]
+-        out += [ribbon(made, round_at(made, s * x, 0, 40, lambda c: c[:, 0] > 1.1), SEAM, dark) for x in (.158, SLEEVE - .014)]
++        out += [ribbon(made, round_at(made, s * x, 0, 40, lambda c: c[:, 0] > 1.1), SEWN, dark) for x in (.158, SLEEVE - .014)]
          for z, rows in ((-1, FOLDS), (1, FOLDS[1:])):
-@@ -189,24 +197,27 @@ def shirt_lines(made):
+             for x0, y0, x1, y1, wide in rows:
+                 k = np.linspace(0, 1, 12)
+                 x, y = x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - .006 * np.sin(np.pi * k)
+                 line = [round_at(made, v, 1, 180) for v in y]
+                 q = np.array([r[(r[:, 2] - r[:, 2].mean()) * z > 0] [np.abs(r[(r[:, 2] - r[:, 2].mean()) * z > 0][:, 0] - s * u).argmin()] for r, u in zip(line, x)])
+-                out.append(ribbon(made, q, wide * np.sin(np.pi * k) ** .7 + .0002, fold, False))
++                wide = wide * np.sin(np.pi * k) ** .7 + .0002
++                out += [ribbon(made, q, wide, fold, False), ribbon(made, q, wide * CORE, dark, False, LIFT * 1.5)]
+     return out
  
  
  def leg_ends(cloth, body, spot):
@@ -121,7 +144,7 @@ index 35ef6f392..76b9292ee 100644
              q.append(np.stack([middle[0] + np.sin(turns) * r, np.full(HEMMED, y), middle[1] + np.cos(turns) * r], 1))
              new = np.arange(HEMMED) + n
              n += HEMMED
-@@ -218,6 +229,11 @@ def leg_ends(cloth, body, spot):
+@@ -218,6 +232,11 @@ def leg_ends(cloth, body, spot):
      return Part(q, normals(q, face), np.tile(spot, (len(q), 1)), j, w, face, cloth.image, cloth.name).compact()
  
  
@@ -133,7 +156,7 @@ index 35ef6f392..76b9292ee 100644
  def bridge(p, high, low, middle):
      """Triangles between two rings round one middle, looking out."""
      turn = lambda k: np.arctan2(p[k, 0] - middle[0], p[k, 2] - middle[1])
-@@ -270,11 +286,17 @@ def waisted(cloth, body):
+@@ -270,11 +289,17 @@ def waisted(cloth, body):
  def cloth_lines(cloth):
      """The line of the trousers' waist and hems, and the seam a little way from each."""
      c = colour_of(cloth)
@@ -152,7 +175,7 @@ index 35ef6f392..76b9292ee 100644
      return out
  
  
-@@ -288,6 +310,7 @@ def legwear(cloth, pads, body, arms):
+@@ -288,6 +313,7 @@ def legwear(cloth, pads, body, arms):
      trousers = waisted(trousers, body)
      before = trousers.p.copy()
      trousers = together([trousers, leg_ends(trousers, body, spot)])
@@ -160,7 +183,7 @@ index 35ef6f392..76b9292ee 100644
      deeper(trousers, body, .004)
      over(trousers, body, arms, OVER_SKIN['spodnie'], .022, fork)
      shift = trousers.p[:len(before)] - before
-@@ -298,11 +321,12 @@ def legwear(cloth, pads, body, arms):
+@@ -298,11 +324,12 @@ def legwear(cloth, pads, body, arms):
      return [together([lined(trousers, spot), pouch, *cloth_lines(trousers)]), pads]
  
  
@@ -176,7 +199,7 @@ index 35ef6f392..76b9292ee 100644
      for y in levels:
          c, own = (wholebody.slice_at(q.p, q.t, min(y, cap)) for q, cap in ((body, 1), (cuff, cuff.p[:, 1].max() - .002)))
          c, own = (v[(v[:, 0] * side > 0) & (np.abs(v[:, 0]) < .2)] for v in (c, own))
-@@ -314,32 +338,36 @@ def widened(cuff, body):
+@@ -314,32 +341,36 @@ def widened(cuff, body):
          inside = np.where(apart < np.radians(12), r[:, None], np.inf).min(0)
          o = np.argsort(a)
          inside = np.where(np.isfinite(inside), inside, np.interp(turns, a[o], r[o], period=2 * np.pi))
