@@ -153,6 +153,6 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number): void =>
       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k));
     }
     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
-    if (k < 1) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)) * w, 0));
+    for (let i = 0; k < 1 && i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
   }
 };
