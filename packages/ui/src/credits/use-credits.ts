@@ -34,7 +34,6 @@ const HEADINGS: Readonly<Record<CreditSection, MessageKey>> = {
   audio: "credits.section.audio",
   icons: "credits.section.icons",
   app: "credits.section.app",
-  code: "credits.section.code",
 };
 
 /** The credits grouped by section, in the screen's order, translated (ADR-0056, ADR-0063). */

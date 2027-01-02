@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import type { MenuKey } from "@seki/engine";
 import { patchUi, translate } from "@seki/ui";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { drawMenu, drawPicture, gameLoop } from "../src/game-frame";
+import { drawPicture, gameLoop } from "../src/game-frame";
 import { runFrames } from "../src/game-stop";
 import { bindHotkeys } from "../src/hotkeys";
 import { mountGame, run, unmountGame } from "./game-ui";
@@ -248,25 +248,6 @@ describe("the autosave asked for by a place no picture can show (G-2190)", () =>
     expect(drawPicture(still, told, false)).toBe(true);
     expect(drawPicture(still, told, true)).toBe(false);
     expect(drawn).toEqual(["scene", "told"]);
-  });
-});
-
-describe("the character menu in place of the game", () => {
-  it("is drawn on the whole canvas by the frame's time, once the card has room for it (ADR-0079 K2)", () => {
-    const told: string[] = [];
-    const pacer = { canDraw: true, drawn: () => void told.push("fence") };
-    const wholeCanvas = (draw: () => void): void => {
-      told.push("whole");
-      draw();
-      told.push("as it was");
-    };
-    const stage = { engine: { getDeltaTime: () => 20 }, pacer, wholeCanvas };
-    const preview = { render: (dt: number) => void told.push(`menu ${dt}`) };
-    drawMenu(stage, preview);
-    expect(told.splice(0)).toEqual(["whole", "menu 0.02", "as it was", "fence"]);
-    pacer.canDraw = false;
-    drawMenu(stage, preview);
-    expect(told).toEqual([]);
   });
 });
 

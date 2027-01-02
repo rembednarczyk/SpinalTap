@@ -5,7 +5,6 @@ export * from "./toon-material";
 export * from "./outline";
 export * from "./body-dither";
 export * from "./grading";
-export type { FewerPixels } from "./fewer-pixels";
 export * from "./moon-shadow";
 export * from "./line-art";
 export * from "./speed-lines";

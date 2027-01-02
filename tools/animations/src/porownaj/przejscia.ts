@@ -10,10 +10,6 @@ import type { Take } from "./takes.ts";
 
 export interface Go extends Take {
   readonly doing: (t: number, rig?: CharacterRig) => Partial<Transform>;
-  /** Which way she goes against the way she faces (radians, to her right positive); ahead when not told. */
-  readonly way?: (t: number) => number;
-  /** With a gun in the hands. */
-  readonly armed?: true;
 }
 const clamp = (x: number): number => Math.min(1, Math.max(0, x));
 /** Goes from `a` to `b` in `over` seconds from `at` on. */

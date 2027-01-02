@@ -1,0 +1,943 @@
+{
+ "opis": "ADR-0143, lampiony na deptaku: smugi w mokrym bruku poza górą kadru (G-2152), kable z dala od muralu, CEBULARZA i szyldu NEON KOI (G-2223, G-2214), szkło w dzień",
+ "testy": [
+  "packages/engine/test/wet-beyond.test.ts",
+  "packages/engine/test/wet-trace.test.ts",
+  "packages/engine/test/lantern-lines.test.ts",
+  "packages/engine/test/lantern-light.test.ts",
+  "packages/engine/test/lantern-look.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "high: [5.2, 8] -> high: [2.6, 8]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "high: [5.2, 8]",
+   "zamiana": "high: [2.6, 8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "high: [5.2, 8] -> high: [5.2, 24]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "high: [5.2, 8]",
+   "zamiana": "high: [5.2, 24]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "aside: 6.5, -> aside: 3.2,",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: 6.5,",
+   "zamiana": "aside: 3.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "aside: 6.5, -> aside: 19.5,",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: 6.5,",
+   "zamiana": "aside: 19.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "turn: 136 -> turn: 68",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "turn: 136",
+   "zamiana": "turn: 68",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "turn: 136 -> turn: 408",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "turn: 136",
+   "zamiana": "turn: 408",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "long: [5.3, 9] -> long: [2.6, 9]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "long: [5.3, 9]",
+   "zamiana": "long: [2.6, 9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "long: [5.3, 9] -> long: [5.3, 27]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "long: [5.3, 9]",
+   "zamiana": "long: [5.3, 27]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wide: [0.28, 0.54] -> wide: [0.14, 0.54]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "wide: [0.28, 0.54]",
+   "zamiana": "wide: [0.14, 0.54]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wide: [0.28, 0.54] -> wide: [0.28, 1.6]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "wide: [0.28, 0.54]",
+   "zamiana": "wide: [0.28, 1.6]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "soft: [0.24, 0.38] -> soft: [0.12, 0.38]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "soft: [0.24, 0.38]",
+   "zamiana": "soft: [0.12, 0.38]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "soft: [0.24, 0.38] -> soft: [0.72, 0.38]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "soft: [0.24, 0.38]",
+   "zamiana": "soft: [0.72, 0.38]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "torn: 0.12 -> torn: 0.06",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "torn: 0.12",
+   "zamiana": "torn: 0.06",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "torn: 0.12 -> torn: 0.36",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "torn: 0.12",
+   "zamiana": "torn: 0.36",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "from: 0.1, -> from: 0.05,",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "from: 0.1,",
+   "zamiana": "from: 0.05,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "from: 0.1, -> from: 0.3,",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "from: 0.1,",
+   "zamiana": "from: 0.3,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "strong: 3.3 -> strong: 1.65",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "strong: 3.3",
+   "zamiana": "strong: 1.65",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "strong: 3.3 -> strong: 9.9",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "strong: 3.3",
+   "zamiana": "strong: 9.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "half: 0.05 -> half: 0.025",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "half: 0.05",
+   "zamiana": "half: 0.025",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "half: 0.05 -> half: 0.15",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "half: 0.05",
+   "zamiana": "half: 0.15",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "grey: 0.9 -> grey: 0.45",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "grey: 0.9",
+   "zamiana": "grey: 0.45",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "grey: 0.9 -> grey: 2.7",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "grey: 0.9",
+   "zamiana": "grey: 2.7",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "near: 0.35 -> near: 0.17",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "near: 0.35",
+   "zamiana": "near: 0.17",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "near: 0.35 -> near: 0.8",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "near: 0.35",
+   "zamiana": "near: 0.8",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "side: [0.2, 0.55] -> side: [0.1, 0.55]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "side: [0.2, 0.55]",
+   "zamiana": "side: [0.1, 0.55]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "side: [0.2, 0.55] -> side: [0.6, 0.55]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "side: [0.2, 0.55]",
+   "zamiana": "side: [0.6, 0.55]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "slim: 0.62 -> slim: 0.31",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "slim: 0.62",
+   "zamiana": "slim: 0.31",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "slim: 0.62 -> slim: 1.86",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "slim: 0.62",
+   "zamiana": "slim: 1.86",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "more: 1.7 -> more: 0.85",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "more: 1.7",
+   "zamiana": "more: 0.85",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "more: 1.7 -> more: 5.1",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "more: 1.7",
+   "zamiana": "more: 5.1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "aside: [0.16, 0.3] -> aside: [0.08, 0.3]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: [0.16, 0.3]",
+   "zamiana": "aside: [0.08, 0.3]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "aside: [0.16, 0.3] -> aside: [0.16, 0.9]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: [0.16, 0.3]",
+   "zamiana": "aside: [0.16, 0.9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "up: [0.3, 0.45] -> up: [0.15, 0.45]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "up: [0.3, 0.45]",
+   "zamiana": "up: [0.15, 0.45]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "up: [0.3, 0.45] -> up: [0.3, 1.35]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "up: [0.3, 0.45]",
+   "zamiana": "up: [0.3, 1.35]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "koniec smugi krótszy",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "soft: [0.24, 0.38]",
+   "zamiana": "soft: [0.24, 0.19]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "koniec smugi dłuższy",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "soft: [0.24, 0.38]",
+   "zamiana": "soft: [0.24, 0.5]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bok kadru ciemniejszy",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "side: [0.2, 0.55]",
+   "zamiana": "side: [0.2, 0.27]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność aside: [0.002, 0.02]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: [0.004, 0.02]",
+   "zamiana": "aside: [0.002, 0.02]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność aside: [0.012, 0.02]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: [0.004, 0.02]",
+   "zamiana": "aside: [0.012, 0.02]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność aside: [0.004, 0.01]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: [0.004, 0.02]",
+   "zamiana": "aside: [0.004, 0.01]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność aside: [0.004, 0.06]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "aside: [0.004, 0.02]",
+   "zamiana": "aside: [0.004, 0.06]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność over: [0.9, 0.99]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "over: [0.96, 0.99]",
+   "zamiana": "over: [0.9, 0.99]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność over: [0.985, 0.99]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "over: [0.96, 0.99]",
+   "zamiana": "over: [0.985, 0.99]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność over: [0.96, 0.97]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "over: [0.96, 0.99]",
+   "zamiana": "over: [0.96, 0.97]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pewność over: [0.96, 1.1]",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "over: [0.96, 0.99]",
+   "zamiana": "over: [0.96, 1.1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "barwy lampionów zamienione",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "\"#ffa410\", \"#ff2470\"",
+   "zamiana": "\"#ff2470\", \"#ffa410\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najdalszy lampion zamiast najbliższego",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "if (is > best)",
+   "zamiana": "if (is < best)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "promień od oka: próg w górę",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "rv.z > 0.01",
+   "zamiana": "rv.z > 0.1",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "promień od oka: próg w dół",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "rv.z > 0.01",
+   "zamiana": "rv.z > 0.001",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez strażnika lewego brzegu",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "leaves.x > 0.0 && leaves.x < 1.0",
+   "zamiana": "leaves.x < 1.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez strażnika prawego brzegu",
+   "plik": "packages/engine/src/npr/wet-beyond.ts",
+   "tekst": "leaves.x > 0.0 && leaves.x < 1.0",
+   "zamiana": "leaves.x > 0.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "edge: [0.08, 0.22] -> edge: [0.08, 0.11]",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "edge: [0.08, 0.22]",
+   "zamiana": "edge: [0.08, 0.11]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "edge: [0.08, 0.22] -> edge: [0.08, 0.66]",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "edge: [0.08, 0.22]",
+   "zamiana": "edge: [0.08, 0.66]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi także w dzień",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "* (1.0 - shown) * sky.a",
+   "zamiana": "* (1.0 - shown)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi także tam, gdzie kadr trzyma odbicie",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "* (1.0 - shown) * sky.a",
+   "zamiana": "* sky.a",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "front bez pewności: skośne strzępy wracają",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "sure * (1.0 - smoothstep",
+   "zamiana": "(1.0 - smoothstep",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "front do 2,5 m",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "wetFrontGlsl(L.front[1])",
+   "zamiana": "wetFrontGlsl(L.front[0])",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi wyłączone",
+   "plik": "packages/engine/src/npr/wet-mirror.ts",
+   "tekst": "gridGlsl(L.grid.at) + WET_BEYOND_GLSL",
+   "zamiana": "gridGlsl(L.grid.at) + WET_BEYOND_GLSL.replace(\"* much);\", \"* 0.0);\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wet-trace.test.ts",
+    "packages/engine/test/wet-beyond.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion przed dłonią muralu",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "80.2, 1],",
+   "zamiana": "80.2, 1.2],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion przed twarzą muralu",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "80.2, 1],",
+   "zamiana": "80.2],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampion przed CEBULARZEM",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "77.9, 1.575],",
+   "zamiana": "77.9],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pierwszy lampion bez własnego miejsca",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "for (let s: number = c.first ?? LANTERN.first",
+   "zamiana": "for (let s: number = LANTERN.first",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel przy x 354 z powrotem niżej",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "[354.52, 7.1, -79.84, 354.18, 5.7, -101.2,",
+   "zamiana": "[354.52, 6.8, -79.84, 354.18, 5.3, -101.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "x: [311.2, 319.1] -> x: [310.9, 319.1]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "x: [311.2, 319.1]",
+   "zamiana": "x: [310.9, 319.1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "x: [311.2, 319.1] -> x: [311.5, 319.1]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "x: [311.2, 319.1]",
+   "zamiana": "x: [311.5, 319.1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "x: [311.2, 319.1] -> x: [311.2, 318.8]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "x: [311.2, 319.1]",
+   "zamiana": "x: [311.2, 318.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "x: [311.2, 319.1] -> x: [311.2, 319.4]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "x: [311.2, 319.1]",
+   "zamiana": "x: [311.2, 319.4]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "y: [5, 6.1] -> y: [4.7, 6.1]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "y: [5, 6.1]",
+   "zamiana": "y: [4.7, 6.1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "y: [5, 6.1] -> y: [5.3, 6.1]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "y: [5, 6.1]",
+   "zamiana": "y: [5.3, 6.1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "y: [5, 6.1] -> y: [5, 5.8]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "y: [5, 6.1]",
+   "zamiana": "y: [5, 5.8]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "y: [5, 6.1] -> y: [5, 6.4]",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "y: [5, 6.1]",
+   "zamiana": "y: [5, 6.4]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "over: 6.5 -> over: 3.25",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "over: 6.5",
+   "zamiana": "over: 3.25",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "over: 6.5 -> over: 19.5",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "over: 6.5",
+   "zamiana": "over: 19.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "- KOI_BOARD.z) < 0.3 -> - KOI_BOARD.z) < 0.15",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "- KOI_BOARD.z) < 0.3",
+   "zamiana": "- KOI_BOARD.z) < 0.15",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "- KOI_BOARD.z) < 0.3 -> - KOI_BOARD.z) < 0.9",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "- KOI_BOARD.z) < 0.3",
+   "zamiana": "- KOI_BOARD.z) < 0.9",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel przypadku: koniec a bez obejścia szyldu",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "a: offBoard({ ...a0, y: a0.y + lift })",
+   "zamiana": "a: { ...a0, y: a0.y + lift }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel przypadku: koniec b bez obejścia szyldu",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "b: offBoard({ ...b0, y: b0.y + lift })",
+   "zamiana": "b: { ...b0, y: b0.y + lift }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ]
+  },
+  {
+   "nazwa": "frameless: [11, 22] -> frameless: [5.5, 22]",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [11, 22]",
+   "zamiana": "frameless: [5.5, 22]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "frameless: [11, 22] -> frameless: [21, 22]",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [11, 22]",
+   "zamiana": "frameless: [21, 22]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "frameless: [11, 22] -> frameless: [11, 14]",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [11, 22]",
+   "zamiana": "frameless: [11, 14]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "frameless: [11, 22] -> frameless: [11, 66]",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [11, 22]",
+   "zamiana": "frameless: [11, 66]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "day: 0.8 -> day: 0.4",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "day: 0.8",
+   "zamiana": "day: 0.4",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "day: 0.8 -> day: 2.4",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "day: 0.8",
+   "zamiana": "day: 2.4",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "noon: 0.55 -> noon: 0.27",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "noon: 0.55",
+   "zamiana": "noon: 0.27",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "noon: 0.55 -> noon: 1.65",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "noon: 0.55",
+   "zamiana": "noon: 1.65",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cool: 0.62 -> cool: 0.31",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "cool: 0.62",
+   "zamiana": "cool: 0.31",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cool: 0.62 -> cool: 1.86",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "cool: 0.62",
+   "zamiana": "cool: 1.86",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blue: 0.2, white: 0.65 -> blue: 0.2, white: 0.32",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "blue: 0.2, white: 0.65",
+   "zamiana": "blue: 0.2, white: 0.32",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blue: 0.2, white: 0.65 -> blue: 0.2, white: 1.95",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "blue: 0.2, white: 0.65",
+   "zamiana": "blue: 0.2, white: 1.95",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jaśniej w dzień każda barwa",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "* (1.0 - step(hue.b, hue.r)) * (1.0 - lamp)",
+   "zamiana": "* (1.0 - lamp)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimne jaśniejsze także nocą",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "* (1.0 - step(hue.b, hue.r)) * (1.0 - lamp)",
+   "zamiana": "* (1.0 - step(hue.b, hue.r))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ]
+  }
+ ]
+}

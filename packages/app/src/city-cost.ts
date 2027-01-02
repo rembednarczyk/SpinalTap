@@ -1,7 +1,7 @@
 import { EMPTY_INPUT, type InputFrame } from "@seki/core";
 import { CITY_PARTS, CityCost, FrameCost, countCityWork } from "@seki/engine";
 import { translator } from "@seki/ui";
-import { type CityCostParams, PIXEL_WAYS } from "./boot-params";
+import type { CityCostParams } from "./boot-params";
 import { browserName } from "./browser-name";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
 import { powerRows } from "./city-cost-power";
@@ -193,15 +193,11 @@ const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: Cos
   return { ...meter.sample(), variant, pace: null, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
 };
 
-/** The share of pixels and the way of `?piksele=`, in the address's words. */
-const pixelsTold = (pixels: CityCostHost["stage"]["options"]["pixels"]): string =>
-  pixels ? `, piksele=${pixels.share},${Object.entries(PIXEL_WAYS).find(([, way]) => way === pixels.way)![0]}` : "";
-
 const machineOf = ({ stage, quality, params }: CityCostHost, gpuTime: boolean): CostMachine => ({
   run: params.run,
   street: params.off.includes("street"),
   quality,
-  screen: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}${pixelsTold(stage.options.pixels)}`,
+  screen: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`,
   browser: browserName(navigator),
   card: stage.engine.getGlInfo().renderer,
   gpuTime,

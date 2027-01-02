@@ -26,7 +26,7 @@
     { "reads": "^packages/app/public/audio/", "tests": ["packages/app/test/audio-manifest.test.ts"], "why": "lists the sounds" },
     { "reads": "^packages/app/public/city/", "tests": ["packages/app/test/city-prop-files.test.ts"], "why": "lists the prop files" },
     { "reads": "^packages/app/public/map/.*\\.json$|^data/nid/", "tests": ["tools/osm-import/test/graffiti-map.test.ts"], "why": "goes through the tiles for the writing on the houses" },
-    { "reads": "^packages/app/public/models/", "tests": ["packages/app/test/ktx2-models.test.ts", "packages/engine/test/base-layer.test.ts", "tools/mesh-tools/test/ktx2.test.ts"], "why": "list the character files" },
+    { "reads": "^packages/app/public/models/", "tests": ["packages/app/test/ktx2-models.test.ts", "tools/mesh-tools/test/ktx2.test.ts"], "why": "list the character files" },
     {
       "reads": "^packages/app/public/models/(manifest\\.json|[^/]+\\.vrm)$",
       "tests": [
@@ -55,7 +55,7 @@
       "tests": ["tools/mesh-tools/test/python-selftests.test.ts"],
       "why": "runs the self-test of every Python tool"
     },
-    { "reads": "^tools/blender/", "tests": ["tools/blender/test/base-layer.test.ts", "tools/blender/test/character-card.test.ts", "tools/blender/test/characters.test.ts"], "why": "list the characters and run the Python tools" },
+    { "reads": "^tools/blender/", "tests": ["tools/blender/test/character-card.test.ts", "tools/blender/test/characters.test.ts"], "why": "list the characters and run the Python tools" },
     {
       "reads": "^tools/blender/patronka/|^packages/app/public/textures/mural-bronka|/mural-lines\\.generated\\.ts$",
       "tests": ["tools/blender/test/patronka-mural.test.ts"],

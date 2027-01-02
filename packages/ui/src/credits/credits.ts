@@ -11,7 +11,7 @@ import type { CreditLicense } from "./licenses";
  * its folder (`packages/app/test/credits.test.ts`, also against `tools/assets/sources.json`).
  */
 
-export type CreditSection = "city" | "street" | "characters" | "weapons" | "audio" | "icons" | "app" | "code";
+export type CreditSection = "city" | "street" | "characters" | "weapons" | "audio" | "icons" | "app";
 
 export { CREDIT_LICENSES, type CreditLicense, LICENSES, type LicenseInfo, NON_COMMERCIAL, SHARE_ALIKE } from "./licenses";
 
@@ -40,7 +40,7 @@ export interface Credit {
 }
 
 /** The order of the sections on the screen. */
-export const CREDIT_SECTIONS: readonly CreditSection[] = ["street", "city", "characters", "weapons", "audio", "icons", "app", "code"];
+export const CREDIT_SECTIONS: readonly CreditSection[] = ["street", "city", "characters", "weapons", "audio", "icons", "app"];
 
 const CITY = ["city/city-kit.glb"] as const;
 const PROPS = ["city/city-props.glb"] as const;
@@ -145,9 +145,8 @@ export const CREDITS: readonly Credit[] = [
   { id: "sketchfab-futuristic-compact-room", section: "city", title: "Futuristic Compact Room", author: "igor.tesV", authorUrl: "https://sketchfab.com/igor.tesV", url: "https://sketchfab.com/3d-models/futuristic-compact-room-f49b4d0fbd45427bb47484b0a9ccfe75", license: "CC-BY-4.0", files: ROOMS, changed: true },
   // The cast (VRoid Project samples) and the weapons.
   { id: "vroid-samples", section: "characters", title: "VRoid Studio sample models (AvatarSample_F, Sakurada Fumiriya, Sendagaya Shino, Base_Male)", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "VRoid-Hub-1.0", files: ["models/kaito.vrm", "models/ganger.vrm", "models/civilian.vrm", "models/mori.vrm"], changed: true },
-  // Seki (ADR-0132 E8s): the project's own face, hair, clothes, implants and pictures on the body and skeleton of AvatarSample_D;
-  // under her clothes (E14a) the trunk, arms and legs of Base_Female (CC0) and the feet of AvatarSample_F, whose terms allow changes and redistribution.
-  { id: "vroid-sample-seki", section: "characters", title: "VRoid Studio sample models: AvatarSample_D, AvatarSample_F, Base_Female", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "VRoid-Hub-1.0", files: ["models/seki.vrm"], changed: true },
+  // Seki (ADR-0132 E8s): the project's own face, hair, clothes, implants and pictures on the body and skeleton of AvatarSample_D.
+  { id: "vroid-sample-seki", section: "characters", title: "VRoid Studio sample models: AvatarSample_D", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "VRoid-Hub-1.0", files: ["models/seki.vrm"], changed: true },
   // Ume, Kiku and Sachiko (ADR-0076 decision 7): CC0 in the file's VRM metadata.
   { id: "vroid-base-female", section: "characters", title: "VRoid Studio CC0 models: Base_Female", author: "pixiv / VRoid Project", url: "https://opengameart.org/content/vroid-studio-cc0-models", license: "CC0-1.0", files: ["models/base-female.vrm", "crowd-trial/crowd-trial.bin"], changed: true },
   // Doktor Mori (ADR-0132 E7): the project's own head, clothes and picture on the CC0 body and skeleton of Base_Male.
@@ -173,8 +172,6 @@ export const CREDITS: readonly Credit[] = [
   { id: "vehicle-weapons-apparel", section: "audio", title: "Weapons and Apparel SFX Library", author: "Vehicle", url: "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library", license: "CC0-1.0", files: [...ogg("draw-baton", 0), ...ogg("draw-blade", 0, 1), ...ogg("holster", 0, 1)], changed: true },
   // The game's own work (ADR-0063, 15.11): the app icon, cut from a shot of the game (#131).
   { id: "seki-senshi-app-icon", section: "app", title: "Seki Senshi", author: "Seki Senshi", license: "own", files: ["icons/icon-192.png", "icons/icon-512.png"], changed: false },
-  // Its edge-adaptive upsampling (EASU) alone, in `engine/src/npr/fewer-pixels.ts` (ADR-0079 K2): code, no file of its own.
-  { id: "amd-fsr-1", section: "code", title: "FidelityFX Super Resolution 1.0", author: "Advanced Micro Devices, Inc.", url: "https://github.com/GPUOpen-Effects/FidelityFX-FSR", license: "MIT", files: [], changed: true },
   // The backpack (G-2149), built and painted by `tools/blender/garments/plecak`.
   { id: "seki-senshi-backpack", section: "characters", title: "Backpack", author: "Seki Senshi", license: "own", files: ["garments/backpack.glb"], changed: false },
   // The patron saint's picture on the clinic (ADR-0143 P4), sculpted and painted by `tools/blender/patronka`.
