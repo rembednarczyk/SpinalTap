@@ -41,9 +41,9 @@ export interface VehicleState {
   signal?: TurnSignal;
   /** Its next bend as last found (`nextBend`), kept from step to step; null before its first step. */
   bend?: NextBend | null;
-  /** A trolleybus driven on as a guest onto another line: its phase on that line's timetable (`plannedFrom`, G-2342); null for the rest. */
-  phase?: number | null;
-  /** Seconds it has stood or crawled before the roundabout it comes in on (G-2327, `traffic-rounds.ts`), as `signal`: set on every one. */
+  /** A trolleybus driven on as a guest onto another line: its phase on that line's timetable (`plannedFrom`, G-2342); absent for the rest. */
+  phase?: number;
+  /** Seconds it has stood or crawled before the roundabout it comes in on (G-2327, `traffic-rounds.ts`); absent until it first does. */
   queued?: number;
   /** Who drives it (ADR-0133 point 5, `driverOf`), drawn as it comes; absent: a civil driver (`CIVIL`). */
   readonly driver?: DriverProfile;

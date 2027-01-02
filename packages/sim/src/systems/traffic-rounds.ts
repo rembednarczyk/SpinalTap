@@ -42,12 +42,13 @@ const comingIn = (v: Vehicle): Entry | null => {
 /** How long one at `v` m/s takes over `way` m, gathering speed (s). */
 const timeOver = (way: number, v: number): number => (Math.sqrt(v * v + 2 * ACCEL * way) - v) / ACCEL;
 
-/** Does `v`, coming in by `e`, wait for `o` going round: one there, or there before `v` is clear of its lane? */
+/** Does `v`, coming in by `e`, wait for `o` going round: one there or there before `v` is clear of its lane, unless it is past before `v` comes to it? */
 const waitsAt = (v: Vehicle, e: Entry, o: Vehicle): boolean => {
   const by = e.by.get(o.vehicle.route);
   const at = o.vehicle.s;
   if (!by || at > by[1] || isWreck(o.vehicle) || !roundsOf(o.vehicle.route).some(([s, t]) => at >= s && at <= t)) return false;
   const way = by[0] - at;
+  if (by[1] - at < o.vehicle.v * timeOver(Math.max(0, e.from - v.vehicle.s), v.vehicle.v)) return false;
   if ((v.vehicle.queued ?? 0) > PATIENCE) return way < (o.vehicle.v * o.vehicle.v) / (2 * GENTLE) + THERE;
   return way / Math.max(o.vehicle.v, TURN_SPEED) < timeOver(e.to - v.vehicle.s, v.vehicle.v) + SPARE;
 };
@@ -94,6 +95,7 @@ export const roomBeforeRound = (v: Vehicle, live: Iterable<Vehicle>, gap: number
 /** Counts how long `v` has stood or crawled before the roundabout it comes in on (s), from nothing again before the next. */
 export const queueAtRound = (v: Vehicle, dt: number): void => {
   const st = v.vehicle;
-  if (!comingIn(v)) st.queued = 0;
-  else if (st.v < QUEUE) st.queued = (st.queued ?? 0) + dt;
+  if (!comingIn(v)) {
+    if (st.queued) st.queued = 0;
+  } else if (st.v < QUEUE) st.queued = (st.queued ?? 0) + dt;
 };

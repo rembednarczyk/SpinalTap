@@ -70,7 +70,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   const lane = TRAFFIC_ROUTES[st.route]!;
   // A trolleybus on another line as a guest keeps that line's timetable from where it came onto it, for its stops (G-2342).
   const own = planOf(ctx.seed, st);
-  const plan = st.phase != null ? { ...own, phase: st.phase } : own;
+  const plan = st.phase !== undefined ? { ...own, phase: st.phase } : own;
   const dt = time.dt;
   const tt = timetable(plan, time.clock);
   // A wreck stands where it stopped (ADR-0130 §3): no timetable, no fright, no horn, no step aside.
@@ -165,7 +165,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
     // `LOAD_AHEAD` before its lane comes within range (ADR-0115 B3c6d2); one not whole is a ghost's error naming it.
     if (lane.then) {
       [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
-      st.phase = TRAFFIC_ROUTES[st.route]!.stops.length > 0 ? plannedFrom(planOf(ctx.seed, st), st.s, time.clock).phase : null;
+      if (TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase = plannedFrom(planOf(ctx.seed, st), st.s, time.clock).phase;
     } else [st.s, st.v] = [lane.length - 0.01, 0];
   }
   const on = TRAFFIC_ROUTES[st.route]!;
@@ -178,7 +178,7 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   // Its indicators for the picture (ADR-0134 stage 3): read off where it is now, the drive does not read them. Its next
   // bend is found once as it comes onto the stretch before it, then only read (a search every step cost the traffic).
   st.bend = nextBend(on, st.s, st.bend ?? null);
-  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: (!st.guest || st.phase != null) && !st.patrol, next: st.bend });
+  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: (!st.guest || st.phase !== undefined) && !st.patrol, next: st.bend });
   if (player) pushPlayerOut(ctx, player, v);
   for (const b of ahead.near) pushOut(b, v);
 };

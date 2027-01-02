@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hm } from "@seki/core";
 import { ROAD_CHAINS } from "../src/content/lublin/roads";
 import { Simulation, ground } from "../src";
-import { TRAFFIC_ROUTES, type TrafficRoute, projectOn } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficRoute, projectOn } from "../src/content/traffic";
 import type { Entity } from "../src/world/components";
 import { halfSize, lanePose } from "../src/world/traffic";
 import { bodiesMeet, goesFirst } from "../src/systems/traffic-bodies";
@@ -64,6 +64,16 @@ describe("where the lanes come in on the roundabouts", () => {
     expect([...past]).toEqual(expect.arrayContaining(["Lubartowska", "Aleja Tysiąclecia", "Podzamcze", "Mełgiewska", "Aleja Unii Lubelskiej"]));
   });
 
+  it("every lane from outside whose vehicles touch those going round comes in there, also one running beside them past their box", () => {
+    const pairs = TRAFFIC_ROUTES.flatMap((_, a) => (roundsOf(a).length > 0 ? [] : TRAFFIC_ROUTES.flatMap((_, b) => (roundsOf(b).some(([s, t]) => (meetsOn(a, b, s, t)[0]?.[0] ?? 0) > 0) ? [[a, b] as const] : []))));
+    const beside = pairs.filter(([a, b]) => {
+      const [p, q] = [TRAFFIC_ROWS[a]!.box, TRAFFIC_ROWS[b]!.box];
+      return p[0] > q[2] || q[0] > p[2] || p[1] > q[3] || q[1] > p[3];
+    });
+    expect(beside.length, "Mełgiewska into Turystyczna beside those round Rondo Cybulskiego").toBeGreaterThan(0);
+    expect(pairs.filter(([a, b]) => !entriesOf(a).some((e) => e.by.has(b)))).toEqual([]);
+  });
+
   it("an entry ends where a lane is across the roundabout's, or the whole vehicle on them", () => {
     // Across both lanes: 11 m of corner and a car's length. On along one: the trolleybus's own length and little more.
     expect(entry.to - entry.from).toBeGreaterThan(14);
@@ -118,8 +128,18 @@ describe("one coming in on a roundabout", () => {
     // One standing just short of it may drive off at a turn's pace; one past it has gone by.
     expect(roomBeforeRound(first(), [o(near - 4 * across + 1, 0)], GAP)).toBe(0);
     expect(roomBeforeRound(first(), [o(near - 4 * across - 1, 0)], GAP)).toBe(Infinity);
-    expect(roomBeforeRound(first(), [o(far - 0.5)], GAP)).toBe(0);
-    expect(roomBeforeRound(first(), [o(far + 0.5)], GAP)).toBe(Infinity);
+    expect(waitsForRound(first(), o(far - 0.5, 0))).toBe(true);
+    expect(waitsForRound(first(), o(far + 0.5, 0))).toBe(false);
+  });
+
+  it("waits for none that is past before it comes to their lanes: from its stop in 0.6 s, driving up in 1.1 s", () => {
+    const [stop, coming] = [Math.sqrt((2 * 0.5) / 2.5), (Math.sqrt(64 + 5 * 10) - 8) / 2.5];
+    const up = at(LEFT, entry.from - 10, 8);
+    expect(far - 8 * stop - 0.3, "on the lane it meets").toBeGreaterThan(near);
+    expect(waitsForRound(first(), at(INNER, far - 8 * stop - 0.3, 8))).toBe(true);
+    expect(waitsForRound(first(), at(INNER, far - 8 * stop + 0.3, 8))).toBe(false);
+    expect(waitsForRound(up, at(INNER, far - 8 * coming - 0.3, 8))).toBe(true);
+    expect(waitsForRound(up, at(INNER, far - 8 * coming + 0.3, 8))).toBe(false);
   });
 
   it("is read by nobody going round while it waits, and waits for none on the street before the roundabout nor for a wreck", () => {
@@ -209,7 +229,7 @@ describe("two coming in side by side", () => {
 });
 
 it("one already on its way in over the lanes goes before one going round that still stops short of it", () => {
-  const unii = TRAFFIC_ROUTES.findIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(OUTER) && !e.by.has(INNER)));
+  const unii = TRAFFIC_ROUTES.findIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(OUTER)));
   const e = entriesOf(unii)[0]!;
   const [a, b] = [at(unii, e.from + 6, 0), at(INNER, entriesOf(unii + 1)[0]!.by.get(INNER)![0], 0)];
   expect([onEntry(unii, a.vehicle.s), onEntry(INNER, b.vehicle.s)]).toEqual([true, false]);
@@ -225,7 +245,7 @@ type Driven = Parameters<typeof lookAhead>[1];
 const allowed = (self: V, o: V): number => lookAhead(ctx, self as Driven, new Map([self, o].map((e) => [e.id, e as Driven])), lanePose(TRAFFIC_ROUTES[self.vehicle.route]!, self.vehicle.s)).allowed;
 
 it("where their lines cross, one on its way in goes on before a nearer one that can still stop, not before one too fast to", () => {
-  const unii = TRAFFIC_ROUTES.findIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(INNER)));
+  const unii = TRAFFIC_ROUTES.findLastIndex((r, i) => r.street === "Aleja Unii Lubelskiej" && r.use === "cars" && entriesOf(i).some((e) => e.by.has(INNER)));
   const e = entriesOf(unii)[0]!;
   const car = at(unii, e.from + 2.5, 3);
   const beside = (v: number) => allowed(car, at(INNER, e.by.get(INNER)![0] - 8, v));

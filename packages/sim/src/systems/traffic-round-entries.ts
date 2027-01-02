@@ -33,8 +33,17 @@ export interface Entry {
   readonly by: ReadonlyMap<number, readonly [number, number]>;
 }
 
-type Box = readonly [number, number, number, number];
-const boxesMeet = (a: Box, b: Box): boolean => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+/**
+ * May a body of route `a` touch one of `b`, by the boxes of their lanes' points: no further apart than two bodies reach? The
+ * boxes alone left out lanes that only run beside each other (Mełgiewska's into Turystyczna, 1.5 m past those round Rondo
+ * Cybulskiego): one drove in unasked, and those going round stood for it.
+ */
+const mayTouch = (a: number, b: number): boolean => {
+  const [p, q] = [TRAFFIC_ROWS[a]!.box, TRAFFIC_ROWS[b]!.box];
+  const [ha, hb] = [halfOf(a), halfOf(b)];
+  const apart = Math.hypot(ha.l, ha.w) + Math.hypot(hb.l, hb.w);
+  return p[0] <= q[2] + apart && q[0] <= p[2] + apart && p[1] <= q[3] + apart && q[1] <= p[3] + apart;
+};
 
 /** Does each route go round a roundabout? */
 const GOES_ROUND: readonly boolean[] = TRAFFIC_ROWS.map((r) => r.id.includes("Rondo"));
@@ -72,10 +81,10 @@ const entriesCheck = routesLeftCheck((kept) => {
   for (const route of rounds.keys()) if (!kept(route)) rounds.delete(route);
 });
 
-/** The routes round a roundabout whose boxes (the table's, no tile read) meet a route's. */
+/** The routes round a roundabout whose vehicles may touch a route's (`mayTouch`; the table's boxes, no tile read). */
 const roundsNear = (route: number): readonly number[] => {
   let near = nearRounds.get(route);
-  if (!near) nearRounds.set(route, (near = GOES_ROUND.flatMap((round, b) => (round && b !== route && boxesMeet(TRAFFIC_ROWS[route]!.box, TRAFFIC_ROWS[b]!.box) ? [b] : []))));
+  if (!near) nearRounds.set(route, (near = GOES_ROUND.flatMap((round, b) => (round && b !== route && mayTouch(route, b) ? [b] : []))));
   return near;
 };
 
