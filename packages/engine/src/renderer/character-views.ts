@@ -438,7 +438,10 @@ export class CharacterViews implements FxActors {
     this.fallen.update(dt, eye);
     this.models.update(dt, clock);
     for (const { rig } of this.views.values()) if (rig.root.isEnabled(false)) this.kit.carry(rig, this.models.of(rig)?.retarget, dt);
-    for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
+    for (const rig of this.deaths.rigs) {
+      this.kit.loadouts.update(rig);
+      this.kit.reaches.fall(rig, this.models.of(rig)?.retarget, dt);
+    }
     for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);
   }
 

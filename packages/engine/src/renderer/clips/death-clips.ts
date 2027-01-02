@@ -69,7 +69,7 @@ const FROM_HERE = 0.2;
 /** None of it is left this long after, however far he had to go. */
 const GONE = 0.4;
 /** The pose each figure died in, how high its hips were in it but for what its walk had them lower (`sunk`, m), and how much of its clip's back showed: the fall goes on from there. */
-const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number; readonly sunk: number; readonly back: readonly number[] }>();
+const from = new WeakMap<CharacterRig, { readonly cut: Cut; readonly hips: number; readonly sunk: number; readonly back: readonly number[]; readonly reaching: boolean }>();
 /**
  * The figure dies as it is posed now: ask before its death starts. The clips fall from an upright
  * stand; killed as he reeled, he was stood up straight in a frame and fell from there (G-2071).
@@ -79,7 +79,7 @@ export const dieFromHere = (rig: CharacterRig): void => {
   chosen.delete(rig);
   const sunk = fullClears(rig) ? sunkBy(rig) : 0;
   const hips = hipsAt(rig) + sunk;
-  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [] });
+  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], reaching: rig.reaching !== undefined });
 };
 /**
  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
@@ -182,5 +182,7 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
   // goes, then lets them go; at once, a hand went 17 cm in a frame.
-  if (cut && rig.dying < GONE) clearFallingArms(rig, 1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE)), dt);
+  // An arm behind the back or across the belly for a weapon comes out of there as it falls, not all at once (ADR-0132 E14j).
+  const out = died?.reaching ? smooth(Math.min(1, rig.dying / GONE)) : 1;
+  if (cut && rig.dying < GONE) clearFallingArms(rig, out * (1 - smooth((rig.dying - FROM_HERE) / (GONE - FROM_HERE))), dt);
 };

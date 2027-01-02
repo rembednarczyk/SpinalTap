@@ -97,13 +97,14 @@ export const turnOn = (node: CharacterRig["body"], q: Quaternion, w: number, way
 /** Where the hips are of a body at `at` turned by `turn`. */
 const hipsOn = (at: Vector3, turn: Quaternion, rig: CharacterRig): Vector3 => new Vector3(0, rig.legL.position.y, 0).applyRotationQuaternion(turn).addInPlace(at);
 
-/** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it; `ways`: the way round for each (`turnOn`), the body about the hips and not its origin at the feet. */
-const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w, ways: readonly Quaternion[] | null = null): void => {
+/** Lays `pose` over the figure's own, `w` of the way, the arms and what they hold `arms` of it; `ways`: the way round for each (`turnOn`), the body about the hips and not its origin at the feet; `sides`: the way round alone. */
+const layOver = (rig: CharacterRig, pose: Pose, w: number, arms = w, ways: readonly Quaternion[] | null = null, sides: readonly (Quaternion | undefined)[] | null = null): void => {
   const hips = ways && hipsOn(rig.body.position, rotationOf(rig.body), rig).scaleInPlace(1 - w).addInPlace(hipsOn(pose.body, pose.turns[0]!, rig).scaleInPlace(w));
   stateOf(rig).nodes.nodes.forEach((n, i) => {
     const k = i < ARMS_FROM ? w : arms;
     if (k <= 0) return;
-    if (ways) turnOn(n, pose.turns[i]!, k, ways[i]!);
+    const way = ways?.[i] ?? sides?.[i];
+    if (way) turnOn(n, pose.turns[i]!, k, way);
     else turnTowards(n, pose.turns[i]!, k);
   });
   if (hips) rig.body.position.addInPlace(hips.subtractInPlace(hipsOn(rig.body.position, rotationOf(rig.body), rig)));
@@ -159,6 +160,8 @@ export interface Cut {
   /** The most the head and the hips go (m/s), Infinity: as the rest. Such a one has what of every bone it showed go with it, and each joint its way round (`turnOn`). */
   readonly calm: number;
   readonly ways: readonly Quaternion[] | null;
+  /** The way round each joint of the arms went last frame: a hand behind the shoulder and the fall's are half a turn apart, and the nearest way changed from a frame to the next (ADR-0132 E14j). */
+  readonly sides?: (Quaternion | undefined)[];
   readonly full: FullKept | null;
   /** She has gone faster since it began: its steps do not stop her any more, however slowly she goes on. */
   offAgain: boolean;
@@ -227,7 +230,7 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
   layShown(rig, nodes, own);
   if (cut.arms) return layOver(rig, pose, 0, w);
   if (cut.steps) cut.steps.stand(rig, cut.t);
-  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways);
+  layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways, cut.sides);
   if (cut.ways) {
     // Going over, its feet are where they are: they are only kept out of the ground.
     rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, under * (1 - w) + pose.under * w));
@@ -248,6 +251,16 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
 const offBy = (a: Pose, b: Pose): Pose => ({ ...a, turns: a.turns.map((q, i) => Quaternion.Inverse(b.turns[i]!).multiply(q)), body: a.body.subtract(b.body), gun: a.gun.subtract(b.gun) });
 const putOn = (b: Pose, off: Pose): Pose => ({ ...off, turns: b.turns.map((q, i) => q.multiply(off.turns[i]!)), body: b.body.add(off.body), gun: b.gun.add(off.gun) });
 
+/** The ways from the figure's own arms to the pose's, each round the side it was. */
+const keepSides = (rig: CharacterRig, sides: (Quaternion | undefined)[], pose: Pose): void => {
+  nodesOf(rig).forEach((n, i) => {
+    if (!isArm(i)) return;
+    const by = Quaternion.Inverse(rotationOf(n)).multiplyInPlace(pose.turns[i]!);
+    if (sides[i] ? Quaternion.Dot(by, sides[i]) < 0 : by.w < 0) by.scaleInPlace(-1);
+    sides[i] = by;
+  });
+};
+
 /** Lays the next frame of the cut: as much of the pose gone as its fade wants, but no joint faster than `FASTEST`. */
 export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   const s = stateOf(rig);
@@ -255,6 +268,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   const under = footUnder(rig);
   const own = cut.off && poseOf(rig);
   let pose = own ? putOn(own, cut.off!) : cut.pose;
+  if (cut.sides) keepSides(rig, cut.sides, pose);
   cut.t += dt;
   const gone = Math.min(1, cut.t / cut.fade);
   const most = Math.max(0, 1 - (cut.t / cut.until) ** (cut.quick ? LATE : 1));
@@ -320,7 +334,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
 };
 
 /** A cut of the pose the figure has now, that gives way in `fade` seconds, `until` at the latest (`stepCut`, by the caller): a death's (`death-clips.ts`). */
-export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, calm: Infinity, ways: null, full: null, offAgain: false, t: 0, w: 1, shown: jointsOf(rig) });
+export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, calm: Infinity, ways: null, sides: [], full: null, offAgain: false, t: 0, w: 1, shown: jointsOf(rig) });
 
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);

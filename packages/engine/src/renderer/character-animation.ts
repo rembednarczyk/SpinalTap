@@ -327,7 +327,8 @@ const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat):
   const w = holdWeight(rig);
   if (w <= 0) pointPistol(rig);
   if (w > 0) {
-    const left = rig.leftHold ? 0 : w;
+    // A gun on its way from the back gets the left hand from the way (`draw-reach.ts`).
+    const left = rig.leftHold || (rig.reaching && rig.drawn < 1) ? 0 : w;
     holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
     closeHand(rig, 0, 0.6, left);
   }

@@ -1,6 +1,7 @@
 import type { AppearanceDescriptor } from "@seki/core";
+import { Quaternion, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
-import { layInFist, mayTakeNext, putsAwayFirst, reachForWeapon, reachesForWeapon, takeNext } from "./draw-reach";
+import { chestWithHand, fallsBack, layInFist, mayTakeNext, putsAwayFirst, reachForWeapon, reachesForWeapon, takeNext } from "./draw-reach";
 import { type Loadouts, freshWorld } from "./loadout";
 import type { HumanoidRetarget } from "./model-rig";
 
@@ -29,12 +30,36 @@ export class WeaponHands {
 
   /** The hand on the way, and the model after it. Call once the model follows the rig and the weapons are in their places. */
   reach(rig: CharacterRig, model: HumanoidRetarget | undefined, dt: number): void {
-    if (!reachesForWeapon(rig, dt) || !model) return;
+    if (!reachesForWeapon(rig, dt) || !model) return this.fall(rig, model, dt);
     const weapon = this.loadouts.drawnOf(rig);
-    const arms = weapon && model.armsNow(freshWorld);
-    if (!arms) return;
-    model.shoulderOut = reachForWeapon(rig, weapon, arms, freshWorld);
+    if (!weapon) return;
+    const back = turnChest(rig, chestWithHand(rig, weapon.way));
+    if (back) model.update(0);
+    const arms = model.armsNow(freshWorld);
+    if (arms) {
+      model.shoulderOut = reachForWeapon(rig, weapon, arms, freshWorld);
+      model.update(0);
+      layInFist(rig, weapon, freshWorld);
+    }
+    back?.();
+  }
+
+  /** One killed with the hand on the way: the shoulder and the chest it took along go back as it falls. */
+  fall(rig: CharacterRig, model: HumanoidRetarget | undefined, dt: number): void {
+    const left = model && fallsBack(rig, dt);
+    if (!left) return;
+    const back = turnChest(rig, left.chest);
+    model.shoulderOut = left.shoulder;
     model.update(0);
-    layInFist(rig, weapon, freshWorld);
+    back?.();
   }
 }
+
+/** Turns the chest to the left (radians) for the model to follow; returns what turns it back after that, null for no turn. */
+const turnChest = (rig: CharacterRig, by: number): (() => void) | null => {
+  const chest = rig.chest?.rotationQuaternion;
+  if (!chest || by < 1e-4) return null;
+  const was = chest.clone();
+  Quaternion.RotationAxis(Vector3.Up(), -by).multiplyToRef(was, chest);
+  return () => void chest.copyFrom(was);
+};

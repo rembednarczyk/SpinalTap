@@ -51,6 +51,8 @@ export interface CharacterRig extends UpperRig {
   snapDraw?: boolean;
   /** The weapon in hand goes back to its place for another to come out (`draw-reach.ts`). */
   putsAway?: boolean;
+  /** The hand is on its way to a weapon or back (`draw-reach.ts`): "back" from one a ladder cut short, the weapon in it until it hangs again. */
+  reaching?: "way" | "back" | undefined;
   /** Both hands taken (a takedown grab, a body on the shoulder; G-459): the weapon stays holstered. */
   handsBusy: boolean;
   /** Seki with no weapon in the active slot (the prologue, before Kaito's pistol): nothing to draw, the arm hangs free. */

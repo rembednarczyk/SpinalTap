@@ -52,7 +52,7 @@ const BUTT_ARC = 0.04;
 export const CLIMB_SLING = 0.02;
 
 /** The long gun is out of the sling and shows in the hands: past half the draw and off a ladder. */
-export const longGunInHands = (rig: CharacterRig): boolean => rig.aiming && !rig.melee && rig.grip !== null && rig.drawn >= 0.5 && rig.climbBlend < CLIMB_SLING;
+export const longGunInHands = (rig: CharacterRig): boolean => rig.aiming && !rig.melee && rig.grip !== null && rig.drawn >= 0.5 && (rig.climbBlend < CLIMB_SLING || rig.reaching !== undefined);
 
 /**
  * How far the arms take the two-handed hold (0..1): the hands go to the gun over the draw just
@@ -283,21 +283,6 @@ export const leftArmTo = (rig: CharacterRig, pose: GunPose, g: TwoHandGrip, shou
   applyArm(rig.armL, rig.elbowL, rig.wristL, { ...s, arm }, w);
 };
 
-/** The left arm as it was without the gun this frame, and how far the hold took it (`holdLongGun`). */
-const leftFree = new WeakMap<CharacterRig, { readonly turns: readonly [Quaternion, Quaternion, Quaternion]; readonly w: number }>();
-const turnNow = (n: Joint): Quaternion => n.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z);
-
-/** Lets the left arm go from a gun that is still on the back or on its way from there, back to what it did. */
-export const freeLeftArm = (rig: CharacterRig): void => {
-  const was = leftFree.get(rig);
-  if (!was || was.w <= 0) return;
-  for (const [i, n] of [rig.armL, rig.elbowL, rig.wristL].entries()) {
-    const q = Quaternion.Slerp(turnNow(n), was.turns[i]!, was.w);
-    if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q);
-    else n.rotation.copyFrom(q.toEulerAngles());
-  }
-};
-
 /** How far the body turns into the bladed stance: with the aim, once the gun is in both hands. */
 export const bladeOf = (rig: CharacterRig, w: number): number => (BLADE.hip + (BLADE.aimed - BLADE.hip) * smoothstep(Math.min(1, Math.max(0, rig.aim)))) * w;
 
@@ -318,7 +303,6 @@ export const holdLongGun = (rig: CharacterRig, g: TwoHandGrip, tilt: number, w: 
   const y = t.pose.barrel.negate();
   hold.rotationQuaternion = Quaternion.RotationQuaternionFromAxis(Vector3.Cross(y, t.pose.top), y, t.pose.top);
   applyArm(rig.armR, rig.elbowR, rig.wristR, solveArm(reach.shoulderR, reach.upper, reach.fore, t.right.wrist, POLE_R, t.right.hand), w);
-  leftFree.set(rig, { turns: [turnNow(rig.armL), turnNow(rig.elbowL), turnNow(rig.wristL)], w: leftW });
   if (leftW > 0) applyArm(rig.armL, rig.elbowL, rig.wristL, solveArm(reach.shoulderL, reach.upper, reach.fore, t.left.wrist, POLE_L, t.left.hand), leftW);
 };
 

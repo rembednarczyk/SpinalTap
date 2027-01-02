@@ -35,7 +35,7 @@ export const smooth = (t: number): number => t * t * (3 - 2 * t);
  * (`handsBusy`: a takedown grab, a body on the shoulder; G-459).
  */
 export const easeDrawn = (rig: CharacterRig, dt: number): void => {
-  const target = rig.drawTarget && !rig.putsAway && !rig.handsBusy && !rig.emptyHand && rig.climbBlend < 0.5 ? 1 : 0;
+  const target = rig.drawTarget && !rig.putsAway && rig.reaching !== "back" && !rig.handsBusy && !rig.emptyHand && rig.climbBlend < 0.5 ? 1 : 0;
   rig.drawn = rig.snapDraw ? target : rig.drawn + Math.sign(target - rig.drawn) * Math.min(Math.abs(target - rig.drawn), dt / DRAW_SECONDS);
   rig.snapDraw = false;
 };
