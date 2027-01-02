@@ -59,6 +59,8 @@ describe("the figures' Python tests in CI (G-2397)", () => {
     expect(job).toContain("pip install -q --require-hashes --only-binary :all: -r tools/blender/python-requirements.txt");
     expect(job).toContain("SEKI_GLOWA: ${{ runner.temp }}/glowa.vrm");
     expect(job).toContain("vitest run tools/blender/test");
+    expect(job).toContain("test_whole.py Steps");
+    expect(job).toContain("test_tkanki.py Built");
     for (const row of read("tools/blender/python-requirements.txt").split("\n").filter((l) => l && !l.startsWith("#"))) expect(row).toMatch(/^\w+==[\d.]+ --hash=sha256:[0-9a-f]{64}$/);
   });
 

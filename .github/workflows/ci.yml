@@ -428,20 +428,23 @@ jobs:
           cache-dependency-path: tools/blender/python-requirements.txt
       - run: |
           python3 -m pip install -q --require-hashes --only-binary :all: -r tools/blender/python-requirements.txt
-      # The steps on Mori's card (whole-figure.test.ts) want his head.
-      - run: python3 -I tools/blender/characters/head.py --hair A --out "$RUNNER_TEMP/glowa.vrm"
+      # Two files at a time: with four, the shirt took 18 s of the 20 s a test has (each numpy has threads of its own).
       - name: The tests Vitest starts
         env:
-          SEKI_GLOWA: ${{ runner.temp }}/glowa.vrm
           SEKI_CITY_CACHE: "off"
+          VITEST_MAX_WORKERS: "2"
         run: pnpm exec vitest run tools/blender/test
       - name: The tests on built files, too long for Vitest's limit
+        env:
+          SEKI_GLOWA: ${{ runner.temp }}/glowa.vrm
         run: |
-          for t in characters/test/test_clothcheck.py characters/test/test_collar.py characters/test/test_body_head.py garments/test/test_coat.py garments/test/test_plecak.py; do
+          python3 -I tools/blender/characters/head.py --hair A --out "$SEKI_GLOWA"  # Mori's, for the last two
+          for t in characters/test/test_clothcheck.py characters/test/test_collar.py characters/test/test_body_head.py garments/test/test_coat.py garments/test/test_plecak.py garments/test/test_built.py; do
             echo "== $t"
             python3 -I "tools/blender/$t"
           done
           python3 -I tools/blender/characters/test/test_tkanki.py Built
+          python3 -I tools/blender/garments/test/test_whole.py Steps
 
   # ADR-0046: shards in parallel with the checks; each builds once and runs a group of specs
   # (a single job took 40 min, most of it cold boots under SwiftShader). Setup is about 2 min a
