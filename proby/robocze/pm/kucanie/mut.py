@@ -44,16 +44,15 @@ E(cb,"dwa razy ten sam but","-Math.min(bootLow(rig, 0), bootLow(rig, 1))","-Math
 E("ground.ts","pełne przechylenie też nad ziemią","  if (w >= 1) return to;","  if (true) return to;","stopa kroku jest już ustawiona na wysokość z klipu")
 E("ground.ts","wysokość po przechyleniu bez przechylenia","foot.ankle + bootUnder(s, to), foot","foot.ankle + bootUnder(s, 0), foot","różnica 0,2 cm w 1 z 24 zatrzymań")
 E(ks,"biodra bez wysokości","new Vector3(0, rig.legL.position.y, 0)","new Vector3(0, 0, 0)","odejmuje się z obu stron")
-E(ks,"skala 1","scale: Math.abs(rig.root.scaling.y) || 1","scale: 1","wszystkie postacie gry mają skalę 1")
-E(ks,"stopy poza chodem zostają","    walks.delete(rig);\n","","pierwsza klatka chodu i tak je nadpisuje")
+E(ks,"skala 1","Math.abs(rig.root.scaling.y)","false","wszystkie postacie gry mają skalę 1")
+E(ks,"stopy poza chodem zostają","walks.delete(rig);",";","pierwsza klatka chodu i tak je nadpisuje")
 m("../toes-up.ts","pusty wpis (jak brak wpisu)","  else if (w > 0) tips.set(rig, { tip, w });","  else if (true) tips.set(rig, { tip, w });","przechodzi")
 M[-1]["plik"]="packages/engine/src/renderer/toes-up.ts"
 mt("roll-at.ts","OVER_BY w dół","const OVER_BY = 0.45;","const OVER_BY = 0;",T("roll-landing"))
 mt("body-pose.ts","przewrót z krokiem w kucki","goesOver(rig) ? 0 : low","false ? 0 : low",T("roll-landing"))
-mt("leg-pose.ts","przewrót z nogami kroku","goesOver(rig) ? 0 : treads","false ? 0 : treads",T("roll-landing"))
 E("roll-at.ts","OVER_BY 0.7","const OVER_BY = 0.45;","const OVER_BY = 0.7;","do tej chwili przewrót zakrywa nogi w całości")
 A="tools/animations/src/clip-math.ts"
-for n,t,z in [("kolano: początek sumy","sum + v * unit[i]!, 0);","sum + v * unit[i]!, 1);"),("kolano: bez długości","(Math.hypot(...out) || 1)","(false || 1)"),("równe tempo bez klatek","  const travel = [0, 2].map((a) => raw.hipsEnd[a]! - raw.hips[a]!);","  const travel = [0, 2].map(() => 0);")]:
+for n,t,z in [("kolano: początek sumy","sum + v * unit[i]!, 0);","sum + v * unit[i]!, 1);"),("kolano: bez długości","(Math.hypot(...out) || 1)","(false || 1)"),("równe tempo bez klatek","  const frames = Array.from({ length: raw.frames }, (_, f) => f);\n  const travel","  const frames = Array.from({ length: 0 }, (_, f) => f);\n  const travel")]:
     mt(ks,n,t,z,["tools/animations/test/turn-math.test.ts","tools/animations/test/clip-math.test.ts"]); M[-1]["plik"]=A
 d=dict(opis="ADR-0145 etap 5a (G-2361): kucanie w ośmiu kierunkach, obrót w miejscu z krokami i zatrzymanie z chodu. Stałe w tablicach i podłączenia; resztę dokładają --auto-progi i --auto-linie.",
  testy=["packages/engine/test/"+t+".test.ts" for t in ["crouch-steps","crouch-turn","crouch-parts","crouch-moves","leg-clips","crouch-clips"]],mutacje=M)

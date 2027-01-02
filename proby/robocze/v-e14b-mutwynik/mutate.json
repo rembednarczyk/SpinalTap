@@ -1,0 +1,421 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-e14b-mut.json",
+ "ref": "HEAD",
+ "sha": "e8f00e77541fc76ab0c78544d6364bba04cb5791",
+ "baseline": {
+  "files": 2,
+  "tests": 8,
+  "unfinished": 0,
+  "failedFiles": [
+   "tools/blender/test/wardrobe.test.ts"
+  ],
+  "note": "",
+  "result": "pada",
+  "loadOnly": false,
+  "failed": [
+   "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+  ]
+ },
+ "rows": [
+  {
+   "name": "LEG_BACK 5 mm w górę",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts",
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .....F.................",
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 12,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "f85642f147b22219"
+  },
+  {
+   "name": "LEG_BACK 5 mm w dół",
+   "file": "tools/blender/characters/seki/baselayer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/base-layer.test.ts",
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/base-layer.test.ts > its pattern, zones and net (Python with scipy and Pillow) every measure from both sides: AssertionError: .....F.................",
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 12,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "3ada0af51303c380"
+  },
+  {
+   "name": "fork nic nie trzyma",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 12,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "8e63c3c3073d7419"
+  },
+  {
+   "name": "część jednostronna",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F..F.."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "52d9c98b3e0da13e"
+  },
+  {
+   "name": "pas i klamra w kurtce",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "15606ac680b6f74c"
+  },
+  {
+   "name": "spodnie bliżej skóry",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "8b79cc55e4b94a9c"
+  },
+  {
+   "name": "bluzka bliżej skóry",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F.F..."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "16409dcbe6c4f76c"
+  },
+  {
+   "name": "dół kurtki podwinięty w dół",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 13,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "e816abcf99466e01"
+  },
+  {
+   "name": "wnętrze odwrócone przodem",
+   "file": "tools/blender/characters/seki/sewing.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "39e3119de8cb7a37"
+  },
+  {
+   "name": "podeszwa z wnętrzem",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 8,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: ..F....."
+    ]
+   },
+   "baselineFails": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "seconds": 11,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts",
+    "tools/blender/test/base-layer.test.ts"
+   ],
+   "key": "3969917de15ce81e"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v-e14b: mutacje weryfikatora",
+  "mutacje": [
+   {
+    "nazwa": "LEG_BACK 5 mm w górę",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "(LEG_FRONT, LEG_BACK, CUP",
+    "zamiana": "(LEG_FRONT, [(x, y + .005) for x, y in LEG_BACK], CUP",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "LEG_BACK 5 mm w dół",
+    "plik": "tools/blender/characters/seki/baselayer.py",
+    "tekst": "(LEG_FRONT, LEG_BACK, CUP",
+    "zamiana": "(LEG_FRONT, [(x, y - .005) for x, y in LEG_BACK], CUP",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "fork nic nie trzyma",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "return 1 - k[:, None] * [1, 0, 1]",
+    "zamiana": "return 1 - 0 * k[:, None] * [1, 0, 1]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "część jednostronna",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "part.two = True",
+    "zamiana": "part.two = False",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pas i klamra w kurtce",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "[:, :, 1].max() > 1.1]",
+    "zamiana": "[:, :, 1].max() > 0]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "spodnie bliżej skóry",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "'spodnie': .0018",
+    "zamiana": "'spodnie': -.0060",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bluzka bliżej skóry",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "'bluzka': .0034",
+    "zamiana": "'bluzka': -.0060",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dół kurtki podwinięty w dół",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "= low + .003\n",
+    "zamiana": "= low - .003\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wnętrze odwrócone przodem",
+    "plik": "tools/blender/characters/seki/sewing.py",
+    "tekst": "t[keep][:, ::-1], part.image",
+    "zamiana": "t[keep], part.image",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   },
+   {
+    "nazwa": "podeszwa z wnętrzem",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "if high < .05:",
+    "zamiana": "if high < .0:",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts",
+     "tools/blender/test/base-layer.test.ts"
+    ]
+   }
+  ]
+ }
+}
