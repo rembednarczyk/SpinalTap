@@ -71,6 +71,6 @@ it("v", async () => {
     out[`${cast}/${st}-${side}-${g}`] = { way: f.fall.way, mirror: f.fall.mirror, skip: f.skip, lie: lie / fps, fps, rows: E.UBR === "sam" ? [] : rows, ub };
     s.leave(d);
   }
-  if (globalThis.DBGT) console.log("DBG " + JSON.stringify(globalThis.DBGT));
+  if (globalThis.DBGT) writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/pm/upadki/dbg5.txt", globalThis.DBGT.join("\n"));
   writeFileSync(E.SONDA_OUT, JSON.stringify(out));
 }, 800_000);

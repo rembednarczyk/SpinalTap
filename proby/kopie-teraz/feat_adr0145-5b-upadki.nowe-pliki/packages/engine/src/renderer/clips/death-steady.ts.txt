@@ -1,53 +1,170 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { solesOf } from "../soles";
-import { toesUp } from "../toes-up";
-import { hipsAt, legOver } from "./ground";
+import { toesUp, turnToes } from "../toes-up";
+import { EXTRA, fullShown } from "./full-pose";
+import { ankleOf, hipsAt, legOver, moveAnkle } from "./ground";
 import { smooth } from "./lay-frame";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
 /*
- * The boots of a figure going down (ADR-0145 stage 5b) turn no faster than a leg turns them. A leg laid by its joints alone has
- * no say in which way its boot points: as the knee went over to its own side, the boot under a leg nearly straight went round by 170 degrees in a frame.
+ * The boots and the hands of a figure going down (ADR-0145 stage 5b) go on from where they were in the last frame. A leg laid by its joints
+ * alone has no say in which way its boot points: as the knee went over to its own side, the boot under a leg nearly straight went round by 170 degrees in a frame.
  */
 
-/** A boot turns no faster than this in all, with its shin and about it (radians a second); about the shin, `least` of it is always left. */
-const TURNS = { most: 9, least: 1.5, stands: 0.6 } as const;
-/** A boot this high over the ground (m) stands no more, nor one whose hips are under the first share of their standing height. */
-const STANDS = { boot: [0.02, 0.06], hips: [0.45, 0.65] } as const;
+/** A boot turns no faster than `most` in all, with its shin and about it (radians a second); about the shin, `least` of it is always left, and one that stands is turned by `stands` at the most. */
+const TURNS = { most: 8.5, least: 1.5, stands: 0.35 } as const;
+/** A boot as high over the ground as the second (m) stands no more, nor one whose hips are under the first share of their standing height. */
+const STANDS = { boot: [0.02, 0.06], hips: [0.24, 0.36] } as const;
+/** An ankle goes no faster than the first (m/s) until the pose the figure died in is gone, and as fast as the fall has it from the last second on. */
+const GOES = { most: 3, free: 12, from: 0.7, to: 1.1 } as const;
 
-/** How each boot was turned in the last frame, in the root's frame; null before the first. */
+/** How each boot was turned and where its ankle was in the last frame, in the root's frame; null before the first. */
 export interface BootsShown {
   turns: (Quaternion | null)[];
+  ankles: (Vector3 | null)[];
+  /** How high each was over the ground (m). */
+  high: [number, number];
 }
 
-const bootTurn = (rig: CharacterRig, side: 0 | 1): Quaternion => {
+const toesTurn = (by: number): Quaternion => Quaternion.RotationAxis(Vector3.RightReadOnly, by);
+const shinTurn = (rig: CharacterRig, side: 0 | 1): Quaternion => {
   const [thigh, knee] = side === 0 ? [rig.legL, rig.kneeL] : [rig.legR, rig.kneeR];
-  return rotationOf(rig.body).multiply(rotationOf(thigh)).multiply(rotationOf(knee)).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, toesUp(rig)[side]));
+  return rotationOf(rig.body).multiply(rotationOf(thigh)).multiply(rotationOf(knee));
+};
+const bootTurn = (rig: CharacterRig, side: 0 | 1): Quaternion => shinTurn(rig, side).multiply(toesTurn(toesUp(rig)[side]));
+
+/** Reads the boots as the figure dies: of one that shows every bone of its clip, as the clip has them. */
+export const readBoots = (rig: CharacterRig, last: BootsShown): void => {
+  keepBoots(rig, last);
+  const full = fullShown(rig);
+  for (const side of [0, 1] as const) {
+    const own = bootTurn(rig, side);
+    const foot = EXTRA.indexOf("footL") + side;
+    const clip = full && shinTurn(rig, side).multiply(full.turns[foot]!).multiply(toesTurn(-solesOf(rig).feet[side].flat));
+    last.turns[side] = full ? Quaternion.Slerp(own, clip!, full.w[foot]!) : own;
+  }
 };
 
-/** Turns each shin about its own length so that its boot goes on from how it was in the last frame. */
-export const steadyBoots = (rig: CharacterRig, last: BootsShown, dt: number): void => {
+/** A shin leant so far that its length goes up by less of it (the cosine) does not turn its boot along the ground. */
+const LEANS = 0.35;
+const alongOf = (q: Quaternion): number => Math.sqrt(1 - Math.min(1, Vector3.Forward().applyRotationQuaternion(q).y ** 2));
+/** How far to turn the shin about `axis`, its length, for the toes to point where they did as the boot was turned to `was`, but for what `dt` lets them. */
+const heldWay = (rig: CharacterRig, side: 0 | 1, axis: Vector3, was: Quaternion, dt: number): number => {
+  const shin = shinTurn(rig, side);
+  const boot = toesTurn(toesUp(rig)[side]);
+  const wayOf = (q: Quaternion): number => {
+    const d = Vector3.Forward().applyRotationQuaternion(q);
+    return Math.atan2(d.x, d.z);
+  };
+  const up = axis.applyRotationQuaternion(shin).y;
+  if (Math.abs(up) < LEANS) return 0;
+  // On its toes it points nowhere along the ground.
+  if (Math.min(alongOf(was), alongOf(bootTurn(rig, side))) < LEANS) return 0;
+  const held = wayOf(was);
+  const off = (by: number): number => {
+    const a = held - wayOf(shin.multiply(Quaternion.RotationAxis(axis, by)).multiply(boot));
+    return Math.atan2(Math.sin(a), Math.cos(a));
+  };
+  let by = 0;
+  for (let i = 0; i < 3; i++) by += off(by) * Math.sign(up);
+  return Math.sign(by) * Math.max(0, Math.abs(by) - TURNS.stands * dt);
+};
+
+/** Holds each ankle near where it was in the last frame, `t` seconds after the death, and turns each shin about its own length so that its boot goes on from how it was. */
+export const steadyBoots = (rig: CharacterRig, last: BootsShown, t: number, dt: number): void => {
+  const fast = GOES.most + (GOES.free - GOES.most) * smooth((t - GOES.from) / (GOES.to - GOES.from));
   for (const side of [0, 1] as const) {
-    const was = last.turns[side];
-    const now = bootTurn(rig, side);
-    if (was && dt > 0) {
-      const toes = Quaternion.RotationAxis(Vector3.RightReadOnly, toesUp(rig)[side]);
-      const axis = solesOf(rig).feet[side].shin.normalizeToNew();
-      // From now back to then, as the shin has it: how far of that is about the shin.
-      const back = toes.multiply(Quaternion.Inverse(now)).multiply(was).multiply(Quaternion.Inverse(toes));
-      const about = 2 * Math.atan2(back.x * axis.x + back.y * axis.y + back.z * axis.z, back.w);
-      const twist = Math.atan2(Math.sin(about), Math.cos(about));
-      const whole = 2 * Math.acos(Math.min(1, Math.abs(back.w)));
-      const swing = 2 * Math.acos(Math.min(1, Math.cos(whole / 2) / Math.max(1e-6, Math.abs(Math.cos(twist / 2)))));
-      const stands = (1 - smooth((legOver(rig, side).boot - STANDS.boot[0]) / (STANDS.boot[1] - STANDS.boot[0]))) * smooth((hipsAt(rig) / rig.legL.position.y - STANDS.hips[0]) / (STANDS.hips[1] - STANDS.hips[0]));
-      const free = Math.max(TURNS.least * dt, Math.sqrt(Math.max(0, (TURNS.most * dt) ** 2 - swing ** 2)));
-      const left = Math.sign(twist) * Math.max(0, Math.abs(twist) - (free + (TURNS.stands * dt - free) * stands));
-      const knee = side === 0 ? rig.kneeL : rig.kneeR;
-      if (left !== 0) turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(axis, left)), 1);
-      const D = ((globalThis as any).DBGT ??= {}) ; const k = Math.round(Math.abs(left) * 57.3 / 15) * 15; D[k] = (D[k] ?? 0) + 1;
-    }
+    const at = ankleOf(rig, side);
+    const by = last.ankles[side]!.subtract(at);
+    const far = by.length();
+    if (far > fast * dt) moveAnkle(rig, side, by.scaleInPlace(1 - (fast * dt) / far));
+    const axis = solesOf(rig).feet[side].shin.normalizeToNew();
+    const toes = toesTurn(toesUp(rig)[side]);
+    // From now back to then, as the shin has it: how far of that is about the shin.
+    const back = toes.multiply(Quaternion.Inverse(bootTurn(rig, side))).multiply(last.turns[side]!).multiply(Quaternion.Inverse(toes));
+    const about = 2 * Math.atan2(back.x * axis.x + back.y * axis.y + back.z * axis.z, back.w);
+    const twist = Math.atan2(Math.sin(about), Math.cos(about));
+    const swing = 2 * Math.acos(Math.min(1, Math.abs(back.w) / Math.max(1e-6, Math.abs(Math.cos(twist / 2)))));
+    const stands = (1 - smooth((Math.min(last.high[side], legOver(rig, side).boot) - STANDS.boot[0]) / (STANDS.boot[1] - STANDS.boot[0]))) * smooth((hipsAt(rig) / rig.legL.position.y - STANDS.hips[0]) / (STANDS.hips[1] - STANDS.hips[0]));
+    const free = Math.max(TURNS.least * dt, Math.sqrt(Math.max(0, (TURNS.most * dt) ** 2 - swing ** 2)));
+    const on = Math.sign(twist) * Math.max(0, Math.abs(twist) - free);
+    const held = stands > 0 ? on + (heldWay(rig, side, axis, last.turns[side]!, dt) - on) * stands : on;
+    const left = Math.min(twist + free, Math.max(twist - free, held));
+    const knee = side === 0 ? rig.kneeL : rig.kneeR;
+    if (left !== 0) turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(axis, left)), 1);
+  }
+};
+
+/** What is left of it after the ground has had its say: the boots' toes come up or down no faster, and a boot that then is in the ground is lifted out. */
+export const steadyToes = (rig: CharacterRig, last: BootsShown, dt: number): void => {
+  const toes = [...toesUp(rig)] as [number, number];
+  for (const side of [0, 1] as const) {
+    const back = Quaternion.Inverse(bootTurn(rig, side)).multiplyInPlace(last.turns[side]!);
+    const whole = 2 * Math.acos(Math.min(1, Math.abs(back.w)));
+    const pitch = 2 * Math.atan2(back.x, back.w);
+    const over = whole - TURNS.most * dt;
+    if (over > 0) toes[side] += Math.sign(Math.sin(pitch / 2) * Math.cos(pitch / 2)) * Math.min(over, Math.abs(Math.atan2(Math.sin(pitch), Math.cos(pitch))));
+  }
+  turnToes(rig, toes[0], toes[1]);
+  for (const side of [0, 1] as const) {
+    const { boot } = legOver(rig, side);
+    if (boot < 0) moveAnkle(rig, side, new Vector3(0, -boot, 0));
+  }
+};
+/** Keeps how the boots are shown in this frame. */
+export const keepBoots = (rig: CharacterRig, last: BootsShown): void => {
+  for (const side of [0, 1] as const) {
+    last.high[side] = legOver(rig, side).boot;
     last.turns[side] = bootTurn(rig, side);
+    last.ankles[side] = ankleOf(rig, side).clone();
+  }
+};
+
+/** A hand keeps so far off the line from a hip to its knee (m): the thigh, the hand's own thickness and three centimetres between them. */
+const OFF = 0.15;
+/** How far past the wrist its knuckles are (m). */
+const KNUCKLES = 0.08;
+/** Turned about the shoulder to keep off one thigh it may come to the other: so often. */
+const TRIES = 3;
+/** Where each hand was from each thigh in the last frame, as the thigh's line has it: on that side of it it stays. */
+export interface HandsShown {
+  sides: (Vector3 | null)[];
+}
+/** Turns an arm up about its shoulder while its hand would go through a thigh, `w` of the way: it goes over it, on the side it was on. */
+export const handsOffThighs = (rig: CharacterRig, last: HandsShown, w: number): void => {
+  if (!rig.reach) return;
+  const { upper, fore, shoulderL, shoulderR } = rig.reach;
+  const turn = rotationOf(rig.body);
+  const thighs = ([0, 1] as const).map((side) => {
+    const { hip, thigh } = solesOf(rig).feet[side];
+    const from = hip.applyRotationQuaternion(turn).addInPlace(rig.body.position);
+    return [from, new Vector3(0, -thigh, 0).applyRotationQuaternion(turn.multiply(rotationOf(side === 0 ? rig.legL : rig.legR)))] as const;
+  });
+  for (const [h, arm, elbow, shoulder] of [[0, rig.armL, rig.elbowL, shoulderL], [1, rig.armR, rig.elbowR, shoulderR]] as const) {
+    const at = shoulder.applyRotationQuaternion(turn).addInPlace(rig.body.position);
+    const hand = (): Vector3 => new Vector3(0, -fore - KNUCKLES / 2, 0).applyRotationQuaternion(rotationOf(elbow)).addInPlaceFromFloats(0, -upper, 0).applyRotationQuaternion(turn.multiply(rotationOf(arm)));
+    /** From the thigh's nearest point to the hand. */
+    const off = (k: number): Vector3 => {
+      const [from, way] = thighs[k]!;
+      const p = hand().addInPlace(at).subtractInPlace(from);
+      return p.subtractInPlace(way.scale(Math.min(1, Math.max(0, Vector3.Dot(p, way) / way.lengthSquared()))));
+    };
+    for (let i = 0; i < TRIES; i++)
+      for (const k of [0, 1]) {
+        const now = off(k);
+        const was = last.sides[h * 2 + k] ?? now;
+        const along = thighs[k]![1].normalizeToNew();
+        const side = was.subtract(along.scale(Vector3.Dot(was, along))).normalize();
+        const short = OFF - Vector3.Dot(now, side);
+        // Past the side it was on, and near: a hand gone round the thigh in the air is let be.
+        if (short <= 0 || now.length() > 2 * OFF || (now.length() >= OFF && Vector3.Dot(now, side) > 0)) continue;
+        const way = hand();
+        const to = way.add(side.scale(short * w)).normalize();
+        const up = Quaternion.FromUnitVectorsToRef(way.normalize(), to, new Quaternion());
+        turnTowards(arm, Quaternion.Inverse(turn).multiply(up).multiply(turn).multiply(rotationOf(arm)), 1);
+      }
+    for (const k of [0, 1]) last.sides[h * 2 + k] = off(k);
   }
 };

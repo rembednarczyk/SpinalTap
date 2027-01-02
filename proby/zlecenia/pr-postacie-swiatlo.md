@@ -20,4 +20,4 @@
 **Zostaje**
 - Na `low` poświata jak dziś: brak bufora geometrii.
 - Broń i przechodnie z prostych brył nie mają znaku postaci, więc szyld nadal przez nich świeci. Laser za postacią też.
-- Mogą się zmienić migawki `rynek-twarz`, `rynek-marsz`, `rynek-brzeg-cienia`, `market-shopper-bag`.
+- Migawki e2e przeszły w CI bez odświeżania na 42aa9ff11; runda 2 (smugi, iskry, laser) czeka na CI po pushu.

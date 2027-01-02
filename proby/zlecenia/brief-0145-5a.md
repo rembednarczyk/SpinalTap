@@ -59,9 +59,12 @@ Sondy i obraz kontroli: S/v5a-sondy (zz-v5b.test.ts, zz-v5d.test.ts, v5a-s12.png
 5. Na końcu osobny commit z origin/main, potem depcheck, `god-measures`, `god-objects` i testy postawy z „Runda 2”.
 6. Film: pm/kucanie/film-koniec2.mp4: kucnięcie i wstanie w chodzie w lewo, w prawo, w przód i w tył, dziś | nowe, zwykłe tempo i 4 razy wolniej. Obejrzyj go i dopiero wtedy usuń z opisu PR zdanie o niesprawdzonym obrazie.
 
-## Runda 5 (po kontroli 2 rundy 4, HEAD c9dda8088) – NIE ZACZYNAĆ bez zgody użytkownika
+## Runda 5 (po kontroli 2 rundy 4, HEAD c9dda8088) – zgoda użytkownika 02.01 ~19:35: „Tak, zrób piątą rundę nóg w kuckach”; po PRZYJĘTE i zielonym CI wchodzi do gry bez pytania
 Pełne uwagi: wynik wf_518e53ef-8ad; sondy `$S/v5g/sondy` (zz-v5k: błąd 1, zz-v5l: błąd 2).
 1. Kucnięcie w biegu klęka, choć postać nie staje, gdy obraz nie idzie równo 60 kl./s (`cut-blow.ts:382`). Przyczyna: `Transform.speed` to surowa prędkość kroku symulacji, a `dt` to czas klatki. Naprawa u źródła (prędkość gładka między krokami symulacji jak `crouch`), bez podnoszenia progu. Test: symulacja 60 Hz, obraz 50, 90, 120, 144 kl./s, Seki i strażnik; prawdziwe zatrzymanie nadal klęka.
 2. Ruszenie 0,1-0,5 s po kucnięciu zrzuca biodra o 25-30 cm w 3-6 klatek (`crouch-tread.ts:89`, `treadCrouched`). Cel: biodra do 3 cm, kolano do 7 cm na klatkę. To samo przy wstawaniu i ruszeniu po 0,15 s.
 3. Testy dla pięciu przeżywających mutacji albo powód.
 4. Przed kodem zmień sondy na testy w rytmie gry (symulacja i obraz osobno), bo testy z prędkością gładzoną do klatki tych błędów nie widzą.
+5. Zacznij od wlania origin/main (gałąź jest z nim w konflikcie, CI na ed3ea2cfa stare). Wąska runda: nic poza punktami 1-4, przyjęty wygląd kroku z film3.mp4 bez zmian, poślizg, obrót i zatrzymanie z rund 1-4 nie gorsze.
+6. Kolizja: `Transform.speed` czytają też inne animacje; zmiana u źródła nie może ruszyć póz postaci, która nie kuca (kontrola sprawdzała 14 400 klatek z różnicą 0). Jeśli rusza, gładź prędkość tylko na potrzeby kucania.
+7. Film krótki film5a.mp4: kucnięcie w biegu przy 90 i 50 kl./s oraz ruszenie 0,15 i 0,3 s po kucnięciu, kolumny main | runda 4 | runda 5.
