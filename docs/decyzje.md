@@ -975,3 +975,5 @@ Użytkownik po arkuszu i dwóch filmach, dosłownie: „Zgoda na 1 2 i 3”. Pyt
 3. **Sięganie po broń** (ADR-0132 E14j): jeszcze jedna krótka runda: widok z oczu, cios w trakcie dobywania, upadek ostrza przy śmierci. Nowy film idzie do użytkownika przed wejściem do gry.
 
 **Ciało Seki, dwie uwagi po przyjęciu arkusza (użytkownik, 02.01.2027):** „majtki powinny być od tyłu bardziej wycięte (odsłaniać dolne części pośladków) - zrób bez agenta”: krój z tyłu jak na wzorze, zrobione w #2277. „Jak teraz sprawić, aby na ciele były rozróżnialne zgięcia i kształty ciała a nie beżowa bryła?”, po propozycji mapy cienia, cienkich linii i ciepłego koloru stawów: „Tak, zrób próbę rysunku ciała Seki”. To próba (ADR-0132 E14a2): arkusz idzie do użytkownika, zanim cokolwiek wejdzie do gry.
+
+**Tułów i ręce w kucki (użytkownik, 02.01.2027):** „Czy przy nowym kucaniu tors jest dalej sztywny?”, po propozycji osobnego etapu: „Tak, dodaj tułów i ręce w kucki zaraz po nogach”. Etap 5d ADR-0145, film przed wejściem do gry; nogi (5a) wchodzą wcześniej, bez czekania na niego.
