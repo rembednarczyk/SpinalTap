@@ -28,7 +28,7 @@ def wiersz(k,v):
         s0=None
         for i in range(n):
             r=R[i]
-            if r['but'][j]<.02 and r['bio'][1]>.35 and math.hypot(r['t'][j][0]-r['a'][j][0],r['t'][j][2]-r['a'][j][2])>.7*math.dist(r['t'][j],r['a'][j]):
+            if r['but'][j]<.02 and r['k'][j][1]>.2 and r['bio'][1]>.35 and math.hypot(r['t'][j][0]-r['a'][j][0],r['t'][j][2]-r['a'][j][2])>.7*math.dist(r['t'][j],r['a'][j]):
                 y=yaw(r,j)
                 if s0 is None: s0=y
                 d=abs((y-s0+180)%360-180)
