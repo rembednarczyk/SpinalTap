@@ -1,0 +1,276 @@
+{
+ "opis": "Mniejszy obraz powiększany do dzisiejszego płótna za ?piksele= (ADR-0079 K2): rozmiary, przebiegi, shader, kreska i to, kto komu podaje udział",
+ "testy": [
+  "packages/engine/test/fewer-pixels.test.ts",
+  "packages/app/test/boot-params.test.ts",
+  "packages/app/test/character-textures.test.ts",
+  "packages/app/test/city-cost-start.test.ts",
+  "packages/app/test/game-stop.test.tsx"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "krok kreski 1,05 w dół",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "const WHOLE_STEP = 1.05;",
+   "zamiana": "const WHOLE_STEP = 1.01;"
+  },
+  {
+   "nazwa": "krok kreski 1,05 w górę",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "const WHOLE_STEP = 1.05;",
+   "zamiana": "const WHOLE_STEP = 1.2;"
+  },
+  {
+   "nazwa": "kreska zostaje przy połowie linii",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "step / sides > 1 ?",
+   "zamiana": "step / sides > 0.5 ?"
+  },
+  {
+   "nazwa": "kreska zostaje dopiero przy trzech",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "step / sides > 1 ?",
+   "zamiana": "step / sides > 3 ?"
+  },
+  {
+   "nazwa": "krok kreski także dla zwykle",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "pixels?.way === \"upscale\" ? Math.sqrt(pixels.share) : 1",
+   "zamiana": "pixels ? Math.sqrt(pixels.share) : 1"
+  },
+  {
+   "nazwa": "wyostrzanie ×0,5",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "const SHARPEN = 2;",
+   "zamiana": "const SHARPEN = 1;"
+  },
+  {
+   "nazwa": "wyostrzanie ×3",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "const SHARPEN = 2;",
+   "zamiana": "const SHARPEN = 6;"
+  },
+  {
+   "nazwa": "wyjście w ciemne ×0,5",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "dark: 0.25",
+   "zamiana": "dark: 0.125"
+  },
+  {
+   "nazwa": "wyjście w ciemne ×3",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "dark: 0.25",
+   "zamiana": "dark: 0.75"
+  },
+  {
+   "nazwa": "wyjście w jasne ×0,5",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "light: 0.08",
+   "zamiana": "light: 0.04"
+  },
+  {
+   "nazwa": "wyjście w jasne ×3",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "light: 0.08",
+   "zamiana": "light: 0.24"
+  },
+  {
+   "nazwa": "gładkie miejsce ×0,5",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "const FLAT = 5 / 255;",
+   "zamiana": "const FLAT = 2.5 / 255;"
+  },
+  {
+   "nazwa": "gładkie miejsce ×3",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "const FLAT = 5 / 255;",
+   "zamiana": "const FLAT = 15 / 255;"
+  },
+  {
+   "nazwa": "gładkie miejsce bez koloru niebieskiego",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "max(range.r, max(range.g, range.b))",
+   "zamiana": "max(range.r, range.g)"
+  },
+  {
+   "nazwa": "czytanie poza obrazem",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "clamp(p, ivec2(0), last)",
+   "zamiana": "p"
+  },
+  {
+   "nazwa": "kierunek krawędzi bez obrotu",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "vec2(-dir.y, dir.x)",
+   "zamiana": "vec2(dir.y, dir.x)"
+  },
+  {
+   "nazwa": "bez wydłużenia wzdłuż krawędzi",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "1.0 + (stretch - 1.0) * len, 1.0 - 0.5 * len",
+   "zamiana": "1.0, 1.0"
+  },
+  {
+   "nazwa": "szerokość jądra stała",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "0.5 - 0.29 * len",
+   "zamiana": "0.5"
+  },
+  {
+   "nazwa": "jeden z dwunastu odczytów na złym miejscu",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "tap(sum, weight, vec2(2.0, 1.0) - s",
+   "zamiana": "tap(sum, weight, vec2(1.0, 2.0) - s"
+  },
+  {
+   "nazwa": "otoczenie bez ostatniego piksela",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "(g + j + l + o) * w.w",
+   "zamiana": "(g + j + l) * w.w"
+  },
+  {
+   "nazwa": "ziarno w jasnych miejscach",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "(1.0 - cos(luminance * 6.2831853)) * 0.5",
+   "zamiana": "1.0"
+  },
+  {
+   "nazwa": "ostatni przebieg tylko na rozmiar obrazu",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "if (size) engine.setViewport(whole, size.width, size.height);",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "rozmiar źródła z płótna",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "effect.setFloat2(\"source\", pass.width, pass.height);",
+   "zamiana": "effect.setFloat2(\"source\", engine.getRenderWidth(true) + 1, pass.height);"
+  },
+  {
+   "nazwa": "przebieg nie wraca na koniec",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "if (chain[end] === pass) return;",
+   "zamiana": "return;"
+  },
+  {
+   "nazwa": "przebieg wpinany co klatkę od nowa",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "if (chain[end] === pass) return;",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "puste miejsca za przebiegiem liczone",
+   "plik": "packages/engine/src/npr/fewer-pixels.ts",
+   "tekst": "while (end > 0 && !chain[end]) end--;",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "dwa ziarna naraz",
+   "plik": "packages/engine/src/npr/grading.ts",
+   "tekst": "!options.reference && !ownLast",
+   "zamiana": "!options.reference"
+  },
+  {
+   "nazwa": "dwa wyostrzania naraz",
+   "plik": "packages/engine/src/npr/grading.ts",
+   "tekst": "ownLast ? 0 : (options.sharpen ?? 0)",
+   "zamiana": "options.sharpen ?? 0"
+  },
+  {
+   "nazwa": "własny przebieg także dla zwykle",
+   "plik": "packages/engine/src/npr/grading.ts",
+   "tekst": "options.pixels?.way === \"upscale\" ? options.pixels : null",
+   "zamiana": "options.pixels ?? null"
+  },
+  {
+   "nazwa": "płótno tak małe jak obraz",
+   "plik": "packages/engine/src/renderer/stage.ts",
+   "tekst": "1 / Math.sqrt(options.pixels.share)",
+   "zamiana": "1"
+  },
+  {
+   "nazwa": "udział boków zamiast pikseli",
+   "plik": "packages/engine/src/renderer/stage.ts",
+   "tekst": "Math.sqrt(this.options.pixels?.share ?? 1)",
+   "zamiana": "(this.options.pixels?.share ?? 1)"
+  },
+  {
+   "nazwa": "udział dopiero po suwaku",
+   "plik": "packages/engine/src/renderer/stage.ts",
+   "tekst": "if (options.pixels) this.setRenderResolution(1);",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "menu postaci na małym obrazie",
+   "plik": "packages/engine/src/renderer/stage.ts",
+   "tekst": "if (this.larger) this.larger.whole(draw);\n    else draw();",
+   "zamiana": "draw();"
+  },
+  {
+   "nazwa": "zaokrąglenie ×0",
+   "plik": "packages/engine/src/renderer/canvas-size.ts",
+   "tekst": "const ROUNDING = 1e-3;",
+   "zamiana": "const ROUNDING = 0;"
+  },
+  {
+   "nazwa": "zaokrąglenie ×500",
+   "plik": "packages/engine/src/renderer/canvas-size.ts",
+   "tekst": "const ROUNDING = 1e-3;",
+   "zamiana": "const ROUNDING = 0.5;"
+  },
+  {
+   "nazwa": "rozmiar obrazu nieznany silnikowi",
+   "plik": "packages/engine/src/renderer/canvas-size.ts",
+   "tekst": "    engine.framebufferDimensionsObject = this.picture;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "po błędzie menu obraz zostaje duży",
+   "plik": "packages/engine/src/renderer/canvas-size.ts",
+   "tekst": "    try {\n      draw();\n    } finally {\n      Object.assign(this.picture, { framebufferWidth, framebufferHeight });\n    }",
+   "zamiana": "    draw();\n    Object.assign(this.picture, { framebufferWidth, framebufferHeight });"
+  },
+  {
+   "nazwa": "renderer nie mówi kresce o udziale",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": " pixels: stage.options.pixels,",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "przebiegi sceny nie mówią kresce o udziale",
+   "plik": "packages/engine/src/npr/scene-passes.ts",
+   "tekst": "...(pixels ? { pixels } : {})",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "ostatni przebieg bez rozmiaru płótna",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "canvas: stage.larger",
+   "zamiana": "canvas: null"
+  },
+  {
+   "nazwa": "strona nie mówi o udziale",
+   "plik": "packages/app/src/main.tsx",
+   "tekst": "...(boot.pixels ? { pixels: boot.pixels } : {})",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez sposobu w adresie: zwykle",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "word = \"skala\"",
+   "zamiana": "word = \"zwykle\""
+  },
+  {
+   "nazwa": "udział także w klatce wzorcowej",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "reference ? null : pixelsOf(params.get(\"piksele\"))",
+   "zamiana": "pixelsOf(params.get(\"piksele\"))"
+  },
+  {
+   "nazwa": "wynik pomiaru bez udziału",
+   "plik": "packages/app/src/city-cost.ts",
+   "tekst": "${pixelsTold(stage.options.pixels)}",
+   "zamiana": ""
+  }
+ ]
+}
