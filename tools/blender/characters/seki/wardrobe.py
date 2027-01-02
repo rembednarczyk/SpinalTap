@@ -6,7 +6,7 @@ of their cuffs. The drawn parts are only read. No node uses these meshes yet, an
 colour from a plain place of the picture its garment already has.
 """
 import numpy as np
-from scipy.ndimage import distance_transform_edt, gaussian_filter1d, map_coordinates
+from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 
 import neckline
@@ -15,6 +15,7 @@ import zones
 from legs import four, lent
 from merged import REST_AT
 from model import BODY, Part, normals, pieces
+from sewing import EDGE, SEAM, THICK, clipped, colour_of, cut, lined, loops, nearest, piece, plain, refined, ribbon, rims, round_at, together, welded
 from shape import soft
 
 # name: its number in the order of what she wears (docs/plany/warstwy-ubran.md)
@@ -22,123 +23,18 @@ ORDER = {'bluzka': 10, 'spodnie': 20, 'buty': 25, 'kurtka': 40}
 SLEEVE, HEM = .262, .892           # where the shirt's sleeve and its body end
 NECK = ([0, .015, .030, .045, .060, .074, .084, .30], [1.2895, 1.2898, 1.2910, 1.2935, 1.2970, 1.3020, 1.345, 1.40])  # |x| and height of its edge in front: today's, then over the shoulder
 NAPE = ([0, .015, .030, .045, .060, .072, .084, .30], [1.2620, 1.2628, 1.2660, 1.2730, 1.2860, 1.3020, 1.345, 1.40])  # and behind, under the jacket's collar
-EASE, SNUG = .0030, .0100        # the shirt's distance from the skin: at least, and at most on the arm
+FOLDS = [(.118, 1.010, .060, .985, .0050), (.122, .965, .045, .950, .0060), (.110, .935, .070, .920, .0040)]  # over the waist, on each side: |x| and height of both ends, width
+EASE, SNUG = .0030, .0100          # the shirt's distance from the skin: at least, and at most on the arm
 LEVELS, TURNS = np.arange(.86, 1.241, .01), np.radians(np.arange(-180, 180, 5.))
 UNDER = .0024                      # and how far it stays under the jacket
 WAIST, LEG_END = .965, .152        # the trousers' upper edge and their hems, in the boots
 OPEN_LEG = .226                    # under it today's trouser leg is pressed in the boot's cuff and ragged
-OVER_SKIN = {'spodnie': .0018, 'buty': .0016, 'kurtka': .0010}
+OVER_SKIN = {'bluzka': .0034, 'spodnie': .0018, 'buty': .0016, 'kurtka': .0010}
+LOOSE = {'pas': .0078, 'nogawka': .0065, 'sciagacz': .0064}  # from the skin to the outside of the waist, the trousers' hem and the boot's cuff, 3 mm of cloth with it
 ROUNDS = 45                        # of moving a garment off the skin
 HEMMED = 26                        # points round a hem
 ARM = 'UpperArm', 'LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little'
-THICK, TURNED = .0022, .034        # a garment's edge, and how deep the turned-in cloth goes
-
-
-def welded(p, grain=2e-5):
-    """(one number a place, a point of each place)."""
-    _, at, own = np.unique(np.round(p / grain).astype(np.int64), axis=0, return_index=True, return_inverse=True)
-    return own.ravel(), at
-
-
-def nearest(x, p, t, many=20):
-    """For places `x` the nearest place of a net: (signed distance, + outside; its triangle; the triangle's own way out)."""
-    a, b, c = (p[t[:, k]] for k in range(3))
-    n = np.cross(b - a, c - a)
-    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-    _, near = cKDTree((a + b + c) / 3).query(x, min(many, len(t)))
-    best, which, sign = np.full(len(x), np.inf), np.zeros(len(x), int), np.ones(len(x))
-    for k in near.T:
-        q = closest(x, a[k], b[k], c[k])
-        d = np.linalg.norm(x - q, axis=1)
-        # On a common edge the triangle that faces the place more decides the side.
-        s = ((x - q) * n[k]).sum(1)
-        better = (d < best - 1e-7) | ((d < best + 1e-7) & (np.abs(s) > np.abs(sign)))
-        best, which, sign = np.where(better, d, best), np.where(better, k, which), np.where(better, s, sign)
-    return best * np.where(sign < 0, -1, 1), which, n[which]
-
-
-def closest(x, a, b, c):
-    """The place of each triangle nearest to each x."""
-    ab, ac, ap = b - a, c - a, x - a
-    dot = lambda u, v: (u * v).sum(1)
-    d, e, f, g, h = dot(ab, ab), dot(ab, ac), dot(ac, ac), dot(ap, ab), dot(ap, ac)
-    den = d * f - e * e + 1e-18
-    v, w = (f * g - e * h) / den, (d * h - e * g) / den
-    best = a + ab * v[:, None] + ac * w[:, None]
-    far = np.where((v < 0) | (w < 0) | (v + w > 1), np.inf, np.linalg.norm(x - best, axis=1))
-    for o, along in ((a, ab), (a, ac), (b, c - b)):
-        q = o + along * (dot(x - o, along) / (dot(along, along) + 1e-18)).clip(0, 1)[:, None]
-        r = np.linalg.norm(x - q, axis=1)
-        best, far = np.where((r < far)[:, None], q, best), np.minimum(r, far)
-    return best
-
-
-def plain(part, colour):
-    """A place in the part's picture in the middle of the largest even patch nearest to a colour."""
-    a = np.asarray(part.image.convert('RGB')).astype(float)
-    far = np.linalg.norm(a - colour, axis=2)
-    for most in (6, 10, 16, 24, 40, 60, 90):
-        room = distance_transform_edt(np.pad(far < most, 1))[1:-1, 1:-1]
-        if room.max() >= 7:
-            y, x = np.unravel_index(room.argmax(), room.shape)
-            return np.array([(x + .5) / a.shape[1], (y + .5) / a.shape[0]])
-    raise ValueError(f'{part.name}: no even place of {colour}')
-
-
-def colour_of(part):
-    """The colour most of a part has."""
-    a = np.asarray(part.image.convert('RGB'))
-    uv = part.uv[part.t].mean(1) % 1
-    size = np.linalg.norm(np.cross(part.p[part.t[:, 1]] - part.p[part.t[:, 0]], part.p[part.t[:, 2]] - part.p[part.t[:, 0]]), axis=1)
-    c = a[(uv[:, 1] * a.shape[0]).astype(int), (uv[:, 0] * a.shape[1]).astype(int)].astype(float)
-    order = np.argsort(c.sum(1))
-    return c[order[np.searchsorted(size[order].cumsum(), size.sum() / 2)]]
-
-
-def piece(part, which):
-    """Some triangles of a part as a part of their own, with the same picture."""
-    return Part(part.p, part.n, part.uv, part.j, part.w, part.t[which], part.image, part.name).compact()
-
-
-def rims(t):
-    """The open edges of a net, each as its triangle goes along it."""
-    d = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
-    _, own, n = np.unique(np.sort(d, 1), axis=0, return_inverse=True, return_counts=True)
-    return d[n[own.ravel()] == 1]
-
-
-def lined(part, spot, thick=THICK, deep=TURNED, where=None, room=None):
-    """The garment with an inside: the cloth goes round every open edge and back `deep` metres, or everywhere for None.
-
-    `spot`: the inside's place in the picture; `where(p)`: which open edges turn; `room(p, n)`: how far in there is place for it.
-    """
-    own, at = welded(part.p)
-    p, t = part.p[at], own[part.t]
-    n = normals(p, t)
-    edge = rims(t)
-    if where is not None:
-        edge = edge[where(p[edge].mean(1))]
-    far = cKDTree(p[np.unique(edge)]).query(p)[0]
-    less = thick * (1 - .6 * soft(far, .004, .020)) if deep is None else np.full(len(p), thick)
-    if room is not None:
-        less = np.minimum(less, room(p, n)).clip(.0004)
-    keep = np.ones(len(t), bool) if deep is None else (far[t] < deep).any(1)
-    inner = Part(p - n * less[:, None], -n, np.tile(spot, (len(p), 1)), part.j[at], part.w[at], t[keep][:, ::-1], part.image, part.name)
-    a, b = edge.T
-    first = np.full(len(p), -1)
-    first[own] = np.arange(len(own))
-    turn = np.stack([p[b], p[a], inner.p[a], inner.p[b]], 1).reshape(-1, 3)
-    i = np.arange(len(edge))[:, None] * 4
-    face = np.concatenate([i + [0, 1, 2], i + [0, 2, 3]])
-    k = np.stack([b, a, a, b], 1).ravel()
-    return together([part, inner.compact(), Part(turn, normals(turn, face, 1e-7), part.uv[first[k]], part.j[at][k], part.w[at][k], face, part.image, part.name)])
-
-
-def together(parts):
-    """Parts with one picture as one."""
-    first = np.cumsum([0] + [len(q.p) for q in parts])
-    join = lambda key: np.concatenate([getattr(q, key) for q in parts])
-    return Part(join('p'), join('n'), join('uv'), join('j'), join('w'), np.concatenate([q.t + o for q, o in zip(parts, first)]), parts[0].image, parts[0].name)
+HOLLOW = .0085                     # how much nearer the jacket's hem comes over the small of the back
 
 
 def lowered(p, j, w, arms, angle):
@@ -190,29 +86,6 @@ def over(part, body, arms, least, most=.012, share=None):
     part.p = p[own]
     part.n = np.where((far[own] > 1e-5)[:, None], normals(part.p, part.t), part.n)
     print(f'  {part.name}: {np.count_nonzero(far > .001)} z {len(p)} punktów odsuniętych od ciała, p95 {np.percentile(far, 95) * 1000:.1f}, najwięcej {far.max() * 1000:.1f} mm przy', p[far.argmax()].round(3))
-
-
-def cut(net, line):
-    """A net (p, j, w, t, uv, anything a point) clipped where `line(p)` is under 0, its new edge on the line."""
-    p, t = net[0], net[3]
-    v = line(p)
-    e, _ = wholebody.edges_of(t)
-    e = e[v[e[:, 0]] * v[e[:, 1]] < 0]
-    a, b = np.abs(v[e[:, 0]]), np.abs(v[e[:, 1]])
-    net = wholebody.split(*net, {tuple(q): float(s) for q, s in zip(e.tolist(), (a / (a + b)).clip(.02, .98))})
-    v = line(net[0])
-    v[len(p):] = 0
-    keep = (v[net[3]] >= -1e-9).all(1)
-    return *net[:3], net[3][keep], net[4][keep], net[5]
-
-
-def clipped(part, line):
-    """The same for a part: its seams stay."""
-    p, j, w, t, uv, n = cut((part.p, part.j, part.w, part.t, part.uv[part.t], part.n), line)
-    corner = np.concatenate([t.reshape(-1, 1), uv.reshape(-1, 2).round(7)], 1)
-    u, back = np.unique(corner, axis=0, return_inverse=True)
-    at = u[:, 0].astype(int)
-    return Part(p[at], n[at] / np.linalg.norm(n[at], axis=1, keepdims=True), u[:, 1:], j[at], w[at], back.reshape(-1, 3), part.image, part.name)
 
 
 def girth(p, t, wide):
@@ -292,8 +165,27 @@ def shirt(front, jacket, trousers, body, arms, net):
     j, w = four(full)
     spot = plain(front, colour_of(front))
     made = Part(p, normals(p, t), np.tile(spot, (len(p), 1)), j, w, t, front.image, front.name)
-    over(made, body, arms, .0012)
-    return lined(made, spot, .0016, .024)
+    over(made, body, arms, OVER_SKIN['bluzka'])
+    return together([lined(made, spot, .0016, .024), *shirt_lines(made)])
+
+
+def shirt_lines(made):
+    """The seams of the shirt's sleeves and hems, and a few folds over its waist."""
+    c = colour_of(made)
+    dark, fold = plain(made, c * .7), plain(made, c * .8)
+    out = [ribbon(made, round_at(made, HEM + .016), SEAM, dark)]
+    own, at = welded(made.p)
+    out += [ribbon(made, made.p[at][row], SEAM, dark) for row in loops(rims(own[made.t])) if len(row) > 7]  # and the line of each edge
+    for s in (-1, 1):
+        out += [ribbon(made, round_at(made, s * x, 0, 40, lambda c: c[:, 0] > 1.1), SEAM, dark) for x in (.158, SLEEVE - .014)]
+        for z, rows in ((-1, FOLDS), (1, FOLDS[1:])):
+            for x0, y0, x1, y1, wide in rows:
+                k = np.linspace(0, 1, 12)
+                x, y = x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - .006 * np.sin(np.pi * k)
+                line = [round_at(made, v, 1, 180) for v in y]
+                q = np.array([r[(r[:, 2] - r[:, 2].mean()) * z > 0] [np.abs(r[(r[:, 2] - r[:, 2].mean()) * z > 0][:, 0] - s * u).argmin()] for r, u in zip(line, x)])
+                out.append(ribbon(made, q, wide * np.sin(np.pi * k) ** .7 + .0002, fold, False))
+    return out
 
 
 def leg_ends(cloth, body, spot):
@@ -314,7 +206,7 @@ def leg_ends(cloth, body, spot):
             middle = (c.min(0) + c.max(0)) / 2
             turn = np.arctan2(c[:, 0] - middle[0], c[:, 1] - middle[1])
             order = np.argsort(turn)
-            r = np.interp(turns, turn[order], np.linalg.norm(c - middle, axis=1)[order], period=2 * np.pi) + OVER_SKIN['spodnie'] + .0008
+            r = np.interp(turns, turn[order], np.linalg.norm(c - middle, axis=1)[order], period=2 * np.pi) + LOOSE['nogawka']
             q.append(np.stack([middle[0] + np.sin(turns) * r, np.full(HEMMED, y), middle[1] + np.cos(turns) * r], 1))
             new = np.arange(HEMMED) + n
             n += HEMMED
@@ -362,6 +254,30 @@ def fork(p):
     return 1 - k[:, None] * [1, 0, 1]
 
 
+def waisted(cloth, body):
+    """The trousers' upper hand's breadth at one distance from the skin all round, and smoothly into today's hips."""
+    cloth = refined(cloth, lambda p: np.where(p[:, 1] > .86, .018, 9.))
+    skin = gaussian_filter1d(girth(body.p, body.t, .25), 1.5, axis=1, mode='wrap') + LOOSE['pas']
+    turn, r = np.arctan2(cloth.p[:, 0], cloth.p[:, 2]), np.hypot(cloth.p[:, 0], cloth.p[:, 2]) + 1e-9
+    at = [(cloth.p[:, 1] - LEVELS[0]) / (LEVELS[1] - LEVELS[0]), np.degrees(turn + np.pi) / 5]
+    band = map_coordinates(np.pad(skin, ((0, 0), (0, 1)), 'wrap'), at, order=1, mode='nearest')
+    k = soft(cloth.p[:, 1], .868, .940)
+    cloth.p = cloth.p * [0, 1, 0] + cloth.p * [1, 0, 1] * (1 + k * (band / r - 1))[:, None]
+    cloth.n = np.where((k > 0)[:, None], normals(cloth.p, cloth.t), cloth.n)
+    return cloth
+
+
+def cloth_lines(cloth):
+    """The line of the trousers' waist and hems, and the seam a little way from each."""
+    c = colour_of(cloth)
+    dark, seam = plain(cloth, c * .4), plain(cloth, c * .55)
+    out = [ribbon(cloth, round_at(cloth, WAIST - EDGE / 2), EDGE, dark), ribbon(cloth, round_at(cloth, WAIST - .028), SEAM, seam)]
+    for s in (-1, 1):
+        half = lambda c: c[:, 0] * s > 0
+        out += [ribbon(cloth, round_at(cloth, LEG_END + EDGE / 2, 1, 40, half), EDGE, dark), ribbon(cloth, round_at(cloth, LEG_END + .014, 1, 40, half), SEAM, seam)]
+    return out
+
+
 def legwear(cloth, pads, body, arms):
     """Today's trousers with a level waist, whole hems and an inside; the pads and the pocket move out with the cloth under them."""
     spot = plain(cloth, colour_of(cloth))
@@ -369,6 +285,7 @@ def legwear(cloth, pads, body, arms):
     main = np.bincount(kind).argmax()
     trousers, pouch = piece(cloth, kind == main), piece(cloth, kind != main)
     trousers = clipped(clipped(trousers, lambda p: p[:, 1] - OPEN_LEG), lambda p: WAIST - p[:, 1])
+    trousers = waisted(trousers, body)
     before = trousers.p.copy()
     trousers = together([trousers, leg_ends(trousers, body, spot)])
     deeper(trousers, body, .004)
@@ -378,7 +295,37 @@ def legwear(cloth, pads, body, arms):
         d, i = cKDTree(before).query(q.p, 4)
         k = 1 / (d + .002)
         q.p = q.p + (shift[i] * (k / k.sum(1, keepdims=True))[..., None]).sum(1)
-    return [together([lined(trousers, spot), pouch]), pads]
+    return [together([lined(trousers, spot), pouch, *cloth_lines(trousers)]), pads]
+
+
+def widened(cuff, body):
+    """The boot's cuff moved out round the calf, so that its inside clears the skin up to its edge; its ribs stay."""
+    side = np.sign(cuff.p[:, 0].mean())
+    levels, turns = np.arange(.180, .2441, .004), np.radians(np.arange(-180, 180, 10.))
+    rows, mids = [], []
+    for y in levels:
+        c, own = (wholebody.slice_at(q.p, q.t, min(y, cap)) for q, cap in ((body, 1), (cuff, cuff.p[:, 1].max() - .002)))
+        c, own = (v[(v[:, 0] * side > 0) & (np.abs(v[:, 0]) < .2)] for v in (c, own))
+        mid = (c.min(0) + c.max(0)) / 2
+        d = np.stack([np.sin(turns), np.cos(turns)], 1)
+        hull = ((c - mid) @ d.T).max(0)
+        a, r = np.arctan2(*(own - mid).T), np.linalg.norm(own - mid, axis=1)
+        apart = np.abs((a[:, None] - turns + np.pi) % (2 * np.pi) - np.pi)
+        inside = np.where(apart < np.radians(12), r[:, None], np.inf).min(0)
+        o = np.argsort(a)
+        inside = np.where(np.isfinite(inside), inside, np.interp(turns, a[o], r[o], period=2 * np.pi))
+        rows.append((hull + LOOSE['sciagacz'] - inside).clip(0))
+        mids.append(mid)
+    need = np.maximum.accumulate(np.array(rows), axis=0)  # a cuff only opens upwards
+    need = np.maximum(need, gaussian_filter1d(need, 1.5, axis=1, mode='wrap'))
+    need *= ((levels - .178) / .024).clip(0, 1)[:, None]
+    mid = np.stack([np.interp(cuff.p[:, 1], levels, np.array(mids)[:, k]) for k in (0, 1)], 1)
+    off = cuff.p[:, [0, 2]] - mid
+    at = [(cuff.p[:, 1] - levels[0]) / .004, np.degrees(np.arctan2(off[:, 0], off[:, 1]) + np.pi) / 10]
+    much = map_coordinates(np.pad(need, ((0, 0), (0, 1)), 'wrap'), at, order=1, mode='nearest')
+    cuff.p[:, [0, 2]] += off / np.linalg.norm(off, axis=1, keepdims=True) * much[:, None]
+    cuff.n = normals(cuff.p, cuff.t)
+    print(f'  ściągacz szerzej o najwyżej {much.max() * 1000:.1f} mm')
 
 
 def boots(shoes, body, arms):
@@ -391,6 +338,8 @@ def boots(shoes, body, arms):
         if high < .05:
             made.append(q)  # the sole with its tread
             continue
+        if low > .1:
+            widened(q, body)
         over(q, body, arms, OVER_SKIN['buty'] + (.0014 if low > .1 else 0))
         made.append(lined(q, plain(q, colour_of(q)), .0026 if low > .1 else .0014, .050))
     return [together(made)]
@@ -404,7 +353,17 @@ def coat(top, kind, marks, body, arms):
     rest = piece(top, ~np.isin(kind, [main, *shirts, *doubled(top, kind, main)]))
     spot = plain(cloth, np.array([34., 30., 41.]))
     over(cloth, body, arms, OVER_SKIN['kurtka'])
-    return [together([lined(cloth, spot, .0030, None), rest]), marks]
+    # Its hem is turned in already: that edge goes a little up, or the dark inside showed under the outside in some places and not in others.
+    own, at = welded(cloth.p)
+    turned = np.isin(own, rims(own[cloth.t])) & (cloth.p[:, 1] < 1.)
+    low = np.median(cloth.p[turned, 1])
+    cloth.p[turned, 1] = low + .003
+    # Over the hollow of the spine it stood off farther than anywhere else, and only there had a broad black line.
+    close = (1 - soft(np.abs(cloth.p[:, 0]), .020, .075)) * (1 - soft(cloth.p[:, 1], low + .020, low + .070)) * (cloth.p[:, 2] > 0)
+    cloth.p[:, 2] -= HOLLOW * close
+    cloth.n = np.where(((cloth.p[:, 1] < low + .004) | (close > 0))[:, None], normals(cloth.p, cloth.t), cloth.n)
+    line = ribbon(cloth, round_at(cloth, low + .0018), EDGE, spot)
+    return [together([lined(cloth, spot, THICK, None), rest, line]), marks]
 
 
 def doubled(top, kind, main):

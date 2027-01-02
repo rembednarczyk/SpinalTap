@@ -97,27 +97,27 @@ E10 i E11 budują ubrania od razu w strefach i warstwach z tego planu. E12 (wszc
 Ponad 10 mm wychodzą: w kurtce pacha z rękawem i tors, w spodniach biodra i kolana. Te strefy E14c ukrywa pod ubraniem w pierwszej kolejności.
 
 ## Spis części i pomiar E14b (02.01)
-Skrypt: `tools/blender/characters/seki/wardrobe.py`. Każda część to osobna siatka w `seki.vrm` (`Bluzka.baked`, `Spodnie.baked`, `Buty.baked`, `Kurtka.baked`) z polami `czesc`, `kolejnosc` i `strefy`. Nie używa ich żaden węzeł, więc gra ich nie rysuje.
+Skrypty: `tools/blender/characters/seki/wardrobe.py` (części) i `sewing.py` (cięcie, brzegi, szwy). Każda część to osobna siatka w `seki.vrm` (`Bluzka.baked`, `Spodnie.baked`, `Buty.baked`, `Kurtka.baked`) z polami `czesc`, `kolejnosc` i `strefy`. Nie używa ich żaden węzeł, więc gra ich nie rysuje.
 
 | Część | Kolejność | Z czego dziś | Czego brakowało, dorysowane |
 |---|---|---|---|
-| bluzka | 10 | trójkąt pod szyją (187 trójkątów) | plecy, boki, krótkie rękawy, dół do 89 cm, podwinięte brzegi |
-| spodnie | 20 | spodnie z naszytą kieszenią, kieszeń lewego uda, ochraniacze kolan z paskami | równy pas na 96,5 cm, nogawki od 23 do 15 cm, krok do 28 mm niżej, bo ciało jest tam niżej niż materiał |
-| buty | 25 | cholewka, ściągacz, podeszwa z bieżnikiem | brzeg i wnętrze cholewki, ściągacz szerszy do 12 mm na samą łydkę |
-| kurtka | 40 | kurtka, wyłogi, kołnierz, zamek, naramiennik, znak na plecach | wnętrze i grubość 3 mm przy szyi, dole i mankietach |
+| bluzka | 10 | trójkąt pod szyją (187 trójkątów) | plecy, boki, krótkie rękawy, dół do 89 cm, podwinięte brzegi, szwy i fałdy przy pasie |
+| spodnie | 20 | spodnie z naszytą kieszenią, kieszeń lewego uda, ochraniacze kolan z paskami | pas na 96,5 cm w równej odległości od ciała, z brzegiem 3 mm i szwem, nogawki od 23 do 15 cm z podwinięciem, krok do 28 mm niżej, bo ciało jest tam niżej niż materiał |
+| buty | 25 | cholewka, ściągacz, podeszwa z bieżnikiem | brzeg i wnętrze cholewki, ściągacz szerszy u góry do 23 mm z tyłu i od zewnątrz, bo łydka jest tam szersza niż but |
+| kurtka | 40 | kurtka, wyłogi, kołnierz, zamek, naramiennik, znak na plecach | wnętrze i grubość 3 mm przy szyi, dole i mankietach, dół z tyłu do 8,5 mm bliżej ciała |
 
 - Kamizelki (30) w tym stroju nie ma. Pas z klamrą i końcówką zostaje warstwą 70. Dwa stare rękawy, które leżą w rękawach kurtki, do części nie weszły.
-- **Plik:** 2,84 → 3,71 MB, KTX2 3,60 → 4,48 MB. Dawne siatki i obrazy są bajt w bajt te same, nowego obrazu nie ma.
+- **Plik:** 2,84 → 3,96 MB, KTX2 3,60 → 4,72 MB. Dawne siatki i obrazy są bajt w bajt te same, nowego obrazu nie ma.
 - **Ile niższa warstwa wychodzi przez wyższą**, udział miejsc ponad 1 mm i największe wyjście. Liczone do najbliższego miejsca materiału, więc pod pachą, w kroku i w bucie wynik jest górną granicą. Naprawa w ruchu należy do E14c.
 
 | Para | spoczynek | chód | bieg | kucanie | siad |
 |---|---|---|---|---|---|
-| ciało, bluzka | 0,0 %, 7 mm | 2,6 %, 18 mm | 2,9 %, 18 mm | 2,5 %, 18 mm | 2,4 %, 17 mm |
-| ciało, spodnie | 2,6 %, 24 mm | 2,6 %, 27 mm | 4,7 %, 33 mm | 15,4 %, 29 mm | 20,8 %, 35 mm |
-| ciało, kurtka | 2,4 %, 21 mm | 8,0 %, 24 mm | 7,7 %, 24 mm | 7,4 %, 23 mm | 8,1 %, 26 mm |
-| bluzka, spodnie | 38,0 %, 8 mm | 40,5 %, 9 mm | 43,9 %, 15 mm | 54,9 %, 17 mm | 57,8 %, 16 mm |
-| bluzka, kurtka | 9,2 %, 20 mm | 17,1 %, 20 mm | 16,8 %, 20 mm | 16,1 %, 20 mm | 15,9 %, 24 mm |
-| spodnie, buty | 10,4 %, 18 mm | 10,4 %, 18 mm | 10,4 %, 18 mm | 10,4 %, 18 mm | 9,9 %, 17 mm |
+| ciało, bluzka | 0,0 %, 8 mm | 2,6 %, 20 mm | 2,9 %, 21 mm | 2,6 %, 17 mm | 2,5 %, 18 mm |
+| ciało, spodnie | 3,1 %, 27 mm | 3,3 %, 32 mm | 6,1 %, 34 mm | 15,8 %, 24 mm | 19,1 %, 35 mm |
+| ciało, kurtka | 1,5 %, 21 mm | 7,5 %, 24 mm | 7,4 %, 24 mm | 7,0 %, 23 mm | 7,9 %, 26 mm |
+| bluzka, spodnie | 47,5 %, 7 mm | 50,7 %, 11 mm | 55,9 %, 16 mm | 65,8 %, 17 mm | 69,9 %, 17 mm |
+| bluzka, kurtka | 14,6 %, 20 mm | 25,1 %, 22 mm | 24,5 %, 22 mm | 24,0 %, 20 mm | 24,7 %, 24 mm |
+| spodnie, buty | 22,6 %, 9 mm | 22,4 %, 9 mm | 22,6 %, 9 mm | 22,1 %, 9 mm | 20,0 %, 9 mm |
 
 Bluzka wpuszczona w spodnie i nogawka w bucie potrzebują kształtu „wciśnięty” z E14c: osobno mają leżeć luźno.
 

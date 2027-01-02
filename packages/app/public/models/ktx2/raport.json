@@ -879,10 +879,10 @@
  },
  {
   "file": "seki.vrm",
-  "sha256": "27b0a044485ad027bb9f1b0b8e83bb8a018d50a0f331aafbf33570ca5cb002cf",
+  "sha256": "d37ceef93cc1c88f17df1feb06fd20e0ca6949c98a0949859458e90f4e0c88f1",
   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
-  "before": 3714196,
-  "after": 4475068,
+  "before": 3955412,
+  "after": 4716288,
   "rgbaMiB": 32,
   "blockMiB": 8,
   "textures": [
