@@ -402,6 +402,13 @@
       "tekst": "const past = e.to - v.vehicle.s + gap;\n  for (const o of live) {\n    if (o === v || o === self",
       "zamiana": "const past = e.to - v.vehicle.s;\n  for (const o of live) {\n    if (o === v || o === self",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wrak na rondzie trzyma",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "if (!by || isWreck(o.vehicle) || !goingRound(o))",
+      "zamiana": "if (!by || !goingRound(o))",
+      "oczekiwanie": "pada"
     }
   ]
 }
