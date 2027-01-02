@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const { chromium, LAUNCH_ARGS } = await import(process.env.ZDJECIA_LIB);
 const WT = "/home/user/SpinalTap/.claude/worktrees/piksele/";
 const src = readFileSync(WT + "packages/engine/src/npr/fewer-pixels.ts", "utf8");
-const part = src.slice(src.indexOf("const FLAT"), src.indexOf("/** The canvas's own size")).replaceAll("export ", "");
+const part = src.slice(src.indexOf("const PAST"), src.indexOf("/** The canvas's own size")).replaceAll("export ", "").replaceAll(" as const", "");
 const T = new Function(part + "; return { ostro: SHARP_FRAGMENT, skala: UPSCALE_FRAGMENT };")();
 const sh = readFileSync(WT + "packages/engine/node_modules/@babylonjs/core/Shaders/sharpen.fragment.js", "utf8");
 T.dzis = sh.slice(sh.indexOf("`") + 1, sh.lastIndexOf("`"));

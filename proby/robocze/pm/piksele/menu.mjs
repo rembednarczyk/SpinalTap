@@ -1,0 +1,10 @@
+import { writeFileSync } from "node:fs";
+const { openGame } = await import(process.env.ZDJECIA_LIB);
+const g = await openGame(process.env.DIST_PO, "touch&quality=high&look=full&traffic=off&piksele=0.6,skala", 22, [900, 405]);
+await g.page.evaluate(() => window.__seki.setPaused(false));
+await g.page.keyboard.press("Tab");
+await new Promise((r) => setTimeout(r, 20000));
+writeFileSync(process.env.OUT + "/menu.png", await g.page.screenshot({ timeout: 60000 }));
+await g.page.keyboard.press("Escape"); await new Promise((r) => setTimeout(r, 12000));
+writeFileSync(process.env.OUT + "/po-menu.png", await g.page.screenshot({ timeout: 60000 }));
+await g.stop();

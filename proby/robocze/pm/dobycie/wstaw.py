@@ -14,12 +14,12 @@ for way,f in [a.split('=') for a in sys.argv[1:]]:
     if 'off' in g: gs+=', off: '+V(R(g['off'],3))
     t=', '.join('[%s, %s]'%(V(unit(a)),V(unit(b))) for a,b in w['turns'])
     new='''  %s: {
-    off: %g, into: %g, ahead: %d,
+    off: %g, into: %g, ahead: %d,%s
     reach: %s,
     grip: { %s },
     carry: %s,
     turns: [%s],
   },
-'''%(way,round(w['off'],2),round(w['into'],2),w['ahead'],half(w['reach']),gs,half(w['carry']),t)
+'''%(way,round(w['off'],2),round(w['into'],2),w['ahead'],''.join(' %s: %g,'%(k,round(w[k],2)) for k in('slides','steady') if k in w),half(w['reach']),gs,half(w['carry']),t)
     m=re.search(r'  %s: \{\n.*?\n  \},\n'%way,s,re.S); s=s[:m.start()]+new+s[m.end():]
 open(P,'w').write(s)

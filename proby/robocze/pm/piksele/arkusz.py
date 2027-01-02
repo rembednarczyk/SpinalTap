@@ -20,3 +20,14 @@ def sheet(kind,rows,out,W=318):
             o.paste(a.resize((W,h-4),Image.NEAREST if c else Image.LANCZOS),(i*(W+2),y))
         y+=h
     o.save(out); print(out,o.size)
+F.update({os.path.basename(x):x for x in glob.glob(P+'zdj2/**/*.png',recursive=True)})
+T='telefon-high'
+W1=[('wycinek 3x: szyld z bliska','deptak',(1800,130,106,70)),('wycinek 3x: szyldy i kable daleko','deptak',(1390,440,106,70)),('wycinek 3x: kable','deptak',(520,270,106,70)),('wycinek 3x: postać i kreska','deptak',(500,680,106,70)),
+ ('wycinek 3x: Rynek w deszczu','rynek',(1420,470,106,70)),('wycinek 3x: Rynek w południe','poludnie',(880,520,106,70)),('wycinek 3x: cienki płot','jazda',(300,440,106,70)),('wycinek 3x: twarz z 3 m','twarz',(1115,385,106,106))]
+W0=[('deptak nocą','deptak',None),('Rynek nocą w deszczu','rynek',None),('Rynek w południe','poludnie',None),('jazda nocą','jazda',None),('twarz Seki z 3 m','twarz',None)]
+if __name__=='__main__':
+    if len(sys.argv)>1: sheet(T,W1,P+'lok/w1.png')
+    else:
+        sheet(T,W0+W1,P+'ark1.png')
+        sheet('telefon-low',[(a+' (low)',b,c) for a,b,c in W0[:3]]+[(a+' (low)',b,c) for a,b,c in (W1[0],W1[1],W1[3],W1[5])],P+'ark2-low.png')
+        sheet('komputer-high',[('komputer 1600x900, deptak','deptak',None),('wycinek 3x: szyld','deptak',(1190,90,106,70)),('wycinek 3x: kable','deptak',(300,230,106,70))],P+'ark3-komputer.png')
