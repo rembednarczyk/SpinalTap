@@ -22,6 +22,7 @@ import neckline  # noqa: E402
 import sewing  # noqa: E402
 import wardrobe  # noqa: E402
 import wholebody  # noqa: E402
+import zones  # noqa: E402
 from model import BODY, Figure, Part, normals, pieces  # noqa: E402
 
 FILE = os.path.join(wholebody.MODELS, 'seki.vrm')
@@ -135,6 +136,7 @@ class Worn(unittest.TestCase):
                 self.assertEqual(start, first)
                 first += size
             self.assertEqual(first, len(q.t))
+            self.assertEqual(zones.runs(zones.of(q.p[q.t].mean(1))), q.extras['strefy'])  # each run holds the triangles of its zone
             np.testing.assert_allclose(q.w.sum(1), 1, atol=1e-6)
         cloth = split_up(got[0])[0]
         self.assertEqual(len(sewing.rims(sewing.welded(cloth.p)[0][cloth.t])) == 0, name == 'kurtka')  # only the jacket is lined all over
