@@ -146,8 +146,13 @@ describe("a dressed character's geometry", () => {
       const [a, b] = [figureShape(now, pose), figureShape(before, pose)];
       expect(a.parts.map((p) => p.name)).toEqual(b.parts.map((p) => p.name));
       a.parts.forEach((p, i) => expect(p.normals, `${pose} ${p.name}`).toEqual(b.parts[i]!.normals));
-      // Turned with the head on screen, not as the file has them.
-      if (pose === "posed") expect(a.parts.find((p) => p.name.startsWith("Face"))!.normals).not.toEqual(figureShape(now, "bind").parts.find((p) => p.name.startsWith("Face"))!.normals);
+      if (pose === "posed") {
+        // Turned by the bones, as what is drawn.
+        const mesh = before.model.meshes.find((m) => m.name === `${before.model.prefix}${b.parts[0]!.name}`)!, first = mesh.getIndices()![0]!;
+        const drawn = Vector3.TransformNormal(Vector3.FromArray(mesh.getNormalsData(true, true)!, 3 * first), mesh.getWorldMatrix()).normalize();
+        expect([...b.parts[0]!.normals.slice(0, 3)]).toEqual(drawn.asArray().map((v) => expect.closeTo(v, 5)));
+        expect(Math.abs(drawn.x - mesh.getVerticesData("normal")![3 * first]!)).toBeGreaterThan(1e-4);
+      }
     }
   });
 });

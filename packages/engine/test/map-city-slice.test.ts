@@ -136,6 +136,9 @@ describe("the map city's cells in a slice of the frame (ADR-0115 commit 5)", () 
     expect(w.city.waiting).toBe(marked);
     w.settle(KANAL);
     expect(w.city.waiting).toBe(0);
+    // And a cell touched since the last flush, before the next one.
+    [...w.cells.values()][0]!.dirty = true;
+    expect(w.city.waiting).toBe(1);
     w.scene.dispose();
   });
 });

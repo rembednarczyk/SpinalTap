@@ -60,6 +60,8 @@ describe("scanner highlight (ADR-0030)", () => {
     expect(line(COAT_OUTLINE_WIDTH, "importedCoat", false)).toBeCloseTo(0.0048, 9);
     // As wide as the sheet's line, and not one: a coat's is drawn from afar too.
     expect(line(COAT_OUTLINE_WIDTH, "importedCharacter", false)).toBe(COAT_OUTLINE_WIDTH);
+    // An outline a model was given by the manifest is no line of the sheet either.
+    expect(line(0.006, "importedCharacter", false)).toBeCloseTo(0.0096, 9);
     expect([COAT_OUTLINE_WIDTH, 0.0199].map((w) => line(w, "importedCoat", true))).toEqual([expect.closeTo(0.044, 9), expect.closeTo(0.044, 9)]);
     expect(line(0.021, "importedCoat", true)).toBeCloseTo(0.0462, 9);
     scene.dispose();
