@@ -36,6 +36,8 @@ export const LANTERN_LOOK = {
   /** By day the glass of a lamp that is out, of its light at night; how much brighter its middle is than its edge. */
   day: 0.8,
   noon: 0.55,
+  /** And so much brighter yet turquoise and violet, with more blue than red: against a grey sky their glass was dark. */
+  cool: 0.2,
 } as const;
 
 const L = LANTERN_LOOK;
@@ -74,7 +76,7 @@ vec4 lanternGlass(vec3 hue, vec2 uv, float px, float facing, float lamp) {
   float belt = 0.5 + 0.5 * (1.0 - smoothstep(0.1, 1.0, abs(uv.y * 2.0 - 1.0)));
   float heart = belt * belt * (1.0 - 0.4 * smoothstep(0.1, 0.5, length(uv - vec2(0.5, 0.42))));
   heart = mix(heart, ${f(L.mean)}, ${past(L.flat, "dist")});
-  vec3 own = hue * mix(${f(L.edge)}, ${f(L.ember.edge)}, ember) * (1.0 + ${f(L.noon)} * heart * (1.0 - lamp));
+  vec3 own = hue * mix(${f(L.edge)}, ${f(L.ember.edge)}, ember) * (1.0 + ${f(L.noon)} * heart * (1.0 - lamp)) * (1.0 + ${f(L.cool)} * (1.0 - step(hue.b, hue.r)) * (1.0 - lamp));
   vec3 lit = mix(own, mix(hue, ${vec3(L.cream)}, ${f(L.white)} * mix(1.0, ${f(L.ember.white)}, ember)) * ${f(L.heart)}, heart * lamp);
   return vec4(mix(hue * ${f(L.rim)} * lamp, lit, glass), mix(${f(L.day)}, 1.0, lamp));
 }

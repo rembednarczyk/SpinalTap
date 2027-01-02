@@ -23,8 +23,8 @@ export const LANTERN = { wide: 0.23, high: 0.31, hang: 0.27, first: 0.8, every: 
 /** How far a cable sags: this much, and this share of its length. */
 export const LINE_SAG = { least: 0.35, share: 0.035 } as const;
 
-/** A cable: its northern hook and its southern one on their walls (world x, y, z), the colour of its lanterns (null: a bare one), and which way either wall looks (degrees from +x to +z). */
-type Line = readonly [ax: number, ay: number, az: number, bx: number, by: number, bz: number, color: number | null, aFaces: number, bFaces: number];
+/** A cable: its northern hook and its southern one on their walls (world x, y, z), the colour of its lanterns (null: a bare one), and which way either wall looks (degrees from +x to +z); where its first lantern hangs, if not at `LANTERN.first`. */
+type Line = readonly [ax: number, ay: number, az: number, bx: number, by: number, bz: number, color: number | null, aFaces: number, bFaces: number, first?: number];
 
 /** The mast before the church the last fan is tied to: its place, its foot and its top (world y), its thickness (m). */
 export const LANTERN_MAST = { x: 394.82, z: -89.86, foot: -0.1, top: 9.45, wide: 0.18 } as const;
@@ -58,7 +58,7 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
     [288.32, 8.76, -67, 296.43, 8.7, -91.87, 2, -104.6, 77.9],
   ] },
   { x: 296, cables: [
-    [296.77, 7.08, -69.35, 295.94, 5.5, -91.77, 0, -105.9, 77.9],
+    [296.77, 7.08, -69.35, 295.94, 5.5, -91.77, 0, -105.9, 77.9, 1.575],
     [297.01, 7.48, -69.42, 299.37, 5.91, -92.5, 3, -105.9, 77.9],
     [299.65, 7.86, -70.17, 304.01, 6.84, -93.5, 2, -105.9, 77.9],
   ] },
@@ -82,7 +82,7 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
     [323.18, 5.8, -72.5, 331.15, 6.77, -95.32, null, -90, 80.2],
   ] },
   { x: 333, cables: [
-    [331.99, 6.44, -71.92, 329.08, 6.2, -94.97, 0, -86.8, 80.2],
+    [331.99, 6.44, -71.92, 329.08, 6.2, -94.97, 0, -86.8, 80.2, 1.2],
     [332.2, 6, -71.91, 332.77, 6.01, -95.61, 3, -86.8, 80.2],
     [332.24, 5.64, -71.91, 343.31, 6.23, -98.52, 2, -86.8, 76.2],
     [332.65, 5.3, -71.89, 346.12, 5.46, -99.22, null, -86.8, 76.2],
@@ -125,11 +125,13 @@ const tip = ({ at, n }: LineHook): Vec => ({ x: at.x + n.x * HOOK.reach, y: at.y
 /** A cable of a fan, as every other over the streets (`SpanCable`), from its one hook's ear to the other's. */
 export interface LineCable extends SpanCable {
   readonly hooks: readonly [LineHook, LineHook];
+  /** From its northern hook to its first lantern (m): a lantern hung before the mural's face from the east, another before a house's board (G-2223). */
+  readonly first: number;
 }
-export const lineCable = ([ax, ay, az, bx, by, bz, color, aFaces, bFaces]: Line): LineCable => {
+export const lineCable = ([ax, ay, az, bx, by, bz, color, aFaces, bFaces, first = LANTERN.first]: Line): LineCable => {
   const hooks = [hookAt(ax, ay, az, aFaces), hookAt(bx, by, bz, bFaces)] as const;
   const [a, b] = [tip(hooks[0]), tip(hooks[1])];
-  return { a, b, sag: LINE_SAG.least + LINE_SAG.share * Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), lanterns: color === null ? null : LANTERN_COLORS[color]!, hooks };
+  return { a, b, sag: LINE_SAG.least + LINE_SAG.share * Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), lanterns: color === null ? null : LANTERN_COLORS[color]!, hooks, first };
 };
 
 /** All of them, once. */
@@ -138,13 +140,13 @@ export const STREET_CABLES: readonly LineCable[] = LANTERN_FANS.flatMap((f) => f
 /** Steps a cable's length is measured in. */
 const MEASURED = 60;
 /** The middles of the lanterns on a fixed cable, at even steps along it. */
-export const lanternSpots = (c: SpanCable): Vec[] => {
+export const lanternSpots = (c: SpanCable & { readonly first?: number }): Vec[] => {
   if (c.lanterns === null) return [];
   const at = Array.from({ length: MEASURED + 1 }, (_, i) => cablePoint(c, i / MEASURED));
   const run = [0];
   for (let i = 1; i <= MEASURED; i++) run.push(run[i - 1]! + Math.hypot(at[i]!.x - at[i - 1]!.x, at[i]!.y - at[i - 1]!.y, at[i]!.z - at[i - 1]!.z));
   const out: Vec[] = [];
-  for (let s: number = LANTERN.first, i = 1; s <= run[MEASURED]! - LANTERN.last; s += LANTERN.every) {
+  for (let s: number = c.first ?? LANTERN.first, i = 1; s <= run[MEASURED]! - LANTERN.last; s += LANTERN.every) {
     while (run[i]! < s) i++;
     const p = cablePoint(c, (i - 1 + (s - run[i - 1]!) / (run[i]! - run[i - 1]!)) / MEASURED);
     out.push({ x: p.x, y: p.y - LANTERN.hang, z: p.z });

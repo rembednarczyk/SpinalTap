@@ -41,8 +41,8 @@ describe("a lantern's glass by the distance (ADR-0143 P3b-3)", () => {
     expect(flat(20.5)).toBeGreaterThan(0.005);
     expect(flat(22.1)).toBeLessThan(0.004);
     expect(edge(16)).toBeGreaterThan(edge(10.9) * 1.5);
-    // 92%: by day, at 40 m, of half the colour with 55% by half its heart.
-    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.1173, 0.3519, 0.5865, 0.8].map((v) => expect.closeTo(v, 4)));
+    // 92%: by day, at 40 m, of half the colour with 55% by half its heart, and a cold one a fifth more.
+    expect(pane(HUE, MID, 40, 1, 0)).toEqual([0.14076, 0.42228, 0.7038, 0.8].map((v) => expect.closeTo(v, 4)));
   });
 
   it("is dimmer on the panes seen aslant, from 72% at a fifth to whole at nine tenths, only where it has no frame", () => {

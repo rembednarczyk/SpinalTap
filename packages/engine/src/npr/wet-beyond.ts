@@ -4,11 +4,12 @@ import { NEON_SAMPLER } from "./neon-look";
 /** Past the top of the picture (ADR-0143, G-2152): as the eye looks down, what the wet street mirrors leaves the picture `wet-mirror.ts` marches in. */
 
 /**
- * What hangs over the street past the edge of the picture, the lanterns and the curtains' rods: strokes towards the eye in the colour the grid has at two of their heights (m) where the mirrored ray goes
- * through, `strong` at the most and half of it where the grid's light is `half`; `grey` of what its three colours share is taken out, or many lanterns together would be white. As of lights far off,
- * so `many` to a radian and so `long` (to a doubling of the way from the eye), from and to which roll on.
+ * What hangs over the street past the edge of the picture, the lanterns and the curtains' rods: blunt strokes of the brush towards the eye, `turn` of them side by side all round it and `long` one behind another
+ * from the horizon to the eye's feet, of a like height in the picture near and far, each row its own. Each has its own width (`wide`, half of it, of its place), its edges go out over `soft` of it (across, along) and are ragged by `torn`, and its own colour:
+ * the grid's at a height (m) and so far to a side (`aside`, m) of where the mirrored ray goes through as chance has it, or neighbours would be alike. From the roll `from` on there is one, `strong` at the most and half of it where the grid's light is `half`;
+ * `grey` of what its three colours share is taken out, or many lanterns together would be white. Over `side` of the picture's width by either side they go down to so much.
  */
-export const WET_BEYOND = { high: [5.8, 7.6], many: 95, long: 2.2, from: [0.54, 0.74], strong: 2, half: 0.14, grey: 0.9 } as const;
+export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [8, 13.5], wide: [0.28, 0.54], soft: [0.24, 0.28], torn: 0.3, from: 0.12, strong: 2.1, half: 0.06, grey: 0.9, side: [0.2, 0.55] } as const;
 /** How surely the edge of the picture shows the front a ray meets past it: `aside` from where the ray went out, of the picture's width, all of it up to the first and none from the second on, and `over` its height. */
 export const WET_SURE = { aside: [0.004, 0.02], over: [0.96, 0.99] } as const;
 
@@ -16,16 +17,24 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Nu
 const B = WET_BEYOND;
 const F = NEON_FIELD;
 
-/** The strokes of what hangs over the street where the picture does not hold it, linear; `look` the way the eye looks over the ground, `away` how far off the street is. */
+/** The strokes of what hangs over the street where the picture does not hold it, linear; `look` the way the eye looks over the ground, `down` how steeply (its sine), `roll` the band's and `fine` the stone's own. */
 export const WET_BEYOND_GLSL = /* glsl */ `
-vec3 wetBeyond(vec3 p, vec3 r, vec2 look, float away, float roll) {
-  vec3 cell = vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)});
-  vec2 at = vec2(atan(look.y, look.x) * ${f(B.many)}, log2(away) * ${f(B.long)});
-  vec3 a = texture(${NEON_SAMPLER}, (p + r * (${f(B.high[0])} / r.y)) * cell).rgb;
-  vec3 b = texture(${NEON_SAMPLER}, (p + r * (${f(B.high[1])} / r.y)) * cell).rgb;
-  vec3 c = mix(a * a, b * b, wetNoise(at * 0.5 + 31.0)) * ${f(F.most)};
-  float top = max(c.r, max(c.g, c.b));
-  return (c - ${f(B.grey)} * min(c.r, min(c.g, c.b))) / (top + ${f(B.half)}) * ${f(B.strong)} * smoothstep(${B.from.map(f).join(", ")}, wetNoise(at)) * (0.7 + 0.5 * roll);
+vec3 wetBeyond(vec3 p, vec3 r, vec2 look, float down, float roll, float fine) {
+  float across = atan(look.y, look.x) * ${f(B.turn / (2 * Math.PI))};
+  float i = mod(floor(across), ${f(B.turn)});
+  float its = wetHash(vec2(i, 3.0));
+  float along = down * mix(${B.long.map(f).join(", ")}, its) + 31.0 * its;
+  float j = floor(along);
+  vec3 own = vec3(wetHash(vec2(i, j + 17.0)), wetHash(vec2(i + 211.0, j + 59.0)), wetHash(vec2(i + 401.0, j + 103.0)));
+  vec2 in2 = vec2(across - floor(across), along - j);
+  float much = smoothstep(0.0, ${f(B.soft[0])}, mix(${B.wide.map(f).join(", ")}, own.z) - abs(in2.x - 0.5) + (fine - 0.5) * ${f(B.torn)}) * smoothstep(0.0, ${f(B.soft[1])}, min(in2.y, 1.0 - in2.y))
+    * smoothstep(${f(B.from)}, 1.0, own.x) * (0.7 + 0.5 * roll) * mix(${f(B.side[1])}, 1.0, smoothstep(0.0, ${f(B.side[0])}, min(vUV.x, 1.0 - vUV.x)));
+  if (much <= 0.0) return vec3(0.0);
+  vec3 up = p + r * (mix(${B.high.map(f).join(", ")}, fract(own.x * 7.0)) / r.y);
+  up.xz += (own.yz - 0.5) * ${f(2 * B.aside)};
+  vec3 c = texture(${NEON_SAMPLER}, up * vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)})).rgb;
+  c *= c * ${f(F.most)};
+  return (c - ${f(B.grey)} * min(c.r, min(c.g, c.b))) / (max(c.r, max(c.g, c.b)) + ${f(B.half)}) * ${f(B.strong)} * much;
 }
 `;
 

@@ -77,7 +77,7 @@ export const WET_MIRROR_LOOK = {
    * `front` metres over the street, or its panes would leave the street as the eye looks down; only as far as it is `sure` (`wet-beyond.ts`): the ray meets it no farther aside from
    * where the edge shows it than that share of the picture's width, and over the edge. A cable crossing the edge or a wall seen aslant left slanting shreds on the street.
    */
-  edge: [0.08, 0.15],
+  edge: [0.08, 0.22],
   front: [2.5, 3.3],
   /** The circle of a street lamp's light, over what is mirrored: its radius (m) and over how much of it its edge goes out, how much brighter than the stone beside it, its colour and how much of the stone's own goes over to it. */
   circle: { radius: 2.25, edge: 0.4, under: [3, 3.4], more: 0.075, inner: 0.7, color: "#ffbe72", own: 0.8 },
@@ -409,7 +409,7 @@ ${wetFrontGlsl(L.front[1])}  if (hit < 0.0) {
   vec2 edge = smoothstep(vec2(0.0), vec2(${f(L.edge[0])}), vec2(min(uv.x, 1.0 - uv.x), uv.y));
   float shown = edge.x * edge.y * max(smoothstep(0.0, ${f(L.edge[1])}, 1.0 - uv.y), sure * (1.0 - smoothstep(${f(L.front[0])}, ${f(L.front[1])}, hit * r.y)));
   held *= shown;
-${grid ? "  if (shown < 1.0) none += wetBeyond(p, r, look, away, roll) * (1.0 - shown) * sky.a;\n" : ""}  vec3 light = none;
+${grid ? "  if (shown < 1.0) none += wetBeyond(p, r, look, (eye.y - p.y) / away, roll, fine) * (1.0 - shown) * sky.a;\n" : ""}  vec3 light = none;
   if (held > 0.0) {
     float drawn = mix(${f(L.drawn.stone)} + ${f(L.drawn.more)} * clamp(hit / 30.0, 0.0, 1.0), ${f(L.drawn.water)}, water);
     vec3 sum = vec3(0.0);

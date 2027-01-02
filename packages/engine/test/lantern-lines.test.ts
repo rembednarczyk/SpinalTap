@@ -54,8 +54,9 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
     expect([LINE_SAG.least, LINE_SAG.share]).toEqual([0.35, 0.035]);
   });
 
-  it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
+  it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook but on two cables, which hang clear of the mural and of CEBULARZ so, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
     expect([LANTERN.wide, LANTERN.high]).toEqual([0.23, 0.31]);
+    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 ? [] : [[i, c.first]]))).toEqual([[14, 1.575], [29, 1.2]]);
     let all = 0;
     for (const c of STREET_CABLES) {
       const spots = lanternSpots(c);
@@ -70,7 +71,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
         expect(line[best]!.y - s.y).toBeCloseTo(0.27, 2);
         return run[best]!;
       });
-      at.forEach((s, i) => expect(s).toBeCloseTo(0.8 + 1.55 * i, 1));
+      at.forEach((s, i) => expect(s).toBeCloseTo(c.first + 1.55 * i, 1));
       const left = total - at.at(-1)!;
       expect(left).toBeGreaterThan(0.6 - 0.02);
       expect(left).toBeLessThan(0.6 + 1.55 + 0.02);
