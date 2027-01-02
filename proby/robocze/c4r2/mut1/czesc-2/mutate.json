@@ -1,0 +1,865 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f7dae39a31063c1318e1cce44ec5854bd6838d55",
+ "baseline": {
+  "files": 13,
+  "tests": 142,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "exposure 5 w górę",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 138,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/sheet-colour-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-colour-pixel.test.ts > the light fills with the sky's: 63% of the paint at a fifth of it, 92% at a half: AssertionError: expected 0.950212931632136 to be close to 0.632, received difference is 0.31821293163213604, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "9ef308db058a94c6"
+  },
+  {
+   "name": "biel 0,05 w górę 0,14",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 52,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/sheet-colour-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-colour-pixel.test.ts > the paint of two whites in the day, 0.80 and 0.88, is two different whites, neither of them full: AssertionError: expected 0.9993633997596425 to be close to 0.983, received difference is 0.016363399759642516, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "c2aa2ea426c03589"
+  },
+  {
+   "name": "mapa cienia z pliku zwolniona",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 63,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/sheet-links.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-links.test.ts > the maps of shade painted into a file are read by its material and kept, and freed unread in the shading from before: AssertionError: expected { kept: [ true, false ], …(2) } to deeply equal { kept: [ true, true ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "cb647d03b2af10ef"
+  },
+  {
+   "name": "mapy cienia osobno także w dawnym",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 103,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/sheet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-wiring.test.ts > the renderer keeps the figures' shadow apart from the city's in the sheet, and the two in one map without it: AssertionError: expected [ true, true, true ] to deeply equal [ true, true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "9e013e0423bb8ae1"
+  },
+  {
+   "name": "krzywa filmu liczona zawsze",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 67,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/sheet-colour-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-colour-pixel.test.ts > the price of a pixel has the film's curve only on a file painted for it, and the light from behind only on an edge: AssertionError: expected 0 to be greater than 80"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "600ec14113bc2b38"
+  },
+  {
+   "name": "mapa zapisana w pliku kilka razy",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 67,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/sheet-links.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-links.test.ts > the maps of shade made for a head go with its file: AssertionError: expected 6 to be 2 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "9b75f0e8171aff18"
+  },
+  {
+   "name": "low: kontur gaśnie bliżej",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 120,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines of a figure farther off go out nearer on low: whole from 0.55 of a pixel, gone at 0.4: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "0db39098080212a4"
+  },
+  {
+   "name": "niewidoczny kontur dalej rysowany",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 76,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines of a figure farther off are there from two metres, not drawn at all from twenty, and back as the eye comes back: AssertionError: expected [ +0 ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "4b6e7c8c0f4608d3"
+  },
+  {
+   "name": "kawałek także za ekranem ładowania",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 105,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-pace-wiring.test.ts > the renderer's time for the files of characters is half a slice of a frame in play, and has no end behind the loading screen or in a game stepped by hand: AssertionError: expected [ 4, 4, 4, 4 ] to deeply equal [ 4, 10, Infinity, Infinity ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "6b5b2915c49847c3"
+  },
+  {
+   "name": "outline.ts:79 warunek",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 76,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines of a figure farther off go out nearer on low: whole from 0.55 of a pixel, gone at 0.4: AssertionError: expected [ 1, 1 ] to deeply equal [ 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "b80beecd373f724a"
+  },
+  {
+   "name": "babylon-renderer.ts:224 argument",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 59,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/sheet-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-wiring.test.ts > the renderer in low has a shadow of 1024 and a street that mirrors itself only without a line: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "94fd67a3d28d062a"
+  },
+  {
+   "name": "frame-work.ts:33 wywołanie",
+   "file": "packages/engine/src/renderer/frame-work.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 142,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/frame-work.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-work.test.ts > the work of files over the frames takes a slice of each frame in play, one file after another, and is ready only once all of it is done: AssertionError: expected [ +0, [] ] to deeply equal [ 4, [] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "c8861c562700a67c"
+  },
+  {
+   "name": "head-form.ts:88 argument",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 124,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/sheet-head.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-head.test.ts > the egg of a head makes the normals of a loose strip a hundredth as long and leaves a closed body its own: AssertionError: expected [ 0.009999999776482582, …(3) ] to deeply equal [ 1, 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "741e0efd79c61871"
+  },
+  {
+   "name": "model-library.ts:175 warunek",
+   "file": "packages/engine/src/renderer/model-library.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 13,
+    "tests": 142,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-colour-pixel.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/app/test/game-renderer.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/character-textures.test.ts",
+    "tools/character-preview/test/args.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/frame-work.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts"
+   ],
+   "key": "daf5c4a77c0c0feb"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Nowe cieniowanie postaci u gracza (ADR-0142 C4): liczby koloru, które przeżywały kontrolę, osiem podłączeń z G-2379, lalka z G-2378 i domyślna wartość silnika; kontur gasnący z odległością i praca plików po kawałku na klatkę",
+  "mutacje": [
+   {
+    "nazwa": "exposure 5 w górę",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "exposure: 5,",
+    "zamiana": "exposure: 15,",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "biel 0,05 w górę 0,14",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "white: 0.05 }",
+    "zamiana": "white: 0.14 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa cienia z pliku zwolniona",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "if (source.shade && materials.sheet) read.add",
+    "zamiana": "if (false && source.shade) read.add",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapy cienia osobno także w dawnym",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "tier.shadowMap, this.materials.sheet)",
+    "zamiana": "tier.shadowMap, true)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "krzywa filmu liczona zawsze",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "  if (sheetFilm <= 0.0) return c;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa zapisana w pliku kilka razy",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "...new Set(shades.values())",
+    "zamiana": "...shades.values()",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "low: kontur gaśnie bliżej",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "whole: 0.55, gone: 0.4 }",
+    "zamiana": "whole: 0.55, gone: 0.52 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "niewidoczny kontur dalej rysowany",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "    if (wide === 0) return;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kawałek także za ekranem ładowania",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "this.loading.pace === \"play\" ? build.slice / 2 : Infinity",
+    "zamiana": "Math.min(build.slice / 2, 4)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ]
+   },
+   {
+    "nazwa": "outline.ts:79 warunek",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "  const { whole, gone } = inked ? LINE_PX.inked : LINE_PX.low;",
+    "zamiana": "  const { whole, gone } = true ? LINE_PX.inked : LINE_PX.low;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/npr/outline.ts:79 inked → true",
+     "symbol": "lineShare"
+    }
+   },
+   {
+    "nazwa": "babylon-renderer.ts:224 argument",
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "tier.lineArt",
+    "zamiana": "!tier.lineArt",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/babylon-renderer.ts:224 tier.lineArt → !tier.lineArt",
+     "symbol": "BabylonRenderer"
+    }
+   },
+   {
+    "nazwa": "frame-work.ts:33 wywołanie",
+    "plik": "packages/engine/src/renderer/frame-work.ts",
+    "tekst": "this.jobs.push({ step });",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/frame-work.ts:33 this.jobs.push({ step }); → (usunięte)",
+     "symbol": "FrameWork"
+    }
+   },
+   {
+    "nazwa": "head-form.ts:88 argument",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "    named.set(i, known);",
+    "zamiana": "    named.set(0, known);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/head-form.ts:88 i → 0",
+     "symbol": "flatSteps"
+    }
+   },
+   {
+    "nazwa": "model-library.ts:175 warunek",
+    "plik": "packages/engine/src/renderer/model-library.ts",
+    "tekst": "export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false, shades = materials.sheet ? drain(headSteps(container)) : null): void => {",
+    "zamiana": "export const convertModelMaterials = (container: AssetContainer, materials: ToonMaterials, preset: PresetName, vertexColors = true, hung: ReadonlyMap<string, PresetName> = new Map(), film = false, shades = true ? drain(headSteps(container)) : null): void => {",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-colour-pixel.test.ts",
+     "packages/engine/test/sheet-links.test.ts",
+     "packages/engine/test/sheet-wiring.test.ts",
+     "packages/engine/test/sheet-head.test.ts",
+     "packages/engine/test/sheet-cast.test.ts",
+     "packages/app/test/game-renderer.test.ts",
+     "packages/app/test/boot-params.test.ts",
+     "packages/app/test/character-textures.test.ts",
+     "tools/character-preview/test/args.test.ts",
+     "packages/engine/test/sheet-outline.test.ts",
+     "packages/engine/test/frame-work.test.ts",
+     "packages/engine/test/model-loader.test.ts",
+     "packages/engine/test/start-pace-wiring.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/model-library.ts:175 materials.sheet → true",
+     "symbol": "convertModelMaterials"
+    }
+   }
+  ]
+ }
+}

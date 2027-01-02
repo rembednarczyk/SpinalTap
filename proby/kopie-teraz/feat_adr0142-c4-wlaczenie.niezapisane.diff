@@ -1,0 +1,58 @@
+diff --git a/docs/mutacje/adr0142-c4.json b/docs/mutacje/adr0142-c4.json
+index 003304a95..7e51a9eb0 100644
+--- a/docs/mutacje/adr0142-c4.json
++++ b/docs/mutacje/adr0142-c4.json
+@@ -386,7 +386,7 @@
+    "nazwa": "błąd pracy nie wraca do pliku",
+    "plik": "packages/engine/src/renderer/frame-work.ts",
+    "tekst": "          failed(e);\n",
+-   "zamiana": ""
++   "zamiana": "          done(undefined as never);\n"
+   },
+   {
+    "nazwa": "plik w grze liczony jednym ciągiem",
+@@ -411,6 +411,12 @@
+    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+    "tekst": "this.loading.pace === \"play\" ? build.slice / 2 : Infinity",
+    "zamiana": "Math.min(build.slice / 2, 4)"
++  },
++  {
++   "nazwa": "dawne cieniowanie też przerabia głowy",
++   "plik": "packages/engine/src/renderer/model-library.ts",
++   "tekst": "shades = materials.sheet ? drain",
++   "zamiana": "shades = true ? drain"
+   }
+  ]
+ }
+diff --git a/packages/engine/test/sheet-head.test.ts b/packages/engine/test/sheet-head.test.ts
+index 2c41c303f..f9297ed18 100644
+--- a/packages/engine/test/sheet-head.test.ts
++++ b/packages/engine/test/sheet-head.test.ts
+@@ -4,7 +4,8 @@ import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
+ import { describe, expect, it } from "vitest";
+ import { type Mesh, MeshClass, Scene, VertexBuffer, VertexData } from "../src/babylon";
+ import { FrameWork } from "../src/renderer/frame-work";
+-import { headSteps } from "../src/renderer/model-library";
++import { ToonMaterials } from "../src/npr/toon-material";
++import { convertModelMaterials, headSteps } from "../src/renderer/model-library";
+ import { type Surface, bakeShade, drawLips, fringeShades } from "../src/renderer/fringe-shade";
+ import { flattenSheets, headForm, headNormals, neckNormals, roundHeads } from "../src/renderer/head-form";
+ 
+@@ -163,6 +164,17 @@ describe("a file's heads", () => {
+     });
+   });
+ 
++  it("keep their own normals in the shading from before", () => {
++    const normalsIn = (sheet: boolean) => {
++      const container = fileOf(head), face = container.meshes[0]!;
++      convertModelMaterials(container, new ToonMaterials(container.scene, undefined, null, undefined, true, sheet), "importedCharacter");
++      return Array.from(face.getVerticesData(VertexBuffer.NormalKind)!);
++    };
++    const own = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
++    expect(normalsIn(false)).toEqual(own);
++    expect(normalsIn(true)).not.toEqual(own);
++  });
++
+   it("have the lips' line in the face's map where a mouth begins, and none without one", () => {
+     const drawn = (parts: typeof head) => {
+       const container = fileOf(parts);

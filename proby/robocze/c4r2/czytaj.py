@@ -1,6 +1,6 @@
 import json,glob,sys,statistics as st,collections
 d=collections.defaultdict(lambda: collections.defaultdict(list))
-for f in sorted(glob.glob(sys.argv[1]+'/skrypty/*/*.json')):
+for f in sorted(glob.glob(sys.argv[1]+'/skrypty/*/koszt-*.json')):
     n=f.split('/')[-1].replace('.json','').replace('koszt-','').rstrip('123').rstrip('-')
     for r in json.load(open(f)): d[n][r['jak']].append(r)
 for n,v in d.items():
