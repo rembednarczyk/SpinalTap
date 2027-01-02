@@ -193,10 +193,8 @@ export class FewerPixelsPass {
     };
     // The scanner's pass and a rebuilt grading put themselves at the end of the chain: this one goes behind them.
     scene.onBeforeRenderObservable.add(() => {
-      const chain = camera._postProcesses;
-      let end = chain.length - 1;
-      while (end > 0 && !chain[end]) end--;
-      if (chain[end] === pass) return;
+      // A pass taken off leaves its slot empty.
+      if (camera._postProcesses.findLast((p) => p !== null) === pass) return;
       camera.detachPostProcess(pass);
       camera.attachPostProcess(pass);
     });
