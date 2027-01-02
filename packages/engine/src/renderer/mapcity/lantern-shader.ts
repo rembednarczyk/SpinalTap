@@ -19,7 +19,7 @@ export const LANTERN_LOOK = {
   /** The frame's own light at night, of the lantern's colour. */
   rim: 0.12,
   /** From where to where (m) its frame goes over to light, a dark line there a pixel wide that would flash: how bright its panes are then. */
-  frameless: [8, 17],
+  frameless: [11, 22],
   even: 0.92,
   /** A pane seen aslant is this much of one seen straight, so its corners still tell without the frame. */
   aslant: 0.72,
@@ -32,10 +32,10 @@ export const LANTERN_LOOK = {
   heart: 1.2,
   edge: 0.5,
   /** Vermilion, the one colour with little green and less blue, would go coral in cream: this share of the cream, and its own edge. */
-  ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 },
+  ember: { green: 0.4, blue: 0.2, white: 0.65, edge: 0.72 },
   /** By day the glass of a lamp that is out, of its light at night; how much brighter its middle is than its edge. */
-  day: 0.52,
-  noon: 0.15,
+  day: 0.62,
+  noon: 0.35,
 } as const;
 
 const L = LANTERN_LOOK;
