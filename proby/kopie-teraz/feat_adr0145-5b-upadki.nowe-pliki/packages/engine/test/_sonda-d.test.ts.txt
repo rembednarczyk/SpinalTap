@@ -1,0 +1,52 @@
+// @ts-nocheck
+import { writeFileSync, appendFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { hipsAt, legOver } from "../src/renderer/clips/ground";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+// strona: x, z, glowa, kucki, predkosc
+const H = { tylglowa: [0, -0.13, true], prawo: [0.32, 0, false], lewo: [-0.32, 0, false], tyl: [0, -0.13, false], przod: [0, 0.13, false], glowa: [0, 0.13, true], kucki: [0, 0.19, true, 1], kuckityl: [0, -0.1, false, 1], kuckiprzod: [0, 0.19, false, 1], kuckiprawo: [0.32, 0, false, 1], kuckilewo: [-0.32, 0, false, 1], chodprawo: [0.32, 0, false, 0, 1.4], biegprawo: [0.32, 0, false, 0, 5], biegtylglowa: [0, -0.13, true, 0, 5], chodtylglowa: [0, -0.13, true, 0, 1.4] };
+const HANGS = /skirt|sleeve|hair|coat|tie/i;
+const REG = [["gl", /Head|Neck/], ["tu", /Hips|Spine|Chest|Shoulder|Bust/], ["no", /Leg|Foot|Toe/], ["rL", /_L_(Upper|Lower)Arm/], ["rR", /_R_(Upper|Lower)Arm/], ["dl", /Hand|Thumb|Index|Middle|Ring|Little/]];
+const look = (d) => {
+  const low = REG.map(() => 9), p = new Vector3();
+  for (const m of d.meshes) {
+    const bones = m.skeleton?.bones;
+    if (!bones || m.metadata?.toonSource?.source?.part === "hair" || m.name.endsWith("-pack")) continue;
+    m.skeleton.prepare(true);
+    const at = m.getPositionData(true), world = m.computeWorldMatrix(true), of = m.getVerticesData("matricesIndices"), sh = m.getVerticesData("matricesWeights");
+    if (!m._sondaIdx) m._sondaIdx = [...new Set(m.getIndices())].map((i) => { let q = i * 4; for (let k = q + 1; k < i * 4 + 4; k++) if (sh[k] > sh[q]) q = k; const n = bones[of[q]].name; return [i, HANGS.test(n) ? -1 : REG.findIndex(([, r]) => r.test(n))]; }).filter(([, r]) => r >= 0);
+    for (const [i, r] of m._sondaIdx) { const y = Vector3.TransformCoordinatesFromFloatsToRef(at[i * 3], at[i * 3 + 1], at[i * 3 + 2], world, p).y; if (y < low[r]) low[r] = y; }
+  }
+  return low;
+};
+it("d", async () => {
+  const E = process.env; writeFileSync(E.SONDA_OUT, "");
+  const c = (v) => String(Math.round(v * 100)).padStart(4);
+  const step = Number(E.KROK ?? 3);
+  for (const cast of (E.KTO ?? "kaito,hana").split(",")) for (const way of (E.STRONY ?? "tylglowa").split(",")) {
+    const [x, z, head, low, speed = 0] = H[way];
+    const d = await s.dressed(cast, 1), w = low ? { crouch: 1 } : {};
+    s.go(d, { speed, with: w }, 40);
+    const r = d.rig, p = r.root.position.clone();
+    noteHit(r, { x: p.x + (head ? Math.sign(x) * 0.12 : x), y: head ? 1.65 : 1.2, z: p.z + z }, head);
+    const toe = ["L", "R"].map((k, i) => d.legs[i][2].getChildren().find((n) => /ToeBase/.test(n.name)));
+    const headN = d.legs[0][0].parent.getDescendants(false).find((n) => n.name.endsWith("J_Bip_C_Head"));
+    let was = null, air = 0; const jump = { rece: 0, nogi: 0, gl: 0, bio: 0, k: 0 };
+    const rows = []; const duzo = [];
+    for (let k = 0; k <= Number(E.KL ?? 200); k++) {
+      if (k) s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1);
+      const J = { rece: d.bones.map((b) => worldOf(b.wrist).clone()), nogi: d.legs.map((l) => worldOf(l[2]).clone()), gl: [worldOf(headN).clone()], bio: [worldOf(d.legs[0][0].parent).clone()] };
+      if (was) for (const q of Object.keys(J)) J[q].forEach((v, i) => { const m = Vector3.Distance(v, was[q][i]); if (q === "rece" && m > 0.12) duzo.push(`${k}${"LP"[i]}:${Math.round(m * 100)}`); if (m > jump[q]) { jump[q] = m; if (q === "rece") jump.k = `${k}${"LP"[i]}`; } });
+      was = J;
+      const all = k % step === 0 || E.GESTO ? look(d) : null;
+      const min = all ? Math.min(...all) : 0; if (all && min > 0.03) air += step / 60;
+      if (k % step === 0) rows.push(`${String(k).padStart(3)} ${(k / 60).toFixed(2)} bio${c(hipsAt(r))} KOSC${c(worldOf(d.legs[0][0]).y)}${c(worldOf(d.legs[1][0]).y)} bark${c(Math.min(...d.bones.map((b) => worldOf(b.shoulder).y)))} z${c(J.bio[0].z - p.z)} x${c(J.bio[0].x - p.x)} |` + [0, 1].map((i) => `${"LP"[i]} kol${c(worldOf(d.legs[i][1]).y)} z${c(worldOf(d.legs[i][1]).z - p.z)} but${c(legOver(r, i).boot)} pal ${c(worldOf(toe[i]).x - p.x)}${c(worldOf(toe[i]).y)}${c(worldOf(toe[i]).z - p.z)} `).join("|") + `| glk${c(J.gl[0].y)} nad${J.rece.map((v) => c(v.y)).join("")} | skora ${REG.map(([n], i) => n + c(all[i])).join(" ")} | min${c(min)}`);
+    }
+    appendFileSync(E.SONDA_OUT, `== ${cast} ${way} powietrze>3cm ${air.toFixed(2)}s skok rece ${c(jump.rece)}@${jump.k} nogi ${c(jump.nogi)} glowa ${c(jump.gl)} biodra ${c(jump.bio)} | rece>12: ${duzo.join(" ")}\n${rows.join("\n")}\n`);
+    s.leave(d);
+  }
+}, 600_000);

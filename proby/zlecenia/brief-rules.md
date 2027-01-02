@@ -59,3 +59,6 @@ Użytkownikowi plamy farby na razie nie podobają się („pogarsza dla mnie mia
 
 ## Zdjęcia do oceny: oba adresy (29.12)
 Zmianę miasta pokazuj i oceniaj pod samym `?look=full` ORAZ pod `?look=full,elewacje`, a zmianę danych gry także bez parametru. Akwarium Neon Koi przeszło ocenę obrazu tylko z `elewacje`, a pod samym `full` było w pięciu miejscach zamiast w trzech.
+
+## Przed oddaniem, zawsze (lekcja 02.01: trzy PR-y czerwone na tym samym)
+`pnpm -s depcheck` oraz `vitest run tools/code-health/test/god-measures.test.ts tools/code-health/test/god-objects.test.ts` na ostatnim commicie. Nowy plik, który bierze typ z pliku, który go importuje, to już pętla importów: typ przenieś albo przyjmij sam kształt.
