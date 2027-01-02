@@ -21,27 +21,49 @@ index 5424079d8..b7ab0badc 100644
    // On its face a hand under it had its thumb 7 cm in the ground.
    if (kneels) handsUp(rig, 1 - carried);
 diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
-index aea9eba56..1d5191172 100644
+index aea9eba56..38fed7292 100644
 --- a/packages/engine/src/renderer/clips/death-feet.ts
 +++ b/packages/engine/src/renderer/clips/death-feet.ts
-@@ -150,7 +150,7 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
+@@ -3,7 +3,7 @@ import type { CharacterRig } from "../character-rig";
+ import { solesOf } from "../soles";
+ import { toesUp, turnToes } from "../toes-up";
+ import { onSide } from "./death-falls";
+-import { ankleOf, footUnder, hipsAt, legOver, levelToes, moveAnkle, raiseKnee } from "./ground";
++import { ankleOf, footUnder, hipsAt, legOver, kneeTo, levelToes, moveAnkle, raiseKnee } from "./ground";
+ import { smooth } from "./lay-frame";
+ import { turnTowards } from "./leg-pose";
+ import { rotationOf } from "./pose-lay";
+@@ -149,8 +149,8 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
+   last.arms = now;
  };
  
- /** A knee goes round the way from its hip to its ankle no faster than this (m/s, and radians a second), and one of a leg as good as straight (m out of its line) is let be: turned about, it turned its foot. Out of the wrong side it goes as fast as `leaves` (m/s): at once, a trunk going over its knee threw it 16 cm in a 60th of a second. */
+-/** A knee goes round the way from its hip to its ankle no faster than this (m/s, and radians a second), and one of a leg as good as straight (m out of its line) is let be: turned about, it turned its foot. Out of the wrong side it goes as fast as `leaves` (m/s): at once, a trunk going over its knee threw it 16 cm in a 60th of a second. */
 -const KNEES = { goes: 2.2, turns: 7, leaves: 6, straight: 0.03 } as const;
-+const KNEES = { goes: 2.2, turns: 7, leaves: 4, straight: 0.03 } as const;
++/** A knee goes round the way from its hip to its ankle no faster than this (m/s, and radians a second), and one of a leg as good as straight (m out of its line) is let be: turned about, it turned its foot. From the hip it goes no faster than `swings` (m/s) at all: of a leg folded as the hips come down on its heel it went 16 cm in a 60th of a second. */
++const KNEES = { goes: 2.2, turns: 7, swings: 5, straight: 0.03 } as const;
  /** Where each knee was in the last frame, in the root's frame; null before the first. */
  export interface KneesShown {
    at: (Vector3 | null)[];
-@@ -192,6 +192,7 @@ export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): voi
+@@ -190,13 +190,17 @@ export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): voi
+       const was = last.at[side] ? aside(last.at[side]!.subtract(from)) : null;
+       if (was && dt > 0 && was.lengthSquared() > 1e-4) {
          was.normalize();
-         noFurther(was, sided(noFurther(was, to, Math.min(KNEES.goes / r, KNEES.turns) * dt), ahead), (KNEES.leaves / r) * dt);
+-        noFurther(was, sided(noFurther(was, to, Math.min(KNEES.goes / r, KNEES.turns) * dt), ahead), (KNEES.leaves / r) * dt);
++        sided(noFurther(was, to, Math.min(KNEES.goes / r, KNEES.turns) * dt), ahead);
        }
-+      if (side === 0) ((globalThis as any).DBGL ??= []).push([dt.toFixed(3), "r", r.toFixed(2), "stopnie", ((Math.acos(Vector3.Dot(out, to) / r) * 180) / Math.PI).toFixed(0), "was-to", was ? ((Math.acos(Math.min(1, Vector3.Dot(was, to))) * 180) / Math.PI).toFixed(0) : "-", "waslen", last.at[side]?.subtract(from).asArray().map((v) => v.toFixed(2)).join(), "along", along.asArray().map((v) => v.toFixed(2)).join(), "k", to.scale(r).add(along.scale(Vector3.Dot(k, along))).asArray().map((v) => v.toFixed(2)).join()]);
        const by = Math.atan2(Vector3.Dot(Vector3.Cross(out, to), along), Vector3.Dot(out, to)) * Math.min(1, r / KNEES.straight);
        const about = Quaternion.RotationAxis(along, by);
        turnTowards(thigh, Quaternion.Inverse(turn).multiply(about).multiply(up), 1);
-@@ -205,8 +206,8 @@ export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): voi
+       k.applyRotationQuaternionInPlace(about);
+     }
++    if (last.at[side] && dt > 0) {
++      const held = noFurther(last.at[side]!.subtract(from).normalize(), k.scale(1 / long), (KNEES.swings / long) * dt).scaleInPlace(long);
++      if (Vector3.DistanceSquared(held, k) > 1e-8) kneeTo(rig, side, k.copyFrom(held));
++    }
+     last.at[side] = k.addInPlace(from);
+   }
+ };
+@@ -205,8 +209,8 @@ export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): voi
  const HAND = 0.07;
  /** How far past the wrist the fingers of a hand go (m), and how high the tips stay at least. */
  const [FINGERS, TIPS] = [0.17, 0.02] as const;
@@ -52,7 +74,7 @@ index aea9eba56..1d5191172 100644
    if (!rig.reach || w <= 0) return;
    const { upper, fore, shoulderL, shoulderR } = rig.reach;
    const turn = rotationOf(rig.body);
-@@ -214,7 +215,7 @@ export const handsUp = (rig: CharacterRig, w: number): void => {
+@@ -214,7 +218,7 @@ export const handsUp = (rig: CharacterRig, w: number): void => {
      const own = rotationOf(arm).clone();
      const way = new Vector3(0, -fore, 0).applyRotationQuaternion(rotationOf(elbow)).addInPlaceFromFloats(0, -upper, 0).applyRotationQuaternion(turn.multiply(own));
      const from = rig.body.position.y + shoulder.applyRotationQuaternion(turn).y;
@@ -61,7 +83,7 @@ index aea9eba56..1d5191172 100644
      if (short > 0) {
        const to = new Vector3(way.x, Math.min(way.length() * 0.99, way.y + short), way.z);
        const up = Quaternion.FromUnitVectorsToRef(way.normalizeToNew(), to.normalize(), new Quaternion());
-@@ -223,7 +224,7 @@ export const handsUp = (rig: CharacterRig, w: number): void => {
+@@ -223,7 +227,7 @@ export const handsUp = (rig: CharacterRig, w: number): void => {
      // The hand along the ground, not down into it past its wrist.
      const lower = turn.multiply(rotationOf(arm)).multiply(rotationOf(elbow));
      const hand = new Vector3(0, -1, 0).applyRotationQuaternion(rotationOf(wrist)).applyRotationQuaternion(lower);
@@ -70,6 +92,66 @@ index aea9eba56..1d5191172 100644
      if (hand.y >= most || Math.hypot(hand.x, hand.z) < 1e-3) continue;
      const flat = new Vector3(hand.x, 0, hand.z).normalize().scaleInPlace(Math.sqrt(1 - most ** 2)).addInPlaceFromFloats(0, most, 0);
      const level = Quaternion.FromUnitVectorsToRef(hand, flat, new Quaternion());
+diff --git a/packages/engine/src/renderer/clips/ground.ts b/packages/engine/src/renderer/clips/ground.ts
+index 8b0abfae0..bfd4c8214 100644
+--- a/packages/engine/src/renderer/clips/ground.ts
++++ b/packages/engine/src/renderer/clips/ground.ts
+@@ -213,28 +213,46 @@ export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride =
+   turnTo(knee, Quaternion.InverseToRef(upper, turned).multiplyInPlace(lower));
+ };
+ 
+-/** Turns a thigh up about the hip until its knee is `high` over the ground (m), the shin from there towards where its ankle was; one that high already stays. */
+-export const raiseKnee = (rig: CharacterRig, side: 0 | 1, high: number): void => {
+-  const short = high - legOver(rig, side).knee;
+-  if (short <= 0) return;
++/** Reads a leg into `k` (its knee from the hip), `shin` and `along` (its ankle from the hip), in the root's frame, and its turns. */
++const readLeg = (rig: CharacterRig, side: 0 | 1, turn: Quaternion): void => {
+   const [thigh, knee] = legsOf(rig)[side];
+   const { thigh: long, shin: hangs } = solesOf(rig).feet[side];
+-  const turn = rotationOf(rig.body);
+   turn.multiplyToRef(rotationOf(thigh), upper);
+   upper.multiplyToRef(rotationOf(knee), lower);
+   k.set(0, -long, 0).applyRotationQuaternionInPlace(upper);
+   shin.copyFrom(hangs).applyRotationQuaternionInPlace(lower);
+   k.addToRef(shin, along);
+-  // As far down as is left of it, and the rest of the thigh along the ground the way it went.
+-  const y = Math.min(0, k.y + short);
+-  const flat = Math.sqrt(Math.max(0, long ** 2 - y ** 2)) / Math.max(1e-6, Math.hypot(k.x, k.z));
+-  out.set(k.x * flat, y, k.z * flat);
++};
++/** Turns the leg just read so that its knee is at `out` from the hip, the shin from there towards where its ankle was. */
++const putKnee = (rig: CharacterRig, side: 0 | 1, turn: Quaternion): void => {
++  const [thigh, knee] = legsOf(rig)[side];
+   along.subtractInPlace(out).normalize();
+   turnedBy(k.normalize(), out.normalize(), upper);
+   turnedBy(shin.normalize(), along, lower);
+   turnTo(thigh, Quaternion.InverseToRef(turn, turned).multiplyInPlace(upper));
+   turnTo(knee, Quaternion.InverseToRef(upper, turned).multiplyInPlace(lower));
+ };
++/** The same for a knee told from outside: `to` from the hip (the root's frame), a thigh's length off it. */
++export const kneeTo = (rig: CharacterRig, side: 0 | 1, to: Vector3): void => {
++  const turn = rotationOf(rig.body);
++  readLeg(rig, side, turn);
++  out.copyFrom(to);
++  putKnee(rig, side, turn);
++};
++
++/** Turns a thigh up about the hip until its knee is `high` over the ground (m), the shin from there towards where its ankle was; one that high already stays. */
++export const raiseKnee = (rig: CharacterRig, side: 0 | 1, high: number): void => {
++  const short = high - legOver(rig, side).knee;
++  if (short <= 0) return;
++  const { thigh: long } = solesOf(rig).feet[side];
++  const turn = rotationOf(rig.body);
++  readLeg(rig, side, turn);
++  // As far down as is left of it, and the rest of the thigh along the ground the way it went.
++  const y = Math.min(0, k.y + short);
++  const flat = Math.sqrt(Math.max(0, long ** 2 - y ** 2)) / Math.max(1e-6, Math.hypot(k.x, k.z));
++  out.set(k.x * flat, y, k.z * flat);
++  putKnee(rig, side, turn);
++};
+ 
+ /**
+  * As `standOn`, under hips that stay where they are: both knees straighten or bend for it. Over a step
 diff --git a/packages/engine/src/renderer/clips/lying-lift.ts b/packages/engine/src/renderer/clips/lying-lift.ts
 index b2e89d486..3e8201115 100644
 --- a/packages/engine/src/renderer/clips/lying-lift.ts

@@ -1,0 +1,1 @@
+cd /home/user/SpinalTap/.claude/worktrees/kucanie; timeout 115 pnpm exec vitest run packages/engine/test/roll-landing.test.ts -t "with every bone shown" 2>&1 | grep -E "AssertionError|Tests " | sort -u | cut -c1-120

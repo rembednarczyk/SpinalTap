@@ -1,0 +1,268 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "626efa1637b17bff6412bd1217be99674b4b7481",
+ "baseline": {
+  "files": 8,
+  "tests": 253,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tread LETS w górę",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/crouch-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-start.test.ts > Seki 60 frames a second: setting off in the middle of a turn on the spot no foot and no knee is thrown: AssertionError: -90 degrees, after a walk of 0.85 s, off at 0.42: expected 2.1812625180520797 to be less than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "7b449c5360ea3be8"
+  },
+  {
+   "name": "pięści mierzą płaski but",
+   "file": "packages/engine/src/renderer/clips/fist-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 179,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/fists-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fists-stance.test.ts > the fists' stance (G-2051) fists: crouching, getting up and walking crouched put no foot under the ground: AssertionError: 1.02 s: expected -0.012200529500474733 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "c1fb50ebc243c75e"
+  },
+  {
+   "name": "tread bez opuszczenia bioder",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 155,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/crouch-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-start.test.ts > Seki 60 frames a second: setting off in the middle of a turn on the spot no foot and no knee is thrown: AssertionError: -90 degrees, after a walk of 0.85 s, off at 0.42: expected 2.1812625180520797 to be less than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "52bf49587a01352b"
+  },
+  {
+   "name": "zatrzymanie: stopa nie wraca w kroku",
+   "file": "packages/engine/src/renderer/clips/kneel-stop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 237,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/crouch-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-parts.test.ts > the stop the boot in the air steps first and in a third of a second; the other one is carried after it, as it is all but down: AssertionError: 90 degrees, at 0.2: expected 2.1512738236271254 to be greater than 2.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "9961391f43de8282"
+  },
+  {
+   "name": "na ziemi mierzone zawsze przechylonym butem",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 237,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/engine/test/npc-blows.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/npc-blows.test.ts > the clips of an NPC's blows (ADR-0125 4b2b1) a dry gunner who came at 1.5 m/s (crouched 1) and stops for the blow has a foot on the ground, neither under it nor off it: AssertionError: blow 0, 0.02 s: expected 0.02465503811836245 to be less than 0.015"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "5485a2e091079de5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0145 etap 5a, runda 2 (G-2361): ruszenie w trakcie obrotu, jeden but na ziemi przy ruszaniu, w chodzie i przy zatrzymaniu, oraz miejsca bez testu z kontroli.",
+  "mutacje": [
+   {
+    "nazwa": "tread LETS w górę",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "const LETS = 0.012;",
+    "zamiana": "const LETS = 0.036;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pięści mierzą płaski but",
+    "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+    "tekst": "standOn(rig, under, w * still, still);",
+    "zamiana": "standOn(rig, under, w * still);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tread bez opuszczenia bioder",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, stands);",
+    "zamiana": "settle(rig, from ? between(Math.min(...from.boots), over, low) : over, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zatrzymanie: stopa nie wraca w kroku",
+    "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+    "tekst": "sunk * (1 - k))",
+    "zamiana": "sunk)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "na ziemi mierzone zawsze przechylonym butem",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "stepUnder(rig, still) - before",
+    "zamiana": "stepUnder(rig, 0) - before",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   }
+  ]
+ }
+}

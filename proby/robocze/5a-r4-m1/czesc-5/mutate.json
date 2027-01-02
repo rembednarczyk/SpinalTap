@@ -1,0 +1,365 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f5a5e6ea86d173b8c130a6995392cbfd2254f136",
+ "baseline": {
+  "files": 13,
+  "tests": 450,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "HOLD w dół",
+   "file": "packages/engine/src/renderer/clips/crouch-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 64,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/crouch-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-parts.test.ts > the turn on the spot a jerk of the mouse by 14 degrees in one frame is no turn to step for: AssertionError: expected 0.08113834934900302 to be less than 0.008"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "275f81856008aae8"
+  },
+  {
+   "name": "TAKES w dół",
+   "file": "packages/engine/src/renderer/clips/crouch-turn.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 64,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/crouch-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-parts.test.ts > the turn on the spot the boot behind goes up softly and is carried nearer, by two fifths and more: AssertionError: expected 2.9439476684673367 to be less than 1.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "5093b8a68199ab28"
+  },
+  {
+   "name": "ANOTHER_WAY w górę",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 64,
+    "unfinished": 32,
+    "failedFiles": [
+     "packages/engine/test/crouch-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-parts.test.ts > the crouched walk a little aside the steps go round with the way; by more than half a radian they are another way's at once: AssertionError: expected 4.999999776236978 to be close to 30, received difference is 25.000000223763024, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "3c440a07cfcd2529"
+  },
+  {
+   "name": "STANDS 0.45",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 250,
+    "unfinished": 16,
+    "failedFiles": [
+     "packages/engine/test/gait-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gait-changes.test.ts > a gamepad's stick let go over a few frames (G-2070) the stop is what takes it below 0.9 m/s, and its steps are one till she stands: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts"
+   ],
+   "key": "01e394ceab93e2ee"
+  },
+  {
+   "name": "FALLS 3",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 194,
+    "unfinished": 66,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow begins and ends (G-2071) her jab: nor stopped for it, anywhere in a run's stride: over its flight the figure falls to the ground, and is on it by the second frame: AssertionError: the foot, phase 34: expected 0.013503126464784132 to be less than 0.012"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/gait-changes.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/stagger-again.test.ts",
+    "packages/engine/test/stop-cast.test.ts",
+    "packages/engine/test/stop-steps.test.ts",
+    "packages/engine/test/blow-cut.test.ts"
+   ],
+   "key": "63a02b7f49bb581c"
+  },
+  {
+   "name": "IN_AIR 0.09 (wybór stopy, która rusza pierwsza, gdy obie są prawie na ziemi; oba przebiegi są gładkie)",
+   "file": "packages/engine/src/renderer/clips/kneel-stop.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 6,
+    "tests": 85,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "8f8698dc6c451629"
+  },
+  {
+   "name": "klęk od razu bez klatki klipu (bez klatki następna linia i tak zeruje)",
+   "file": "packages/engine/src/renderer/clips/crouch-clips.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 6,
+    "tests": 85,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/leg-clips.test.ts",
+    "packages/engine/test/crouch-clips.test.ts"
+   ],
+   "key": "701e658441a14c66"
+  },
+  {
+   "name": "przewrót z krokiem w kucki",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 115,
+    "unfinished": 114,
+    "failedFiles": [
+     "packages/engine/test/roll-landing.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/roll-landing.test.ts > the roll of a hard landing (G-2303) a seki with every bone shown: no joint in the ground, the head and the hips no faster than in a dodge: AssertionError: crouch held, 30 frames a second: expected -0.020135974884033292 to be greater than -0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/roll-landing.test.ts"
+   ],
+   "key": "c8ae4534ac51f563"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0145 etap 5a (G-2361): kucanie w ośmiu kierunkach, obrót w miejscu z krokami i zatrzymanie z chodu. Stałe w tablicach i podłączenia; resztę dokładają --auto-progi i --auto-linie.",
+  "mutacje": [
+   {
+    "nazwa": "HOLD w dół",
+    "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+    "tekst": "const HOLD = (25 * Math.PI) / 180;",
+    "zamiana": "const HOLD = (15 * Math.PI) / 180;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "TAKES w dół",
+    "plik": "packages/engine/src/renderer/clips/crouch-turn.ts",
+    "tekst": "const TAKES = [0.33, 0.18] as const;",
+    "zamiana": "const TAKES = [0.165, 0.09] as const;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ANOTHER_WAY w górę",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "const ANOTHER_WAY = 0.5;",
+    "zamiana": "const ANOTHER_WAY = 3.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "STANDS 0.45",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const STANDS = 0.9;",
+    "zamiana": "const STANDS = 0.45;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/stop-cast.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/blow-cut.test.ts"
+    ]
+   },
+   {
+    "nazwa": "FALLS 3",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "const FALLS = 6;",
+    "zamiana": "const FALLS = 3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/gait-changes.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/stagger-again.test.ts",
+     "packages/engine/test/stop-cast.test.ts",
+     "packages/engine/test/stop-steps.test.ts",
+     "packages/engine/test/blow-cut.test.ts"
+    ]
+   },
+   {
+    "nazwa": "IN_AIR 0.09 (wybór stopy, która rusza pierwsza, gdy obie są prawie na ziemi; oba przebiegi są gładkie)",
+    "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
+    "tekst": "const IN_AIR = 0.03;",
+    "zamiana": "const IN_AIR = 0.09;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "klęk od razu bez klatki klipu (bez klatki następna linia i tak zeruje)",
+    "plik": "packages/engine/src/renderer/clips/crouch-clips.ts",
+    "tekst": "  if (f && now) s.w = standing;",
+    "zamiana": "  if (true && now) s.w = standing;",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/leg-clips.test.ts",
+     "packages/engine/test/crouch-clips.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przewrót z krokiem w kucki",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": "goesOver(rig) || low <= 0 ?",
+    "zamiana": "low <= 0 ?",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/roll-landing.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "626efa1637b17bff6412bd1217be99674b4b7481",
+ "baseline": {
+  "files": 8,
+  "tests": 253,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "klęk przy wysokiej osłonie",
+   "file": "packages/engine/src/renderer/clips/body-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 113,
+    "unfinished": 10,
+    "failedFiles": [
+     "packages/engine/test/crouch-moves.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-moves.test.ts > stopped at a high wall she goes into its cover at once, not by way of the knee: AssertionError: expected 6.04997079715294 to be less than 5.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "2e7ab9165f52f465"
+  },
+  {
+   "name": "but z klęku przechylony też w ciosie",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 37,
+    "failedFiles": [
+     "packages/engine/test/blow-changes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/blow-changes.test.ts > a blow thrown crouched (G-2071) her jab: stopped for it out of a crouched walk her legs and her head go over, on the ground all along but in a kick: AssertionError: a leg, crouched, phase 0, frame 2: expected 0.2505259370011737 to be less than 0.235"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "74f90e85e5f333e9"
+  },
+  {
+   "name": "zmiana kierunku: stopa na ziemi dostaje różnicę prędkości",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 137,
+    "unfinished": 24,
+    "failedFiles": [
+     "packages/engine/test/crouch-steps.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-steps.test.ts > crouched, 60 frames a second another way in the middle of a step: neither the hips, the knees nor the ankles jump: AssertionError: 90 to 270 at 0.39: expected 0.8378982544005615 to be less than 0.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "2d34096e7089d4f0"
+  },
+  {
+   "name": "przechylenie nie ustępuje ziemi",
+   "file": "packages/engine/src/renderer/clips/ground.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 179,
+    "unfinished": 58,
+    "failedFiles": [
+     "packages/engine/test/fists-stance.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/fists-stance.test.ts > the fists' stance (G-2051) fists: crouching, getting up and walking crouched put no foot under the ground: AssertionError: 0.00 s: expected -0.03313564816276504 to be greater than -0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "090a0cc594894734"
+  },
+  {
+   "name": "pałka w biegu bez lotu",
+   "file": "packages/engine/src/renderer/clips/melee-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 253,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/crouch-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-start.test.ts > running with a baton drawn both boots come as far off the ground as with empty hands: AssertionError: man: expected 13.793290388283847 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-turn.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+   ],
+   "key": "db584524c4b77e82"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0145 etap 5a, runda 2 (G-2361): ruszenie w trakcie obrotu, jeden but na ziemi przy ruszaniu, w chodzie i przy zatrzymaniu, oraz miejsca bez testu z kontroli.",
+  "mutacje": [
+   {
+    "nazwa": "klęk przy wysokiej osłonie",
+    "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+    "tekst": " && !rig.cover);",
+    "zamiana": ");",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "but z klęku przechylony też w ciosie",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "const w = rig.swing ? 0 : tipped;",
+    "zamiana": "const w = tipped;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zmiana kierunku: stopa na ziemi dostaje różnicę prędkości",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "(WHOSE[n] === on ? 0 : v)",
+    "zamiana": "v",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przechylenie nie ustępuje ziemi",
+    "plik": "packages/engine/src/renderer/clips/ground.ts",
+    "tekst": "off + on * Math.max(0, flat / (flat - low));",
+    "zamiana": "off + on;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pałka w biegu bez lotu",
+    "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+    "tekst": "standOn(rig, under, w * still",
+    "zamiana": "standOn(rig, 0, w * still",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-turn.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/fists-stance.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/npc-blows.test.ts"
+    ]
+   }
+  ]
+ }
+}
