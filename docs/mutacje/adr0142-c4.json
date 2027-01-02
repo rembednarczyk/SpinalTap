@@ -1,5 +1,5 @@
 {
- "opis": "Nowe cieniowanie postaci u gracza (ADR-0142 C4): liczby koloru, które przeżywały kontrolę, osiem podłączeń z G-2379, lalka z G-2378 i domyślna wartość silnika",
+ "opis": "Nowe cieniowanie postaci u gracza (ADR-0142 C4): liczby koloru, które przeżywały kontrolę, osiem podłączeń z G-2379, lalka z G-2378 i domyślna wartość silnika; kontur gasnący z odległością i praca plików po kawałku na klatkę",
  "testy": [
   "packages/engine/test/sheet-colour-pixel.test.ts",
   "packages/engine/test/sheet-links.test.ts",
@@ -9,7 +9,11 @@
   "packages/app/test/game-renderer.test.ts",
   "packages/app/test/boot-params.test.ts",
   "packages/app/test/character-textures.test.ts",
-  "tools/character-preview/test/args.test.ts"
+  "tools/character-preview/test/args.test.ts",
+  "packages/engine/test/sheet-outline.test.ts",
+  "packages/engine/test/frame-work.test.ts",
+  "packages/engine/test/model-loader.test.ts",
+  "packages/engine/test/start-pace-wiring.test.ts"
  ],
  "mutacje": [
   {
@@ -263,6 +267,150 @@
    "plik": "packages/engine/src/renderer/model-library.ts",
    "tekst": "...new Set(shades.values())",
    "zamiana": "...shades.values()"
+  },
+  {
+   "nazwa": "kontur cały od połowy mniej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "inked: { whole: 0.36,",
+   "zamiana": "inked: { whole: 0.25,"
+  },
+  {
+   "nazwa": "kontur cały od dwa razy więcej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "inked: { whole: 0.36,",
+   "zamiana": "inked: { whole: 0.72,"
+  },
+  {
+   "nazwa": "kontur gaśnie dalej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "whole: 0.36, gone: 0.22 }",
+   "zamiana": "whole: 0.36, gone: 0.1 }"
+  },
+  {
+   "nazwa": "kontur gaśnie bliżej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "whole: 0.36, gone: 0.22 }",
+   "zamiana": "whole: 0.36, gone: 0.33 }"
+  },
+  {
+   "nazwa": "low: kontur cały od mniej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "low: { whole: 0.55,",
+   "zamiana": "low: { whole: 0.42,"
+  },
+  {
+   "nazwa": "low: kontur cały od więcej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "low: { whole: 0.55,",
+   "zamiana": "low: { whole: 1.1,"
+  },
+  {
+   "nazwa": "low: kontur gaśnie dalej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "whole: 0.55, gone: 0.4 }",
+   "zamiana": "whole: 0.55, gone: 0.2 }"
+  },
+  {
+   "nazwa": "low: kontur gaśnie bliżej",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "whole: 0.55, gone: 0.4 }",
+   "zamiana": "whole: 0.55, gone: 0.52 }"
+  },
+  {
+   "nazwa": "próg bez obiektywu",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "(SHEET_OUTLINE_WIDTH * lens * lines)",
+   "zamiana": "(SHEET_OUTLINE_WIDTH * 2 * lines)"
+  },
+  {
+   "nazwa": "próg bez wysokości obrazu",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "(SHEET_OUTLINE_WIDTH * lens * lines)",
+   "zamiana": "(SHEET_OUTLINE_WIDTH * lens * 720)"
+  },
+  {
+   "nazwa": "kontur znika skokiem",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "  return t * t * (3 - 2 * t);\n};\n\n/** A coat",
+   "zamiana": "  return t > 0 ? 1 : 0;\n};\n\n/** A coat"
+  },
+  {
+   "nazwa": "płaszcz gaśnie z daleka",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "return !!source && source.preset !== \"importedCoat\";",
+   "zamiana": "return !!source;"
+  },
+  {
+   "nazwa": "płyta na płaszczu gaśnie z daleka",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "return !!source && source.preset",
+   "zamiana": "return source?.preset"
+  },
+  {
+   "nazwa": "odległość od siatki, nie od postaci",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "while (top.parent instanceof TransformNode) top = top.parent;",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "rzut równoległy liczony jak perspektywa",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? 1 : ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "niewidoczny kontur dalej rysowany",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "    if (wide === 0) return;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "low nie dochodzi do konturu",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "drawSheetLinesBehind(scene, lineArt)",
+   "zamiana": "drawSheetLinesBehind(scene)"
+  },
+  {
+   "nazwa": "praca pliku zawsze od razu",
+   "plik": "packages/engine/src/renderer/frame-work.ts",
+   "tekst": "this.sliced = slice < Infinity;",
+   "zamiana": "this.sliced = false;"
+  },
+  {
+   "nazwa": "praca pliku bez końca kawałka",
+   "plik": "packages/engine/src/renderer/frame-work.ts",
+   "tekst": "      if (this.now() >= until) return;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "błąd pracy nie wraca do pliku",
+   "plik": "packages/engine/src/renderer/frame-work.ts",
+   "tekst": "          failed(e);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "plik w grze liczony jednym ciągiem",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "await this.work.do(headSteps(container))",
+   "zamiana": "drain(headSteps(container))"
+  },
+  {
+   "nazwa": "praca plików bez klatek",
+   "plik": "packages/engine/src/renderer/character-views.ts",
+   "tekst": "    this.library.work.run(files);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "cały kawałek klatki na pliki",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "build.slice / 2 : Infinity",
+   "zamiana": "build.slice * 2 : Infinity"
+  },
+  {
+   "nazwa": "kawałek także za ekranem ładowania",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "this.loading.pace === \"play\" ? build.slice / 2 : Infinity",
+   "zamiana": "Math.min(build.slice / 2, 4)"
   }
  ]
 }
