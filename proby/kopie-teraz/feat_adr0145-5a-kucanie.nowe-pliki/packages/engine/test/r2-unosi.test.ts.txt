@@ -17,11 +17,12 @@ it("unosi", { timeout: 900_000 }, async () => {
         let gone = f.map(() => [0, 0]);
         let [x, z] = [0, 0];
         gone = f.map((q) => { const d = (speed * told(q.t)) / fps; x += d * Math.sin(way * DEG); z += d * Math.cos(way * DEG); return [x, z]; });
+        let [dat, dside] = [0, 0];
         let [hover, at, deep, jump, jat, hip, knee] = [0, 0, 0, 0, 0, 0, 0];
         f.forEach((q, i) => {
           const low = Math.min(...q.boots);
           if (low > hover) [hover, at] = [low, q.t];
-          deep = Math.min(deep, low);
+          if (low < deep) [deep, dat, dside] = [low, q.t, q.boots[0] < q.boots[1] ? 0 : 1];
           if (!i) return;
           const go = (j: number): number => { const d = q.joints[j]!.subtract(f[i - 1]!.joints[j]!); return Math.hypot(d.x - gone[i]![0]! + gone[i - 1]![0]!, d.y, d.z - gone[i]![1]! + gone[i - 1]![1]!) * fps / 60; };
           const a = Math.max(go(ANKLE_L), go(ANKLE_L + 1));
@@ -29,7 +30,7 @@ it("unosi", { timeout: 900_000 }, async () => {
           hip = Math.max(hip, go(HIPS)); knee = Math.max(knee, go(KNEE_L), go(KNEE_L + 1));
         });
         const hy = f.map((q) => q.joints[HIPS]!.y);
-        out.push({ who, fps, speed, way, what, hover: hover * 100, at, deep: deep * 100, jump: jump * 100, jat, hip: hip * 100, knee: knee * 100, bob: 100 * (Math.max(...hy) - Math.min(...hy)) });
+        out.push({ who, fps, speed, way, what, hover: hover * 100, at, deep: deep * 100, dat, dside, jump: jump * 100, jat, hip: hip * 100, knee: knee * 100, bob: 100 * (Math.max(...hy) - Math.min(...hy)) });
       };
       run("walk", 1.6, () => 1, 1.2);
       run("start", 0.8, (t) => (t >= 0 ? 1 : 0), 1.3);

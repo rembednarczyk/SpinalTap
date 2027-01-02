@@ -134,26 +134,145 @@ index 2eff118b0..29a25a7dc 100644
      liftToes(rig, w);
    }
    const to = ankleOf(rig, side).applyRotationQuaternionInPlace(Quaternion.RotationAxis(Vector3.UpReadOnly, turned));
+diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
+index 31eff444f..c3b3e125a 100644
+--- a/packages/engine/src/renderer/clips/cut-blow.ts
++++ b/packages/engine/src/renderer/clips/cut-blow.ts
+@@ -1,8 +1,8 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig, Swing } from "../character-rig";
+ import { legLengths } from "../soles";
+-import { onToes, putOnToes, tipsOf } from "../toes-up";
+-import { ankleOf, bootLow, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
++import { onToes, putOnToes } from "../toes-up";
++import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
+ import { turnTowards } from "./leg-pose";
+ import { rotationOf } from "./pose-lay";
+ import { inLandingRoll, landingRollAt, landsInRoll } from "./roll-at";
+@@ -72,8 +72,8 @@ interface Pose {
+   readonly hold: readonly number[];
+   /** How far the boot behind stands on its toes (`onToes`). */
+   readonly toes: number;
+-  /** How far under the ground the lower foot is (`footUnder`), and with the boots tipped as a crouched step has them. */
+-  readonly under: number; readonly tipped: number;
++  /** How far under the ground the lower foot is (`footUnder`). */
++  readonly under: number;
+ }
+ const poseOf = (rig: CharacterRig): Pose => ({
+   turns: nodesOf(rig).map((n) => rotationOf(n).clone()),
+@@ -82,7 +82,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
+   fist: [...rig.hands.fist],
+   hold: [...rig.hands.hold],
+   toes: onToes(rig),
+-  under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig),
++  under: footUnder(rig),
+ });
+ 
+ /** The first of `nodesOf` that is a leg's (the thighs, then the shins), and that is an arm's: all after it are, and what they hold. */
+@@ -245,8 +245,7 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
+   layShown(rig, nodes, own);
+   if (cut.arms) return layOver(rig, pose, 0, w);
+   if (cut.steps) cut.steps.stand(rig, cut.t);
+-  // A boot cut short on its heel or its toes comes flat, and the figure down with it.
+-  const stood = pose.tipped + (pose.under - pose.tipped) * tipsOf(rig).w ** 2;
++  const stood = pose.under;
+   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways, cut.legs);
+   if (cut.ways) {
+     // Going over, its feet are where they are: they are only kept out of the ground.
 diff --git a/packages/engine/src/renderer/clips/ground.ts b/packages/engine/src/renderer/clips/ground.ts
-index 604f39fd8..c093ac31f 100644
+index 604f39fd8..f631eba17 100644
 --- a/packages/engine/src/renderer/clips/ground.ts
 +++ b/packages/engine/src/renderer/clips/ground.ts
-@@ -286,25 +286,36 @@ export const bootLow = (rig: CharacterRig, side: 0 | 1): number => {
-   return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnStepped(sole, tip[side], w) * (side === 0 ? 1 : 1 - onToes(rig)));
+@@ -60,14 +60,25 @@ const turnOff = ({ toe, heel }: Sole): number => {
+   const high = Math.max(0, foot.high);
+   return foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level));
+ };
+-/** As `turnOff`, tipped as a crouched step has the boot (`tipToes`) as far as that is shown; while it goes away, no lower than the ground. */
+-const turnStepped = (s: Sole, tip: number, w: number): number => {
+-  const off = turnOff(s);
++/** How often the share of a boot's tip that has it on the ground is looked for: its lowest point does not go down evenly as it turns. */
++const SHARES = 3;
++/**
++ * As `turnOff`, tipped as a crouched step has the boot (`tipToes`) as far as that is shown, and all of that `share` of the way (the boot behind a kneeling
++ * knee is stood on its toes for the rest); while the tip goes away, no lower than the ground.
++ */
++const turnStepped = (s: Sole, tip: number, w: number, share = 1): number => {
++  const off = turnOff(s) * share;
+   if (w <= 0) return off;
+-  const to = off + (foot.level - tip - off) * w;
+-  if (w >= 1) return to;
+-  const [low, flat] = [foot.ankle + bootUnder(s, to), foot.ankle + bootUnder(s, off)];
+-  return low >= 0 || flat <= low ? to : off + (to - off) * Math.max(0, flat / (flat - low));
++  const on = (foot.level - tip) * share * w - off * w;
++  if (w >= 1) return off + on;
++  const at = (k: number): number => foot.ankle + bootUnder(s, off + on * k);
++  const flat = at(0);
++  let [k, low] = [1, at(1)];
++  for (let i = 0; i < SHARES && low < 0 && low < flat; i++) {
++    k *= Math.max(0, flat / (flat - low));
++    low = at(k);
++  }
++  return off + on * k;
+ };
+ /** The boot on the shin `up` is told in the frame of, under a knee at `foot.knee`. */
+ const readBoot = (s: Sole): void => {
+@@ -90,13 +101,16 @@ const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
+   readBoot(s);
  };
  
-+/** The boots turn at the ankles as they come down, so the way down is taken twice. */
-+const SETTLES = 2;
-+/** Brings the figure down till its lower boot is no more than `over` (m) off the ground, `w` of the way; one that stands on it stays. */
-+export const settle = (rig: CharacterRig, over: number, w = 1): void => {
-+  const from = Math.min(bootLow(rig, 0), bootLow(rig, 1));
-+  const to = from - Math.max(0, from - over) * w;
-+  for (let i = 0; i < SETTLES; i++) rig.body.position.y -= Math.max(0, Math.min(bootLow(rig, 0), bootLow(rig, 1)) - to);
+-/** How far under the ground the lower boot is in the figure's pose, lying flat (m, negative over it). */
++/** How far under the ground the lower boot is in the figure's pose, lying flat or, in a crouched step, tipped as that has it (m, negative over it). */
+ export const footUnder = (rig: CharacterRig): number => {
+   const soles = solesOf(rig);
+-  readFoot(rig, soles, 0);
+-  const left = foot.high;
+-  readFoot(rig, soles, 1);
+-  return -Math.min(left, foot.high);
++  const { tip, w } = tipsOf(rig);
++  const high = (side: 0 | 1): number => {
++    const s = soles.feet[side];
++    readFoot(rig, soles, side);
++    return w > 0 && !s.boot ? foot.high + (foot.ankle + bootUnder(s, turnStepped(s, tip[side], w)) - foot.high) * w : foot.high;
++  };
++  return -Math.min(high(0), high(1));
+ };
+ 
+ /** How high over the ground the ankle of a leg is, the lowest point of its boot as it is turned now (m), and how far its shin lies down, 0 upright to 1 along the ground. */
+@@ -267,7 +281,7 @@ export const levelToes = (rig: CharacterRig, w: number): void => {
+   readFoot(rig, soles, 0);
+   const left = soles.feet[0].boot ? 0 : w * turnStepped(soles.feet[0], tip[0], tipped);
+   readFoot(rig, soles, 1);
+-  turnToes(rig, left, soles.feet[1].boot ? 0 : w * turnStepped(soles.feet[1], tip[1], tipped) * (1 - onToes(rig)));
++  turnToes(rig, left, soles.feet[1].boot ? 0 : w * turnStepped(soles.feet[1], tip[1], tipped, 1 - onToes(rig)));
+ };
+ 
+ /** How high over the ground the ankle is with the boot on it tipped by `tip` (radians, toes up), its lowest point just there (m); a blade is as its shin has it. */
+@@ -283,7 +297,23 @@ export const bootLow = (rig: CharacterRig, side: 0 | 1): number => {
+   const sole = soles.feet[side];
+   readFoot(rig, soles, side);
+   const { tip, w } = tipsOf(rig);
+-  return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnStepped(sole, tip[side], w) * (side === 0 ? 1 : 1 - onToes(rig)));
++  return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnStepped(sole, tip[side], w, side === 0 ? 1 : 1 - onToes(rig)));
 +};
 +
++/** The boots turn at the ankles as they come down, up to twice as far as the hips: how far is told from the way before, this often. */
++const SETTLES = 3;
++/** Brings the figure down till its lower boot is no more than `over` (m) off the ground, `w` of the way; one that stands on it stays. */
++export const settle = (rig: CharacterRig, over: number, w = 1): void => {
++  let low = Math.min(bootLow(rig, 0), bootLow(rig, 1));
++  let by = (low - over) * w;
++  if (by <= 1e-4) return;
++  const to = low - by;
++  for (let i = 0; i < SETTLES && Math.abs(by) > 1e-5; i++) {
++    rig.body.position.y -= by;
++    const now = Math.min(bootLow(rig, 0), bootLow(rig, 1));
++    by = (now - to) / Math.min(2, Math.max(0.5, (low - now) / by));
++    low = now;
++  }
+ };
+ 
  /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
- const TURNS = 4;
- /**
+@@ -292,19 +322,21 @@ const TURNS = 4;
   * The boot behind the knee of a kneel, as far as it is down on it (`onToes`): the shin turns about the knee until
   * the boot, turned at the ankle only as far as `levelToes` will have it, stands on its toes. Laid lower,
   * the boot had to fold under the shin by 47-79° to stay out of the ground (G-2061).
@@ -174,11 +293,11 @@ index 604f39fd8..c093ac31f 100644
    let turn = 0;
    for (let i = 0; i < TURNS; i++) {
 -    const low = foot.ankle + bootUnder(sole, turnOff(sole) * (1 - kneel));
-+    const low = foot.ankle + bootUnder(sole, turnStepped(sole, tip[1], w) * (1 - kneel));
++    const low = foot.ankle + bootUnder(sole, turnStepped(sole, tip[1], w, 1 - kneel));
      // How fast the ankle goes up as the shin turns about the knee: hardly at all under a shin within 20° of upright, which is turned the less for it.
      const lifts = up.z * y - up.y * z;
      const by = (low * (low < 0 ? -1 : -down) * lifts) / Math.max(lifts * lifts, (y * y + z * z) / 9);
-@@ -313,7 +324,7 @@ export const standOnToes = (rig: CharacterRig): void => {
+@@ -313,7 +345,7 @@ export const standOnToes = (rig: CharacterRig): void => {
      up.set(up.x, up.y * c + up.z * s, up.z * c - up.y * s);
      readBoot(sole);
    }
@@ -187,3 +306,43 @@ index 604f39fd8..c093ac31f 100644
  };
  
  /** The crouch the figure is in before a stance goes over it. */
+diff --git a/packages/engine/src/renderer/clips/kneel-stop.ts b/packages/engine/src/renderer/clips/kneel-stop.ts
+index 11536f3fe..52ba1f81a 100644
+--- a/packages/engine/src/renderer/clips/kneel-stop.ts
++++ b/packages/engine/src/renderer/clips/kneel-stop.ts
+@@ -1,7 +1,7 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
+ import { onToes, putOnToes } from "../toes-up";
+-import { ankleOf, bootLow, moveAnkle } from "./ground";
++import { ankleOf, bootLow, moveAnkle, settle } from "./ground";
+ import { rotationOf } from "./pose-lay";
+ 
+ /*
+@@ -26,6 +26,8 @@ const LIFT = 0.042;
+ /** A foot this much higher than the other (m) is the one in the air; with both down one this much faster (m/s) is on its way, else the one further from its place goes first. */
+ const IN_AIR = 0.03;
+ const ON_ITS_WAY = 0.8;
++/** What both boots were off the ground by is gone in so long (s). */
++const SETTLES_IN = 0.1;
+ /** The share of its step after which the boot behind comes down onto its toes. */
+ const TOES_FROM = 0.5;
+ 
+@@ -85,6 +87,8 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
+   const going = walk?.by ?? [Vector3.Zero(), Vector3.Zero()];
+   const hips = hipsOff(rig).addInPlace(rig.body.position);
+   const to = [from[0], from[1]] as [Vector3, Vector3];
++  /** How far off the ground both boots were. */
++  const over = Math.max(0, Math.min(bootLow(rig, 0), bootLow(rig, 1)));
+   const [sits, knees] = [hips.clone(), { toes: 0 }];
+   /** Which foot goes first, how long each one's step takes and when the second sets off (s), once the kneel is known. */
+   let pace: { readonly first: 0 | 1; readonly one: number; readonly off: number; readonly two: number } | null = null;
+@@ -123,6 +127,8 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
+         const under = -bootLow(r, side);
+         if (under > 0 && onToes(r) * side < 1e-3) moveAnkle(r, side, new Vector3(0, under, 0));
+       }
++      // Hips too high for the foot that stands, or both off the ground as the walk had them: down for the lower one.
++      settle(r, over * (1 - smooth(t / SETTLES_IN)));
+     },
+   };
+ };
