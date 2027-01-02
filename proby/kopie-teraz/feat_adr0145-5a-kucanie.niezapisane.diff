@@ -1,22 +1,40 @@
+diff --git a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
+index 20256cfce..186671e76 100644
+--- a/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
++++ b/docs/adr/0145-pelny-ruch-kosci-z-klipow.md
+@@ -54,6 +54,7 @@ ADR-0075 etap 3 (krótsze zabicie w chwycie) rusza te same dłonie, więc idzie
+ - **Obrót w miejscu** (`crouch-turn.ts`): do 25 stopni stopy stoją, dalej kroki, których czas maleje z szybkością obrotu. Obrót przewijany samym kątem zostawiał stopę w powietrzu, gdy mysz stanęła.
+ - **Zatrzymanie** (`kneel-stop.ts`): biodra tylko opadają, najpierw staje stopa z powietrza, potem druga.
+ - **Jeden but na ziemi** (`settle` w `ground.ts`): ruszając z klęku i idąc, biodra schodzą, gdy niższy but wisi wyżej niż 1,2 cm albo niż w klipie. Przy zatrzymaniu schodzi sama stopa, która stoi. Kto rusza w trakcie obrotu, coraz mniej stawia tylny but na palcach: stopa chodu bywa wtedy daleko z przodu i przeskakiwała o 75 cm.
++- **Kucnięcie i wstanie w kroku** (`uprightOf` i `turned` w `crouch-tread.ts`, `apartAt` w `leg-pose.ts`): poza chodu i poza kucania są liczone osobno, a biodra, kostki i strona kolana idą równo od jednej do drugiej, kolano zawsze przodem. Mieszane staw po stawie, kolano przeskakiwało na drugą stronę prawie prostej nogi. Kucając, krok zaczyna się w miejscu pętli, w którym stopy są najbliżej obecnych; wstając, udział ośmiu kierunków nie maleje z prędkością.
+ - Symulacja, prędkości i wysokość oczu bez zmian; kto nie kuca, ma te same pozy co przedtem.
+ 
+ ## Konsekwencje
+diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
+index cdd82ab04..6d267843d 100644
+--- a/packages/engine/src/renderer/clips/body-pose.ts
++++ b/packages/engine/src/renderer/clips/body-pose.ts
+@@ -319,7 +319,7 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
+  */
+ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
+   const c = Math.min(1, Math.max(0, crouch));
+-  const stops = kneelsNow(rig, speed, dt, c >= 0.5 && left > 0.99 && !rig.cover && stillTarget(rig, 0) > 0.99);
++  const stops = kneelsNow(rig, speed, dt, c >= 0.5 && left > 0.99 && !rig.cover);
+   const x = layCrouch(rig, dt, c, stillTarget(rig, stops ? 0 : speed), freeArms(rig), stood, stops);
+   // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
+   stepRound(rig, dt, kneelShown(rig) * left);
 diff --git a/packages/engine/src/renderer/clips/crouch-tread.ts b/packages/engine/src/renderer/clips/crouch-tread.ts
-index 9e45f9d97..502589c20 100644
+index 9e45f9d97..75e9d0681 100644
 --- a/packages/engine/src/renderer/clips/crouch-tread.ts
 +++ b/packages/engine/src/renderer/clips/crouch-tread.ts
-@@ -17,11 +17,15 @@ const TIP_GOES = 0.05;
- 
- /** A leg longer than the first of these (shares of its length) reaches less and less further, never over the second: quite straight, its knee jumped 5 cm in a frame as it bent again. One let reach as far as `as` slows down only past that. */
- const REACHES = [0.93, 0.985] as const;
--const reach = (share: number, as = 0): number => {
-+const reach = (share: number, as = 0, low = 1): number => {
-   const from = Math.max(REACHES[0], as);
--  const most = from + ((REACHES[1] - REACHES[0]) / (1 - REACHES[0])) * (1 - from);
-+  const H = Number(process.env.V_H ?? 0.785);
-+  const most = from + (H + ((REACHES[1] - REACHES[0]) / (1 - REACHES[0]) - H) * low) * (1 - from);
+@@ -22,6 +22,10 @@ const reach = (share: number, as = 0): number => {
+   const most = from + ((REACHES[1] - REACHES[0]) / (1 - REACHES[0])) * (1 - from);
    return share <= from ? share : most - (most - from) * Math.exp(-(share - from) / (most - from));
  };
 +/** How far a knee is off its leg's line, as a share of the half of it, and a leg as straight as that (a share of its length). */
 +const offLine = (share: number): number => Math.sqrt(Math.max(0, 1 - share * share));
-+const straightest = (upright: number, low: number): number => offLine(between(offLine(upright), offLine(REACHES[0]), low ** Number(process.env.V_POW ?? 1)));
++/** How straight a leg may get before it slows down, `low` of the way into the crouched walk: as the knee comes onto the line evenly, the last of it is most of the way up (by the length alone it went 7 cm in the last frame but one). */
++const straightest = (upright: number, low: number): number => offLine(between(offLine(upright), offLine(REACHES[0]), Math.sqrt(low)));
  type Bend = ReturnType<typeof kneeBends>;
  /** A figure as it would be without the crouched walk: how high its hips are, its ankles and the lowest points of its boots (m). */
  interface Upright {
@@ -25,7 +43,113 @@ index 9e45f9d97..502589c20 100644
        goes.subtractToRef(hip, to);
        const far = to.length() / (thigh + shin.length());
 -      to.scaleInPlace(reach(far, from ? between(from.far[side], REACHES[0], low) : 0) / far).addInPlace(hip);
-+      to.scaleInPlace(reach(far, from ? straightest(from.far[side], low) : 0, low) / far).addInPlace(hip);
++      to.scaleInPlace(reach(far, from ? straightest(from.far[side], low) : 0) / far).addInPlace(hip);
        moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k), 0, from ? turned(from.bends[side], from.walks[side], low) : undefined);
      }
      // Between the knee and the walk the boot is neither's: it is kept out of the ground.
+diff --git a/packages/engine/test/crouch-into.test.ts b/packages/engine/test/crouch-into.test.ts
+index 6f6294add..3b17a3a4d 100644
+--- a/packages/engine/test/crouch-into.test.ts
++++ b/packages/engine/test/crouch-into.test.ts
+@@ -12,7 +12,8 @@ afterEach(() => {
+   c?.close();
+   c = null;
+ });
+-const WAYS = [0, 45, 90, 135, 180, 225, 270, 315];
++/** Degrees round from ahead, and the most a knee may go (cm): a twentieth over what it does. */
++const WAYS = [[0, 8.4], [45, 7.3], [90, 7.6], [135, 7.3], [180, 6.8], [225, 7.8], [270, 9], [315, 6]] as const;
+ const MOMENTS = [0.05, 0.25, 0.45];
+ 
+ /** The most the hips and the knees go over the figure's own way in a sixtieth of a second (cm), from just before it crouches or gets up at `at`. */
+@@ -36,11 +37,11 @@ const most = (course: Course, fps: number, way: number, up: boolean, at: number)
+ 
+ it.each([[60, false], [60, true], [30, false], [30, true]])("at %i frames a second, up %s: in any way and moment of a step nothing jumps", async (fps, up) => {
+   c = await crouchCourse();
+-  for (const way of WAYS) {
++  for (const [way, far] of WAYS) {
+     for (const at of MOMENTS) {
+       const { hips, knees } = most(c, fps, way, up, at);
+-      expect(hips, `hips, ${way} degrees, ${at} s`).toBeLessThan(5);
+-      expect(knees, `knees, ${way} degrees, ${at} s`).toBeLessThan(10.3);
++      expect(hips, `hips, ${way} degrees, ${at} s`).toBeLessThan(4.5);
++      expect(knees, `knees, ${way} degrees, ${at} s`).toBeLessThan(far);
+     }
+   }
+ });
+diff --git a/packages/engine/test/crouch-moves.test.ts b/packages/engine/test/crouch-moves.test.ts
+index e8c45377c..18e5b52ad 100644
+--- a/packages/engine/test/crouch-moves.test.ts
++++ b/packages/engine/test/crouch-moves.test.ts
+@@ -1,5 +1,6 @@
+ import { afterEach, expect, it } from "vitest";
+ import { ENEMY_TYPES, WEAPON_CATALOG, appearanceOfEnemy } from "@seki/core";
++import { startStagger } from "../src/renderer/characters";
+ import { ROLL_TIME } from "../src/renderer/clips/roll-clips";
+ import { ANKLE_L, ANKLE_R, CROUCHED, type Course, DEG, type Frame, HEAD, HIPS, KNEE_L, KNEE_R, SEKI, TOE_L, type Told, crouchCourse, goes, swept } from "./crouch-course";
+ 
+@@ -113,3 +114,19 @@ it("stopped at a high wall she goes into its cover at once, not by way of the kn
+   expect(100 * Math.max(...goes(f.slice(1), KNEE_L))).toBeLessThan(5.4);
+   expect(100 * Math.max(...goes(f.slice(1), TOE_L))).toBeLessThan(5.7);
+ });
++
++it("hit as she stops, she is thrown out of her step at once: the way down onto the knee does not take the blow's place", async () => {
++  c = await crouchCourse();
++  const thrown = (way: number, hit: boolean): number[] => {
++    c!.rig.stagger = 0;
++    c!.go(60, 0, () => ({ speed: CROUCHED, crouch: 1, way: way * DEG }));
++    if (hit) startStagger(c!.rig, 0.45);
++    const from = c!.at.clone();
++    return Array.from({ length: 8 }, () => c!.step({ speed: 0, crouch: 1 }, 1 / 60).joints[HEAD]!.subtract(from)).flatMap((v) => v.asArray());
++  };
++  for (const way of [0, 90, 180, 270]) {
++    const [plain, struck] = [thrown(way, false), thrown(way, true)];
++    const apart = Math.max(...plain.map((v, i) => 100 * Math.abs(v - struck[i]!)));
++    expect(apart, `${way} degrees`).toBeGreaterThan(30);
++  }
++});
+diff --git a/tools/animations/src/porownaj/film/shots.ts b/tools/animations/src/porownaj/film/shots.ts
+index 9489508da..eb65459b9 100644
+--- a/tools/animations/src/porownaj/film/shots.ts
++++ b/tools/animations/src/porownaj/film/shots.ts
+@@ -1,3 +1,5 @@
++import { ON_THE_MOVE } from "../kucanie.ts";
++
+ /** The shots of the film of the trial (G-2252): a movement of `takes.ts`, from when and how long, and the camera, from the figure's place and going with it. */
+ export type Place = readonly [number, number, number];
+ export interface Shot {
+@@ -74,6 +76,7 @@ export const CAST_SHOTS: readonly Shot[] = [
+ /** About crouched in every direction and round on the spot (`--kucanie`, ADR-0145 stage 5a), two columns: as the game plays it, the hard places four times slower. */
+ const QUARTER = whole([2.05, 1.5, 2.2], [0, 0.6, 0]);
+ const BESIDE = whole([3.05, 1.3, 0], [0, 0.6, 0]);
++const UPRIGHT = whole([2.75, 1.4, 2.95], [0, 0.82, 0]);
+ export const CROUCH_SHOTS: readonly Shot[] = [
+   { take: "kucki-osiem", name: "osiem kierunków po kolei, tempo gry", from: 0, seconds: 12, slow: 1, camera: QUARTER },
+   { take: "kucki-osiem", name: "osiem kierunków po kolei, z boku", from: 0, seconds: 12, slow: 1, camera: BESIDE },
+@@ -86,6 +89,8 @@ export const CROUCH_SHOTS: readonly Shot[] = [
+   { take: "kucki-obrot-180", name: "obrót o 180 stopni, 4 razy wolniej", from: 0.25, seconds: 1.15, slow: 4, camera: QUARTER },
+   { take: "kucki-celowanie", name: "celowanie w kucki: boki, skos, obrót", from: 0, seconds: 6.4, slow: 1, camera: QUARTER },
+   { take: "kucki-straznik", who: "guard", name: "strażnik: cztery kierunki i obrót", from: 0, seconds: 7, slow: 1, camera: whole([2.35, 1.6, 2.55], [0, 0.68, 0]) },
++  { take: "kucki-w-chodzie", name: "kucnięcie i wstanie w kroku: w lewo, w prawo, w przód, w tył", from: 0, seconds: 4 * ON_THE_MOVE, slow: 1, camera: UPRIGHT },
++  ...["w lewo", "w prawo", "w przód", "w tył"].map((way, i): Shot => ({ take: "kucki-w-chodzie", name: `kucnięcie i wstanie ${way}, 4 razy wolniej`, from: i * ON_THE_MOVE + 0.72, seconds: 1.2, slow: 4, camera: UPRIGHT })),
+ ];
+ 
+ /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
+diff --git a/tools/animations/src/porownaj/kucanie.ts b/tools/animations/src/porownaj/kucanie.ts
+index 791510560..445510c32 100644
+--- a/tools/animations/src/porownaj/kucanie.ts
++++ b/tools/animations/src/porownaj/kucanie.ts
+@@ -26,7 +26,14 @@ export const STEADY: readonly Go[] = [1.1, CROUCHED].flatMap((speed) => ROUND.ma
+ 
+ /** Small moves of the mouse there and back, then a quarter right, a quarter left and half round. */
+ const turned = (t: number): number => (20 * (swept(t, 0.3, 0.3) - swept(t, 1, 0.3)) + 90 * (swept(t, 1.8, 0.6) - swept(t, 3.8, 0.6)) + 180 * swept(t, 5.8, 1)) * D;
++/** To the left, the right, ahead and back: down into the crouch on the move and up out of it again, so many seconds each way (s). */
++export const ON_THE_MOVE = 2.4;
++const down = (t: number): number => {
++  const at = ((t % ON_THE_MOVE) + ON_THE_MOVE) % ON_THE_MOVE;
++  return clamp((at - 0.8) / DOWN) * (1 - clamp((at - 1.6) / DOWN));
++};
+ const MOVES: readonly Go[] = [
++  go("kucki-w-chodzie", 4 * ON_THE_MOVE, (t) => ({ speed: CROUCHED * (2 - down(t)), crouch: down(t) }), ways(ON_THE_MOVE, [270, 90, 0, 180])),
+   go("kucki-osiem", 12, walk(CROUCHED), ways(1.5, ROUND)),
+   go("kucki-zmiana-boki", 2.4, walk(CROUCHED), ways(0.8, [90, 270, 90])),
+   go("kucki-zmiana-przod-tyl", 2.4, walk(CROUCHED), ways(0.8, [0, 180, 0])),

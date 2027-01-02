@@ -1,0 +1,2 @@
+rm -f /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-r3.ok
+V_OUT=/tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-r3.json V_FPS=60 bash /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-go.sh; V_OUT=/tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-r3-guard.json V_FPS=60 V_WHO=guard bash /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-go.sh; echo KONIEC > /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-r3.ok
