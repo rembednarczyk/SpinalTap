@@ -431,11 +431,11 @@
       ]
     },
     {
-      "nazwa": "IN_AIR 0.015 (wybór stopy, która rusza pierwsza, gdy obie są prawie na ziemi; oba przebiegi są gładkie)",
+      "nazwa": "IN_AIR 0.015",
       "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
       "tekst": "const IN_AIR = 0.03;",
       "zamiana": "const IN_AIR = 0.015;",
-      "oczekiwanie": "przechodzi"
+      "oczekiwanie": "pada"
     },
     {
       "nazwa": "IN_AIR 0.09 (wybór stopy, która rusza pierwsza, gdy obie są prawie na ziemi; oba przebiegi są gładkie)",
@@ -487,11 +487,11 @@
       "oczekiwanie": "przechodzi"
     },
     {
-      "nazwa": "KNEES_AHEAD 0.075 (połowa też trzyma kolano z przodu; ×3 pada)",
+      "nazwa": "KNEES_AHEAD 0.075",
       "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
       "tekst": "const KNEES_AHEAD = 0.15;",
       "zamiana": "const KNEES_AHEAD = 0.075;",
-      "oczekiwanie": "przechodzi"
+      "oczekiwanie": "pada"
     },
     {
       "nazwa": "klęk od razu bez klatki klipu (bez klatki następna linia i tak zeruje)",
