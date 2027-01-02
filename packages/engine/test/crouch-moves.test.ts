@@ -45,6 +45,7 @@ it.each(MOVES)("%s: no joint jumps", async (name, seconds, told, limit) => {
   for (const fps of [60, 30]) {
     const { most: m, low } = play(c, fps, seconds, told);
     if (process.env.PORO) console.log(name, fps, JSON.stringify(m, (_, v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v)), low.toFixed(2));
+    if (process.env.PORO) continue;
     expect(m.hips!, "hips").toBeLessThan(limit.hips);
     expect(m.head!, "head").toBeLessThan(limit.head);
     expect(Math.max(m.kneeL!, m.kneeR!), "knees").toBeLessThan(limit.knees);
