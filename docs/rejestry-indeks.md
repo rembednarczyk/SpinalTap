@@ -5,14 +5,11 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (8):
+Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
 - G-2361 · S4 · w PR · packages/engine · Obrót w miejscu w kucki bez kroków
-- G-2396 · S3 · w PR · packages/engine · Poświata neonów miasta prześwituje przez głowę i szyję postaci
-- G-2398 · S4 · w PR · packages/engine · Cienka końcówka włosów traci linię ekranu na tle nieba
-- G-2401 · S4 · w PR · packages/engine · Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
 - G-2405 · S2 · w PR · engine · Kołnierz kurtki Seki wchodzi w kark przy celowaniu
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
@@ -98,7 +95,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1032: ID · ważność · status · pakiet · tytuł)
+## Glitche (1033: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1121,16 +1118,17 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2393 · S4 · zgłoszone · packages/sim · Auto lądujące na rondzie nie liczy drogi, którą przejedzie zaraz po lądowaniu,…
 - G-2394 · S4 · zgłoszone · packages/sim · Jadący po rondzie stoi ok. 80 s dla auta, które nie może ruszyć, bo przed nim s…
 - G-2395 · S4 · zgłoszone · packages/engine · Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
-- G-2396 · S3 · w PR · packages/engine · Poświata neonów miasta prześwituje przez głowę i szyję postaci
-- G-2398 · S4 · w PR · packages/engine · Cienka końcówka włosów traci linię ekranu na tle nieba
 - G-2400 · S4 · zgłoszone · packages/engine · Miejsca bez testu w lampionach: trzy kable, barwa zimna w dzień, źródło bez mocy
-- G-2401 · S4 · w PR · packages/engine · Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
 - G-2402 · S3 · zgłoszone · packages/engine · Obrys postaci rwie się na kreski z jasną szparą od strony cienia
 - G-2403 · S4 · zgłoszone · tools · Budowa Seki zależy od procesora: bez AVX-512 wychodzą inne trójkąty włosów
 - G-2404 · S3 · zgłoszone · tools · Testy póz nowego ciała padają na main i nikt ich nie uruchamia
 - G-2405 · S2 · w PR · engine · Kołnierz kurtki Seki wchodzi w kark przy celowaniu
 - G-2406 · S3 · zgłoszone · engine · Wstanie z kucnięcia prosto do sprintu szarpie biodrami o ok. 13 cm na klatkę
 - G-2407 · S3 · zgłoszone · engine · Szyld za postacią prześwieca przez broń w jej ręku
+- G-2408 · S3 · zgłoszone · engine · Animacje liczą rozpęd z prędkości symulacji, więc zależą od liczby klatek na se…
+- G-2409 · S4 · zgłoszone · engine · Lina nad deptakiem przecina litery L i A szyldu CEBULARZ
+- G-2410 · S3 · zgłoszone · ui · Podpowiedź rozmowy dotykiem widać w czasie jazdy
+- G-2411 · S4 · zgłoszone · engine · Po dobyciu broni: dłoń gangera w tułowiu, ramię z karabinem w kurtce, pałka w u…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

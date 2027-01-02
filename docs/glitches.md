@@ -6817,6 +6817,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-2408 Animacje liczą rozpęd z prędkości symulacji, więc zależą od liczby klatek na sekundę
+- Ważność: S3 · Zasięg: każda postać, ekrany 90-144 Hz i spadki do 50 kl./s
+- Opis: Transform.speed zmienia się co krok symulacji (60 Hz), nie jest wygładzana między krokami jak crouch i aim. Próg liczony z różnicy prędkości na klatkę daje inny wynik przy innej liczbie klatek (kucnięcie w biegu, kontrola #2279). Przejrzeć pozostałe progi w clips i cut-blow po wejściu #2279
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2409 Lina nad deptakiem przecina litery L i A szyldu CEBULARZ
+- Ważność: S4 · Zasięg: Krakowskie, patrząc od x 300
+- Opis: Po G-2397 i porządku lampionów jedna lina dalej przechodzi przed literami szyldu. Przesunąć punkt zaczepu albo wysokość liny
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2410 Podpowiedź rozmowy dotykiem widać w czasie jazdy
+- Ważność: S3 · Zasięg: telefon, jazda obok rozmówcy
+- Opis: Kadry HUD z 01.01: hint.talk.touch zostaje na ekranie, gdy Seki prowadzi auto, choć rozmowy zacząć się nie da. Sprawdzić też złotą przerywaną linię przed autem z kamery zza pleców
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2411 Po dobyciu broni: dłoń gangera w tułowiu, ramię z karabinem w kurtce, pałka w udzie
+- Ważność: S4 · Zasięg: jedna do kilku klatek przy dobywaniu
+- Opis: Reszta po E14j (#2289): dłoń gangera w biegu 8,3 cm w tułowiu, ramię z karabinem 7,5 cm w kurtce, pałka po ciosie tuż po dobyciu do 5 cm w udzie, ostrze zabitej od tyłu 1,0-1,2 m od bioder (cel 0,6-0,8). Sprawdzić ponownie po #2279 i ADR-0148 R1
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
