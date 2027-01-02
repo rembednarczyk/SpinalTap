@@ -141,10 +141,17 @@ class Drawing(unittest.TestCase):
     PATCHES = (('front', 39, 117, 407, 505), ('pit', 146, 214, 1166, 1265), ('front', 13, 45, 1273, 1283), ('back', -12, 12, 947, 1206), ('hollow', 98.5, 120.5, 419, 516), ('back', 45, 63, 439, 517),
                ('back', 103, 157, 1137, 1215), ('back', 10, 122, 654, 773), ('flank', -63, -3, 993, 1094), ('muscle', 151, 249, 3, 29), ('armback', 151, 211, -55, -12), ('arm', 151, 344, -59, 10),
                ('arm', 356, 386, -25, 2), ('armback', 362, 408, -31, 3), ('over', 342, 387, 29, 40), ('side', 34, 58, 59, 145), ('under', 636, 689, -60, 29))
-    # And every frame's lines: how many, the ink's box.
-    LINES = {'front': (6, 8, 123, 421, 1296), 'middle': (3, -2, 2, 939, 1081), 'middleback': (3, -1, 1, 959, 1179), 'back': (8, 17, 142, 449, 1234), 'hollow': (1, 103, 109, 449, 500),
-             'pit': (1, 149, 161, 1221, 1253), 'tendon': (2, 56, 85, 66, 121), 'ankle': (1, 23.5, 49.5, 64, 115), 'inner': (1, 40, 54, 72, 105), 'armback': (2, 348, 375, -26.5, 3.5),
-             'muscle': (1, 157, 255, -1, 21), 'over': (9, 343, 668, -39.5, 29.5), 'toes': (4, 59, 99, -133, -87), 'under': (3, 612, 668, -32.5, 7.5)}
+    # And every line's ink, the same.
+    LINES = (('front', 9, 76, 1271.5, 1287.5), ('front', 92, 123, 1291, 1296), ('front', 71, 100, 1014, 1056), ('front', 42, 56, 1029, 1049), ('middle', -1, 1, 1009, 1081),
+             ('middle', -2, 2, 939, 985), ('middle', -2, 2, 946, 965), ('front', 52, 63, 421, 455), ('front', 93, 104, 420, 454), ('middleback', -1, 1, 1101, 1180),
+             ('middleback', -1, 1, 1031, 1080), ('middleback', -1, 1, 959, 1013), ('back', 62, 93, 462, 465), ('hollow', 103, 109, 449, 500), ('back', 49, 57, 448, 499),
+             ('back', 46, 58, 925, 945), ('back', 92, 121, 941, 955), ('back', 17, 103, 748, 766), ('back', 131, 142, 1149, 1190), ('back', 68, 113, 1178, 1212),
+             ('back', 74, 109, 1219, 1234), ('pit', 149, 161, 1221, 1253), ('tendon', 82, 85, 66, 121), ('tendon', 56, 60, 68, 115), ('ankle', 23.5, 49.5, 64, 115),
+             ('inner', 40, 54, 72, 105), ('armback', 349, 365, -6, 4), ('armback', 356, 375, -26.5, -21.5), ('muscle', 157, 255, -1, 21), ('over', 344, 369, 22, 29),
+             ('toes', 59, 63, -133, -88), ('toes', 72.2, 77.2, -133, -87), ('toes', 81.2, 89.2, -133, -87), ('toes', 90.5, 99.5, -133, -88), ('over', 612, 668, -32.5, -26.5),
+             ('over', 613, 667, -11.8, -9.8), ('over', 613, 667, 6, 8), ('under', 612, 668, -32.5, -26.5), ('under', 613, 667, -11.8, -9.8), ('under', 613, 667, 6, 8),
+             ('over', 616.5, 622.5, -39.5, -33.5), ('over', 616.5, 622.5, -21.6, -15.6), ('over', 616.5, 622.5, -4.8, 1.2), ('over', 616.5, 622.5, 11.5, 17.5),
+             ('over', 552, 557, -19, 0))
 
     def test_every_patch_lies_where_it_was_taken(self):
         got = []
@@ -156,16 +163,13 @@ class Drawing(unittest.TestCase):
         for have, want in zip(got, self.PATCHES):
             np.testing.assert_allclose(have[1:], want[1:], atol=1.1, err_msg=str(have))
 
-    def test_every_frames_lines_lie_where_they_were_taken(self):
-        got = {}
-        for frame in {line[0] for line in bodylines.LINES}:
-            own = tuple(line for line in bodylines.LINES if line[0] == frame)
-            with only(LINES=own):
-                u, v = grid([q for line in own for q in line[1]])
-                got[frame] = (len(own), *box(u, v, bodylines.colours(*spots(frame, u, v), STEP)[:, 0] < .95))
-        self.assertEqual({k: v[0] for k, v in got.items()}, {k: v[0] for k, v in self.LINES.items()})
-        for frame, want in self.LINES.items():
-            np.testing.assert_allclose(got[frame][1:], want[1:], atol=1.1, err_msg=str((frame, got[frame])))
+    def test_every_line_lies_where_it_was_taken(self):
+        self.assertEqual([line[0] for line in bodylines.LINES], [w[0] for w in self.LINES])
+        for line, want in zip(bodylines.LINES, self.LINES):
+            with only(LINES=(line,)):
+                u, v = grid(line[1])
+                got = box(u, v, bodylines.colours(*spots(line[0], u, v), STEP)[:, 0] < .95)
+            np.testing.assert_allclose(got, want[1:], atol=1.6, err_msg=str((line[0], got)))
 
     def test_a_patch_has_one_tone_in_the_map_and_in_the_colour(self):
         for frame, points in bodylines.PATCHES:
@@ -396,6 +400,7 @@ class Pins(unittest.TestCase):
         for pin, along, edge in zip(bodylines.PINS, (.30, .30, .70, .28, .22), (.0794, .0073, .1470, .0122, 1.2977)):
             rows = np.array(pin[5])
             self.assertAlmostEqual(np.interp(along, rows[:, 0], rows[:, 1] - rows[:, 2]), edge, delta=.0005)
+        self.assertEqual([pin[4] for pin in bodylines.PINS], [.035, .020, .045, .030, .034])   # how far before it the light is held
 
     def test_it_is_steep_over_nine_millimetres_and_level_after(self):
         pin = bodylines.PINS[0]
