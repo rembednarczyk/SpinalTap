@@ -66,8 +66,6 @@ export class Stage {
   readonly pacer: GpuPacer;
   /** The canvas of a picture drawn up to it (`?piksele=…,skala`), else null: the picture is the canvas. */
   readonly larger: LargerCanvas | null;
-  /** The player's render resolution. */
-  private share = 1;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -78,8 +76,8 @@ export class Stage {
     this.engine = new Engine(canvas, !low, { preserveDrawingBuffer: true, stencil: true, antialias: !low }, true);
     // Phones report device pixel ratios of 2-3; cap the render resolution on low quality.
     if (low) this.engine.setHardwareScalingLevel(lowQualityScaling(window.devicePixelRatio));
-    this.larger = options.pixels?.way === "upscale" ? new LargerCanvas(this.engine, () => renderScaling(options.quality, window.devicePixelRatio, this.share)) : null;
     if (options.pixels) this.setRenderResolution(1);
+    this.larger = options.pixels?.way === "upscale" ? new LargerCanvas(this.engine, 1 / Math.sqrt(options.pixels.share)) : null;
     this.scene = new Scene(this.engine);
     this.scene.clearColor = new Color4(0.06, 0.09, 0.12, 1);
     this.scene.skipPointerMovePicking = true;
@@ -96,10 +94,9 @@ export class Stage {
    * drawing buffer and the post-processes follow it on their next frame (High's sharpening too).
    */
   setRenderResolution(share: number): void {
-    this.share = share;
     // The trial's share is of the pixels, the slider's of the picture's sides.
     const level = renderScaling(this.options.quality, window.devicePixelRatio, share) / Math.sqrt(this.options.pixels?.share ?? 1);
-    if (!this.larger && Math.abs(level - this.engine.getHardwareScalingLevel()) < 1e-6) return;
+    if (Math.abs(level - this.engine.getHardwareScalingLevel()) < 1e-6) return;
     this.engine.setHardwareScalingLevel(level);
     this.engine.resize();
   }

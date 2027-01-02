@@ -59,8 +59,8 @@ export interface BootParams {
   /** `?shading=sheet`: the characters in the new shading, flat patches of light and shade as on an animator's sheet (ADR-0142). Null: today's. */
   readonly shading: "sheet" | null;
   /**
-   * `?piksele=1|0.85|0.7|0.6[,zwykle|,ostro|,skala]`: that share of today's number of pixels (ADR-0079 K2), stretched by the
-   * browser as with the slider, sharpened first, or drawn up to today's size along the edges. Null: the player's picture.
+   * `?piksele=1|0.85|0.7[,skala|,zwykle]`: that share of today's number of pixels (ADR-0079 K2), drawn up to today's size
+   * along the edges, or stretched by the browser as with the slider, to compare with. Null: the player's picture.
    */
   readonly pixels: FewerPixels | null;
   /**
@@ -153,13 +153,13 @@ const costOf = (value: string | null, step: string | null): CityCostParams | nul
   return run && { run, off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 };
 };
 
-const PIXEL_SHARES = ["1", "0.85", "0.7", "0.6"] as const;
+const PIXEL_SHARES = ["1", "0.85", "0.7"] as const;
 /** The ways of `?piksele=`, by their word in the address. */
-export const PIXEL_WAYS = { zwykle: "plain", ostro: "sharp", skala: "upscale" } as const;
+export const PIXEL_WAYS = { skala: "upscale", zwykle: "plain" } as const;
 
 /** Null for an unknown share or way: a mistyped one must not pass for another. */
 const pixelsOf = (value: string | null): FewerPixels | null => {
-  const [first, word = "zwykle", ...rest] = value?.split(",") ?? [];
+  const [first, word = "skala", ...rest] = value?.split(",") ?? [];
   const share = oneOf(PIXEL_SHARES, first ?? null);
   const way = oneOf(Object.keys(PIXEL_WAYS) as (keyof typeof PIXEL_WAYS)[], word);
   return share && way && rest.length === 0 ? { share: Number(share), way: PIXEL_WAYS[way] } : null;

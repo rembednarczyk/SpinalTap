@@ -80,7 +80,7 @@ export class Grading {
     p.chromaticAberrationEnabled = true;
     p.chromaticAberration.aberrationAmount = 0;
     // With fewer pixels its own last pass sharpens and grains (ADR-0079 K2).
-    const ownLast = options.pixels && options.pixels.way !== "plain";
+    const ownLast = options.pixels?.way === "upscale" ? options.pixels : null;
     p.grainEnabled = !options.reference && !ownLast;
     this.grain = options.grain ?? GRAIN;
     p.grain.intensity = this.grain;
@@ -103,7 +103,7 @@ export class Grading {
       p.bloomKernel = 32;
       p.bloomScale = 0.5;
     }
-    if (options.pixels && options.pixels.way !== "plain") new FewerPixelsPass(scene, camera, options.pixels.way, p, options.pixels.canvas, !options.reference);
+    if (ownLast) new FewerPixelsPass(scene, camera, p, ownLast.canvas);
     this.pipeline = p;
     this.bloomWeight = bloom;
     this.chromatic = new PassGate<PostProcess>(camera, () => this.pipeline.chromaticAberration);

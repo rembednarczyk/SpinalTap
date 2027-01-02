@@ -3,10 +3,10 @@ import { type Camera, PostProcess, type Scene, ShaderStore, Viewport } from "../
 
 /**
  * How a picture with fewer pixels gets its crispness back (ADR-0079 K2, `?piksele=`): `plain` not at all, the browser
- * stretches it as with the player's slider; `sharp` sharpens the small picture, which the browser then stretches;
- * `upscale` draws the small picture onto the canvas of today's size along its edges, and sharpens it there.
+ * stretches it as with the player's slider; `upscale` draws the small picture onto the canvas of today's size along its
+ * edges, and sharpens it there.
  */
-export type PixelsWay = "plain" | "sharp" | "upscale";
+export type PixelsWay = "plain" | "upscale";
 
 export interface FewerPixels {
   /** Share of today's number of pixels (not of the picture's sides), 0..1. */
@@ -22,18 +22,15 @@ const WHOLE_STEP = 1.05;
  * the figures where the one with all of its pixels has it: by itself it would fall under the 720 lines where it goes.
  */
 export const inkStep = (thickness: number, pixels?: FewerPixels): ((height: number) => number) => {
-  const sides = pixels && pixels.way !== "plain" ? Math.sqrt(pixels.share) : 1;
+  const sides = pixels?.way === "upscale" ? Math.sqrt(pixels.share) : 1;
   return (height) => {
     const step = (thickness * height) / 720;
     return Math.max(sides < 1 && step / sides > 1 ? WHOLE_STEP : 1, step);
   };
 };
 
-/**
- * How hard each way sharpens. A pixel leaves the range of the ones it is made from only by `PAST`, so however hard it is,
- * the ink gets no bright rim.
- */
-export const SHARPEN = { sharp: 1, upscale: 2 } as const;
+/** How hard it sharpens. A pixel leaves the range of the ones it is made from only by `PAST`, so however hard, the ink gets no bright rim. */
+const SHARPEN = 2;
 
 /**
  * How far past the pixels it is made from a sharpened one may go, as a share of their contrast: darker, so that the ink and
@@ -44,7 +41,22 @@ const PAST = { dark: 0.25, light: 0.08 } as const;
 /** Four neighbours closer than this in every channel have no edge among them: eight reads of the twelve are left out. */
 const FLAT = 5 / 255;
 
-const HEAD = /* glsl */ `
+/**
+ * The small picture read along the edge under the pixel, by the edge-adaptive upsampling (EASU) of AMD FidelityFX Super
+ * Resolution 1.0, and sharpened in the same twelve reads; four where nothing but a plain surface is.
+ *
+ * FidelityFX Super Resolution 1.0, `ffx_fsr1.h`: Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+ * documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+ * rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+ * persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and
+ * this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS
+ * PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+export const UPSCALE_FRAGMENT = /* glsl */ `
 precision highp float;
 uniform sampler2D textureSampler;
 uniform vec2 source;
@@ -68,40 +80,6 @@ vec4 grained(vec3 c) {
   float most = (1.0 - cos(luminance * 6.2831853)) * 0.5;
   return vec4(max(c + mix(-1.0, 1.0, dust) * grainAmount / 255.0 * most, 0.0), 1.0);
 }
-`;
-
-/** `sharp`: the pixel against the mean of its four neighbours, held within the five of them. Five reads. */
-export const SHARP_FRAGMENT = /* glsl */ `${HEAD}
-void main(void) {
-  last = ivec2(source) - 1;
-  ivec2 p = ivec2(vUV * source);
-  vec3 e = at(p);
-  vec3 a = at(p + ivec2(0, -1));
-  vec3 b = at(p + ivec2(-1, 0));
-  vec3 c = at(p + ivec2(1, 0));
-  vec3 d = at(p + ivec2(0, 1));
-  vec3 low = min(e, min(min(a, b), min(c, d)));
-  vec3 high = max(e, max(max(a, b), max(c, d)));
-  gl_FragColor = grained(held(e + amount * (e - 0.25 * (a + b + c + d)), low, high));
-}
-`;
-
-/**
- * `upscale`: the small picture read along the edge under the pixel, by the edge-adaptive upsampling (EASU) of AMD
- * FidelityFX Super Resolution 1.0, and sharpened in the same twelve reads; four where nothing but a plain surface is.
- *
- * FidelityFX Super Resolution 1.0, `ffx_fsr1.h`: Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
- * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
- * documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
- * rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
- * persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and
- * this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS
- * PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
- * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
- * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
- */
-export const UPSCALE_FRAGMENT = /* glsl */ `${HEAD}
 float lumaOf(vec3 c) {
   return c.g + 0.5 * (c.r + c.b);
 }
@@ -199,10 +177,9 @@ export interface CanvasSize {
 export class FewerPixelsPass {
   readonly postProcess: PostProcess;
 
-  constructor(scene: Scene, camera: Camera, way: Exclude<PixelsWay, "plain">, grading: Pick<DefaultRenderingPipeline, "grain">, canvas: CanvasSize["canvas"], animated: boolean) {
-    ShaderStore.ShadersStore["sekiSharpFragmentShader"] = SHARP_FRAGMENT;
+  constructor(scene: Scene, camera: Camera, grading: Pick<DefaultRenderingPipeline, "grain">, canvas: CanvasSize["canvas"]) {
     ShaderStore.ShadersStore["sekiUpscaleFragmentShader"] = UPSCALE_FRAGMENT;
-    const pass = new PostProcess("fewer-pixels", way === "sharp" ? "sekiSharp" : "sekiUpscale", ["source", "amount", "grainAmount", "grainSeed"], null, 1, camera);
+    const pass = new PostProcess("fewer-pixels", "sekiUpscale", ["source", "amount", "grainAmount", "grainSeed"], null, 1, camera);
     this.postProcess = pass;
     const engine = scene.getEngine();
     const whole = new Viewport(0, 0, 1, 1);
@@ -210,8 +187,8 @@ export class FewerPixelsPass {
       const size = canvas?.canvasSize;
       if (size) engine.setViewport(whole, size.width, size.height);
       effect.setFloat2("source", pass.width, pass.height);
-      effect.setFloat("amount", SHARPEN[way]);
-      effect.setFloat("grainAmount", animated ? grading.grain.intensity : 0);
+      effect.setFloat("amount", SHARPEN);
+      effect.setFloat("grainAmount", grading.grain.intensity);
       effect.setFloat("grainSeed", Math.random() + 1);
     };
     // The scanner's pass and a rebuilt grading put themselves at the end of the chain: this one goes behind them.
