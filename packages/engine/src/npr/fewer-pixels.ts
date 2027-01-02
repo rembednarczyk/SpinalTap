@@ -14,6 +14,21 @@ export interface FewerPixels {
   readonly way: PixelsWay;
 }
 
+/** A step of exactly one pixel loses the line round the figures; this much more keeps it whole. */
+const WHOLE_STEP = 1.05;
+
+/**
+ * The ink's step from ring to ring in pixels, by the picture's height. A smaller picture of the trial keeps the line round
+ * the figures where the one with all of its pixels has it: by itself it would fall under the 720 lines where it goes.
+ */
+export const inkStep = (thickness: number, pixels?: FewerPixels): ((height: number) => number) => {
+  const sides = pixels && pixels.way !== "plain" ? Math.sqrt(pixels.share) : 1;
+  return (height) => {
+    const step = (thickness * height) / 720;
+    return Math.max(sides < 1 && step / sides > 1 ? WHOLE_STEP : 1, step);
+  };
+};
+
 /**
  * How hard each way sharpens. A pixel never leaves the range of the ones it is made from, so however hard it is, the
  * ink gets no bright rim and a lit cable no dark one.
@@ -24,7 +39,6 @@ export const SHARPEN = { sharp: 0.6, upscale: 0.9 } as const;
 const FLAT = 5 / 255;
 
 const HEAD = /* glsl */ `
-#include<helperFunctions>
 precision highp float;
 uniform sampler2D textureSampler;
 uniform vec2 source;
@@ -36,10 +50,13 @@ ivec2 last;
 vec3 at(ivec2 p) {
   return texelFetch(textureSampler, clamp(p, ivec2(0), last), 0).rgb;
 }
-// The film's grain, which the grading leaves to this pass: in pixels of the canvas, and never sharpened (Babylon's own formula).
+// The film's grain, which the grading leaves to this pass: in pixels of the canvas, and never sharpened. Babylon's own
+// formula, written out: its include comes only with its own grain pass.
 vec4 grained(vec3 c) {
-  float way = (cos(-PI + getLuminance(c) * PI * 2.0) + 1.0) / 2.0;
-  return vec4(max(c + dither(vUV * grainSeed, grainAmount) * way, 0.0), 1.0);
+  float luminance = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float dust = fract(sin(dot(vUV * grainSeed, vec2(12.9898, 78.233))) * 43758.5453);
+  float most = (1.0 - cos(luminance * 6.2831853)) * 0.5;
+  return vec4(max(c + mix(-1.0, 1.0, dust) * grainAmount / 255.0 * most, 0.0), 1.0);
 }
 `;
 
