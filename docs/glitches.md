@@ -6780,7 +6780,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2397 Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
 - Ważność: S3 · Zasięg: tools/blender/test/wardrobe.test.ts, część base-layer.test.ts, mutacje plików Pythona
 - Opis: Kontrola #2277: maszyny CI nie mają numpy, scipy i Pillow, więc testy kroju są tam pomijane, a wynik CI jest zielony. Wyższy krój warstwy podstawowej (e8f00e775) zepsuł test dołu bluzki i CI tego nie pokazało. Dziś liczy je tylko maszyna orkiestratora.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: tools
 - Test przyjęcia: praca CI z zależnościami Pythona (wersje przypięte) uruchamia te pliki, gdy zmienia się tools/blender albo seki.vrm, i pada na e8f00e775
 
@@ -6795,7 +6795,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
 - Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
 - Opis: Kontrola #2277: przechodzą mutacje: fork() bez działania, pas z klamrą wciągnięty do kurtki (próg 1.1 w made), dół kurtki low - .003 zamiast + .003, wnętrze w lined z odwróconymi trójkątami, podeszwa z wnętrzem (próg .05 w boots). Do zrobienia przed E14c, gdy części trafią do gry.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: tools/blender
 - Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
 - Kontrola 2 (#2277) dodała dwa miejsca: kieszeń uda nie odsuwa się ze spodniami (legwear, pętla po pouch i pads) i wnętrze cholewki 10 mm zamiast 50 mm. Do tego test_waist_keeps_its_distance ma tylko 0,04 mm zapasu (9,76 przy granicy 9,80 mm).
@@ -6820,6 +6820,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: na obrysie ramienia i nogi Seki z 2-4 m w dzień i w nocy najwyżej 5 procent długości bez kreski i żadnej jasnej szpary
+
+### G-2403 Budowa Seki zależy od procesora: bez AVX-512 wychodzą inne trójkąty włosów
+- Ważność: S4 · Zasięg: generator postaci (tools/blender/characters/seki/bob.py:220), plik gry bez zmian
+- Opis: Praca G-2397 (02.01): trzy maszyny GitHuba z AVX-512 budują seki.vrm bajt w bajt jak w grze, czwarta (EPYC 7763) daje 3 trójkąty włosów więcej (Delaunay przy remisach) i 5 normalnych różnych o 3e-17. Przez to CI nie porównuje pliku gry z budową.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+- Test przyjęcia: budowa na obu rodzajach procesora daje ten sam odcisk i porównanie pliku gry z budową działa w CI
+
+### G-2404 Testy póz nowego ciała padają na main i nikt ich nie uruchamia
+- Ważność: S3 · Zasięg: tools/blender/characters/test/test_body_poses.py (24 błędy), test_body_end_poses.py (5)
+- Opis: Praca G-2397 (02.01): oba zestawy padają lokalnie na kodzie z main, przypuszczalnie po nowych klipach. Nie ma ich w CI. Trzeba ustalić, czy to zmienione oczekiwania, czy prawdziwe wady ciała w nowych ruchach.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+- Test przyjęcia: oba zestawy zielone na main i uruchamiane w CI albo z powodem na liście python-in-ci.test.ts
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
