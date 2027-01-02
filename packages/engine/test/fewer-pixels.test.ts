@@ -5,8 +5,9 @@ import { type FewerPixels, UPSCALE_FRAGMENT, inkStep } from "../src/npr/fewer-pi
 import { Grading } from "../src/npr/grading";
 import { type RenderQuality, qualityTier } from "../src/npr/quality";
 import { SpeedLines } from "../src/npr/speed-lines";
+import type { RendererOptions } from "../src/renderer/babylon-renderer";
 import { captureFrame } from "../src/renderer/frame-capture";
-import { Stage } from "../src/renderer/stage";
+import { Stage, type StageOptions } from "../src/renderer/stage";
 import { type FakePage, fakePage } from "./fixtures/fake-webgl";
 import { nullRenderer } from "./fixtures/null-renderer";
 import { type Value, glslProgram } from "./glsl-functions";
@@ -320,6 +321,22 @@ describe("the ink's step", () => {
     expect(of()).toEqual({ step: 1, at: [] });
     expect(of(up(0.05))).toEqual({ step: 1.05, at: [[999, 555]] });
     expect(of(plain(0.05))).toEqual({ step: 1, at: [] });
+  });
+
+  it("leaves the film's grain of today's and of the painted look, the ink without the shade on medium and the still without grain", () => {
+    const of = (look: RendererOptions["look"], options: Partial<StageOptions> = {}) => {
+      const { camera } = nullRenderer(look ? { look } : {}, options).rig;
+      const passes = camera._postProcesses.filter((p): p is PostProcess => p !== null);
+      const last = passes.find((p) => p.name === "fewer-pixels");
+      const grain = passes.find((p) => p.name === "Grain") as (PostProcess & { intensity: number }) | undefined;
+      return { grain: last ? told(last)["grainAmount"] : (grain?.intensity ?? null), shade: passes.some((p) => p.name.startsWith("contact")) };
+    };
+    const painted = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: true, neons: false, wet: false, figures: false };
+    for (const options of [{}, { pixels: up(0.85) }]) {
+      expect(of(undefined, options)).toEqual({ grain: 6, shade: false });
+      expect(of(painted, options)).toEqual({ grain: 3, shade: false });
+    }
+    expect(of(undefined, { reference: true })).toEqual({ grain: null, shade: false });
   });
 });
 
