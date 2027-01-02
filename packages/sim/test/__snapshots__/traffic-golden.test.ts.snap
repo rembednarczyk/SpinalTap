@@ -214,8 +214,8 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the world slowed an
 {
   "cars": "40 at most, 55 came, 16 went",
   "events": "AbilityActivated 1, AbilityEnded 1, InteractionFocusChanged 2, VehicleHorned 1",
-  "hashes": "648a06a77a47 e65821be48ed 5330d143f9b0",
-  "seen": "stood 249, held 262, stopped by a shot 0, fleeing 0, guests 463, aside 0.00 left 0.93 right",
+  "hashes": "648a06a77a47 a55e3e2001ed a4cde81ee685",
+  "seen": "stood 323, held 262, stopped by a shot 0, fleeing 0, guests 463, aside 0.00 left 0.93 right",
   "steps": 900,
 }
 `;
