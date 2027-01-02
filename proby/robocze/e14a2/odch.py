@@ -6,7 +6,7 @@ o=Image.open(zloz.W+'orto-pod-po/orto.png').convert('RGB')
 def cut(i,x0,x1,y0,y1):
     w,h=round((x1-x0)*1000),round((y1-y0)*1000);R=zloz.REF.resize((w,h),Image.BICUBIC,box=(zloz.CX[i]+x0/.0035,512-y1/.0035,zloz.CX[i]+x1/.0035,512-y0/.0035))
     s=zloz.K*1.04;c=640*i+320;f=o.height-.05*zloz.K;return R,o.resize((w,h),Image.BICUBIC,box=(c+x0*s,f-y1*s,c+x1*s,f-y0*s))
-E={'rzepka, płat':(0,-.105,-.05,.39,.475,.86),'pępek':(0,-.02,.02,.925,.985,.75),'kręgosłup pod paskiem':(3,-.02,.02,.935,1.075,.88),'ścięgno pod kolanem (wewn.)':(3,-.066,-.04,.42,.53,.88),'zgięcie pod kolanem':(3,-.092,-.066,.45,.475,.95),'łokieć z przodu':(0,-.26,-.19,1.02,1.09,.88),'łokieć z tyłu':(3,-.27,-.2,1.0,1.08,.88),'obojczyk':(0,.03,.06,1.265,1.305,.93)}
+E={'rzepka, płat':(0,-.105,-.05,.39,.475,.86),'pępek':(0,-.02,.02,.925,.985,.75),'kręgosłup pod paskiem':(3,-.02,.02,.935,1.075,.88),'ścięgno pod kolanem (wewn.)':(3,-.066,-.04,.42,.53,.88),'zgięcie pod kolanem':(3,-.092,-.066,.45,.475,.95),'łokieć z przodu':(0,-.26,-.19,1.02,1.09,.88),'łokieć z tyłu':(3,-.27,-.2,1.0,1.08,.88),'kostka z boku, płat':(2,-.085,-.015,.055,.14,.9),'bok talii z tyłu, płat':(3,.07,.105,.985,1.08,.88),'pacha z przodu, płat':(0,-.17,-.122,1.17,1.26,.9),'bark z boku, płat':(2,-.075,-.005,1.16,1.275,.93),'łokieć z boku, płat':(2,-.07,-.005,1.01,1.075,.9),'żebra w ukosie, płat':(1,-.105,-.03,.98,1.08,.88),'obojczyk':(0,.03,.06,1.265,1.305,.93)}
 for n,(i,x0,x1,y0,y1,t) in E.items():
     r=[]
     for im in cut(i,x0,x1,y0,y1):
