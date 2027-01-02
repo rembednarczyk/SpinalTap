@@ -99,7 +99,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1031: ID · ważność · status · pakiet · tytuł)
+## Glitche (1033: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1131,6 +1131,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2395 · S4 · zgłoszone · packages/engine · Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
 - G-2396 · S3 · zgłoszone · packages/engine · Poświata neonów miasta prześwituje przez głowę i szyję postaci
 - G-2397 · S3 · zgłoszone · tools · Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
+- G-2398 · S4 · zgłoszone · packages/engine · Cienka końcówka włosów traci linię ekranu na tle nieba
+- G-2399 · S4 · zgłoszone · tools/blender · Pięć miejsc kroju pełnych części stroju Seki bez testu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

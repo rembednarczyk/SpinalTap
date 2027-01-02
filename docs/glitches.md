@@ -6827,6 +6827,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools
 - Test przyjęcia: praca CI z zależnościami Pythona (wersje przypięte) uruchamia te pliki, gdy zmienia się tools/blender albo seki.vrm, i pada na e8f00e775
 
+### G-2398 Cienka końcówka włosów traci linię ekranu na tle nieba
+- Ważność: S4 · Zasięg: postacie na tle nieba, nowe cieniowanie
+- Opis: Kontrola #2278: figure-line.ts uznaje niebo za postać, bo bufor normalnych jest czyszczony kolorem (0,0,0,0), a alfa 0 znaczy „postać”. Końcówka szerokości 1-2 px ma linię na tle ściany (1, 1, 1 dla 1, 2, 3 px), a na tle nieba nie (0, 0, 1). Obrys z siatki zostaje.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: końcówka 1 i 2 px przed niebem zachowuje linię tak jak przed ścianą (piksel z depthAt <= 0 liczony jako miasto)
+
+### G-2399 Pięć miejsc kroju pełnych części stroju Seki bez testu
+- Ważność: S4 · Zasięg: części stroju z E14b, których gra jeszcze nie rysuje (ADR-0132)
+- Opis: Kontrola #2277: przechodzą mutacje: fork() bez działania, pas z klamrą wciągnięty do kurtki (próg 1.1 w made), dół kurtki low - .003 zamiast + .003, wnętrze w lined z odwróconymi trójkątami, podeszwa z wnętrzem (próg .05 w boots). Do zrobienia przed E14c, gdy części trafią do gry.
+- Status: zgłoszone
+- Pakiet właściciela: tools/blender
+- Test przyjęcia: każda z pięciu mutacji pada w test_wardrobe.py
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
