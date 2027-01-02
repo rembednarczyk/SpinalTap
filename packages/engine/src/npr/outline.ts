@@ -87,6 +87,11 @@ const fades = (mesh: AbstractMesh): boolean => {
   return !!source && source.preset !== "importedCoat";
 };
 
+/** The widths the sheet's lines have. */
+const isSheetWidth = (width: number): boolean => width === SHEET_OUTLINE_WIDTH || width === SHEET_HAIR_WIDTH || width === SHEET_GLASS_WIDTH;
+/** Has a mesh a line of the sheet shading: one before it had none (the scanner's mark, `scan-highlight.ts`)? */
+export const hasSheetLine = (mesh: AbstractMesh): boolean => mesh.renderOutline === true && isSheetWidth(mesh.outlineWidth) && fades(mesh);
+
 /** Where the figure stands that a mesh is of, with what it wears and holds: measured from there, every line on it goes out at once. */
 const standsAt = (mesh: AbstractMesh): Vector3 => {
   let top: TransformNode = mesh;
@@ -113,7 +118,7 @@ export const drawSheetLinesBehind = (scene: Scene, inked = true): void => {
   const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
   lines.render = (subMesh, batch, useOverlay, pass) => {
     const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial(), width = mesh.outlineWidth;
-    if (useOverlay || !material || (width !== SHEET_OUTLINE_WIDTH && width !== SHEET_HAIR_WIDTH && width !== SHEET_GLASS_WIDTH)) return whole(subMesh, batch, useOverlay, pass);
+    if (useOverlay || !material || !isSheetWidth(width)) return whole(subMesh, batch, useOverlay, pass);
     const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
     const hair = width === SHEET_HAIR_WIDTH, camera = scene.activeCamera;
     const d = camera && width !== SHEET_OUTLINE_WIDTH ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
