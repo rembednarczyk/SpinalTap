@@ -2,6 +2,7 @@
 
 Run: python3 -I tools/blender/characters/test/test_body_lines.py
 """
+import io
 import os
 import sys
 import unittest
@@ -299,6 +300,12 @@ class Leg(unittest.TestCase):
         got = bodylines.about_the_leg(self.p[:, 0], self.p[:, 2], self.y)
         np.testing.assert_allclose((got - self.turn + 180) % 360 - 180, 0, atol=1e-6)
 
+    def test_the_middle_line_at_the_shin_and_the_thigh(self):
+        x, z, y = np.array([(.087, -.01, .30), (.137, .042, .30), (.091, -.05, .75), (.041, -.004, .75), (.092, .05, .85)]).T
+        got = bodylines.about_the_leg(x, z, y)
+        np.testing.assert_allclose(np.abs(got), [0, 90, 0, 90, 180], atol=1)
+        self.assertLess(got[3], 0)   # the inner side
+
     def test_what_a_place_round_it_gains_and_loses(self):
         out = bodylines.round_the_leg(self.p, self.n)
         low, high = self.row(out, .30), self.row(out, .65)
@@ -315,9 +322,8 @@ class Leg(unittest.TestCase):
 
     def test_a_net_with_corners_has_the_shade_s_edge_of_a_smooth_one(self):
         # every strip of the net is turned off by up to four degrees, in turns
-        off = np.radians(4) * np.where(np.round(self.y / .005).astype(int) % 2, 1, -1)
-        c, s = np.cos(off), np.sin(off)
-        rough = np.stack([c * self.n[:, 0] + s * self.n[:, 2], 0 * off, -s * self.n[:, 0] + c * self.n[:, 2]], 1)
+        odd = np.where(np.round(self.y / .005).astype(int) % 2, 1, -1)
+        rough = self.off(4 * odd)
         which = (self.y > .2) & (self.y < .75)
 
         def teeth(more, light):
@@ -331,6 +337,24 @@ class Leg(unittest.TestCase):
         # the light of the sheet from the front on both sides, and from behind
         for light in ((.5, .42, -.64), (-.5, .42, -.64), (.5, .42, .64), (-.5, .42, .64)):
             self.assertLess(teeth(gain, light), .1 * teeth(0 * gain, light), light)
+        # and turned up and down by turns, which the light from above reads
+        rough = unit(self.n + np.outer(.1 * odd, UP))
+        gain = bodylines.round_the_leg(self.p, rough) - plain
+        for light in ((.5, .42, -.64), (-.5, .42, .64)):
+            self.assertLess(teeth(gain, light), .1 * teeth(0 * gain, light), light)
+
+    def off(self, degrees):
+        """The leg's normals turned round it by so much."""
+        c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
+        return np.stack([c * self.n[:, 0] + s * self.n[:, 2], 0 * c, -s * self.n[:, 0] + c * self.n[:, 2]], 1)
+
+    def test_a_slow_bend_of_the_leg_stays(self):
+        # one wave over half a metre, and two round the leg: the leg's own shape, not the net's corners
+        plain = bodylines.round_the_leg(self.p, self.n)
+        which = (self.y > .25) & (self.y < .70)
+        for name, wave, most in (('down it', np.sin(self.y / .5 * 2 * np.pi), .25), ('round it', np.sin(np.radians(2 * self.turn)), .15)):
+            gain = bodylines.round_the_leg(self.p, self.off(4 * wave)) - plain
+            self.assertLess(np.abs(gain[which]).max(), most * 80 * .9 * np.sin(np.radians(4)), name)
 
 
 class Pins(unittest.TestCase):
@@ -366,6 +390,12 @@ class Pins(unittest.TestCase):
                     self.assertAlmostEqual(on if on < .001 else 0, 0, delta=.001, msg=(number, k))   # or it was in the shade before
                     self.assertGreater(before, .03, (number, k, turn))
                     self.assertLess(behind, -.03, (number, k, turn))
+
+    def test_where_the_lines_were_measured(self):
+        # the row's place along the limb, and how far across the shade begins
+        for pin, along, edge in zip(bodylines.PINS, (.30, .30, .70, .28, .22), (.0794, .0073, .1470, .0122, 1.2977)):
+            rows = np.array(pin[5])
+            self.assertAlmostEqual(np.interp(along, rows[:, 0], rows[:, 1] - rows[:, 2]), edge, delta=.0005)
 
     def test_it_is_steep_over_nine_millimetres_and_level_after(self):
         pin = bodylines.PINS[0]
@@ -462,6 +492,18 @@ class Figure_(unittest.TestCase):
     def test_both_halves_have_the_same_drawing(self):
         np.testing.assert_allclose(bodylines.colours(self.p * OTHER, self.n * OTHER, .0007), self.colour, atol=1e-9)
         np.testing.assert_allclose(bodylines.levels(self.p * OTHER, self.n * OTHER, .0013), self.level, atol=1e-6)
+
+    def test_pictures_are_as_large_and_as_fine_as_the_drawing_thinks(self):
+        g = glb.Glb(GAME)
+        q = next(m for m in g.json['meshes'] if m['name'] == wholebody.MESH)['primitives'][0]
+        size = lambda of: Image.open(io.BytesIO(g.view(g.json['images'][g.json['textures'][of]['source']]['bufferView'])[0])).size
+        own = g.json['materials'][q['material']]
+        self.assertEqual(size(own['pbrMetallicRoughness']['baseColorTexture']['index']), (wholebody.SIZE,) * 2)
+        self.assertEqual(size(own['occlusionTexture']['index']), (wholebody.MAP,) * 2)
+        p, uv, t = g.array(q['attributes']['POSITION']).astype(float), g.array(q['attributes']['TEXCOORD_0']).astype(float), g.array(q['indices']).reshape(-1, 3).astype(int)
+        long = lambda v: np.linalg.norm(v[t[:, 0]] - v[t[:, 1]], axis=1)
+        t = t[p[t[:, 0], 1] < 1.1]   # but for the arms, whose hands have the scale of the game's
+        self.assertAlmostEqual(np.median(long(p) / long(uv).clip(1e-6)), wholebody.METRES, delta=.08)
 
     def test_every_patch_and_line_finds_its_place_on_the_net(self):
         for table, by in ((bodylines.PATCHES, .0), (bodylines.LINES, .006)):
