@@ -62,6 +62,51 @@ export const uncoveredTriangles = (idx: ArrayLike<number>, hides: (v: number) =>
   return out;
 };
 
+/** A patch of cloth left drawn amid what is covered is no wider than this (m): a wider one is a part that shows. */
+const PATCH = 0.08;
+/**
+ * `left` (of `all`) without the small patches amid the covered cloth, that no edge of it bounds: under a sleeve whose
+ * vertices lie further apart than `COVER` reaches, one of the shirt came through as the arm went across the body (ADR-0132 E14j).
+ */
+export const withoutPatches = (left: readonly number[], all: ArrayLike<number>, at: ArrayLike<number>): number[] => {
+  // Corners at one place are one: a seam is no edge.
+  const ids = new Map<string, number>();
+  const idOf = (v: number): number => {
+    const key = [0, 1, 2].map((k) => Math.round(at[v * 3 + k]! * 1e5)).join();
+    return ids.get(key) ?? (ids.set(key, ids.size), ids.size - 1);
+  };
+  const edges = new Map<string, number>();
+  const edgeOf = (a: number, b: number): string => (a < b ? `${a}-${b}` : `${b}-${a}`);
+  const corners = (of: ArrayLike<number>, t: number): [number, number, number] => [idOf(of[t]!), idOf(of[t + 1]!), idOf(of[t + 2]!)];
+  const edgesOf = ([a, b, c]: readonly number[]): string[] => [edgeOf(a!, b!), edgeOf(b!, c!), edgeOf(c!, a!)];
+  for (let t = 0; t + 2 < all.length; t += 3) for (const e of edgesOf(corners(all, t))) edges.set(e, (edges.get(e) ?? 0) + 1);
+  const up = new Map<number, number>();
+  const root = (v: number): number => {
+    let r = v;
+    while (up.has(r)) r = up.get(r)!;
+    return r;
+  };
+  for (let t = 0; t < left.length; t += 3) {
+    const [a, b, c] = corners(left, t);
+    for (const v of [b, c]) if (root(v) !== root(a)) up.set(root(v), root(a));
+  }
+  const patches = new Map<number, { readonly low: number[]; readonly high: number[]; edge: boolean }>();
+  for (let t = 0; t < left.length; t += 3) {
+    const k = corners(left, t);
+    const r = root(k[0]);
+    const p = patches.get(r) ?? { low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity], edge: false };
+    patches.set(r, p);
+    p.edge ||= edgesOf(k).some((e) => edges.get(e)! < 2);
+    for (let j = 0; j < 9; j++) {
+      const x = at[left[t + Math.floor(j / 3)]! * 3 + (j % 3)]!;
+      p.low[j % 3] = Math.min(p.low[j % 3]!, x);
+      p.high[j % 3] = Math.max(p.high[j % 3]!, x);
+    }
+  }
+  const stays = ({ low, high, edge }: { low: number[]; high: number[]; edge: boolean }): boolean => edge || low.some((x, j) => high[j]! - x > PATCH);
+  return left.filter((_, i) => stays(patches.get(root(idOf(left[i - (i % 3)]!)))!));
+};
+
 const KINDS = [
   [VertexBuffer.PositionKind, 3],
   [VertexBuffer.NormalKind, 3],

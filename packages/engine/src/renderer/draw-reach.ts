@@ -79,22 +79,23 @@ const EVEN: Half["to"] = [[0, 1], [0, 1], [0, 1]];
 /**
  * What the clips' ways need on the game's figures, whose weapons hang elsewhere than the clips' do. `off`: by this share
  * of the way there the hand has left the pose it had; `into`: from this share of the way up it goes over to the pose the
- * weapon is held in. `slides`: over this share of the way up it comes straight out of its sheath before it turns. `turns`: how the barrel and the top point between the place a weapon hangs and that pose. `ahead` -1:
- * the clip's way before the body instead of behind it.
+ * weapon is held in. `slides`: over this share of the way up it comes straight out of its sheath before it turns.
+ * `steady`: as `STEADY`, for a short way. `turns`: how the barrel and the top point between the place a weapon hangs and
+ * that pose. `ahead` -1: the clip's way before the body instead of behind it.
  * Out of the holster along it; a long gun round the right side, behind the body before in over the back, muzzle down; a
- * blade over the right shoulder, its tip round behind; a baton from the left hip, before the belly before over to it.
+ * blade round the outside of the right shoulder, its tip round behind; a baton from the left hip, before the belly before over to it.
  */
 const WAYS: Readonly<Record<DrawWay, { readonly off: number; readonly into: number; readonly ahead: 1 | -1; readonly reach: Half; readonly grip?: AtGrip; readonly carry: Half; readonly slides?: number; readonly steady?: number; readonly turns: readonly (readonly [barrel: Vec, top: Vec])[] }>> = {
   hip: {
     off: 0.45, into: 0.3, ahead: 1, steady: 0.9,
-    reach: { to: EVEN, bow: [0, 0, 0], elbow: [[0.42, -0.76, -0.5]] },
-    grip: { elbow: [0.5, -0.5, -0.71] },
-    carry: { to: EVEN, bow: [0, -0.12, 0], elbow: [[0.61, -0.77, -0.2]] },
+    reach: { to: EVEN, bow: [0, 0, 0], elbow: [[0.52, -0.73, -0.44]] },
+    grip: { elbow: [0.65, -0.46, -0.61] },
+    carry: { to: EVEN, bow: [0, -0.12, 0], elbow: [[0.66, -0.73, -0.16]] },
     turns: [[[0.28, -0.95, 0.12], [0.1, 0.12, 0.98]]],
   },
   back: {
-    off: 0.24, into: 0.34, ahead: 1,
-    reach: { to: [[0.04, 0.62], [0, 0.99], [0.01, 1]], bow: [0.29, -0.07, -0.56], elbow: [[0.87, -0.49, 0.07]] },
+    off: 0.22, into: 0.34, ahead: 1,
+    reach: { to: [[0.04, 0.62], [0, 0.99], [0.01, 1]], bow: [0.5, -0.07, -0.48], elbow: [[0.87, -0.49, 0.07]] },
     grip: { elbow: [0.56, -0.78, -0.29] },
     carry: { to: [[0, 0.7], [0, 0.3], [0.12, 0.6]], bow: [0.6, 0.02, -0.41], elbow: [[0.41, -0.85, -0.32]] },
     turns: [[[0.25, -0.53, 0.81], [-0.81, 0.3, -0.51]]],

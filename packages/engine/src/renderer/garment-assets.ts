@@ -3,7 +3,7 @@ import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type Skele
 import { type ToonMaterials, inLayer } from "../npr/toon-material";
 import { garmentRoom, hasDents, wornOf } from "./cloth-room";
 import { filedOf } from "./filed-mesh";
-import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles } from "./garment-cover";
+import { type ClothRest, clothRemainder, coveredBy, uncoveredTriangles, withoutPatches } from "./garment-cover";
 import { BodyGrid, type BodySurface, type FittedGarment, type GarmentGeometry, type TargetSkeleton, fitGarment } from "./garment-fit";
 import { byOpening, collarsUnder, openingOf, tuckedIn } from "./garment-opening";
 import { loadUnboxed } from "./model-bounds";
@@ -366,7 +366,7 @@ export class GarmentAssets {
         const garment = fit.garment.positions;
         const collar = collarsUnder(positions, indices, garment.reduce((top, y, i) => (i % 3 === 1 ? Math.max(top, y) : top), -Infinity), covered);
         left = {
-          indices: uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))),
+          indices: withoutPatches(uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))), indices, positions),
           at: tuckedIn(positions, normals, indices, (v) => covered(v) && !onLegs(v)),
           // The jacket keeps off the cloth as it hangs; the arm pressing that in too brought the trousers out through its hem.
           firm: (v) => covered(v) || onLegs(v),
