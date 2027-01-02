@@ -1,4 +1,4 @@
-import { Color3, Material, Vector3, type AbstractMesh, type Mesh, type Scene } from "../babylon";
+import { CameraClass as Camera, Color3, Material, TransformNode, Vector3, type AbstractMesh, type Mesh, type Scene } from "../babylon";
 import { isWorn } from "./sheet-tones";
 
 export const OUTLINE_COLOR = Color3.FromHexString("#07080c");
@@ -37,6 +37,13 @@ const DEPTH_STEPS = 2 ** 24;
 export const SHEET_GLASS_WIDTH = 0.0025;
 const GLASS = { px: 0.75, far: [3.2, 5], behind: 0.003 } as const;
 
+/**
+ * The sheet's lines go out with the distance (ADR-0142 C4): each is two draws, and a line under a third of a pixel only makes the figure a shade darker.
+ * In pixels of the line round the body: whole from `whole`, gone at `gone` and under. In the game's view of 720 lines that is from some 6 to 10 m, farther with the sights up.
+ * On low, without the line-art pass, it stays on who is talked to and on the heroine alone: a phone's 407 lines have it whole to 3 m and none from 4.
+ */
+const LINE_PX = { inked: { whole: 0.36, gone: 0.22 }, low: { whole: 0.55, gone: 0.4 } } as const;
+
 type Drawn = { toonOutline?: boolean; toonSource?: { readonly preset: string; readonly source?: { readonly tone?: string | null; readonly part?: string | null; readonly alphaBlend?: boolean } } } | null;
 
 /** Cloth is a closed shape though VRoid marks it two-sided and cut out: on the sheet it has its line, which only cards (hair) go without. */
@@ -67,19 +74,57 @@ export const glassWidth = (d: number, lens: number): number => {
   return Math.min(SHEET_GLASS_WIDTH, (GLASS.px * d) / (360 * lens)) * (1 - t * t * (3 - 2 * t));
 };
 
+/** How much of the sheet's lines is left on a figure `d` metres from the eye, 0..1; `lens`: the projection's scale up the picture, `lines`: the picture's height in pixels; `inked`: the line-art pass draws over it (`LINE_PX`). */
+export const lineShare = (d: number, lens: number, lines: number, inked = true): number => {
+  const { whole, gone } = inked ? LINE_PX.inked : LINE_PX.low;
+  const t = Math.min(1, Math.max(0, ((SHEET_OUTLINE_WIDTH * lens * lines) / (2 * d) - gone) / (whole - gone)));
+  return t * t * (3 - 2 * t);
+};
+
+/** A coat with loose flaps has its line from afar too, in either shading. What is put on the figure in code (a plate on the coat) has no source and keeps its own as well. */
+const fades = (mesh: AbstractMesh): boolean => {
+  const source = (mesh.metadata as Drawn)?.toonSource;
+  return !!source && source.preset !== "importedCoat";
+};
+
+/** The widths the sheet's lines have. */
+const isSheetWidth = (width: number): boolean => width === SHEET_OUTLINE_WIDTH || width === SHEET_HAIR_WIDTH || width === SHEET_GLASS_WIDTH;
+/** Has a mesh a line of the sheet shading: one before it had none (the scanner's mark, `scan-highlight.ts`)? */
+export const hasSheetLine = (mesh: AbstractMesh): boolean => mesh.renderOutline === true && isSheetWidth(mesh.outlineWidth) && fades(mesh);
+
+/** Where the figure stands that a mesh is of, with what it wears and holds: measured from there, every line on it goes out at once. */
+const standsAt = (mesh: AbstractMesh): Vector3 => {
+  let top: TransformNode = mesh;
+  while (top.parent instanceof TransformNode) top = top.parent;
+  return top.absolutePosition;
+};
+
+/** `lineShare` of the figure a mesh is of, in the picture drawn now. */
+const shareOf = (mesh: AbstractMesh, scene: Scene, inked: boolean): number => {
+  const camera = scene.activeCamera;
+  if (!camera || !fades(mesh)) return 1;
+  // A lens without perspective draws everything as one metre off.
+  const d = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? 1 : Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, standsAt(mesh)));
+  return lineShare(d, camera.getProjectionMatrix().m[5]!, scene.getEngine().getRenderHeight(), inked);
+};
+
 /**
  * Babylon draws the hull with the culling of the mesh itself, so its second pass leaves the depth of the figure's front three millimetres out: hair painted a
  * millimetre over the skin (`HairBack`) fell behind it. The lines of the sheet have the far side only, which stands out round the figure and never before it.
+ * A line gone with the distance is left out here, not by `renderOutline`: the scanner and the fade near the camera keep that one, and the loading screen compiles the lines by it.
+ * `inked`: the line-art pass draws over the picture (not on low).
  */
-export const drawSheetLinesBehind = (scene: Scene): void => {
+export const drawSheetLinesBehind = (scene: Scene, inked = true): void => {
   const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), whole = lines.render.bind(lines);
   lines.render = (subMesh, batch, useOverlay, pass) => {
     const mesh = subMesh.getRenderingMesh(), material = subMesh.getMaterial(), width = mesh.outlineWidth;
-    if (useOverlay || !material || (width !== SHEET_OUTLINE_WIDTH && width !== SHEET_HAIR_WIDTH && width !== SHEET_GLASS_WIDTH)) return whole(subMesh, batch, useOverlay, pass);
+    if (useOverlay || !material || !isSheetWidth(width)) return whole(subMesh, batch, useOverlay, pass);
     const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
     const hair = width === SHEET_HAIR_WIDTH, camera = scene.activeCamera;
     const d = camera && width !== SHEET_OUTLINE_WIDTH ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
-    if (width === SHEET_GLASS_WIDTH) mesh.outlineWidth = glassWidth(d, camera ? camera.getProjectionMatrix().m[5]! : 1);
+    const wide = shareOf(mesh, scene, inked) * (width === SHEET_GLASS_WIDTH ? glassWidth(d, camera ? camera.getProjectionMatrix().m[5]! : 1) : width);
+    if (wide === 0) return;
+    mesh.outlineWidth = wide;
     // `false`: the near side is left out. Left unsaid it is the far one, and the skin's depth, three millimetres out, hid the hair painted a millimetre over it.
     engine.setState(!hair, 0, false, clockwise, false);
     // The renderer sets its own offset before it draws, so one given with the state above is lost.

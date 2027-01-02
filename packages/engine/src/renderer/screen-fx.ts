@@ -160,7 +160,7 @@ export class ScreenFx {
     // The dusk look (ADR-0143 P1b) stays off under roofs, and its failing lamps burn still by the places of remembrance.
     Object.assign(deps.materials.dusk, duskEye());
     const tier = qualityTier(stage.options.quality);
-    this.grading = new Grading(scene, camera.camera, { reference: stage.options.reference, sharpen: tier.sharpen, bloom: tier.bloom, grain: deps.materials.cityLook.paint ? GRAIN_ON_PAINT : GRAIN, ...(stage.options.pixels ? { pixels: { ...stage.options.pixels, canvas: stage.larger } } : {}) }, this.limiter);
+    this.grading = new Grading(scene, camera.camera, { reference: stage.options.reference, sharpen: tier.sharpen, bloom: tier.bloom, grain: deps.materials.cityLook.paint ? GRAIN_ON_PAINT : GRAIN }, this.limiter);
     // After the grading pipeline, so the scanner drains the graded colour.
     this.fxPost = new GameplayPost(scene, camera.camera);
     // The renderer built the line art before this, so the whole chain is on the camera now:

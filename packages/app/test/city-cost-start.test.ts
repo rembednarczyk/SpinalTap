@@ -99,7 +99,7 @@ const game = ({ at }: ReturnType<typeof page>, card: number | (() => number), pe
     },
   });
   loops.push(() => [begin.run, () => loop.frame(), end.run].forEach((run) => run()));
-  const stage = { engine, pacer, options: {}, glow: { render: () => {} }, scene: { meshes: [], onBeforeRenderObservable: before, onAfterRenderObservable: after, postProcessManager: { _finalizeFrame: () => {} } } };
+  const stage = { engine, pacer, glow: { render: () => {} }, scene: { meshes: [], onBeforeRenderObservable: before, onAfterRenderObservable: after, postProcessManager: { _finalizeFrame: () => {} } } };
   const host = {
     params: { run: "card", off: [] }, quality: "high", stage, session, loop,
     renderer: { characters: still, crowd: still, drones: still, vehicles: { update: () => {} }, shadow: {}, lineArt: null, materials: { neon: { misty: true } } },

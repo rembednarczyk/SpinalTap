@@ -1,6 +1,13 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { AssetContainer } from "@babylonjs/core/assetContainer";
+import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { describe, expect, it } from "vitest";
-import { type Surface, bakeShade, drawLips } from "../src/renderer/fringe-shade";
-import { flattenSheets, headForm, headNormals, neckNormals } from "../src/renderer/head-form";
+import { type Mesh, MeshClass, Scene, VertexBuffer, VertexData } from "../src/babylon";
+import { FrameWork } from "../src/renderer/frame-work";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { convertModelMaterials, headSteps } from "../src/renderer/model-library";
+import { type Surface, bakeShade, drawLips, fringeShades } from "../src/renderer/fringe-shade";
+import { flattenSheets, headForm, headNormals, neckNormals, roundHeads } from "../src/renderer/head-form";
 
 /** What the sheet shading lays over a head as its file is read (ADR-0142 C2): an egg's normals, the fringe's shade and the line of the lips. */
 
@@ -39,6 +46,12 @@ describe("the egg of a head", () => {
     const n = sizes(flattenSheets(at, [...box.faces, 4, 5, 6, 5, 7, 6], own, own));
     expect(n.slice(0, 4)).toEqual([1, 1, 1, 1]);
     for (const l of n.slice(4)) expect(l).toBeCloseTo(0.01, 6);
+  });
+  it("knows a round sheet by its rim: each side by both its ends, though the numbers of others add up to the same", () => {
+    // A lens of six triangles round its middle: the side from 1 to 2 and the spoke to 3 are two sides.
+    const rim = Array.from({ length: 6 }, (_, i) => [Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3), 0]), own = Array.from({ length: 21 }, (_, i) => (i % 3 === 2 ? 1 : 0));
+    const n = sizes(flattenSheets([0, 0, 0, ...rim.flat()], rim.flatMap((_, i) => [0, i + 1, ((i + 1) % 6) + 1]), own, own));
+    for (const l of n) expect(l).toBeCloseTo(0.01, 6);
   });
 });
 
@@ -95,5 +108,104 @@ describe("the line of the lips", () => {
     const out = new Uint8Array(64 * 64).fill(128);
     drawLips(square(0.01, 0), { at: [5, 5, 5, 6, 5, 5, 5, 6, 5], faces: [0, 1, 2] }, 64, out);
     expect(new Set(out)).toEqual(new Set([128]));
+  });
+});
+
+describe("a file's heads", () => {
+  /** A file of squares facing the front, `y` high and `z` ahead, `wide` each way from their middle. */
+  const fileOf = (parts: readonly { readonly name: string; readonly material: string; readonly y: number; readonly z: number; readonly wide: number }[]) => {
+    const scene = new Scene(new NullEngine()), container = new AssetContainer(scene), made = new Map<string, PBRMaterial>();
+    for (const { name, material, y, z, wide } of parts) {
+      const m = new MeshClass(name, scene), data = new VertexData();
+      const s = square(wide, z);
+      data.positions = Array.from(s.at, (v, i) => (i % 3 === 1 ? v + y : v));
+      data.normals = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
+      data.uvs = Array.from(s.uv!);
+      data.indices = Array.from(s.faces);
+      data.applyToMesh(m);
+      m.material = made.get(material) ?? made.set(material, new PBRMaterial(material, scene)).get(material)!;
+      container.meshes.push(m);
+    }
+    return container;
+  };
+  const MOUTH = "F00_000_00_FaceMouth_00_FACE";
+  const bytes = (t: unknown) => (t as { getInternalTexture(): { _bufferView: Uint8Array } }).getInternalTexture()._bufferView;
+  const [FACE, BODY, HAIR] = ["F00_000_00_Face_00_SKIN", "F00_001_01_Body_00_SKIN", "F00_000_Hair_00_HAIR_01"];
+  const head = [{ name: "face", material: FACE, y: 1.5, z: 0.05, wide: 0.05 }, { name: "ears", material: FACE, y: 1.5, z: 0.04, wide: 0.06 }, { name: "hair", material: HAIR, y: 1.52, z: -0.05, wide: 0.05 }, { name: "lock", material: HAIR, y: 1.53, z: 0.06, wide: 0.02 }];
+
+  it("have one map for all the parts of a material, the first part's, and none where nothing is shaded", () => {
+    const container = fileOf([...head, { name: "neck", material: BODY, y: 1.42, z: 0.03, wide: 0.04 }, { name: "hands", material: BODY, y: 1, z: 0, wide: 0.04 }, { name: "feet", material: "F00_001_01_Feet_00_SKIN", y: 0.2, z: 0, wide: 0.04 }]);
+    const shades = fringeShades(container), of = (name: string) => shades.get(container.meshes.find((m) => m.name === name)!);
+    expect(of("face")).toBeDefined();
+    expect(of("ears")).toBe(of("face"));
+    expect(of("neck")).toBeDefined();
+    expect(of("hands")).toBe(of("neck"));
+    expect(of("feet")).toBeUndefined();
+    expect(new Set(shades.values()).size).toBe(2);
+  });
+
+  it("are worked out over the frames in play, and come out byte for byte as at once", async () => {
+    const parts = [...head, { name: "neck", material: BODY, y: 1.42, z: 0.03, wide: 0.04 }, { name: "mouth", material: MOUTH, y: 1.4, z: 0.05, wide: 0.05 }];
+    const [whole, sliced] = [fileOf(parts), fileOf(parts)], work = new FrameWork();
+    const shades = fringeShades(whole);
+    roundHeads(whole);
+    work.run(0);
+    let ready = false;
+    const coming = work.do(headSteps(sliced)).then((s) => ((ready = true), s));
+    let frames = 0;
+    for (; !ready && frames < 1000; frames++) {
+      work.run(0);
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    // A step a frame: each square's two triangles, its corners and each map are steps of their own.
+    expect(frames).toBeGreaterThan(20);
+    const over = await coming;
+    expect(over.size).toBe(shades.size);
+    whole.meshes.forEach((m, i) => {
+      const n = sliced.meshes[i]!;
+      expect(n.getVerticesData(VertexBuffer.NormalKind)).toEqual(m.getVerticesData(VertexBuffer.NormalKind));
+      expect(over.has(n)).toBe(shades.has(m));
+      if (shades.has(m)) expect(bytes(over.get(n)).every((v, o) => v === bytes(shades.get(m))[o])).toBe(true);
+    });
+  });
+
+  it("keep their own normals in the shading from before", () => {
+    const normalsIn = (sheet: boolean) => {
+      const container = fileOf(head), face = container.meshes[0]!;
+      convertModelMaterials(container, new ToonMaterials(container.scene, undefined, null, undefined, true, sheet), "importedCharacter");
+      return Array.from(face.getVerticesData(VertexBuffer.NormalKind)!);
+    };
+    const own = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
+    expect(normalsIn(false)).toEqual(own);
+    expect(normalsIn(true)).not.toEqual(own);
+  });
+
+  it("have the lips' line in the face's map where a mouth begins, and none without one", () => {
+    const drawn = (parts: typeof head) => {
+      const container = fileOf(parts);
+      return bytes(fringeShades(container).get(container.meshes[0]!)).includes(0);
+    };
+    // The mouth's upper side is the face's lower one.
+    expect([drawn(head), drawn([...head, { name: "mouth", material: MOUTH, y: 1.4, z: 0.05, wide: 0.05 }])]).toEqual([false, true]);
+  });
+
+  it("take the egg's normals part by part: the same over the same corners, its own over others", () => {
+    const container = fileOf([...head, { ...head[3]!, name: "lock again" }, { ...head[3]!, name: "far lock", y: 1.45 }]);
+    const own = container.meshes.find((m) => m.name === "lock again")!;
+    (own as Mesh).setVerticesBuffer(container.meshes[3]!.getVertexBuffer(VertexBuffer.PositionKind)!, false);
+    roundHeads(container);
+    const normals = (name: string) => Array.from(container.meshes.find((m) => m.name === name)!.getVerticesData(VertexBuffer.NormalKind)!);
+    expect(normals("lock again")).toEqual(normals("lock"));
+    // Worked out once: a hairstyle of fifty parts took half a second.
+    const buffer = (name: string) => container.meshes.find((m) => m.name === name)!.getVertexBuffer(VertexBuffer.NormalKind)!.getData();
+    expect(buffer("lock again")).toBe(buffer("lock"));
+    const [face, ears] = ["face", "ears"].map((name) => container.meshes.find((m) => m.name === name)!).map((m) => ({ at: m.getVerticesData(VertexBuffer.PositionKind)!, faces: m.getIndices()! }));
+    expect(normals("face")).toEqual(Array.from(headNormals(face!.at, [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], headForm([face!, ears!], 1), "face")));
+    expect(normals("far lock")).not.toEqual(normals("lock"));
+    // The lock is a fifth of a face wide, so its sides turn apart by less than the hair's behind it.
+    expect(normals("lock")[0]!).toBeLessThan(0);
+    expect(normals("hair")[0]!).toBeLessThan(normals("lock")[0]!);
+    expect(normals("face")).not.toEqual(normals("lock"));
   });
 });

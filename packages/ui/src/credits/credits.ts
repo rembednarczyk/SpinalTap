@@ -172,8 +172,6 @@ export const CREDITS: readonly Credit[] = [
   { id: "vehicle-weapons-apparel", section: "audio", title: "Weapons and Apparel SFX Library", author: "Vehicle", url: "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library", license: "CC0-1.0", files: [...ogg("draw-baton", 0), ...ogg("draw-blade", 0, 1), ...ogg("holster", 0, 1)], changed: true },
   // The game's own work (ADR-0063, 15.11): the app icon, cut from a shot of the game (#131).
   { id: "seki-senshi-app-icon", section: "app", title: "Seki Senshi", author: "Seki Senshi", license: "own", files: ["icons/icon-192.png", "icons/icon-512.png"], changed: false },
-  // The upscaling of `engine/src/npr/fewer-pixels.ts` (ADR-0079 K2), code and no file of its own.
-  { id: "amd-fsr-1", section: "app", title: "FidelityFX Super Resolution 1.0", author: "Advanced Micro Devices, Inc.", url: "https://github.com/GPUOpen-Effects/FidelityFX-FSR", license: "MIT", files: [], changed: true },
   // The backpack (G-2149), built and painted by `tools/blender/garments/plecak`.
   { id: "seki-senshi-backpack", section: "characters", title: "Backpack", author: "Seki Senshi", license: "own", files: ["garments/backpack.glb"], changed: false },
   // The patron saint's picture on the clinic (ADR-0143 P4), sculpted and painted by `tools/blender/patronka`.
