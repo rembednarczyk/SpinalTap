@@ -20,6 +20,7 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 5. **Rodzaj powierzchni** (skóra, ubranie, włosy, oko) pochodzi z danych modelu ustalanych przy wczytaniu; nieznany materiał dostaje ton ubrania i ostrzeżenie w teście obsady. Tłum ma skórę i ubranie na jednym materiale, więc bierze ton z koloru wierzchołka.
 6. **Mapa cienia twarzy** to kanał R `occlusionTexture` w pliku postaci. Robi ją generator (ADR-0132 E3); brak mapy jest poprawny.
 7. **Granice:** bez zmian w `core`, `sim`, zapisie i złotym haszu.
+8. **Kolor nie szarzeje** (użytkownik, 01.01.2027: „nie podoba mi się jedynie to wyszarzenie kolorów”): farba włosów i ubrań jest nasycona o 55% mocniej, a jej jasności rozsunięte wokół 0,3 (skóra słabiej, bez nasycania); biel zostaje biała i ma jaśniejszy cień; ciemne ubranie rozjaśnia się we własnym kolorze zamiast w szarym. Ubranie barwione zostaje przy kolorze z katalogu. Liczby: `SHEET_LOOK` w `toon-shader-light.ts`.
 
 ## Do poprawienia względem próby
 | Wada | Pomiar z próby | Cel (propozycja) |
@@ -37,6 +38,8 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 | C2 | strojenie z tabeli wyżej, tłum, barwione ubrania, rekwizyty; neony na postaciach przez istniejące `npr/figure-neon.ts` (ADR-0143 P1d-2c, #2156, `?look=neony,postacie`), bez drugiego mechanizmu, mierzone razem z `?look=full` | M | C1 | jak C1, `outline.ts`, `figure-neon.ts` |
 | C3 | film i ujęcia dla użytkownika, pomiary, niezależna ocena | S | C2 | skrypt w `tools`, bez zmian w grze |
 | C4 | włączenie dla gracza, nowe migawki NPR; stary wygląd zostaje pod przełącznikiem | M | ocena z C3 co najmniej 7/10 w każdym punkcie | `toon-shader*.ts`, `presets.ts`, `e2e/__snapshots__` |
+
+**Stan (1.01):** C1 i C2 zbudowane za `?shading=sheet`, obraz rundy 5 przyjęty. Progów pilnuje `docs/mutacje/adr0142-cieniowanie.json`; część podłączeń (drugi neon postaci i tłumu, kamera w `FigureNeon`, mapy cienia) czeka na testy przed C4. Pliki z `paint.film` (Seki) mają w manifeście `film`: shader cofa krzywą, a cień włosów i kurtki ma własne liczby (`sheetPaint`). Szyja Seki obraca normalne do przodu tylko w przedniej połowie (`neckNormals`), bo kark oglądany z tyłu był przez to cały w cieniu. Zostaje na później: kreski konturu w szczelinach włosów Kaito, linia na brzegu szelek Ume, włosy i kurtka Seki w cieniu miasta (płat światła bez zmian: 44, 53, 79 i 97, 88, 129).
 
 **Film (C3):** ok. 40 s, dziś i nowe obok siebie, klatka po klatce ze stałym krokiem: chód i obrót kamery wokół Seki, przejście z pełnego słońca w cień budynku, rozmowa w klinice, noc przy neonach w deszczu, tłum z bliska, walka z błyskiem wystrzału. Nowe postacie z generatora wchodzą do filmu, jeśli będą gotowe.
 

@@ -33,6 +33,7 @@ export { RenderTargetTexture } from "@babylonjs/core/Materials/Textures/renderTa
 export { Texture } from "@babylonjs/core/Materials/Textures/texture";
 export { RawTexture } from "@babylonjs/core/Materials/Textures/rawTexture";
 export { RawTexture3D } from "@babylonjs/core/Materials/Textures/rawTexture3D";
+export { ProceduralTexture } from "@babylonjs/core/Materials/Textures/Procedurals/proceduralTexture";
 export type { BaseTexture } from "@babylonjs/core/Materials/Textures/baseTexture";
 export { Constants } from "@babylonjs/core/Engines/constants";
 export { Camera as CameraClass } from "@babylonjs/core/Cameras/camera";
@@ -44,7 +45,7 @@ export { GeometryBufferRenderer, Uniforms as GeometryBufferUniforms } from "@bab
 export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
 export { Geometry as GeometryClass } from "@babylonjs/core/Meshes/geometry";
 export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
-export type { Material } from "@babylonjs/core/Materials/material";
+export { Material } from "@babylonjs/core/Materials/material";
 export { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
 export { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 export { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";

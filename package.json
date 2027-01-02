@@ -49,6 +49,7 @@
     "ocena:slepa": "node tools/character-preview/src/blind/ocena.ts",
     "podglad": "node tools/zdjecia/src/podglad.ts",
     "sluch": "python3 -I tools/audio_listen.py",
+    "dzwieki": "node tools/dzwieki/src/dzwieki.ts",
     "zdjecia": "node tools/zdjecia/src/cli.ts",
     "flora": "node tools/flora/src/cli.ts",
     "shots:compare": "node tools/shots/src/compare.ts",
