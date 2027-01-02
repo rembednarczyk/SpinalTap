@@ -25,14 +25,18 @@ it("kucanie", { timeout: 900_000 }, async () => {
   let following = 0 as EntityId;
   const stage = fingerStage(() => following);
 
-  for (const take of takes) {
-    following = (following + 1) as EntityId;
+  const guarded = (name: string): boolean => name === "kucki-straznik";
+  // Those who wait for their turn stand out of sight, where they are not posed.
+  const aside = { ...STAND, position: { x: 0, y: 0, z: 2000 } };
+  takes.forEach((take, i) => {
+    const id = (i + 1) as EntityId;
+    stage.views.spawn(id, (guarded(take.name) ? { kind: "enemy", preset: "corpo", look: 5 } : { kind: "heroine" }) as never, aside);
+    stage.views.setAppearance(id, guarded(take.name) ? appearanceOfEnemy(ENEMY_TYPES.tessen_guard) : take.armed ? { ...UNARMED, weapons: { ...UNARMED.weapons, secondary: WEAPON_CATALOG.unity9.look, active: "secondary" } } : UNARMED);
+  });
+  await stage.ready();
+  for (const [i, take] of takes.entries()) {
+    following = (i + 1) as EntityId;
     const id = following;
-    const guard = take.name === "kucki-straznik";
-    stage.views.spawn(id, (guard ? { kind: "enemy", preset: "corpo", look: 5 } : { kind: "heroine" }) as never, STAND);
-    stage.views.setAppearance(id, guard ? appearanceOfEnemy(ENEMY_TYPES.tessen_guard) : take.armed ? { ...UNARMED, weapons: { ...UNARMED.weapons, secondary: WEAPON_CATALOG.unity9.look, active: "secondary" } } : UNARMED);
-    // A model the library has already is put on a moment later all the same.
-    for (let i = 0; i < 4000 && !stage.scene.getTransformNodeByName(`e${id}-m-J_Bip_C_Hips`); i++) await new Promise((ok) => setTimeout(ok, 5));
     const rig = stage.views.rigOf(id)!;
     setWeaponDrawn(rig, take.armed ?? false, true);
     const place = { x: 0, y: 0, z: 0 };
