@@ -84,8 +84,8 @@
     {
       "nazwa": "gość bez rozkładu",
       "plik": "packages/sim/src/systems/traffic-drive.ts",
-      "tekst": "plannedFrom(planOf(ctx.seed, st), st.s, time.clock).phase : null",
-      "zamiana": "null : null",
+      "tekst": "      if (TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase =",
+      "zamiana": "      if (false && TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase =",
       "oczekiwanie": "pada"
     },
     {
