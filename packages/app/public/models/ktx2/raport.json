@@ -879,10 +879,10 @@
  },
  {
   "file": "seki.vrm",
-  "sha256": "7037d21b34bf0b254a736d0e87edd21430bbe34d775c7abecf5415cb18c8126b",
+  "sha256": "e3f0fe1bc751dc7cccde6d580d987363a288482f63b9aed391034f9000cc6032",
   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
-  "before": 1975568,
-  "after": 2734392,
+  "before": 2567248,
+  "after": 3327428,
   "rgbaMiB": 32,
   "blockMiB": 8,
   "textures": [
@@ -891,8 +891,8 @@
     "format": "uastc",
     "width": 1536,
     "height": 1536,
-    "png": 223125,
-    "ktx2": 326900,
+    "png": 222252,
+    "ktx2": 326472,
     "psnr": 62.7
    },
    {
@@ -927,8 +927,8 @@
     "format": "uastc",
     "width": 1536,
     "height": 1536,
-    "png": 158776,
-    "ktx2": 368594,
+    "png": 158817,
+    "ktx2": 369545,
     "psnr": 59
    }
   ]
