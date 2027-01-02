@@ -42,3 +42,6 @@ Mają pierwszeństwo przed klipami z karabinem dla tułowia i rąk, gdy dłonie 
 - Na boki ręce z klipów skradania są bardzo szeroko; zbliż je do szerokości chodu, jeśli wchodzą w ściany albo wyglądają jak balansowanie na linie.
 - Do tyłu klipu bez broni nie ma: ruch rąk z chodu do przodu w odwróconej fazie, pochylenie z klipu z karabinem `walk crouching backward`. Skosy mieszaj.
 - `Crouching Idle` jest o wiele niższy niż kucanie w grze (wysokość oczu zostaje), więc nie przenoś go wprost; może dać układ rąk. Podstawą bezruchu zostaje dzisiejszy klęk z odpoczywającymi dłońmi.
+
+## Przy okazji z 5a
+Puszczenie gałki w środku kroku w kucki w lewo: 2 z 272 zatrzymań mają skok kolana do 8,5 cm na klatkę (7 innych do 5,3, cel 5). Jeśli dasz radę bez zmiany reszty nóg, sprowadź do 5 cm; jeśli nie, zostaw i napisz.
