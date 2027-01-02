@@ -15,7 +15,7 @@ index 8da4d7e31..2dd50f699 100644
 +  deathCrouchFront: {"cycle":2.367,"frames":35,"hips":[-0.048,-0.651,0.789,-0.049,-0.651,0.788,-0.051,-0.648,0.786,-0.054,-0.643,0.78,-0.059,-0.648,0.76,-0.066,-0.656,0.712,-0.065,-0.657,0.634,-0.071,-0.642,0.52,-0.086,-0.623,0.382,-0.096,-0.616,0.251,-0.095,-0.631,0.147,-0.084,-0.672,0.071,-0.07,-0.747,0.004,-0.051,-0.855,-0.06,-0.029,-0.949,-0.118,-0.006,-0.971,-0.165,0.014,-0.953,-0.201,0.031,-0.947,-0.233,0.043,-0.958,-0.261,0.052,-0.961,-0.28,0.056,-0.945,-0.299,0.054,-0.951,-0.315,0.057,-0.962,-0.331,0.058,-0.969,-0.348,0.057,-0.975,-0.36,0.058,-0.974,-0.362,0.057,-0.975,-0.364,0.056,-0.976,-0.365,0.055,-0.976,-0.367,0.055,-0.976,-0.368,0.055,-0.977,-0.367,0.056,-0.978,-0.366,0.056,-0.979,-0.365,0.057,-0.979,-0.364,0.057,-0.98,-0.364],"chest":[0.211,0.294,-0.076,0.929,0.212,0.293,-0.076,0.929,0.215,0.293,-0.078,0.928,0.218,0.271,-0.084,0.934,0.2,0.199,-0.109,0.953,0.186,0.158,-0.133,0.961,0.21,0.138,-0.149,0.956,0.271,0.121,-0.159,0.942,0.344,0.125,-0.16,0.917,0.399,0.128,-0.15,0.896,0.407,0.123,-0.138,0.894,0.365,0.107,-0.131,0.916,0.287,0.079,-0.125,0.946,0.182,0.044,-0.115,0.976,0.068,0.019,-0.122,0.99,-0.039,-0.009,-0.177,0.983,-0.151,-0.027,-0.243,0.958,-0.259,-0.003,-0.302,0.918,-0.394,-0.027,-0.347,0.85,-0.499,-0.057,-0.374,0.78,-0.559,-0.084,-0.371,0.737,-0.605,-0.139,-0.327,0.713,-0.627,-0.173,-0.293,0.701,-0.632,-0.182,-0.278,0.7,-0.632,-0.185,-0.27,0.703,-0.638,-0.2,-0.259,0.697,-0.639,-0.214,-0.25,0.696,-0.633,-0.209,-0.25,0.702,-0.632,-0.202,-0.249,0.706,-0.632,-0.2,-0.247,0.707,-0.632,-0.198,-0.247,0.707,-0.631,-0.2,-0.247,0.707,-0.632,-0.204,-0.245,0.706,-0.632,-0.206,-0.243,0.706,-0.632,-0.205,-0.243,0.707],"head":[0.038,-0.269,-0.102,0.957,0.022,-0.264,-0.1,0.959,-0.001,-0.26,-0.097,0.961,-0.002,-0.238,-0.09,0.967,0.041,-0.228,-0.04,0.972,-0.014,-0.233,-0.018,0.972,-0.011,-0.226,-0.012,0.974,0.118,-0.255,0.018,0.959,0.237,-0.291,0.061,0.925,0.276,-0.299,0.085,0.91,0.302,-0.264,0.102,0.91,0.35,-0.194,0.121,0.909,0.394,-0.115,0.121,0.904,0.41,-0.051,0.097,0.905,0.426,-0.032,0.075,0.901,0.518,-0.036,0.106,0.848,0.517,-0.026,0.077,0.852,0.436,-0.035,0.001,0.899,0.474,-0.038,-0.028,0.88,0.463,-0.11,-0.07,0.877,0.119,-0.195,-0.129,0.965,-0.192,-0.198,-0.071,0.959,-0.179,-0.197,-0.097,0.959,-0.065,-0.236,-0.153,0.957,-0.049,-0.309,-0.109,0.944,-0.141,-0.379,-0.007,0.915,-0.172,-0.371,0.003,0.912,-0.165,-0.375,-0.018,0.912,-0.147,-0.393,-0.024,0.907,-0.137,-0.397,-0.026,0.907,-0.138,-0.408,-0.016,0.902,-0.143,-0.409,-0.011,0.901,-0.148,-0.406,-0.007,0.902,-0.144,-0.408,-0.005,0.902,-0.143,-0.41,-0.005,0.901],"arms":[-0.34,0.01,0.94,0.02,0.72,0.69,0.1,0.4,0.91,0.1,-0.45,0.89,-0.76,0.64,0.14,-0.61,0.43,0.67,-0.35,0,0.94,0.03,0.72,0.7,0.1,0.42,0.9,0.11,-0.45,0.88,-0.77,0.62,0.15,-0.62,0.42,0.66,-0.37,0.02,0.93,0.02,0.71,0.7,0.11,0.38,0.92,0.13,-0.44,0.89,-0.78,0.6,0.17,-0.62,0.42,0.66,-0.31,0.05,0.95,0.04,0.67,0.74,0.19,0.28,0.94,0.2,-0.42,0.89,-0.79,0.58,0.21,-0.58,0.42,0.7,-0.16,0.09,0.98,0.11,0.54,0.83,0.35,0.18,0.92,0.28,-0.4,0.87,-0.77,0.57,0.26,-0.5,0.41,0.77,-0.14,0.19,0.97,0.19,0.5,0.85,0.32,0.12,0.94,0.39,-0.35,0.85,-0.79,0.52,0.31,-0.45,0.39,0.8,-0.27,0.32,0.91,0.15,0.49,0.86,0.01,0.27,0.96,0.51,-0.27,0.82,-0.83,0.44,0.35,-0.53,0.43,0.73,-0.49,0.37,0.79,-0.01,0.47,0.88,-0.2,0.56,0.81,0.59,-0.12,0.79,-0.88,0.3,0.37,-0.57,0.45,0.68,-0.63,0.43,0.64,-0.18,0.44,0.88,-0.19,0.66,0.72,0.65,0.1,0.75,-0.89,0.14,0.44,-0.57,0.46,0.68,-0.74,0.45,0.5,-0.36,0.44,0.82,-0.32,0.62,0.72,0.69,0.25,0.68,-0.85,0.08,0.51,-0.55,0.51,0.67,-0.81,0.4,0.44,-0.56,0.39,0.74,-0.61,0.52,0.59,0.76,0.27,0.59,-0.82,0.07,0.57,-0.57,0.48,0.66,-0.76,0.39,0.52,-0.61,0.35,0.71,-0.79,0.43,0.43,0.82,0.19,0.53,-0.73,0.08,0.68,-0.55,0.4,0.73,-0.65,0.4,0.65,-0.57,0.36,0.74,-0.78,0.43,0.45,0.84,0.11,0.53,-0.62,0.12,0.78,-0.51,0.31,0.81,-0.51,0.36,0.78,-0.44,0.32,0.84,-0.53,0.52,0.67,0.8,0.02,0.6,-0.51,0.14,0.85,-0.43,0.21,0.88,-0.46,0.21,0.86,-0.27,0.12,0.95,-0.4,0.39,0.83,0.75,-0.09,0.66,-0.45,0.14,0.88,-0.4,0.1,0.91,-0.55,-0.23,0.8,-0.01,-0.26,0.97,-0.32,0.22,0.92,0.71,-0.21,0.67,-0.48,0.14,0.87,-0.44,0.02,0.9,-0.42,-0.7,0.58,0.49,-0.28,0.82,0.21,-0.07,0.98,0.72,-0.29,0.63,-0.53,0.2,0.82,-0.44,0.13,0.89,-0.32,-0.81,0.49,0.67,-0.04,0.74,0.68,-0.6,0.42,0.72,-0.34,0.6,-0.57,0.26,0.78,-0.34,0.31,0.89,-0.51,-0.71,0.48,0.55,-0.21,0.81,0.58,-0.74,0.35,0.71,-0.43,0.56,-0.52,0.29,0.8,-0.21,0.34,0.92,-0.75,-0.53,0.4,0.33,-0.3,0.9,0.22,-0.9,0.38,0.71,-0.44,0.55,-0.38,0.39,0.84,-0.12,0.28,0.95,-0.96,-0.13,0.23,0.12,-0.39,0.91,0.43,-0.63,0.65,0.72,-0.39,0.58,-0.08,0.64,0.76,0.14,0.26,0.95,-0.86,0.49,-0.13,-0.64,-0.11,0.76,-0.26,-0.27,0.93,0.89,-0.21,0.4,0.24,0.84,0.49,0.51,0.37,0.77,-0.49,0.7,-0.52,-0.86,0.49,0.12,-0.55,0.38,0.74,0.97,-0.21,0.07,0.46,0.88,0.11,0.74,0.46,0.49,-0.57,0.68,-0.46,-0.75,0.63,-0.23,-0.5,0.81,0.3,0.96,-0.29,-0.02,0.47,0.88,0,0.8,0.51,0.31,-0.84,0.52,-0.11,-0.84,0.52,-0.11,-0.5,0.66,-0.55,0.95,-0.3,-0.06,0.34,0.94,0,0.83,0.56,0.06,-0.9,0.44,-0.03,-0.91,0.42,0.02,-0.78,0.45,-0.43,0.96,-0.27,-0.08,0.19,0.98,0.05,0.83,0.55,-0.12,-0.87,0.44,-0.2,-0.92,0.39,-0.04,-0.87,0.45,0.19,0.97,-0.24,-0.09,0.12,0.99,0.11,0.81,0.58,-0.08,-0.82,0.47,-0.33,-0.89,0.43,-0.16,-0.79,0.53,-0.32,0.98,-0.2,-0.09,0.1,0.99,0.13,0.8,0.6,-0.06,-0.79,0.5,-0.34,-0.87,0.46,-0.18,-0.83,0.42,-0.36,0.98,-0.16,-0.1,0.07,0.99,0.12,0.78,0.62,-0.07,-0.79,0.5,-0.36,-0.87,0.46,-0.19,-0.92,0.27,-0.29,0.98,-0.14,-0.12,0.06,1,0.05,0.76,0.64,-0.13,-0.78,0.5,-0.37,-0.86,0.46,-0.21,-0.9,0.26,-0.36,0.98,-0.13,-0.14,0.04,1,0,0.73,0.65,-0.19,-0.79,0.5,-0.36,-0.86,0.46,-0.2,-0.9,0.26,-0.35,0.98,-0.14,-0.15,0.03,1,-0.01,0.72,0.65,-0.23,-0.79,0.5,-0.35,-0.87,0.46,-0.18,-0.91,0.25,-0.33,0.98,-0.14,-0.17,0.02,1,-0.03,0.73,0.64,-0.24,-0.79,0.5,-0.35,-0.87,0.46,-0.17,-0.91,0.25,-0.33,0.97,-0.14,-0.17,0.01,1,-0.04,0.72,0.65,-0.24,-0.79,0.5,-0.35,-0.87,0.46,-0.17,-0.91,0.25,-0.32,0.97,-0.14,-0.17,0.02,1,-0.03,0.71,0.67,-0.23],"legs":[-0.06,-0.07,0.08,0.07,0.04,0.55,0.01,-0.42,0.37,0.07,-0.52,0.48,0.08,-0.08,-0.03,0.36,-0.38,0.26,0.1,-0.37,-0.17,0.14,-0.52,-0.14,-0.06,-0.07,0.08,0.07,0.04,0.55,0.01,-0.42,0.37,0.07,-0.52,0.48,0.08,-0.08,-0.03,0.36,-0.38,0.26,0.1,-0.37,-0.17,0.14,-0.52,-0.14,-0.06,-0.06,0.08,0.07,0.04,0.55,0.01,-0.42,0.37,0.07,-0.52,0.48,0.08,-0.08,-0.03,0.36,-0.37,0.26,0.1,-0.38,-0.17,0.14,-0.52,-0.14,-0.06,-0.06,0.08,0.06,0.04,0.55,0.01,-0.43,0.38,0.07,-0.53,0.49,0.08,-0.08,-0.03,0.36,-0.36,0.28,0.11,-0.38,-0.15,0.14,-0.53,-0.13,-0.07,-0.06,0.08,0.06,0.05,0.55,0.01,-0.42,0.4,0.07,-0.52,0.51,0.08,-0.08,-0.03,0.34,-0.35,0.31,0.11,-0.38,-0.13,0.15,-0.52,-0.1,-0.08,-0.05,0.08,0.04,0.08,0.55,0,-0.41,0.45,0.07,-0.51,0.55,0.08,-0.09,-0.01,0.26,-0.33,0.39,0.09,-0.37,-0.08,0.13,-0.52,-0.04,-0.09,-0.04,0.07,0.03,0.09,0.54,0,-0.41,0.53,0.06,-0.5,0.64,0.07,-0.1,0,0.23,-0.19,0.47,0.1,-0.34,0.01,0.1,-0.5,0.04,-0.1,-0.04,0.06,0.01,0.07,0.53,0.01,-0.42,0.64,0.06,-0.49,0.77,0.07,-0.1,0,0.14,-0.04,0.49,0.11,-0.34,0.09,0.1,-0.49,0.14,-0.11,-0.04,0.04,-0.03,0.01,0.53,0,-0.43,0.76,0.03,-0.45,0.91,0.06,-0.1,0,0.05,0.04,0.48,0.12,-0.37,0.2,0.12,-0.51,0.26,-0.11,-0.05,0.03,-0.07,-0.05,0.52,-0.02,-0.43,0.85,-0.02,-0.4,1,0.06,-0.1,0,0,0.09,0.45,0.11,-0.38,0.31,0.12,-0.51,0.39,-0.11,-0.05,0.02,-0.09,-0.1,0.52,-0.06,-0.42,0.9,-0.08,-0.35,1.04,0.07,-0.1,-0.01,-0.01,0.11,0.44,0.08,-0.38,0.39,0.1,-0.5,0.49,-0.11,-0.05,0.02,-0.08,-0.09,0.52,-0.09,-0.39,0.92,-0.12,-0.29,1.04,0.07,-0.1,0,-0.02,0.13,0.43,0.04,-0.36,0.43,0.05,-0.45,0.56,-0.11,-0.05,0.03,-0.08,-0.06,0.52,-0.12,-0.32,0.95,-0.14,-0.2,1.05,0.07,-0.1,0,-0.02,0.19,0.4,-0.01,-0.3,0.48,0.01,-0.37,0.62,-0.11,-0.05,0.03,-0.11,-0.01,0.53,-0.16,-0.21,0.99,-0.19,-0.09,1.08,0.07,-0.1,0.02,0.02,0.27,0.35,-0.05,-0.19,0.54,-0.02,-0.24,0.68,-0.11,-0.03,0.04,-0.13,0.05,0.54,-0.19,-0.11,1.01,-0.21,0.02,1.1,0.07,-0.1,0.03,0.1,0.3,0.33,-0.04,-0.1,0.59,-0.03,-0.14,0.74,-0.11,-0.02,0.05,-0.13,0.1,0.54,-0.18,-0.07,1.01,-0.19,0.05,1.11,0.06,-0.09,0.05,0.18,0.27,0.37,-0.01,-0.09,0.66,0.01,-0.13,0.81,-0.11,0,0.06,-0.13,0.12,0.54,-0.19,-0.07,1,-0.17,0.03,1.11,0.06,-0.08,0.06,0.2,0.22,0.43,0.05,-0.12,0.77,0.06,-0.16,0.91,-0.11,0.01,0.06,-0.12,0.15,0.54,-0.23,-0.06,0.97,-0.22,0.02,1.1,0.06,-0.08,0.07,0.2,0.18,0.48,0.1,-0.12,0.87,0.12,-0.17,1.02,-0.1,0.03,0.06,-0.12,0.22,0.52,-0.29,-0.01,0.93,-0.28,0.07,1.07,0.05,-0.07,0.08,0.23,0.11,0.51,0.19,-0.12,0.96,0.24,-0.13,1.1,-0.1,0.05,0.05,-0.15,0.29,0.48,-0.34,0.04,0.87,-0.37,0.12,1,0.05,-0.06,0.09,0.25,0.05,0.53,0.32,-0.08,1.01,0.42,-0.09,1.13,-0.1,0.05,0.05,-0.19,0.31,0.47,-0.39,0.03,0.82,-0.46,0.1,0.95,0.04,-0.06,0.1,0.24,-0.01,0.55,0.42,-0.08,1.01,0.56,-0.1,1.09,-0.1,0.05,0.04,-0.23,0.27,0.47,-0.44,-0.03,0.81,-0.51,0.02,0.94,0.04,-0.05,0.1,0.24,-0.03,0.56,0.45,-0.1,1.01,0.59,-0.11,1.08,-0.11,0.04,0.03,-0.29,0.18,0.48,-0.47,-0.08,0.86,-0.56,-0.02,0.98,0.04,-0.04,0.11,0.23,-0.04,0.57,0.44,-0.12,1.02,0.58,-0.13,1.09,-0.11,0.03,0.03,-0.33,0.12,0.47,-0.5,-0.08,0.9,-0.58,-0.06,1.03,0.04,-0.04,0.11,0.24,-0.03,0.56,0.46,-0.1,1.01,0.61,-0.09,1.07,-0.12,0.02,0.03,-0.38,0.08,0.45,-0.54,-0.07,0.9,-0.63,-0.07,1.02,0.04,-0.04,0.11,0.22,-0.02,0.57,0.43,-0.09,1.02,0.56,-0.05,1.1,-0.12,0.01,0.02,-0.4,0.04,0.43,-0.58,-0.09,0.88,-0.69,-0.06,0.99,0.04,-0.03,0.11,0.2,-0.03,0.58,0.38,-0.09,1.05,0.48,-0.02,1.14,-0.12,0,0.02,-0.38,0,0.45,-0.58,-0.1,0.89,-0.7,-0.04,0.97,0.04,-0.03,0.11,0.18,-0.03,0.59,0.34,-0.08,1.06,0.43,0,1.16,-0.12,0,0.02,-0.36,0,0.46,-0.57,-0.1,0.9,-0.68,-0.02,0.98,0.04,-0.03,0.11,0.16,-0.03,0.59,0.31,-0.09,1.07,0.38,0,1.17,-0.12,0,0.03,-0.34,0,0.47,-0.56,-0.1,0.91,-0.65,-0.01,1,0.04,-0.03,0.11,0.15,-0.03,0.6,0.29,-0.09,1.07,0.36,0,1.18,-0.12,0.01,0.03,-0.34,0,0.47,-0.55,-0.1,0.92,-0.64,-0.01,1.01,0.04,-0.03,0.11,0.15,-0.03,0.6,0.29,-0.1,1.07,0.35,0,1.18,-0.12,0.01,0.03,-0.34,0,0.48,-0.56,-0.1,0.91,-0.65,-0.01,1.01,0.04,-0.03,0.11,0.16,-0.03,0.59,0.31,-0.1,1.07,0.38,-0.01,1.18,-0.12,0.01,0.03,-0.34,0,0.47,-0.57,-0.1,0.91,-0.66,-0.01,1,0.04,-0.03,0.11,0.17,-0.02,0.59,0.33,-0.1,1.06,0.42,-0.02,1.16,-0.12,0.01,0.03,-0.34,0.01,0.47,-0.57,-0.1,0.91,-0.67,-0.01,0.99,0.04,-0.03,0.11,0.18,-0.01,0.59,0.36,-0.09,1.05,0.46,-0.03,1.15,-0.12,0.01,0.03,-0.34,0.01,0.47,-0.57,-0.1,0.91,-0.67,-0.01,0.99,0.04,-0.03,0.11,0.19,-0.01,0.58,0.37,-0.09,1.05,0.48,-0.04,1.14,-0.12,0.01,0.03,-0.34,0.01,0.47,-0.57,-0.09,0.91,-0.67,-0.01,1,0.04,-0.03,0.11,0.19,-0.01,0.58,0.37,-0.09,1.05,0.48,-0.04,1.14],"gun":[]},
  } as const satisfies Readonly<Record<string, BodyClip>>;
 diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
-index 4f32be8cd..c2deca42c 100644
+index 4f32be8cd..392377f6b 100644
 --- a/packages/engine/src/renderer/clips/death-clips.ts
 +++ b/packages/engine/src/renderer/clips/death-clips.ts
 @@ -8,7 +8,7 @@ import type { BodyClip } from "./body-clip";
@@ -48,6 +48,17 @@ index 4f32be8cd..c2deca42c 100644
  
  export interface Hit {
    readonly at: Vec3;
+@@ -134,8 +127,8 @@ const fallOf = (rig: CharacterRig): Falling => {
+   if (!died) return { fall, skip: 0, at: null };
+   const stand = rig.legL.position.y;
+   const low = Math.max(0, stand - died.hips);
+-  // One crouched goes down over its knees from as low as it is: any further, it was on its face in a tenth of a second.
+-  const skip = downTo(fall, stand - (died.crouched && fall.kneels ? low : givenAt(low)), stand);
++  // One crouched goes down by a crouched clip from as low as it is: any further, it was on its face in a tenth of a second.
++  const skip = downTo(fall, stand - (fall.downFrom > 0 ? low : givenAt(low)), stand);
+   const [left, right] = died.stood.ankles;
+   return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
+ };
 @@ -143,12 +136,12 @@ const fallOf = (rig: CharacterRig): Falling => {
  /** How high the hips of the figure's own legs are: a dressed model's may be a third longer than the rig's (G-2211). */
  const ownHips = (rig: CharacterRig): number => solesOf(rig).feet[0].hip.y;
@@ -64,6 +75,15 @@ index 4f32be8cd..c2deca42c 100644
    return { from, over: [x * over, z * over] };
  };
  
+@@ -196,7 +189,7 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): {
+   // The model's own hips are where the clip has them, not the rig's under them: leaning, they were 10 cm further on, and a kneeling leg bent after its foot.
+   // Sitting down to the ground as well: with its trunk still up, one hit from the front hung 30 cm over it for a fifth of a second.
+   const above = (stands - stand) / stand;
+-  const sits = Math.max(carried, smooth((up.y / stand - SITS.lying) / (SITS.up - SITS.lying)));
++  const sits = fall.levels ? 1 : Math.max(carried, smooth((up.y / stand - SITS.lying) / (SITS.up - SITS.lying)));
+   b.position.addInPlaceFromFloats(-above * up.x, carried * (hipsOver(f.hips.y, stands) - high) - sits * above * up.y, -above * up.z);
+   raiseLying(rig, fall.lies);
+   const face = fall.kneels ? Quaternion.RotationAxis(Vector3.RightReadOnly, -CHIN * (1 - carried)) : Quaternion.Identity();
 @@ -207,7 +200,12 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): {
    for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
    poseArms(rig, f, 1, 1);
@@ -78,7 +98,7 @@ index 4f32be8cd..c2deca42c 100644
    return { feet: [ankle(6), ankle(18)], carried };
  };
  
-@@ -244,8 +242,8 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+@@ -244,23 +242,30 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
    rig.root.rotation.x = 0;
    rig.root.position.y -= deathLift(rig.dying);
    const { kneels, way } = falling.fall;
@@ -89,22 +109,34 @@ index 4f32be8cd..c2deca42c 100644
    const { feet, carried } = layDeathClip(rig, falling, t);
    const died = from.get(rig);
    const cut = died?.cut;
-@@ -255,10 +253,10 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   // The hips never come up over where they were.
++  const DB: string[] = []; const say = (n: string) => DB.push(`${n} h${(liesAt(rig).hips * 100).toFixed(0)} kL${(legOver(rig, 0).knee * 100).toFixed(0)} bL${(legOver(rig, 0).boot * 100).toFixed(0)} kP${(legOver(rig, 1).knee * 100).toFixed(0)} bP${(legOver(rig, 1).boot * 100).toFixed(0)}`);
++  say(`t${t.toFixed(2)} lay`);
+   if (died) rig.body.position.y -= Math.max(0, hipsAt(rig) - died.hips);
+   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
    if (cut && cut.w > 0) stepCut(rig, cut, dt);
++  say("cut");
    // One crouched is down before a foot could step: but for the knee it goes down over, both are off the ground while the pose it died in goes.
    const lets = LETS_OVER * 4 * (cut?.w ?? 0) * (1 - (cut?.w ?? 0));
 -  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
-+  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : back ? sitFeet(rig, died.stood, feet, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
-   // Down over its knees it slips on them.
+-  // Down over its knees it slips on them.
 -  const slips = kneels ? 0 : SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
 -  if (lies) bearOnGround(rig, lies, aside ? seatBear(rig) : died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig), kneels);
-+  const slips = kneels || back ? 0 : SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
++  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : back ? sitFeet(rig, died.stood, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
++  // Down over its knees it slips on them, and aside not before it sits: with its feet up it hung in the air.
++  const slips = kneels || back ? 0 : (aside ? onSide(rotationOf(rig.body)) : 1) * SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
++  say("feet");
 +  if (lies) bearOnGround(rig, lies, aside || back ? seatBear(rig) : died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig), kneels);
++  say("bear");
    if (died?.crouched && dt > 0) giveWay(rig, died.last, dt);
++  say("give");
    legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)], kneels);
++  say("legs"); if ((globalThis as any).DBG) (globalThis as any).DBG(rig.dying.toFixed(2), DB.join(" | "));
    if (aside) {
+     heelDown(rig, seatBear(rig));
+     handsUp(rig, onSide(rotationOf(rig.body)));
 diff --git a/packages/engine/src/renderer/clips/death-falls.ts b/packages/engine/src/renderer/clips/death-falls.ts
-index d51511053..26e58d3e2 100644
+index d51511053..a552f421b 100644
 --- a/packages/engine/src/renderer/clips/death-falls.ts
 +++ b/packages/engine/src/renderer/clips/death-falls.ts
 @@ -11,10 +11,11 @@ import type { LyingWay } from "./lying-lift";
@@ -121,12 +153,14 @@ index d51511053..26e58d3e2 100644
  export type FallWay = (typeof FALL_WAYS)[number];
  
  export interface Fall {
-@@ -29,21 +30,32 @@ export interface Fall {
+@@ -29,21 +30,34 @@ export interface Fall {
     * hips had gone, the feet slid under it from the first step on (G-1153).
     */
    readonly slips: readonly [number, number];
 +  /** The farthest it carries the hips from where the figure stood (m). */
 +  readonly carry: number;
++  /** The model's hips are as high as the clip's all the way down: with the trunk half over they came up again. */
++  readonly levels: boolean;
    /** It goes down over its knees, onto its front. */
    readonly kneels: boolean;
 -  /** Seconds into the clip it goes down from, for one already low: the crouched one's first comes up off the knee. */
@@ -135,7 +169,7 @@ index d51511053..26e58d3e2 100644
  }
  
 -const CLIPS: Readonly<Record<FallWay, Omit<Fall, "way" | "mirror" | "kneels" | "downFrom">>> = {
-+const CLIPS: Readonly<Record<FallWay, Omit<Fall, "way" | "mirror" | "kneels" | "downFrom" | "carry">>> = {
++const CLIPS: Readonly<Record<FallWay, Omit<Fall, "way" | "mirror" | "kneels" | "downFrom" | "carry" | "levels">>> = {
    front: { clip: BODY_CLIPS.deathFront, lies: "front", slips: [0.7, 1.5] },
    back: { clip: BODY_CLIPS.deathBack, lies: "back", slips: [1.05, 1.85] },
    head: { clip: BODY_CLIPS.deathHead, lies: "head", slips: [1.1, 1.75] },
@@ -144,7 +178,7 @@ index d51511053..26e58d3e2 100644
    side: { clip: DEATH_CLIPS.deathRight, lies: "side", slips: [1.05, 1.8] },
 -  crouch: { clip: DEATH_CLIPS.deathCrouch, lies: "crouch", slips: [1, 1.5] },
 +  crouch: { clip: DEATH_CLIPS.deathCrouch, lies: "crouch", slips: [0.4, 1.5] },
-+  crouchFront: { clip: DEATH_CLIPS.deathCrouchFront, lies: "front", slips: [0.4, 1.3] },
++  crouchFront: { clip: DEATH_CLIPS.deathCrouchFront, lies: "crouchFront", slips: [0.4, 1.3] },
  };
 -const FALLS = Object.fromEntries(FALL_WAYS.map((way) => [way, [false, true].map((mirror) => ({ way, mirror, kneels: way === "headBack" || way === "crouch", downFrom: way === "crouch" ? 0.34 : 0, ...CLIPS[way] }))])) as unknown as Readonly<Record<FallWay, readonly [Fall, Fall]>>;
 +/**
@@ -154,12 +188,12 @@ index d51511053..26e58d3e2 100644
 + */
 +export const DEATH_CARRY = 0.5;
 +/** Over its knees it goes further, or the legs went back from under it for the trunk to lie down where they had been. */
-+const CARRIES: Readonly<Partial<Record<FallWay, number>>> = { headBack: 0.85, crouch: 0.72 };
-+const FALLS = Object.fromEntries(FALL_WAYS.map((way) => [way, [false, true].map((mirror) => ({ way, mirror, kneels: way === "headBack" || way === "crouch", downFrom: way === "crouch" || way === "crouchFront" ? 0.34 : 0, carry: CARRIES[way] ?? DEATH_CARRY, ...CLIPS[way] }))])) as unknown as Readonly<Record<FallWay, readonly [Fall, Fall]>>;
++const CARRIES: Readonly<Partial<Record<FallWay, number>>> = { headBack: 0.85, crouch: 0.72, crouchFront: 0.36 };
++const FALLS = Object.fromEntries(FALL_WAYS.map((way) => [way, [false, true].map((mirror) => ({ way, mirror, kneels: way === "headBack" || way === "crouch", downFrom: way === "crouch" || way === "crouchFront" ? 0.34 : 0, carry: CARRIES[way] ?? DEATH_CARRY, levels: way !== "front" && way !== "back" && way !== "head", ...CLIPS[way] }))])) as unknown as Readonly<Record<FallWay, readonly [Fall, Fall]>>;
  
  /**
   * The simulation's hit boxes (`world/hitboxes.ts`), at hips `STAND` high: one from the front or from behind lands on a face at
-@@ -60,7 +72,7 @@ export const fallFrom = (rig: CharacterRig, hit: { readonly at: Vec3; readonly h
+@@ -60,7 +74,7 @@ export const fallFrom = (rig: CharacterRig, hit: { readonly at: Vec3; readonly h
    const scale = rig.legL.position.y / STAND;
    const [ahead, right] = [d.x * x + d.z * z - (crouched ? LEANS * scale : 0), d.z * x - d.x * z];
    if (Math.abs(right) > Math.abs(ahead) && (hit.head || Math.abs(ahead) < FACE * scale)) return FALLS.side[right > 0 ? 0 : 1];
@@ -168,7 +202,7 @@ index d51511053..26e58d3e2 100644
    if (ahead < 0) return FALLS[hit.head ? "headBack" : "back"][0];
    return FALLS[hit.head ? "head" : "front"][0];
  };
-@@ -86,10 +98,19 @@ const ON_SIDE = { from: 0.6, to: 0.9, flat: 0.65, head: 0.42 } as const;
+@@ -86,10 +100,19 @@ const ON_SIDE = { from: 0.6, to: 0.9, flat: 0.65, head: 0.42 } as const;
  /** How far over on its side a trunk turned to `q` is, 0..1. */
  export const onSide = (q: Quaternion): number => smooth((Math.abs(Vector3.Right().applyRotationQuaternion(q).y) - ON_SIDE.from) / (ON_SIDE.to - ON_SIDE.from));
  
@@ -190,42 +224,172 @@ index d51511053..26e58d3e2 100644
    const { by, from, to } = LEADS;
    const lead = by * smooth((t - from[0]) / (from[1] - from[0])) * (1 - smooth((t - to[0]) / (to[1] - to[0])));
 diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
-index bd382aaa1..07fc7730e 100644
+index bd382aaa1..fc87ef647 100644
 --- a/packages/engine/src/renderer/clips/death-feet.ts
 +++ b/packages/engine/src/renderer/clips/death-feet.ts
-@@ -66,7 +66,7 @@ export const shouldersAt = (rig: CharacterRig): number => trunkAt(rig, rig.reach
- /** How thick a knee, the hips on the front and the seat are from their bones, of the thigh's length: a big body is as much thicker. */
- const [KNEE, HIPS, SEAT] = [0.14, 0.33, 0.22] as const;
- /** A boot that bears nothing is taken for so far over the ground (m): one behind a shin that lies on its front is laid down after the knee (`restShin`), however high the clip has it, and of one sat down the seat is no further up than the second. */
--const TRAILS = { kneels: 0.3, sits: 0.08 } as const;
-+const TRAILS = { kneels: 0.3, sits: 0.035 } as const;
- /** How high the middles of the shoulders and of the hips lie once the fall is over (m). */
- export interface Lies {
-   readonly shoulders: number;
-@@ -215,6 +215,23 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
- const LETS = { ahead: [0, 0.36], behind: [0.26, 0.24], high: 0.05 } as const;
+@@ -212,9 +212,32 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
+  * One crouched goes down over the knee behind: that foot stays where it is on its toes until the knee is on the ground, and then goes
+  * after it along it; the one ahead goes back under it meanwhile, at once. From when and how long (s) each, and how high the one ahead goes (m).
+  */
+-const LETS = { ahead: [0, 0.36], behind: [0.26, 0.24], high: 0.05 } as const;
++const LETS = { ahead: [0, 0.36], behind: [0.45, 0.35], high: 0.05 } as const;
  /** How much the boots bear one crouched, `t` seconds into its fall: until the knee behind is down. */
  export const crouchedBear = (t: number): number => 1 - smooth((t - 0.16) / 0.24);
 +/**
-+ * One crouched and hit from the front goes back over the foot behind: that one stays where it is until the seat is down behind it,
-+ * and the one ahead only its heel drawn after the hips. From when and how long (s) each goes to where the fall has it.
++ * One crouched and hit from the front goes back over the foot ahead, which stays where it is until the seat is down, while the one
++ * behind comes out from under it, `out` of its way to the other (m): then both are the fall's own. From when and how long (s), and how high it goes (m).
 + */
-+const SITS_BACK = { ahead: [0.1, 0.5], behind: [0.5, 0.5] } as const;
-+export const sitFeet = (rig: CharacterRig, { ankles }: Stood, to: Ankles, t: number): Over => {
++const SITS_BACK = { out: [0.04, 0.36], by: 0.62, lies: [0.3, 0.8], high: 0.05 } as const;
++export const sitFeet = (rig: CharacterRig, { ankles }: Stood, t: number): Over => {
++  const over: [number, number] = [0, 0];
++  const down = smooth((t - SITS_BACK.lies[0]) / SITS_BACK.lies[1]);
++  if (down >= 1) return over;
 +  const ahead = ankles[0].z > ankles[1].z ? 0 : 1;
++  const out = smooth((t - SITS_BACK.out[0]) / SITS_BACK.out[1]);
 +  for (const side of [0, 1] as const) {
-+    const [from, takes] = side === ahead ? SITS_BACK.ahead : SITS_BACK.behind;
-+    const k = smooth((t - from) / takes);
-+    if (k >= 1) continue;
++    const at = ankles[side].clone();
++    if (side !== ahead) {
++      at.z += (ankles[ahead].z - at.z) * SITS_BACK.by * out;
++      over[side] = SITS_BACK.high * 4 * out * (1 - out);
++    }
 +    const now = ankleOf(rig, side);
-+    const at = Vector3.Lerp(ankles[side], new Vector3(to[side]!.x, now.y, to[side]!.z), k);
-+    moveAnkle(rig, side, at.subtractInPlace(now), 1 - k);
++    at.y = now.y;
++    moveAnkle(rig, side, at.subtractInPlace(now).scaleInPlace(1 - down), 1 - down);
 +  }
-+  return DOWN;
++  return over;
 +};
  /** Seconds after the last of it that the feet are the fall's own again. */
  const LET_GO = 0.15;
  export const letFeet = (rig: CharacterRig, { ankles }: Stood, to: Ankles, t: number): Over => {
+diff --git a/packages/engine/src/renderer/clips/lying-lift.generated.ts b/packages/engine/src/renderer/clips/lying-lift.generated.ts
+index ee41221d8..5002d9434 100644
+--- a/packages/engine/src/renderer/clips/lying-lift.generated.ts
++++ b/packages/engine/src/renderer/clips/lying-lift.generated.ts
+@@ -1,42 +1,42 @@
+ /** Millimetres each figure of the manifest is raised lying each of `LYING_WAYS`: written by `LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts`. */
+ export const LYING_LIFTS: Readonly<Record<string, readonly number[]>> = {
+-  heroine: [26, 13, 34, 20, -6, 75, 9, 125, 13, 29],
+-  ganger: [0, 13, 0, 17, -54, 130, 8, 140, 0, 0],
+-  fixer: [0, 7, 0, 2, -87, 128, 0, 154, 0, 0],
+-  ripperdoc: [0, 16, 0, 30, -29, 138, 8, 139, 0, 6],
+-  kaito: [0, 36, 0, 0, -37, 190, 3, 164, 0, 0],
+-  kurosawa: [19, 38, 0, 33, 17, 187, 9, 196, 0, 31],
+-  mori: [0, 85, 0, 43, -29, 160, 46, 182, 29, 29],
+-  ume: [0, -13, 0, 44, -23, 104, 0, 140, 0, 0],
+-  hana: [8, 0, 0, 6, -5, 108, -9, 123, 0, 12],
+-  genzo: [0, 63, 0, 45, -3, 218, 25, 202, 48, 14],
+-  ren: [0, 28, 0, 0, -38, 168, -3, 154, 0, 0],
+-  fumiko: [0, 0, 0, 13, -11, 86, 0, 96, 0, 0],
+-  kenta: [0, 38, 0, 28, -30, 169, 9, 142, 0, 0],
+-  goro: [0, 63, 0, 35, -15, 205, 24, 200, 65, 13],
+-  oyaji: [0, 0, 0, 0, -38, 191, -14, 180, 0, 0],
+-  sachiko: [0, 0, 0, 59, 0, 111, 0, 136, 0, 0],
+-  tetsu: [0, 43, 0, 15, -29, 179, 11, 148, 0, 8],
+-  hideo: [0, 36, 0, 0, -37, 190, 3, 164, 0, 0],
+-  mei: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+-  sabu: [-4, 0, 0, 6, -44, 176, -5, 177, 15, 13],
+-  hina: [0, -26, 0, 8, -26, -2, 0, 27, 0, 0],
+-  takumi: [0, 34, 0, 0, -37, 184, -3, 161, 0, 0],
+-  shiro: [0, 28, 0, 16, -30, 157, 6, 136, 0, 0],
+-  tomo: [0, 61, 0, 22, -9, 233, 27, 194, 0, 10],
+-  nobu: [0, 44, 0, 22, -25, 178, 10, 198, 20, 8],
+-  koji: [0, 10, 0, 3, -40, 130, -2, 131, 0, 0],
+-  daigo: [0, 40, 0, 28, -29, 173, 10, 145, 0, 6],
+-  riko: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+-  kiku: [0, 0, 0, 61, -5, 95, 0, 135, 0, 0],
+-  akane: [0, 0, 0, 13, -11, 82, 0, 93, 0, 0],
+-  barman: [0, 38, 0, 28, -30, 169, 9, 142, 0, 0],
+-  "koi-regular-1": [0, 34, 0, 0, -37, 184, -3, 161, 0, 0],
+-  "koi-regular-2": [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+-  salaryman: [0, 33, 0, 16, -30, 161, 7, 139, 0, 0],
+-  "gull-guard": [0, 43, 0, 15, -29, 179, 11, 148, 0, 8],
+-  mika: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+-  setsuko: [0, -15, 0, 41, -25, 92, 0, 119, 0, 0],
+-  nao: [0, -22, 0, 8, -24, 0, 0, 32, 0, 0],
+-  archivist: [0, 0, 0, 16, -9, 73, 0, 85, 0, 0],
++  heroine: [26, 13, 34, 20, -6, 84, 9, 133, 31, 13, 29],
++  ganger: [0, 13, 0, 17, -54, 130, 8, 140, 0, 0, 0],
++  fixer: [0, 7, 0, 2, -87, 128, 6, 154, 0, 0, 0],
++  ripperdoc: [0, 16, 0, 30, -29, 138, 8, 139, 0, 0, 6],
++  kaito: [0, 36, 0, 0, -37, 190, 19, 164, 0, 0, 0],
++  kurosawa: [19, 38, 0, 33, 17, 187, 20, 196, 49, 0, 31],
++  mori: [0, 85, 0, 43, -29, 160, 57, 182, 12, 29, 29],
++  ume: [0, -13, 0, 44, -23, 67, 0, 110, 0, 0, 0],
++  hana: [8, 0, 0, 6, -5, 83, -9, 116, 44, 0, 12],
++  genzo: [0, 63, 0, 45, -3, 178, 32, 202, 18, 48, 14],
++  ren: [0, 28, 0, 0, -38, 158, 12, 154, 0, 0, 0],
++  fumiko: [0, 0, 0, 13, -11, 77, 0, 96, 22, 0, 0],
++  kenta: [0, 38, 0, 28, -30, 169, 9, 142, 0, 0, 0],
++  goro: [0, 63, 0, 35, -15, 175, 31, 196, 7, 65, 13],
++  oyaji: [0, 0, 0, 0, -38, 175, -14, 165, 0, 0, 0],
++  sachiko: [0, 0, 0, 59, 0, 90, 0, 130, 27, 0, 0],
++  tetsu: [0, 43, 0, 15, -29, 179, 11, 148, 0, 0, 8],
++  hideo: [0, 36, 0, 0, -37, 190, 19, 164, 0, 0, 0],
++  mei: [0, 0, 0, 13, -11, 75, 0, 90, 20, 0, 0],
++  sabu: [-4, 0, 0, 6, -44, 167, -5, 172, 0, 15, 13],
++  hina: [0, -26, 0, 8, -26, -2, -6, 27, 0, 0, 0],
++  takumi: [0, 34, 0, 0, -37, 180, 16, 161, 0, 0, 0],
++  shiro: [0, 28, 0, 16, -30, 157, 6, 136, 0, 0, 0],
++  tomo: [0, 61, 0, 22, -9, 190, 46, 201, 6, 0, 10],
++  nobu: [0, 44, 0, 22, -25, 178, 10, 198, 0, 20, 8],
++  koji: [0, 10, 0, 3, -40, 129, -2, 131, 0, 0, 0],
++  daigo: [0, 40, 0, 28, -29, 173, 10, 145, 0, 0, 6],
++  riko: [0, 0, 0, 13, -11, 75, 0, 90, 20, 0, 0],
++  kiku: [0, 0, 0, 61, -5, 70, 0, 117, 20, 0, 0],
++  akane: [0, 0, 0, 13, -11, 75, 0, 93, 20, 0, 0],
++  barman: [0, 38, 0, 28, -30, 169, 9, 142, 0, 0, 0],
++  "koi-regular-1": [0, 34, 0, 0, -37, 180, 16, 161, 0, 0, 0],
++  "koi-regular-2": [0, 0, 0, 13, -11, 75, 0, 90, 20, 0, 0],
++  salaryman: [0, 33, 0, 16, -30, 161, 7, 139, 0, 0, 0],
++  "gull-guard": [0, 43, 0, 15, -29, 179, 11, 148, 0, 0, 8],
++  mika: [0, 0, 0, 13, -11, 75, 0, 90, 20, 0, 0],
++  setsuko: [0, -15, 0, 41, -25, 49, 0, 99, 0, 0, 0],
++  nao: [0, -22, 0, 8, -24, 0, -3, 32, 0, 0, 0],
++  archivist: [0, 0, 0, 16, -9, 70, 0, 85, 21, 0, 0],
+ };
+diff --git a/packages/engine/src/renderer/clips/lying-lift.ts b/packages/engine/src/renderer/clips/lying-lift.ts
+index 07a4b43de..9d52739b4 100644
+--- a/packages/engine/src/renderer/clips/lying-lift.ts
++++ b/packages/engine/src/renderer/clips/lying-lift.ts
+@@ -10,8 +10,8 @@ import { LYING_LIFTS } from "./lying-lift.generated";
+  * the manifest and each way it lies; the skirts and the hair, which hang by their own springs, are left out.
+  */
+ 
+-/** Killed from the front, from behind and in the head; knocked out onto the chest; killed or knocked out down on its back from a knockdown; killed in the head from behind, from a side and crouched (ADR-0145 stage 5b); and on the way up, woken off its chest and after a knockdown (G-2211). */
+-export const LYING_WAYS = ["front", "back", "head", "prone", "down", "headBack", "side", "crouch", "woken", "knocked"] as const;
++/** Killed from the front, from behind and in the head; knocked out onto the chest; killed or knocked out down on its back from a knockdown; killed in the head from behind, from a side and crouched, from the front too (ADR-0145 stage 5b); and on the way up, woken off its chest and after a knockdown (G-2211). */
++export const LYING_WAYS = ["front", "back", "head", "prone", "down", "headBack", "side", "crouch", "crouchFront", "woken", "knocked"] as const;
+ export type LyingWay = (typeof LYING_WAYS)[number];
+ 
+ /**
+diff --git a/packages/engine/test/lying-skin.test.ts b/packages/engine/test/lying-skin.test.ts
+index d3f7fd367..738bcbef7 100644
+--- a/packages/engine/test/lying-skin.test.ts
++++ b/packages/engine/test/lying-skin.test.ts
+@@ -30,11 +30,12 @@ type Dressed = Awaited<ReturnType<typeof s.dressed>>;
+ /** The ways of the lifts one lies still in; in the others it is getting up. */
+ type Lying = Exclude<LyingWay, Rise>;
+ const LIES = LYING_WAYS.filter((way): way is Lying => !(RISES as readonly string[]).includes(way));
+-const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true], headBack: [-0.3, true], side: [0, false], crouch: [-0.3, false] } as const;
++const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true], headBack: [-0.3, true], side: [0, false], crouch: [-0.3, false], crouchFront: [0.3, false] } as const;
+ /** `cast` lying `way`, once it is still. */
+ const lying = async (cast: string, way: Lying): Promise<Dressed> => {
+   const d = await s.dressed(cast);
+-  s.go(d, way === "crouch" ? { with: { crouch: 1 } } : {}, way === "crouch" ? 30 : 10);
++  const crouched = way === "crouch" || way === "crouchFront";
++  s.go(d, crouched ? { with: { crouch: 1 } } : {}, crouched ? 30 : 10);
+   if (way === "down") {
+     startStagger(d.rig, MELEE_KNOCKDOWN);
+     s.go(d, {}, 45);
+@@ -73,7 +74,7 @@ describe("the skin of one lying is on the ground (G-2193)", () => {
+         const [low, trunk] = [Math.round(l * 1000), Math.round(t * 1000)];
+         if (env.LYING_LOG) appendFileSync(env.LYING_LOG, `${cast} ${way} ${low} ${trunk} ${of}\n`);
+         s.leave(d);
+-        lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? Math.max(0, Math.min(-20 - low, (way === "headBack" || way === "crouch" ? 47 : 30) - trunk)) : trunk > 30 ? -Math.max(0, Math.min(low + 20, trunk - 30)) : 0));
++        lifts.push((LYING_LIFTS[cast]?.[i] ?? 0) + (low < -25 ? Math.max(0, Math.min(-20 - low, 30 - trunk)) : trunk > 30 ? -Math.max(0, Math.min(low + 20, trunk - 30)) : 0));
+       }
+       for (const way of RISES) {
+         const had = LYING_LIFTS[cast]?.[LYING_WAYS.indexOf(way)] ?? 0;
 diff --git a/tools/animations/manifest.json b/tools/animations/manifest.json
 index 5bee669ad..d343091c7 100644
 --- a/tools/animations/manifest.json

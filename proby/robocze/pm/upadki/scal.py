@@ -5,5 +5,5 @@ pat=r'(\w+|"[^"]+"): \[([^\]]*)\]'
 old={m[1]:m[2].split(', ') for m in re.finditer(pat,open(K+'lift-przed.ts').read())}
 def f(m):
     n=m[2].split(', '); o=old[m[1]]
-    return f"{m[1]}: [{', '.join(o[:5]+n[5:8]+o[8:])}]"
+    return f"{m[1]}: [{', '.join(o[:5]+n[5:9]+o[8:])}]"
 s=open(P).read(); open(P,'w').write(re.sub(pat,f,s))
