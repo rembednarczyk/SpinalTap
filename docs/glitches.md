@@ -5884,12 +5884,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (27.12)
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
-### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
-- Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
-- Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: engine (npr/wet-mirror)
-
 ### G-2153 Mokra ulica w pełnej mocy: brak różu przed NEON KOI, mało odbić na Rynku, odbicia witryn mocniejsze od szyb
 - Ważność: S4 · Zasięg: ?look=full, noc, deszcz; NEON KOI, Rynek, klinika, OBRĄCZKI
 - Opis: Różnice wobec wizji po przyjętym P1c (27.12): próg NEON KOI L 0,12 h286 zamiast h325-335; cztery turkusowe szyby zlewają się w jedną taflę; p90 bruku przed kliniką 0,62 wobec 0,36 we wzorze; Rynek nas. 0,14 (cel 0,25); środek deptaka od strony KOI L 0,20 (cel 0,16); lila plama przed OBRĄCZKAMI; zielonkawy ślad przed SIECIĄ PLASTER; czarna kropkowana linia 1 px przez odbicia; mgła na low L 0,37 (cel 0,30). Zmierzyć ponownie w ocenie wzorcowego fragmentu klinika-Neon Koi.
@@ -6074,12 +6068,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
-- Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
-- Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
-- Status: w PR; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine
-
 ### G-2215 Migawka przechodnia z torbą przekracza czasem 90 s w CI
 - Ważność: S4 · Zasięg: e2e npr-perf, „a shopper with her bag matches the approved snapshot”
 - Opis: Dwa razy pierwsza próba nie zdążyła, ponowienie zielone (ostatnio #2173, ba2e4d285).
@@ -6104,12 +6092,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: pojedyncze klatki 26-42 mm przy 5,2-7 m/s
 - Opis: Znalezione w kontroli #2174. Razem z luką w testach: osobna półka plików przy wczytywaniu z wyprzedzeniem i wersje dalekie L1-L3.
 - Status: zgłoszone
-- Pakiet właściciela: packages/engine
-
-### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
-- Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
-- Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
-- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2226 Seki potrącona w biegu ma tułów skręcony ok. 0,5 s
