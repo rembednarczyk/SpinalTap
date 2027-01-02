@@ -79,7 +79,7 @@ index aaed65218..d58edf8c8 100644
 +  else treads.set(rig, { feet, w, tipped: 0, over });
  };
 diff --git a/packages/engine/src/renderer/clips/crouch-tread.ts b/packages/engine/src/renderer/clips/crouch-tread.ts
-index 0285351d0..a75ff07a2 100644
+index 0285351d0..e35804cdb 100644
 --- a/packages/engine/src/renderer/clips/crouch-tread.ts
 +++ b/packages/engine/src/renderer/clips/crouch-tread.ts
 @@ -1,9 +1,12 @@
@@ -98,7 +98,7 @@ index 0285351d0..a75ff07a2 100644
  
  /* The hips and the boots of a figure that goes about crouched (ADR-0145 stage 5a), put where its walk's clips have them (`crouch-feet.ts`). */
  
-@@ -18,40 +21,81 @@ const reach = (share: number): number => {
+@@ -18,40 +21,85 @@ const reach = (share: number): number => {
    const [from, most] = REACHES;
    return share <= from ? share : most - (most - from) * Math.exp(-(share - from) / (most - from));
  };
@@ -131,7 +131,11 @@ index 0285351d0..a75ff07a2 100644
 +const sinks = (low: number): number => 1 - Math.cos((low * Math.PI) / 2);
 +/** How far round the knees are, `low` of the way: the most of it while the leg is straight still and they have not far to go. */
 +const MINB = Number((globalThis as any).process.env.V_B ?? 0.05);
-+const turned = (a: Bend, b: Bend, low: number): number => {
++const SS = Number((globalThis as any).process.env.V_S ?? 0);
++const CAP = Number((globalThis as any).process.env.V_C ?? 9);
++const turned = (a0: Bend, b: Bend, low0: number): number => {
++  const a = { way: a0.way, far: Math.min(a0.far, CAP) };
++  const low = low0 * (1 - SS) + SS * Math.sin((low0 * Math.PI) / 2);
 +  const grows = Math.max(MINB, b.far) / Math.max(MINB, a.far) - 1;
 +  return between(a.way, b.way, Math.abs(grows) < 1e-3 ? low : Math.log(1 + grows * low) / Math.log(1 + grows));
 +};

@@ -22,9 +22,9 @@ def film():
 def ark(names,out,K=None):
     f=T(13); w,h=160,180; R=[(n,v,t) for n in names for v,t in V]; A=Image.new('RGB',(w*10,(h+4)*len(R))); d=ImageDraw.Draw(A)
     for r,(n,v,t) in enumerate(R):
-        ks=K or ([22,23,25,27,28,29,30,32,35,40] if 'przerw' in n else [7,9,11,13,15,17,19,21,61,70] if 'oczy' in n else [6,10,12,14,16,18,20,22,24,28])
+        ks=K or ([17,18,19,21,23,25,28,32,38,46] if 'smierc' in n else [21,22,23,25,27,28,29,30,32,38] if 'przerw' in n else [7,9,11,13,15,17,19,21,61,70] if 'oczy' in n else [6,10,12,14,16,18,20,22,24,28])
         for c,i in enumerate(ks):
-            A.paste(pic(v,n,i).resize((w,h)),(c*w,r*(h+4))); d.text((c*w+4,r*(h+4)+4),f'{t} {(i-6)/60:.2f} s'+('\n'+NA[n] if c==0 else ''),font=f,fill=(255,235,120),stroke_width=2,stroke_fill=(10,10,15))
+            A.paste(pic(v,n,i).resize((w,h)),(c*w,r*(h+4))); d.text((c*w+4,r*(h+4)+4),f'{t} {(i-6)/60:.2f} s'+('\n'+NA[n].replace('w połowie dobycia: ','') if c==0 else ''),font=f,fill=(255,235,120),stroke_width=2,stroke_fill=(10,10,15))
     A.save(D+out); print(A.size)
 if __name__=='__main__':
     if sys.argv[1:]: ark(sys.argv[2:],sys.argv[1])
