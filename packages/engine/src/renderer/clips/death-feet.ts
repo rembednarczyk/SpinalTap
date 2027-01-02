@@ -106,7 +106,7 @@ export const heelDown = (rig: CharacterRig, w: number): void => {
 };
 
 /** One crouched whose knees give way goes down no faster than this (m/s), and its hands no faster past its body: a hand went half a metre in a frame. */
-const [GIVES_WAY, SWINGS] = [4, 6] as const;
+const [GIVES_WAY, SWINGS] = [4, 4.8] as const;
 /** What was shown of one crouched in the last frame of its fall: how high its hips were (m), and the turns of its arms and elbows. */
 export interface LastShown {
   hips: number;
@@ -133,6 +133,25 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
       for (const j of [i, i + 1]) turnTowards(nodes[j]!, Quaternion.SlerpToRef(was[j]!, now[j]!, (SWINGS * dt) / far, now[j]!), 1);
     }
   last.arms = now;
+};
+
+/** The wrist of one on its side is so high over the ground (m): the hand under it lies on it, not in it. */
+const HAND = 0.07;
+/** Turns an arm up about its shoulder until its wrist is, `w` of the way. */
+export const handsUp = (rig: CharacterRig, w: number): void => {
+  if (!rig.reach || w <= 0) return;
+  const { upper, fore, shoulderL, shoulderR } = rig.reach;
+  const turn = rotationOf(rig.body);
+  for (const [arm, elbow, shoulder] of [[rig.armL, rig.elbowL, shoulderL], [rig.armR, rig.elbowR, shoulderR]] as const) {
+    const own = rotationOf(arm).clone();
+    const way = new Vector3(0, -fore, 0).applyRotationQuaternion(rotationOf(elbow)).addInPlaceFromFloats(0, -upper, 0).applyRotationQuaternion(turn.multiply(own));
+    const from = rig.body.position.y + shoulder.applyRotationQuaternion(turn).y;
+    const short = HAND - from - way.y;
+    if (short <= 0) continue;
+    const to = new Vector3(way.x, Math.min(way.length() * 0.99, way.y + short), way.z);
+    const up = Quaternion.FromUnitVectorsToRef(way.normalizeToNew(), to.normalize(), new Quaternion());
+    turnTowards(arm, Quaternion.Inverse(turn).multiply(up).multiply(turn).multiply(own), w);
+  }
 };
 
 /** Getting up or falling, the hands or the back hold the figure while its hips are under the first share of their standing height, and the feet alone over the second. */

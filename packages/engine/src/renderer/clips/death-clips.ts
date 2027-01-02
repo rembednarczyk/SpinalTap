@@ -7,8 +7,8 @@ import { putOnToes } from "../toes-up";
 import type { BodyClip } from "./body-clip";
 import { crouchShown } from "./crouch-clips";
 import { type Cut, cutHere, stepCut } from "./cut-blow";
-import { type Fall, fallFrame, fallFrom, overAt, slipAt, turnedOver } from "./death-falls";
-import { type Ankles, type Lies, ONE_BY_ONE, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, heelDown, legsOnGround, letFeet, liesAt, seatBear, stepFeet, swingHands } from "./death-feet";
+import { type Fall, fallFrame, fallFrom, onSide, overAt, slipAt, turnedOver } from "./death-falls";
+import { type Ankles, type Lies, ONE_BY_ONE, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, liesAt, seatBear, stepFeet, swingHands } from "./death-feet";
 import { sunkBy } from "./full-feet";
 import { backOf, keepBack } from "./full-pose";
 import { fullClears } from "./full-share";
@@ -111,12 +111,12 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
   return (f * clip.cycle) / clip.frames;
 };
 
-/** One crouched goes down at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. Not over its knees, it makes up for that again over as long as the last. */
-const [SINKS, SINKING, CATCHES_UP] = [0.5, 0.4, 0.8] as const;
+/** One crouched goes down over its knees at the first pace of its clip's, any other way at the second, for so long (s): it is a short way, and it was on its face in a third of a second. Not over its knees, it makes up for that again over as long as the last. */
+const [SINKS, GIVES_IN, SINKING, CATCHES_UP] = [0.5, 0.75, 0.4, 0.8] as const;
 /** Seconds into its clip a figure is, so long after its death. */
 const clipAt = ({ fall, skip, at }: Falling, dying: number): number => {
   if (!at) return skip + dying;
-  const behind = (1 - SINKS) * Math.min(dying, SINKING);
+  const behind = (1 - (fall.kneels ? SINKS : GIVES_IN)) * Math.min(dying, SINKING);
   return skip + dying - (fall.kneels ? behind : behind * (1 - Math.min(1, Math.max(0, dying - SINKING) / CATCHES_UP)));
 };
 
@@ -228,6 +228,8 @@ const endOf = (rig: CharacterRig, falling: Falling): Lies => {
 
 /** How high the feet go over the ground while a fall is shortened, by `SHORTER` (m) and more. */
 const [SLIPS_OVER, SHORTER] = [0.05, 0.2];
+/** How high they go as one crouched falls (m). */
+const LETS_OVER = 0.065;
 
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
@@ -255,14 +257,18 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   if (died) rig.body.position.y -= Math.max(0, hipsAt(rig) - died.hips);
   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
-  // One crouched is down before a foot could step.
-  const steps = !died ? [0, 0] : died.crouched ? letFeet(rig, died.stood, feet, rig.dying) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
+  // One crouched is down before a foot could step: but for the knee it goes down over, both are off the ground while the pose it died in goes.
+  const lets = LETS_OVER * 4 * (cut?.w ?? 0) * (1 - (cut?.w ?? 0));
+  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
   // Down over its knees it slips on them.
   const slips = kneels ? 0 : SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
   if (lies) bearOnGround(rig, lies, aside ? seatBear(rig) : died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig), kneels);
   if (died?.crouched && dt > 0) giveWay(rig, died.last, dt);
   legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)], kneels);
-  if (aside) heelDown(rig, seatBear(rig));
+  if (aside) {
+    heelDown(rig, seatBear(rig));
+    handsUp(rig, onSide(rotationOf(rig.body)));
+  }
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
   // goes, then lets them go; at once, a hand went 17 cm in a frame.
