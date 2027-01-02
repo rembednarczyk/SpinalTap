@@ -27,9 +27,9 @@ const draw = (look: WeaponLook) => {
   rig.update(STILL, DT);
   const vm = (rig as unknown as { viewmodel: TransformNode }).viewmodel;
   const high = (p: Vector3): number => {
-    rig.camera.computeWorldMatrix(true);
-    vm.parent!.computeWorldMatrix(true);
-    const at = Vector3.TransformCoordinates(Vector3.TransformCoordinates(p, vm.computeWorldMatrix(true)), rig.camera.getViewMatrix(true));
+    rig.camera.computeWorldMatrix();
+    (vm.parent as TransformNode).computeWorldMatrix(true);
+    const at = Vector3.TransformCoordinates(Vector3.TransformCoordinates(p, vm.computeWorldMatrix(true)), rig.camera.getViewMatrix());
     return at.z < 0.03 ? -1 : (at.y / (at.z * Math.tan(rig.camera.fov / 2)) + 1) / 2;
   };
   const run = (drawn: boolean) => {
