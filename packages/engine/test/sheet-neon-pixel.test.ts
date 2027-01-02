@@ -6,8 +6,8 @@ import { type Value, glslProgram } from "./glsl-functions";
 
 type V3 = readonly number[];
 const [FIRST, SECOND]: readonly [V3, V3] = [[1, 0, 0.5], [0, 1, 1]];
-const extern = { fwidth: () => 0, dFdx: (v: Value) => (Array.isArray(v) && Math.abs(v[1]! - 1) < 1e-9 ? [1, 0, 0] : [20, 0, 0]), dFdy: () => [0, 0, 0], outerEdge: () => 1, hairEdgeAt: () => 1, hairGlow: (c: Value) => c };
-const text = `float sheetSkin = 0.0;\nfloat sheetHair = 0.0;\nuniform vec2 sheetKind;\n${FIGURE_NEON_GLSL}`;
+const extern = { fwidth: () => 0, dFdx: (v: Value) => (Array.isArray(v) && Math.abs(v[1]! - 1) < 1e-9 ? [1, 0, 0] : [20, 0, 0]), dFdy: () => [0, 0, 0], outerEdge: () => 1 };
+const text = `float sheetSkin = 0.0;\nuniform vec2 sheetKind;\n${FIGURE_NEON_GLSL}`;
 const programs = { own: glslProgram(text, [FIGURE_NEON, "SHEET"], extern as never), crowd: glslProgram(text, [FIGURE_NEON, FIGURE_NEON_CROWD, "SHEET"], extern as never) };
 interface Spot {
   /** Turned so far to the side of the second light (the cosine; the eye along z), and up. */
@@ -28,7 +28,7 @@ const lit = ({ side, up = 0, skin = 1, kind = [1, 0], paint = GREY, second = 1, 
   // The first light's way, as it stands to the normal.
   const from = toward > 0 ? n.map((v) => v * toward) : [0, 0, -1];
   const names = { figureNeonFrom: [...from, 1], figureNeonHue: [...FIRST], figureNeonSide: [lean, ...SECOND.map((v) => v * second)], figureNeonTurn: 0, figureNeonAt: [0, 0] };
-  return programs[which].call("figureNeon", [[...paint], [...paint], [...paint], n, toEye, 2], { vWorldPos: [0, 1, 0], cameraPosition: [0, 1, 9], sheetSkin: skin, sheetHair: skin === 0 && kind[0] === 0 && kind[1] === 0 ? 1 : 0, sheetKind: [...kind], ...names }).value as number[];
+  return programs[which].call("figureNeon", [[...paint], [...paint], [...paint], n, toEye, 2], { vWorldPos: [0, 1, 0], cameraPosition: [0, 1, 9], sheetSkin: skin, sheetKind: [...kind], ...names }).value as number[];
 };
 /** How far a spot has gone to the second light's hue: red goes out. */
 const teal = (spot: Spot, which?: keyof typeof programs): number => 1 - lit(spot, which)[0]! / lit({ ...spot, second: 0, side: 0, up: 0 }, which)[0]!;

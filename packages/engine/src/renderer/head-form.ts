@@ -55,7 +55,7 @@ const unit = (x: number, y: number, z: number): V3 => {
 };
 
 /** The egg's normals at a mesh's corners in place of `own`, as much of them as the part takes: hair down to its ends, round the head's axis under its middle; a face to its chin. */
-export function* eggSteps(at: ArrayLike<number>, own: ArrayLike<number>, form: HeadForm, part: "face" | "hair"): Steps<Float32Array> {
+function* eggSteps(at: ArrayLike<number>, own: ArrayLike<number>, form: HeadForm, part: "face" | "hair"): Steps<Float32Array> {
   const out = Float32Array.from(own);
   const over = part === "hair" ? HEAD.hair.over : 1;
   for (let o = 0; o + 2 < at.length; o += 3) {
@@ -77,7 +77,7 @@ export const headNormals = (...of: Parameters<typeof eggSteps>): Float32Array =>
  * Normals hardly any length long at the corners of a mesh's loose sheets, pieces with more open sides than triangles: a surface is lit by the way they point, its outline stands off
  * by their length (`outline.ts`). The gleam in a pair of glasses is such a sheet, and its two strips were bars with black sides.
  */
-export function* flatSteps(at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, egg: ArrayLike<number>): Steps<Float32Array> {
+function* flatSteps(at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, egg: ArrayLike<number>): Steps<Float32Array> {
   const out = Float32Array.from(own), names = new Map<string, number>(), root: number[] = [];
   const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i]!)));
   // A file comes in the middle of a game too: each point is named once, and a side by a number, not by a text.
