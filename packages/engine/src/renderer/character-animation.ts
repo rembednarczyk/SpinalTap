@@ -1,3 +1,4 @@
+import { handWay } from "./hand-way";
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { outBy } from "./arm-out";
 import { armLean, easeJog, freeArm, jogOf, pacedArm } from "./arm-room";
@@ -85,12 +86,6 @@ const crouchDelta = (rig: CharacterRig, thigh: number, knee: number, lean: numbe
 
 /** How far the body drops (negative) fully crouched, as the walk's crouch lays it: the height a crouch clip is scaled to (`clips/crouch-clips.ts`). */
 export const fullCrouchDrop = (rig: CharacterRig): number => crouchDelta(rig, CROUCH_THIGH, CROUCH_KNEE, CROUCH_LEAN, CROUCH_SPREAD).y;
-/** How far a crouch of `crouch` (0..1) takes the hips down (m), the lean's share with it. */
-export const crouchSinks = (rig: CharacterRig, crouch: number): number => {
-  const c = smooth(Math.min(1, Math.max(0, crouch)));
-  const lean = CROUCH_LEAN * c;
-  return rig.legL.position.y * (1 - Math.cos(lean)) - crouchDelta(rig, CROUCH_THIGH * c, CROUCH_KNEE * c, lean, CROUCH_SPREAD * c).y;
-};
 
 /** Aim and guard from the simulation (`Transform.aim`, `Transform.guard`), 0..1. */
 export interface RigCombat {
@@ -322,8 +317,9 @@ const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat):
   // Arms hang and aim in world terms, so the lean is taken out of them too.
   rig.armL.rotation.x -= lean;
   rig.armR.rotation.x -= lean;
+  // The fingers close as the hand comes to the grip.
+  if (rig.aiming && rig.drawn > 0.4) closeHand(rig, 1, 1, Math.min(1, (rig.drawn - 0.4) / 0.1));
   if (rig.aiming && rig.drawn >= 0.5) {
-    closeHand(rig, 1, 1, 1);
     // The support hand under a raised pistol half closes round the other.
     // Bare fists are both closed.
     if (rig.fists) closeHand(rig, 0, 1, 1);
@@ -332,7 +328,8 @@ const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat):
   const w = holdWeight(rig);
   if (w <= 0) pointPistol(rig);
   if (w > 0) {
-    const left = rig.leftHold ? 0 : w;
+    // A gun on its way from the back gets the left hand from the way (`draw-reach.ts`).
+    const left = rig.leftHold || (handWay(rig).reaching && rig.drawn < 1) ? 0 : w;
     holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
     closeHand(rig, 0, 0.6, left);
   }
