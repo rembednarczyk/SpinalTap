@@ -5,7 +5,8 @@
   "packages/app/test/boot-params.test.ts",
   "packages/app/test/character-textures.test.ts",
   "packages/app/test/city-cost-start.test.ts",
-  "packages/app/test/game-stop.test.tsx"
+  "packages/app/test/game-stop.test.tsx",
+  "packages/app/test/pause-still-session.test.ts"
  ],
  "mutacje": [
   {

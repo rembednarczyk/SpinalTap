@@ -1,6 +1,6 @@
 # Ubrania warstwami, miejsca w ekwipunku i bielizna Seki (31.12)
 
-Plan do ADR-0132, etapy E14a–E14i. **Polecenie użytkownika (31.12):** „Dorzuć do planu generatora postaci: ubrania na postaci są warstwami/zajmują sloty. Bez ubrań Seki jest w bieliźnie. W załączniku referencje bielizny. Prawdopodobnie potrzebne będzie zwiększenie ilości slotów na ubrania w inventory. Oddzielnym etapem może być dorysowanie brakujących części ubrania ze stroju Seki itd. Rozejrzyj się jak ten problem jest rozwiązywany w gamedevie i dopasuj do tego plan”.
+Plan do ADR-0132, etapy E14a–E14j. **Polecenie użytkownika (31.12):** „Dorzuć do planu generatora postaci: ubrania na postaci są warstwami/zajmują sloty. Bez ubrań Seki jest w bieliźnie. W załączniku referencje bielizny. Prawdopodobnie potrzebne będzie zwiększenie ilości slotów na ubrania w inventory. Oddzielnym etapem może być dorysowanie brakujących części ubrania ze stroju Seki itd. Rozejrzyj się jak ten problem jest rozwiązywany w gamedevie i dopasuj do tego plan”.
 
 Zmienia decyzję z 23.12 „zostaw na razie trzy miejsca w ekwipunku”. Arkusze wzoru leżą poza repozytorium, tak jak wzór z 29.12.
 
@@ -69,6 +69,7 @@ Najpierw spis ze skryptów Seki, potem dorysowanie. Spodziewane braki: plecy, bo
 |---|---|---|---|---|
 | E14a | ciało Seki bez dziur, ze stopami i bielizną jako warstwą podstawową; arkusz dla użytkownika | M | E8s w grze | arkusz przyjęty przez użytkownika; test: żadna postać poza dorosłą Seki nie ma tej warstwy |
 | E14i | kabury i paski na broń na dzisiejszych, ubranych modelach: Seki, policja, gangi; zdjęcia przed i po. Drugi, mały krok po E14c: te same paski na ciele bez ubrania | M | E8s w grze | na zdjęciach żadna schowana broń nie wisi w powietrzu; przebicie najwyżej 2 mm w chodzie, biegu, kucaniu i siadzie; liczba wywołań rysowania bez zmian; dobycie i schowanie broni trafia w kaburę |
+| E14j | dłoń sięga po broń: ruch dobycia i schowania z klipów `Rifle Put Away`, `Drawing Gun` i `Pro Melee Axe Pack` (użytkownik dograł klipy 01.01), koniec drogi dłoni liczony do kabury, pętli albo paska; czas 0,4 s bez zmian | M | E14i | w chwili zmiany miejsca broni dłoń najwyżej 4 cm od chwytu, broń nie przeskakuje między klatkami; film przyjęty przez użytkownika przed wejściem do gry |
 | E14b | spis i dorysowanie brakujących części stroju „Ostatni kurs” | L | E14a | każda część osobno na ciele nie ma dziury z żadnej strony; w pełnym stroju obraz bez różnic wobec dzisiejszego |
 | E14c | strefy, zakrywanie, kształt „wciśnięty” i scalanie w grze | L | E14b | wszystkie zestawienia części w chodzie, biegu, kucaniu i siadzie: przebicie najwyżej 2 mm, zero dziur; tyle samo wywołań rysowania i trójkątów co dziś w pełnym stroju |
 | E14d | siedem miejsc w `core`, podział pancerza, zapis w wersji 71 z migracją | M | nic, scalany razem z E14e | stary zapis: ten sam strój, ten sam pancerz w każdej strefie; bluzka i buty dołożone, żeby nikt nie został bez nich |

@@ -1,9 +1,10 @@
 import { Vector3 } from "../../babylon";
-import type { CharacterRig } from "../character-rig";
+import type { CharacterRig, Swing } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { calmOver } from "./cut-blow";
 import { ROLL_OVER, ROLL_TIME, ROLL_UP, rollCrouch, rollWeight, stepRoll } from "./roll-clips";
+import { hopOf } from "./move-clips";
 import { landingRollAt, outOfLanding, setLandingRoll } from "./roll-at";
 
 /*
@@ -43,6 +44,8 @@ interface AirState {
 }
 const states = new WeakMap<CharacterRig, AirState>();
 
+/** Her kick at a sprint that had her off the ground as she was last posed (`hopOf`). */
+const hops = new WeakMap<CharacterRig, Swing>();
 /** The fastest the head and the hips go over out of a landing's roll into a dodge (m/s): up from the ground and round before the dodge's clip has them head down again. */
 const DODGE_IN = 8.4;
 /** The same dodge's clip is this late (s) half way through it, in time at both its ends: at its own pace it was head down with the figure not over into it yet, and threw the head by 0.4 m. */
@@ -98,7 +101,7 @@ const dodgeOutOfLanding = (rig: CharacterRig, roll: number | null): number | nul
   return roll !== null && dodging.has(rig) ? roll - LATE * Math.sin((Math.PI * roll) / ROLL_TIME) : roll;
 };
 
-/** The fastest the head and the hips go over out of a landing's roll into a kick or a heavy blow (m/s). */
+/** The fastest the head and the hips go over out of a landing's roll into a kick or a heavy blow, or out of a kick's hop (m/s). */
 const KICK_IN = 7.2;
 /** A kick or a heavy blow takes its place too, begun on the ground or in the fall: with the roll still under it the hips went the roll's way with the kick's legs, 28 cm in a frame, and a hit gave her back to it, 2 m in a frame (G-2303). */
 const strikeOutOfLanding = (rig: CharacterRig): void => {
@@ -113,6 +116,11 @@ export const stepRolls = (rig: CharacterRig, air: number | undefined, roll: numb
   leaveLandingRoll(rig, air);
   const dodge = dodgeOutOfLanding(rig, roll);
   strikeOutOfLanding(rig);
+  const hopped = hops.get(rig);
+  // Cut short in its hop (a hit, a dodge), she comes down out of it: at once, she fell 28 to 52 cm in a frame (G-2368).
+  if (hopped && hopped !== rig.swing) calmOver(rig, KICK_IN);
+  if (rig.swing && hopOf(rig.swing) > 0) hops.set(rig, rig.swing);
+  else hops.delete(rig);
   const t = landingRollAt(rig);
   // The dip it lands in goes as the clip comes: gone in a frame, she stood up straight before she went down (G-2303).
   rig.landing = Math.min(rig.landing, rollCrouch(1, t));
