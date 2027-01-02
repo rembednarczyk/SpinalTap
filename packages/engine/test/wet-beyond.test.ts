@@ -34,7 +34,8 @@ describe("the lanterns' colours in the wet street", () => {
 
 describe("the strokes of what hangs past the picture's top", () => {
   /** The grid's light at a place of the world, as its texture holds it. */
-  const light = ([x, y, z]: V3): V3 => [0.1 + 0.09 * Math.sin(x), 0.08 + 0.05 * Math.sin(z * 0.7), 0.05 + 0.006 * y];
+  let even = false;
+  const light = ([x, y, z]: V3): V3 => even ? [0.19, 0.1, 0.05] : [0.1 + 0.09 * Math.sin(x), 0.08 + 0.05 * Math.sin(z * 0.7), 0.05 + 0.006 * y];
   let under: (at: readonly number[]) => number = () => 1;
   const glsl = glslProgram(functionText(wetTraceFragment("high", true), "float wetHash(") + WET_BEYOND_GLSL, [], {
     texture2D: (_, at) => [under(at as number[])],
@@ -88,15 +89,18 @@ describe("the strokes of what hangs past the picture's top", () => {
 
   it("are as far as the grid is known and no farther: none past 112 m, where it holds another street", () => {
     expect(NEON_FIELD.fade).toEqual([96, 112]);
+    // So far off a hair aside another lantern may be the nearest: an even light has one everywhere.
+    even = true;
     /** The same strokes through what hangs at 8 m and lower so far off at the most. */
     const at = (far: number) => PLACES.map((a): At => {
       const rise = 8 / Math.hypot(far, 8);
       return { ...a, r: [Math.cos(a.turn) * Math.sqrt(1 - rise * rise), rise, Math.sin(a.turn) * Math.sqrt(1 - rise * rise)] };
     });
-    for (const far of [95, 105, 130]) for (const a of at(far)) drawn(a).forEach((x, k) => expect(Math.abs(x - hand(a)[k]!), `${far}`).toBeLessThan(0.01 + 0.05 * hand(a)[k]!));
+    for (const far of [95, 105, 130]) for (const a of at(far)) drawn(a).forEach((x, k) => expect(Math.abs(x - hand(a)[k]!), `${far}`).toBeLessThan(0.002 + 0.02 * hand(a)[k]!));
     // The lowest of them hangs at 5.2 m.
     for (const a of at((112.5 * 8) / 5.2)) expect(drawn(a)).toEqual([0, 0, 0]);
     expect(at(95).filter((a) => Math.max(...drawn(a)) > 0.3).length).toBeGreaterThan(50);
+    even = false;
   });
 
   it("are half of one colour at the most under lanterns all alike", () => {
