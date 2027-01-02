@@ -27,6 +27,7 @@ const HEAD = {
 /** Corners a step of the work may take (`Steps`), a fraction of a millisecond. */
 const PER_STEP = 512;
 
+type Floats = NonNullable<ReturnType<AbstractMesh["getVerticesData"]>>;
 type V3 = readonly [number, number, number];
 
 /** A head's egg: its middle and its half axes, in the file's rest pose. */
@@ -132,6 +133,13 @@ export const neckNormals = (at: ArrayLike<number>, faces: ArrayLike<number>, own
   return out;
 };
 
+/**
+ * The normals the file itself has on what took others here, by the geometry its figures share: what is wrong in a file is read off these (`character-inspect.ts`, ADR-0132).
+ * They are a look into the file's own bytes, which its other meshes hold anyway.
+ */
+const fromFile = new WeakMap<object, Floats>();
+export const fileNormalsOf = (mesh: AbstractMesh): Floats | null => (mesh.geometry && fromFile.get(mesh.geometry)) ?? mesh.getVerticesData(VertexBuffer.NormalKind);
+
 /** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. In steps, as `fringeSteps`. */
 export function* roundSteps(container: AssetContainer): Steps<void> {
   const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [], glass: AbstractMesh[] = [], body: AbstractMesh[] = [], head: AbstractMesh[] = [];
@@ -168,7 +176,9 @@ export function* roundSteps(container: AssetContainer): Steps<void> {
   const give = function* (m: AbstractMesh, normals: (own: ArrayLike<number>) => Steps<Float32Array>): Steps<void> {
     yield;
     const own = m.getVerticesData(VertexBuffer.NormalKind);
-    if (own) m.geometry?.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), yield* normals(own), VertexBuffer.NormalKind, false), null, false);
+    if (!own || !m.geometry) return;
+    fromFile.set(m.geometry, own);
+    m.geometry.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), yield* normals(own), VertexBuffer.NormalKind, false), null, false);
   };
   if (hair.length > 0 && head.length > 0) {
     let low = Infinity;
