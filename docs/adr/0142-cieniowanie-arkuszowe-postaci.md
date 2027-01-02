@@ -54,6 +54,7 @@ Status: Przyjęty (22.12), włączony dla gracza (C4, 1.01; użytkownik: „Tak,
 
 ## Ryzyka i czego nie wiadomo
 - Koszt klatki po C4 wobec main (SwiftShader, mediany 3 par biegów): low słońce -1%, klinika +3%; w rozdzielczości telefonu (1209×407, 2 pary) od -1% do +1%. High tłum 0%, klinika +6 i +7% w dwóch parach, trzecia odstaje (-32%). Na GPU nie mierzono.
+- Skaner (C4, runda 3): postać w fokusie ma obrys 44 mm jak w dawnym cieniowaniu; bez fokusu jej linie zostają czarne i gasną z odległością, bo dawniej postacie VRM też nie miały wtedy koloru, a zabarwione wracały wszystkim na placu. Kto mierzy bryłę albo coś do niej dopasowuje, bierze normalne z pliku (`filedNormalsOf`), nie te, którymi świeci się głowa.
 - Kontur to dwa wywołania na siatkę, więc gaśnie z odległością postaci (`lineShare` w `outline.ts`): na high i medium od 0,36 do 0,22 piksela, na low od 0,55 do 0,4. Płaszcz z połami ma go zawsze. Rynek z ludźmi: 364 wywołania przy limicie 378, przed tą zmianą 428.
 - Cień i normalne głowy liczą się przy wczytaniu pliku (72 do 126 ms w przeglądarce); w trakcie gry po pół kawałka klatki (`FrameWork`, 4 ms przy 60 klatkach), a postać pokazuje się po ostatnim.
 - Mapy cieni łączą się na chwilę, gdy gracz idzie (`shadow-maps.ts`). Wymuszone połączenie zmieniło 0,15% i 1,2% pikseli w dwóch kadrach; w pełnym słońcu nie sprawdzono.

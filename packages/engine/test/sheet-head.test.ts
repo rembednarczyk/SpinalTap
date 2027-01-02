@@ -1,11 +1,12 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { AssetContainer } from "@babylonjs/core/assetContainer";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type Mesh, MeshClass, Scene, VertexBuffer, VertexData } from "../src/babylon";
 import { FrameWork } from "../src/renderer/frame-work";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { convertModelMaterials, headSteps } from "../src/renderer/model-library";
+import { filedNormalsOf } from "../src/renderer/filed-mesh";
 import { type Surface, bakeShade, drawLips, fringeShades } from "../src/renderer/fringe-shade";
 import { flattenSheets, headForm, headNormals, neckNormals, roundHeads } from "../src/renderer/head-form";
 
@@ -179,6 +180,19 @@ describe("a file's heads", () => {
     const own = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
     expect(normalsIn(false)).toEqual(own);
     expect(normalsIn(true)).not.toEqual(own);
+  });
+
+  it("leave the file's own where they are: its other parts draw from that buffer, and whoever asks for the file's has them, rounded once or twice", () => {
+    const container = fileOf(head), [face, ears] = container.meshes as [Mesh, Mesh], shared = face.getVertexBuffer(VertexBuffer.NormalKind)!;
+    ears.setVerticesBuffer(shared, false);
+    const gone = vi.spyOn(shared, "dispose");
+    roundHeads(container);
+    roundHeads(container);
+    expect(gone).not.toHaveBeenCalled();
+    for (const m of [face, ears]) {
+      expect(Array.from(m.getVerticesData(VertexBuffer.NormalKind)!)).not.toEqual([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]);
+      expect(Array.from(filedNormalsOf(m)!)).toEqual([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]);
+    }
   });
 
   it("have the lips' line in the face's map where a mouth begins, and none without one", () => {

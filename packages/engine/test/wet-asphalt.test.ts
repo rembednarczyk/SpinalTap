@@ -76,4 +76,14 @@ describe("wet probe settling (G-114)", () => {
     probe.update(5, eye);
     expect(probe.renderCount).toBe(renders + 1);
   });
+
+  it("says that the last update rendered it, through each piece of a city that comes in one a frame (ADR-0142 C4)", () => {
+    const probe = new WetProbe(new Scene(new NullEngine()), 16, () => []), frame = (changed: boolean) => {
+      if (changed) probe.schedule.invalidate();
+      probe.update(PROBE_MIN_INTERVAL, { x: 0, z: 0 });
+      return probe.rendered;
+    };
+    expect(probe.rendered).toBe(false);
+    expect([frame(true), frame(true), frame(false), frame(true), frame(false)]).toEqual([true, true, false, true, false]);
+  });
 });
