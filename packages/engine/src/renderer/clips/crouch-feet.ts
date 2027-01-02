@@ -31,7 +31,7 @@ const SOLE = 0.11;
 /** The joint of the clip's toes stays on the ground as its boot rolls over them; ours does not bend there, so it is tipped no further than this (radians). */
 const ROLLS = 0.7;
 /** The clips drag a foot along the ground in some of the ways. Gone over it faster than the first of these (leg lengths a loop) a boot is off it, over the second by so much (leg lengths). */
-const DRAGS = [0.7, 2.6] as const;
+const DRAGS = [0.6, 1.8] as const;
 const CLEARS = 0.032;
 
 const smooth = (v: number): number => {
@@ -106,7 +106,7 @@ interface Tread {
 }
 const treads = new WeakMap<CharacterRig, Tread>();
 /** A foot caught tipped comes flat in so long (s). */
-const TIP_GOES = 0.15;
+const TIP_GOES = 0.05;
 
 /** The walk the legs were laid from this frame, `w` of it. */
 export const setTread = (rig: CharacterRig, feet: CrouchFeet, w: number): void => {

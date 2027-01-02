@@ -17,7 +17,7 @@ const LEAST = 0.18;
 /** The second foot sets off at this share of the first one's step: that is all but down. */
 const OFF_AT = 0.85;
 /** How high a foot is carried over its way (m). */
-const LIFT = 0.045;
+const LIFT = 0.042;
 /** A foot this much higher than the other (m) is the one in the air; with both down the one further from its place goes first. */
 const IN_AIR = 0.03;
 /** The share of its step after which the boot behind comes down onto its toes. */

@@ -1,8 +1,8 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig, Swing } from "../character-rig";
 import { legLengths } from "../soles";
-import { onToes, putOnToes } from "../toes-up";
-import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
+import { onToes, putOnToes, tipsOf } from "../toes-up";
+import { ankleOf, bootLow, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 import { inLandingRoll, landingRollAt, landsInRoll } from "./roll-at";
@@ -72,8 +72,8 @@ interface Pose {
   readonly hold: readonly number[];
   /** How far the boot behind stands on its toes (`onToes`). */
   readonly toes: number;
-  /** How far under the ground the lower foot is (`footUnder`). */
-  readonly under: number;
+  /** How far under the ground the lower foot is (`footUnder`), and with the boots tipped as a crouched step has them. */
+  readonly under: number; readonly tipped: number;
 }
 const poseOf = (rig: CharacterRig): Pose => ({
   turns: nodesOf(rig).map((n) => rotationOf(n).clone()),
@@ -82,7 +82,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
   fist: [...rig.hands.fist],
   hold: [...rig.hands.hold],
   toes: onToes(rig),
-  under: footUnder(rig),
+  under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig),
 });
 
 /** The first of `nodesOf` that is an arm's: all after it are, and what they hold. */
@@ -245,13 +245,15 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
   layShown(rig, nodes, own);
   if (cut.arms) return layOver(rig, pose, 0, w);
   if (cut.steps) cut.steps.stand(rig, cut.t);
+  // A boot cut short on its heel or its toes comes flat, and the figure down with it.
+  const stood = pose.tipped + (pose.under - pose.tipped) * tipsOf(rig).w ** 2;
   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways);
   if (cut.ways) {
     // Going over, its feet are where they are: they are only kept out of the ground.
-    rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, under * (1 - w) + pose.under * w));
+    rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, under * (1 - w) + stood * w));
     return standOnToes(rig);
   }
-  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.falls ? Math.min(under, pose.under + FALLS * cut.t) : cut.down ? under : pose.under) * w;
+  rig.body.position.y += footUnder(rig) - under * (1 - w) - (cut.falls ? Math.min(under, stood + FALLS * cut.t) : cut.down ? under : stood) * w;
   if (cut.steps) layStep(rig, cut.steps, cut.t, stride);
   const up = cut.struck === null ? 0 : hipsAt(rig) - cut.struck;
   if (up > 0) {
