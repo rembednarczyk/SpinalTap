@@ -1,0 +1,510 @@
+{
+ "spec": "docs/mutacje/proba.json",
+ "ref": "HEAD",
+ "sha": "a12fbe7cefec99b5325d164bba87307337fe1232",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "praca-0",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 181,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "8903f58fdda27eec"
+  },
+  {
+   "name": "praca-1",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 176,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "f69a7fef09b97577"
+  },
+  {
+   "name": "praca-2",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 146,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "96ad237fc9bff953"
+  },
+  {
+   "name": "praca-3",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 180,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "60f0178bc70e3bc9"
+  },
+  {
+   "name": "nic-0",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "8073b452d00fcc80"
+  },
+  {
+   "name": "nic-1",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "f2e084cc7c51deb9"
+  },
+  {
+   "name": "nic-2",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "94952f08155aeded"
+  },
+  {
+   "name": "nic-3",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "f1bb1d21d0cb99e4"
+  },
+  {
+   "name": "nic-4",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "aa79597481296c8d"
+  },
+  {
+   "name": "nic-5",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "6744a6c427848ca2"
+  },
+  {
+   "name": "nic-6",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "b2863c660cdc8816"
+  },
+  {
+   "name": "nic-7",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "dc8cb221c990d21a"
+  },
+  {
+   "name": "nic-8",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "5a9ac20f52008f34"
+  },
+  {
+   "name": "nic-9",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "9db052546ab142e2"
+  },
+  {
+   "name": "nic-10",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "e970e19a21477005"
+  },
+  {
+   "name": "nic-11",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "020d1ccefab7971a"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "próba G-2397: kroki pracy Models in Python na maszynach GitHuba",
+  "mutacje": [
+   {
+    "nazwa": "praca-0",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"praca-0\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "praca-1",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"praca-1\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "praca-2",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"praca-2\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "praca-3",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"praca-3\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-0",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-0\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-1",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-1\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-2",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-2\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-3",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-3\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-4",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-4\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-5",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-5\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-6",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-6\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-7",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-7\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-8",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-8\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-9",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-9\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-10",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-10\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-11",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-11\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   }
+  ]
+ }
+}

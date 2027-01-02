@@ -1,0 +1,147 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a12fbe7cefec99b5325d164bba87307337fe1232",
+ "baseline": {
+  "files": 1,
+  "tests": 1,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "praca-0",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 181,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "8903f58fdda27eec"
+  },
+  {
+   "name": "nic-0",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "8073b452d00fcc80"
+  },
+  {
+   "name": "nic-4",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "aa79597481296c8d"
+  },
+  {
+   "name": "nic-8",
+   "file": "tools/blender/test/proba.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/blender/test/proba.test.ts"
+   ],
+   "key": "5a9ac20f52008f34"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "próba G-2397: kroki pracy Models in Python na maszynach GitHuba",
+  "mutacje": [
+   {
+    "nazwa": "praca-0",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"praca-0\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-0",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-0\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-4",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-4\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic-8",
+    "plik": "tools/blender/test/proba.ts",
+    "tekst": "\"nic\"",
+    "zamiana": "\"nic-8\"",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/proba.test.ts"
+    ]
+   }
+  ]
+ }
+}

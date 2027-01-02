@@ -1,0 +1,83 @@
+{
+ "opis": "v5e kontrola",
+ "testy": [
+  "packages/engine/test/crouch-into.test.ts",
+  "packages/engine/test/crouch-moves.test.ts",
+  "packages/engine/test/crouch-parts.test.ts",
+  "packages/engine/test/crouch-steps.test.ts",
+  "packages/engine/test/crouch-start.test.ts",
+  "packages/engine/test/crouch-turn.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "apart nie przesuwa pętli razem z fazą",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "[s.apart, s.phase] = [s.apart - on, s.phase + on];",
+   "zamiana": "s.apart -= on;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "skos w prawo i w lewo w tył bez przesunięcia",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "[0.02, -0.01, -0.05, -0.06, -0.02, -0.08, -0.1, -0.01]",
+   "zamiana": "[0.02, -0.01, -0.05, 0.15, -0.02, 0.15, -0.1, -0.01]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zmiana kierunku bez odjęcia przesunięcia",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "[heading, best - s.apart,",
+   "zamiana": "[heading, best,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "która stopa stoi bez przesunięcia (stepLeft)",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "const on = standsOn(s.phase + s.apart);\n  left.bent",
+   "zamiana": "const on = standsOn(s.phase);\n  left.bent",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przechylenie buta od razu całe w kucaniu",
+   "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "tekst": "Math.max(k * low, s.tipped - dt / TIP_GOES)",
+   "zamiana": "Math.max(k, s.tipped - dt / TIP_GOES)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "settle z progiem chodu już od początku",
+   "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "tekst": "from ? between(Math.min(...from.boots), over, low) : over",
+   "zamiana": "over",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez cofnięcia podniesienia bioder (up)",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "kneelShown(rig), up, c);",
+   "zamiana": "kneelShown(rig), 0, c);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kucanie z biegu: reszta kuca bez udziału",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "rest: (clamp01(crouch) * (1 - tread)) / (1 - low)",
+   "zamiana": "rest: 0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nogi nie wracają po pomiarze",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "      nodes.forEach((n, side) => n.forEach((k, i) => turnTowards(k, was[side]![i]!, 1)));\n      return out;",
+   "zamiana": "      return out;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "prostowanie bez złagodzenia nad progiem",
+   "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "tekst": "((REACHES[1] - REACHES[0]) / (1 - REACHES[0])) * (1 - from)",
+   "zamiana": "(1 - from)",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 - feat/adr0132-e14j-dobycie: b5722c4a0cb81726e5e681bc50576f1507e3df9a, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
 - feat/adr0145-5a-kucanie: f5a5e6ea86d173b8c130a6995392cbfd2254f136, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
 - fix/postacie-swiatlo: ab5c6664959c6d383768078b3412d9b5ee87d366, worktree postacie-swiatlo, odtworzenie: git fetch <plik> fix/postacie-swiatlo:fix/postacie-swiatlo
-- feat/adr0132-e14a2-rysunek: d771832ceb974ea439fc11a71df29313e92b6b8b, worktree rysunek, odtworzenie: git fetch <plik> feat/adr0132-e14a2-rysunek:feat/adr0132-e14a2-rysunek
+- feat/adr0132-e14a2-rysunek: cae7c8a7c9ce5fe9acf2549195261a89f37ef0b7, worktree rysunek, odtworzenie: git fetch <plik> feat/adr0132-e14a2-rysunek:feat/adr0132-e14a2-rysunek
 - fix/seki-testy-ci: 79c22753fdce8afbff4388d9cf135e4c119a2e75, worktree seki-testy-ci, odtworzenie: git fetch <plik> fix/seki-testy-ci:fix/seki-testy-ci
-- feat/adr0145-5b-upadki: 0023c89f96420b853b62b00667ee63b1429f1814, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki
+- feat/adr0145-5b-upadki: 1589eb4723ad81e91180884c00d8443f32aab550, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki

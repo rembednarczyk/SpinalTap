@@ -1,0 +1,244 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f5a5e6ea86d173b8c130a6995392cbfd2254f136",
+ "baseline": {
+  "files": 6,
+  "tests": 85,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "skos w prawo i w lewo w tył bez przesunięcia",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 69,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, up false: in any way and moment of a step nothing jumps: AssertionError: knees, 180 degrees, 0.25 s: expected 7.146554849573306 to be less than 6.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-turn.test.ts"
+   ],
+   "key": "db2e0da2f683b875"
+  },
+  {
+   "name": "która stopa stoi bez przesunięcia (stepLeft)",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 30,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, up true: in any way and moment of a step nothing jumps: AssertionError: knees, 315 degrees, 0.05 s: expected 6.533535179512132 to be less than 6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-turn.test.ts"
+   ],
+   "key": "79c4994866a9e9c4"
+  },
+  {
+   "name": "settle z progiem chodu już od początku",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 30,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/crouch-into.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-into.test.ts > at 60 frames a second, up false: in any way and moment of a step nothing jumps: AssertionError: hips, 0 degrees, 0.25 s: expected 6.40557250739162 to be less than 4.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-turn.test.ts"
+   ],
+   "key": "807aa5e55a65d097"
+  },
+  {
+   "name": "kucanie z biegu: reszta kuca bez udziału",
+   "file": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 85,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-turn.test.ts"
+   ],
+   "key": "76f5c02ccee25b87"
+  },
+  {
+   "name": "prostowanie bez złagodzenia nad progiem",
+   "file": "packages/engine/src/renderer/clips/crouch-tread.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 69,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/engine/test/crouch-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/crouch-parts.test.ts > the stop the boot in the air steps first and in a third of a second; the other one is carried after it, as it is all but down: AssertionError: 270 degrees, at 0.5: expected 2.1911759407668265 to be greater than 2.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/crouch-into.test.ts",
+    "packages/engine/test/crouch-moves.test.ts",
+    "packages/engine/test/crouch-parts.test.ts",
+    "packages/engine/test/crouch-steps.test.ts",
+    "packages/engine/test/crouch-start.test.ts",
+    "packages/engine/test/crouch-turn.test.ts"
+   ],
+   "key": "acffe93cc271d8ac"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "v5e kontrola",
+  "mutacje": [
+   {
+    "nazwa": "skos w prawo i w lewo w tył bez przesunięcia",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "[0.02, -0.01, -0.05, -0.06, -0.02, -0.08, -0.1, -0.01]",
+    "zamiana": "[0.02, -0.01, -0.05, 0.15, -0.02, 0.15, -0.1, -0.01]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "która stopa stoi bez przesunięcia (stepLeft)",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "const on = standsOn(s.phase + s.apart);\n  left.bent",
+    "zamiana": "const on = standsOn(s.phase);\n  left.bent",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "settle z progiem chodu już od początku",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "from ? between(Math.min(...from.boots), over, low) : over",
+    "zamiana": "over",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kucanie z biegu: reszta kuca bez udziału",
+    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+    "tekst": "rest: (clamp01(crouch) * (1 - tread)) / (1 - low)",
+    "zamiana": "rest: 0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "prostowanie bez złagodzenia nad progiem",
+    "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+    "tekst": "((REACHES[1] - REACHES[0]) / (1 - REACHES[0])) * (1 - from)",
+    "zamiana": "(1 - from)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/crouch-into.test.ts",
+     "packages/engine/test/crouch-moves.test.ts",
+     "packages/engine/test/crouch-parts.test.ts",
+     "packages/engine/test/crouch-steps.test.ts",
+     "packages/engine/test/crouch-start.test.ts",
+     "packages/engine/test/crouch-turn.test.ts"
+    ]
+   }
+  ]
+ }
+}

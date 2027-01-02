@@ -1,0 +1,625 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "79c22753fdce8afbff4388d9cf135e4c119a2e75",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "scope.ts:99 warunek",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 403,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 98,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "c69b6cb7aaeadec9"
+  },
+  {
+   "name": "scope.ts:99 warunek 2",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 401,
+    "unfinished": 365,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) the models' Python runs for its own files, the clips, the models and the workflow, and for nothing else (G-2397): AssertionError: package.json: expected { code: true, tables: false, …(5) } to match object { code: true, models: false }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "4296ae4ccb1f8dd9"
+  },
+  {
+   "name": "scope.ts:103 warunek",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 401,
+    "unfinished": 365,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) the models' Python runs for its own files, the clips, the models and the workflow, and for nothing else (G-2397): AssertionError: tools/blender/README.md: expected { code: true, tables: true, …(5) } to match object { code: false, models: false }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "37056b5fc963f777"
+  },
+  {
+   "name": "scope.ts:103 warunek 2",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 401,
+    "unfinished": 365,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) the models' Python runs for its own files, the clips, the models and the workflow, and for nothing else (G-2397): AssertionError: tools/blender/characters/seki/wardrobe.py: expected { code: false, tables: false, …(5) } to match object { unit: 'full', models: true }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "16840771d3bc742e"
+  },
+  {
+   "name": "scope.ts:115 warunek",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 34,
+    "unfinished": 33,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of the renderer runs its related unit tests and e2e, not the map tables: AssertionError: expected { code: false, tables: false, …(5) } to match object { code: true, tables: false, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "ac4466437e2cf72f"
+  },
+  {
+   "name": "scope.ts:115 warunek 2",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 34,
+    "unfinished": 23,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of docs alone runs nothing: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: false, tables: false, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "ce769983777ba813"
+  },
+  {
+   "name": "scope.ts:117 warunek",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 395,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of the renderer runs its related unit tests and e2e, not the map tables: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: true, tables: false, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "6e48905fe2c74265"
+  },
+  {
+   "name": "scope.ts:117 warunek 2",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 387,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of a workflow, a package.json, the lockfile or a tsconfig runs everything: AssertionError: packages/sim/package.json: expected { code: true, tables: false, …(5) } to match object { code: true, e2e: true, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "69b7ef63c72b2ff3"
+  },
+  {
+   "name": "scope.ts:123 warunek",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 379,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of the renderer runs its related unit tests and e2e, not the map tables: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: true, tables: false, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "a4a4681fbb76f617"
+  },
+  {
+   "name": "scope.ts:123 warunek 2",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 374,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a map tile runs the tables' job, every unit test (the city's tests read the tiles past the import graph) and e2e (ADR-0114 E1a): AssertionError: packages/app/public/map/2_1.chunks.json: expected { code: true, tables: true, …(5) } to match object { code: true, tables: true, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "02449097e46c6c0a"
+  },
+  {
+   "name": "scope.ts:136 warunek",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 379,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of the renderer runs its related unit tests and e2e, not the map tables: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: true, tables: false, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "b1d516cc1b308d33"
+  },
+  {
+   "name": "scope.ts:136 warunek 2",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 364,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a file of no known area runs everything: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: true, e2e: true, unit: 'full' }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "9259e4ecad64f457"
+  },
+  {
+   "name": "scope.ts:139 warunek",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 379,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of the renderer runs its related unit tests and e2e, not the map tables: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: true, tables: false, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "89fbc3f62f1d71b5"
+  },
+  {
+   "name": "scope.ts:139 warunek 2",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 368,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) an e2e spec or the Playwright settings run e2e and the checks, no unit test: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: true, tables: false, …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "411f51db542bf321"
+  },
+  {
+   "name": "scope.ts:140 granica",
+   "file": "tools/ci-scope/src/scope.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 396,
+    "unfinished": 378,
+    "failedFiles": [
+     "tools/ci-scope/test/scope.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/ci-scope/test/scope.test.ts > CI scope of a pull request (ADR-0046) a change of the simulation runs its related unit tests, no e2e: AssertionError: expected { code: true, tables: false, …(5) } to match object { code: true, tables: false, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/ci-scope/test/scope.test.ts",
+    "tools/osm-import/test/table-inputs.test.ts",
+    "tools/osm-import/test/van-table.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/glitch-scan/test/scan-cache.test.ts",
+    "tools/glitch-scan/test/tile-inputs.test.ts"
+   ],
+   "key": "9e732f0cc5244f73"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "scope.ts:99 warunek",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "const modelsOf = (changed: readonly string[]): boolean => changed.some((f) => !DOCS.test(f) && MODELS.test(f));",
+    "zamiana": "const modelsOf = (changed: readonly string[]): boolean => changed.some((f) => true && MODELS.test(f));",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:99 !DOCS.test(f) → true",
+     "symbol": "modelsOf"
+    }
+   },
+   {
+    "nazwa": "scope.ts:99 warunek 2",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "MODELS.test(f)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:99 MODELS.test(f) → true",
+     "symbol": "modelsOf"
+    }
+   },
+   {
+    "nazwa": "scope.ts:103 warunek",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "changed.some((f) => !DOCS.test(f))",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:103 changed.some((f) => !DOCS.test(f)) → true",
+     "symbol": "pushScope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:103 warunek 2",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "changed.some((f) => !DOCS.test(f))",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:103 changed.some((f) => !DOCS.test(f)) → false",
+     "symbol": "pushScope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:115 warunek",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "code.length === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:115 code.length === 0 → true",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:115 warunek 2",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "code.length === 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:115 code.length === 0 → false",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:117 warunek",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "shared.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:117 shared.length > 0 → true",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:117 warunek 2",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "shared.length > 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:117 shared.length > 0 → false",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:123 warunek",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "fullBy.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:123 fullBy.length > 0 → true",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:123 warunek 2",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "fullBy.length > 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:123 fullBy.length > 0 → false",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:136 warunek",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "unknown.length > 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:136 unknown.length > 0 → true",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:136 warunek 2",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "unknown.length > 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:136 unknown.length > 0 → false",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:139 warunek",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "unitFiles.length === 0",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:139 unitFiles.length === 0 → true",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:139 warunek 2",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "unitFiles.length === 0",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:139 unitFiles.length === 0 → false",
+     "symbol": "scope"
+    }
+   },
+   {
+    "nazwa": "scope.ts:140 granica",
+    "plik": "tools/ci-scope/src/scope.ts",
+    "tekst": "  return { code: true, tables, models, e2e: e2eBy.length > 0, unit: \"related\", unitFiles, reasons: [`unit tests related to ${unitFiles.length} file(s)`, ...reasons] };",
+    "zamiana": "  return { code: true, tables, models, e2e: e2eBy.length >= 0, unit: \"related\", unitFiles, reasons: [`unit tests related to ${unitFiles.length} file(s)`, ...reasons] };",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "tools/ci-scope/src/scope.ts:140 > → >=",
+     "symbol": "scope"
+    }
+   }
+  ]
+ }
+}
