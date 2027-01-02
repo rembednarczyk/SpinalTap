@@ -46,6 +46,12 @@ export const SHEET_LOOK = {
   lamp: { round: 0.68, body: 1.2 },
   /** The light from behind, across from the key: how strong. */
   back: 0.8,
+  /**
+   * On hair it is the hair's own colour, so many times as bright at most, and fades in from the edge over so much (m): in white it lay on long red hair as a stripe of another colour.
+   */
+  hair: { bright: 2, deep: 0.03 },
+  /** It is none on an edge where the surface turns so fast that the light would be under two pixels wide (the turn in a pixel, from, to): a row of dots. */
+  narrow: [0.2, 0.35],
 } as const;
 
 const S = SHEET_LOOK;
@@ -258,11 +264,16 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
   if (fres > 0.6) {
     float toEdge = max(facing, 0.0) * length(right1 - v * dot(right1, v)) / max(length(bend1), 1e-5);
     float line = outerEdgeOf(right1, down1, deeper1, bend1, n, v, 0.0) * (1.0 - smoothstep(0.012, 0.026, toEdge));
-    float back = smoothstep(0.6, 0.63, fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
+    line *= 1.0 - smoothstep(${pair(S.narrow)}, length(bend1));
+    float most = max(max(albedo.r, albedo.g), max(albedo.b, 0.01));
+    float hair = abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ? 0.0 : 1.0;
+    line *= 1.0 - hair * smoothstep(0.0, ${f(S.hair.deep)}, toEdge);
+    float back = smoothstep(0.6, mix(0.63, 0.9, hair), fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
 #ifdef DUSK
     back *= 1.0 - duskNow.x;
 #endif
-    color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
+    vec3 glow = albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7 * mix(vec3(1.0), albedo / most * min(1.0, ${f(S.hair.bright)} * most), hair);
+    color = mix(color, glow * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
   }
 #ifdef DUSK
   color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)));

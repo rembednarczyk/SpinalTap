@@ -252,7 +252,6 @@ vec4 figureLine(vec3 n, float d, float alpha) {
     if (gap > lineParams.y) behind = max(behind, dot(sceneAt(at), vec3(0.299, 0.587, 0.114)));
     // The outermost pixel is a mix with what is behind it: the next one in says who it is.
     person = max(person, inkPerson(markAt(at)));
-    dEdge = max(dEdge, gap);
 #ifdef SHEET_INK
     float turned = 1.0 - dot(n, normalAt(at));
     // What is a pixel or two wide (the frame of a pair of glasses) is a line itself: creases on both its sides broke it into dashes.
@@ -262,10 +261,15 @@ vec4 figureLine(vec3 n, float d, float alpha) {
       float wide = max(inkTurn(n, vUV + to * 3.0), inkTurn(n, vUV + to * 4.0)) * max(inkTurn(m, vUV - to * 2.0), inkTurn(m, vUV - to * 3.0));
       turned *= step(0.5, wide);
     }
+    if ((gap > lineParams.y || turned > lineParams.z) && figureAt(vUV) > 0.5) {
+      vec2 kept = vec2(gap, turned) * figureKeeps(n, d, at - vUV);
+      gap = kept.x; turned = kept.y;
+    }
     nEdge = max(nEdge, turned);
 #else
     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
 #endif
+    dEdge = max(dEdge, gap);
   }
   float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
   float crease = smoothstep(lineParams.z, lineParams.z * 1.6, nEdge);

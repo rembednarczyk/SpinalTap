@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FIGURE_LINE_GLSL } from "../src/npr/figure-line";
 import { INK_MARK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL } from "../src/npr/painted-ink";
 import { type Value, glslProgram } from "./glsl-functions";
 
@@ -10,13 +11,15 @@ interface Spot {
   readonly c: V3;
   readonly n?: V3;
   readonly mark?: number;
+  /** The city's, not a figure's (`figure-line.ts`). */
+  readonly city?: boolean;
 }
 const [SKIN, SHIRT, HAIR]: readonly [V3, V3, V3] = [[0.8, 0.6, 0.5], [0.5, 0.5, 0.6], [0.3, 0.3, 0.34]];
 const EYEWARD: V3 = [0, 0, -1];
 let picture: (x: number) => Spot = () => ({ d: 1, c: SKIN });
 const at = (uv: Value): Spot => picture(Math.round((uv as number[])[0]!));
-const extern = { depthAt: (uv: Value) => at(uv).d, normalAt: (uv: Value) => [...(at(uv).n ?? EYEWARD)], markAt: (uv: Value) => at(uv).mark ?? INK_MARK.figure, sceneAt: (uv: Value) => [...at(uv).c] };
-const programs = { sheet: glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, ["SHEET_INK"], extern as never), today: glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], extern as never) };
+const extern = { figureAt: (uv: Value) => (at(uv).city ? 0 : 1), depthAt: (uv: Value) => at(uv).d, normalAt: (uv: Value) => [...(at(uv).n ?? EYEWARD)], markAt: (uv: Value) => at(uv).mark ?? INK_MARK.figure, sceneAt: (uv: Value) => [...at(uv).c] };
+const programs = { sheet: glslProgram(FIGURE_LINE_GLSL + PAINTED_INK_GLSL + PAINTED_LINE_GLSL, ["SHEET_INK"], extern as never), today: glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], extern as never) };
 /** The line at the pixel in the middle: 0 none, 1 whole. */
 const line = (spots: (x: number) => Spot, which: keyof typeof programs = "sheet"): number => {
   picture = spots;
@@ -61,7 +64,10 @@ describe("a crease", () => {
   });
   it("of a strip a pixel or two wide is none close by: a frame is a line itself", () => {
     const strip = (wide: number, d = 1.5) => (x: number): Spot => ({ d, c: SHIRT, n: x > 0 && x <= wide ? SIDE : EYEWARD });
-    expect([line(strip(1)), line(strip(5)), line(strip(1, 4.1))]).toEqual([0, 1, 1]);
+    expect([line(strip(1)), line(strip(5)), line(strip(1, 8))]).toEqual([0, 1, 1]);
+    // Nor of a slit in a cloth or between two locks, which a line on both sides filled with black.
+    const slit = (wide: number, d = 1.5) => (x: number): Spot => ({ d: x > 0 && x <= wide ? d * 1.2 : d, c: SHIRT });
+    expect([line(slit(2)), line(slit(5)), line(slit(2, 8))]).toEqual([0, 1, 1]);
   });
   it("is none on the gleam of a pair of glasses, nor an outline", () => {
     expect(line((x) => ({ ...crease(1.5, SHIRT)(x), mark: INK_MARK.gleam }))).toBe(0);

@@ -33,7 +33,7 @@ describe("the crowd in the sheet shading (ADR-0142)", () => {
   it("has the normals of its boxes lean round at their corners, and the same shape", () => {
     const [flat, round] = [buildPuppet(crowdLook(5), false), buildPuppet(crowdLook(5), false, true)];
     expect([round.positions, round.colors]).toEqual([flat.positions, flat.colors]);
-    const turn = Array.from({ length: flat.vertexCount }, (_, i) => [0, 1, 2].reduce((sum, k) => sum + flat.normals[3 * i + k]! * round.normals[3 * i + k]!, 0));
+    const turn = Array.from({ length: flat.vertexCount }, (_, i) => [0, 1, 2].reduce((sum, k) => sum + flat.normals[3 * i + k]! * round.normals[3 * i + k]!, 0) / Math.hypot(...round.normals.slice(3 * i, 3 * i + 3)));
     // Flat in the middle would be 1: a wall's corner leans by 0.8 to its side.
     expect(Math.min(...turn)).toBeGreaterThan(0.6);
     expect(turn.filter((t) => t < 0.95).length).toBeGreaterThan(flat.vertexCount / 3);
