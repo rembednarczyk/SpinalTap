@@ -657,6 +657,24 @@
    "testy": [
     "packages/engine/test/character-inspect.test.ts"
    ]
+  },
+  {
+   "nazwa": "miasto gotowe w klatce sondy",
+   "plik": "packages/engine/src/renderer/renderer-stats.ts",
+   "tekst": "(wet?.pending || wet?.rendered)",
+   "zamiana": "wet?.pending",
+   "testy": [
+    "packages/engine/test/renderer-stats.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sonda: raz narysowana zostaje świeża",
+   "plik": "packages/engine/src/renderer/wet-probe.ts",
+   "tekst": "this.rendered = this.schedule.update(dt);",
+   "zamiana": "this.rendered ||= this.schedule.update(dt);",
+   "testy": [
+    "packages/engine/test/wet-asphalt.test.ts"
+   ]
   }
  ]
 }
