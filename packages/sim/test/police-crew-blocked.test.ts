@@ -55,6 +55,17 @@ describe("the crew of a car another has stopped by", () => {
     expect(seats(sim)).toBe("in,in");
   });
 
+  it("gets in each by his own door with no car there, his last steps to it one walk", () => {
+    const sim = calledOut(1);
+    const acts = new Map<string, Set<object>>();
+    for (let i = 0; i < 20 * 60 && stage(sim) !== "return"; i++) {
+      sim.step();
+      for (const a of unitOf(sim)?.acts ?? []) if (a.act.kind === "enter") acts.set(`${a.key} ${a.right}`, (acts.get(`${a.key} ${a.right}`) ?? new Set()).add(a));
+    }
+    expect([...acts.keys()].map((k) => k.endsWith("true")).sort()).toEqual([false, true]);
+    expect([...acts.values()].map((s) => s.size)).toEqual([1, 1]);
+  });
+
   it("goes round to the other door when the car stops there on his last steps, in a loaded game too", () => {
     const sim = calledOut(1);
     expect(until(sim, () => walkingIn(sim) !== undefined, 30)).toBe(true);
@@ -87,14 +98,14 @@ describe("the crew of a car another has stopped by", () => {
     expect(u.stage).not.toBe("remount");
     expect(u.seats).toContain("gone");
     const late = calledOut(1);
-    const clip = () => unitOf(late)!.acts.some((a) => a.act.kind === "enter" && !onTheWay(a.act));
-    expect(until(late, clip, 30)).toBe(true);
-    const { key } = unitOf(late)!.acts[0]!;
+    const clip = () => unitOf(late)!.acts.find((a) => a.act.kind === "enter" && !onTheWay(a.act));
+    expect(until(late, () => clip() !== undefined && walkingIn(late) !== undefined, 30)).toBe(true);
+    const { key } = clip()!;
     unitOf(late)!.left = -CREW_WAIT - 1;
     late.step();
-    expect(unitOf(late)!.acts.map((a) => a.key)).toContain(key);
+    expect(unitOf(late)!.acts.map((a) => a.key)).toEqual([key]);
     expect(until(late, () => unitOf(late)!.crew.length === 0, 10)).toBe(true);
-    expect(seats(late)).toContain("in");
+    expect(seats(late)).toMatch(/in/);
   });
 
   it("takes for one at the door a car that stands, on its floor, so near that he is pushed off the place", () => {

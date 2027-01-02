@@ -104,16 +104,16 @@ export interface StandingCar extends P2 {
   readonly hz: number;
 }
 
-/** Those of the street's vehicles and of the cars with physics that stand on the floor `y`, without `self`. */
-export const standingCars = (ctx: SimContext, y: number, self: EntityId | null = null): StandingCar[] => {
+/** Those of the street's vehicles and of the cars with physics that stand on the floor `y`. */
+export const standingCars = (ctx: SimContext, y: number): StandingCar[] => {
   const out: StandingCar[] = [];
   const level = (floor: number): boolean => Math.abs(floor - y) < BODY.height;
   for (const v of ctx.world.with("vehicle")) {
-    if (v.id !== self && Math.abs(v.vehicle.v) < STANDS && level(v.position.y)) out.push({ x: v.position.x, z: v.position.z, yaw: v.yaw, hx: v.vehicle.half.w, hz: v.vehicle.half.l });
+    if (Math.abs(v.vehicle.v) < STANDS && level(v.position.y)) out.push({ x: v.position.x, z: v.position.z, yaw: v.yaw, hx: v.vehicle.half.w, hz: v.vehicle.half.l });
   }
   for (const e of ctx.world.with("car") as Iterable<Entity & { car: CarState }>) {
     const { x, z } = bodySpec(e.car.model).half;
-    if (e.id !== self && Math.hypot(e.car.vel.x, e.car.vel.z) < STANDS && level(floorOf(e))) out.push({ x: e.position.x, z: e.position.z, yaw: e.yaw, hx: x, hz: z });
+    if (Math.hypot(e.car.vel.x, e.car.vel.z) < STANDS && level(floorOf(e))) out.push({ x: e.position.x, z: e.position.z, yaw: e.yaw, hx: x, hz: z });
   }
   return out;
 };
