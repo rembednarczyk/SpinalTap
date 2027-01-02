@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { newGame, step, teleport, waitForGame, waitForPlay } from "./helpers";
+import { newGame, step, takesMouse, teleport, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * The lamps of the car she drives (ADR-0134 stage 4) in the running game: the real keys through `BrowserInput` and the
@@ -27,6 +27,7 @@ test("her car's lamps: [ and ] flash its indicators, a second press puts them ou
   // Low quality and no character models (as smoke-play): the test is of the keys' way to the lamps, not the picture.
   await page.goto("/?seed=7&models=off&quality=low");
   await waitForGame(page);
+  await takesMouse(page);
   await newGame(page);
   await waitForPlay(page);
   // The street of parked cars nearest the start (krakowskie-2-1, a sedan at 312.9, 47.9 in `PARKED_CARS`): the
