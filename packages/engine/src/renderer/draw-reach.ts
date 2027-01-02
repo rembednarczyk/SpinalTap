@@ -226,7 +226,7 @@ interface Shown {
   back?: { readonly joints: readonly Quaternion[]; turns: (Quaternion | undefined)[]; share: number };
   /** The pose the way goes from and to, as the arm had it last of its own. */
   pose?: OwnPose;
-  /** The joints as the way left them last frame, and where it had the weapon. */
+  /** The joints as the way left them last frame, and where it had the weapon: a long gun in the body's frame, another in the fist. */
   last?: readonly Quaternion[];
   place?: Place | undefined;
   /** How the shoulder and the chest went along last frame. */
@@ -457,10 +457,9 @@ const letGo = (rig: CharacterRig, w: DrawnWeapon, left: NonNullable<Shown["left"
     if (i < 3 || (w.grip && !rig.leftHold && !back)) setTurn(n, partWay(left.turns, i, readTurn(n), left.joints[i]!, share));
   });
   if (back) leftLets(rig, w, back);
-  if (!left.place || rig.drawn < 0.5) return;
+  // One held in the fist goes with the hand (`layInFist`).
+  if (!left.place || !w.grip || rig.drawn < 0.5) return;
   const [origin, turn] = [Vector3.Lerp(ready.at, left.place.origin, share), partWay(left.turns, 6, ready.turn, left.place.turn, share)];
-  drawnPlaces.set(rig, { origin, turn });
-  if (!w.grip) return;
   rig.gunHold.position.copyFrom(origin);
   rig.gunHold.rotationQuaternion = turn;
 };
@@ -473,14 +472,23 @@ const centreInHand = (w: DrawnWeapon, arms: ArmsNow, hand: Quaternion): Vector3 
 /** Where the way has a weapon held in the fist, in the body's frame, until `layInFist` has put it there. */
 const drawnPlaces = new WeakMap<CharacterRig, Place>();
 
-/** Puts a weapon held in the fist where its way has it, once the model's hand is where the rig's is. */
+/** Puts a weapon held in the fist where its way has it, once the model's hand is where the rig's is; when something else took the arm, it turns in the fist to how that holds it. */
 export const layInFist = (rig: CharacterRig, w: DrawnWeapon, fresh: (n: TransformNode) => Matrix): void => {
   const place = drawnPlaces.get(rig);
   drawnPlaces.delete(rig);
   const parent = w.held.parent;
-  if (!place || w.grip || rig.drawn < 0.5 || !(parent && "getWorldMatrix" in parent)) return;
+  const s = states.get(rig);
+  if (w.grip || rig.drawn < 0.5) return;
+  if (s?.left?.place) {
+    const share = smooth(s.share);
+    w.held.position.copyFrom(s.left.place.origin).scaleInPlace(share);
+    w.held.rotationQuaternion = partWay(s.left.turns, 6, readTurn(w.held), s.left.place.turn, share);
+    return;
+  }
+  if (!place || !(parent && "getWorldMatrix" in parent)) return;
   const fist = placeOf(parent as TransformNode, fresh(rig.body).clone().invert(), fresh);
   const back = Quaternion.Inverse(fist.turn);
   w.held.rotationQuaternion = back.multiply(place.turn);
   w.held.position.copyFrom(place.origin.subtract(fist.at).applyRotationQuaternion(back));
+  if (s) s.place = { origin: w.held.position.clone(), turn: w.held.rotationQuaternion.clone() };
 };
