@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { AppearanceDescriptor } from "@seki/core";
+import type { AppearanceDescriptor, Transform } from "@seki/core";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import { setWeaponDrawn } from "../src/renderer/characters";
 import { drawnOf } from "../src/renderer/loadout";
@@ -80,6 +80,59 @@ describe("Seki's hand takes the weapon where it hangs (ADR-0132 E14j)", () => {
     scene.stage.views.setAppearance(d.id, armed("secondary"));
     expect(drawnOf(d.rig)!.way).toBe("hip");
     d.rig.root.setEnabled(true);
+    scene.leave(d);
+  }, 30_000);
+
+  it("the fingers close on the grip as the hand comes to it, not before", async () => {
+    const d = await seki(armed("secondary"));
+    setWeaponDrawn(d.rig, true);
+    const closed = Array.from({ length: 13 }, () => {
+      scene.go(d, { dt: DT }, 1);
+      return d.rig.hands.hold[1];
+    });
+    expect(closed[8]!).toBeLessThan(0.1);
+    expect(closed[10]!).toBeGreaterThan(0.3);
+    expect(closed[10]!).toBeLessThan(0.9);
+    expect(closed[12]!).toBeCloseTo(1, 1);
+    scene.leave(d);
+  }, 30_000);
+
+  it("hidden while she changes weapons, she has the other one in the next picture", async () => {
+    const d = await seki(armed("secondary"));
+    pictures(d, true);
+    scene.stage.views.setAppearance(d.id, armed("primary"));
+    scene.go(d, { dt: DT }, 1);
+    expect(drawnOf(d.rig)!.way).toBe("hip");
+    d.rig.root.setEnabled(false);
+    scene.go(d, { dt: DT }, 1);
+    expect(drawnOf(d.rig)!.way).toBe("back");
+    d.rig.root.setEnabled(true);
+    scene.leave(d);
+  }, 30_000);
+
+  it("killed half way through drawing the blade: it lands by her, and neither hand jumps", async () => {
+    const d = await seki(armed("melee"));
+    setWeaponDrawn(d.rig, true);
+    scene.go(d, { dt: DT }, 13);
+    expect(d.rig.drawn).toBeGreaterThan(0.5);
+    const blade = drawnOf(d.rig)!.held;
+    const from = worldOf(blade);
+    const wrists = (): Vector3[] => d.bones.map((b) => worldOf(b.wrist));
+    const rows = [wrists()];
+    const dead = { health: 0, unconscious: true, dead: true } as unknown as Partial<Transform>;
+    let pace = 0;
+    for (let i = 0; i < 90; i++) {
+      scene.go(d, { dt: DT, with: dead }, 1);
+      rows.push(wrists());
+      if (i === 1) pace = Vector3.Distance(worldOf(blade), from) / (2 * DT);
+    }
+    // Straight out from the back, faster than one dropped from a hand.
+    expect(pace).toBeGreaterThan(1.2);
+    const end = worldOf(blade);
+    expect(Math.hypot(end.x, end.z)).toBeGreaterThan(0.45);
+    expect(Math.hypot(end.x, end.z)).toBeLessThan(0.8);
+    const steps = rows.slice(1).map((r, i) => Math.max(...r.map((w, side) => Vector3.Distance(w, rows[i]![side]!))));
+    expect(Math.max(...steps)).toBeLessThan(0.16);
     scene.leave(d);
   }, 30_000);
 });

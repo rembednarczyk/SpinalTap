@@ -10,6 +10,8 @@ import { DT, type Shown, reacher } from "./draw-stage";
  * changes its place, nothing jumps from a picture to the next, and the ways are the ones the user accepted on film.
  */
 
+/** How much less the baton points up over the raised thigh than standing, two thirds of the draw in. */
+const LATER = 0.57;
 const WAYS: readonly DrawWay[] = ["hip", "back", "shoulder", "belt"];
 const most = (rows: readonly Shown[], of: (s: Shown) => Vector3): number => Math.max(...rows.slice(1).map((s, i) => Vector3.Distance(of(s), of(rows[i]!))));
 const cm = (v: Vector3): number[] => v.asArray().map((x) => x * 100);
@@ -127,11 +129,13 @@ describe("the hand on its way to a weapon and back (ADR-0132 E14j)", () => {
     const higher = (i: number): number => up[i]!.fist.y - standing[i]!.fist.y;
     // On the grip the hand is where the weapon is.
     expect(Math.abs(higher(12))).toBeLessThan(0.002);
-    expect(higher(15)).toBeGreaterThan(0.03);
-    expect(higher(15)).toBeLessThan(0.08);
+    expect(higher(15)).toBeGreaterThan(0.05);
+    expect(higher(15)).toBeLessThan(0.09);
     expect(higher(9)).toBeGreaterThan(0.03);
     expect(Math.abs(higher(22))).toBeLessThan(0.01);
-    expect(standing[16]!.barrel.y - up[16]!.barrel.y).toBeGreaterThan(0.1);
+    const later = standing[16]!.barrel.y - up[16]!.barrel.y;
+    expect(later).toBeGreaterThan(LATER - 0.06);
+    expect(later).toBeLessThan(LATER + 0.06);
     const back = reacher("belt");
     back.raise(-0.8);
     expect(back.both().up[15]!.fist.equalsWithEpsilon(standing[15]!.fist, 1e-4)).toBe(true);
@@ -156,6 +160,18 @@ describe("a draw that something cuts short (ADR-0132 E14j)", () => {
     const own = reacher(way).frame(1);
     expect(Vector3.Distance(rows[8]!.fist, own.fist)).toBeGreaterThan(0.015);
     expect(Vector3.Distance(rows[14]!.fist, own.fist)).toBeLessThan(0.005);
+  });
+
+  it("a baton struck with just out of its loop turns in the fist a fifth of a second after the hand sets off: sooner, it went through the thigh", () => {
+    const r = reacher("belt");
+    for (let i = 0; i <= 13; i++) r.frame(i / 24);
+    const out = r.frame(13 / 24).inHand;
+    r.rig.stagger = 1;
+    const turned = Array.from({ length: 14 }, (_, i) => Math.acos(Math.min(1, Vector3.Dot(r.frame(Math.min(0.999, (14 + i) / 24)).inHand, out))));
+    expect(turned[3]!).toBeLessThan(0.02);
+    expect(turned[6]!).toBeGreaterThan(0.2);
+    expect(turned[6]!).toBeLessThan(0.5);
+    expect(turned[13]!).toBeGreaterThan(1.3);
   });
 
   it("another weapon taken on the way: the hand goes on from where it is, and is on that one's way a tenth of a second later", () => {

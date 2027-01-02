@@ -74,6 +74,8 @@ export interface Shown {
   /** The weapon where it is drawn: on the body, from the half in the hand. */
   readonly at: Vector3;
   readonly barrel: Vector3;
+  /** Where a weapon in the fist points as the hand has it (-Y of the fist along the fingers). */
+  readonly inHand: Vector3;
   readonly grip: Vector3;
   readonly stowedGrip: Vector3;
   readonly out: ShoulderOut | null;
@@ -131,7 +133,7 @@ export const reacher = (way: DrawWay) => {
       const g = hang.grip;
       return g ? m.getTranslation().add(Vector3.TransformNormal(new Vector3(0, g.grip.x - g.fist.x, g.fist.y - g.grip.y), m)) : m.getTranslation();
     };
-    return { drawn, fist: at(fist), elbow: at(right[1]), left: at(left[2]), at: world.getTranslation(), barrel: Vector3.TransformNormal(Vector3.Down(), world), grip: gripOf(world), stowedGrip: gripOf(freshWorld(stowed)), out, chest: turn };
+    return { drawn, fist: at(fist), elbow: at(right[1]), left: at(left[2]), at: world.getTranslation(), barrel: Vector3.TransformNormal(Vector3.Down(), world), inHand: Vector3.Down().applyRotationQuaternion(inFist.rotationQuaternion!), grip: gripOf(world), stowedGrip: gripOf(freshWorld(stowed)), out, chest: turn };
   };
   return {
     rig,
