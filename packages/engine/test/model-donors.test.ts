@@ -94,22 +94,17 @@ describe("named characters' borrowed cloth (ADR-0076 stage 4a, G-575)", () => {
     });
   });
 
-  it("never takes a file's own clothes for borrowed ones", async () => {
+  // One draw per case: each loads every owner's file, and four in one case ran past the limit on a busy machine.
+  it.each([0, 0.35, 0.65, 0.99])("never takes a file's own clothes for borrowed ones, draw %f", async (from) => {
     const ume = GAME.cast!.ume!;
-    for (const from of [0, 0.35, 0.65, 0.99]) {
-      const { top } = (await donorsOfCast(["ume"], { ...GAME, cast: { ...GAME.cast, ume: { ...ume, dress: { ...ume.dress, topFrom: from } } } })).ume!;
-      expect(["own", "base-female.vrm"], `${from}: ${top}`).not.toContain(top);
-      disposeModelScenes();
-    }
+    const { top } = (await donorsOfCast(["ume"], { ...GAME, cast: { ...GAME.cast, ume: { ...ume, dress: { ...ume.dress, topFrom: from } } } })).ume!;
+    expect(["own", "base-female.vrm"]).not.toContain(top);
   });
 
   // Her trousers are painted for her own body's faces (ADR-0132 E8s): on a woman's skirt they would be a scatter of patches.
-  it("never lends Seki's own clothes, whatever a look draws", async () => {
+  it.each([0, 0.99])("never lends Seki's own clothes, whatever a look draws, draw %f", async (from) => {
     const mei = GAME.cast!.mei!;
-    const drawing = (from: number): CharacterModelManifest => ({ ...GAME, cast: { ...GAME.cast, mei: { ...mei, dress: { ...mei.dress, topFrom: from, bottomFrom: from } } } });
-    for (const from of [0, 0.99]) {
-      expect(await donorsOfCast(["mei"], drawing(from))).toEqual({ mei: { top: "base-female.vrm", legs: "base-female.vrm" } });
-      disposeModelScenes();
-    }
+    const drawn = { ...GAME, cast: { ...GAME.cast, mei: { ...mei, dress: { ...mei.dress, topFrom: from, bottomFrom: from } } } };
+    expect(await donorsOfCast(["mei"], drawn)).toEqual({ mei: { top: "base-female.vrm", legs: "base-female.vrm" } });
   });
 });
