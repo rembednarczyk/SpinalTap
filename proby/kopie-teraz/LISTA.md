@@ -1,6 +1,6 @@
 - feat/adr0132-e14j-dobycie: b5722c4a0cb81726e5e681bc50576f1507e3df9a, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
 - feat/adr0145-5a-kucanie: f5a5e6ea86d173b8c130a6995392cbfd2254f136, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
-- fix/postacie-swiatlo: ab5c6664959c6d383768078b3412d9b5ee87d366, worktree postacie-swiatlo, odtworzenie: git fetch <plik> fix/postacie-swiatlo:fix/postacie-swiatlo
-- feat/adr0132-e14a2-rysunek: 2b828ae21a78f73abb6a6d3c6c885c4d61fcdd20, worktree rysunek, odtworzenie: git fetch <plik> feat/adr0132-e14a2-rysunek:feat/adr0132-e14a2-rysunek
-- fix/seki-testy-ci: 4b0bf871e90ef8dc77cc17bd57c0384563702115, worktree seki-testy-ci, odtworzenie: git fetch <plik> fix/seki-testy-ci:fix/seki-testy-ci
-- feat/adr0145-5b-upadki: 1589eb4723ad81e91180884c00d8443f32aab550, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki
+- fix/postacie-swiatlo: 2e4fe1d4cd262c1c08064212979c465eaa6529d7, worktree postacie-swiatlo, odtworzenie: git fetch <plik> fix/postacie-swiatlo:fix/postacie-swiatlo
+- feat/adr0132-e14a2-rysunek: 77fdae90d3d2c805716275ed3262eaeb7d1df3c6, worktree rysunek, odtworzenie: git fetch <plik> feat/adr0132-e14a2-rysunek:feat/adr0132-e14a2-rysunek
+- fix/seki-testy-ci: 09920e376cd9d2fc796bc7937b8301463dcd45c6, worktree seki-testy-ci, odtworzenie: git fetch <plik> fix/seki-testy-ci:fix/seki-testy-ci
+- feat/adr0145-5b-upadki: 550ca6437da4bfba7e17149fbe3ea9a751554518, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki

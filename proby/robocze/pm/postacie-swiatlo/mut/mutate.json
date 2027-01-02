@@ -1,0 +1,643 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "ab5c6664959c6d383768078b3412d9b5ee87d366",
+ "baseline": {
+  "files": 31,
+  "tests": 404,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "OWN_TEXELS ×0,5",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "key": "0baad17acc30e38b",
+   "auto": {
+    "constant": "OWN_TEXELS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "OWN_TEXELS ×3",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "key": "e174f0cd5147d162",
+   "auto": {
+    "constant": "OWN_TEXELS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "figure-glow.ts:20 argument",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure begins to go out half a metre behind it and is gone at one: what glows on the figure glows as it did: AssertionError: expected 1 to be close to 0.5, received difference is 0.5, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "69e3113b5a72bce8"
+  },
+  {
+   "name": "figure-glow.ts:28 warunek",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure is none of a sign behind it, and all of one before it: AssertionError: expected [ 1, 1, 1 ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "55bdc763c93b1243"
+  },
+  {
+   "name": "figure-glow.ts:28 warunek 2",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer has its map's shader as it was but for the alpha, and says when it is another: AssertionError: expected '#if defined(DIFFUSE_ISLINEAR) || defi…' to be '#if defined(DIFFUSE_ISLINEAR) || defi…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "da6e0a4f58bc842a"
+  },
+  {
+   "name": "figure-glow.ts:29 warunek",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 0,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": true,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > (file): Babylon's glow map shader is not the one the figures' glow was made for"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "ccf0e1e1be6bea82"
+  },
+  {
+   "name": "figure-glow.ts:29 warunek 2",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer has its map's shader as it was but for the alpha, and says when it is another: AssertionError: expected [Function] to throw an error"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "ff57ae0bbade0de3"
+  },
+  {
+   "name": "figure-glow.ts:85 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ '#define GLOW_NEARNESS' ] to include '#define GLOW'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "a586a65859430120"
+  },
+  {
+   "name": "figure-glow.ts:86 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ false, +0, 'seekiFigureGlow' ] to deeply equal [ true, +0, 'seekiFigureGlow' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "95aacad19b940dfc"
+  },
+  {
+   "name": "figure-glow.ts:91 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ 'normalSampler normals', …(2) ] to deeply equal [ 'depthSampler depth', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "83fd26f10de1f466"
+  },
+  {
+   "name": "figure-glow.ts:91 argument",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "c14476c484bfa27d"
+  },
+  {
+   "name": "figure-glow.ts:92 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ Array(3) ] to deeply equal [ 'depthSampler depth', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "d85177ba85e4da38"
+  },
+  {
+   "name": "figure-glow.ts:92 argument",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ 'depthSampler depth', …(3) ] to deeply equal [ 'depthSampler depth', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "55243d949a718dbd"
+  },
+  {
+   "name": "figure-glow.ts:93 wywołanie",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ 'depthSampler depth', …(1) ] to deeply equal [ 'depthSampler depth', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "960a373a3a1fd050"
+  },
+  {
+   "name": "scene-passes.ts:40 warunek",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 29,
+    "tests": 393,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 156,
+   "tests": [
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/engine/test/bench-seat-facade.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/ck-stage-seat-facade.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts",
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/scenery-reads.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/app/test/melee-blow-ends.test.ts",
+    "packages/app/test/melee-moves-picture.test.ts",
+    "packages/app/test/stick-let-go-session.test.ts",
+    "packages/app/test/taunt-session.test.ts",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "0fa2e9b720c6f619"
+  },
+  {
+   "name": "scene-passes.ts:40 warunek 2",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 29,
+    "tests": 393,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 124,
+   "tests": [
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/engine/test/bench-seat-facade.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/ck-stage-seat-facade.test.ts",
+    "packages/engine/test/clinic-door-wiring.test.ts",
+    "packages/engine/test/fewer-pixels.test.ts",
+    "packages/engine/test/koi-carp.test.ts",
+    "packages/engine/test/koi-far-tube.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/koi-sign.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/prop-glow.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/scenery-reads.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/app/test/melee-blow-ends.test.ts",
+    "packages/app/test/melee-moves-picture.test.ts",
+    "packages/app/test/stick-let-go-session.test.ts",
+    "packages/app/test/taunt-session.test.ts",
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "2b6e4e0750c1b6ee"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "",
+  "mutacje": [
+   {
+    "nazwa": "OWN_TEXELS ×0,5",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "const OWN_TEXELS = 4;",
+    "zamiana": "const OWN_TEXELS = 2;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "OWN_TEXELS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "OWN_TEXELS ×3",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "const OWN_TEXELS = 4;",
+    "zamiana": "const OWN_TEXELS = 12;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "OWN_TEXELS",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:20 argument",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "const f = (n: number): string => n.toFixed(1);",
+    "zamiana": "const f = (n: number): string => n.toFixed(0);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:20 1 → 0",
+     "symbol": "f"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:28 warunek",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "source.includes(DEFINE)",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:28 source.includes(DEFINE) → true",
+     "symbol": "glowNearnessFragment"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:28 warunek 2",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "source.includes(DEFINE)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:28 source.includes(DEFINE) → false",
+     "symbol": "glowNearnessFragment"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:29 warunek",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "!source.includes(\"gl_FragColor=finalColor*glowIntensity;\")",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:29 !source.includes(\"gl_FragColor=finalColor*glowIntensity;\") → true",
+     "symbol": "glowNearnessFragment"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:29 warunek 2",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "!source.includes(\"gl_FragColor=finalColor*glowIntensity;\")",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:29 !source.includes(\"gl_FragColor=finalColor*glowIntensity;\") → false",
+     "symbol": "glowNearnessFragment"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:85 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "defines(list);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:85 defines(list); → (usunięte)",
+     "symbol": "keepGlowBehindFigures"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:86 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "list.push(`#define ${DEFINE}`);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:86 list.push(`#define ${DEFINE}`); → (usunięte)",
+     "symbol": "keepGlowBehindFigures"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:91 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "effect.setTexture(\"depthSampler\", textures[gbuffer.getTextureIndex(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE)] ?? null);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:91 effect.setTexture(\"depthSampler\", textures[gbuffer.getTextureIndex(Geo… → (usunięte)",
+     "symbol": "keepGlowBehindFigures"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:91 argument",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "GeometryBufferRenderer.DEPTH_TEXTURE_TYPE",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:91 GeometryBufferRenderer.DEPTH_TEXTURE_TYPE → 0",
+     "symbol": "keepGlowBehindFigures"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:92 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "effect.setTexture(\"normalSampler\", textures[gbuffer.getTextureIndex(GeometryBufferRenderer.NORMAL_TEXTURE_TYPE)] ?? null);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:92 effect.setTexture(\"normalSampler\", textures[gbuffer.getTextureIndex(Ge… → (usunięte)",
+     "symbol": "keepGlowBehindFigures"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:92 argument",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "GeometryBufferRenderer.NORMAL_TEXTURE_TYPE",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:92 GeometryBufferRenderer.NORMAL_TEXTURE_TYPE → 0",
+     "symbol": "keepGlowBehindFigures"
+    }
+   },
+   {
+    "nazwa": "figure-glow.ts:93 wywołanie",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "compose(effect);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/figure-glow.ts:93 compose(effect); → (usunięte)",
+     "symbol": "keepGlowBehindFigures"
+    }
+   },
+   {
+    "nazwa": "scene-passes.ts:40 warunek",
+    "plik": "packages/engine/src/npr/scene-passes.ts",
+    "tekst": "  if (materials.sheet) keepGlowBehindFigures(scene, glow, lineArt.geometryBuffer);",
+    "zamiana": "  if (true) keepGlowBehindFigures(scene, glow, lineArt.geometryBuffer);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/scene-passes.ts:40 materials.sheet → true",
+     "symbol": "buildScenePasses"
+    }
+   },
+   {
+    "nazwa": "scene-passes.ts:40 warunek 2",
+    "plik": "packages/engine/src/npr/scene-passes.ts",
+    "tekst": "  if (materials.sheet) keepGlowBehindFigures(scene, glow, lineArt.geometryBuffer);",
+    "zamiana": "  if (false) keepGlowBehindFigures(scene, glow, lineArt.geometryBuffer);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/scene-passes.ts:40 materials.sheet → false",
+     "symbol": "buildScenePasses"
+    }
+   }
+  ]
+ }
+}
