@@ -1,4 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { INK_MARK_GLSL } from "../src/npr/painted-ink";
 import { TOON_VERTEX } from "../src/npr/toon-shader-vertex";
 import { preprocess } from "./glsl-functions";
 import { describe, expect, it } from "vitest";
@@ -61,6 +62,23 @@ describe("the crowd in the sheet shading (ADR-0142)", () => {
     expect(Math.min(...long)).toBeGreaterThan(0.7);
     const end = (defines: string[]) => /vNormal = (.*);/.exec(preprocess(TOON_VERTEX, defines))![1];
     expect([end(["SHEET", "SHEET_VERTEX_TONE"]), end(["SHEET"]), end([])]).toEqual(["nw", "normalize(nw)", "normalize(nw)"]);
+  });
+  it("has none short enough, anywhere on a wall, for the ink to take it for a gleam, whose own are", () => {
+    const gleam = Number(/dot\(vNormal, vNormal\) < ([\d.]+)\)/.exec(INK_MARK_GLSL)![1]);
+    let least = 1;
+    for (let seed = 0; seed < 40; seed++) {
+      const { normals, indices } = buildPuppet(crowdLook(seed), seed % 2 === 1, true);
+      const at = (i: number) => [0, 1, 2].map((k) => normals[3 * indices[i]! + k]!);
+      for (let t = 0; t < indices.length; t += 3) {
+        const [a, b, c] = [at(t), at(t + 1), at(t + 2)] as const;
+        // Across a triangle they are mixed: its corners, the middles of its sides and its own.
+        for (const [u, v, w] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [1 / 3, 1 / 3, 1 / 3]] as const) least = Math.min(least, a.reduce((sum, n, k) => sum + (n * u + b[k]! * v + c[k]! * w) ** 2, 0));
+      }
+    }
+    expect(least).toBeGreaterThan(gleam);
+    expect(least).toBeLessThan(gleam * 1.2);
+    // The vertex shader halves a gleam's.
+    expect(gleam).toBeGreaterThan(0.25);
   });
   it("has the normals of its boxes lean round at their corners, and the same shape", () => {
     const [flat, round] = [buildPuppet(crowdLook(5), false), buildPuppet(crowdLook(5), false, true)];

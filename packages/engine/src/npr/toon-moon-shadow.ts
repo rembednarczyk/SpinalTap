@@ -1,12 +1,28 @@
 /** The figures' own shadow on the sheet shading begins this much further behind what casts it, in the map's depth: a head's or a tie's on the chest under it fell in crumbs. */
 const OWN_BIAS = "0.0012";
 
+/**
+ * Along the sun a surface runs deeper over the texels the filter reads, the more so the flatter the sun falls on it: past the bias it stood in its own shadow, in crumbs on a
+ * smooth thigh (G-2401). So many texels' depth is let go: two and the corner between them that the filter reads, and one for the bend of the surface. What stands off
+ * it by a hand's width still casts there on the map of 2048, for along so flat a light it is a metre before it; on the one of 1024 it takes some 21 cm.
+ */
+export const OWN_TEXELS = 4;
+
 /** The moon's cast shadow in the toon shader (`toon-shader.ts`): reads the two depth maps of `shadow-maps.ts`. */
 export const MOON_SHADOW_GLSL = /* glsl */ `#ifdef SHEET
 #define MOONLIT vec2
+uniform mat4 shadowMatrix;
+/** How much further behind its caster the characters' own shadow begins at this pixel. */
+float ownBias = ${OWN_BIAS};
+/** The same on a surface turned \`sunward\` (the cosine) to the sun: by the map's depth in one of its texels. */
+float ownBiasAt(float sunward) {
+  vec3 across = vec3(shadowMatrix[0].x, shadowMatrix[1].x, shadowMatrix[2].x), along = vec3(shadowMatrix[0].z, shadowMatrix[1].z, shadowMatrix[2].z);
+  float steep = sqrt(max(1.0 - sunward * sunward, 0.0)) / max(sunward, 0.05);
+  return max(${OWN_BIAS}, ${OWN_TEXELS.toFixed(1)} * shadowParams.y * length(along) / max(length(across), 0.000001) * steep - shadowParams.x);
+}
 /** The two maps apart (ADR-0142): x the city's shadow, y the characters' own. */
 vec2 shadowTap(vec2 uv, float d) {
-  return vec2(step(d, texture2D(shadowSampler, uv).r), step(d - ${OWN_BIAS}, texture2D(shadowMovingSampler, uv).r));
+  return vec2(step(d, texture2D(shadowSampler, uv).r), step(d - ownBias, texture2D(shadowMovingSampler, uv).r));
 }
 bool shadowEdge(vec2 x) { return (x.x > 0.0 && x.x < 4.0) || (x.y > 0.0 && x.y < 4.0); }
 #else

@@ -7,7 +7,9 @@ import { type Value, glslProgram } from "./glsl-functions";
 type V3 = readonly number[];
 const [FIRST, SECOND]: readonly [V3, V3] = [[1, 0, 0.5], [0, 1, 1]];
 let outer = 1;
-const extern = { fwidth: () => 0, dFdx: (v: Value) => (Array.isArray(v) && Math.abs(v[1]! - 1) < 1e-9 ? [1, 0, 0] : [20, 0, 0]), dFdy: () => [0, 0, 0], outerEdge: () => outer, hairEdgeAt: () => 1, hairGlow: (c: Value) => c };
+/** How much brighter than itself hair is in a light on its edge. */
+let glowing = 1;
+const extern = { fwidth: () => 0, dFdx: (v: Value) => (Array.isArray(v) && Math.abs(v[1]! - 1) < 1e-9 ? [1, 0, 0] : [20, 0, 0]), dFdy: () => [0, 0, 0], outerEdge: () => outer, hairEdgeAt: () => 1, hairGlow: (c: Value) => (c as number[]).map((v) => v * glowing) };
 const text = `float sheetSkin = 0.0;\nfloat sheetHair = 0.0;\nuniform vec2 sheetKind;\n${FIGURE_NEON_GLSL}`;
 const programs = { own: glslProgram(text, [FIGURE_NEON, "SHEET"], extern as never), crowd: glslProgram(text, [FIGURE_NEON, FIGURE_NEON_CROWD, "SHEET"], extern as never) };
 interface Spot {
@@ -65,6 +67,10 @@ describe("the rim in a hollow of the figure", () => {
     const rim = (paint: V3, kind: readonly [number, number]) => { const at = (toEye: number) => lit({ side: 0, skin: 0, second: 0, paint, kind, toEye }).join(); outer = 0; try { return at(0.3) !== at(1); } finally { outer = 1; } };
     const [white, dark]: readonly [V3, V3] = [[0.8, 0.8, 0.8], [0.1, 0.1, 0.1]];
     expect([rim(white, [0, 0.04]), rim(dark, [0, 0.04]), rim(white, [0, 0])]).toEqual([true, false, false]);
+  });
+  it("is none there on light hair however far it turns away, where its outline has one", () => {
+    const rim = (kind: readonly [number, number], on: number) => { const at = (toEye: number) => lit({ side: 0, skin: 0, second: 0, paint: [0.8, 0.8, 0.8], kind, toEye }).join(); [outer, glowing] = [on, 0.5]; try { return at(0.1) !== at(1); } finally { [outer, glowing] = [1, 1]; } };
+    expect([rim([0, 0], 0), rim([0, 0], 1), rim([0, 0.04], 0)]).toEqual([false, true, true]);
   });
 });
 

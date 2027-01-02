@@ -37,6 +37,10 @@ export const FIGURE_LINE_GLSL = /* glsl */ `/** Whether the surface at a pixel g
 float figureGoesOn(vec3 n, float d, vec2 at) {
   return figureAt(at) * step(abs(depthAt(at) - d), ${f(L.slit.depth)}) * step(1.0 - dot(n, normalAt(at)), lineParams.z);
 }
+/** 1 on all but a figure: the sky too, whose cleared pixels have a figure's mark but no depth. */
+float figureEndsAt(vec2 at) {
+  return max(1.0 - figureAt(at), step(depthAt(at), 0.0));
+}
 /** Whether the line towards \`to\` goes on beside the pixel, two pixels each way, or a step to or fro as a slanting one does. */
 float figureRuns(vec2 to) {
   vec2 side = vec2(to.y / texel.y * texel.x, to.x / texel.x * texel.y);
@@ -60,8 +64,8 @@ float figureKeeps(vec3 n, float d, vec2 to) {
   for (int k = 2; k <= ${L.slit.px + 1}; k++) slit = max(slit, figureGoesOn(n, d, vUV + to * float(k)));
   float own = 0.0;
   for (int k = 1; k <= ${L.thin}; k++) own += figureGoesOn(n, d, vUV - to * float(k));
-  // Against the city the tip keeps its line: it is the figure's outline.
-  own += ${f(L.thin)} * (1.0 - figureAt(vUV + to));
+  // Against the city and the sky the tip keeps its line: it is the figure's outline.
+  own += ${f(L.thin)} * figureEndsAt(vUV + to);
   if (own < ${f(L.thin - 0.5)}) own += ${f(L.thin)} * figureRuns(to);
   return mix((1.0 - slit) * step(${f(L.thin - 0.5)}, own), 1.0, off);
 }
