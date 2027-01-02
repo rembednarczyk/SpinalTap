@@ -53,17 +53,33 @@ jobs:
           cache: pnpm
           cache-dependency-path: narzedzie/pnpm-lock.yaml
       - run: pnpm --dir narzedzie install --frozen-lockfile
-      # The inputs go through the environment, never into the script's text. Exit 1 is a mutation no
-      # test saw: the caller's table says so, and the machine did its work.
+      # The inputs go through the environment, never into the script's text.
+      # The figures' generators are Python (G-2397): a list that names one of their files gets their libraries, and a missing one is a red base run.
+      - name: Unpack the list, and see whether it needs the models' Python
+        id: modele
+        env:
+          LISTA: ${{ inputs.lista }}
+        run: |
+          printf '%s' "$LISTA" | base64 -d | gunzip > "$RUNNER_TEMP/lista.json"
+          if grep -q 'tools/blender/' "$RUNNER_TEMP/lista.json"; then echo "python=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.modele.outputs.python == 'true'
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: narzedzie/tools/blender/python-requirements.txt
+      - if: steps.modele.outputs.python == 'true'
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary :all: -r narzedzie/tools/blender/python-requirements.txt
+          echo "SEKI_MODELS_REQUIRED=1" >> "$GITHUB_ENV"
+      # Exit 1 is a mutation no test saw: the caller's table says so, and the machine did its work.
       - name: Run this part's mutations
         working-directory: kod
         env:
-          LISTA: ${{ inputs.lista }}
           CZESC: ${{ matrix.czesc }}
           CZESCI: ${{ inputs.czesci }}
           VITEST_MAX_WORKERS: "3"
         run: |
-          printf '%s' "$LISTA" | base64 -d | gunzip > "$RUNNER_TEMP/lista.json"
           n=$(node -e 'console.log(JSON.parse(process.env.CZESCI).length)')
           rc=0
           node ../narzedzie/tools/dowod/src/mutate.ts "$RUNNER_TEMP/lista.json" --czesc "$CZESC/$n" --out "$RUNNER_TEMP/wynik" || rc=$?

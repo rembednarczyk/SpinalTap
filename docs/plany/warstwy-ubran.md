@@ -97,6 +97,12 @@ E10 i E11 budują ubrania od razu w strefach i warstwach z tego planu. E12 (wszc
 
 Ponad 10 mm wychodzą: w kurtce pacha z rękawem i tors, w spodniach biodra i kolana. Te strefy E14c ukrywa pod ubraniem w pierwszej kolejności.
 
+## Rysunek ciała E14a2 (02.01)
+- **Skąd kształt:** tablice w `bodylines.py` mówią, gdzie arkusz wzoru ma płat cienia, linię i cieplejsze miejsce. Rysunek idzie do dwóch obrazów o jednym układzie: kolor i mapa cienia. Płat ma w mapie poziom 255 i własny kolor, więc jeden ton z każdej strony światła. Brzegi cienia na nogach i rękach trzyma tablica `PINS`.
+- **Plik:** `seki.vrm` 4,06 → 4,39 MB, wariant KTX2 4,83 → 5,25 MB. Gdy gra zacznie rysować ciało (E14c), karta dostanie kolor (4 MiB w KTX2, 16 MiB bez) i mapę cienia, która zostaje w PNG (4 MiB): `pnpm wypiek:ktx2` pakuje tylko kolor.
+- **Ubrana Seki:** siatki twarzy, ciała i włosów, które gra rysuje, są bajt w bajt takie jak przed zmianą, a w ich obrazach żaden używany piksel się nie różni.
+- **Zostaje:** brzuch i talia z boku różnią się od wzoru, bo wzór stoi w innej postawie; wycięcie i kolor warstwy; duże płytki wszczepów na plecach; rwący się obrys (G-2402, shader). Przedramiona i dłonie, które gra rysuje dziś, mają dawny wygląd; próba z tym samym rysunkiem to `build.py --dlonie`.
+
 ## Spis części i pomiar E14b (02.01)
 Skrypty: `tools/blender/characters/seki/wardrobe.py` (części) i `sewing.py` (cięcie, brzegi, szwy). Każda część to osobna siatka w `seki.vrm` (`Bluzka.baked`, `Spodnie.baked`, `Buty.baked`, `Kurtka.baked`) z polami `czesc`, `kolejnosc` i `strefy`. Nie używa ich żaden węzeł, więc gra ich nie rysuje.
 

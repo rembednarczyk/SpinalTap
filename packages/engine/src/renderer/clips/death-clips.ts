@@ -7,7 +7,7 @@ import { putOnToes } from "../toes-up";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
-import { type Cut, LEGS_FROM, cutHere, shortWay, stepCut } from "./cut-blow";
+import { type Cut, cutHere, stepCut } from "./cut-blow";
 import { legsOnGround } from "./death-feet";
 import { sunkBy } from "./full-feet";
 import { backOf, keepBack } from "./full-pose";
@@ -17,7 +17,7 @@ import { diedDown } from "./knockdown-clips";
 import { hipsOver, legOf, smooth } from "./lay-frame";
 import { type LyingWay, raiseLying } from "./lying-lift";
 import { poseLeg } from "./leg-pose";
-import { poseArms, rotationOf } from "./pose-lay";
+import { poseArms } from "./pose-lay";
 import { dropUpper } from "./upper-clips";
 
 /*
@@ -177,8 +177,6 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
   const died = from.get(rig);
   const cut = died?.cut;
   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
-  // Out of a crouched step a thigh is as near to the clip's by either way round: half way over it went round the other one, and the foot 66 cm in a frame.
-  if (cut) cut.legs ??= [rig.legL, rig.legR, rig.kneeL, rig.kneeR].map((n, i) => shortWay(rotationOf(n), cut.pose.turns[LEGS_FROM + i]!));
   if (cut && cut.w > 0) stepCut(rig, cut, dt);
   legsOnGround(rig);
   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));

@@ -19,10 +19,6 @@ const COMES = 0.12;
 export const landsInRoll = (rig: CharacterRig): boolean => inLandingRoll(rig) && landingRollAt(rig)! < COMES;
 /** Seconds into the roll the figure is in, null outside one. */
 export const rollAt = (rig: CharacterRig): number | null => rig.roll ?? landingRollAt(rig);
-/** So long into a roll (s) it has all of the figure, and what is under it does not show. */
-const OVER_BY = 0.45;
-/** On its way down into a roll: no crouched step is laid then (`crouch-feet.ts`), its boots took the toes up to 5.6 cm into the ground; it comes up out of the roll into one. */
-export const goesOver = (rig: CharacterRig): boolean => (rollAt(rig) ?? OVER_BY) < OVER_BY;
 
 /** Kicks and heavy blows that took the place of a landing's roll (`air-clips.ts`). */
 export const outOfLanding = new WeakSet<Swing>();
