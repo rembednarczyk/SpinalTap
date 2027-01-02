@@ -9,7 +9,7 @@ import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
 import { crouchShown, kneelShown, layCrouch } from "./crouch-clips";
-import { treadCrouched } from "./crouch-feet";
+import { treadCrouched } from "./crouch-tread";
 import { stepRound } from "./crouch-turn";
 import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
@@ -326,8 +326,8 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
-  // Under way, the hips and the boots are as high as the walk has them (`crouch-feet.ts`).
-  treadCrouched(rig, dt, goesOver(rig) ? 0 : low * (1 - kneelShown(rig)));
+  // Under way, the hips and the boots are as high as the walk has them (`crouch-tread.ts`).
+  treadCrouched(rig, dt, goesOver(rig) ? 0 : low, kneelShown(rig));
   if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
   return x;
 };

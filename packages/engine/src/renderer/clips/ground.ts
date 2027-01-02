@@ -60,14 +60,25 @@ const turnOff = ({ toe, heel }: Sole): number => {
   const high = Math.max(0, foot.high);
   return foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level));
 };
-/** As `turnOff`, tipped as a crouched step has the boot (`tipToes`) as far as that is shown; while it goes away, no lower than the ground. */
-const turnStepped = (s: Sole, tip: number, w: number): number => {
-  const off = turnOff(s);
+/** How often the share of a boot's tip that has it on the ground is looked for: its lowest point does not go down evenly as it turns. */
+const SHARES = 3;
+/**
+ * As `turnOff`, tipped as a crouched step has the boot (`tipToes`) as far as that is shown, and all of that `share` of the way (the boot behind a kneeling
+ * knee is stood on its toes for the rest); while the tip goes away, no lower than the ground.
+ */
+const turnStepped = (s: Sole, tip: number, w: number, share = 1): number => {
+  const off = turnOff(s) * share;
   if (w <= 0) return off;
-  const to = off + (foot.level - tip - off) * w;
-  if (w >= 1) return to;
-  const [low, flat] = [foot.ankle + bootUnder(s, to), foot.ankle + bootUnder(s, off)];
-  return low >= 0 || flat <= low ? to : off + (to - off) * Math.max(0, flat / (flat - low));
+  const on = (foot.level - tip) * share * w - off * w;
+  if (w >= 1) return off + on;
+  const at = (k: number): number => foot.ankle + bootUnder(s, off + on * k);
+  const flat = at(0);
+  let [k, low] = [1, at(1)];
+  for (let i = 0; i < SHARES && low < 0 && low < flat; i++) {
+    k *= Math.max(0, flat / (flat - low));
+    low = at(k);
+  }
+  return off + on * k;
 };
 /** The boot on the shin `up` is told in the frame of, under a knee at `foot.knee`. */
 const readBoot = (s: Sole): void => {
@@ -90,13 +101,16 @@ const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
   readBoot(s);
 };
 
-/** How far under the ground the lower boot is in the figure's pose, lying flat (m, negative over it). */
+/** How far under the ground the lower boot is in the figure's pose, lying flat or, in a crouched step, tipped as that has it (m, negative over it). */
 export const footUnder = (rig: CharacterRig): number => {
   const soles = solesOf(rig);
-  readFoot(rig, soles, 0);
-  const left = foot.high;
-  readFoot(rig, soles, 1);
-  return -Math.min(left, foot.high);
+  const { tip, w } = tipsOf(rig);
+  const high = (side: 0 | 1): number => {
+    const s = soles.feet[side];
+    readFoot(rig, soles, side);
+    return w > 0 && !s.boot ? foot.high + (foot.ankle + bootUnder(s, turnStepped(s, tip[side], w)) - foot.high) * w : foot.high;
+  };
+  return -Math.min(high(0), high(1));
 };
 
 /** How high over the ground the ankle of a leg is, the lowest point of its boot as it is turned now (m), and how far its shin lies down, 0 upright to 1 along the ground. */
@@ -267,7 +281,7 @@ export const levelToes = (rig: CharacterRig, w: number): void => {
   readFoot(rig, soles, 0);
   const left = soles.feet[0].boot ? 0 : w * turnStepped(soles.feet[0], tip[0], tipped);
   readFoot(rig, soles, 1);
-  turnToes(rig, left, soles.feet[1].boot ? 0 : w * turnStepped(soles.feet[1], tip[1], tipped) * (1 - onToes(rig)));
+  turnToes(rig, left, soles.feet[1].boot ? 0 : w * turnStepped(soles.feet[1], tip[1], tipped, 1 - onToes(rig)));
 };
 
 /** How high over the ground the ankle is with the boot on it tipped by `tip` (radians, toes up), its lowest point just there (m); a blade is as its shin has it. */
@@ -283,7 +297,23 @@ export const bootLow = (rig: CharacterRig, side: 0 | 1): number => {
   const sole = soles.feet[side];
   readFoot(rig, soles, side);
   const { tip, w } = tipsOf(rig);
-  return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnStepped(sole, tip[side], w) * (side === 0 ? 1 : 1 - onToes(rig)));
+  return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnStepped(sole, tip[side], w, side === 0 ? 1 : 1 - onToes(rig)));
+};
+
+/** The boots turn at the ankles as they come down, up to twice as far as the hips: how far is told from the way before, this often. */
+const SETTLES = 3;
+/** Brings the figure down till its lower boot is no more than `over` (m) off the ground, `w` of the way; one that stands on it stays. */
+export const settle = (rig: CharacterRig, over: number, w = 1): void => {
+  let low = Math.min(bootLow(rig, 0), bootLow(rig, 1));
+  let by = (low - over) * w;
+  if (by <= 1e-4) return;
+  const to = low - by;
+  for (let i = 0; i < SETTLES && Math.abs(by) > 1e-5; i++) {
+    rig.body.position.y -= by;
+    const now = Math.min(bootLow(rig, 0), bootLow(rig, 1));
+    by = (now - to) / Math.min(2, Math.max(0.5, (low - now) / by));
+    low = now;
+  }
 };
 
 /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
@@ -292,19 +322,21 @@ const TURNS = 4;
  * The boot behind the knee of a kneel, as far as it is down on it (`onToes`): the shin turns about the knee until
  * the boot, turned at the ankle only as far as `levelToes` will have it, stands on its toes. Laid lower,
  * the boot had to fold under the shin by 47-79° to stay out of the ground (G-2061).
- * Out of the ground it comes all the way, down onto it only as far as it kneels and is not on its way in a step (`liftedToes`).
+ * Out of the ground it comes all the way, down onto it only as far as it kneels and is not on its way in a step (`liftedToes`);
+ * `share`: so much of all that, for a pose that gives way.
  */
-export const standOnToes = (rig: CharacterRig): void => {
+export const standOnToes = (rig: CharacterRig, share = 1): void => {
   const kneel = onToes(rig);
   if (kneel < 1e-3) return;
   const down = kneel * (1 - liftedToes(rig));
   const soles = solesOf(rig);
   const sole = soles.feet[1];
   const { y, z } = sole.shin;
+  const { tip, w } = tipsOf(rig);
   readFoot(rig, soles, 1);
   let turn = 0;
   for (let i = 0; i < TURNS; i++) {
-    const low = foot.ankle + bootUnder(sole, turnOff(sole) * (1 - kneel));
+    const low = foot.ankle + bootUnder(sole, turnStepped(sole, tip[1], w, 1 - kneel));
     // How fast the ankle goes up as the shin turns about the knee: hardly at all under a shin within 20° of upright, which is turned the less for it.
     const lifts = up.z * y - up.y * z;
     const by = (low * (low < 0 ? -1 : -down) * lifts) / Math.max(lifts * lifts, (y * y + z * z) / 9);
@@ -313,7 +345,7 @@ export const standOnToes = (rig: CharacterRig): void => {
     up.set(up.x, up.y * c + up.z * s, up.z * c - up.y * s);
     readBoot(sole);
   }
-  turnTowards(rig.kneeR, rotationOf(rig.kneeR).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, turn)), 1);
+  turnTowards(rig.kneeR, rotationOf(rig.kneeR).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, turn * share)), 1);
 };
 
 /** The crouch the figure is in before a stance goes over it. */

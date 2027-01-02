@@ -1,17 +1,13 @@
-import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
-import { solesOf } from "../soles";
-import { tipToes } from "../toes-up";
 import { CROUCH_LEGS } from "./crouch-legs.generated";
 import { crouchWeights } from "./crouch-walk";
-import { ankleOf, ankleTipped, bootLow, hipOf, hipsAt, moveAnkle } from "./ground";
 import type { LegClip } from "./leg-clip";
 
 /*
  * The boots of the crouched walk (ADR-0145 stage 5a). The clips put a foot down on its heel, the toes some 30 degrees up, and lift it off its
  * toes, and while it is flat it stands. Carried over by the ankle alone with the boot flat, it touched the ground early and slid on for a third
  * of a metre, and the hips, which stood on the lower boot, dropped by 2 cm as the weight went from one to the other. Here the clip
- * tells how high the hips are, how far each boot is off the ground and how it is tipped; the legs reach for that.
+ * tells how high the hips are, how far each boot is off the ground and how it is tipped; the legs reach for that (`crouch-tread.ts`).
  */
 
 /** A frame of the walk's hips and boots: the hip joints over an ankle that stands flat, and each boot's height over the ground (leg lengths) and its tip (radians, toes up positive), left and right. */
@@ -102,57 +98,19 @@ export const sampleFeet = (heading: number, phase: number): CrouchFeet => {
   return out;
 };
 
-interface Tread {
+/** What a figure's legs were last laid from of the crouched walk. */
+export interface Tread {
   feet: CrouchFeet;
-  /** How much of the pose the walk has (0..1), and how much of its boots' tip is left: it goes away over `TIP_GOES`, not at once. */
+  /** How much of the pose the walk has (0..1), and how much of its boots' tip is left: it goes away over some frames, not at once (`treadCrouched`). */
   w: number;
   tipped: number;
 }
 const treads = new WeakMap<CharacterRig, Tread>();
-/** A foot caught tipped comes flat in so long (s). */
-const TIP_GOES = 0.05;
+export const treadOf = (rig: CharacterRig): Tread | undefined => treads.get(rig);
 
 /** The walk the legs were laid from this frame, `w` of it. */
 export const setTread = (rig: CharacterRig, feet: CrouchFeet, w: number): void => {
   const s = treads.get(rig);
   if (s) [s.feet, s.w] = [feet, w];
   else treads.set(rig, { feet, w, tipped: 0 });
-};
-
-/** A leg longer than the first of these (shares of its length) reaches less and less further, never over the second: quite straight, its knee jumped 5 cm in a frame as it bent again. */
-const REACHES = [0.93, 0.985] as const;
-const reach = (share: number): number => {
-  const [from, most] = REACHES;
-  return share <= from ? share : most - (most - from) * Math.exp(-(share - from) / (most - from));
-};
-const to = new Vector3();
-const hip = new Vector3();
-/** Puts the hips as high as the walk has them and the boots as far off the ground, `w` of what the legs have of it. */
-export const treadCrouched = (rig: CharacterRig, dt: number, w: number): void => {
-  const s = treads.get(rig);
-  if (!s) return;
-  const k = s.w * w;
-  s.tipped = Math.max(k, s.tipped - dt / TIP_GOES);
-  s.w = 0;
-  tipToes(rig, s.feet.tip, s.tipped);
-  if (k < 1e-3) return;
-  const soles = solesOf(rig);
-  const leg = soles.feet[0].thigh + soles.feet[0].shin.length();
-  const flat = (soles.feet[0].ankle + soles.feet[1].ankle) / 2;
-  rig.body.position.y += (s.feet.high * leg + flat - hipsAt(rig)) * k;
-  for (const side of [0, 1] as const) {
-    const { thigh, shin } = soles.feet[side];
-    const goes = ankleOf(rig, side);
-    hipOf(rig, side, hip);
-    // The shin leans otherwise over an ankle put elsewhere, and the boot with it: once more for that.
-    for (let i = 0; i < (k === 1 ? 2 : 1); i++) {
-      goes.y = s.feet.lift[side] * leg + ankleTipped(rig, side, s.feet.tip[side]);
-      goes.subtractToRef(hip, to);
-      const far = to.length() / (thigh + shin.length());
-      to.scaleInPlace(reach(far) / far).addInPlace(hip);
-      moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k));
-    }
-    // Between the knee and the walk the boot is neither's: it is kept out of the ground.
-    for (let i = 0; k < 1 && i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
-  }
 };
