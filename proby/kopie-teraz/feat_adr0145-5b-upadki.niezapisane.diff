@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
-index b7ab0badc..ece89e83c 100644
+index b7ab0badc..32a7b63d5 100644
 --- a/packages/engine/src/renderer/clips/death-clips.ts
 +++ b/packages/engine/src/renderer/clips/death-clips.ts
 @@ -111,8 +111,8 @@ const PACES: Partial<Record<FallWay, readonly [pace: number, long: number]>> = {
@@ -13,22 +13,18 @@ index b7ab0badc..ece89e83c 100644
    return skip + dying - (1 - pace) * Math.min(dying, long);
  };
  
-@@ -121,23 +121,28 @@ export interface Falling {
+@@ -121,7 +121,9 @@ export interface Falling {
    readonly fall: Fall;
    /** Seconds of the clip left out: he is that low already. */
    readonly skip: number;
 -  /** Where the hips of one crouched were along the ground (m, the root's frame): it falls from there; null: from where the clip stands. */
 +  /** Of one crouched. */
 +  readonly low: boolean;
-+  /** Where the hips of one crouched or in a lunge were along the ground (m, the root's frame): it falls from there; null: from where the clip stands. */
++  /** Where the hips of one crouched, or low already, were along the ground (m, the root's frame): it falls from there, or it slid 7 m/s to where the clip has gone by then; null: from where the clip stands. */
    readonly at: { readonly x: number; readonly z: number } | null;
  }
  const chosen = new WeakMap<CharacterRig, Falling>();
- /** The other foot further ahead than this (m), the clip is turned over: it starts with the left one ahead. */
- const OTHER_FOOT = 0.06;
-+/** Hips so far off the root are in a blow's lunge (m): drawn back under himself as he died, he slid 7 m/s. */
-+const LUNGES = [0.15, 0.8] as const;
- const fallOf = (rig: CharacterRig): Falling => {
+@@ -131,13 +133,13 @@ const fallOf = (rig: CharacterRig): Falling => {
    // Killed while knocked down it settles as the knockdown has it, over as long as the whole clip.
    const died = diedDown(rig) ? undefined : from.get(rig);
    const fall = fallFrom(rig, lastHitOf(rig), died?.crouched ?? false);
@@ -40,8 +36,7 @@ index b7ab0badc..ece89e83c 100644
    const skip = died.crouched && fall.way === "side" ? TOPPLES : downTo(fall, stand - (fall.downFrom > 0 ? low : givenAt(low)), stand);
    const [left, right] = died.stood.ankles;
 -  return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
-+  const off = Math.hypot(died.at.x, died.at.z);
-+  return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, low: died.crouched, at: died.crouched || (off > LUNGES[0] && off < LUNGES[1]) ? { x: died.at.x, z: died.at.z } : null };
++  return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, low: died.crouched, at: died.crouched || skip > 0 ? { x: died.at.x, z: died.at.z } : null };
  };
  
  /** How high the hips of the figure's own legs are: a dressed model's may be a third longer than the rig's (G-2211). */
