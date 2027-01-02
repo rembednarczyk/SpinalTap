@@ -83,8 +83,9 @@ describe("the character menu's preview", () => {
   it("works her file out over the menu's frames, a slice of each, with nothing on the disc till all of it is done (G-2387)", async () => {
     const m = await lost(0, "high", true);
     m.preview.setViewport(MENU);
-    m.preview.setModels({ heroine: { url: "seki.vrm" } });
     m.preview.render(0);
+    m.preview.render(0);
+    m.preview.setModels({ heroine: { url: "seki.vrm" } });
     const scene = (m.preview as unknown as { scene: Scene }).scene;
     const shown = vi.spyOn(scene, "render").mockImplementation(() => {
       expect(scene.getTransformNodeByName("preview-turntable")!.isEnabled()).toBe(m.preview.state.dressed);
