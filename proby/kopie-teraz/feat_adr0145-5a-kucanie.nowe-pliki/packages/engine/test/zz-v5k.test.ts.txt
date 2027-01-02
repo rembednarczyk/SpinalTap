@@ -1,0 +1,49 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { ENEMY_TYPES, appearanceOfEnemy } from "@seki/core";
+import { setWeaponDrawn } from "../src/renderer/character-animation";
+import type { Transform } from "@seki/core";
+import { DEG, HIPS, KNEE_L, SEKI, crouchCourse } from "./crouch-course";
+import { STAND } from "./finger-measure";
+// Jak w grze: symulacja 60 kroków/s, prędkość z ostatniego kroku, kuc i miejsce wygładzone między krokami, obraz w innym rytmie.
+it("v5k", async () => {
+  const guard = process.env.V_WHO === "guard";
+  const c = await crouchCourse(guard ? { kind: "enemy", preset: "corpo", look: 5 } : SEKI, guard);
+  if (guard) c.stage.views.setAppearance(c.id, appearanceOfEnemy(ENEMY_TYPES.tessen_guard));
+  setWeaponDrawn(c.rig, guard, true);
+  const nodes = ["C_Hips", "L_LowerLeg", "R_LowerLeg"].map((b) => c.rig.root.getDescendants(false).find((n) => n.name.endsWith(`J_Bip_${b}`))! as unknown as { computeWorldMatrix(f: boolean): { getTranslation(): { x: number; y: number; z: number } } });
+  const out: string[] = [];
+  for (const [fps, jit] of [[60, 0], [60, 0.1], [59.5, 0.02], [50, 0], [90, 0], [120, 0], [144, 0], [30, 0.1]] as const) for (const up of [false, true]) for (const v of [3.5, 5.95]) {
+    let [hy, jy, back, late, kn, stalls, n] = [0, 0, 0, 0, 0, 0, 0]; let worst = ""; let top = -1;
+    for (const way of [0, 90, 225, 315]) for (let m = 0; m < 6; m++) {
+      let s = 99 + m * 7 + way; const rnd = (): number => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+      let cr = up ? 1 : 0, prev = cr, pos = 0, ppos = 0, speed = 0, acc = 0, T = -2.9 - m * 0.083;
+      const dir = [Math.sin(way * DEG), Math.cos(way * DEG)];
+      const start = T + 2; // stoi 2 s, potem idzie
+      const y: [number, number][] = []; let p: number[][] | null = null, pat = 0; const ks: number[] = [];
+      while (T < 0.5) {
+        const dt = (1 / fps) * (1 + jit * (2 * rnd() - 1)); T += dt; acc += dt;
+        while (acc >= 1 / 60 - 1e-9) { acc -= 1 / 60; const want = T - acc < 0 ? (up ? 1 : 0) : up ? 0 : 1; prev = cr; cr = want > 0.5 ? Math.min(1, cr + 1 / 60 / 0.22) : Math.max(0, cr - 1 / 60 / 0.22); const spr = v > 4 && want === 0; speed = T < start ? 0 : spr ? v : 3.5 * (1 - 0.5 * cr); ppos = pos; pos += speed / 60; }
+        const a = Math.max(0, acc * 60); const x = ppos + (pos - ppos) * a; const crouch = prev + (cr - prev) * a;
+        const at = { x: dir[0]! * x, y: 0, z: dir[1]! * x };
+        c.stage.cam.set(at.x, 1.6, at.z - 4);
+        c.stage.views.move(c.id, { ...STAND, position: at, speed, crouch } as Transform); c.stage.views.update(dt);
+        const j = nodes.map((q) => { const t = q.computeWorldMatrix(true).getTranslation(); return [t.x - at.x, t.y, t.z - at.z]; });
+        if (T > -0.03) { y.push([T, 100 * j[0]![1]!]); if (p) ks.push(Math.max(...[1, 2].map((q) => 100 * Math.hypot(...[0, 1, 2].map((i) => j[q]![i]! - p![q]![i]!)) / 60 / dt))); }
+        p = j; pat = x;
+      }
+      void pat; void KNEE_L; void HIPS;
+      const sg = up ? 1 : -1;
+      const dy = y.slice(1).map(([t, b], i) => (sg * (b - y[i]![1])) / 60 / (t - y[i]![0]));
+      const end = y.at(-1)![1], first = y[0]![1];
+      const t90 = y.find(([, b]) => Math.abs(b - first) >= 0.85 * Math.abs(end - first))![0];
+      const h = Math.max(...dy.map(Math.abs)); const b = Math.max(0, ...dy.filter((_, i) => y[i]![0] < 0.3).map((q) => -q));
+      n++; if (t90 > 0.27) stalls++;
+      back = Math.max(back, b); hy = Math.max(hy, h); late = Math.max(late, t90); kn = Math.max(kn, ...ks);
+      jy = Math.max(jy, ...dy.slice(1).map((q, i) => Math.abs(q - dy[i]!)));
+      if (h + 20 * t90 > top) { top = h + 20 * t90; worst = `${way}/${m} ` + y.map(([, q]) => q.toFixed(0)).join(" "); }
+    }
+    out.push(`${fps}±${jit} ${up ? "up" : "down"} ${v}: biodra ${hy.toFixed(1)} zmiana ${jy.toFixed(1)} wstecz ${back.toFixed(1)} t85 ${late.toFixed(2)} (>0,27: ${stalls}/${n}) kolano ${kn.toFixed(1)} | ${worst.slice(0, 170)}`);
+  }
+  writeFileSync(process.env.V_OUT!, out.join("\n") + "\n"); c.close();
+}, 800_000);

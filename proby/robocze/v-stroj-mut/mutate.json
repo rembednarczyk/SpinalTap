@@ -1,0 +1,307 @@
+{
+ "spec": "../v-stroj-mut.json",
+ "ref": "HEAD",
+ "sha": "f7fe3be96fed969a728abb906d0dc42fa7af2be0",
+ "baseline": {
+  "files": 2,
+  "tests": 23,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ubranie nakładane ugina się przy szyi",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "9e1313d66345b7af"
+  },
+  {
+   "name": "x ginie w odległości od szyi",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "3bacdf22e9c69f6b"
+  },
+  {
+   "name": "staw głowy zamiast szyi",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands aiming, no forearm presses it into the nape: its points have no room, the chest's under it have: AssertionError: expected 2.3500001430511475 to be close to 2, received difference is 0.35000014305114746, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "8d6ae2cd3b98bd79"
+  },
+  {
+   "name": "naramiennik liczony z obu stron",
+   "file": "tools/blender/characters/seki/closer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Move: AssertionError: .....F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "5eafc30b0a2ab658"
+  },
+  {
+   "name": "bark nie schodzi",
+   "file": "tools/blender/characters/seki/closer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "a2c40f7ee4fc600e"
+  },
+  {
+   "name": "ruch kurtki sięga kołnierza",
+   "file": "tools/blender/characters/seki/closer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Move: AssertionError: .F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "2a6b917f720f0f41"
+  },
+  {
+   "name": "mankiet rusza się w bucie",
+   "file": "tools/blender/characters/seki/closer.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 1,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Move: AssertionError: .F...."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "0f03a72d72ee4c84"
+  },
+  {
+   "name": "brzeg stójki dalej od stopy",
+   "file": "tools/blender/garments/standcollar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 21,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Collar: AssertionError: E.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "330609ecaf0c7f13"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja stroju: miejsca spoza listy autora",
+  "mutacje": [
+   {
+    "nazwa": "ubranie nakładane ugina się przy szyi",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "const neck = jointOf(skeleton, /_C_Neck$/);",
+    "zamiana": "const neck = onLegs === Infinity ? undefined : jointOf(skeleton, /_C_Neck$/);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "x ginie w odległości od szyi",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "offCollar(neck, x, y, z);",
+    "zamiana": "offCollar(neck, 0, y, z);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "staw głowy zamiast szyi",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "const neck = jointOf(skeleton, /_C_Neck$/);",
+    "zamiana": "const neck = jointOf(skeleton, /_C_(Neck|Head)$/);",
+    "oczekiwanie": "przechodzi",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "naramiennik liczony z obu stron",
+    "plik": "tools/blender/characters/seki/closer.py",
+    "tekst": "(side > 0) * table(PLATE)",
+    "zamiana": "1 * table(PLATE)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bark nie schodzi",
+    "plik": "tools/blender/characters/seki/closer.py",
+    "tekst": "np.where(up < 0, np.maximum(sleeve[k], soft(x[k], *SHOULDER) * soft(y[k], 1.24, 1.29)), sleeve[k])",
+    "zamiana": "sleeve[k]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ruch kurtki sięga kołnierza",
+    "plik": "tools/blender/characters/seki/closer.py",
+    "tekst": "(1 - soft(y, *CHEST)) * (1 - sleeve)",
+    "zamiana": "(1 - sleeve)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mankiet rusza się w bucie",
+    "plik": "tools/blender/characters/seki/closer.py",
+    "tekst": " * soft(y, *CUFF)[:, None]",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brzeg stójki dalej od stopy",
+    "plik": "tools/blender/garments/standcollar.py",
+    "tekst": "LIP = .0075",
+    "zamiana": "LIP = .0225",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,3 +1,29 @@
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index bec4d41fd..193a8572f 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -271,6 +271,8 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (died && dt > 0) {
+     steadyBoots(rig, died.boots, dt);
+     down();
++    // Again: a boot brought up out of the ground turns with its shin.
++    steadyBoots(rig, died.boots, dt);
+     steadyToes(rig, died.boots, dt);
+   }
+   if (aside) {
+diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
+index 4be579052..f440e9784 100644
+--- a/packages/engine/src/renderer/clips/death-feet.ts
++++ b/packages/engine/src/renderer/clips/death-feet.ts
+@@ -151,7 +151,7 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number, aside
+ };
+ 
+ /** A knee goes round the way from its hip to its ankle no faster than this (m/s, and radians a second), and one of a leg as good as straight (m out of its line) is let be: turned about, it turned its foot. From the hip it goes no faster than `swings` (m/s) at all: of a leg folded as the hips come down on its heel it went 16 cm in a 60th of a second. */
+-const KNEES = { goes: 2.2, turns: 7, swings: 5, crouched: 3.2, straight: 0.03 } as const;
++const KNEES = { goes: 2.2, turns: 7, swings: 4, crouched: 3.2, straight: 0.03 } as const;
+ /** Where each knee was in the last frame, in the root's frame; null before the first. */
+ export interface KneesShown {
+   at: (Vector3 | null)[];
 diff --git a/tools/animations/src/porownaj/film/film.ts b/tools/animations/src/porownaj/film/film.ts
 index f01e96fa7..0603c1830 100644
 --- a/tools/animations/src/porownaj/film/film.ts

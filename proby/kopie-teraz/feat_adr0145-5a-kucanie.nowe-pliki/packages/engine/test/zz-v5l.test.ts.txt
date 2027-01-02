@@ -1,0 +1,25 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { DEG, HIPS, KNEE_L, crouchCourse } from "./crouch-course";
+// Stoi, kuca w miejscu i rusza w chwili `late` po wcisnieciu (od razu, jak klawiszem, albo w 0,12 s); i odwrotnie: wstaje i rusza.
+it("v5l", async () => {
+  const c = await crouchCourse(); const out: string[] = [];
+  for (const up of [false, true]) for (const ramp of [0, 0.12]) for (const late of [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]) {
+    let [h, k, n6, n] = [0, 0, 0, 0]; let worst = "", kw = "";
+    for (const way of [0, 45, 90, 135, 180, 225, 270, 315]) {
+      for (let i = 0; i < 60; i++) c.step({ speed: 0, crouch: up ? 1 : 0 }, 1 / 20);
+      let p: { j: ReturnType<typeof c.step>["joints"]; x: number; z: number } | null = null; const y: string[] = []; let hm = 0, km = 0;
+      for (let i = -3; i < 54; i++) {
+        const t = i / 60; const a = Math.min(1, Math.max(0, (i + 1) / 60 / 0.22)); const crouch = up ? 1 - a : a;
+        const s = (3.5 - 1.75 * crouch) * (t < late ? 0 : ramp ? Math.min(1, (t - late) / ramp) : 1);
+        const q = c.step({ speed: s, crouch, way: way * DEG }, 1 / 60);
+        y.push((100 * q.joints[HIPS]!.y).toFixed(0));
+        if (p) { const g = (j: number): number => { const d = q.joints[j]!.subtract(p!.j[j]!); return 100 * Math.hypot(d.x - c.at.x + p!.x, d.y, d.z - c.at.z + p!.z); }; hm = Math.max(hm, g(HIPS)); km = Math.max(km, g(KNEE_L), g(KNEE_L + 1)); }
+        p = { j: q.joints, x: c.at.x, z: c.at.z };
+      }
+      n++; if (hm > 6) n6++; if (hm > h) { h = hm; worst = `${way}: ${y.join(" ")}`; } if (km > k) { k = km; kw = String(way); }
+    }
+    out.push(`${up ? "wstaje" : "kuca"} rusza po ${late} s ${ramp ? "plynnie" : "od razu"}: biodra ${h.toFixed(1)} (>6: ${n6}/${n}) kolano ${k.toFixed(1)}@${kw} | ${worst}`);
+  }
+  writeFileSync(process.env.V_OUT!, out.join("\n") + "\n"); c.close();
+}, 400_000);

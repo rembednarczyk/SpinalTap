@@ -1,2 +1,3 @@
 2279|/home/user/SpinalTap/.claude/worktrees/kucanie
 2288|/home/user/SpinalTap/.claude/worktrees/ubranie-do-ciala
+2289|/home/user/SpinalTap/.claude/worktrees/dobycie
