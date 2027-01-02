@@ -5,10 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (3):
+Glitche w naprawie i w PR (5):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2387 · S4 · w PR · packages/engine · Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
+- G-2388 · S4 · w PR · packages/engine · Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -93,7 +95,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1029: ID · ważność · status · pakiet · tytuł)
+## Glitche (1030: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1114,8 +1116,8 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2384 · S4 · zgłoszone · packages/sim · Drugi strażnik drży w miejscu, czekając za pierwszym przy drzwiach radiowozu
 - G-2385 · S4 · później · packages/sim · Na Probostwie ruch gęstszy niż dzisiejszy zakleszcza się na pięciu wąskich miej…
 - G-2386 · S4 · zgłoszone · packages/sim · Próg kierunku b.most w traffic-narrows bez testu z drugiej strony
-- G-2387 · S4 · zgłoszone · packages/engine · Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
-- G-2388 · S4 · zgłoszone · packages/engine · Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
+- G-2387 · S4 · w PR · packages/engine · Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
+- G-2388 · S4 · w PR · packages/engine · Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
 - G-2389 · S4 · zgłoszone · packages/engine · Kontur postaci przy 1440 i 2160 liniach sięga 2-3 razy dalej niż przy 720 i dok…
 - G-2390 · S3 · zgłoszone · packages/sim · Auta na zakręcie przy (742; 343) zderzają się, bo styk widać dopiero 0,8 m prze…
 - G-2391 · S3 · zgłoszone · packages/sim · Auto i trolejbus wjeżdżające obok siebie na rondo Cybulskiego od Mełgiewskiej s…
@@ -1123,6 +1125,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2393 · S4 · zgłoszone · packages/sim · Auto lądujące na rondzie nie liczy drogi, którą przejedzie zaraz po lądowaniu,…
 - G-2394 · S4 · zgłoszone · packages/sim · Jadący po rondzie stoi ok. 80 s dla auta, które nie może ruszyć, bo przed nim s…
 - G-2395 · S4 · zgłoszone · packages/engine · Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
+- G-2396 · S3 · zgłoszone · packages/engine · Poświata neonów miasta prześwituje przez głowę i szyję postaci
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

@@ -6753,14 +6753,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2387 Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
 - Ważność: S4 · Zasięg: lalka w ekwipunku, pierwsze otwarcie po starcie gry, cieniowanie z ADR-0142 C4
 - Opis: Lalka liczy kształt głowy i linie całego pliku postaci w jednym ciągu (renderer/preview-stage.ts), 72-126 ms w pomiarze autora #2271. Na ulicy ta sama praca idzie krokami po ok. 4 ms na klatkę (FrameWork).
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: przy pierwszym otwarciu ekwipunku żadna klatka nie liczy pliku postaci dłużej niż 8 ms, a lalka wygląda jak dziś
 
 ### G-2388 Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
 - Ważność: S4 · Zasięg: wczytanie nowej postaci w trakcie gry, nowe cieniowanie (ADR-0142 C4)
 - Opis: Kontrola #2271: PER_STEP.takes i PER_STEP.casts (renderer/fringe-shade.ts) oraz PER_STEP (renderer/head-form.ts) podniesione do 1e7 przechodzą testy, więc zacięcie 72-126 ms mogłoby wrócić niezauważone. Dziś podział działa: 475 i 801 kroków na plik.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: test liczy pracę jednego kroku (wierzchołki albo promienie) i pada przy podanych mutacjach
 
@@ -6812,6 +6812,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: linia 1 piksela i szachownica dają skończony wynik; w pierwszej klatce skanera jedno rysowanie na płótno; przed włączeniem 0,85 domyślnie
+
+### G-2396 Poświata neonów miasta prześwituje przez głowę i szyję postaci
+- Ważność: S3 · Zasięg: postacie stojące przed jasnym neonem, tylko wygląd pełna moc (look=full)
+- Opis: Kontrola obrazu cieniowania (#2278): Mori z profilu z 1,3 m na Rynku, look=full i look=full,elewacje, ma zieloną plamę na szyi i żuchwie. To poświata miasta (GlowLayer) liczona bez postaci, więc szyld za głową świeci na skórze. Naprawa wymaga, żeby postacie zasłaniały poświatę w jej przebiegu, czyli połączenia dwóch przebiegów rysowania; razem z pełną mocą, przed włączeniem jej dla gracza (P2).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: ten sam kadr Moriego z neonem i bez: jasność skóry rośnie najwyżej o 5/255
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
