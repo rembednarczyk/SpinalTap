@@ -1,69 +1,18 @@
 import json
-B='packages/engine/src/renderer/tissue-bones.ts'; F='packages/engine/src/renderer/tissue-file.ts'; C='packages/engine/src/renderer/character-models.ts'; P='packages/engine/src/renderer/file-parts.ts'; L='packages/engine/src/renderer/model-library.ts'
-T='tools/blender/characters/tkanka.py'; G='tools/blender/garments/gcard.py'; S='tools/character-preview/src/film-shots.ts'
-CARD=['tools/blender/test/character-card.test.ts']; WORN=['packages/engine/test/tissue-worn.test.ts']; FILM=['tools/character-preview/test/film.test.ts']
-out=[]
-def m(n,p,a,b,t=None):
-    s=open(p,encoding='utf-8').read(); assert s.count(a)==1,(n,s.count(a))
-    out.append({'nazwa':n,'plik':p,**({'testy':t} if t else {}),'tekst':a,'zamiana':b,'oczekiwanie':'pada'})
-def both(n,p,line,old,lo,hi,t=None):
-    assert old in line
-    m(f'{n} w dół',p,line,line.replace(old,lo,1),t); m(f'{n} w górę',p,line,line.replace(old,hi,1),t)
-both('STEP',B,'const STEP = 1 / 240;','240','480','80')
-both('LONGEST',B,'const LONGEST = 0.1;','0.1','0.05','0.3')
-both('JUMP',B,'const JUMP = 25;','25','12.5','75')
-both('FOLLOW',B,'const FOLLOW = 35;','35','17.5','105')
-both('FADE',B,'const FADE = 0.35;','0.35','0.175','1.05')
-both('LEAVE',B,'const LEAVE = 1.15;','1.15','0.575','3.45')
-both('podtrzymanie najwyżej 0,99',B,'Math.min(0.99, Math.max(0, support))','0.99','0.495','0.999')
-m('podtrzymanie poniżej zera',B,'Math.min(0.99, Math.max(0, support))','Math.min(0.99, support)')
-m('dziecko i Seki dostają tkanki',B,'if (!spec || options.stillBody) return null;','if (!spec) return null;')
-m('wear nic nie robi',B,'this.support[at] = Math.min','this.support[at] += 0 * Math.min')
-m('ubranie nie ogranicza wychylenia',B,'j.spec.limit * (1 - this.support[j.spec.at])','j.spec.limit')
-m('ubranie nie usztywnia',B,'const free = 1 - this.support[j.spec.at];','const free = 1;')
-m('ruch wzdłuż kości',B,'addScaled(seen, j.axis, -Vector3.Dot(seen, j.axis));','')
-m('bez miękkiego limitu',B,'seen.scaleInPlace(1 / Math.hypot(1, seen.length() / most))','seen.scaleInPlace(1 / Math.hypot(1, 0 * most))')
-m('bez reszty kroku',B,'this.left = before + dt - steps * STEP;','this.left = 0;')
-m('pauza liczy klatkę',B,'if (dt <= 0) return;','')
-m('przyjście w biegu bez rozpędu',B,'mean, -2 / FOLLOW - this.left)','mean, 0)')
-m('spoczynek nie wraca',B,'j.node.rotationQuaternion?.copyFromFloats(0, 0, 0, 1)','j.node.rotationQuaternion?.normalize()')
-m('cięcie nie zeruje',B,'if (this.pictures === 0) this.start();','if (this.pictures === 0) this.left = 0;')
-m('tłumienie połową',B,'const c = j.spec.damping /','const c = 0.5 * j.spec.damping /')
-both('długość kości',F,'Math.hypot(...b.tip) > 0.01','0.01','0.005','0.03')
-m('podtrzymanie 1 w pliku',F,'v >= 0 && v < 1','v >= 0 && v <= 1')
-m('podtrzymanie ujemne w pliku',F,'v >= 0 && v < 1','v < 1')
-m('masa 0 w pliku',F,'Number.isFinite(x) && x > 0','Number.isFinite(x) && x >= 0')
-m('silnik nie pyta, czy ciało stoi',C,'TissueBones.create(model.root, model.tissue, { prefix: model.prefix, stillBody: at.stillBody })','TissueBones.create(model.root, model.tissue, { prefix: model.prefix })',WORN)
-m('silnik nie rusza tkanek',C,'      d.tissue?.update(dt, away, reach);\n','',WORN)
-m('odległość zawsze 0',C,'d.tissue?.update(dt, away, reach);','d.tissue?.update(dt, 0, reach);',WORN)
-m('zasięg zawsze 12 m',C,'d.tissue?.update(dt, away, reach);','d.tissue?.update(dt, away, 12);',WORN)
-m('plik bez tkanek',P,'tissue: readTissue(json)','tissue: null',WORN)
-m('model bez tkanek',L,'      tissue,\n','      tissue: null,\n',WORN)
-def num(n,line,old,lo,hi): both(n,T,line,old,lo,hi,CARD)
-num('GESTOSC','GESTOSC = 950 ','950','475','2850')
-num('SCINANIE','SCINANIE = 1800 ','1800','900','5400')
-num('TLUMIENIE','TLUMIENIE = .4 ','.4','.2','1.2')
-num('BIEG','BIEG = 14.0 ','14.0','7.0','42.0')
-num('KROK','KROK = 17.6 ','17.6','8.8','52.8')
-num('NAJWIECEJ_MM','NAJWIECEJ_MM = 14.0 ','14.0','7.0','42.0')
-num('NAJMNIEJ_MM','NAJMNIEJ_MM = 1.0','1.0','.5','3.0')
-num('najcieńsza warstwa','if h <= .002:','.002','.001','.006')
-num('biust ponad klatkę',"x['biust'] - x['klatka'] - 3,",'- 3','- 1.5','- 9')
-num('talia ponad szczupłą',"x['talia'] - .42 * x['wzrost']",'.42','.21','.63')
-num('biodra ponad szczupłe',"x['biodra'] - .49 * x['wzrost']",'.49','.245','.735')
-m('karta 17 lat przechodzi',T,'not age >= karta.DOROSLY','not age >= 17',CARD)
-m('karta bez wieku albo NaN przechodzi',T,'not isinstance(age, (int, float)) or not age >= karta.DOROSLY','isinstance(age, (int, float)) and age < karta.DOROSLY',CARD)
-m('DOROSLY 17','tools/blender/characters/karta.py','DOROSLY = 18\n','DOROSLY = 17\n',CARD)
-m('DOROSLY 19','tools/blender/characters/karta.py','DOROSLY = 18\n','DOROSLY = 19\n',CARD)
-m('najsłabsze ubranie trzyma',T,'max([g','min([g',CARD)
-m('kość dla każdej warstwy',T," >= NAJMNIEJ_MM}, x"," >= 0}, x",CARD)
-m('ubranie trzyma wszystko',G,"if not 0 <= g['podtrzymanie'] < 1:","if not 0 <= g['podtrzymanie'] <= 1:",CARD)
-m('ubranie trzyma mniej niż nic',G,"if not 0 <= g['podtrzymanie'] < 1:","if not g['podtrzymanie'] < 1:",CARD)
-m('koszula trzyma jak kurtka','tools/blender/garments/garments/koszula.json','"podtrzymanie": 0.2','"podtrzymanie": 0.6',CARD)
-both('film: wybicie',S,'const [UP, DOWN] = [7, 20];','7','3.5','21',FILM)
-both('film: ciążenie',S,'const [UP, DOWN] = [7, 20];','20','10','60',FILM)
-json.dump({'opis':'ADR-0132 E3d: ruch tkanek miękkich dorosłych ciał: progi z obu stron, tylko dorośli, ubranie, zasięg i miejsca podłączenia. Wagi kości (scipy): adr0132-e3d-wagi.json, lokalnie','testy':['packages/engine/test/tissue-bones.test.ts'],'mutacje':out},open('docs/mutacje/adr0132-e3d.json','w',encoding='utf-8'),ensure_ascii=False,indent=2); open('docs/mutacje/adr0132-e3d.json','a').write('\n'); print(len(out))
-out.clear(); W='tools/blender/characters/tkanki.py'
-both('MALO',W,'MALO = 1e-3 ','1e-3','5e-4','3e-3'); both('CZWARTA',W,'CZWARTA = .02 ','.02','.01','.06')
-m('kości szablonu ruszają się dalej',W,'    full[:, drawn] = 0\n','')
-json.dump({'opis':'ADR-0132 E3d, wagi kości tkanek (Python z scipy, którego maszyny GitHuba nie mają): lokalnie, bez --ci','testy':['tools/blender/test/whole-figure.test.ts'],'mutacje':out},open('docs/mutacje/adr0132-e3d-wagi.json','w',encoding='utf-8'),ensure_ascii=False,indent=2); open('docs/mutacje/adr0132-e3d-wagi.json','a').write('\n')
+E='packages/engine/src/'
+T='packages/engine/test/'
+pv=[T+'preview-warm.test.ts',T+'menu-and-garment-retry.test.ts',T+'model-bytes.test.ts']
+m=[
+ ("menu: praca po wczesnym powrocie (low)",E+"renderer/preview-stage.ts","    this.library?.work.run(PREVIEW_SLICE);\n","    if (qualityTier(this.options.quality).livePreview) this.library?.work.run(PREVIEW_SLICE);\n",None),
+ ("zegar plików 5 s w górę",E+"file-retry.ts","export const FILE_RETRY_S = 5;","export const FILE_RETRY_S = 15;",None),
+ ("linia zwykła: szczelina tylko w głębi",E+"npr/line-art.ts","      turned *= keeps;\n","",None),
+ ("linia zwykła: szczelina tylko w zagięciu",E+"npr/line-art.ts","      gap *= keeps;\n","",None),
+ ("linia malowana: głębia bez reguły",E+"npr/painted-ink.ts","gap = kept.x; turned = kept.y;","turned = kept.y;",None),
+ ("linia malowana: zagięcie bez reguły",E+"npr/painted-ink.ts","gap = kept.x; turned = kept.y;","gap = kept.x;",None),
+ ("słońce: włosy z twardym brzegiem jak tkanina",E+"npr/toon-shader-light.ts","mix(0.63, 0.9, sheetHair)","0.63",None),
+ ("rąbek ukośny liczony gorszą stroną",E+"npr/figure-line.ts","1.0 - min(dot(a, b), dot(b, c))","1.0 - max(dot(a, b), dot(b, c))",None),
+ ("rąbek na włosach: czoło bryły głębokość od środka",E+"renderer/crowd-puppet.ts","(p[2] - mid[2]) / deep","(p[2] - cz) / deep",None),
+ ("obrys skóry też za szkłem",E+"npr/outline.ts",'d?.toonSource?.source?.part === "skin"','d?.toonSource?.source?.tone === "skin"',None),
+]
+json.dump({"opis":"wlasne v-0142r","testy":[T+x for x in ["preview-warm.test.ts","menu-and-garment-retry.test.ts","model-bytes.test.ts","figure-line.test.ts","sheet-ink.test.ts","hair-edge.test.ts","crowd.test.ts","sheet-outline.test.ts"]],"mutacje":[dict(nazwa=a,plik=b,tekst=c,zamiana=d) for a,b,c,d,_ in m]},open("/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v.json","w"),ensure_ascii=False,indent=1)
+for a,b,c,d,_ in m: print(open(b).read().count(c),a)

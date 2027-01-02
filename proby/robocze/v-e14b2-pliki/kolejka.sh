@@ -1,0 +1,3 @@
+while ! grep -q KONIEC /tmp/claude-0/s/999399459739/scratchpad/v-e14b2-pliki/bieg1.log; do sleep 3; done
+/home/user/bin/seki-heavy timeout 900 python3 -I /tmp/claude-0/s/999399459739/scratchpad/v-e14b2-pliki/mut.py > /tmp/claude-0/s/999399459739/scratchpad/v-e14b2-pliki/mut.log 2>&1; echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/v-e14b2-pliki/mut.log
+/home/user/bin/seki-heavy timeout 600 python3 -I /tmp/claude-0/s/999399459739/scratchpad/v-e14b-wnetrze.py /tmp/claude-0/s/999399459739/scratchpad/v-e14b2-pliki/pr-seki.vrm Bluzka.baked,Spodnie.baked,Buty.baked,Kurtka.baked > /tmp/claude-0/s/999399459739/scratchpad/v-e14b2-pliki/wnetrze.log 2>&1; echo KONIEC >> /tmp/claude-0/s/999399459739/scratchpad/v-e14b2-pliki/wnetrze.log
