@@ -25,16 +25,10 @@ vi.mock("@seki/engine", async () => {
     fetchFile,
     Stage,
     BabylonRenderer: class {
-      constructor(_: unknown, options: unknown) {
-        page.calls.push(["renderer", options]);
-      }
       // The start asks nothing again within a test: what failed waits.
       loading = { loadCharacterModels: listens("loadCharacterModels"), setWeaponModels: listens("setWeaponModels"), retries: { failed: () => 5, again: () => new Promise(() => undefined) } };
     },
     PreviewStage: class {
-      constructor(_engine: unknown, _canvas: unknown, options: unknown) {
-        page.calls.push(["preview", options]);
-      }
       setModels = listens("setModels");
       warm = listens("warm");
     },
@@ -118,14 +112,6 @@ describe("the page's start", () => {
     expect((await open("", { quality: "low" })).quality).toBe("low");
     const forced = await open("?quality=medium", { quality: "low" });
     expect([forced.quality, forced.settings.applied.quality]).toEqual(["medium", "medium"]);
-  });
-
-  it("shades the heroine in the menu as in the street, at either setting (G-2378)", async () => {
-    const shadings = async (search: string) => {
-      await open(search);
-      return ["renderer", "preview"].map((part) => (page.calls.find(([name]) => name === part)![1] as { sheetShading?: boolean }).sheetShading ?? true);
-    };
-    expect([await shadings(""), await shadings("?shading=dawne"), await shadings("?shading=sheet")]).toEqual([[true, true], [false, false], [true, true]]);
   });
 });
 

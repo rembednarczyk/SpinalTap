@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from "../babylon";
 import { BODY_CLIPS } from "../renderer/clips/body-clips.generated";
 import { fightFrame } from "../renderer/clips/fist-clips";
 import { swing as swingFrom } from "../renderer/clips/leg-pose";
-import { MOVE_IMPACT, type MoveClipId, dodgeWeight, moveClipOf, moveTime } from "../renderer/clips/move-clips";
+import { MOVE_IMPACT, dodgeWeight, moveTime } from "../renderer/clips/move-clips";
 import { swingEnd } from "../renderer/melee-timing";
 
 /**
@@ -29,19 +29,10 @@ export interface LegInView {
 /** The leg's bones as the view counts them (m), the view's figure being hers (`VIEW_ARMS_SCALE`). */
 const THIGH = 0.48;
 const SHIN = 0.46;
-/** Where the blow lands in the view (camera frame, m): the knee driven in, the foot of the flying kick. A real hip-high leg passes under the frame, so the view carries it higher. */
-const LANDS: Readonly<Partial<Record<MoveClipId, readonly [number, number, number]>>> = {
-  kickKnee: [-0.2, -0.25, 0.78],
-  kickFlying: [0, -0.2, 1.05],
-};
+/** Where the foot lands in the view (camera frame, m). A real hip-high leg passes under the frame, so the view carries it higher. */
+const LANDS = [0, -0.2, 1.05] as const;
 /**
- * The knee comes in from beside her, tipped up and turned inwards (radians) from the clip's: seen along the thigh it was
- * a bare cone in the middle of the frame. So the thigh leaves by the bottom edge and the shin hangs clear of it.
- */
-const KNEE_TIP = 0.35;
-const KNEE_TURN = 0.75;
-/**
- * The flying kick's leg is tipped up about its foot (radians): the hip, and the end the leg is cut at, stay under the
+ * The leg is tipped up about its foot (radians): the hip, and the end the leg is cut at, stay under the
  * frame on a 4:3 screen and an upright one, which see the most up and down.
  */
 const FLYING_TIP = 0.15;
@@ -58,8 +49,6 @@ export interface ViewSwing {
   readonly recovery: number;
   readonly elapsed: number;
   readonly move?: MeleeMove;
-  /** Begun off the ground. */
-  readonly air?: boolean;
 }
 
 const smooth = (t: number): number => {
@@ -67,8 +56,8 @@ const smooth = (t: number): number => {
   return k * k * (3 - 2 * k);
 };
 
-const legOf = (id: MoveClipId, t: number): Omit<LegInView, "hip"> => {
-  const { legs } = fightFrame(BODY_CLIPS[id], t, false, 0);
+const legOf = (t: number): Omit<LegInView, "hip"> => {
+  const { legs } = fightFrame(BODY_CLIPS.kickFlying, t, false, 0);
   const at = (i: number): Vector3 => new Vector3(legs[i * 3]!, legs[i * 3 + 1]!, legs[i * 3 + 2]!);
   const way = (from: number, to: number): Vector3 => at(to).subtractInPlace(at(from)).normalize();
   const part = (along: Vector3): LegPart => ({ along, front: Vector3.Forward().applyRotationQuaternion(swingFrom(along)) });
@@ -83,20 +72,17 @@ const legOf = (id: MoveClipId, t: number): Omit<LegInView, "hip"> => {
     for (const v of [shin, foot]) v.applyRotationQuaternionInPlace(open);
   }
   const shinFront = front.subtract(shin.scale(Vector3.Dot(front, shin))).normalize();
-  const turn = id === "kickKnee" ? Quaternion.RotationYawPitchRoll(KNEE_TURN, -KNEE_TIP, 0) : Quaternion.RotationYawPitchRoll(0, -FLYING_TIP, 0);
+  const turn = Quaternion.RotationYawPitchRoll(0, -FLYING_TIP, 0);
   const seen = (along: Vector3, face: Vector3): LegPart => ({ along: along.applyRotationQuaternion(turn), front: face.applyRotationQuaternion(turn) });
   return { thigh: seen(thigh, front), shin: seen(shin, shinFront), foot: seen(foot, shin.scale(-1)) };
 };
 
-/** Where the hip is for the blow to land at `LANDS`, per clip. */
-const HIPS = new Map<MoveClipId, Vector3>();
-const hipOf = (id: MoveClipId, lands: readonly [number, number, number]): Vector3 => {
-  let hip = HIPS.get(id);
+/** Where the hip is for the blow to land at `LANDS`. */
+let hip: Vector3 | null = null;
+const hipAt = (): Vector3 => {
   if (!hip) {
-    const leg = legOf(id, MOVE_IMPACT[id]);
-    hip = new Vector3(...lands).subtractInPlace(leg.thigh.along.scale(THIGH));
-    if (id === "kickFlying") hip.subtractInPlace(leg.shin.along.scale(SHIN));
-    HIPS.set(id, hip);
+    const leg = legOf(MOVE_IMPACT.kickFlying);
+    hip = new Vector3(...LANDS).subtractInPlace(leg.thigh.along.scale(THIGH)).subtractInPlace(leg.shin.along.scale(SHIN));
   }
   return hip;
 };
@@ -104,13 +90,9 @@ const hipOf = (id: MoveClipId, lands: readonly [number, number, number]): Vector
 /** The kicking leg `sw.elapsed` seconds into her kick; null when no kick is under way. */
 export const kickInView = (sw: ViewSwing | null): LegInView | null => {
   if (sw?.move !== "kick") return null;
-  const id = moveClipOf("kick", true, sw.air ?? false);
-  const lands = LANDS[id];
-  if (!lands) return null;
   const left = swingEnd(sw.windup, sw.recovery) - sw.elapsed;
   const up = smooth(Math.min(sw.elapsed / RISE, left / SINK));
-  const hip = hipOf(id, lands).add(new Vector3(0, -UNDER * (1 - up), 0));
-  return { hip, ...legOf(id, moveTime(id, sw.elapsed, sw.windup, sw.recovery)) };
+  return { hip: hipAt().add(new Vector3(0, -UNDER * (1 - up), 0)), ...legOf(moveTime("kickFlying", sw.elapsed, sw.windup, sw.recovery)) };
 };
 
 /** How far the dodge ducks the eye (m) and tips it to its side (radians). */
