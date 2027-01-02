@@ -11,7 +11,7 @@ import { type ReloadMotion, beginReload, reloadDown, reloadReach, tickReload } f
 import { dodgeEye } from "./view-kick";
 import { ViewMelee } from "./view-melee";
 import type { ViewArms, ViewArmsFrame } from "./view-arms";
-import { type ViewmodelPose, fitPose, STOWED, stowedAt, turnedAt, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
+import { type ViewmodelPose, fitPose, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
 import { buildViewmodelProps } from "./viewmodel-props";
 
 /** Over-the-shoulder distance behind the pivot (ADR-0049: 2.7 m before). */
@@ -413,10 +413,7 @@ export class CameraRig {
     tickReload(this.reload, dt);
     // Down and rolled in; loading rounds, it stays there and nudges in with each shell.
     const reloading = reloadDown(this.reload) * (this.reload.reloadRound ? 0.85 + 0.15 * reloadReach(this.reload) : 1);
-    const out = this.pose.stowed ?? STOWED;
-    const stowed = stowedAt(out, this.draw);
-    const turned = turnedAt(out, this.draw);
-    const away = stowed + reloading * 0.35;
+    const away = 1 - this.draw * this.draw * (3 - 2 * this.draw) + reloading * 0.35;
     this.viewmodel.setEnabled(fpp && this.draw > 0.02);
     if (endsSwing(target)) this.meleeView.stop();
     const { guard, offset: sw } = this.meleeView.step(target.guard ?? 0, dt, target.air !== undefined);
@@ -424,15 +421,15 @@ export class CameraRig {
     const { hip, ads: aimed } = fitPose(this.pose, view.hip, view.aimed, zoomed);
     const g = this.pose.guard ?? VIEWMODEL_GUARD;
     const base = { x: hip.x + (aimed.x - hip.x) * ads + (g.x - hip.x) * guard, y: hip.y + (aimed.y - hip.y) * ads + (g.y - hip.y) * guard, z: hip.z + (aimed.z - hip.z) * ads + (g.z - hip.z) * guard };
-    // Weapon sways with the walk, sinks and tips down when put away, on the side it hangs (ADR-0132 E14j).
-    this.viewmodel.position.x = base.x + Math.sin(t) * 0.012 * bob + stowed * out.right + sw.x;
-    this.viewmodel.position.y = base.y - Math.abs(Math.cos(t)) * 0.01 * bob - away * out.down + sw.y;
+    // Weapon sways with the walk, sinks and tips down when put away.
+    this.viewmodel.position.x = base.x + Math.sin(t) * 0.012 * bob + sw.x;
+    this.viewmodel.position.y = base.y - Math.abs(Math.cos(t)) * 0.01 * bob - away * 0.32 + sw.y;
     this.viewmodel.position.z = base.z - this.recoil * 0.035 * (1 - 0.5 * ads) + sw.z;
     // Aimed in, the kick goes straight back: tipping up, the muzzle would rise over the crosshair.
-    this.viewmodel.rotation.x = -this.recoil * 0.25 * (1 - ads) + (turned + reloading * 0.35) * out.tip + sw.rx;
+    this.viewmodel.rotation.x = -this.recoil * 0.25 * (1 - ads) + away * 0.9 + sw.rx;
     this.viewmodel.rotation.y = sw.ry - (this.pose.yaw ?? 0) * (1 - ads);
     // The guard turns the weapon flat across the view.
-    this.viewmodel.rotation.z = Math.sin(t) * 0.02 * bob + reloading * 0.7 + guard * 1.25 + turned * out.roll + sw.rz;
+    this.viewmodel.rotation.z = Math.sin(t) * 0.02 * bob + reloading * 0.7 + guard * 1.25 + sw.rz;
     this.poseArms({ viewmodel: this.viewmodel.isEnabled(false) ? this.viewmodel : null, look: this.look, aim: ads, choke: this.chokeArms.forearms(), fists: this.meleeView.fistsAt(this.viewmodel.position), kick: this.meleeView.kick() });
     // At the wheel her figure sits in the car, with the clip of driving (ADR-0097, clips of 21.11).
     // The chase camera stands metres off: the shoulder camera's place (pulled in by the car round her

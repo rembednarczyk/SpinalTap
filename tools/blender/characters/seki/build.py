@@ -12,6 +12,7 @@ sys.path.insert(0, HERE)
 import model  # noqa: E402  (finds the other tools)
 import colours  # noqa: E402
 import facework  # noqa: E402
+import closer  # noqa: E402
 import hairdo  # noqa: E402
 import implants  # noqa: E402
 import jacket  # noqa: E402
@@ -48,6 +49,7 @@ def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('--out', required=True)
     ask.add_argument('--surowe', action='store_true')
+    ask.add_argument('--dlonie', action='store_true', help='the body\'s drawing on the hands and the neck of today too: a trial, not the game\'s file')
     a = ask.parse_args()
     figure, field = built()
     colours.cloth(figure)
@@ -55,6 +57,7 @@ def main():
     jacket.bands(figure)
     jacket.darts(figure)
     cloth = jacket.copy_of(figure.part('Tops'))
+    jacket.settled(figure, *(figure.part(k) for k in ('Tops', 'Body_00_SKIN', 'Accessory_03')))
     lighter.lighter(figure)
     hairdo.lit_nape(figure)
     hairdo.hairline(figure)
@@ -62,13 +65,14 @@ def main():
     for key in ('Bottoms', 'Accessory_02'):  # the trousers with their pocket
         legs.slimmed(figure.part(key), field.axis_now)
     jacket.collared(figure, cloth)
-    jacket.hidden(figure)
     body = wholebody.made(figure, field, BASE)
+    closer.closer(figure, field)
     runs = wardrobe.counted(figure)
     merged.merged(figure)
-    wholebody.housed(figure, body)
+    if a.dlonie:
+        wholebody.in_game(figure)
     if not a.surowe:
-        colours.filmed(figure)
+        colours.filmed([*figure.parts.values(), body[0]])
     merged.fitted(figure)
     wholebody.patched(figure, body, *([lambda c: c] if a.surowe else []))
     wardrobe.made(figure, runs)

@@ -366,8 +366,6 @@ export class CharacterViews implements FxActors {
         applyTransform(v.rig, t, v.lift);
       }
       const kept = this.deaths.holds(v.rig);
-      const look = this.kit.reaches.take(v.rig, kept || !v.rig.root.isEnabled(false));
-      if (look) this.kit.arm(id, v.rig, v.name, look);
       if (id !== followed) {
         const near = withinDrawDistance(v.rig.root.position, eye);
         // A carried body is hidden with its carrier in first person.
@@ -438,11 +436,8 @@ export class CharacterViews implements FxActors {
     this.dropped.update(dt, eye);
     this.fallen.update(dt, eye);
     this.models.update(dt, clock);
-    for (const { rig } of this.views.values()) if (rig.root.isEnabled(false)) this.kit.carry(rig, this.models.of(rig)?.retarget, dt);
-    for (const rig of this.deaths.rigs) {
-      this.kit.loadouts.update(rig);
-      this.kit.reaches.fall(rig, this.models.of(rig)?.retarget, dt);
-    }
+    for (const v of this.views.values()) if (v.rig.root.isEnabled(false)) this.kit.loadouts.update(v.rig);
+    for (const rig of this.deaths.rigs) this.kit.loadouts.update(rig);
     for (const rig of this.deaths.rigs) roomFor(this.models, rig, null, dt);
   }
 
@@ -471,7 +466,6 @@ export class CharacterViews implements FxActors {
   setAppearance(id: EntityId, appearance: AppearanceDescriptor): void {
     const v = this.views.get(id);
     if (!v || !v.rig.aiming) return;
-    if (this.kit.reaches.waits(v.rig, appearance, v.rig.root.isEnabled(false) && !v.transform.dead)) return;
     this.kit.arm(id, v.rig, v.name, appearance);
     // Made dead (a load, a chunk back): no weapon in the dead hand, it lies beside the body.
     if (v.transform.dead) layWeapon(v.rig, this.deaths.corpses.of(v.rig), this.kit, this.dropped);

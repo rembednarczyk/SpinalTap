@@ -24,13 +24,6 @@ export const HALF_THICK: Readonly<Record<WeaponLook, number>> = { pistol: 0.014,
 const GRAVITY = 9.81;
 /** Let go: out from the body (m/s, along the ground) and down. */
 const RELEASE = { side: 0.6, down: 0.4 } as const;
-/**
- * Let go on its way from the back or the belt (ADR-0132 E14j): it goes straight out from the body, seen from `middle` (m from
- * the grip), to land `out` from where the body stood (m); further before the belly, where the body may fall on it. The hand's
- * fling clears the body in the first frames and dies away (`slows`, 1/s): at one pace it either lay a metre and a half off or
- * went into the back. No faster than `most` (m/s), and its tip turns no further than `turn` (rad).
- */
-const ON_WAY = { middle: 0.2, out: { blade: 0.55, baton: 1 }, slows: 5, most: 3, turn: 1.6 } as const;
 /** Thrown along the hit's or the throw's way (m/s). */
 const THROW = 1.2;
 /** It flies no further than this from the body (m, along the ground). */
@@ -70,8 +63,6 @@ interface Falling {
   readonly feet: number;
   readonly from: { readonly x: number; readonly z: number };
   readonly vel: Vector3;
-  /** How fast its way along the ground dies away (1/s). */
-  readonly slows: number;
   /** Let go past the edge the body is on: it goes back over it, stopped by nothing. */
   readonly back: boolean;
   readonly turn: { readonly from: Quaternion; readonly to: Quaternion; readonly over: number };
@@ -122,8 +113,8 @@ export class DroppedWeapons {
     return this.weapons.get(rig)?.node ?? null;
   }
 
-  /** At the death: the weapon leaves the hand where it was and falls, pushed along `push` (unit, along the ground) when given; `onWay`: a hand that was drawing it, and it goes clear of the body, its tip turning away from it. */
-  drop(rig: CharacterRig, loose: LooseWeapon, push: Vector3 | null, onWay = false): void {
+  /** At the death: the weapon leaves the hand where it was and falls, pushed along `push` (unit, along the ground) when given. */
+  drop(rig: CharacterRig, loose: LooseWeapon, push: Vector3 | null): void {
     const { node, look } = loose;
     const scale = new Vector3();
     const rot = new Quaternion();
@@ -134,27 +125,22 @@ export class DroppedWeapons {
     // Killed off the ground, its body falls to it (G-481), and so does the weapon.
     const under = this.solidUnder(root.x, root.z, root.y, LOOK_DOWN.within);
     const feet = under !== null && root.y - under > GROUND_TRUST ? under : root.y;
-    const barrel = Vector3.Down().applyRotationQuaternion(rot);
-    const from = onWay ? pos.add(barrel.scale(ON_WAY.middle)) : pos;
-    const gone = Math.hypot(from.x - root.x, from.z - root.z);
-    const side = flat(from.x - root.x, from.z - root.z) ?? new Vector3(Math.cos(rig.root.rotation.y), 0, -Math.sin(rig.root.rotation.y));
+    const side = flat(pos.x - root.x, pos.z - root.z) ?? new Vector3(Math.cos(rig.root.rotation.y), 0, -Math.sin(rig.root.rotation.y));
+    const vel = side.scale(RELEASE.side).addInPlace(push ? push.scale(THROW) : Vector3.Zero());
+    vel.y = -RELEASE.down;
     // It comes down on the side nearer the ground, the barrel turned about the vertical as it goes.
+    const barrel = Vector3.Down().applyRotationQuaternion(rot);
     const sideUp = new Vector3(1, 0, 0).applyRotationQuaternion(rot).y >= 0 ? 1 : -1;
     const heading = flat(barrel.x, barrel.z) ?? side;
-    const off = Math.atan2(Vector3.Cross(side, heading).y, Vector3.Dot(side, heading));
-    const spin = onWay ? Math.min(ON_WAY.turn, Math.max(-ON_WAY.turn, -off)) : off >= 0 ? SPIN : -SPIN;
+    const spin = Vector3.Cross(side, heading).y >= 0 ? SPIN : -SPIN;
     const to = lying(heading.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), spin)), sideUp);
     const half = HALF_THICK[look];
     const drop = Math.max(0, pos.y - (this.groundAt(pos.x, pos.z, feet) + half));
-    const over = (Math.sqrt(RELEASE.down ** 2 + 2 * GRAVITY * drop) - RELEASE.down) / GRAVITY || 1e-3;
-    const slows = onWay ? ON_WAY.slows : 0;
-    const fling = onWay ? Math.min(ON_WAY.most, Math.max(RELEASE.side, ((ON_WAY.out[look === "blade" ? look : "baton"] - gone) * slows) / (1 - Math.exp(-slows * over)))) : RELEASE.side;
-    const vel = side.scale(fling).addInPlace(push && !onWay ? push.scale(THROW) : Vector3.Zero());
-    vel.y = -RELEASE.down;
+    const over = (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAVITY * drop)) / GRAVITY || 1e-3;
     const on = this.backOver(pos, root, feet);
     const back = on !== pos;
     if (back) vel.set((on.x - pos.x) / over, vel.y, (on.z - pos.z) / over);
-    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, slows: back ? 0 : slows, back, turn: { from: rot, to, over }, t: 0, landed: false });
+    this.weapons.set(rig, { node, look, half, feet, from: { x: root.x, z: root.z }, vel, back, turn: { from: rot, to, over }, t: 0, landed: false });
   }
 
   /** A body made dead (a load, a chunk back): its weapon lies where it lay (`was`), else beside it, flat, with no flight. */
@@ -173,7 +159,7 @@ export class DroppedWeapons {
     at.y = this.groundAt(at.x, at.z, root.y) + HALF_THICK[look];
     const barrel = ahead.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Up(), BESIDE.turn));
     this.unhook(node, was?.at ?? at, was?.turn ?? lying(barrel, 1), Vector3.One());
-    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), slows: 0, back: false, turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
+    this.weapons.set(rig, { node, look, half: HALF_THICK[look], feet: root.y, from: { x: root.x, z: root.z }, vel: Vector3.Zero(), back: false, turn: { from: node.rotationQuaternion!, to: node.rotationQuaternion!, over: 1 }, t: 0, landed: true });
   }
 
   /** The falling weapons fly on and land; those far from the camera at `eye` are not drawn (ADR-0040). */
@@ -267,8 +253,7 @@ export class DroppedWeapons {
     const hit = way && this.deps.wall?.({ x: p.x, y: p.y, z: p.z }, { x: way.x, y: 0, z: way.z }, step + PROBE.margin);
     const next = way && p.add(way.scale(step + PROBE.margin));
     if (next && !w.back && (typeof hit === "number" || Math.hypot(next.x - w.from.x, next.z - w.from.z) > REACH || this.backOver(next, p, w.feet) !== next)) w.vel.set(0, w.vel.y, 0);
-    const left = Math.exp(-w.slows * dt);
-    w.vel.set(w.vel.x * left, w.vel.y - GRAVITY * dt, w.vel.z * left);
+    w.vel.y -= GRAVITY * dt;
     p.addInPlace(w.vel.scale(dt));
     const ground = this.groundAt(p.x, p.z, w.feet) + w.half;
     if (p.y <= ground) {

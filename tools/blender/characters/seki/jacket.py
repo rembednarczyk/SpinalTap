@@ -7,6 +7,7 @@ import over
 import sheets
 import standcollar
 from model import Part, normals, pieces
+from legs import four
 from sheets import rgb
 from shape import soft
 
@@ -14,6 +15,8 @@ RING, HALF, BRIGHT = .2150, .0088, .0046   # the band round the arm: its place o
 ACROSS = ([0, .05, .10, .14, .18, .215], [1.2520, 1.2520, 1.2475, 1.2450, 1.2480, 1.2530])  # the band over the back: |x| and height at rest
 ORANGE, GLOW, RIM = '#f0671f', '#fff0dc', '#8c3a16'
 PAD_END, PAD_HIGH, PAD_DEEP = .1985, .62, 1.16
+ROUND, FROM = (.086, .135), (1.225, 1.255)   # from the neck's axis: as far the cloth is the chest's alone, from there on the shoulders' too; and the heights it starts at
+UNDER, OFF = (1.3040, 1.3180), (.034, .048)   # skin and metal under the collar's edge and so far from the axis do not go with the neck
 
 
 def cut(figure):
@@ -46,12 +49,13 @@ def cut(figure):
     top.p[on] = p
     top.t = top.t[~np.isin(kind, strip + collar)]
     top.compact()
-    # The neckline goes down behind, so the ports on the nape are seen from the game's camera.
+    # Behind, the yoke goes up under the collar: the cloth ended 4 cm lower there than at the sides, and the band over that gap was a bib.
     neck, p = figure.where('C_Neck'), top.p
     x, z = p[:, 0], p[:, 2] - neck[2]
     behind = np.degrees(np.arctan2(np.abs(x), -z))
-    k = soft(p[:, 1], 1.250, 1.266) * (1 - soft(np.abs(x), .085, .11)) * soft(np.hypot(x, z), .054, .058)
-    p[:, 1] -= (p[:, 1] - 1.256).clip(0) * np.interp(behind, [0, 80, 120, 150, 180], [0, .15, .30, .55, .60]) * k
+    k = (1 - soft(np.abs(x), .085, .11)) * soft(np.hypot(x, z), .050, .058)
+    p[:, 1] -= (p[:, 1] - 1.256).clip(0) * np.interp(behind, [0, 80, 120, 140], [0, .10, .10, 0]) * k * soft(p[:, 1], 1.250, 1.266)
+    p[:, 1] += np.interp(behind, [120, 140, 160, 180], [0, .010, .024, .026]) * k * soft(p[:, 1], 1.215, 1.268)
     # What stood inside the old collar sinks under the new one's foot.
     turn = np.degrees(np.arctan2(-x, -z))
     round_ = np.arange(-180, 181, 10.)
@@ -79,6 +83,7 @@ def bands(figure):
     hot = (r - b > 45) & (r > 90) | (r > 185) & (g > 180) | (r < 75) & (r > b + 6)
     pad = (c.p[:, 0] > .09) & (c.p[:, 0] < .2) & (y > 1.27)
     gone = (ring & (np.abs(x - RING) < .0165)) | (over_back & ~pad & ((np.abs(y - 1.2575) < .0185) | hot | ((x < .07) & (c.colour.sum(1) < 230))))
+    gone |= back & hot & (np.abs(c.p[:, 0] - .100) < .012) & (y > 1.267) & (y < 1.2735)  # the old strip's end beside the pad
     whole = (ring | (back & (x < .24) & (y > 1.21) & (y < 1.31) & (c.p[:, 2] > .02) & outer & ~shirt)) & ~hot & ~pad & (c.colour.sum(1) > 125)
     healed(c, gone, whole | gone)
     level = np.interp(x, *ACROSS)
@@ -120,9 +125,9 @@ def room(part, w, h):
 
 def collared(figure, cloth):
     """Sews the stand collar on; `cloth`: the jacket before its triangles were made fewer."""
-    from legs import lent, outward
+    from legs import outward
     top, neck = figure.part('Tops'), figure.where('C_Neck')
-    s = standcollar.collar((0., neck[2]), cloth.p, cloth.t)
+    s = standcollar.collar((0., neck[2]), (top.p, top.t), (cloth.p, cloth.t))
     p = s.p
     middle = (p[1] + p[-1]) / 2
     outward(s, lambda c: middle[cKDTree(middle).query(c)[1]] * [1, 0, 1] + np.stack([0 * c[:, 0], c[:, 1], 0 * c[:, 0]], 1))
@@ -136,24 +141,32 @@ def collared(figure, cloth):
     top.image.paste(own.crop((0, 0, w, h)).convert('RGBA'), corner)
     q, uv, t, _ = sheets.joined([s], own.width)
     uv = (uv * own.width + corner) / top.image.size
-    j, k = lent(cloth, q)
+    j, k = np.zeros((len(q), 4), int), np.tile([1., 0, 0, 0], (len(q), 1))
+    j[:] = figure.bone('C_UpperChest')
     top.t = np.concatenate([top.t, t + len(top.p)])
     for key, v in (('p', q), ('n', normals(q, t)), ('uv', uv), ('j', j), ('w', k)):
         setattr(top, key, np.concatenate([getattr(top, key), v]))
 
 
+def settled(figure, *parts):
+    """What is round the collar and in it stands on the chest, as the collar does.
+
+    With the shoulders' share the arms raised to aim drew the cloth forward and the nape came through; with the neck's share the skin under the edge did."""
+    neck, chest = figure.where('C_Neck'), figure.bone('C_UpperChest')
+    of = lambda *names: np.array([any(k in figure.names[i] for k in names) for i in figure.joints])
+    arms, stem = of('Shoulder', 'UpperArm'), of('C_Neck', 'C_Head')
+    for part in parts:
+        x, y, z = part.p[:, 0], part.p[:, 1], part.p[:, 2] - neck[2]
+        far, turn = np.hypot(x, z), np.degrees(np.arctan2(np.abs(x), -z))
+        round_ = (1 - soft(far, *ROUND)) * soft(y, *FROM)
+        within = (1 - soft(y, *UNDER)) * soft(far, *OFF) * soft(turn, standcollar.OPEN, standcollar.OPEN + 20) * soft(y, *FROM)
+        taken = part.w * (arms[part.j] * round_[:, None] + stem[part.j] * within[:, None])
+        full = np.zeros((len(x), len(figure.joints)))
+        np.add.at(full, (np.arange(len(x))[:, None], part.j), part.w - taken)
+        full[:, chest] += taken.sum(1)
+        on = np.flatnonzero(taken.sum(1) > 1e-6)
+        part.j[on], part.w[on] = four(full[on])
+
+
 def copy_of(part):
     return Part(part.p.copy(), part.n.copy(), part.uv.copy(), part.j.copy(), part.w.copy(), part.t.copy())
-
-
-# Corners on the back that lay a millimetre too far from the armoured jacket's own to be hidden under it (`COVER.SIDE` of the game is 20 mm):
-# the bright band shone through as a dot. (place, how far up it goes), metres.
-SHY = ((-.0328, 1.2593, .0863), .0025), ((-.0068, 1.2620, .0821), .0025), ((.0068, 1.2620, .0821), .0025), ((.0487, 1.2566, .0864), -.0025)
-
-
-def hidden(figure):
-    p = figure.part('Tops').p
-    for at, up in SHY:
-        near = np.linalg.norm(p - at, axis=1) < .0025
-        assert near.any(), (at, p[np.linalg.norm(p - at, axis=1).argmin()])
-        p[near, 1] += up

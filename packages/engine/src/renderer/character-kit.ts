@@ -1,6 +1,4 @@
 import type { AppearanceDescriptor, EntityId, WeaponLook } from "@seki/core";
-import { WeaponHands } from "./weapon-hands";
-import type { HumanoidRetarget } from "./model-rig";
 import { type AbstractMesh, type Scene, TransformNode } from "../babylon";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeWithFigure } from "../npr/body-dither";
@@ -34,7 +32,6 @@ export class CharacterKit {
   private readonly weapons: WeaponMounts;
   /** Weapons and garment add-ons per character, from `setAppearance`. */
   readonly loadouts: Loadouts;
-  readonly reaches: WeaponHands;
   private readonly held = new Map<EntityId, WeaponLook | null>();
   /** The rig armed per character, so the one the camera takes can be told its hand is empty. */
   private readonly rigs = new Map<EntityId, CharacterRig>();
@@ -52,13 +49,6 @@ export class CharacterKit {
       fadeWithFigure(meshes);
       for (const m of meshes) deps.shadow.addCaster(m);
     }, undefined, deps.lite);
-    this.reaches = new WeaponHands();
-  }
-
-  /** Weapons where they are this frame, and the hand on its way to one (ADR-0132 E14j); after the model followed the rig. */
-  carry(rig: CharacterRig, model: HumanoidRetarget | undefined, dt: number): void {
-    this.loadouts.update(rig);
-    this.reaches.reach(rig, model, dt);
   }
 
   heldOf(id: EntityId): WeaponLook | null {

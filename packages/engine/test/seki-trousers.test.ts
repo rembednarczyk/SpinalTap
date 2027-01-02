@@ -47,7 +47,7 @@ it("her clothes give way 1 mm under the arms, and not in a jacket, whose hem sta
   const [now, still] = [beside(d.rig.armsOut.room!), beside(readArmsOut(meshes, by, true)!.room!)];
   now.forEach((v, i) => expect(v - still[i]!, `${i}`).toBeCloseTo(0.001, 5));
   const worn = readArmsOut(meshes, by, false, 0, true)!.room!;
-  expect(worn.flare).toBe(1);
+  expect(worn.flare).toBeCloseTo(0.928, 2); // her hips stand 4.6 cm a side further out than her waist, a skirt's from 5 on is a whole one
   beside(worn).forEach((v, i) => expect(v, `${i}`).toBeCloseTo(still[i]!, 5));
   scene.stage.views.setAppearance(d.id, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG.hebi_jacket.look }, implants: [] });
   for (let i = 0; i < 400 && d.rig.armsOut.room!.flare === 0; i++) await new Promise((ok) => setTimeout(ok, 0));

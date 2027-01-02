@@ -59,6 +59,8 @@ export const serveModels = (): void => {
 };
 
 interface Gltf {
+  readonly nodes: readonly { readonly mesh?: number }[];
+  readonly meshes: readonly { readonly primitives: readonly { readonly material?: number }[] }[];
   readonly materials: { readonly name: string; readonly pbrMetallicRoughness?: { readonly baseColorTexture?: { readonly index: number } } }[];
   readonly textures: { readonly source?: number; readonly extensions?: { readonly EXT_texture_webp?: { readonly source: number } } }[];
   readonly images: { readonly bufferView: number }[];
@@ -71,8 +73,14 @@ const gltfOf = (b: Uint8Array): { gltf: Gltf; bin: number } => {
   return { gltf: JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as Gltf, bin: 20 + length + 8 };
 };
 
+/** The materials the game draws: those of a mesh some node uses. The loader makes no other, nor its pictures: Seki's body waits in her file (`base-layer.test.ts`). */
+const drawnMaterials = ({ nodes, meshes, materials }: Gltf): Gltf["materials"] => {
+  const used = new Set(nodes.flatMap(({ mesh }) => (mesh === undefined ? [] : meshes[mesh]!.primitives.map((q) => q.material))));
+  return materials.filter((_, i) => used.has(i));
+};
+
 /** Whether a file is one of the generator's (ADR-0132): at most five materials, the face's features painted on its skin or solid, no layers of VRoid's. */
-export const isGenerated = (url: string): boolean => gltfOf(readModelFile(url)).gltf.materials.length <= 5;
+export const isGenerated = (url: string): boolean => drawnMaterials(gltfOf(readModelFile(url)).gltf).length <= 5;
 
 /** Pixels of a picture by its header: a PNG's IHDR follows the 8-byte signature and the chunk's own; a WebP is the generator's, lossy (VP8) or not (VP8L). */
 const pixelsAt = (view: DataView, at: number): number => {
@@ -85,7 +93,7 @@ const pixelsAt = (view: DataView, at: number): number => {
 };
 
 /**
- * Pixels of each material's base texture, read from the pictures' headers in the file: the null engine
+ * Pixels of each drawn material's base texture, read from the pictures' headers in the file: the null engine
  * reports no real sizes. Babylon names a glTF base texture "<material> (Base Color)". `image`: which picture it is, as several may share one.
  */
 export const basePixelsOf = (url: string): Map<string, { readonly pixels: number; readonly image: number }> => {
@@ -93,7 +101,7 @@ export const basePixelsOf = (url: string): Map<string, { readonly pixels: number
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const { gltf, bin } = gltfOf(b);
   const out = new Map<string, { pixels: number; image: number }>();
-  for (const m of gltf.materials) {
+  for (const m of drawnMaterials(gltf)) {
     const tex = m.pbrMetallicRoughness?.baseColorTexture;
     if (!tex) continue;
     const { source, extensions } = gltf.textures[tex.index]!;

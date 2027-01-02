@@ -5,7 +5,6 @@ import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 import { CarryGear } from "./carry-gear";
 import type { CharacterRig } from "./characters";
-import type { DrawnWeapon } from "./draw-reach";
 import { FACTION_COLORS } from "./faction-colors";
 import { GarmentAssets, isSkinnedGarment } from "./garment-assets";
 import { GarmentDresser } from "./garment-dress";
@@ -22,7 +21,7 @@ import { Stowage } from "./stowage";
 import { dressWeapon } from "./weapon-dress";
 
 /** The node's world matrix now, its parents' first: the rig moved this frame, before the scene renders. */
-export const freshWorld = (node: TransformNode) => {
+const freshWorld = (node: TransformNode) => {
   const chain: TransformNode[] = [];
   for (let n: TransformNode | null = node; n; n = n.parent instanceof TransformNode ? n.parent : null) chain.unshift(n);
   for (const n of chain) n.computeWorldMatrix(true);
@@ -131,30 +130,6 @@ export const rigTintOf = (look: AppearanceDescriptor, preset: PresetName): strin
   return null;
 };
 
-/** The same states as `Loadouts` has, for what is asked of a figure alone. */
-const stateOf = new WeakMap<CharacterRig, State>();
-
-/** The look asks for another weapon in hand than the one there, and both have their places on a dressed figure. */
-export const changesWeapon = (rig: CharacterRig, look: AppearanceDescriptor): boolean => {
-  const s = stateOf.get(rig);
-  const [now, next] = [s?.look.weapons, look.weapons];
-  return !!s && drawnOf(rig) !== null && now!.active !== next.active && now![next.active] !== null && now![next.active] === next[next.active] && next[now!.active] === now![now!.active];
-};
-
-/** The weapon under way between its place and the hand of a dressed figure (ADR-0132 E14j); null where the hand is not to go for it. */
-export const drawnOf = (rig: CharacterRig): DrawnWeapon | null => {
-  const s = stateOf.get(rig);
-  const fist = s?.model?.fist;
-  if (!s || !fist || s.seated) return null;
-  const { active, melee } = s.look.weapons;
-  const { mounted } = s;
-  const stowed = mounted[active === "secondary" ? "hip" : active === "melee" ? "stowedMelee" : "back"];
-  const held = rig.grip ? mounted.long : mounted.model;
-  if (!stowed || !held) return null;
-  const way = active === "secondary" ? "hip" : active === "primary" ? "back" : melee === "blade" ? "shoulder" : "belt";
-  return { way, stowed: stowed.node, held: held.node, grip: rig.grip, fist: fist.position };
-};
-
 /**
  * Weapons and garment add-ons a character carries, from its `AppearanceDescriptor`: the
  * active weapon in hand while drawn, the sidearm in the right hip holster, the melee weapon
@@ -190,7 +165,6 @@ export class Loadouts {
     if (!s) {
       s = { look, name, stowage: new Stowage(rig, name, this.scene), seated: false, mounted: {}, implants: [], model: null, dropped: null };
       this.states.set(rig, s);
-      stateOf.set(rig, s);
       const waiting = this.pending.get(rig);
       this.pending.delete(rig);
       if (waiting) s.model = this.onModel(rig, waiting, name);
@@ -269,8 +243,6 @@ export class Loadouts {
       if (!m) continue;
       m.node.rotationQuaternion = turn ? (m.node.rotationQuaternion ?? new Quaternion()).copyFrom(turn) : null;
       if (!turn) m.node.rotation.x = wrist;
-      // In the middle of the fist but on its way there (`draw-reach.ts`).
-      m.node.position.setAll(0);
     }
   }
 
@@ -326,7 +298,6 @@ export class Loadouts {
     this.dropModel(rig, s);
     s.stowage.dispose();
     this.states.delete(rig);
-    stateOf.delete(rig);
   }
 
   /** Mounts every weapon again, e.g. once weapon models become available. */
