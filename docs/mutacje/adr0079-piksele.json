@@ -150,20 +150,20 @@
   {
    "nazwa": "przebieg nie wraca na koniec",
    "plik": "packages/engine/src/npr/fewer-pixels.ts",
-   "tekst": "if (chain[end] === pass) return;",
+   "tekst": "if (camera._postProcesses.findLast((p) => p !== null) === pass) return;",
    "zamiana": "return;"
   },
   {
    "nazwa": "przebieg wpinany co klatkę od nowa",
    "plik": "packages/engine/src/npr/fewer-pixels.ts",
-   "tekst": "if (chain[end] === pass) return;",
+   "tekst": "if (camera._postProcesses.findLast((p) => p !== null) === pass) return;",
    "zamiana": ""
   },
   {
    "nazwa": "puste miejsca za przebiegiem liczone",
    "plik": "packages/engine/src/npr/fewer-pixels.ts",
-   "tekst": "while (end > 0 && !chain[end]) end--;",
-   "zamiana": ""
+   "tekst": "findLast((p) => p !== null)",
+   "zamiana": "at(-1)"
   },
   {
    "nazwa": "dwa ziarna naraz",

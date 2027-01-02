@@ -111,8 +111,8 @@ describe("the sizes of the canvas and of the picture", () => {
     page.size(600, 300);
     expect(told).toEqual([1244, 1244, 829]);
     // Each of the four sides alone; the canvas's are 1.085 of the picture's.
-    for (const [w, h] of [[829.1, 414.1], [829.9, 414.1], [829.9, 414.9], [828.99, 414.9], [829.1, 414.1], [829.1, 413.99]] as const) expect(engine.setSize(w, h), `${w}x${h}`).toBe(true);
-    expect(engine.setSize(829.12, 413.99)).toBe(false);
+    for (const [w, h] of [[829.1, 414.1], [829.9, 414.1], [829.9, 414.9], [828.99, 414.9], [829.1, 414.1], [829.1, 413.99], [828.99, 413.99]] as const) expect(engine.setSize(w, h), `${w}x${h}`).toBe(true);
+    expect(engine.setSize(828.98, 413.99)).toBe(false);
   });
 });
 
