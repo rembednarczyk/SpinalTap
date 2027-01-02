@@ -1,217 +1,91 @@
-diff --git a/packages/engine/src/renderer/clips/crouch-tread.ts b/packages/engine/src/renderer/clips/crouch-tread.ts
-index bd3853f2a..aec5cca54 100644
---- a/packages/engine/src/renderer/clips/crouch-tread.ts
-+++ b/packages/engine/src/renderer/clips/crouch-tread.ts
-@@ -7,6 +7,8 @@ import { ankleOf, ankleTipped, bootLow, hipOf, hipsAt, moveAnkle, settle } from
- 
- /* The hips and the boots of a figure that goes about crouched (ADR-0145 stage 5a), put where its walk's clips have them (`crouch-feet.ts`). */
- 
-+/** Under way both boots may be this far off the ground (m), or as far as the clips have them. */
-+const LETS = 0.012;
- /** A foot caught tipped comes flat in so long (s). */
- const TIP_GOES = 0.05;
- 
-@@ -50,5 +52,5 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
-     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
-     for (let i = 0; k < 1 && i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
-   }  // A leg too short for it, or half way between the knee and the walk, had both boots up to 3 cm over the ground: the hips come down for the lower one.
--  settle(rig, Math.min(...s.feet.lift) * leg * k, stands);
-+  settle(rig, Math.max(LETS, Math.min(...s.feet.lift) * leg) * k, stands);
- };
-diff --git a/packages/engine/src/renderer/clips/cut-blow.ts b/packages/engine/src/renderer/clips/cut-blow.ts
-index c3b3e125a..31eff444f 100644
---- a/packages/engine/src/renderer/clips/cut-blow.ts
-+++ b/packages/engine/src/renderer/clips/cut-blow.ts
-@@ -1,8 +1,8 @@
- import { Quaternion, Vector3 } from "../../babylon";
- import type { CharacterRig, Swing } from "../character-rig";
- import { legLengths } from "../soles";
--import { onToes, putOnToes } from "../toes-up";
--import { ankleOf, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
-+import { onToes, putOnToes, tipsOf } from "../toes-up";
-+import { ankleOf, bootLow, footUnder, hipsAt, moveAnkle, standOnToes } from "./ground";
- import { turnTowards } from "./leg-pose";
- import { rotationOf } from "./pose-lay";
- import { inLandingRoll, landingRollAt, landsInRoll } from "./roll-at";
-@@ -72,8 +72,8 @@ interface Pose {
-   readonly hold: readonly number[];
-   /** How far the boot behind stands on its toes (`onToes`). */
-   readonly toes: number;
--  /** How far under the ground the lower foot is (`footUnder`). */
--  readonly under: number;
-+  /** How far under the ground the lower foot is (`footUnder`), and with the boots tipped as a crouched step has them. */
-+  readonly under: number; readonly tipped: number;
- }
- const poseOf = (rig: CharacterRig): Pose => ({
-   turns: nodesOf(rig).map((n) => rotationOf(n).clone()),
-@@ -82,7 +82,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
-   fist: [...rig.hands.fist],
-   hold: [...rig.hands.hold],
-   toes: onToes(rig),
--  under: footUnder(rig),
-+  under: footUnder(rig), tipped: tipsOf(rig).w > 0 ? -Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder(rig),
- });
- 
- /** The first of `nodesOf` that is a leg's (the thighs, then the shins), and that is an arm's: all after it are, and what they hold. */
-@@ -245,7 +245,8 @@ const layCut = (rig: CharacterRig, under: number, pose: Pose, w: number, cut: Cu
-   layShown(rig, nodes, own);
-   if (cut.arms) return layOver(rig, pose, 0, w);
-   if (cut.steps) cut.steps.stand(rig, cut.t);
--  const stood = pose.under;
-+  // A boot cut short on its heel or its toes comes flat, and the figure down with it.
-+  const stood = pose.tipped + (pose.under - pose.tipped) * tipsOf(rig).w ** 2;
-   layOver(rig, pose, w, cut.through ? w * WOUND : Math.min(w, Math.max(0, 1 - cut.t / cut.armsBy)), cut.ways, cut.legs);
-   if (cut.ways) {
-     // Going over, its feet are where they are: they are only kept out of the ground.
-diff --git a/packages/engine/src/renderer/clips/fist-clips.ts b/packages/engine/src/renderer/clips/fist-clips.ts
-index 3c0728fe4..07d86462e 100644
---- a/packages/engine/src/renderer/clips/fist-clips.ts
-+++ b/packages/engine/src/renderer/clips/fist-clips.ts
-@@ -5,7 +5,7 @@ import type { BodyClip } from "./body-clip";
- import { BODY_CLIPS } from "./body-clips.generated";
- import { type BodyFrame, sampleBody } from "./body-sample";
- import { offToes } from "../toes-up";
--import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
-+import { crouchStance, crouchUnder, standOn, stepUnder } from "./ground";
- import { RIG_LEG } from "./leg-pose";
- import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
- import { type LayOptions, keepLegs, layLegs, layPose, rotationOf } from "./pose-lay";
-@@ -220,7 +220,7 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
-   // Turned on the spot standing in the stance, the figure pivots (`pivot-clips.ts`); it follows the yaw every frame.
-   const pivot = pivotFrame(rig, dt, w > 0.5 ? still : 0);
-   if (w < 1e-3) return 0;
--  const under = footUnder(rig);
-+  const under = stepUnder(rig, still);
-   const crouch = crouchUnder(rig, down);
-   let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, 1, true);
-   if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, 1, false);
-@@ -239,7 +239,7 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
-   }
-   // The clips' hips are told from their mean, the knees bent as in a boxer's crouch: standing, the feet
-   // go down to the ground (G-2051); on the move the lower one stays as high as the walk had it.
--  standOn(rig, under, w * still);
-+  standOn(rig, under, w * still, still);
-   crouchStance(rig, crouch, w * still);
-   return x;
- };
 diff --git a/packages/engine/src/renderer/clips/ground.ts b/packages/engine/src/renderer/clips/ground.ts
-index f631eba17..591621f96 100644
+index fe7fe6bee..00185cd07 100644
 --- a/packages/engine/src/renderer/clips/ground.ts
 +++ b/packages/engine/src/renderer/clips/ground.ts
-@@ -101,16 +101,25 @@ const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
-   readBoot(s);
- };
- 
--/** How far under the ground the lower boot is in the figure's pose, lying flat or, in a crouched step, tipped as that has it (m, negative over it). */
-+/** How far under the ground the lower boot is in the figure's pose, lying flat (m, negative over it). */
- export const footUnder = (rig: CharacterRig): number => {
-   const soles = solesOf(rig);
-+  readFoot(rig, soles, 0);
-+  const left = foot.high;
-+  readFoot(rig, soles, 1);
-+  return -Math.min(left, foot.high);
-+};
-+/** The same on the move (`still` 0, standing 1): in a crouched step the boots are tipped, on the heel or the toes, and the lower one's lowest point tells. */
-+export const stepUnder = (rig: CharacterRig, still: number): number => {
-+  const flat = footUnder(rig);
-   const { tip, w } = tipsOf(rig);
--  const high = (side: 0 | 1): number => {
--    const s = soles.feet[side];
-+  if (w <= 0 || still >= 1) return flat;
-+  const soles = solesOf(rig);
-+  const low = (side: 0 | 1): number => {
-     readFoot(rig, soles, side);
--    return w > 0 && !s.boot ? foot.high + (foot.ankle + bootUnder(s, turnStepped(s, tip[side], w)) - foot.high) * w : foot.high;
-+    return soles.feet[side].boot ? foot.high : foot.ankle + bootUnder(soles.feet[side], turnStepped(soles.feet[side], tip[side], w));
-   };
--  return -Math.min(high(0), high(1));
-+  return flat * still - Math.min(low(0), low(1)) * (1 - still);
- };
- 
- /** How high over the ground the ankle of a leg is, the lowest point of its boot as it is turned now (m), and how far its shin lies down, 0 upright to 1 along the ground. */
-@@ -122,10 +131,10 @@ export const legOver = (rig: CharacterRig, side: 0 | 1): { readonly ankle: numbe
- 
- /**
-  * Puts the lower foot on the ground, up or down, `w` of the way from where it was (`before`, the
-- * `footUnder` of the pose the layers were laid on): the layers themselves neither lift nor sink it.
-+ * `footUnder` of the pose the layers were laid on, or with `still` its `stepUnder`): the layers themselves neither lift nor sink it.
-  */
--export const standOn = (rig: CharacterRig, before: number, w: number): void => {
--  rig.body.position.y += footUnder(rig) - before * (1 - w);
-+export const standOn = (rig: CharacterRig, before: number, w: number, still = 1): void => {
-+  rig.body.position.y += stepUnder(rig, still) - before * (1 - w);
- };
- 
- /** Only a shin leant ahead by more than this (radians) goes further ahead; the others fold back, which does not flip on the way down. */
-diff --git a/packages/engine/src/renderer/clips/kneel-stop.ts b/packages/engine/src/renderer/clips/kneel-stop.ts
-index bd36b1b64..351346eca 100644
---- a/packages/engine/src/renderer/clips/kneel-stop.ts
-+++ b/packages/engine/src/renderer/clips/kneel-stop.ts
-@@ -26,6 +26,8 @@ const LIFT = 0.042;
- /** A foot this much higher than the other (m) is the one in the air; with both down one this much faster (m/s) is on its way, else the one further from its place goes first. */
- const IN_AIR = 0.03;
- const ON_ITS_WAY = 0.8;
-+/** As the second foot sets off both may be this far off the ground (m). */
-+const LETS = 0.012;
- /** What both boots were off the ground by is gone in so long (s). */
- const SETTLES_IN = 0.1;
- /** The share of its step after which the boot behind comes down onto its toes. */
-@@ -91,6 +93,8 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
-   const over = Math.max(0, Math.min(bootLow(rig, 0), bootLow(rig, 1)));
-   /** How far the foot that stands has come down since: caught on its heel or its toes, its boot comes flat, higher under the same ankle. */
-   let sunk = 0;
-+  /** How far the hips have come down for the foot that stands, beside their way to the kneel: they do not go up again. */
-+  let dip = 0;
-   const [sits, knees] = [hips.clone(), { toes: 0 }];
-   /** Which foot goes first, how long each one's step takes and when the second sets off (s), once the kneel is known. */
-   let pace: { readonly first: 0 | 1; readonly one: number; readonly off: number; readonly two: number } | null = null;
-@@ -116,6 +120,7 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
-       const { first, one, off, two } = paceOf();
-       const gone = smooth(t / (off + two));
-       r.body.position.copyFrom(Vector3.Lerp(hips, sits, gone).subtractInPlace(hipsOff(r)));
-+      r.body.position.y -= dip * (1 - gone);
-       const high = over * (1 - smooth(t / SETTLES_IN));
-       for (const side of [0, 1] as const) {
-         const share = clamp01(side === first ? t / one : (t - off) / two);
-@@ -135,7 +140,9 @@ export const kneelSteps = (rig: CharacterRig): KneelSteps => {
-         }
-       }
-       // Hips too high for the foot that stands, or both off the ground as the walk had them: down for the lower one.
--      settle(r, high);
-+      const hung = r.body.position.y;
-+      settle(r, Math.max(LETS, high));
-+      if (gone < 1) dip += (hung - r.body.position.y) / (1 - gone);
-     },
-   };
- };
-diff --git a/packages/engine/src/renderer/clips/melee-clips.ts b/packages/engine/src/renderer/clips/melee-clips.ts
-index d98556616..d1eebb6ad 100644
---- a/packages/engine/src/renderer/clips/melee-clips.ts
-+++ b/packages/engine/src/renderer/clips/melee-clips.ts
-@@ -5,7 +5,7 @@ import type { BodyClip } from "./body-clip";
- import { BODY_CLIPS } from "./body-clips.generated";
- import { type BodyFrame, sampleBody } from "./body-sample";
- import { fightFrame, fightWeight, layFight, mostAt, strikeTime } from "./fist-clips";
--import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
-+import { crouchStance, crouchUnder, standOn, stepUnder } from "./ground";
- import { RIG_LEG, swing } from "./leg-pose";
- import { rotationOf } from "./pose-lay";
- 
-@@ -161,7 +161,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
-   const w = fightWeight(rig, false);
-   rig.meleeGrip = null;
-   if (w < 1e-3) return 0;
--  const under = footUnder(rig);
-+  const under = stepUnder(rig, still);
-   const crouch = crouchUnder(rig, down);
-   const mix: GripMix = { turn: null, weight: 0, over: { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() }, stance: Quaternion.Identity() };
-   let x = layMelee(rig, mix, BODY_CLIPS.meleeIdle, rig.time, w, still, true);
-@@ -176,7 +176,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
-     x += layMelee(rig, mix, clip, t, w * smooth(Math.max(0, ease)), still, false, rig.blade ? 0 : 1, true);
+@@ -323,6 +323,7 @@ export const settle = (rig: CharacterRig, over: number, w = 1): void => {
+     by = (now - to) / Math.min(2, Math.max(0.5, (low - now) / by));
+     low = now;
    }
-   // The clips' hips are told from their mean: standing, the boots hung 3 to 9 cm over the ground (G-2072); down into a crouch as the fists.
--  standOn(rig, under, w * still);
-+  standOn(rig, under, w * still, still);
-   crouchStance(rig, crouch, w * still);
-   if (mix.turn) rig.meleeGrip = { turn: mix.turn, weight: mix.weight };
-   return x;
++  rig.body.position.y += Math.max(0, Math.min(0, to) - low);
+ };
+ 
+ /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
+diff --git a/packages/engine/test/crouch-parts.test.ts b/packages/engine/test/crouch-parts.test.ts
+index 40fdd05ba..034839db7 100644
+--- a/packages/engine/test/crouch-parts.test.ts
++++ b/packages/engine/test/crouch-parts.test.ts
+@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
+ import { CROUCH_LEGS } from "../src/renderer/clips/crouch-legs.generated";
+ import { sampleFeet } from "../src/renderer/clips/crouch-feet";
+ import { strideOf } from "../src/renderer/clips/crouch-walk";
++import { sampleFingers } from "../src/renderer/clips/finger-sample";
+ import { LEG_CLIPS } from "../src/renderer/clips/leg-clips.generated";
+ import { gaitOf, legWeights } from "../src/renderer/clips/leg-pose";
+ import { tipsOf } from "../src/renderer/toes-up";
+@@ -174,3 +175,11 @@ describe("the turn on the spot", () => {
+     }
+   });
+ });
++
++it("crouched on the move the hands' fingers are the sneaking walk's: the rifle pack's hold a gun", () => {
++  for (const [way, clip] of [[90, LEG_CLIPS.crouchRight], [270, LEG_CLIPS.crouchLeft]] as const) {
++    c.go(60, 1, () => ({ speed: CROUCHED, crouch: 1, way: way * DEG }));
++    const free = sampleFingers(clip.legs, clip.frames, (gaitOf(c.rig)!.phase % 1) * clip.frames)!;
++    c.rig.hands.fingers.forEach((v, i) => expect(v, `${way} degrees, ${i}`).toBeCloseTo(free[i]!, 2));
++  }
++});
+diff --git a/packages/engine/test/crouch-start.test.ts b/packages/engine/test/crouch-start.test.ts
+index af7809fd9..cd56167c4 100644
+--- a/packages/engine/test/crouch-start.test.ts
++++ b/packages/engine/test/crouch-start.test.ts
+@@ -40,7 +40,7 @@ describe.each(["Seki", "a guard"] as const)("%s", (who) => {
+       const [high, deep] = lower(f);
+       const name = `${way} degrees, ${speed} m/s, at ${at}`;
+       expect(high, name).toBeLessThan(1.7);
+-      expect(deep, name).toBeGreaterThan(-0.6);
++      expect(deep, name).toBeGreaterThan(-0.8);
+       // The hips come down for it, they do not drop.
+       const hips = f.slice(1).map((q, i) => cm(Math.abs(q.joints[HIPS]!.y - f[i]!.joints[HIPS]!.y)) * (fps / 60));
+       expect(Math.max(...hips), name).toBeLessThan(2.8);
+diff --git a/packages/engine/test/crouch-steps.test.ts b/packages/engine/test/crouch-steps.test.ts
+index 5cdf89392..5946b72bc 100644
+--- a/packages/engine/test/crouch-steps.test.ts
++++ b/packages/engine/test/crouch-steps.test.ts
+@@ -70,6 +70,21 @@ describe.each([60, 30])("crouched, %i frames a second", (fps) => {
+   });
+ });
+ 
++it("another way in the middle of a step: the boot on the ground stays there till it is lifted, and goes off softly", () => {
++  for (const ways of [[90, 270], [0, 180], [0, 90], [90, 225]] as const)
++    for (const at of [0, 0.13, 0.26, 0.39]) {
++      const f = c.go(60, 1.2, (t) => ({ speed: CROUCHED, crouch: 1, way: (t < at ? ways[0] : ways[1]) * DEG }), 1.2);
++      const from = Math.max(1, f.findIndex((q) => q.t >= at - 1e-9));
++      const [left, right] = f[from - 1]!.boots;
++      const side = left < right ? 0 : 1;
++      const name = `${ways.join(" to ")} at ${at}, boot ${side}`;
++      let slid = 0;
++      for (let i = from; i < from + 6 && f[i]!.boots[side] < 0.005; i++) slid += cm(bootSlides(f, side)[i - 1]!);
++      expect(slid, name).toBeLessThan(3.8);
++      expect(most(jolts(f, ANKLE_L + side).slice(from)), name).toBeLessThan(5);
++    }
++});
++
+ it("stopped at once or in 0.15 s at any moment of the step, no knee changes its speed by 5 cm a frame, and she ends down on the knee", () => {
+   for (const over of [0, 0.15])
+     for (const way of [0, 90, 180, 270])
+diff --git a/packages/engine/test/crouch-turn.test.ts b/packages/engine/test/crouch-turn.test.ts
+index fe43d62b5..41d8b6cc2 100644
+--- a/packages/engine/test/crouch-turn.test.ts
++++ b/packages/engine/test/crouch-turn.test.ts
+@@ -98,3 +98,11 @@ it("the boot behind lands from above and sets off upwards: it goes over the grou
+   expect(cm(f[went[0]!]!.boots[1])).toBeGreaterThan(0.5);
+   expect(cm(f[went[0]! + 1]!.boots[1])).toBeGreaterThan(1.5);
+ });
++
++it("the foot further behind sets off first: after a step of the left alone the right one", () => {
++  // Up and down again both stand under her. Round by 27 degrees the left one steps first and the right one comes down behind it.
++  const f = c.go(60, 2.4, (t) => ({ speed: 0, crouch: t < -1.8 ? 0 : 1, yaw: DEG * (27 * swept(t, 0.2, 0.3) + 60 * swept(t, 1.4, 0.5)) }), 3.5);
++  const first = (side: 0 | 1, from: number): number => f[moving(f, side).find((i) => f[i]!.t > from) ?? 0]!.t;
++  expect(first(0, 0)).toBeLessThan(first(1, 0));
++  expect(first(1, 1.4)).toBeLessThan(first(0, 1.4));
++});

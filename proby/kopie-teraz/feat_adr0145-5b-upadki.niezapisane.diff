@@ -1,5 +1,67 @@
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index c4ef12b54..7fdd41910 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -7,8 +7,8 @@ import { putOnToes } from "../toes-up";
+ import type { BodyClip } from "./body-clip";
+ import { crouchShown } from "./crouch-clips";
+ import { type Cut, cutHere, stepCut } from "./cut-blow";
+-import { type Fall, fallFrame, fallFrom, overAt, slipAt, turnedOver } from "./death-falls";
+-import { type Ankles, type Lies, ONE_BY_ONE, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, heelDown, legsOnGround, letFeet, liesAt, seatBear, stepFeet, swingHands } from "./death-feet";
++import { type Fall, fallFrame, fallFrom, onSide, overAt, slipAt, turnedOver } from "./death-falls";
++import { type Ankles, type Lies, ONE_BY_ONE, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, liesAt, seatBear, stepFeet, swingHands } from "./death-feet";
+ import { sunkBy } from "./full-feet";
+ import { backOf, keepBack } from "./full-pose";
+ import { fullClears } from "./full-share";
+@@ -111,12 +111,12 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
+   return (f * clip.cycle) / clip.frames;
+ };
+ 
+-/** One crouched goes down at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. Not over its knees, it makes up for that again over as long as the last. */
+-const [SINKS, SINKING, CATCHES_UP] = [0.5, 0.4, 0.8] as const;
++/** One crouched goes down over its knees at the first pace of its clip's, any other way at the second, for so long (s): it is a short way, and it was on its face in a third of a second. Not over its knees, it makes up for that again over as long as the last. */
++const [SINKS, GIVES_IN, SINKING, CATCHES_UP] = [0.5, 0.75, 0.4, 0.8] as const;
+ /** Seconds into its clip a figure is, so long after its death. */
+ const clipAt = ({ fall, skip, at }: Falling, dying: number): number => {
+   if (!at) return skip + dying;
+-  const behind = (1 - SINKS) * Math.min(dying, SINKING);
++  const behind = (1 - (fall.kneels ? SINKS : GIVES_IN)) * Math.min(dying, SINKING);
+   return skip + dying - (fall.kneels ? behind : behind * (1 - Math.min(1, Math.max(0, dying - SINKING) / CATCHES_UP)));
+ };
+ 
+@@ -228,6 +228,8 @@ const endOf = (rig: CharacterRig, falling: Falling): Lies => {
+ 
+ /** How high the feet go over the ground while a fall is shortened, by `SHORTER` (m) and more. */
+ const [SLIPS_OVER, SHORTER] = [0.05, 0.2];
++/** How high they go as one crouched falls (m). */
++const LETS_OVER = 0.065;
+ 
+ /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
+ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+@@ -255,14 +257,18 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (died) rig.body.position.y -= Math.max(0, hipsAt(rig) - died.hips);
+   if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
+   if (cut && cut.w > 0) stepCut(rig, cut, dt);
+-  // One crouched is down before a foot could step.
+-  const steps = !died ? [0, 0] : died.crouched ? letFeet(rig, died.stood, feet, rig.dying) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
++  // One crouched is down before a foot could step: but for the knee it goes down over, both are off the ground while the pose it died in goes.
++  const lets = LETS_OVER * 4 * (cut?.w ?? 0) * (1 - (cut?.w ?? 0));
++  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
+   // Down over its knees it slips on them.
+   const slips = kneels ? 0 : SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
+   if (lies) bearOnGround(rig, lies, aside ? seatBear(rig) : died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig), kneels);
+   if (died?.crouched && dt > 0) giveWay(rig, died.last, dt);
+   legsOnGround(rig, 1, [Math.max(slips, steps[0]!), Math.max(slips, steps[1]!)], kneels);
+-  if (aside) heelDown(rig, seatBear(rig));
++  if (aside) {
++    heelDown(rig, seatBear(rig));
++    handsUp(rig, onSide(rotationOf(rig.body)));
++  }
+   if (died) keepBack(rig, died.back, 1 - smooth(rig.dying / FROM_HERE));
+   // Out of the thigh that comes ahead past a hand swinging back (G-2160): it has the arms while the pose it died in
+   // goes, then lets them go; at once, a hand went 17 cm in a frame.
 diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
-index 5057d6859..3bd22a84d 100644
+index 5057d6859..c27f29b9c 100644
 --- a/packages/engine/src/renderer/clips/death-feet.ts
 +++ b/packages/engine/src/renderer/clips/death-feet.ts
 @@ -106,7 +106,7 @@ export const heelDown = (rig: CharacterRig, w: number): void => {
@@ -11,3 +73,91 @@ index 5057d6859..3bd22a84d 100644
  /** What was shown of one crouched in the last frame of its fall: how high its hips were (m), and the turns of its arms and elbows. */
  export interface LastShown {
    hips: number;
+@@ -135,6 +135,25 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
+   last.arms = now;
+ };
+ 
++/** The wrist of one on its side is so high over the ground (m): the hand under it lies on it, not in it. */
++const HAND = 0.07;
++/** Turns an arm up about its shoulder until its wrist is, `w` of the way. */
++export const handsUp = (rig: CharacterRig, w: number): void => {
++  if (!rig.reach || w <= 0) return;
++  const { upper, fore, shoulderL, shoulderR } = rig.reach;
++  const turn = rotationOf(rig.body);
++  for (const [arm, elbow, shoulder] of [[rig.armL, rig.elbowL, shoulderL], [rig.armR, rig.elbowR, shoulderR]] as const) {
++    const own = rotationOf(arm).clone();
++    const way = new Vector3(0, -fore, 0).applyRotationQuaternion(rotationOf(elbow)).addInPlaceFromFloats(0, -upper, 0).applyRotationQuaternion(turn.multiply(own));
++    const from = rig.body.position.y + shoulder.applyRotationQuaternion(turn).y;
++    const short = HAND - from - way.y;
++    if (short <= 0) continue;
++    const to = new Vector3(way.x, Math.min(way.length() * 0.99, way.y + short), way.z);
++    const up = Quaternion.FromUnitVectorsToRef(way.normalizeToNew(), to.normalize(), new Quaternion());
++    turnTowards(arm, Quaternion.Inverse(turn).multiply(up).multiply(turn).multiply(own), w);
++  }
++};
++
+ /** Getting up or falling, the hands or the back hold the figure while its hips are under the first share of their standing height, and the feet alone over the second. */
+ const CARRIED = { hands: 0.7, feet: 0.9 } as const;
+ 
+diff --git a/packages/engine/src/renderer/clips/lying-lift.generated.ts b/packages/engine/src/renderer/clips/lying-lift.generated.ts
+index d5e0179b2..ee41221d8 100644
+--- a/packages/engine/src/renderer/clips/lying-lift.generated.ts
++++ b/packages/engine/src/renderer/clips/lying-lift.generated.ts
+@@ -1,40 +1,40 @@
+ /** Millimetres each figure of the manifest is raised lying each of `LYING_WAYS`: written by `LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts`. */
+ export const LYING_LIFTS: Readonly<Record<string, readonly number[]>> = {
+   heroine: [26, 13, 34, 20, -6, 75, 9, 125, 13, 29],
+-  ganger: [0, 13, 0, 17, -54, 130, 0, 140, 0, 0],
++  ganger: [0, 13, 0, 17, -54, 130, 8, 140, 0, 0],
+   fixer: [0, 7, 0, 2, -87, 128, 0, 154, 0, 0],
+-  ripperdoc: [0, 16, 0, 30, -29, 138, 0, 139, 0, 6],
+-  kaito: [0, 36, 0, 0, -37, 190, -3, 164, 0, 0],
+-  kurosawa: [19, 38, 0, 33, 17, 187, 0, 196, 0, 31],
+-  mori: [0, 85, 0, 43, -29, 160, 19, 182, 29, 29],
++  ripperdoc: [0, 16, 0, 30, -29, 138, 8, 139, 0, 6],
++  kaito: [0, 36, 0, 0, -37, 190, 3, 164, 0, 0],
++  kurosawa: [19, 38, 0, 33, 17, 187, 9, 196, 0, 31],
++  mori: [0, 85, 0, 43, -29, 160, 46, 182, 29, 29],
+   ume: [0, -13, 0, 44, -23, 104, 0, 140, 0, 0],
+   hana: [8, 0, 0, 6, -5, 108, -9, 123, 0, 12],
+-  genzo: [0, 63, 0, 45, -3, 218, 0, 202, 48, 14],
++  genzo: [0, 63, 0, 45, -3, 218, 25, 202, 48, 14],
+   ren: [0, 28, 0, 0, -38, 168, -3, 154, 0, 0],
+   fumiko: [0, 0, 0, 13, -11, 86, 0, 96, 0, 0],
+-  kenta: [0, 38, 0, 28, -30, 169, 0, 142, 0, 0],
+-  goro: [0, 63, 0, 35, -15, 205, 0, 200, 65, 13],
++  kenta: [0, 38, 0, 28, -30, 169, 9, 142, 0, 0],
++  goro: [0, 63, 0, 35, -15, 205, 24, 200, 65, 13],
+   oyaji: [0, 0, 0, 0, -38, 191, -14, 180, 0, 0],
+   sachiko: [0, 0, 0, 59, 0, 111, 0, 136, 0, 0],
+-  tetsu: [0, 43, 0, 15, -29, 179, 0, 148, 0, 8],
+-  hideo: [0, 36, 0, 0, -37, 190, -3, 164, 0, 0],
++  tetsu: [0, 43, 0, 15, -29, 179, 11, 148, 0, 8],
++  hideo: [0, 36, 0, 0, -37, 190, 3, 164, 0, 0],
+   mei: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+   sabu: [-4, 0, 0, 6, -44, 176, -5, 177, 15, 13],
+   hina: [0, -26, 0, 8, -26, -2, 0, 27, 0, 0],
+   takumi: [0, 34, 0, 0, -37, 184, -3, 161, 0, 0],
+-  shiro: [0, 28, 0, 16, -30, 157, 0, 136, 0, 0],
+-  tomo: [0, 61, 0, 22, -9, 233, 0, 194, 0, 10],
+-  nobu: [0, 44, 0, 22, -25, 178, 0, 198, 20, 8],
++  shiro: [0, 28, 0, 16, -30, 157, 6, 136, 0, 0],
++  tomo: [0, 61, 0, 22, -9, 233, 27, 194, 0, 10],
++  nobu: [0, 44, 0, 22, -25, 178, 10, 198, 20, 8],
+   koji: [0, 10, 0, 3, -40, 130, -2, 131, 0, 0],
+-  daigo: [0, 40, 0, 28, -29, 173, 0, 145, 0, 6],
++  daigo: [0, 40, 0, 28, -29, 173, 10, 145, 0, 6],
+   riko: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+   kiku: [0, 0, 0, 61, -5, 95, 0, 135, 0, 0],
+   akane: [0, 0, 0, 13, -11, 82, 0, 93, 0, 0],
+-  barman: [0, 38, 0, 28, -30, 169, 0, 142, 0, 0],
++  barman: [0, 38, 0, 28, -30, 169, 9, 142, 0, 0],
+   "koi-regular-1": [0, 34, 0, 0, -37, 184, -3, 161, 0, 0],
+   "koi-regular-2": [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+-  salaryman: [0, 33, 0, 16, -30, 161, 0, 139, 0, 0],
+-  "gull-guard": [0, 43, 0, 15, -29, 179, 0, 148, 0, 8],
++  salaryman: [0, 33, 0, 16, -30, 161, 7, 139, 0, 0],
++  "gull-guard": [0, 43, 0, 15, -29, 179, 11, 148, 0, 8],
+   mika: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
+   setsuko: [0, -15, 0, 41, -25, 92, 0, 119, 0, 0],
+   nao: [0, -22, 0, 8, -24, 0, 0, 32, 0, 0],
