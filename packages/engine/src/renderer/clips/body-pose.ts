@@ -324,10 +324,12 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
   // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
   stepRound(rig, dt, kneelShown(rig) * left);
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
-  const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
-  if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
+  const stands = left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  const low = Math.min(1, 2 * crouchShown(rig)) * stands;
+  const up = low > 0 ? Math.max(0, footUnder(rig)) * low : 0;
+  rig.body.position.y += up;
   // Under way, the hips and the boots are as high as the walk has them (`crouch-tread.ts`).
-  treadCrouched(rig, dt, goesOver(rig) ? 0 : low, kneelShown(rig));
+  treadCrouched(rig, dt, goesOver(rig) || low <= 0 ? 0 : stands, kneelShown(rig), up, c);
   if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
   return x;
 };

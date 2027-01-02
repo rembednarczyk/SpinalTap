@@ -1,3 +1,4 @@
+import type { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { CROUCH_LEGS } from "./crouch-legs.generated";
 import { crouchWeights } from "./crouch-walk";
@@ -101,16 +102,28 @@ export const sampleFeet = (heading: number, phase: number): CrouchFeet => {
 /** What a figure's legs were last laid from of the crouched walk. */
 export interface Tread {
   feet: CrouchFeet;
-  /** How much of the pose the walk has (0..1), and how much of its boots' tip is left: it goes away over some frames, not at once (`treadCrouched`). */
+  /** How much of the pose the clips have (0..1), and how much of its boots' tip is left: it goes away over some frames, not at once (`treadCrouched`). */
   w: number;
   tipped: number;
+  /** The way down into the crouched walk or up out of it; null in it. */
+  over: Over | null;
+}
+type LegTurns = readonly (readonly [Quaternion, Quaternion])[];
+/** Between the walk of one upright and the crouched one. */
+export interface Over {
+  /** How much of the legs is the crouched walk's (0..1), and how far down the crouch is without it. */
+  readonly low: number;
+  readonly rest: number;
+  /** The thighs' and the knees' turns without it and with nothing else, the left's and the right's. */
+  readonly legs: LegTurns;
+  readonly walk: LegTurns;
 }
 const treads = new WeakMap<CharacterRig, Tread>();
 export const treadOf = (rig: CharacterRig): Tread | undefined => treads.get(rig);
 
-/** The walk the legs were laid from this frame, `w` of it. */
-export const setTread = (rig: CharacterRig, feet: CrouchFeet, w: number): void => {
+/** The walk the legs were laid from this frame, `w` of the clips. */
+export const setTread = (rig: CharacterRig, feet: CrouchFeet, w: number, over: Over | null): void => {
   const s = treads.get(rig);
-  if (s) [s.feet, s.w] = [feet, w];
-  else treads.set(rig, { feet, w, tipped: 0 });
+  if (s) [s.feet, s.w, s.over] = [feet, w, over];
+  else treads.set(rig, { feet, w, tipped: 0, over });
 };

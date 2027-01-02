@@ -193,6 +193,24 @@ const aheadOf = (by: number): void => {
 const turnedBy = (from: Vector3, to: Vector3, q: Quaternion): void => {
   Quaternion.FromUnitVectorsToRef(from, to, turned).multiplyToRef(q, q);
 };
+/** Square to `line` into `to`, `bends` round it (radians) from ahead to the right. */
+const towards = (bends: number, line: Vector3, to: Vector3): void => {
+  const [c, s] = [Math.cos(bends), Math.sin(bends)];
+  const z = Math.hypot(line.x, line.y) || 1;
+  // Ahead off the line, and across the two.
+  to.set((-line.x * line.z * c) / z - (line.y * s) / z, (-line.y * line.z * c) / z + (line.x * s) / z, z * c);
+};
+/** Which way a knee is bent off the line from its hip to its ankle, 0 ahead, +π/2 to the right (radians), and how far (m). */
+export const kneeBends = (rig: CharacterRig, side: 0 | 1): { readonly way: number; readonly far: number } => {
+  const [thigh] = legsOf(rig)[side];
+  const at = new Vector3(0, -solesOf(rig).feet[side].thigh, 0).applyRotationQuaternionInPlace(rotationOf(thigh)).applyRotationQuaternionInPlace(rotationOf(rig.body));
+  const line = ankleOf(rig, side).subtractInPlace(hipOf(rig, side, new Vector3())).normalize();
+  const [ahead, right] = [new Vector3(), new Vector3()];
+  towards(0, line, ahead);
+  towards(Math.PI / 2, line, right);
+  const [x, z] = [Vector3.Dot(at, right), Vector3.Dot(at, ahead)];
+  return { way: Math.atan2(x, z), far: Math.hypot(x, z) };
+};
 const turnTo = (node: CharacterRig["body"], q: Quaternion): void => {
   if (node.rotationQuaternion) node.rotationQuaternion.copyFrom(q);
   else node.rotation.copyFrom(q.toEulerAngles());
@@ -203,7 +221,7 @@ const turnTo = (node: CharacterRig["body"], q: Quaternion): void => {
  * knee stays on its side. A leg too short for it is straight. `stride`: the ankle goes a stride, not a few
  * centimetres, as much of one as is left (0..1), so the leg swings there whole before it bends, or a knee bent ahead of a leg behind ends up behind one ahead.
  */
-export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride = 0): void => {
+export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride = 0, bends?: number): void => {
   const thigh = side === 0 ? rig.legL : rig.legR;
   const knee = side === 0 ? rig.kneeL : rig.kneeR;
   const { thigh: long, shin: hangs } = solesOf(rig).feet[side];
@@ -219,6 +237,7 @@ export const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3, stride = 
   const far = Math.min(along.length(), (long + low) * 0.9999);
   along.normalize();
   out.copyFrom(k);
+  if (bends !== undefined) towards(bends, along, out);
   if (from) out.applyRotationQuaternionInPlace(Quaternion.FromUnitVectorsToRef(from, along, turned));
   along.scaleAndAddToRef(-Vector3.Dot(out, along), out);
   // Nearly straight, it has no side to speak of: ahead, as one quite straight.
