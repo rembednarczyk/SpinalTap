@@ -145,7 +145,11 @@ const carryOf = ({ fall: { clip, mirror }, skip, at }: Falling, leg: number): { 
 };
 
 /** Lying, the hips are as high as a clip has them on any legs (`hipsOver`); over the second share of their standing height they are as high as the figure's own legs carry them. */
-const CARRIES = { lying: 0.25, own: 0.5 } as const;
+const CARRIES = { lying: 0.3, own: 0.5 } as const;
+/** Down on its face it lies on its chin (radians the head goes back): a stooped back had the head of an old one 7 cm in the ground. */
+const CHIN = 0.3;
+/** The trunk lies under the first cosine of its lean, and over the second it is up. */
+const SITS = { lying: 0.3, up: 0.6 } as const;
 
 /** Seconds from the death to the last frame of the rig's death clip, the pose it died in gone (shorter than the linger: nothing has sunk yet). */
 export const deathClipEnd = (rig: CharacterRig): number => {
@@ -182,10 +186,13 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { 
   b.position.copyFrom(carry.subtract(up));
   const carried = smooth((high / stand - CARRIES.lying) / (CARRIES.own - CARRIES.lying));
   // The model's own hips are where the clip has them, not the rig's under them: leaning, they were 10 cm further on, and a kneeling leg bent after its foot.
+  // Sitting down to the ground as well: with its trunk still up, one hit from the front hung 30 cm over it for a fifth of a second.
   const above = (stands - stand) / stand;
-  b.position.addInPlaceFromFloats(-carried * above * up.x, carried * (hipsOver(f.hips.y, stands) - high - above * up.y), -carried * above * up.z);
+  const sits = Math.max(carried, smooth((up.y / stand - SITS.lying) / (SITS.up - SITS.lying)));
+  b.position.addInPlaceFromFloats(-above * up.x, carried * (hipsOver(f.hips.y, stands) - high) - sits * above * up.y, -above * up.z);
   raiseLying(rig, fall.lies);
-  rig.head.rotation.copyFrom(f.head.toEulerAngles());
+  const face = fall.kneels ? Quaternion.RotationAxis(Vector3.RightReadOnly, -CHIN * (1 - carried)) : Quaternion.Identity();
+  rig.head.rotation.copyFrom(f.head.multiply(face).toEulerAngles());
   const unlean = Quaternion.Inverse(f.chest);
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
