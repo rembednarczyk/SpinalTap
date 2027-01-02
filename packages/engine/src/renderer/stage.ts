@@ -1,5 +1,7 @@
 import { Color4, Engine, GlowLayer, Scene } from "../babylon";
+import type { FewerPixels } from "../npr/fewer-pixels";
 import type { RenderQuality } from "../npr/quality";
+import { LargerCanvas } from "./canvas-size";
 import { dropLateCompiles } from "./effect-sources";
 import { GpuPacer } from "./gpu-pacer";
 
@@ -14,6 +16,8 @@ export interface StageOptions {
    * "medium" keeps the line art and adds the wet-asphalt probe at a smaller size (ADR-0036).
    */
   readonly quality?: RenderQuality;
+  /** The trial of fewer pixels (ADR-0079 K2, `?piksele=`); all of them without it. */
+  readonly pixels?: FewerPixels;
 }
 
 /** Most device pixels per CSS pixel the low preset renders: sharp on phones, still cheap. */
@@ -60,6 +64,8 @@ export class Stage {
   readonly glow: GlowLayer;
   /** Draw a frame only when `pacer.canDraw`, then call `pacer.drawn()` (G-029). */
   readonly pacer: GpuPacer;
+  /** The canvas of a picture drawn up to it (`?piksele=…,skala`), else null: the picture is the canvas. */
+  readonly larger: LargerCanvas | null;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -70,6 +76,8 @@ export class Stage {
     this.engine = new Engine(canvas, !low, { preserveDrawingBuffer: true, stencil: true, antialias: !low }, true);
     // Phones report device pixel ratios of 2-3; cap the render resolution on low quality.
     if (low) this.engine.setHardwareScalingLevel(lowQualityScaling(window.devicePixelRatio));
+    if (options.pixels) this.setRenderResolution(1);
+    this.larger = options.pixels?.way === "upscale" ? new LargerCanvas(this.engine, 1 / Math.sqrt(options.pixels.share)) : null;
     this.scene = new Scene(this.engine);
     this.scene.clearColor = new Color4(0.06, 0.09, 0.12, 1);
     this.scene.skipPointerMovePicking = true;
@@ -86,11 +94,18 @@ export class Stage {
    * drawing buffer and the post-processes follow it on their next frame (High's sharpening too).
    */
   setRenderResolution(share: number): void {
-    const level = renderScaling(this.options.quality, window.devicePixelRatio, share);
+    // The trial's share is of the pixels, the slider's of the picture's sides.
+    const level = renderScaling(this.options.quality, window.devicePixelRatio, share) / Math.sqrt(this.options.pixels?.share ?? 1);
     if (Math.abs(level - this.engine.getHardwareScalingLevel()) < 1e-6) return;
     this.engine.setHardwareScalingLevel(level);
     this.engine.resize();
   }
+
+  /** `draw` has the whole canvas and no passes of the game's (the character menu). */
+  readonly wholeCanvas = (draw: () => void): void => {
+    if (this.larger) this.larger.whole(draw);
+    else draw();
+  };
 
   dispose(): void {
     this.scene.dispose();
