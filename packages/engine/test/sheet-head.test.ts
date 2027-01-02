@@ -119,8 +119,10 @@ describe("a file's heads", () => {
     }
     return container;
   };
+  const MOUTH = "F00_000_00_FaceMouth_00_FACE";
+  const bytes = (t: unknown) => (t as { getInternalTexture(): { _bufferView: Uint8Array } }).getInternalTexture()._bufferView;
   const [FACE, BODY, HAIR] = ["F00_000_00_Face_00_SKIN", "F00_001_01_Body_00_SKIN", "F00_000_Hair_00_HAIR_01"];
-  const head = [{ name: "face", material: FACE, y: 1.5, z: 0.05, wide: 0.05 }, { name: "ears", material: FACE, y: 1.5, z: 0.04, wide: 0.06 }, { name: "hair", material: HAIR, y: 1.52, z: 0.01, wide: 0.05 }, { name: "lock", material: HAIR, y: 1.53, z: 0.06, wide: 0.02 }];
+  const head = [{ name: "face", material: FACE, y: 1.5, z: 0.05, wide: 0.05 }, { name: "ears", material: FACE, y: 1.5, z: 0.04, wide: 0.06 }, { name: "hair", material: HAIR, y: 1.52, z: -0.05, wide: 0.05 }, { name: "lock", material: HAIR, y: 1.53, z: 0.06, wide: 0.02 }];
 
   it("have one map for all the parts of a material, the first part's, and none where nothing is shaded", () => {
     const container = fileOf([...head, { name: "neck", material: BODY, y: 1.42, z: 0.03, wide: 0.04 }, { name: "hands", material: BODY, y: 1, z: 0, wide: 0.04 }, { name: "feet", material: "F00_001_01_Feet_00_SKIN", y: 0.2, z: 0, wide: 0.04 }]);
@@ -133,6 +135,15 @@ describe("a file's heads", () => {
     expect(new Set(shades.values()).size).toBe(2);
   });
 
+  it("have the lips' line in the face's map where a mouth begins, and none without one", () => {
+    const drawn = (parts: typeof head) => {
+      const container = fileOf(parts);
+      return bytes(fringeShades(container).get(container.meshes[0]!)).includes(0);
+    };
+    // The mouth's upper side is the face's lower one.
+    expect([drawn(head), drawn([...head, { name: "mouth", material: MOUTH, y: 1.4, z: 0.05, wide: 0.05 }])]).toEqual([false, true]);
+  });
+
   it("take the egg's normals part by part: the same over the same corners, its own over others", () => {
     const container = fileOf([...head, { ...head[3]!, name: "lock again" }, { ...head[3]!, name: "far lock", y: 1.45 }]);
     const own = container.meshes.find((m) => m.name === "lock again")!;
@@ -140,6 +151,11 @@ describe("a file's heads", () => {
     roundHeads(container);
     const normals = (name: string) => Array.from(container.meshes.find((m) => m.name === name)!.getVerticesData(VertexBuffer.NormalKind)!);
     expect(normals("lock again")).toEqual(normals("lock"));
+    // Worked out once: a hairstyle of fifty parts took half a second.
+    const buffer = (name: string) => container.meshes.find((m) => m.name === name)!.getVertexBuffer(VertexBuffer.NormalKind)!.getData();
+    expect(buffer("lock again")).toBe(buffer("lock"));
+    const [face, ears] = ["face", "ears"].map((name) => container.meshes.find((m) => m.name === name)!).map((m) => ({ at: m.getVerticesData(VertexBuffer.PositionKind)!, faces: m.getIndices()! }));
+    expect(normals("face")).toEqual(Array.from(headNormals(face!.at, [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], headForm([face!, ears!], 1), "face")));
     expect(normals("far lock")).not.toEqual(normals("lock"));
     // The lock is a fifth of a face wide, so its sides turn apart by less than the hair's behind it.
     expect(normals("lock")[0]!).toBeLessThan(0);
