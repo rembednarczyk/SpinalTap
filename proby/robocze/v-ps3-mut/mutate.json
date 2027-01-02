@@ -1,0 +1,221 @@
+{
+ "spec": "../v-ps3-mut.json",
+ "ref": "HEAD",
+ "sha": "0b03101e6f60692b379fa331b1d15448ab1fb7a3",
+ "baseline": {
+  "files": 2,
+  "tests": 34,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zapas własny także dla cienia miasta",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of the city dim a figure and lay no patch on it, and its own falls as the shade: AssertionError: expected 1 to be less than 0.97"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "8c0a6554197e5ce5"
+  },
+  {
+   "name": "rozmiar mapy na stałe z komputera",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "b2cd5a9537ae4aa0"
+  },
+  {
+   "name": "druga rozmyta mapa pominięta",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "44ae793c27f08d23"
+  },
+  {
+   "name": "obraz poświaty przesunięty",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "de54f8421e2528c8"
+  },
+  {
+   "name": "zapas liczony po odczycie cienia",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of its own is not the surface's that the sun falls on flat, and is of what stands a hand's width off it: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "3e5be2e5770f5aaf"
+  },
+  {
+   "name": "glębokość światła bez odwrotności",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure is none of a sign behind it, and all of one before it: AssertionError: expected [ 1, 1, 1 ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts"
+   ],
+   "key": "5b63c36f900194ea"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "weryfikacja postacie-swiatlo, runda 2",
+  "mutacje": [
+   {
+    "nazwa": "zapas własny także dla cienia miasta",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "vec2(step(d, texture2D(shadowSampler",
+    "zamiana": "vec2(step(d - ownBias, texture2D(shadowSampler",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "rozmiar mapy na stałe z komputera",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "* shadowParams.y * length(along)",
+    "zamiana": "* 0.00048828125 * length(along)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "druga rozmyta mapa pominięta",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "texture2D(textureSampler, vUV) + texture2D(textureSampler2, vUV)",
+    "zamiana": "texture2D(textureSampler, vUV) * 2.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "obraz poświaty przesunięty",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "position * 0.5 + 0.5;",
+    "zamiana": "position * 0.5 + 0.4;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas liczony po odczycie cienia",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "  ownBias = ownBiasAt(dot(n, sun));\n  vec2 thrown = moonShadow();",
+    "zamiana": "  vec2 thrown = moonShadow();\n  ownBias = ownBiasAt(dot(n, sun));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "glębokość światła bez odwrotności",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "1.0 / gl_FragCoord.w);",
+    "zamiana": "gl_FragCoord.w);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts"
+    ]
+   }
+  ]
+ }
+}

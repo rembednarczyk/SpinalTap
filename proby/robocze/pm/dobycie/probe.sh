@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/dobycie; P=/tmp/claude-0/s/999399459739/scratchpad/pm/dobycie; rm -f $P/probe.txt
+cp $P/probe.test.ts packages/engine/test/zz-probe.test.ts; VITEST_MAX_WORKERS=1 timeout 110 pnpm exec vitest run packages/engine/test/zz-probe.test.ts 2>&1 | grep -E "Error|❯ packages|Tests " | head -12 | cut -c1-170; rm packages/engine/test/zz-probe.test.ts; cut -c1-170 $P/probe.txt
