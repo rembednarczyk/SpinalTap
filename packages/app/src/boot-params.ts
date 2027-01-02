@@ -1,4 +1,5 @@
 import { type WeatherId, weatherIdOf } from "@seki/core";
+import type { FewerPixels } from "@seki/engine";
 import type { CharacterTextures } from "@seki/ui";
 
 const TIERS = ["low", "medium", "high"] as const;
@@ -57,6 +58,11 @@ export interface BootParams {
   readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean; readonly neons: boolean; readonly wet: boolean; readonly figures: boolean } | null;
   /** The characters in flat patches of light and shade as on an animator's sheet (ADR-0142), as `?shading=sheet` says too; `?shading=dawne`: in the shading from before. */
   readonly sheetShading: boolean;
+  /**
+   * `?piksele=1|0.85|0.7[,skala|,zwykle]`: that share of today's number of pixels (ADR-0079 K2), drawn up to today's size
+   * along the edges, or stretched by the browser as with the slider, to compare with. Null: the player's picture.
+   */
+  readonly pixels: FewerPixels | null;
   /**
    * `?tekstury=ktx2|zwykle`: the characters' textures, compressed in the graphics card or as they are (ADR-0076); wins over
    * the saved setting. The crowd trial without it takes them as they are, so its measurements compare whatever is saved.
@@ -147,6 +153,18 @@ const costOf = (value: string | null, step: string | null): CityCostParams | nul
   return run && { run, off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 };
 };
 
+const PIXEL_SHARES = ["1", "0.85", "0.7"] as const;
+/** The ways of `?piksele=`, by their word in the address. */
+export const PIXEL_WAYS = { skala: "upscale", zwykle: "plain" } as const;
+
+/** Null for an unknown share or way: a mistyped one must not pass for another. */
+const pixelsOf = (value: string | null): FewerPixels | null => {
+  const [first, word = "skala", ...rest] = value?.split(",") ?? [];
+  const share = oneOf(PIXEL_SHARES, first ?? null);
+  const way = oneOf(Object.keys(PIXEL_WAYS) as (keyof typeof PIXEL_WAYS)[], word);
+  return share && way && rest.length === 0 ? { share: Number(share), way: PIXEL_WAYS[way] } : null;
+};
+
 const TRIAL_SEED = 3;
 
 /** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
@@ -175,6 +193,7 @@ export const bootParams = (search: string): BootParams => {
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
     look: lookOf(params.get("look")),
     sheetShading: params.get("shading") !== "dawne",
+    pixels: reference ? null : pixelsOf(params.get("piksele")),
     textures: texturesOf(params.get("tekstury")) ?? (crowdTrial ? "standard" : null),
     crowdTrial,
     cost,

@@ -12,7 +12,7 @@ import { browserClock } from "./browser-clock";
 import type { DebugApi } from "./debug-api";
 import { createFrameLog, wireDebug } from "./debug-wiring";
 import { GameSession } from "./game-session";
-import { drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
+import { drawMenu, drawPicture, gameLoop, hearWorld, moveWorld } from "./game-frame";
 import { runFrames } from "./game-stop";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
@@ -80,7 +80,7 @@ const saved = reference ? deviceDefaults : loadSettings(storage, deviceDefaults)
 const settings = settingsInForce(boot, saved);
 const quality = settings.quality;
 const renderQuality = quality;
-const stage = new Stage(canvas, { reference, quality: renderQuality });
+const stage = new Stage(canvas, { reference, quality: renderQuality, ...(boot.pixels ? { pixels: boot.pixels } : {}) });
 const renderer = new BabylonRenderer(stage, gameRendererOptions(boot, document.baseURI));
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
@@ -223,10 +223,7 @@ const loop = gameLoop(browserClock, session, {
     if (!session.running) hearWorld(audio, session, renderer);
     // The menu covers the game, which stays frozen: draw only the preview (and the menu colour).
     if (session.characterScreenOpen) {
-      // The preview waits for the GPU as the game does (G-029, G-031): it redraws every frame.
-      if (!stage.pacer.canDraw) return;
-      preview.render(stage.engine.getDeltaTime() / 1000);
-      stage.pacer.drawn();
+      drawMenu(stage, preview);
       return;
     }
     renderer.effects.setScanning(ui.getState().scanning);
