@@ -10,8 +10,8 @@ import { LYING_LIFTS } from "./lying-lift.generated";
  * the manifest and each way it lies; the skirts and the hair, which hang by their own springs, are left out.
  */
 
-/** Killed from the front, from behind and in the head; knocked out onto the chest; killed or knocked out down on its back from a knockdown; and on the way up, woken off its chest and after a knockdown (G-2211). */
-export const LYING_WAYS = ["front", "back", "head", "prone", "down", "woken", "knocked"] as const;
+/** Killed from the front, from behind and in the head; knocked out onto the chest; killed or knocked out down on its back from a knockdown; killed in the head from behind, from a side and crouched (ADR-0145 stage 5b); and on the way up, woken off its chest and after a knockdown (G-2211). */
+export const LYING_WAYS = ["front", "back", "head", "prone", "down", "headBack", "side", "crouch", "woken", "knocked"] as const;
 export type LyingWay = (typeof LYING_WAYS)[number];
 
 /**

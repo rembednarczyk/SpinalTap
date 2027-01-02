@@ -17,8 +17,12 @@ const FEET = { flat: 0.75, stiff: 0.45 } as const;
 
 const uprightOf = (rig: CharacterRig): number => Math.min(1, Math.max(0, (hipsAt(rig) / rig.legL.position.y - FEET.stiff) / (FEET.flat - FEET.stiff)));
 
-/** Brings each shin and boot up out of the ground, as far as it has to; `w` of the way from how the poses under the clip had the feet. */
-export const legsOnGround = (rig: CharacterRig, w = 1): void => {
+/** How high each boot is at the least (m). */
+export type Over = readonly [number, number];
+const DOWN: Over = [0, 0];
+
+/** Brings each shin and boot up out of the ground, as far as it has to, or as high as `over` has it; `w` of the way from how the poses under the clip had the feet. */
+export const legsOnGround = (rig: CharacterRig, w = 1, over = DOWN): void => {
   const upright = uprightOf(rig);
   const [left, right] = toesUp(rig);
   turnToes(rig, 0, 0);
@@ -27,7 +31,7 @@ export const legsOnGround = (rig: CharacterRig, w = 1): void => {
   turnToes(rig, left + (l - left) * w, right + (r - right) * w);
   for (const side of [0, 1] as const) {
     const { ankle, boot, lies } = legOver(rig, side);
-    const under = Math.max(CALF * lies - ankle, -boot);
+    const under = Math.max(CALF * lies - ankle, over[side] - boot);
     if (under > 0) moveAnkle(rig, side, new Vector3(0, under * w, 0));
   }
 };

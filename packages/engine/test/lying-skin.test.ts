@@ -30,20 +30,20 @@ type Dressed = Awaited<ReturnType<typeof s.dressed>>;
 /** The ways of the lifts one lies still in; in the others it is getting up. */
 type Lying = Exclude<LyingWay, Rise>;
 const LIES = LYING_WAYS.filter((way): way is Lying => !(RISES as readonly string[]).includes(way));
-const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true] } as const;
+const HITS = { front: [0.3, false], back: [-0.3, false], head: [0.3, true], headBack: [-0.3, true], side: [0, false], crouch: [-0.3, false] } as const;
 /** `cast` lying `way`, once it is still. */
 const lying = async (cast: string, way: Lying): Promise<Dressed> => {
   const d = await s.dressed(cast);
-  s.go(d, {}, 10);
+  s.go(d, way === "crouch" ? { with: { crouch: 1 } } : {}, way === "crouch" ? 30 : 10);
   if (way === "down") {
     startStagger(d.rig, MELEE_KNOCKDOWN);
     s.go(d, {}, 45);
   } else if (way !== "prone") {
     const { x, z } = d.rig.root.position;
     const [ahead, head] = HITS[way];
-    noteHit(d.rig, { x, y: head ? 1.6 : 1.2, z: z + ahead }, head);
+    noteHit(d.rig, { x: way === "side" ? x + 0.3 : x, y: head ? 1.6 : 1.2, z: z + ahead }, head);
   }
-  s.go(d, { with: { unconscious: true, ...(way === "prone" ? {} : { dead: true }) } }, 80);
+  s.go(d, { with: { unconscious: true, ...(way === "prone" ? {} : { dead: true }) } }, way === "headBack" || way === "side" ? 115 : 80);
   return d;
 };
 

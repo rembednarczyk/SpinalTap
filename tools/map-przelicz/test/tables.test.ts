@@ -10,6 +10,7 @@ const REPO = resolve(import.meta.dirname, "../../..");
 /** The generated modules no step of `BAKE_STEPS` writes, each with the command that does. */
 const NOT_BAKED: Readonly<Record<string, string>> = {
   "packages/engine/src/renderer/clips/body-clips.generated.ts": "tools/animations/src/import.ts",
+  "packages/engine/src/renderer/clips/death-clips.generated.ts": "tools/animations/src/import.ts",
   "packages/engine/src/renderer/clips/full-clips.generated.ts": "tools/animations/src/import.ts",
   "packages/engine/src/renderer/clips/finger-clips.generated.ts": "tools/animations/src/import.ts",
   "packages/engine/src/renderer/clips/leg-clips.generated.ts": "tools/animations/src/import.ts",

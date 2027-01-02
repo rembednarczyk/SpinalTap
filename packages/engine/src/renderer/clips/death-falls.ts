@@ -1,0 +1,74 @@
+import type { Vec3 } from "@seki/core";
+import { Vector3 } from "../../babylon";
+import type { CharacterRig } from "../character-rig";
+import type { BodyClip } from "./body-clip";
+import { BODY_CLIPS } from "./body-clips.generated";
+import { DEATH_CLIPS } from "./death-clips.generated";
+import { smooth } from "./lay-frame";
+import type { LyingWay } from "./lying-lift";
+
+/*
+ * The falls of the death clips (ADR-0090, ADR-0145 stage 5b), one for each way a hit throws a body: from the front on its
+ * back, from behind on its face, from a side over to the other, in the head from the front on its back and from behind onto
+ * its face over the knees; of one crouched, onto its face from the knee. Each also turned left for right.
+ */
+
+export const FALL_WAYS = ["front", "back", "head", "headBack", "side", "crouch"] as const;
+export type FallWay = (typeof FALL_WAYS)[number];
+
+export interface Fall {
+  readonly way: FallWay;
+  readonly clip: BodyClip;
+  /** Left for right. */
+  readonly mirror: boolean;
+  readonly lies: LyingWay;
+  /**
+   * From when to when (seconds of the clip) its carry along the ground is shortened (`DEATH_CARRY`): while the body comes
+   * down and the legs fly up after it, and nothing stands on the feet. Shortened the whole way through, as far as the
+   * hips had gone, the feet slid under it from the first step on (G-1153).
+   */
+  readonly slips: readonly [number, number];
+  /** Seconds into the clip it goes down from, for one already low: the crouched one's first comes up off the knee. */
+  readonly downFrom: number;
+}
+
+const CLIPS: Readonly<Record<FallWay, Omit<Fall, "way" | "mirror" | "downFrom">>> = {
+  front: { clip: BODY_CLIPS.deathFront, lies: "front", slips: [0.7, 1.5] },
+  back: { clip: BODY_CLIPS.deathBack, lies: "back", slips: [1.05, 1.85] },
+  head: { clip: BODY_CLIPS.deathHead, lies: "head", slips: [1.1, 1.75] },
+  headBack: { clip: DEATH_CLIPS.deathHeadBack, lies: "headBack", slips: [2.1, 2.7] },
+  side: { clip: DEATH_CLIPS.deathRight, lies: "side", slips: [1.05, 1.8] },
+  crouch: { clip: DEATH_CLIPS.deathCrouch, lies: "crouch", slips: [1, 1.5] },
+};
+const FALLS = Object.fromEntries(FALL_WAYS.map((way) => [way, [false, true].map((mirror) => ({ way, mirror, downFrom: way === "crouch" ? 0.34 : 0, ...CLIPS[way] }))])) as unknown as Readonly<Record<FallWay, readonly [Fall, Fall]>>;
+
+/**
+ * The simulation's hit boxes (`world/hitboxes.ts`), at hips `STAND` high: one from the front or from behind lands on a face at
+ * least so far ahead or back (the arms', the nearest), and a body crouched has them so far ahead. Nearer than that it came from the side.
+ */
+const [STAND, FACE, LEANS] = [0.92, 0.09, 0.06];
+
+/** The fall of a hit at `at` (world), in the head or not, on a figure crouched or standing; from the right, as the side's clip has it, or turned over from the left. */
+export const fallFrom = (rig: CharacterRig, hit: { readonly at: Vec3; readonly head: boolean } | null, crouched: boolean): Fall => {
+  if (!hit) return FALLS.front[0];
+  rig.root.computeWorldMatrix(true);
+  const d = rig.root.getDirection(Vector3.Forward());
+  const [x, z] = [hit.at.x - rig.root.position.x, hit.at.z - rig.root.position.z];
+  const scale = rig.legL.position.y / STAND;
+  const [ahead, right] = [d.x * x + d.z * z - (crouched ? LEANS * scale : 0), d.z * x - d.x * z];
+  if (Math.abs(right) > Math.abs(ahead) && (hit.head || Math.abs(ahead) < FACE * scale)) return FALLS.side[right > 0 ? 0 : 1];
+  if (crouched && (hit.head || ahead < 0)) return FALLS.crouch[0];
+  if (ahead < 0) return FALLS[hit.head ? "headBack" : "back"][0];
+  return FALLS[hit.head ? "head" : "front"][0];
+};
+
+/** The same fall the other way round, its other foot ahead. */
+export const turnedOver = (fall: Fall): Fall => FALLS[fall.way][fall.mirror ? 0 : 1];
+
+/** How much of what a fall is shortened by is gone `t` seconds into its clip. */
+export const slipAt = ({ slips: [from, to] }: Fall, t: number): number => smooth((t - from) / (to - from));
+/** How high the feet go over the ground meanwhile, of 1 at the fastest. */
+export const overAt = ({ slips: [from, to] }: Fall, t: number): number => {
+  const k = Math.min(1, Math.max(0, (t - from) / (to - from)));
+  return Math.sqrt(4 * k * (1 - k));
+};

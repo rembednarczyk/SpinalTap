@@ -71,6 +71,22 @@ export const CAST_SHOTS: readonly Shot[] = [
   ...of("setsuko", "Setsuko", [WALK, RUN, GETS_UP]),
 ];
 
+/** Shot dead (`--upadki`, ADR-0145 stage 5b), two columns: from four sides, on the walk and crouched, as the game plays it, the hard places four times slower. */
+const ASIDE = whole([4.3, 1.5, 0.2], [0, 0.72, 0.2]);
+const ASLANT = whole([3.1, 1.75, 3.1], [0, 0.62, 0]);
+export const FALL_SHOTS: readonly Shot[] = [
+  { take: "upadek-stoi-tyl-glowa", who: "kaito", name: "Kaito, w głowę od tyłu, z boku", from: -0.3, seconds: 3.6, slow: 1, camera: ASIDE },
+  { take: "upadek-stoi-tyl-glowa", who: "hana", name: "Hana, w głowę od tyłu, skos", from: -0.3, seconds: 3.6, slow: 1, camera: ASLANT },
+  { take: "upadek-stoi-prawo-tulow", who: "kaito", name: "Kaito, z prawej, skos", from: -0.3, seconds: 3, slow: 1, camera: ASLANT },
+  { take: "upadek-stoi-lewo-tulow", who: "hana", name: "Hana, z lewej, skos", from: -0.3, seconds: 3, slow: 1, camera: ASLANT },
+  { take: "upadek-stoi-przod-tulow", who: "kaito", name: "Kaito, z przodu, z boku", from: -0.3, seconds: 2.8, slow: 1, camera: ASIDE },
+  { take: "upadek-chod-przod-tulow", who: "kaito", name: "Kaito w chodzie, z przodu, z boku", from: -0.5, seconds: 3, slow: 1, camera: ASIDE },
+  { take: "upadek-chod-tyl-tulow", who: "hana", name: "Hana w chodzie, z tyłu, z boku", from: -0.5, seconds: 3, slow: 1, camera: ASIDE },
+  { take: "upadek-kucki-przod-glowa", who: "kaito", name: "Kaito w kucki, w głowę, skos", from: -0.3, seconds: 2, slow: 1, camera: ASLANT },
+  { take: "upadek-chod-przod-tulow", who: "kaito", name: "Kaito w chodzie, stopy, 4 razy wolniej", from: -0.1, seconds: 1.5, slow: 4, camera: whole([3.4, 0.9, 0], [0, 0.5, 0]) },
+  { take: "upadek-stoi-tyl-glowa", who: "kaito", name: "Kaito, z kolan na twarz, 4 razy wolniej", from: 1.9, seconds: 1, slow: 4, camera: whole([3.4, 0.9, 0.3], [0, 0.45, 0.3]) },
+];
+
 /** A joint of the figure at a picture, from the figure's place, and how far the body goes round it (m). */
 export type Round = readonly [x: number, y: number, z: number, r: number];
 /** How much of the picture's half the figure fills at most, across and up: the captions are over and under it. */

@@ -1,7 +1,7 @@
 import type { Reach, Side } from "../body-lay";
 import type { CharacterRig } from "../character-rig";
-import type { BodyClip } from "./body-clip";
-import { fallClipOf, layDeathClip } from "./death-clips";
+import { fallingOf, layDeathClip } from "./death-clips";
+import type { Fall } from "./death-falls";
 import { diedDown, layDiedDown, poseKnockdown } from "./knockdown-clips";
 import { blankShown, jointsIn, keep, skeletonOf } from "./shown-pose";
 
@@ -25,7 +25,7 @@ const HIPS_WITHIN = 0.6;
 /** As thick as the figure is at the joints of `jointsIn` (m): the skull over the head's, the hand past the wrist, the boot past the ankle; the place of the long gun's hold is nothing. */
 const THICK = [0, 0.28, 0.14, 0.14, 0.12, 0.12, 0.14, 0.14, 0.1, 0.1, 0.19, 0.19, NaN, 0.22, 0.22] as const;
 
-const reaches = new WeakMap<BodyClip, Map<number, Reach>>();
+const reaches = new WeakMap<Fall, Map<string, Reach>>();
 const downs = new WeakMap<CharacterRig, Reach>();
 
 /** `lay` poses the figure as it is a share of the way through its fall. */
@@ -66,12 +66,14 @@ const downReach = (rig: CharacterRig): Reach => {
 /** The room the fall of a dying figure takes, null for one not dying. Poses one falling with a clip: ask before it is posed for the frame. */
 export const deathReach = (rig: CharacterRig): Reach | null => {
   if (diedDown(rig)) return downReach(rig);
-  const clip = fallClipOf(rig);
-  if (!clip) return null;
-  let builds = reaches.get(clip);
-  if (!builds) reaches.set(clip, (builds = new Map()));
-  const build = Math.round(rig.legL.position.y * 1000);
+  const falling = fallingOf(rig);
+  if (!falling) return null;
+  const { fall, skip, at } = falling;
+  let builds = reaches.get(fall);
+  if (!builds) reaches.set(fall, (builds = new Map()));
+  // One already low as it died begins its fall further on, from where its hips were.
+  const build = [rig.legL.position.y * 1000, skip * 10, at.x * 20, at.z * 20].map(Math.round).join();
   let reach = builds.get(build);
-  if (!reach) builds.set(build, (reach = reckon(rig, (share) => layDeathClip(rig, clip, clip.cycle * share))));
+  if (!reach) builds.set(build, (reach = reckon(rig, (share) => layDeathClip(rig, falling, skip + (fall.clip.cycle - skip) * share))));
   return reach;
 };

@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import { ARM_POINTS, type ArmPoint, type BodyClip, type BodyMode, type HipsFrom, type Quat, bodyClipsModule, toBodyClip, withoutTurn } from "./body-math.ts";
+import { ARM_POINTS, type ArmPoint, type BodyClip, type BodyMode, type HipsFrom, type Quat, type RawBody, bodyClipsModule, toBodyClip, withoutTurn } from "./body-math.ts";
 import { LEG_JOINTS, type LegClip, type LegJoint, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
 import { type FingerRows, type HandPoints, bendsOf, fingerClipsModule, fingerRow, keptFingers, mirroredFingers } from "./finger-math.ts";
 
@@ -135,14 +135,14 @@ const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt > 0 ? new Set((process.argv[onlyAt + 1] ?? "").split(",").filter(Boolean)) : null;
 type Source = string | { readonly file: string; readonly mirror?: boolean; readonly turn?: boolean };
 type BodySource = { readonly file: string; readonly mode: BodyMode; readonly fps?: number; readonly turn?: boolean; readonly hipsFrom?: HipsFrom; readonly inPlace?: boolean; readonly window?: Window; readonly grip?: boolean; readonly upper?: boolean };
-const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { clips: Record<string, Source>; body: Record<string, BodySource> };
+const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { clips: Record<string, Source>; deaths: Record<string, BodySource>; body: Record<string, BodySource> };
 
 const legs: Record<string, LegClip> = {};
 const legSources: Record<string, string> = {};
 const out = (f: string) => new URL(`../../../packages/engine/src/renderer/clips/${f}`, import.meta.url);
 /** The clips and sources a generated table holds now (one `  name: {json},` line each). */
 const kept = <T>(file: string): { clips: Record<string, T>; sources: Record<string, string> } => {
-  const text = readFileSync(out(file), "utf8");
+  const text = existsSync(out(file)) ? readFileSync(out(file), "utf8") : "";
   const clips: Record<string, T> = {};
   for (const m of text.matchAll(/^ {2}(\w+): (\{.*\}),$/gm)) clips[m[1]!] = JSON.parse(m[2]!) as T;
   const sources: Record<string, string> = {};
@@ -177,6 +177,23 @@ for (const [name, src] of Object.entries(manifest.clips)) {
   takeFingers("legs", name, file, mirror ? mirroredFingers(s.fingers) : s.fingers);
   legSources[name] = mirror ? `${file} (mirrored)` : turn ? `${file} (turned)` : file;
 }
+const bodyOf = (src: BodySource): { readonly s: Sampled; readonly raw: RawBody } => {
+  const s = sample(join(dir, src.file), src.fps ?? 30, src.turn ?? false, src.window, src.grip ?? false);
+  const bind = { hips: s.bind.get("hips")!, neck: s.bind.get("neck")!, shoulderL: s.bind.get("shoulderL")!, shoulderR: s.bind.get("shoulderR")! };
+  const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, neck: s.paths.get("neck")!, bind, head: s.turns.head, arms: pick(s, ARM_POINTS), legs: pick(s, LEG_JOINTS), ...(src.grip ? { grip: { index: s.paths.get("indexR")!, pinky: s.paths.get("pinkyR")! } } : {}) };
+  return { s, raw };
+};
+// The falls of a pack that holds a rifle have a table of their own (ADR-0145 stage 5b), without its fingers.
+const DEATHS_TABLE = "death-clips.generated.ts";
+const deaths: Record<string, BodyClip> = {};
+const deathSources: Record<string, string> = {};
+const deathsKept = only ? kept<BodyClip>(DEATHS_TABLE) : null;
+for (const [name, src] of Object.entries(manifest.deaths)) {
+  const had = deathsKept?.clips[name];
+  if (only && !only.has(name) && !had) continue;
+  deaths[name] = only && !only.has(name) ? had! : toBodyClip(bodyOf(src).raw, src.mode, src.hipsFrom);
+  deathSources[name] = src.file;
+}
 const body: Record<string, BodyClip> = {};
 const bodySources: Record<string, string> = {};
 for (const [name, src] of Object.entries(manifest.body)) {
@@ -184,9 +201,7 @@ for (const [name, src] of Object.entries(manifest.body)) {
     if (bodyKept!.clips[name]) [body[name], bodySources[name]] = [bodyKept!.clips[name]!, bodyKept!.sources[name] ?? ""];
     continue;
   }
-  const s = sample(join(dir, src.file), src.fps ?? 30, src.turn ?? false, src.window, src.grip ?? false);
-  const bind = { hips: s.bind.get("hips")!, neck: s.bind.get("neck")!, shoulderL: s.bind.get("shoulderL")!, shoulderR: s.bind.get("shoulderR")! };
-  const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, neck: s.paths.get("neck")!, bind, head: s.turns.head, arms: pick(s, ARM_POINTS), legs: pick(s, LEG_JOINTS), ...(src.grip ? { grip: { index: s.paths.get("indexR")!, pinky: s.paths.get("pinkyR")! } } : {}) };
+  const { s, raw } = bodyOf(src);
   if (src.inPlace) {
     const { raw: still, turn } = withoutTurn(raw);
     body[name] = { ...toBodyClip(still, src.mode, src.hipsFrom), turn: Math.round(turn * 1000) / 1000 };
@@ -200,6 +215,7 @@ for (const [name, src] of Object.entries(manifest.body)) {
 }
 writeFileSync(out("leg-clips.generated.ts"), legClipsModule(legs, legSources));
 writeFileSync(out("body-clips.generated.ts"), bodyClipsModule(body, bodySources));
+writeFileSync(out(DEATHS_TABLE), bodyClipsModule(deaths, deathSources, "DEATH_CLIPS"));
 writeFileSync(out("finger-clips.generated.ts"), fingerClipsModule(fingers));
 console.log(Object.entries(legs).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s, stride ${c.stride.x},${c.stride.z}`).join("\n"));
-console.log(Object.entries(body).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s`).join("\n"));
+console.log(Object.entries({ ...deaths, ...body }).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s`).join("\n"));

@@ -4,7 +4,7 @@ import { type TransformNode, Vector3 } from "../src/babylon";
 import { type Reach, layOffset } from "../src/renderer/body-lay";
 import { CharacterDeaths } from "../src/renderer/character-deaths";
 import { startStagger } from "../src/renderer/characters";
-import { deathClipEnd, fallClipOf, layDeathClip, noteHit } from "../src/renderer/clips/death-clips";
+import { deathClipEnd, fallingOf, layDeathClip, noteHit } from "../src/renderer/clips/death-clips";
 import { deathReach } from "../src/renderer/clips/death-reach";
 import { layDiedDown, poseKnockdown } from "../src/renderer/clips/knockdown-clips";
 import { type Box, GROUND, box, boxProbe, pastWall } from "./box-world";
@@ -180,7 +180,7 @@ describe("the room a fall takes", () => {
     deathReach(rig);
     expect(laid).toHaveBeenCalledTimes(12);
     const first = laid.mock.calls[0]![0].clone();
-    layDeathClip(rig, fallClipOf(rig)!, fallClipOf(rig)!.cycle * 0.05);
+    layDeathClip(rig, fallingOf(rig)!, fallingOf(rig)!.fall.clip.cycle * 0.05);
     expect(Vector3.Distance(first, laid.mock.calls.at(-1)![0])).toBeLessThan(1e-6);
   });
 });

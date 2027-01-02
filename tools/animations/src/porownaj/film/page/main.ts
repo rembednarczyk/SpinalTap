@@ -13,6 +13,7 @@ import { BODY_CLIPS } from "../../../../../../packages/engine/src/renderer/clips
 import type { BodyClip } from "../../../../../../packages/engine/src/renderer/clips/body-clip.ts";
 import { sampleBody } from "../../../../../../packages/engine/src/renderer/clips/body-sample.ts";
 import { GOES, type Go } from "../../przejscia.ts";
+import { FALLING } from "../../upadki.ts";
 import { FISTS, TAKES, UNARMED } from "../../takes.ts";
 import type { Skin } from "../xbot.ts";
 import { CAST_SIZE, type Mark, type Place, type Round, SIZE as HERS, type Shot, picturesOf } from "../shots.ts";
@@ -46,6 +47,14 @@ const game = async (models: object) => {
   renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
   renderer.loading.stepped = true;
   renderer.spawn(900, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+  // Lines half a metre apart on the ground: a foot's slide shows against them.
+  if (params.has("siatka")) {
+    for (let i = -12; i <= 12; i++) {
+      const line = (n: number, size: { x: number; y: number; z: number }, position: { x: number; y: number; z: number }): void => renderer.spawn(1000 + n, { kind: "block", size, material: "concrete" }, { position, yaw: 0, pitch: 0, speed: 0 });
+      line(i + 12, { x: 12, y: 0.01, z: 0.02 }, { x: 0, y: -0.003, z: i / 2 });
+      line(i + 62, { x: 0.02, y: 0.01, z: 12 }, { x: i / 2, y: -0.003, z: 0 });
+    }
+  }
   renderer.loading.setCharacterModels(models as never);
   stage.engine.setSize(SIZE.width, SIZE.height);
   renderer.playEffect({ kind: "time-of-day", daylight: 1, hour: 13 });
@@ -53,7 +62,7 @@ const game = async (models: object) => {
   let id = 0;
   /** Pictures of a shot from its first, and where the original is at each; `outline`: no pictures, but where the joints are at each. */
   return async (shot: Shot, outline = false): Promise<{ readonly pictures: string[]; readonly marks: (Mark | null)[]; readonly joints: Round[] }> => {
-    const take: Go = [...TAKES, ...GOES].find((x) => x.name === shot.take)!;
+    const take: Go = [...TAKES, ...GOES, ...FALLING].find((x) => x.name === shot.take)!;
     if (id > 0) renderer.despawn(id, "unloaded");
     id++;
     random = 1;
