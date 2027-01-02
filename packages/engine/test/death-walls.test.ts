@@ -180,7 +180,8 @@ describe("the room a fall takes", () => {
     deathReach(rig);
     expect(laid).toHaveBeenCalledTimes(12);
     const first = laid.mock.calls[0]![0].clone();
-    layDeathClip(rig, fallingOf(rig)!, fallingOf(rig)!.fall.clip.cycle * 0.05);
+    const falling = fallingOf(rig)!;
+    layDeathClip(rig, falling, falling.skip + (falling.fall.clip.cycle - falling.skip) * 0.05);
     expect(Vector3.Distance(first, laid.mock.calls.at(-1)![0])).toBeLessThan(1e-6);
   });
 });

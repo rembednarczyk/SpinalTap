@@ -76,6 +76,8 @@ export const riseOnFeet = (rig: CharacterRig, w: number, down = w): void => {
 /** A foot takes so long (s) from where it was as its figure died to where the fall has it, the second one begins so much later, and goes so high over the ground and so far out past the other leg (m) on a way of `STRIDE` (m) and more. */
 const STEP = { takes: 0.28, after: 0.14, high: 0.08, out: 0.06 } as const;
 const STRIDE = 0.25;
+/** On a longer way than this (m), from a lunge, a foot takes longer, as fast as on this one. */
+const FAR = 0.45;
 
 /** Where the ankles are (the root's frame, m). */
 export type Ankles = readonly [Vector3, Vector3];
@@ -100,7 +102,7 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
   const over: [number, number] = [0, 0];
   if (w <= 0) return over;
   for (const side of [0, 1] as const) {
-    const k = Math.min(1, Math.max(0, (t - (side === stood.first ? 0 : STEP.after)) / STEP.takes));
+    const k = Math.min(1, Math.max(0, (t - (side === stood.first ? 0 : STEP.after)) / (STEP.takes * Math.max(1, ways[side] / FAR))));
     const at = Vector3.Lerp(stood.ankles[side], to[side], smooth(k));
     const now = ankleOf(rig, side);
     const goes = Math.sin(Math.PI * k) * Math.min(1, ways[side] / STRIDE);

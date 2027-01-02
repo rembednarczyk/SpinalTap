@@ -62,6 +62,8 @@ const CROUCHED = 0.5;
 
 /** Seconds the pose it died in gives way to the fall over. */
 const FROM_HERE = 0.2;
+/** The same of one crouched, whose folded legs have further to go: a joint went 16 cm in a frame. */
+const UNFOLDS = 0.33;
 /** None of it is left this long after, however far he had to go. */
 const GONE = 0.4;
 /** The pose each figure died in. */
@@ -88,7 +90,8 @@ export const dieFromHere = (rig: CharacterRig): void => {
   chosen.delete(rig);
   const sunk = fullClears(rig) ? sunkBy(rig) : 0;
   const hips = hipsAt(rig) + sunk;
-  from.set(rig, { cut: { ...cutHere(rig, FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched: crouchShown(rig) > CROUCHED });
+  const crouched = crouchShown(rig) > CROUCHED;
+  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched });
 };
 /**
  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
@@ -126,8 +129,8 @@ const fallOf = (rig: CharacterRig): Falling => {
   if (!died) return { fall, skip: 0, at: null };
   const stand = rig.legL.position.y;
   const low = Math.max(0, stand - died.hips);
-  // One crouched goes down from as low as it is: any further, it was on its face in a tenth of a second.
-  const skip = downTo(fall, stand - (died.crouched ? low : givenAt(low)), stand);
+  // Over its knees it goes down from as low as it is: any further, one crouched was on its face in a tenth of a second.
+  const skip = downTo(fall, stand - (fall.kneels ? low : givenAt(low)), stand);
   const [left, right] = died.stood.ankles;
   return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
 };
@@ -206,7 +209,7 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): { 
 /** How high the feet go over the ground while a fall is shortened, by `SHORTER` (m) and more. */
 const [SLIPS_OVER, SHORTER] = [0.05, 0.2];
 /** How high they go as one crouched falls (m). */
-const LETS_OVER = 0.07;
+const LETS_OVER = 0.065;
 
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
