@@ -9,14 +9,23 @@ def within(self,v,lo,hi,what=''):
     print(f'{m:6.3f} {self._testMethodName:45s} {what!s:14} {v:.5f} in {lo:.5f}..{hi:.5f}', '<<<' if m<.12 else '')
     return real(self,v,lo,hi,what)
 T.Worn.within=within
-orig=T.Shirt.test_ends
-def ends(self):
-    y=self.cloth.p[:,1]; r=T.sewing.welded(self.cloth.p)
-    low=y[y<.8945]; print('hem points',np.round(np.sort(low)*1000,2).tolist())
-    g=T.glb.Glb(T.FILE)
-    q=next(m for m in g.json['meshes'] if m['name']=='Bluzka.baked')['primitives']
-    for a in q:
-        p=g.array(a['attributes']['POSITION']); print('file hem',np.round(np.sort(p[p[:,1]<.8945,1])*1000,2).tolist(), np.abs(p[:,0]).max())
-    orig(self)
-T.Shirt.test_ends=ends
+import os
+if os.environ.get('VRM'): T.FILE=os.environ['VRM']
+if os.environ.get('FINE'):
+    g0=T.game
+    def g1():
+        f=g0(); p,j,w,t=f.plain
+        r=np.random.default_rng(int(os.environ['FINE'])); e,_=T.wholebody.edges_of(t)
+        pick=e[r.random(len(e))<.03]
+        net=T.wholebody.split(p,j,w,t,np.zeros((len(t),3,2)),np.zeros((len(p),1)),{tuple(v):float(r.uniform(.2,.8)) for v in pick.tolist()})
+        f.plain=net[:4]; print('siatka',len(t),len(net[3])); return f
+    T.game=g1
+ow=T.Trousers.test_waist_keeps_its_distance
+def waist(self):
+    d=np.stack([np.sin(self.turns),np.cos(self.turns)],1)
+    for y in (.945,.955):
+        h=[(T.section(p,t,y)@d.T).max(0) for p,t in ((self.cloth.p,self.cloth.t),self.skin)]
+        print('waist hull',y,np.round((h[0]-h[1])*1000,2).tolist(),np.median(h[0]-h[1]))
+    ow(self)
+T.Trousers.test_waist_keeps_its_distance=waist
 unittest.main(module=T,argv=['x'])
