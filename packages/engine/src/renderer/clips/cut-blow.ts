@@ -371,7 +371,7 @@ export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: bo
 };
 
 /** A crouched figure as slow as this (m/s), or to be still within so long (s) at the rate it slows down, goes down onto its knee; one that goes on at a steady pace for so long (s) does not. */
-const KNEELS = { slow: 0.3, within: 0.15, steady: 0.1 } as const;
+const KNEELS = { slow: 0.3, within: 0.2, steady: 0.1 } as const;
 /** The crouched figure comes to a stand, or is on its way down onto the knee still: the kneel has it at once and it steps into it (`kneel-stop.ts`). `free`: on its feet, with nothing else to do. Ask before `easeCuts`. */
 export const kneelsNow = (rig: CharacterRig, speed: number, dt: number, free: boolean): boolean => {
   const s = stateOf(rig);

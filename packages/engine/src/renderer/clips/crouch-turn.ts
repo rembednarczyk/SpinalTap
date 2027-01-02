@@ -10,45 +10,73 @@ import { rotationOf } from "./pose-lay";
 /*
  * Turning on the spot crouched (ADR-0145 stage 5a), from the rifle pack's “crouching turn 90”. Down on
  * the knee both feet stay where they stand in the world while the hips turn over them, up to `HOLD`;
- * past it the figure steps round, foot after foot, as in the clip. The clip runs with the angle turned,
- * and a foot goes down where the figure faces, whatever the angle. It goes no slower than in its file
- * (a foot up would hang there when the turning stops) and no faster than `FASTEST` of that.
+ * past it the figure steps round, foot after foot, the one in front first, as in the clip. A step is carried as
+ * in the clip and goes down where the figure will face then; its time is its own, shorter the faster she turns, so
+ * no foot hangs when the turning stops, and the next one sets off before the hips are far round over the foot that stands.
  * Only the feet's ways are the clip's: the hips stay as high as the kneel has them.
  */
 
-/** How far the hips turn over feet that stand (radians, 25°). */
+/** How far the hips turn over feet that stand (radians, 25°), and by how much of the turning to come (s) the first step is earlier. */
 const HOLD = (25 * Math.PI) / 180;
+const EARLY = 0.04;
 /** How far behind the hips a foot stays at most (radians): turned faster than she steps, it is taken along. */
-const LAG = (65 * Math.PI) / 180;
+const LAG = (60 * Math.PI) / 180;
 /** A foot goes down ahead of the turning by as much as it will do in so long (s), and at most so far (radians). */
-const AHEAD = 0.2;
-const AHEAD_MOST = (12 * Math.PI) / 180;
+const AHEAD = 0.08;
+const AHEAD_MOST = (20 * Math.PI) / 180;
 /** How fast the rate of turning is learnt, per second. */
-const LEARN = 12;
-const FASTEST = 1.6;
+const LEARN = 15;
+/** A step's time (s), slowly turned and turned at `BRISK` (radians a second) or faster, and the fastest a foot goes (m/s, 10.5 cm in a sixtieth of a second). */
+const TAKES = [0.33, 0.2] as const;
+const BRISK = 2.6;
+const FAST = 6.3;
+/** The other foot follows if it stands this far from its place (m), and turned fast it sets off at this share of the step under way. */
+const FOLLOWS = 0.1;
+const OVER_AT = 0.75;
 /** The least a foot is lifted half way through its step (leg lengths): the clip's drags along the ground in some. */
 const LIFT = 0.05;
 
-interface Steps {
-  readonly clip: TurnSteps;
-  /** The frame its first foot lifts after and the one its last stands from. */
+/** The clip's frames in a second. */
+const FRAMES = CROUCH_TURNS.crouchTurnLeft.frames / CROUCH_TURNS.crouchTurnLeft.cycle;
+/** How far the boot behind comes off its toes half way through its step: lifted flat, its shin had to go up 12 cm for the toes. */
+const OFF_TOES = 0.6;
+
+/** One step of a foot in the clip: the frames it lifts after and stands from. */
+interface Carry {
+  readonly foot: FootSteps;
   readonly from: number;
   readonly to: number;
 }
-const standsTill = (f: FootSteps): number => f.round.findIndex((v) => v > 0) - 1;
-const standsFrom = (f: FootSteps): number => f.round.findIndex((v) => v >= f.round[f.round.length - 1]!);
-const stepsOf = (clip: TurnSteps): Steps => ({ clip, from: Math.min(...clip.feet.map(standsTill)), to: Math.max(...clip.feet.map(standsFrom)) });
-const LEFT = stepsOf(CROUCH_TURNS.crouchTurnLeft);
-const RIGHT = stepsOf(CROUCH_TURNS.crouchTurnRight);
+const carriesOf = (foot: FootSteps): readonly Carry[] => {
+  const out: Carry[] = [];
+  const { round } = foot;
+  for (let f = 1; f < round.length; f++) {
+    if (round[f]! <= round[f - 1]!) continue;
+    const from = f - 1;
+    while (f + 1 < round.length && round[f + 1]! > round[f]!) f++;
+    out.push({ foot, from, to: f });
+  }
+  return out;
+};
+/** The steps of each foot to the left and to the right. */
+const CARRIES = [CROUCH_TURNS.crouchTurnLeft, CROUCH_TURNS.crouchTurnRight].map((clip: TurnSteps) => clip.feet.map(carriesOf));
 
+interface FootStep {
+  readonly carry: Carry;
+  /** Seconds into it and the seconds it takes. */
+  t: number;
+  readonly takes: number;
+}
 interface TurnState {
   yaw: number;
   /** How fast it turns (radians a second). */
   rate: number;
   /** Which way each foot stands in the world (radians about up). */
   readonly feet: [number, number];
-  /** The steps under way: to the right (1) or the left (-1), how far it has turned since the feet stood, and the clip's frame. */
-  turn: { readonly steps: Steps; readonly way: 1 | -1; gone: number; at: number } | null;
+  readonly steps: [FootStep | null, FootStep | null];
+  /** The steps done since both feet stood, and the foot that made the last. */
+  done: number;
+  last: 0 | 1;
 }
 const states = new WeakMap<CharacterRig, TurnState>();
 
@@ -58,50 +86,66 @@ const rowAt = (row: readonly number[], f: number): number => {
   const i = Math.min(row.length - 1, Math.floor(f));
   return row[i]! + ((row[i + 1] ?? row[i]!) - row[i]!) * (f - i);
 };
-/** The frame at which the clip's hips have turned `share` of it. */
-const frameOf = ({ hips }: TurnSteps, share: number): number => {
-  const i = hips.findIndex((v) => v >= share);
-  if (i <= 0) return i < 0 ? hips.length - 1 : 0;
-  return i - 1 + (share - hips[i - 1]!) / (hips[i]! - hips[i - 1]!);
-};
-/** The step a foot is in at frame `f`: the frames it lifts after and stands from; null standing. */
-const stepAt = ({ round }: FootSteps, f: number): readonly [number, number] | null => {
-  let [a, b] = [Math.floor(f), Math.floor(f) + 1];
-  if (b >= round.length || round[b]! <= round[a]!) return null;
-  while (a > 0 && round[a - 1]! < round[a]!) a--;
-  while (b + 1 < round.length && round[b + 1]! > round[b]!) b++;
-  return [a, b];
-};
 const smooth = (k: number): number => k * k * (3 - 2 * k);
-/** How far through its step a foot is at `f` (0..1), slow at both ends: the clip's own goes most of the way in a tenth of a second. */
-const through = ([a, b]: readonly [number, number], f: number): number => smooth(Math.min(1, Math.max(0, (f - a) / (b - a))));
+/** How far through its step a foot is (0..1), slow at both ends: the clip's own goes most of the way in a tenth of a second. */
+const through = ({ t, takes }: FootStep): number => smooth(Math.min(1, t / takes));
+/** Where a foot that lands in `left` seconds goes: where the figure will face then, and a little on. */
+const goalOf = (s: TurnState, left: number): number => s.yaw + within(s.rate * left, LAG) + within(s.rate * AHEAD, AHEAD_MOST);
 
-/** Takes the steps on by `dt`: the clip by the angle turned, each foot in the air towards where the figure faces. */
-const stepOn = (s: TurnState, turn: NonNullable<TurnState["turn"]>, dt: number): void => {
-  const { clip, from, to } = turn.steps;
-  const held = HOLD / clip.turn;
-  const done = Math.min(1, Math.max(0, (turn.gone / clip.turn - held) / (1 - held)));
-  const pace = (dt * clip.frames) / clip.cycle;
-  const before = turn.at;
-  turn.at = Math.min(to, before + pace * FASTEST, Math.max(before + pace, frameOf(clip, clip.hips[from]! + (1 - clip.hips[from]!) * done)));
-  const goal = s.yaw + within(s.rate * AHEAD, AHEAD_MOST);
-  clip.feet.forEach((foot, i) => {
-    // The step it is in, or the one this frame has ended.
-    const step = stepAt(foot, turn.at) ?? stepAt(foot, before);
+/** The foot to set off now; null for none. `out`: how far each stands from the root (m). */
+const nextFoot = (s: TurnState, out: readonly [number, number]): 0 | 1 | null => {
+  const behind = s.feet.map((f) => Math.abs(unwrap(s.yaw - f))) as [number, number];
+  const turning = Math.abs(s.rate) * EARLY;
+  const air = s.steps.findIndex((step) => step !== null);
+  if (air >= 0) {
+    const other = air === 0 ? 1 : 0;
+    const step = s.steps[air]!;
+    return !s.steps[other] && step.t >= step.takes * OVER_AT && behind[other] + turning > HOLD ? other : null;
+  }
+  if (s.done > 0) {
+    const other = s.last === 0 ? 1 : 0;
+    if (behind[other] * out[other] > FOLLOWS) return other;
+  }
+  if (Math.max(...behind) + turning <= HOLD || Math.max(...behind) < HOLD / 2) {
+    if (s.done > 0) s.done = 0;
+    return null;
+  }
+  return behind[1] > behind[0] + 1e-3 ? 1 : 0;
+};
+
+/** Takes the steps on by `dt`, each foot in the air towards where the figure will face. */
+const stepOn = (s: TurnState, out: readonly [number, number], dt: number): void => {
+  const next = nextFoot(s, out);
+  if (next !== null) {
+    const brisk = TAKES[0] + (TAKES[1] - TAKES[0]) * Math.min(1, Math.abs(s.rate) / BRISK);
+    const far = Math.abs(unwrap(goalOf(s, brisk) - s.feet[next])) * out[next];
+    const carries = CARRIES[unwrap(s.yaw - s.feet[next]) > 0 ? 1 : 0]![next]!;
+    // `smooth` is half as fast again as its mean at most.
+    s.steps[next] = { carry: carries[Math.min(carries.length - 1, s.done >> 1)]!, t: 0, takes: Math.max(brisk, (1.5 * far) / FAST) };
+    [s.done, s.last] = [s.done + 1, next];
+  }
+  s.steps.forEach((step, side) => {
     if (!step) return;
-    const [was, now] = [through(step, before), through(step, turn.at)];
-    if (was < 1) s.feet[i]! += unwrap(goal - s.feet[i]!) * ((now - was) / (1 - was));
+    const was = through(step);
+    step.t += dt;
+    const now = through(step);
+    if (was < 1) s.feet[side]! += unwrap(goalOf(s, Math.max(0, step.takes - step.t)) - s.feet[side]!) * ((now - was) / (1 - was));
+    if (now >= 1) s.steps[side] = null;
   });
-  if (turn.at >= to) s.turn = null;
 };
 
 /** One foot as it is carried: how high, out and the knee's swing (`FootSteps`), and how far it is off the ground for good (0..1). */
-const carried = (foot: FootSteps, f: number): { readonly lift: number; readonly out: number; readonly knee: number; readonly up: number } | null => {
-  const step = stepAt(foot, f);
-  if (!step) return null;
-  const k = through(step, f);
+const carried = (step: FootStep): { readonly lift: number; readonly out: number; readonly knee: number; readonly up: number } => {
+  const { foot, from, to } = step.carry;
+  const k = through(step);
+  const share = Math.min(1, step.t / step.takes);
+  const f = from + (to - from) * share;
   const up = 4 * k * (1 - k);
-  return { lift: Math.max(rowAt(foot.lift, f), LIFT * up), out: rowAt(foot.out, f), knee: rowAt(foot.knee, f), up };
+  // The clip has a foot and its knee a little aside as it lands already: they come back over the last of the step.
+  const ends = smooth(Math.min(1, 3 * (1 - share), 3 * share));
+  // Quicker than in the clip, the knee swings the less far for it.
+  const swings = Math.min(1, (step.takes * FRAMES) / (to - from)) ** 2;
+  return { lift: Math.max(rowAt(foot.lift, f) * ends, LIFT * up), out: rowAt(foot.out, f) * ends, knee: rowAt(foot.knee, f) * ends * swings, up };
 };
 
 /** Turns a leg about the line `axis` (the root's frame) through its hip. */
@@ -119,27 +163,26 @@ export const stepRound = (rig: CharacterRig, dt: number, w: number): void => {
   const yaw = yawOf(rig);
   const s = states.get(rig);
   if (!s || w < 1e-3) {
-    states.set(rig, { yaw, rate: 0, feet: [yaw, yaw], turn: null });
+    states.set(rig, { yaw, rate: 0, feet: [yaw, yaw], steps: [null, null], done: 0, last: 1 });
     return;
   }
   const by = unwrap(yaw - s.yaw);
   s.yaw = yaw;
   if (dt > 0) s.rate += (by / dt - s.rate) * Math.min(1, LEARN * dt);
-  const behind = s.feet.map((f) => unwrap(yaw - f)).reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
-  if (s.turn) s.turn.gone += by * s.turn.way;
-  else if (Math.abs(behind) > HOLD) {
-    const steps = behind > 0 ? RIGHT : LEFT;
-    s.turn = { steps, way: behind > 0 ? 1 : -1, gone: Math.abs(behind), at: steps.from };
-  }
-  if (s.turn) stepOn(s, s.turn, dt);
+  const out = ([0, 1] as const).map((side) => {
+    const at = ankleOf(rig, side);
+    return Math.hypot(at.x, at.z);
+  }) as [number, number];
+  stepOn(s, out, dt);
   for (const side of [0, 1] as const) {
     s.feet[side] = yaw + within(unwrap(s.feet[side] - yaw), LAG);
-    poseFoot(rig, side, (s.feet[side] - yaw) * w, s.turn && carried(s.turn.steps.clip.feet[side], s.turn.at), w);
+    const step = s.steps[side];
+    poseFoot(rig, side, (s.feet[side] - yaw) * w, step && carried(step), w);
   }
 };
 
 /** Puts a foot of the kneel `turned` (radians) round the root from where it is, and carried in a step. */
-const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<typeof carried>, w: number): void => {
+const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<typeof carried> | null, w: number): void => {
   if (Math.abs(turned) < 1e-4 && !c) return;
   const to = ankleOf(rig, side).applyRotationQuaternionInPlace(Quaternion.RotationAxis(Vector3.UpReadOnly, turned));
   if (c) {
@@ -152,5 +195,5 @@ const poseFoot = (rig: CharacterRig, side: 0 | 1, turned: number, c: ReturnType<
   const hip = (side === 0 ? rig.legL : rig.legR).position.applyRotationQuaternion(rotationOf(rig.body)).addInPlace(rig.body.position);
   turnLeg(rig, side, to.subtractInPlace(hip).normalize(), c.knee * w);
   // Carried, the boot behind the knee is no more stood on its toes.
-  if (side === 1) putOnToes(rig, onToes(rig) * (1 - c.up * w));
+  if (side === 1) putOnToes(rig, onToes(rig) * (1 - OFF_TOES * c.up * w));
 };

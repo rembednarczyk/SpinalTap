@@ -33,6 +33,8 @@ const MOVES: readonly Go[] = [
   go("kucki-zmiana-skos", 2.4, walk(CROUCHED), ways(0.8, [0, 90, 225])),
   go("kucki-obrot", 8, (t) => ({ speed: 0, crouch: 1, yaw: turned(t) })),
   go("kucki-obrot-90", 2.2, (t) => ({ speed: 0, crouch: 1, yaw: 90 * D * (swept(t, 0.2, 0.6)) })),
+  go("kucki-obrot-180", 2.2, (t) => ({ speed: 0, crouch: 1, yaw: 180 * D * swept(t, 0.2, 1) })),
+  go("kucki-obrot-wolny", 5, (t) => ({ speed: 0, crouch: 1, yaw: -120 * D * clamp((t - 0.2) / 3) })),
   go("kucki-w-dol-i-w-gore", 6, (t) => ({ speed: CROUCHED * (swept(t, 2, 0.15) - swept(t, 3.2, 0.15)), crouch: clamp(t / DOWN) * (1 - clamp((t - 4.4) / DOWN)) }), () => 90 * D),
   go("kucki-obrot-i-krok", 2.6, (t) => ({ speed: CROUCHED * swept(t, 0.6, 0.15), crouch: 1, yaw: 90 * D * swept(t, 0.2, 0.6) })),
   go("kucki-celowanie", 6.4, (t) => ({ speed: CROUCHED * (1 - swept(t, 3, 0.15)), crouch: 1, aim: 1, yaw: 90 * D * swept(t, 4, 0.7) }), ways(1, [90, 270, 225]), { armed: true }),
