@@ -1,0 +1,76 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { fallingOf, noteHit } from "../src/renderer/clips/death-clips";
+import { legOver } from "../src/renderer/clips/ground";
+import { startSwing } from "../src/renderer/characters";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const SIDES = { przod: [0, 0.13], tyl: [0, -0.13], prawo: [0.32, 0], lewo: [-0.32, 0] };
+const V = (v, p) => [v.x - p.x, v.y, v.z - p.z].map((q) => +q.toFixed(4));
+/** Brzeg spodnicy: wierzcholki krawedzi uzytych raz (po spawaniu), i skora ciala. */
+const cloth = (d, p0, cache) => {
+  const edge = [], body = [], p = new Vector3();
+  for (const m of d.meshes) {
+    const bones = m.skeleton?.bones; if (!bones || m.metadata?.toonSource?.source?.part === "hair" || m.name.endsWith("-pack")) continue;
+    m.skeleton.prepare(true);
+    const at = m.getPositionData(true), world = m.computeWorldMatrix(true);
+    let c = cache.get(m);
+    if (!c) {
+      const raw = m.getVerticesData("position"), idx = m.getIndices(), of = m.getVerticesData("matricesIndices"), share = m.getVerticesData("matricesWeights");
+      const key = (i) => [0, 1, 2].map((a) => Math.round(raw[i * 3 + a] * 20000)).join(), E = new Map();
+      const most = (i) => { let b = i * 4; for (let k = b + 1; k < i * 4 + 4; k++) if (share[k] > share[b]) b = k; return bones[of[b]].name; };
+      for (let t = 0; t < idx.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const [i, j] = [idx[t + a], idx[t + b]], [x, y] = [key(i), key(j)], k = x < y ? x + "|" + y : y + "|" + x; const e = E.get(k); if (e) e.n++; else E.set(k, { n: 1, i, j }); }
+      const ed = new Set(); for (const e of E.values()) if (e.n === 1) for (const i of [e.i, e.j]) if (/skirt|coat/i.test(most(i))) ed.add(i);
+      const bo = [...new Set(idx)].filter((i) => !/skirt|coat|sleeve|hair|tie/i.test(most(i)));
+      cache.set(m, c = { edge: [...ed].map((i) => [i, most(i)]), bo });
+    }
+    const q = (i) => V(Vector3.TransformCoordinatesFromFloatsToRef(at[i * 3], at[i * 3 + 1], at[i * 3 + 2], world, p), p0);
+    for (const [i, n] of c.edge) edge.push([...q(i), n.replace(/.*J_Sec_/, "")]);
+    for (const i of c.bo) body.push(q(i));
+  }
+  // nad: nad cialem pod spodem (3 cm w poziomie) albo ziemia; obok: odleglosc w poziomie od ciala
+  let [nad, obok, w, wo, glab] = [0, 0, "", "", 0]; const zle = [], grid = new Map(), cell = (x, z) => `${Math.floor(x / 0.04)},${Math.floor(z / 0.04)}`;
+  for (const b of body) { const k = cell(b[0], b[2]); (grid.get(k) ?? grid.set(k, []).get(k)).push(b); }
+  for (const e of edge) {
+    let top = 0, near = 9; const gx = Math.floor(e[0] / 0.04), gz = Math.floor(e[2] / 0.04);
+    for (let r = 0; r < 14 && near > (r - 1) * 0.04; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r) for (const q of grid.get(`${gx + a},${gz + b}`) ?? []) { const h = Math.hypot(q[0] - e[0], q[2] - e[2]); near = Math.min(near, h); if (h < 0.03 && q[1] < e[1] + 0.005) top = Math.max(top, q[1]); }
+    const up = e[1] - top; glab = Math.min(glab, e[1]);
+    if (up > nad) { nad = up; w = e[3] + " y" + e[1].toFixed(2); } if (near > obok) { obok = near; wo = e[3] + " y" + e[1].toFixed(2); }
+    if (up > 0.05 || near > 0.08) zle.push([...e.slice(0, 4), +up.toFixed(3), +near.toFixed(3)]);
+  }
+  return { n: edge.length, nad: +nad.toFixed(3), w, obok: +obok.toFixed(3), wo, glab: +glab.toFixed(3), ile: zle.length, zle };
+};
+it("v", async () => {
+  const E = process.env, out = {}, L = (k, v) => (E[k] ?? v).split(",");
+  const fps = Number(E.FPS ?? 30), dt = 1 / fps;
+  for (const cast of L("KTO", "kaito,hana,mori,ganger")) for (const st of L("STANY", "stoi,kucki")) for (const side of L("STRONY", "przod,tyl,prawo,lewo")) for (const g of L("GDZIE", "tulow,glowa")) {
+    const phase = Number(st.match(/\d+/)?.[0] ?? 0), walk = st.startsWith("chod"), run = st.startsWith("bieg"), low = st === "kucki";
+    const d = await s.dressed(cast, 1), v = walk ? 1.4 : run ? 5 : 0;
+    s.go(d, { speed: v, with: low ? { crouch: 1 } : {} }, 40);
+    if (phase && v) s.go(d, { dt: 1 / 30, speed: v }, phase);
+    if (/^(cios|moc)/.test(st)) { const m = st.startsWith("moc"); startSwing(d.rig, m ? 2 : 0, m ? 0.24 : 0.16, m ? 0.5 : 0.3, { own: true }); s.go(d, { dt: 1 / 60 }, phase); }
+    const r = d.rig, p = r.root.position.clone(), head = g === "glowa", [x, z] = SIDES[side];
+    noteHit(r, { x: p.x + x, y: head ? 1.65 : 1.2, z: p.z + z + (low ? 0.06 : 0) }, head);
+    const toe = [0, 1].map((i) => d.legs[i][2].getChildren().find((n) => /ToeBase/.test(n.name)));
+    const headN = d.legs[0][0].parent.getDescendants(false).find((n) => n.name.endsWith("J_Bip_C_Head"));
+    const P = (n) => V(worldOf(n), p), cache = new Map();
+    const ax = (n) => { worldOf(n); const M = n.getWorldMatrix(); return [Vector3.Right(), Vector3.Up()].map((a) => Vector3.TransformNormal(a, M).normalize().asArray().map((q) => +q.toFixed(4))); };
+    const two = (f) => [0, 1].map(f);
+    const snap = () => ({ bio: P(d.legs[0][0].parent), glo: P(headN), h: two((i) => P(d.legs[i][0])), k: two((i) => P(d.legs[i][1])), a: two((i) => P(d.legs[i][2])), t: toe.map(P), o: two((i) => ax(d.legs[i][2])), d: d.bones.map((b) => P(b.wrist)), kn: d.bones.map((b) => P(b.knuckle)), but: two((i) => +legOver(r, i).boot.toFixed(4)), ...(E.RECE ? { gap: d.arms.read().hand.map((q) => [+q.gap.toFixed(3), +q.depth.toFixed(3), q.into]) } : {}) });
+    const rows = [snap()], ub = {}; let lie = null;
+    for (let k = 1; k <= Number(E.SEK ?? 2) * fps; k++) {
+      s.go(d, { dt, with: { unconscious: true, dead: true } }, 1);
+      const q = snap(); rows.push(q);
+      if (lie === null && q.bio[1] < 0.22) lie = k;
+      if (E.UBR && lie !== null && [0, 0.25, 0.5, 1, 2].some((t) => k === lie + Math.round(t * fps))) ub[((k - lie) / fps).toFixed(2)] = cloth(d, p, cache);
+    }
+    const f = fallingOf(r);
+    out[`${cast}/${st}-${side}-${g}`] = { way: f.fall.way, mirror: f.fall.mirror, skip: f.skip, lie: lie / fps, fps, rows: E.UBR === "sam" ? [] : rows, ub };
+    s.leave(d);
+  }
+  if (globalThis.DBGT) console.log("DBG " + JSON.stringify(globalThis.DBGT));
+  writeFileSync(E.SONDA_OUT, JSON.stringify(out));
+}, 800_000);

@@ -1,0 +1,216 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "53757abcd18be2b78b6686bbe1c43bc4c9a90f39",
+ "baseline": {
+  "files": 2,
+  "tests": 23,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nic wokół szyi się nie ugina, także niżej",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "b1bec4303b7ca380"
+  },
+  {
+   "name": "gardło też staje na klatce",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: ..F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "071c6c211c415f21"
+  },
+  {
+   "name": "cloth-room.ts:97 działanie 2",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 0.999973054 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "a55e84f5ddcade94"
+  },
+  {
+   "name": "cloth-room.ts:166 warunek",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of the clothes is what there is to the skin but for 5 mm, 12 mm for what the legs step out into, and no more than 7 cm: AssertionError: expected +0 to be close to 0.025, received difference is 0.025, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "bd4cfdf6338d0936"
+  },
+  {
+   "name": "podglad.ts:32 argument",
+   "file": "tools/character-preview/src/podglad.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "febf8f4388d289a3"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132, strój Seki dopasowany do ciała i stójka kurtki: ruch części (`closer.py`), wagi przy szyi (`jacket.settled`), krawędź stójki (`standcollar.py`) i reguła gry, że kołnierz się nie ugina (`cloth-room.ts`). Mutuje też Pythona (numpy, scipy, Pillow)",
+  "mutacje": [
+   {
+    "nazwa": "nic wokół szyi się nie ugina, także niżej",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1",
+    "zamiana": "0) : 1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gardło też staje na klatce",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": " * soft(turn, standcollar.OPEN, standcollar.OPEN + 20)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cloth-room.ts:97 działanie 2",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  const s = Math.max(0, Math.min(1, (v - from) / (to - from)));",
+    "zamiana": "  const s = Math.max(0, Math.min(1, (v - from) * (to - from)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:97 / → *",
+     "symbol": "smooth"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:166 warunek",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "sleeve > SLEEVE",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:166 sleeve > SLEEVE → true",
+     "symbol": "giving"
+    }
+   },
+   {
+    "nazwa": "podglad.ts:32 argument",
+    "plik": "tools/character-preview/src/podglad.ts",
+    "tekst": "  if (args.sheets.includes(\"kolnierz\")) figures.seki = figureOf(args.model, args.scale);",
+    "zamiana": "  if (args.sheets.includes(\"kolnierz\")) figures.seki = figureOf(args.model, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/podglad.ts:32 args.scale → 0",
+     "symbol": "jobOf"
+    }
+   }
+  ]
+ }
+}

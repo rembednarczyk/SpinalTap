@@ -1,0 +1,477 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "226e675c25a9549ba5e44d4eaa4a087ded87ca65",
+ "baseline": {
+  "files": 6,
+  "tests": 49,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lewa dłoń do łoża od w dół",
+   "file": "packages/engine/src/renderer/draw-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 31,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/draw-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/draw-way.test.ts > the hand on its way to a weapon and back (ADR-0132 E14j) back: goes the way accepted on film, within half a centimetre: AssertionError: step 15, number 9: -23.9, was -25: expected 1.0669469833374023 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "75ecbe98d0e785bf"
+  },
+  {
+   "name": "nad udem później w dół",
+   "file": "packages/engine/src/renderer/draw-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "a6de4d8c3ad48c65"
+  },
+  {
+   "name": "bark nie wraca",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/weapon-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/weapon-hands.test.ts > Seki's hand takes the weapon where it hangs (ADR-0132 E14j) belt: AssertionError: picture 17: expected 0.21415317249044555 to be less than 0.18"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "5a12058cd4cdaaa2"
+  },
+  {
+   "name": "GONE ×3",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "98fd52335601bacf",
+   "auto": {
+    "constant": "GONE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SPIN ×3",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "e88b4e3be52e9c6a",
+   "auto": {
+    "constant": "SPIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "character-animation.ts:321 argument",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "9b000a97b64c8f67"
+  },
+  {
+   "name": "cut-blow.ts:119 argument",
+   "file": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "61fa194a47d29880"
+  },
+  {
+   "name": "dropped-weapons.ts:138 warunek",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "10fcbec6c443ed52"
+  },
+  {
+   "name": "loadout.ts:141 warunek",
+   "file": "packages/engine/src/renderer/loadout.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "5ea7ac929004d7c9"
+  },
+  {
+   "name": "weapon-hands.ts:16 wywołanie",
+   "file": "packages/engine/src/renderer/weapon-hands.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 49,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts"
+   ],
+   "key": "ca8086425c734452"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E14j: droga dłoni po broń i z powrotem, zmiana broni, broń puszczona w drodze, łaty bluzki pod rękawem",
+  "mutacje": [
+   {
+    "nazwa": "lewa dłoń do łoża od w dół",
+    "plik": "packages/engine/src/renderer/draw-reach.ts",
+    "tekst": "const LEFT_FROM = 0.4;",
+    "zamiana": "const LEFT_FROM = 0.1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nad udem później w dół",
+    "plik": "packages/engine/src/renderer/draw-reach.ts",
+    "tekst": "late: 0.2 }",
+    "zamiana": "late: 0.05 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bark nie wraca",
+    "plik": "packages/engine/src/renderer/model-rig.ts",
+    "tekst": "CollarOut.of.get(this)?.release();",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ]
+   },
+   {
+    "nazwa": "GONE ×3",
+    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+    "tekst": "const GONE = 0.4;",
+    "zamiana": "const GONE = 1.2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ],
+    "auto": {
+     "constant": "GONE",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "SPIN ×3",
+    "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+    "tekst": "const SPIN = 1.1;",
+    "zamiana": "const SPIN = 3.3;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ],
+    "auto": {
+     "constant": "SPIN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "character-animation.ts:321 argument",
+    "plik": "packages/engine/src/renderer/character-animation.ts",
+    "tekst": "  if (rig.aiming && rig.drawn > 0.4) closeHand(rig, 1, 1, Math.min(1, (rig.drawn - 0.4) / 0.1));",
+    "zamiana": "  if (rig.aiming && rig.drawn > 0.4) closeHand(rig, 0, 1, Math.min(1, (rig.drawn - 0.4) / 0.1));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-animation.ts:321 1 → 0",
+     "symbol": "poseArms"
+    }
+   },
+   {
+    "nazwa": "cut-blow.ts:119 argument",
+    "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+    "tekst": "    if (way) turnOn(n, pose.turns[i]!, k, way);",
+    "zamiana": "    if (way) turnOn(n, pose.turns[i]!, 0, way);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/cut-blow.ts:119 k → 0",
+     "symbol": "layOver"
+    }
+   },
+   {
+    "nazwa": "dropped-weapons.ts:138 warunek",
+    "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+    "tekst": "    const from = onWay ? pos.add(barrel.scale(ON_WAY.middle)) : pos;",
+    "zamiana": "    const from = true ? pos.add(barrel.scale(ON_WAY.middle)) : pos;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/dropped-weapons.ts:138 onWay → true",
+     "symbol": "DroppedWeapons"
+    }
+   },
+   {
+    "nazwa": "loadout.ts:141 warunek",
+    "plik": "packages/engine/src/renderer/loadout.ts",
+    "tekst": "!!s",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/loadout.ts:141 !!s → true",
+     "symbol": "changesWeapon"
+    }
+   },
+   {
+    "nazwa": "weapon-hands.ts:16 wywołanie",
+    "plik": "packages/engine/src/renderer/weapon-hands.ts",
+    "tekst": "  waits(rig: CharacterRig, look: AppearanceDescriptor, seen: boolean): boolean {\n    this.next.delete(rig);\n    const waits = seen && changesWeapon(rig, look) && putsAwayFirst(rig);",
+    "zamiana": "  waits(rig: CharacterRig, look: AppearanceDescriptor, seen: boolean): boolean {\n    ;\n    const waits = seen && changesWeapon(rig, look) && putsAwayFirst(rig);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/weapon-hands.ts:16 this.next.delete(rig); → (usunięte)",
+     "symbol": "WeaponHands"
+    }
+   }
+  ]
+ }
+}

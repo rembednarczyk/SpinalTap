@@ -1,0 +1,1238 @@
+{
+ "spec": "docs/mutacje/adr0132-stroj-do-ciala.json",
+ "ref": "HEAD",
+ "sha": "53757abcd18be2b78b6686bbe1c43bc4c9a90f39",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "kołnierz ugina się jak reszta",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands aiming, no forearm presses it into the nape: its points have no room, the chest's under it have: AssertionError: expected 2.3500001430511475 to be close to 2, received difference is 0.35000014305114746, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "274fc973255c897b"
+  },
+  {
+   "name": "nic wokół szyi się nie ugina, także niżej",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "b1bec4303b7ca380"
+  },
+  {
+   "name": "odległość od osi świata zamiast szyi",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 0.5641679645196901 to be close to 0.5, received difference is 0.06416796451969009, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "05f7e04d110346bf"
+  },
+  {
+   "name": "barki zostają w kołnierzu",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: .F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "8e946346b232291c"
+  },
+  {
+   "name": "szyja zostaje pod brzegiem",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: ..F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "932205b5c9c8c211"
+  },
+  {
+   "name": "barki puszczają na całych plecach",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: .F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "48b052609f4a6166"
+  },
+  {
+   "name": "barki puszczają też niżej",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: .F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "4a14484d5c1bf9d6"
+  },
+  {
+   "name": "kark nie obraca się z głową",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: ..F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "994e1c96a17a240a"
+  },
+  {
+   "name": "gardło też staje na klatce",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: ..F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "071c6c211c415f21"
+  },
+  {
+   "name": "brzeg stójki w tkaninie",
+   "file": "tools/blender/garments/standcollar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "dbfacfc0e2dc5a2c"
+  },
+  {
+   "name": "brzeg stójki liczony tylko z pierwszej tkaniny",
+   "file": "tools/blender/garments/standcollar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "9669b13f729e8654"
+  },
+  {
+   "name": "z tyłu znów głębokie V",
+   "file": "tools/blender/garments/standcollar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 3,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Collar: AssertionError: F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "27439879c0fb230d"
+  },
+  {
+   "name": "ciaśniej przy karku",
+   "file": "tools/blender/garments/standcollar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 3,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Collar: AssertionError: .F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "5aea743040b25f86"
+  },
+  {
+   "name": "cloth-room.ts:93 wynik",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of the clothes is what there is to the skin but for 5 mm, 12 mm for what the legs step out into, and no more than 7 cm: AssertionError: expected 0.009839653968811035 to be close to 0.025, received difference is 0.015160346031188966, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "6857bb99b698dd37"
+  },
+  {
+   "name": "cloth-room.ts:97 działanie",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "b367fcf61263ba32"
+  },
+  {
+   "name": "cloth-room.ts:97 działanie 2",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 0.999973054 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "a55e84f5ddcade94"
+  },
+  {
+   "name": "cloth-room.ts:98 działanie",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected NaN to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "64e95c010b401593"
+  },
+  {
+   "name": "cloth-room.ts:98 działanie 2",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 0.12500000000000014 to be close to 0.5, received difference is 0.3749999999999999, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "309ae0d1b2907745"
+  },
+  {
+   "name": "cloth-room.ts:103 warunek",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "78c370b1bce7169f"
+  },
+  {
+   "name": "cloth-room.ts:103 argument",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 0.4005925925925926 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "461645139dbd0f88"
+  },
+  {
+   "name": "cloth-room.ts:165 działanie",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of the clothes is what there is to the skin but for 5 mm, 12 mm for what the legs step out into, and no more than 7 cm: AssertionError: expected 0.06709792613983154 to be close to 0.025, received difference is 0.042097926139831536, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "84503d7c4203a6a3"
+  },
+  {
+   "name": "cloth-room.ts:165 działanie 2",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands aiming, no forearm presses it into the nape: its points have no room, the chest's under it have: AssertionError: expected 2.3500001430511475 to be close to 2, received difference is 0.35000014305114746, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "8f7df4d99eb15315"
+  },
+  {
+   "name": "cloth-room.ts:166 warunek",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 17,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > the room of the clothes is what there is to the skin but for 5 mm, 12 mm for what the legs step out into, and no more than 7 cm: AssertionError: expected +0 to be close to 0.025, received difference is 0.025, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "bd4cfdf6338d0936"
+  },
+  {
+   "name": "cloth-room.ts:166 argument",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "7a3f051846ed67a3"
+  },
+  {
+   "name": "main.ts:81 warunek",
+   "file": "tools/character-preview/src/page/main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "782a3fbb44db1797"
+  },
+  {
+   "name": "main.ts:81 warunek 2",
+   "file": "tools/character-preview/src/page/main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "2b57be9ee2f536e5"
+  },
+  {
+   "name": "main.ts:89 warunek",
+   "file": "tools/character-preview/src/page/main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "087bd287f992581e"
+  },
+  {
+   "name": "main.ts:89 argument",
+   "file": "tools/character-preview/src/page/main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "8b1495ef12f2f9ff"
+  },
+  {
+   "name": "podglad.ts:32 warunek",
+   "file": "tools/character-preview/src/podglad.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "bbd71f9cd1644c94"
+  },
+  {
+   "name": "podglad.ts:32 argument",
+   "file": "tools/character-preview/src/podglad.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "febf8f4388d289a3"
+  },
+  {
+   "name": "sheets.ts:194 działanie",
+   "file": "tools/character-preview/src/sheets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "5eb491f0e39e372e"
+  },
+  {
+   "name": "sheets.ts:194 działanie 2",
+   "file": "tools/character-preview/src/sheets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "ea34093a6a203f08"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132, strój Seki dopasowany do ciała i stójka kurtki: ruch części (`closer.py`), wagi przy szyi (`jacket.settled`), krawędź stójki (`standcollar.py`) i reguła gry, że kołnierz się nie ugina (`cloth-room.ts`). Mutuje też Pythona (numpy, scipy, Pillow)",
+  "mutacje": [
+   {
+    "nazwa": "kołnierz ugina się jak reszta",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "roomOf(x, y, z, v)) * offCollar(neck, x, y, z)",
+    "zamiana": "roomOf(x, y, z, v))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nic wokół szyi się nie ugina, także niżej",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1",
+    "zamiana": "0) : 1",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odległość od osi świata zamiast szyi",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "Math.hypot(x - neck.x, z - neck.z)",
+    "zamiana": "Math.hypot(x, z)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "barki zostają w kołnierzu",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": "arms[part.j] * round_[:, None] + ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyja zostaje pod brzegiem",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": " + stem[part.j] * within[:, None]",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "barki puszczają na całych plecach",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": "ROUND, FROM = (.086, .135)",
+    "zamiana": "ROUND, FROM = (.286, .335)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "barki puszczają też niżej",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": "(1.225, 1.255)",
+    "zamiana": "(1.125, 1.155)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kark nie obraca się z głową",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": "UNDER, OFF = (1.3040, 1.3180)",
+    "zamiana": "UNDER, OFF = (1.3340, 1.3480)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gardło też staje na klatce",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": " * soft(turn, standcollar.OPEN, standcollar.OPEN + 20)",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brzeg stójki w tkaninie",
+    "plik": "tools/blender/garments/standcollar.py",
+    "tekst": "base[1:-1]) + .0015",
+    "zamiana": "base[1:-1]) - .0030",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brzeg stójki liczony tylko z pierwszej tkaniny",
+    "plik": "tools/blender/garments/standcollar.py",
+    "tekst": "for p, t in cloths], 0)",
+    "zamiana": "for p, t in cloths[:1]], 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "z tyłu znów głębokie V",
+    "plik": "tools/blender/garments/standcollar.py",
+    "tekst": "150: 1.3165, 180: 1.3135}",
+    "zamiana": "150: 1.3040, 180: 1.2860}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ciaśniej przy karku",
+    "plik": "tools/blender/garments/standcollar.py",
+    "tekst": "150: .0635, 180: .0625}",
+    "zamiana": "150: .0590, 180: .0585}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cloth-room.ts:93 wynik",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "name.test(b.name)",
+    "zamiana": "!name.test(b.name)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:93 name.test(b.name) → !name.test(b.name)",
+     "symbol": "jointOf"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:97 działanie",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  const s = Math.max(0, Math.min(1, (v - from) / (to - from)));",
+    "zamiana": "  const s = Math.max(0, Math.min(1, (v + from) / (to - from)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:97 - → +",
+     "symbol": "smooth"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:97 działanie 2",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  const s = Math.max(0, Math.min(1, (v - from) / (to - from)));",
+    "zamiana": "  const s = Math.max(0, Math.min(1, (v - from) * (to - from)));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:97 / → *",
+     "symbol": "smooth"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:98 działanie",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  return s * s * (3 - 2 * s);",
+    "zamiana": "  return s / s * (3 - 2 * s);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:98 * → /",
+     "symbol": "smooth"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:98 działanie 2",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  return s * s * (3 - 2 * s);",
+    "zamiana": "  return s * s / (3 - 2 * s);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:98 * → /",
+     "symbol": "smooth"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:103 warunek",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  neck ? Math.max(smooth(COLLAR[0], COLLAR[1], Math.hypot(x - neck.x, z - neck.z)), 1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1;",
+    "zamiana": "  false ? Math.max(smooth(COLLAR[0], COLLAR[1], Math.hypot(x - neck.x, z - neck.z)), 1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:103 neck → false",
+     "symbol": "offCollar"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:103 argument",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "COLLAR[0]",
+    "zamiana": "0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:103 COLLAR[0] → 0",
+     "symbol": "offCollar"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:165 działanie",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "    const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];",
+    "zamiana": "    const [x, y, z] = [s.at[v / 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:165 * → /",
+     "symbol": "giving"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:165 działanie 2",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "    const [x, y, z] = [s.at[v * 3]!, s.at[v * 3 + 1]!, s.at[v * 3 + 2]!];",
+    "zamiana": "    const [x, y, z] = [s.at[v * 3]!, s.at[v / 3 + 1]!, s.at[v * 3 + 2]!];",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:165 * → /",
+     "symbol": "giving"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:166 warunek",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "sleeve > SLEEVE",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:166 sleeve > SLEEVE → true",
+     "symbol": "giving"
+    }
+   },
+   {
+    "nazwa": "cloth-room.ts:166 argument",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "    const room = sleeve > SLEEVE ? 0 : Math.max(0, roomOf(x, y, z, v)) * offCollar(neck, x, y, z);",
+    "zamiana": "    const room = sleeve > SLEEVE ? 0 : Math.max(0, roomOf(0, y, z, v)) * offCollar(neck, x, y, z);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:166 x → 0",
+     "symbol": "giving"
+    }
+   },
+   {
+    "nazwa": "main.ts:81 warunek",
+    "plik": "tools/character-preview/src/page/main.ts",
+    "tekst": "    ...(stance.aim ? { aim: stance.aim } : {}),",
+    "zamiana": "    ...(true ? { aim: stance.aim } : {}),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/page/main.ts:81 stance.aim → true",
+     "symbol": "standing"
+    }
+   },
+   {
+    "nazwa": "main.ts:81 warunek 2",
+    "plik": "tools/character-preview/src/page/main.ts",
+    "tekst": "    ...(stance.aim ? { aim: stance.aim } : {}),",
+    "zamiana": "    ...(false ? { aim: stance.aim } : {}),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/page/main.ts:81 stance.aim → false",
+     "symbol": "standing"
+    }
+   },
+   {
+    "nazwa": "main.ts:89 warunek",
+    "plik": "tools/character-preview/src/page/main.ts",
+    "tekst": "  if (who === \"seki\") renderer.playEffect({ kind: \"weapon\", entityId: id, drawn: !!stance.aim, instant: true });",
+    "zamiana": "  if (true) renderer.playEffect({ kind: \"weapon\", entityId: id, drawn: !!stance.aim, instant: true });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/page/main.ts:89 who === \"seki\" → true",
+     "symbol": "spawn"
+    }
+   },
+   {
+    "nazwa": "main.ts:89 argument",
+    "plik": "tools/character-preview/src/page/main.ts",
+    "tekst": "  if (who === \"seki\") renderer.playEffect({ kind: \"weapon\", entityId: id, drawn: !!stance.aim, instant: true });",
+    "zamiana": "  if (who === \"seki\") renderer.playEffect({ kind: \"weapon\", entityId: 0, drawn: !!stance.aim, instant: true });",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/page/main.ts:89 id → 0",
+     "symbol": "spawn"
+    }
+   },
+   {
+    "nazwa": "podglad.ts:32 warunek",
+    "plik": "tools/character-preview/src/podglad.ts",
+    "tekst": "args.sheets.includes(\"kolnierz\")",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/podglad.ts:32 args.sheets.includes(\"kolnierz\") → true",
+     "symbol": "jobOf"
+    }
+   },
+   {
+    "nazwa": "podglad.ts:32 argument",
+    "plik": "tools/character-preview/src/podglad.ts",
+    "tekst": "  if (args.sheets.includes(\"kolnierz\")) figures.seki = figureOf(args.model, args.scale);",
+    "zamiana": "  if (args.sheets.includes(\"kolnierz\")) figures.seki = figureOf(args.model, 0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/podglad.ts:32 args.scale → 0",
+     "symbol": "jobOf"
+    }
+   },
+   {
+    "nazwa": "sheets.ts:194 działanie",
+    "plik": "tools/character-preview/src/sheets.ts",
+    "tekst": "    camera: { from: [Math.sin(angle * DEG) * far, height, Math.cos(angle * DEG) * far], to: [0, 1.36, 0], fov: 0.5 },",
+    "zamiana": "    camera: { from: [Math.sin(angle / DEG) * far, height, Math.cos(angle * DEG) * far], to: [0, 1.36, 0], fov: 0.5 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/sheets.ts:194 * → /",
+     "symbol": "collar"
+    }
+   },
+   {
+    "nazwa": "sheets.ts:194 działanie 2",
+    "plik": "tools/character-preview/src/sheets.ts",
+    "tekst": "    camera: { from: [Math.sin(angle * DEG) * far, height, Math.cos(angle * DEG) * far], to: [0, 1.36, 0], fov: 0.5 },",
+    "zamiana": "    camera: { from: [Math.sin(angle * DEG) / far, height, Math.cos(angle * DEG) * far], to: [0, 1.36, 0], fov: 0.5 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/sheets.ts:194 * → /",
+     "symbol": "collar"
+    }
+   }
+  ]
+ }
+}

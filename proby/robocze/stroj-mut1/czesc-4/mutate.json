@@ -1,0 +1,212 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "53757abcd18be2b78b6686bbe1c43bc4c9a90f39",
+ "baseline": {
+  "files": 2,
+  "tests": 23,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "barki zostają w kołnierzu",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: .F."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "8e946346b232291c"
+  },
+  {
+   "name": "brzeg stójki liczony tylko z pierwszej tkaniny",
+   "file": "tools/blender/garments/standcollar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "9669b13f729e8654"
+  },
+  {
+   "name": "cloth-room.ts:98 działanie 2",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 0.12500000000000014 to be close to 0.5, received difference is 0.3749999999999999, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "309ae0d1b2907745"
+  },
+  {
+   "name": "main.ts:81 warunek",
+   "file": "tools/character-preview/src/page/main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "782a3fbb44db1797"
+  },
+  {
+   "name": "sheets.ts:194 działanie 2",
+   "file": "tools/character-preview/src/sheets.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "ea34093a6a203f08"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132, strój Seki dopasowany do ciała i stójka kurtki: ruch części (`closer.py`), wagi przy szyi (`jacket.settled`), krawędź stójki (`standcollar.py`) i reguła gry, że kołnierz się nie ugina (`cloth-room.ts`). Mutuje też Pythona (numpy, scipy, Pillow)",
+  "mutacje": [
+   {
+    "nazwa": "barki zostają w kołnierzu",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": "arms[part.j] * round_[:, None] + ",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "brzeg stójki liczony tylko z pierwszej tkaniny",
+    "plik": "tools/blender/garments/standcollar.py",
+    "tekst": "for p, t in cloths], 0)",
+    "zamiana": "for p, t in cloths[:1]], 0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cloth-room.ts:98 działanie 2",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  return s * s * (3 - 2 * s);",
+    "zamiana": "  return s * s / (3 - 2 * s);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:98 * → /",
+     "symbol": "smooth"
+    }
+   },
+   {
+    "nazwa": "main.ts:81 warunek",
+    "plik": "tools/character-preview/src/page/main.ts",
+    "tekst": "    ...(stance.aim ? { aim: stance.aim } : {}),",
+    "zamiana": "    ...(true ? { aim: stance.aim } : {}),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/page/main.ts:81 stance.aim → true",
+     "symbol": "standing"
+    }
+   },
+   {
+    "nazwa": "sheets.ts:194 działanie 2",
+    "plik": "tools/character-preview/src/sheets.ts",
+    "tekst": "    camera: { from: [Math.sin(angle * DEG) * far, height, Math.cos(angle * DEG) * far], to: [0, 1.36, 0], fov: 0.5 },",
+    "zamiana": "    camera: { from: [Math.sin(angle * DEG) / far, height, Math.cos(angle * DEG) * far], to: [0, 1.36, 0], fov: 0.5 },",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/sheets.ts:194 * → /",
+     "symbol": "collar"
+    }
+   }
+  ]
+ }
+}

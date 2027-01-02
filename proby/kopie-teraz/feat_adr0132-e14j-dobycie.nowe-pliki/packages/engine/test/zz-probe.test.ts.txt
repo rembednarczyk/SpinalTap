@@ -1,0 +1,6 @@
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { reacher } from "./draw-stage";
+it("x", () => { for (const w of ["belt", "shoulder"] as const) { const r = reacher(w); for (let i = 0; i <= 13; i++) r.frame(i / 24); const a = r.frame(13 / 24); r.rig.stagger = 1; const o = []; for (let i = 1; i <= 16; i++) { const s = r.frame(Math.min(0.999, (13 + i) / 24)); o.push(Math.acos(Math.min(1, Vector3.Dot(s.inHand, a.inHand))).toFixed(2)); }
+appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/pm/dobycie/probe.txt", w + " " + o.join(" ") + "\n"); } });

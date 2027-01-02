@@ -1,0 +1,53 @@
+import { Quaternion, Vector3 } from "../../babylon";
+import type { CharacterRig } from "../character-rig";
+import { solesOf } from "../soles";
+import { toesUp } from "../toes-up";
+import { hipsAt, legOver } from "./ground";
+import { smooth } from "./lay-frame";
+import { turnTowards } from "./leg-pose";
+import { rotationOf } from "./pose-lay";
+
+/*
+ * The boots of a figure going down (ADR-0145 stage 5b) turn no faster than a leg turns them. A leg laid by its joints alone has
+ * no say in which way its boot points: as the knee went over to its own side, the boot under a leg nearly straight went round by 170 degrees in a frame.
+ */
+
+/** A boot turns no faster than this in all, with its shin and about it (radians a second); about the shin, `least` of it is always left. */
+const TURNS = { most: 9, least: 1.5, stands: 0.6 } as const;
+/** A boot this high over the ground (m) stands no more, nor one whose hips are under the first share of their standing height. */
+const STANDS = { boot: [0.02, 0.06], hips: [0.45, 0.65] } as const;
+
+/** How each boot was turned in the last frame, in the root's frame; null before the first. */
+export interface BootsShown {
+  turns: (Quaternion | null)[];
+}
+
+const bootTurn = (rig: CharacterRig, side: 0 | 1): Quaternion => {
+  const [thigh, knee] = side === 0 ? [rig.legL, rig.kneeL] : [rig.legR, rig.kneeR];
+  return rotationOf(rig.body).multiply(rotationOf(thigh)).multiply(rotationOf(knee)).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, toesUp(rig)[side]));
+};
+
+/** Turns each shin about its own length so that its boot goes on from how it was in the last frame. */
+export const steadyBoots = (rig: CharacterRig, last: BootsShown, dt: number): void => {
+  for (const side of [0, 1] as const) {
+    const was = last.turns[side];
+    const now = bootTurn(rig, side);
+    if (was && dt > 0) {
+      const toes = Quaternion.RotationAxis(Vector3.RightReadOnly, toesUp(rig)[side]);
+      const axis = solesOf(rig).feet[side].shin.normalizeToNew();
+      // From now back to then, as the shin has it: how far of that is about the shin.
+      const back = toes.multiply(Quaternion.Inverse(now)).multiply(was).multiply(Quaternion.Inverse(toes));
+      const about = 2 * Math.atan2(back.x * axis.x + back.y * axis.y + back.z * axis.z, back.w);
+      const twist = Math.atan2(Math.sin(about), Math.cos(about));
+      const whole = 2 * Math.acos(Math.min(1, Math.abs(back.w)));
+      const swing = 2 * Math.acos(Math.min(1, Math.cos(whole / 2) / Math.max(1e-6, Math.abs(Math.cos(twist / 2)))));
+      const stands = (1 - smooth((legOver(rig, side).boot - STANDS.boot[0]) / (STANDS.boot[1] - STANDS.boot[0]))) * smooth((hipsAt(rig) / rig.legL.position.y - STANDS.hips[0]) / (STANDS.hips[1] - STANDS.hips[0]));
+      const free = Math.max(TURNS.least * dt, Math.sqrt(Math.max(0, (TURNS.most * dt) ** 2 - swing ** 2)));
+      const left = Math.sign(twist) * Math.max(0, Math.abs(twist) - (free + (TURNS.stands * dt - free) * stands));
+      const knee = side === 0 ? rig.kneeL : rig.kneeR;
+      if (left !== 0) turnTowards(knee, rotationOf(knee).multiply(Quaternion.RotationAxis(axis, left)), 1);
+      const D = ((globalThis as any).DBGT ??= {}) ; const k = Math.round(Math.abs(left) * 57.3 / 15) * 15; D[k] = (D[k] ?? 0) + 1;
+    }
+    last.turns[side] = bootTurn(rig, side);
+  }
+};

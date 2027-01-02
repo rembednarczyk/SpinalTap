@@ -1,0 +1,42 @@
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 32a7b63d5..7f1737de9 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -9,6 +9,7 @@ import { crouchShown } from "./crouch-clips";
+ import { type Cut, cutHere, stepCut } from "./cut-blow";
+ import { type Fall, type FallWay, fallFrame, fallFrom, onSide, turnedOver } from "./death-falls";
+ import { type Ankles, type Lies, sitFeet, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, letsToes, liesAt, seatBear, settles, sinkEvenly, stepFeet, swingHands, toppleFeet, type KneesShown, kneesAhead } from "./death-feet";
++import { type BootsShown, steadyBoots } from "./death-steady";
+ import { sunkBy } from "./full-feet";
+ import { backOf, keepBack } from "./full-pose";
+ import { fullClears } from "./full-share";
+@@ -71,6 +72,7 @@ interface Died {
+   readonly high: number;
+   readonly last: LastShown;
+   readonly knees: KneesShown;
++  readonly boots: BootsShown;
+ }
+ const from = new WeakMap<CharacterRig, Died>();
+ /** Where the hips' middle is in the root's frame. */
+@@ -85,8 +87,9 @@ export const dieFromHere = (rig: CharacterRig): void => {
+   const sunk = fullClears(rig) ? sunkBy(rig) : 0;
+   const hips = hipsAt(rig) + sunk;
+   const crouched = crouchShown(rig) > CROUCHED;
+-  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null, down: 0 }, crouched, high: liesAt(rig).hips, last: { hips: liesAt(rig).hips, arms: null }, knees: { at: [null, null] } });
++  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null, down: 0 }, crouched, high: liesAt(rig).hips, last: { hips: liesAt(rig).hips, arms: null }, knees: { at: [null, null] }, boots: { turns: [null, null] } });
+   kneesAhead(rig, from.get(rig)!.knees, 0);
++  steadyBoots(rig, from.get(rig)!.boots, 0);
+ };
+ /**
+  * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
+@@ -259,6 +262,10 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (stepping) down();
+   if (died && rig.dying < 2.5 * GONE) kneesAhead(rig, died.knees, dt);
+   if (stepping) down();
++  if (died && dt > 0) {
++    steadyBoots(rig, died.boots, dt);
++    down();
++  }
+   if (aside) {
+     heelDown(rig, seatBear(rig));
+     handsUp(rig, onSide(rotationOf(rig.body)), handsLow(rig));

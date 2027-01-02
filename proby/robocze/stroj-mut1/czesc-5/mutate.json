@@ -1,0 +1,175 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "53757abcd18be2b78b6686bbe1c43bc4c9a90f39",
+ "baseline": {
+  "files": 2,
+  "tests": 23,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szyja zostaje pod brzegiem",
+   "file": "tools/blender/characters/seki/jacket.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 2,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Stand: AssertionError: ..F"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "932205b5c9c8c211"
+  },
+  {
+   "name": "z tyłu znów głębokie V",
+   "file": "tools/blender/garments/standcollar.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 3,
+    "failedFiles": [
+     "tools/blender/test/closer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/closer.test.ts > the room of Seki's clothes over her body (Python with scipy and Pillow) Collar: AssertionError: F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "27439879c0fb230d"
+  },
+  {
+   "name": "cloth-room.ts:103 warunek",
+   "file": "packages/engine/src/renderer/cloth-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/cloth-room.test.ts > a collar stands is none round the neck and all there is from 15 cm of its axis or 10 cm under its joint: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "78c370b1bce7169f"
+  },
+  {
+   "name": "main.ts:81 warunek 2",
+   "file": "tools/character-preview/src/page/main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 23,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "tools/blender/test/closer.test.ts",
+    "packages/engine/test/cloth-room.test.ts"
+   ],
+   "key": "2b57be9ee2f536e5"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132, strój Seki dopasowany do ciała i stójka kurtki: ruch części (`closer.py`), wagi przy szyi (`jacket.settled`), krawędź stójki (`standcollar.py`) i reguła gry, że kołnierz się nie ugina (`cloth-room.ts`). Mutuje też Pythona (numpy, scipy, Pillow)",
+  "mutacje": [
+   {
+    "nazwa": "szyja zostaje pod brzegiem",
+    "plik": "tools/blender/characters/seki/jacket.py",
+    "tekst": " + stem[part.j] * within[:, None]",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "z tyłu znów głębokie V",
+    "plik": "tools/blender/garments/standcollar.py",
+    "tekst": "150: 1.3165, 180: 1.3135}",
+    "zamiana": "150: 1.3040, 180: 1.2860}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ]
+   },
+   {
+    "nazwa": "cloth-room.ts:103 warunek",
+    "plik": "packages/engine/src/renderer/cloth-room.ts",
+    "tekst": "  neck ? Math.max(smooth(COLLAR[0], COLLAR[1], Math.hypot(x - neck.x, z - neck.z)), 1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1;",
+    "zamiana": "  false ? Math.max(smooth(COLLAR[0], COLLAR[1], Math.hypot(x - neck.x, z - neck.z)), 1 - smooth(-COLLAR_LOW[0], -COLLAR_LOW[1], y - neck.y)) : 1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/cloth-room.ts:103 neck → false",
+     "symbol": "offCollar"
+    }
+   },
+   {
+    "nazwa": "main.ts:81 warunek 2",
+    "plik": "tools/character-preview/src/page/main.ts",
+    "tekst": "    ...(stance.aim ? { aim: stance.aim } : {}),",
+    "zamiana": "    ...(false ? { aim: stance.aim } : {}),",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/closer.test.ts",
+     "packages/engine/test/cloth-room.test.ts"
+    ],
+    "linia": {
+     "text": "tools/character-preview/src/page/main.ts:81 stance.aim → false",
+     "symbol": "standing"
+    }
+   }
+  ]
+ }
+}
