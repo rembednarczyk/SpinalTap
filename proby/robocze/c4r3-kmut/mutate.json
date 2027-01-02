@@ -1,0 +1,186 @@
+{
+ "spec": "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/c4r3-k.json",
+ "ref": "HEAD",
+ "sha": "c70cfe1a033b519e54ea7c690a67a2f18a602551",
+ "baseline": {
+  "files": 1,
+  "tests": 1,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "cień szyi bez dolnej granicy",
+   "file": "packages/engine/src/renderer/fringe-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-sums.test.ts"
+   ],
+   "key": "5cc49cfb457c7e82"
+  },
+  {
+   "name": "mapa cienia cofnięta o jedną oś (z z pierwszego wierzchołka)",
+   "file": "packages/engine/src/renderer/fringe-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/sheet-sums.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-sums.test.ts > has the maps and the normals of the game's files as they were approved: Error: Snapshot `has the maps and the normals of the game's files as they were approved 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-sums.test.ts"
+   ],
+   "key": "ea27332dd0a80976"
+  },
+  {
+   "name": "odległość od odcinka bez przycięcia",
+   "file": "packages/engine/src/renderer/fringe-shade.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/sheet-sums.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-sums.test.ts > has the maps and the normals of the game's files as they were approved: Error: Snapshot `has the maps and the normals of the game's files as they were approved 1` mismatched"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/sheet-sums.test.ts"
+   ],
+   "key": "8432954cd80b6932"
+  },
+  {
+   "name": "boki okularów mylone (numer boku)",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-sums.test.ts"
+   ],
+   "key": "1e98f9c6a6cc3efc"
+  },
+  {
+   "name": "szyja w zwykłym kierunku mimo włosów z przodu",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-sums.test.ts"
+   ],
+   "key": "c83a2e5129adf4ed"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "C4: własne mutacje kontroli",
+  "mutacje": [
+   {
+    "nazwa": "cień szyi bez dolnej granicy",
+    "plik": "packages/engine/src/renderer/fringe-shade.ts",
+    "tekst": "      if (y < from) return;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-sums.test.ts"
+    ]
+   },
+   {
+    "nazwa": "mapa cienia cofnięta o jedną oś (z z pierwszego wierzchołka)",
+    "plik": "packages/engine/src/renderer/fringe-shade.ts",
+    "tekst": "z = a * at[k0 + 2]! + b * at[k1 + 2]! + e * at[k2 + 2]!",
+    "zamiana": "z = at[k0 + 2]!",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-sums.test.ts"
+    ]
+   },
+   {
+    "nazwa": "odległość od odcinka bez przycięcia",
+    "plik": "packages/engine/src/renderer/fringe-shade.ts",
+    "tekst": "Math.max(0, Math.min(1, (x * u + y * v + z * w)",
+    "zamiana": "Math.max(-9, Math.min(9, (x * u + y * v + z * w)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-sums.test.ts"
+    ]
+   },
+   {
+    "nazwa": "boki okularów mylone (numer boku)",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "p < q ? p * many + q : q * many + p",
+    "zamiana": "p + q",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-sums.test.ts"
+    ]
+   },
+   {
+    "nazwa": "szyja w zwykłym kierunku mimo włosów z przodu",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "const ahead = mean(head) > mean(hair) ? 1 : -1;\n    //",
+    "zamiana": "const ahead = -1;\n    //",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-sums.test.ts"
+    ]
+   }
+  ]
+ }
+}

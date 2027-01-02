@@ -1,0 +1,58 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rondo/mut8.json",
+ "ref": "HEAD",
+ "sha": "ac583f898043451cbe8884eb4ac2983b7afc970f",
+ "baseline": {
+  "files": 1,
+  "tests": 23,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "jadący przed nim po rondzie liczy się jak brak miejsca",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected Infinity to be close to 7.14142842854285, received difference is Infinity, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts"
+   ],
+   "key": "af34e6cd36d8894b"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Pierwszeństwo na rondzie, lądowanie przed autem z tyłu, przystanek po skręcie (G-2327, G-2341, G-2342): podłączenia i strażnicy.",
+  "mutacje": [
+   {
+    "nazwa": "jadący przed nim po rondzie liczy się jak brak miejsca",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "(!waitsAt(v, e, o) && inItsWay(v, past, o, gap))",
+    "zamiana": "inItsWay(v, past, o, gap)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ]
+   }
+  ]
+ }
+}

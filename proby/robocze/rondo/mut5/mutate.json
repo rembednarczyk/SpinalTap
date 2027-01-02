@@ -1,0 +1,951 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rondo/mut5.json",
+ "ref": "HEAD",
+ "sha": "4c7e339c8e6cf095a4c933fbd7b58f1281e7969b",
+ "baseline": {
+  "files": 3,
+  "tests": 26,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wjazdy liczone także z tras daleko od ronda",
+   "file": "packages/sim/src/systems/traffic-round-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "861e157e82189fb5"
+  },
+  {
+   "name": "ramki pasów bez zasięgu aut",
+   "file": "packages/sim/src/systems/traffic-round-entries.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > where the lanes come in on the roundabouts every lane from outside whose vehicles touch those going round comes in there, also one running beside them past their box: AssertionError: expected [ [ 84, 80 ], [ 85, 90 ], …(5) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "d57444e1e237a4a6"
+  },
+  {
+   "name": "minie wjazd, zanim czekający dojedzie: bez tego",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout waits for none that is past before it comes to their lanes: from its stop in 0.6 s, driving up in 1.1 s: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "241a2e147a371df1"
+  },
+  {
+   "name": "minie wjazd: liczone od zera zamiast od miejsca czekającego",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout waits for none that is past before it comes to their lanes: from its stop in 0.6 s, driving up in 1.1 s: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "7a9bc103e89d9e72"
+  },
+  {
+   "name": "minie wjazd: bez prędkości czekającego",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout waits for none that is past before it comes to their lanes: from its stop in 0.6 s, driving up in 1.1 s: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "6aad6313a98e9e4f"
+  },
+  {
+   "name": "wpuszczanie niepodłączone",
+   "file": "packages/sim/src/systems/traffic-yield.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > as they drive: one going round drives on past one that waits, the one coming in brakes to where it stops: AssertionError: expected 11.232454534224853 to be close to 7.14142842854285, received difference is 4.091026105682003, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "290927474b7efecb"
+  },
+  {
+   "name": "PATIENCE ×0,5",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout having waited 4 s, goes before one that can still slow for it gently, not before one there or too near: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "ab22c4aaa897885b"
+  },
+  {
+   "name": "PATIENCE ×3",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout having waited 4 s, goes before one that can still slow for it gently, not before one there or too near: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "b2cac3aceaa5aed5"
+  },
+  {
+   "name": "wpuszcza także tego, kto nie stoi u linii",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes slows for it gently, standing short of it, once it has waited at its stop: AssertionError: expected 7.14142842854285 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "008ff9622ec8d5a8"
+  },
+  {
+   "name": "wpuszcza, stojąc już na wjeździe",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on too near to slow so, or on its lanes already, or not yet on the roundabout: AssertionError: expected +0 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "844908b99f4a257f"
+  },
+  {
+   "name": "wpuszcza sprzed ronda",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on too near to slow so, or on its lanes already, or not yet on the roundabout: AssertionError: expected 15.666605000889291 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "d5314d562686d46e"
+  },
+  {
+   "name": "wpuszcza, choć nie zwolni łagodnie",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on too near to slow so, or on its lanes already, or not yet on the roundabout: AssertionError: expected 5.63914887194868 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "87d8ceb0fd0040a1"
+  },
+  {
+   "name": "staje w poprzek innego wjazdu",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected [ 17.18138527593162, …(1) ] to deeply equal [ Infinity, Infinity ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "707ce3f5c87ce012"
+  },
+  {
+   "name": "inny wjazd: bez początku",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "62e75b9d2beaf82e"
+  },
+  {
+   "name": "inny wjazd: bez końca",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "5e48242e7cc9f73d"
+  },
+  {
+   "name": "wpuszcza bez miejsca za rondem",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected 7.14142842854285 to be Infinity // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "392a847dc66deb71"
+  },
+  {
+   "name": "jadący przed nim po rondzie liczy się jak brak miejsca",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 26,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "8126779e485ea1b1"
+  },
+  {
+   "name": "wrak za rondem liczy się jak brak miejsca",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected Infinity to be close to 7.14142842854285, received difference is Infinity, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "ab70172d680b3384"
+  },
+  {
+   "name": "wpuszczający staje na styku",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes slows for it gently, standing short of it, once it has waited at its stop: AssertionError: expected 7.745966692414834 to be close to 7.14142842854285, received difference is 0.6045382638719836, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "51337a2192e9e051"
+  },
+  {
+   "name": "inny wjazd: także bez czekającego",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one going round lets in one that has stood 4 s before the lanes drives on standing in the way of another that waits, or with no room for that one past the lanes: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "8bd550da91d4dcc4"
+  },
+  {
+   "name": "licznik czekania niezerowany",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout counts its wait standing or at a crawl before it, from nothing again once in: AssertionError: expected 5.5 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "154744fc3818da5b"
+  },
+  {
+   "name": "gość bez rozkładu",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/trolley-stop-after-turn.test.ts > a trolleybus turned into Lubartowska stands at its next stop for a dwell, its door by the stop, and drives on (G-2342): AssertionError: expected 292.3 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "f0db779348098e2b"
+  },
+  {
+   "name": "kierunkowskaz gościa bez rozkładu",
+   "file": "packages/sim/src/systems/traffic-drive.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 26,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/trolley-stop-after-turn.test.ts > a trolleybus turned into Lubartowska stands at its next stop for a dwell, its door by the stop, and drives on (G-2342): AssertionError: expected 0 to be greater than 30"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "1956943a0c2bdbea"
+  },
+  {
+   "name": "czeka na jadącego jeszcze ulicą",
+   "file": "packages/sim/src/systems/traffic-rounds.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 25,
+    "unfinished": 14,
+    "failedFiles": [
+     "packages/sim/test/traffic-rounds.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/traffic-rounds.test.ts > one coming in on a roundabout is read by nobody going round while it waits, and waits for none on the street before the roundabout nor for a wreck: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+   ],
+   "key": "7d635ac280d9c550"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Pierwszeństwo na rondzie, lądowanie przed autem z tyłu, przystanek po skręcie (G-2327, G-2341, G-2342): podłączenia i strażnicy.",
+  "mutacje": [
+   {
+    "nazwa": "wjazdy liczone także z tras daleko od ronda",
+    "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+    "tekst": "  return p[0] <= q[2] + apart &&",
+    "zamiana": "  return true || p[0] <= q[2] + apart &&",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "ramki pasów bez zasięgu aut",
+    "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+    "tekst": "const apart = Math.hypot(ha.l, ha.w) + Math.hypot(hb.l, hb.w);",
+    "zamiana": "const apart = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "minie wjazd, zanim czekający dojedzie: bez tego",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "  if (by[1] - at < o.vehicle.v * timeOver(",
+    "zamiana": "  if (false && by[1] - at < o.vehicle.v * timeOver(",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "minie wjazd: liczone od zera zamiast od miejsca czekającego",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "timeOver(Math.max(0, e.from - v.vehicle.s), v.vehicle.v)) return false;",
+    "zamiana": "timeOver(0.5, v.vehicle.v)) return false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "minie wjazd: bez prędkości czekającego",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "timeOver(Math.max(0, e.from - v.vehicle.s), v.vehicle.v)) return false;",
+    "zamiana": "timeOver(Math.max(0, e.from - v.vehicle.s), 0)) return false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wpuszczanie niepodłączone",
+    "plik": "packages/sim/src/systems/traffic-yield.ts",
+    "tekst": "    hold(out, paceLettingIn(self, o, live.values(), FOLLOW_GAP));\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "PATIENCE ×0,5",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "const PATIENCE = 4;",
+    "zamiana": "const PATIENCE = 2;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "PATIENCE ×3",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "const PATIENCE = 4;",
+    "zamiana": "const PATIENCE = 12;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wpuszcza także tego, kto nie stoi u linii",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "toLine(v, e) > THERE || by[0]",
+    "zamiana": "by[0]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wpuszcza, stojąc już na wjeździe",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "by[0] - at < THERE || !goingRound(self)",
+    "zamiana": "!goingRound(self)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wpuszcza sprzed ronda",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "|| !goingRound(self) || waitsAt(v, e, self)) return",
+    "zamiana": "|| waitsAt(v, e, self)) return",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wpuszcza, choć nie zwolni łagodnie",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "|| !goingRound(self) || waitsAt(v, e, self)) return",
+    "zamiana": "|| !goingRound(self)) return",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "staje w poprzek innego wjazdu",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "if ((other && at >= other[0] && at <= other[1]) || (!waits",
+    "zamiana": "if ((!waits",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "inny wjazd: bez początku",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "(other && at >= other[0] && at <= other[1])",
+    "zamiana": "(other && at <= other[1])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "inny wjazd: bez końca",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "(other && at >= other[0] && at <= other[1])",
+    "zamiana": "(other && at >= other[0])",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wpuszcza bez miejsca za rondem",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "(!waitsAt(v, e, o) && inItsWay(v, past, o, gap))",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "jadący przed nim po rondzie liczy się jak brak miejsca",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "(!waitsAt(v, e, o) && inItsWay(v, past, o, gap))",
+    "zamiana": "inItsWay(v, past, o, gap)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wrak za rondem liczy się jak brak miejsca",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "if (o === v || o === self || isWreck(o.vehicle)) continue;\n    const other",
+    "zamiana": "if (o === v || o === self) continue;\n    const other",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "wpuszczający staje na styku",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "by[0] - at - THERE - SHORT));",
+    "zamiana": "by[0] - at));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "inny wjazd: także bez czekającego",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "const other = o.vehicle.queued ? ",
+    "zamiana": "const other = true ? ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "licznik czekania niezerowany",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": "    if (st.queued) st.queued = 0;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "gość bez rozkładu",
+    "plik": "packages/sim/src/systems/traffic-drive.ts",
+    "tekst": "      if (TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase =",
+    "zamiana": "      if (false && TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase =",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "kierunkowskaz gościa bez rozkładu",
+    "plik": "packages/sim/src/systems/traffic-drive.ts",
+    "tekst": "(!st.guest || st.phase !== undefined)",
+    "zamiana": "!st.guest",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   },
+   {
+    "nazwa": "czeka na jadącego jeszcze ulicą",
+    "plik": "packages/sim/src/systems/traffic-rounds.ts",
+    "tekst": " || !goingRound(o)) return false;",
+    "zamiana": ") return false;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/sim/test/traffic-rounds.test.ts",
+     "packages/sim/test/traffic-round-tiles.test.ts",
+     "packages/sim/test/trolley-stop-after-turn.test.ts"
+    ]
+   }
+  ]
+ }
+}

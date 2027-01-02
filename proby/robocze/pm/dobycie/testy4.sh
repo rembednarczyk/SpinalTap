@@ -1,0 +1,2 @@
+#!/bin/bash
+cd /home/user/SpinalTap/.claude/worktrees/dobycie; VITEST_MAX_WORKERS=2 /home/user/bin/seki-heavy timeout 840 pnpm exec vitest run packages/engine/test/{carry-gear,carry-wiring,loadout,melee-poses,melee-weapons,two-hand-hold,two-hand-motion,weapon-clips,weapon-instant,weapon-mount,weapon-stance,weapon-retry,model-rig,garment-assets,garment-opening,garment-weights,menu-and-garment-retry}.test.ts $(grep -rlE "death-clips|cut-blow|character-deaths|ladder-clips" packages/engine/test | tr '\n' ' ') tools/map-przelicz/test/tables.test.ts
