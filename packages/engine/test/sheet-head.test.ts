@@ -47,6 +47,12 @@ describe("the egg of a head", () => {
     expect(n.slice(0, 4)).toEqual([1, 1, 1, 1]);
     for (const l of n.slice(4)) expect(l).toBeCloseTo(0.01, 6);
   });
+  it("knows a round sheet by its rim: each side by both its ends, though the numbers of others add up to the same", () => {
+    // A lens of six triangles round its middle: the side from 1 to 2 and the spoke to 3 are two sides.
+    const rim = Array.from({ length: 6 }, (_, i) => [Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3), 0]), own = Array.from({ length: 21 }, (_, i) => (i % 3 === 2 ? 1 : 0));
+    const n = sizes(flattenSheets([0, 0, 0, ...rim.flat()], rim.flatMap((_, i) => [0, i + 1, ((i + 1) % 6) + 1]), own, own));
+    for (const l of n) expect(l).toBeCloseTo(0.01, 6);
+  });
 });
 
 describe("the neck of a head in the body's own skin", () => {

@@ -417,6 +417,219 @@
    "plik": "packages/engine/src/renderer/model-library.ts",
    "tekst": "shades = materials.sheet ? drain",
    "zamiana": "shades = true ? drain"
+  },
+  {
+   "nazwa": "skaner: najmniejszy obrys celu w dół",
+   "plik": "packages/engine/src/renderer/scan-highlight.ts",
+   "tekst": "FOCUS_LEAST = 0.02;",
+   "zamiana": "FOCUS_LEAST = 0.01;",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skaner: najmniejszy obrys celu w górę",
+   "plik": "packages/engine/src/renderer/scan-highlight.ts",
+   "tekst": "FOCUS_LEAST = 0.02;",
+   "zamiana": "FOCUS_LEAST = 0.06;",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skaner: obrys celu od własnego konturu",
+   "plik": "packages/engine/src/renderer/scan-highlight.ts",
+   "tekst": "Math.max(s.width, FOCUS_LEAST)",
+   "zamiana": "s.width",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skaner: obrys celu zawsze najmniejszy",
+   "plik": "packages/engine/src/renderer/scan-highlight.ts",
+   "tekst": "Math.max(s.width, FOCUS_LEAST)",
+   "zamiana": "FOCUS_LEAST",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skaner: linie cieniowania barwione bez fokusu",
+   "plik": "packages/engine/src/renderer/scan-highlight.ts",
+   "tekst": " && !hasSheetLine(m)",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skaner: cel bez fokusu zostaje podświetlony",
+   "plik": "packages/engine/src/renderer/scan-highlight.ts",
+   "tekst": "if (known) this.undo(m, s);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skaner: zamknięcie nie oddaje konturu",
+   "plik": "packages/engine/src/renderer/scan-highlight.ts",
+   "tekst": "m.outlineWidth = s.width;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "linia cieniowania: płaszcz też",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "isSheetWidth(mesh.outlineWidth) && fades(mesh)",
+   "zamiana": "isSheetWidth(mesh.outlineWidth)",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ]
+  },
+  {
+   "nazwa": "linia cieniowania: każda szerokość",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "isSheetWidth(mesh.outlineWidth) && fades(mesh)",
+   "zamiana": "fades(mesh)",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ]
+  },
+  {
+   "nazwa": "linia cieniowania: bez włosów",
+   "plik": "packages/engine/src/npr/outline.ts",
+   "tekst": "width === SHEET_OUTLINE_WIDTH || width === SHEET_HAIR_WIDTH ||",
+   "zamiana": "width === SHEET_OUTLINE_WIDTH ||",
+   "testy": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-outline.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miasto gotowe mimo szyldów do zmiany",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "if (c.dirty || c.signsDirty) due++;",
+   "zamiana": "if (c.dirty) due++;",
+   "testy": [
+    "packages/engine/test/map-city-slice.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miasto gotowe mimo komórek do zbudowania",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "if (c.dirty || c.signsDirty) due++;",
+   "zamiana": "if (c.signsDirty) due++;",
+   "testy": [
+    "packages/engine/test/map-city-slice.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "normalne z pliku nie zachowane",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "    keepNormals(m, own);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/sheet-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "raport figury: normalne po cieniowaniu",
+   "plik": "packages/engine/src/renderer/character-inspect.ts",
+   "tekst": "const inFile = filedNormalsOf(mesh);",
+   "zamiana": "const inFile = mesh.getVerticesData(VertexBuffer.NormalKind);",
+   "testy": [
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/character-preview/test/figure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "raport figury: normalne w pozie jak w pliku",
+   "plik": "packages/engine/src/renderer/character-inspect.ts",
+   "tekst": "applySkeleton: true, applyMorph: true, updatePositionsArray",
+   "zamiana": "applySkeleton: false, applyMorph: true, updatePositionsArray",
+   "testy": [
+    "packages/engine/test/character-inspect.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skóra na ramionach: normalne po cieniowaniu",
+   "plik": "packages/engine/src/renderer/skin-under.ts",
+   "tekst": "m.getVerticesData(VertexBuffer.PositionKind), filedNormalsOf(m), m.getIndices()",
+   "zamiana": "m.getVerticesData(VertexBuffer.PositionKind), m.getVerticesData(VertexBuffer.NormalKind), m.getIndices()",
+   "testy": [
+    "packages/engine/test/sheet-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skóra na plecach: normalne po cieniowaniu",
+   "plik": "packages/engine/src/renderer/skin-under.ts",
+   "tekst": "filedNormalsOf(m), m.getVerticesData(VertexBuffer.MatricesIndicesKind)",
+   "zamiana": "m.getVerticesData(VertexBuffer.NormalKind), m.getVerticesData(VertexBuffer.MatricesIndicesKind)",
+   "testy": [
+    "packages/engine/test/sheet-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtka: ciało z normalnymi po cieniowaniu",
+   "plik": "packages/engine/src/renderer/garment-assets.ts",
+   "tekst": "const nor = filedNormalsOf(m);",
+   "zamiana": "const nor = m.getVerticesData(VertexBuffer.NormalKind);",
+   "testy": [
+    "packages/engine/test/sheet-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtka: zasłonięte po normalnych z cieniowania",
+   "plik": "packages/engine/src/renderer/garment-assets.ts",
+   "tekst": "const normals = filedNormalsOf(cloth);",
+   "zamiana": "const normals = cloth.getVerticesData(VertexBuffer.NormalKind);",
+   "testy": [
+    "packages/engine/test/sheet-fit.test.ts"
+   ]
+  },
+  {
+   "nazwa": "usta: odcinek bez przycięcia",
+   "plik": "packages/engine/src/renderer/fringe-shade.ts",
+   "tekst": "Math.max(0, Math.min(1, (x * u + y * v + z * w)",
+   "zamiana": "Math.max(-9, Math.min(9, (x * u + y * v + z * w)",
+   "testy": [
+    "packages/engine/test/sheet-sums.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień: głębokość z jednego wierzchołka",
+   "plik": "packages/engine/src/renderer/fringe-shade.ts",
+   "tekst": "z = a * at[k0 + 2]! + b * at[k1 + 2]! + e * at[k2 + 2]!",
+   "zamiana": "z = at[k0 + 2]!",
+   "testy": [
+    "packages/engine/test/sheet-sums.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okulary: mylony numer boku",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "p < q ? p * many + q : q * many + p",
+   "zamiana": "p + q",
+   "testy": [
+    "packages/engine/test/sheet-head.test.ts"
+   ]
   }
  ]
 }
