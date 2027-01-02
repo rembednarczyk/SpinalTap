@@ -40,6 +40,8 @@ describe("a weapon let go on its way to the hand (ADR-0132 E14j)", () => {
   it("the blade lands half a metre behind the body, not a metre and more", () => {
     const { grip, off } = letGo("blade", SHEATH);
     expect(grip.z).toBeLessThan(-0.4);
+    // Seen from the middle of the blade, not from the grip, it goes back and not to the right.
+    expect(Math.abs(grip.x - SHEATH.at.x)).toBeLessThan(0.1);
     expect(off).toBeGreaterThan(0.5);
     expect(off).toBeLessThan(0.75);
   });
@@ -61,10 +63,11 @@ describe("a weapon let go on its way to the hand (ADR-0132 E14j)", () => {
   });
 
   it("one that is out of the body's way already only falls, no slower than any other let go", () => {
-    const { pace, off } = letGo("blade", { at: new Vector3(0.7, 1.2, 0), barrel: new Vector3(0.9, -0.1, 0.2) });
+    const { pace, off, grip } = letGo("blade", { at: new Vector3(0.7, 1.2, 0), barrel: new Vector3(0.9, -0.1, 0.2) });
     expect(pace[0]).toBeGreaterThan(0.5);
     expect(pace[0]).toBeLessThan(0.6);
     expect(off).toBeLessThan(0.85);
+    expect(grip.x).toBeGreaterThan(0.75);
   });
 
   it("its tip turns away from the body, at most a quarter of a turn", () => {
@@ -97,5 +100,15 @@ describe("a weapon let go on its way to the hand (ADR-0132 E14j)", () => {
     expect(grip.z).toBeGreaterThan(0);
     const flying = pace.filter((v) => v > 0);
     expect(flying.at(-1)!).toBeCloseTo(flying[0]!, 5);
+  });
+
+  it("one held in the hand leaves it on the grip's own side, thrown at 1.2 m/s over that, and turns by a radian", () => {
+    const from = { at: new Vector3(0.3, 1.1, 0), barrel: new Vector3(-1, -0.1, 0.01) };
+    const still = letGo("blade", from, null, false);
+    expect(still.grip.x).toBeGreaterThan(0.35);
+    expect(letGo("blade", from, new Vector3(1, 0, 0), false).pace[0]! - still.pace[0]!).toBeCloseTo(1.2, 2);
+    const turned = Math.acos(Vector3.Dot(still.tip, new Vector3(-1, 0, 0)) / Math.hypot(still.tip.x, still.tip.z));
+    expect(turned).toBeGreaterThan(0.9);
+    expect(turned).toBeLessThan(1.3);
   });
 });
