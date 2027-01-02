@@ -6612,7 +6612,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2361 Obrót w miejscu w kucki bez kroków
 - Ważność: S4 · Zasięg: Seki i strzelcy kucający, obrót na miejscu
 - Opis: turnFrame dostaje wagę postoju, która w kucki spada do zera (idleTarget w body-pose.ts), więc postać obraca się bez kroków. Znalezione w kodzie 01.01, nieobejrzane w grze. Kierunek: klipy crouching turn 90 left/right z Pro Rifle Pack.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: obrót o 90 stopni w kucki: stopa na ziemi przesuwa się najwyżej o kilka centymetrów
 - 01.01: w kolejce, etap ADR-0145 5a; film do zgody użytkownika przed wejściem.
@@ -6819,6 +6819,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: ten sam kadr Moriego z neonem i bez: jasność skóry rośnie najwyżej o 5/255
+
+### G-2397 Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
+- Ważność: S3 · Zasięg: tools/blender/test/wardrobe.test.ts, część base-layer.test.ts, mutacje plików Pythona
+- Opis: Kontrola #2277: maszyny CI nie mają numpy, scipy i Pillow, więc testy kroju są tam pomijane, a wynik CI jest zielony. Wyższy krój warstwy podstawowej (e8f00e775) zepsuł test dołu bluzki i CI tego nie pokazało. Dziś liczy je tylko maszyna orkiestratora.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+- Test przyjęcia: praca CI z zależnościami Pythona (wersje przypięte) uruchamia te pliki, gdy zmienia się tools/blender albo seki.vrm, i pada na e8f00e775
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

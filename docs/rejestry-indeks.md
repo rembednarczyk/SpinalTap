@@ -5,10 +5,11 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (6):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-2123 · S4 · w naprawie · tools, engine · Podgląd postaci: po arkuszu kilku postaci następne dostają obce tekstury
+- G-2361 · S4 · w PR · packages/engine · Obrót w miejscu w kucki bez kroków
 - G-2387 · S4 · w PR · packages/engine · Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
 - G-2388 · S4 · w PR · packages/engine · Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
 
@@ -95,7 +96,7 @@ Decyzje z 7 dni do 23.12 (69):
 - 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
 - 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 
-## Glitche (1030: ID · ważność · status · pakiet · tytuł)
+## Glitche (1031: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1097,7 +1098,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2358 · S4 · zgłoszone · packages/engine/src/renderer · Trafienie w przewrocie po lądowaniu wkłada palce stóp do 0,23 m w ziemię
 - G-2359 · S4 · zgłoszone · packages/app · Zabicie pięścią albo obaleniem gra uderzenie w blachę
 - G-2360 · S3 · zgłoszone · packages/engine · Strzał w głowę od tyłu przewraca postać na plecy
-- G-2361 · S4 · zgłoszone · packages/engine · Obrót w miejscu w kucki bez kroków
+- G-2361 · S4 · w PR · packages/engine · Obrót w miejscu w kucki bez kroków
 - G-2362 · S3 · zgłoszone · packages/engine · Mgła neonów gasi kolory dalekich ulic poza deptakiem
 - G-2363 · S3 · zgłoszone · packages/sim · Po dalekim przeniesieniu na Nabrzeże błąd „tile is not loaded” przy odczycie pu…
 - G-2364 · S4 · zgłoszone · packages/engine · Mokry bruk z pełnym wyglądem: drobne plamy i nieodbite światła przy Neon Koi
@@ -1126,6 +1127,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2394 · S4 · zgłoszone · packages/sim · Jadący po rondzie stoi ok. 80 s dla auta, które nie może ruszyć, bo przed nim s…
 - G-2395 · S4 · zgłoszone · packages/engine · Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
 - G-2396 · S3 · zgłoszone · packages/engine · Poświata neonów miasta prześwituje przez głowę i szyję postaci
+- G-2397 · S3 · zgłoszone · tools · Testy kroju ubrań i modelu Seki w Pythonie nigdy nie działają w CI
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
