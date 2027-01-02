@@ -46,15 +46,6 @@ export const carGap = (at: P2, yaw: number, hx: number, hz: number): Gap => {
   };
 };
 
-/** The same as the push off a car has it (`traffic-push.ts`): its box is wider by a body's radius, square at its corners. */
-export const pushGap = (at: P2, yaw: number, hx: number, hz: number): Gap => {
-  const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
-  return (p) => {
-    const [dx, dz] = [p.x - at.x, p.z - at.z];
-    return Math.max(0, Math.abs(dx * tz - dz * tx) - hx, Math.abs(dx * tx + dz * tz) - hz);
-  };
-};
-
 /** The floor under a car with physics: on repulsors not its model's origin, which sinks with an idle hover. */
 export const floorOf = (car: Entity & { car: CarState }): number => driveModeOf(car.car).groundUnder(car.car);
 
@@ -90,30 +81,6 @@ export const carGaps = (ctx: SimContext, y: number, self: EntityId | null): Gap[
   for (const e of ctx.world.with("car") as Iterable<Entity & { car: CarState }>) {
     const half = bodySpec(e.car.model).half;
     if (e.id !== self && Math.abs(floorOf(e) - y) < BODY.height) out.push(carGap(e.position, e.yaw, half.x, half.z));
-  }
-  return out;
-};
-
-/** A car slower than this stands (m/s). */
-export const STANDS = 0.3;
-
-/** A car standing in the street: its middle, its heading and the halves of its box's width and length (m). */
-export interface StandingCar extends P2 {
-  readonly yaw: number;
-  readonly hx: number;
-  readonly hz: number;
-}
-
-/** Those of the street's vehicles and of the cars with physics that stand on the floor `y`. */
-export const standingCars = (ctx: SimContext, y: number): StandingCar[] => {
-  const out: StandingCar[] = [];
-  const level = (floor: number): boolean => Math.abs(floor - y) < BODY.height;
-  for (const v of ctx.world.with("vehicle")) {
-    if (Math.abs(v.vehicle.v) < STANDS && level(v.position.y)) out.push({ x: v.position.x, z: v.position.z, yaw: v.yaw, hx: v.vehicle.half.w, hz: v.vehicle.half.l });
-  }
-  for (const e of ctx.world.with("car") as Iterable<Entity & { car: CarState }>) {
-    const { x, z } = bodySpec(e.car.model).half;
-    if (Math.hypot(e.car.vel.x, e.car.vel.z) < STANDS && level(floorOf(e))) out.push({ x: e.position.x, z: e.position.z, yaw: e.yaw, hx: x, hz: z });
   }
   return out;
 };

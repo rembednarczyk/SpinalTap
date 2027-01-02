@@ -225,7 +225,7 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
   for (const old of replaced) (old as { dispose?: (a?: boolean, b?: boolean) => void }).dispose?.(false, false);
   container.materials.length = 0;
   releaseUnreadTextures(container, read);
-  if (shades) container.textures.push(...shades.values());
+  if (shades) container.textures.push(...new Set(shades.values()));
 };
 
 /**

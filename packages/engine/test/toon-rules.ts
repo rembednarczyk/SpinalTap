@@ -11,7 +11,8 @@ export const texelRule = (defines: readonly string[]): ((env: Env) => readonly n
   const from = main.indexOf("vec3 albedo = baseColor;");
   const to = main.indexOf("float dist =", from);
   if (from < 0 || to < 0) throw new Error("the toon shader's texture block has moved");
-  const run = program(main.slice(from, to));
+  // The sheet's curve for a film's or a linear file's paint (ADR-0142, `sheet-film.test.ts`) moves the colour alone, never what is cloth, skin or a hole.
+  const run = program(main.slice(from, to), { sheetPainted: (c) => c! });
   return (env) => {
     const own = { ...env };
     return run(own) ? null : (own.albedo as readonly number[]);

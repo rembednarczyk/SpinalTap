@@ -1,6 +1,10 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { AssetContainer } from "@babylonjs/core/assetContainer";
+import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { describe, expect, it } from "vitest";
-import { type Surface, bakeShade, drawLips } from "../src/renderer/fringe-shade";
-import { flattenSheets, headForm, headNormals, neckNormals } from "../src/renderer/head-form";
+import { type Mesh, MeshClass, Scene, VertexBuffer, VertexData } from "../src/babylon";
+import { type Surface, bakeShade, drawLips, fringeShades } from "../src/renderer/fringe-shade";
+import { flattenSheets, headForm, headNormals, neckNormals, roundHeads } from "../src/renderer/head-form";
 
 /** What the sheet shading lays over a head as its file is read (ADR-0142 C2): an egg's normals, the fringe's shade and the line of the lips. */
 
@@ -95,5 +99,51 @@ describe("the line of the lips", () => {
     const out = new Uint8Array(64 * 64).fill(128);
     drawLips(square(0.01, 0), { at: [5, 5, 5, 6, 5, 5, 5, 6, 5], faces: [0, 1, 2] }, 64, out);
     expect(new Set(out)).toEqual(new Set([128]));
+  });
+});
+
+describe("a file's heads", () => {
+  /** A file of squares facing the front, `y` high and `z` ahead, `wide` each way from their middle. */
+  const fileOf = (parts: readonly { readonly name: string; readonly material: string; readonly y: number; readonly z: number; readonly wide: number }[]) => {
+    const scene = new Scene(new NullEngine()), container = new AssetContainer(scene), made = new Map<string, PBRMaterial>();
+    for (const { name, material, y, z, wide } of parts) {
+      const m = new MeshClass(name, scene), data = new VertexData();
+      const s = square(wide, z);
+      data.positions = Array.from(s.at, (v, i) => (i % 3 === 1 ? v + y : v));
+      data.normals = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
+      data.uvs = Array.from(s.uv!);
+      data.indices = Array.from(s.faces);
+      data.applyToMesh(m);
+      m.material = made.get(material) ?? made.set(material, new PBRMaterial(material, scene)).get(material)!;
+      container.meshes.push(m);
+    }
+    return container;
+  };
+  const [FACE, BODY, HAIR] = ["F00_000_00_Face_00_SKIN", "F00_001_01_Body_00_SKIN", "F00_000_Hair_00_HAIR_01"];
+  const head = [{ name: "face", material: FACE, y: 1.5, z: 0.05, wide: 0.05 }, { name: "ears", material: FACE, y: 1.5, z: 0.04, wide: 0.06 }, { name: "hair", material: HAIR, y: 1.52, z: 0.01, wide: 0.05 }, { name: "lock", material: HAIR, y: 1.53, z: 0.06, wide: 0.02 }];
+
+  it("have one map for all the parts of a material, the first part's, and none where nothing is shaded", () => {
+    const container = fileOf([...head, { name: "neck", material: BODY, y: 1.42, z: 0.03, wide: 0.04 }, { name: "hands", material: BODY, y: 1, z: 0, wide: 0.04 }, { name: "feet", material: "F00_001_01_Feet_00_SKIN", y: 0.2, z: 0, wide: 0.04 }]);
+    const shades = fringeShades(container), of = (name: string) => shades.get(container.meshes.find((m) => m.name === name)!);
+    expect(of("face")).toBeDefined();
+    expect(of("ears")).toBe(of("face"));
+    expect(of("neck")).toBeDefined();
+    expect(of("hands")).toBe(of("neck"));
+    expect(of("feet")).toBeUndefined();
+    expect(new Set(shades.values()).size).toBe(2);
+  });
+
+  it("take the egg's normals part by part: the same over the same corners, its own over others", () => {
+    const container = fileOf([...head, { ...head[3]!, name: "lock again" }, { ...head[3]!, name: "far lock", y: 1.45 }]);
+    const own = container.meshes.find((m) => m.name === "lock again")!;
+    (own as Mesh).setVerticesBuffer(container.meshes[3]!.getVertexBuffer(VertexBuffer.PositionKind)!, false);
+    roundHeads(container);
+    const normals = (name: string) => Array.from(container.meshes.find((m) => m.name === name)!.getVerticesData(VertexBuffer.NormalKind)!);
+    expect(normals("lock again")).toEqual(normals("lock"));
+    expect(normals("far lock")).not.toEqual(normals("lock"));
+    // The lock is a fifth of a face wide, so its sides turn apart by less than the hair's behind it.
+    expect(normals("lock")[0]!).toBeLessThan(0);
+    expect(normals("hair")[0]!).toBeLessThan(normals("lock")[0]!);
+    expect(normals("face")).not.toEqual(normals("lock"));
   });
 });

@@ -72,17 +72,23 @@ export const headNormals = (at: ArrayLike<number>, own: ArrayLike<number>, form:
 export const flattenSheets = (at: ArrayLike<number>, faces: ArrayLike<number>, own: ArrayLike<number>, egg: ArrayLike<number>): Float32Array => {
   const out = Float32Array.from(own), names = new Map<string, number>(), root: number[] = [];
   const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i]!)));
-  const corner = Array.from(faces, (i) => {
-    const name = [0, 1, 2].map((k) => Math.round(at[3 * i + k]! * 1e5)).join();
+  // A file comes in the middle of a game too: each point is named once, and a side by a number, not by a text.
+  const named = new Map<number, number>();
+  const nameOf = (i: number): number => {
+    const name = `${Math.round(at[3 * i]! * 1e5)},${Math.round(at[3 * i + 1]! * 1e5)},${Math.round(at[3 * i + 2]! * 1e5)}`;
     const known = names.get(name) ?? root.push(names.size) - 1;
     names.set(name, known);
+    named.set(i, known);
     return known;
-  });
-  const sides = new Map<string, { n: number; of: number }>();
-  for (let t = 0; t + 2 < corner.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) {
-    const [p, q] = [corner[t + a]!, corner[t + b]!], name = p < q ? `${p},${q}` : `${q},${p}`;
+  };
+  const corner = Array.from(faces, (i) => named.get(i) ?? nameOf(i));
+  const sides = new Map<number, { n: number; of: number }>(), many = root.length;
+  for (let t = 0; t + 2 < corner.length; t += 3) for (let a = 0; a < 3; a++) {
+    const p = corner[t + a]!, q = corner[t + ((a + 1) % 3)]!, name = p < q ? p * many + q : q * many + p;
     root[find(p)] = find(q);
-    sides.set(name, { n: (sides.get(name)?.n ?? 0) + 1, of: p });
+    const side = sides.get(name);
+    if (side) side.n++;
+    else sides.set(name, { n: 1, of: p });
   }
   const open = new Map<number, number>();
   for (const s of sides.values()) if (s.n === 1) open.set(find(s.of), (open.get(find(s.of)) ?? 0) + 1);
@@ -113,7 +119,13 @@ export const neckNormals = (at: ArrayLike<number>, faces: ArrayLike<number>, own
 /** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. */
 export const roundHeads = (container: AssetContainer): void => {
   const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [], glass: AbstractMesh[] = [], body: AbstractMesh[] = [], head: AbstractMesh[] = [];
-  const data = (m: AbstractMesh): { at: ArrayLike<number>; faces: ArrayLike<number> } => ({ at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] });
+  type Data = { readonly at: ArrayLike<number>; readonly faces: ArrayLike<number> };
+  const known = new Map<AbstractMesh, Data>();
+  const data = (m: AbstractMesh): Data => {
+    const d = known.get(m) ?? { at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] };
+    known.set(m, d);
+    return d;
+  };
   const span = (m: AbstractMesh): number => {
     let [low, top] = [Infinity, -Infinity];
     const { at, faces } = data(m);
@@ -147,6 +159,15 @@ export const roundHeads = (container: AssetContainer): void => {
   }
   if (face.length === 0 || hair.length === 0) return;
   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
-  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) for (const m of list) give(m, (own) => headNormals(data(m).at, own, form, part));
+  // VRoid cuts a hairstyle into dozens of parts over the same corners: the egg's normals there are worked out once.
+  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) {
+    const done = new Map<unknown, Float32Array>();
+    for (const m of list) give(m, (own) => {
+      const corners = m.getVertexBuffer(VertexBuffer.PositionKind)?.getData() ?? m;
+      const normals = done.get(corners) ?? headNormals(data(m).at, own, form, part);
+      done.set(corners, normals);
+      return normals;
+    });
+  }
   for (const m of glass) give(m, (own) => flattenSheets(data(m).at, data(m).faces, own, headNormals(data(m).at, own, form, "face")));
 };
