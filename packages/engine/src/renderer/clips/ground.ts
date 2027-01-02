@@ -257,6 +257,14 @@ export const levelToes = (rig: CharacterRig, w: number): void => {
   turnToes(rig, left, soles.feet[1].boot ? 0 : w * turnOff(soles.feet[1]) * (1 - onToes(rig)));
 };
 
+/** How high over the ground the lowest point of a boot is as `levelToes` will have it (m, negative in it). */
+export const bootLow = (rig: CharacterRig, side: 0 | 1): number => {
+  const soles = solesOf(rig);
+  const sole = soles.feet[side];
+  readFoot(rig, soles, side);
+  return foot.ankle + bootUnder(sole, sole.boot ? 0 : turnOff(sole) * (side === 0 ? 1 : 1 - onToes(rig)));
+};
+
 /** How often the shin is turned to stand the boot on its toes: the turn at the ankle and the arc of the shin leave a little each time. */
 const TURNS = 4;
 /**

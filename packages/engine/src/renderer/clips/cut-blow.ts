@@ -9,6 +9,7 @@ import { inLandingRoll, landingRollAt, landsInRoll } from "./roll-at";
 import { weaponFeetAt } from "./melee-clips";
 import { type Shown, type Skeleton, apart, blankJoints, blankShown, jointsIn, keep, layShown, skeletonOf } from "./shown-pose";
 import { type Steps, layStep, stepsFrom, stepsThroughFrom } from "./stop-steps";
+import { type KneelSteps, kneelSteps } from "./kneel-stop";
 import { fullClears } from "./full-share";
 import { type FullKept, keepFull, layKept } from "./full-pose";
 
@@ -168,6 +169,8 @@ export interface Cut {
   readonly through: boolean;
   /** The steps to a stand, or through into a blow; null for none. */
   steps: Steps | null;
+  /** The way from a crouched walk down onto the knee (`kneelsNow`); null for none. */
+  readonly kneel: KneelSteps | null;
   /** The most the head and the hips go (m/s), Infinity: as the rest. Such a one has what of every bone it showed go with it, and each joint its way round (`turnOn`). */
   readonly calm: number;
   readonly ways: readonly Quaternion[] | null;
@@ -196,6 +199,9 @@ interface CutState {
   speed: number;
   /** Seconds a new pose asked to come in over (`easeOver`), from the next frame posed; null for none. */
   asked: number | null;
+  /** It goes from a crouched walk down onto its knee this frame (`kneelsNow`), and for how long it has not slowed down (s). */
+  kneels: boolean;
+  steady: number;
   /** The same, calmly (`calmOver`): the most the head and the hips go (m/s). */
   calm: number;
   /** What of every bone it last showed. */
@@ -207,7 +213,7 @@ const states = new WeakMap<CharacterRig, CutState>();
 const stateOf = (rig: CharacterRig): CutState => {
   let s = states.get(rig);
   if (!s) {
-    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, total: 0, speed: 0, asked: null, calm: Infinity, full: null, cut: null };
+    s = { nodes: skeletonOf(nodesOf(rig)), last: blankShown(JOINTS), own: blankShown(JOINTS), now: blankShown(JOINTS), at: [blankJoints(JOINTS), blankJoints(JOINTS)], seen: false, swing: null, stagger: 0, total: 0, speed: 0, asked: null, kneels: false, steady: 0, calm: Infinity, full: null, cut: null };
     states.set(rig, s);
   }
   return s;
@@ -264,6 +270,14 @@ const putOn = (b: Pose, off: Pose): Pose => ({ ...off, turns: b.turns.map((q, i)
 export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
   const s = stateOf(rig);
   keep(rig, s.nodes, s.own);
+  if (cut.kneel) {
+    cut.t += dt;
+    cut.kneel.stand(rig);
+    cut.w = cut.kneel.left(cut.t);
+    layOver(rig, cut.pose, cut.w);
+    cut.kneel.lay(rig, cut.t);
+    return standOnToes(rig);
+  }
   const under = footUnder(rig);
   const own = cut.off && poseOf(rig);
   let pose = own ? putOn(own, cut.off!) : cut.pose;
@@ -338,7 +352,7 @@ export const stepCut = (rig: CharacterRig, cut: Cut, dt: number): void => {
 };
 
 /** A cut of the pose the figure has now, that gives way in `fade` seconds, `until` at the latest (`stepCut`, by the caller): a death's (`death-clips.ts`). */
-export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, calm: Infinity, ways: null, full: null, offAgain: false, t: 0, w: 1, shown: jointsOf(rig) });
+export const cutHere = (rig: CharacterRig, fade: number, until: number): Cut => ({ pose: poseOf(rig), fade, until, blow: false, down: false, falls: false, quick: false, armsBy: Infinity, arms: false, through: false, struck: hipsAt(rig), off: null, steps: null, kneel: null, calm: Infinity, ways: null, full: null, offAgain: false, t: 0, w: 1, shown: jointsOf(rig) });
 
 /** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
 export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
@@ -354,6 +368,18 @@ const goesOff = (s: CutState, speed: number): boolean => speed > s.speed + OFF;
 export const stopsNow = (rig: CharacterRig, speed: number, feet: number, low: boolean): boolean => {
   const s = stateOf(rig);
   return s.seen && speed < STANDS && !goesOff(s, speed) && (s.speed - speed > GAIT || halts(s, speed) || (!!s.cut?.steps && !s.cut.offAgain)) && feet > 0.99 && !low && !rig.swing && rig.stagger <= 0;
+};
+
+/** A crouched figure as slow as this (m/s), or to be still within so long (s) at the rate it slows down, goes down onto its knee; one that goes on at a steady pace for so long (s) does not. */
+const KNEELS = { slow: 0.3, within: 0.15, steady: 0.1 } as const;
+/** The crouched figure comes to a stand, or is on its way down onto the knee still: the kneel has it at once and it steps into it (`kneel-stop.ts`). `free`: on its feet, with nothing else to do. Ask before `easeCuts`. */
+export const kneelsNow = (rig: CharacterRig, speed: number, dt: number, free: boolean): boolean => {
+  const s = stateOf(rig);
+  const slows = s.speed - speed;
+  s.steady = slows > OFF ? 0 : s.steady + dt;
+  const begins = s.speed >= STANDS * 0.5 && slows > OFF && (speed * dt <= slows * KNEELS.within || speed <= KNEELS.slow);
+  const goesOn = !!s.cut?.kneel && !goesOff(s, speed) && (speed <= KNEELS.slow || s.steady < KNEELS.steady);
+  return (s.kneels = s.seen && free && !rig.swing && rig.stagger <= 0 && (begins || goesOn));
 };
 
 /** A change of speed (m/s) in a frame that is a stop, a start or another gait, not a slide coming to its end. */
@@ -397,6 +423,8 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   }
   const x = rig.body.position.x;
   const sw = rig.swing;
+  const kneels = s.kneels && s.asked === null;
+  if (s.cut?.kneel && !kneels) [s.cut, s.asked] = [null, s.asked ?? FADE];
   const swung = rig.stagger > 0 && s.swing !== null && !sw;
   const begun = sw !== null && sw !== s.swing;
   const turn = !swung && !begun && s.asked === null ? switched(rig, s, speed, low) : null;
@@ -416,7 +444,12 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
   const strikes = swings && gait && sw.elapsed < sw.windup + FOLLOW;
   // A crouched opponent stopped for the blow is down on his feet at once: half way out of the walk his ankles stood 2 to 4 cm too high.
   const squat = begun && low && !sw.own && speed < STANDS && s.speed >= STANDS;
-  if (s.seen && fade !== null && !squat && (turn === null || turn === "now" || !s.cut || halts(s, speed))) {
+  if (kneels && !s.cut?.kneel) {
+    keep(rig, s.nodes, s.own);
+    layShown(rig, s.nodes, s.last);
+    s.cut = { ...cutHere(rig, FADE, Infinity), struck: null, kneel: kneelSteps(rig) };
+    layShown(rig, s.nodes, s.own);
+  } else if (!kneels && s.seen && fade !== null && !squat && (turn === null || turn === "now" || !s.cut || halts(s, speed))) {
     // Standing, her fists' windup is all the blow's; a longer one leaves no time to go over in either: it does only from a jump, as of a figure whose guard comes up with the blow.
     const short = begun && sw.windup <= SHORT + 1e-6 && !(rig.fists && speed < STANDS);
     const longer = begun && !short && sw.windup <= BLOW + FADE + 1e-6;
@@ -444,7 +477,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, speed: num
       const runs = calm === Infinity && edge && speed >= STANDS && s.speed >= STANDS && !sw;
       const through = quick && !rig.fists && speed < STANDS && feet > 0.99 && !low ? throughTo(rig, sw) : null;
       const down = begun && speed < STANDS && feet > 0.99;
-      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
+      s.cut = { pose, fade: stops && !sw ? STOP_FADE : fade, blow: begun, through: through !== null, struck: null, down, falls: down && !!sw.own, quick: quick || strikes, armsBy: begun && calm < Infinity ? readyIn(sw, quick) : strikes ? Math.max(dt, SHORT_READY * (sw.windup - sw.elapsed)) : Infinity, arms, until: begun ? Math.max(readyIn(sw, quick), dt) : Infinity, off: runs ? offBy(pose, own) : null, steps: stops ? stepsFrom(rig) : through ? stepsThroughFrom(rig, sw!.windup, through) : null, kneel: null, calm, ways: calm < Infinity ? pose.turns.map((q, i) => shortWay(own.turns[i]!, q)) : null, full: calm < Infinity ? s.full : null, offAgain: false, t: 0, w: 1, shown: shown.slice() };
       layShown(rig, s.nodes, s.own);
     }
   }

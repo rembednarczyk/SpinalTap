@@ -22,7 +22,7 @@ import { keepPelvis, poseUpper } from "./upper-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { easeCuts, stopsNow } from "./cut-blow";
+import { easeCuts, kneelsNow, stopsNow } from "./cut-blow";
 import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
@@ -315,7 +315,9 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
  * its shift ahead take the place of the procedural crouch's.
  */
 const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
-  const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig), stood);
+  const c = Math.min(1, Math.max(0, crouch));
+  const stops = kneelsNow(rig, speed, dt, c >= 0.5 && left > 0.99 && !rig.cover && stillTarget(rig, 0) > 0.99);
+  const x = layCrouch(rig, dt, c, stillTarget(rig, stops ? 0 : speed), freeArms(rig), stood, stops);
   // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
   stepRound(rig, dt, kneelShown(rig) * left);
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).

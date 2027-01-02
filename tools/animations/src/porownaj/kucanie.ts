@@ -38,4 +38,7 @@ const MOVES: readonly Go[] = [
   go("kucki-celowanie", 6.4, (t) => ({ speed: CROUCHED * (1 - swept(t, 3, 0.15)), crouch: 1, aim: 1, yaw: 90 * D * swept(t, 4, 0.7) }), ways(1, [90, 270, 225]), { armed: true }),
   go("kucki-straznik", 7, (t) => ({ speed: CROUCHED * (1 - swept(t, 4, 0.15)), crouch: 1, aim: 1, yaw: -90 * D * swept(t, 5, 0.8) }), ways(1, [0, 90, 180, 270]), { armed: true }),
 ];
-export const CROUCHING: readonly Go[] = [...STEADY, ...MOVES];
+/** To a stand out of every way, at six moments of the step: let go in 0.15 s (a stick) or at once (a key, `-0` at the end). */
+const STOPS: readonly Go[] = [0.15, 0].flatMap((over) => [0, 90, 180, 270].flatMap((h) => [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((d) =>
+  go(`stoj-${h}-${d}-${over}`, 2.2, (t) => ({ speed: CROUCHED * (over ? 1 - swept(t, 1.2 + d, over) : t < 1.2 + d ? 1 : 0), crouch: 1 }), () => h * D))));
+export const CROUCHING: readonly Go[] = [...STEADY, ...MOVES, ...STOPS];
