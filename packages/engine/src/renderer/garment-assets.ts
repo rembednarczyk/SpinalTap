@@ -151,8 +151,8 @@ const overLegs = (legs: BodyGrid, at: ArrayLike<number>, v: number): boolean => 
   return legs.any(x, y, z, (q) => Math.hypot(p[q * 3]! - x, p[q * 3 + 1]! - y, p[q * 3 + 2]! - z) < OVER_LEGS);
 };
 
-/** Per vertex of a fitted garment: how much of its weight is on the arms. */
-const onArms = ({ joints, weights }: FittedGarment, skeleton: Skeleton): ((v: number) => number) => {
+/** Per vertex of a fitted garment or a cloth: how much of its weight is on the arms. */
+const onArms = ({ joints, weights }: { readonly joints: ArrayLike<number>; readonly weights: ArrayLike<number> }, skeleton: Skeleton): ((v: number) => number) => {
   const arm = skeleton.bones.map((b) => /(UpperArm|LowerArm|Hand)$/.test(b.name));
   return (v) => [0, 1, 2, 3].reduce((sum, k) => sum + (arm[joints[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0);
 };
@@ -363,10 +363,12 @@ export class GarmentAssets {
       } else {
         const shows = byOpening(fit.opening, positions);
         const onLegs = (v: number): boolean => overLegs(fit.legs, positions, v);
+        const [joints, weights] = [cloth.getVerticesData(VertexBuffer.MatricesIndicesKind), cloth.getVerticesData(VertexBuffer.MatricesWeightsKind)];
+        const sleeve = joints && weights && cloth.skeleton ? onArms({ joints, weights }, cloth.skeleton) : () => 0;
         const garment = fit.garment.positions;
         const collar = collarsUnder(positions, indices, garment.reduce((top, y, i) => (i % 3 === 1 ? Math.max(top, y) : top), -Infinity), covered);
         left = {
-          indices: withoutPatches(uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))), indices, positions),
+          indices: withoutPatches(uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))), indices, positions, (v) => sleeve(v) > 0.5),
           at: tuckedIn(positions, normals, indices, (v) => covered(v) && !onLegs(v)),
           // The jacket keeps off the cloth as it hangs; the arm pressing that in too brought the trousers out through its hem.
           firm: (v) => covered(v) || onLegs(v),

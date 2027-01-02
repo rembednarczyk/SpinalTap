@@ -65,10 +65,10 @@ export const uncoveredTriangles = (idx: ArrayLike<number>, hides: (v: number) =>
 /** A patch of cloth left drawn amid what is covered is no wider than this (m): a wider one is a part that shows. */
 const PATCH = 0.08;
 /**
- * `left` (of `all`) without the small patches amid the covered cloth, that no edge of it bounds: under a sleeve whose
+ * `left` (of `all`) without the small patches on the arms (`onArm`) amid the covered cloth, that no edge of it bounds: under a sleeve whose
  * vertices lie further apart than `COVER` reaches, one of the shirt came through as the arm went across the body (ADR-0132 E14j).
  */
-export const withoutPatches = (left: readonly number[], all: ArrayLike<number>, at: ArrayLike<number>): number[] => {
+export const withoutPatches = (left: readonly number[], all: ArrayLike<number>, at: ArrayLike<number>, onArm: (v: number) => boolean): number[] => {
   // Corners at one place are one: a seam is no edge.
   const ids = new Map<string, number>();
   const idOf = (v: number): number => {
@@ -90,20 +90,20 @@ export const withoutPatches = (left: readonly number[], all: ArrayLike<number>, 
     const [a, b, c] = corners(left, t);
     for (const v of [b, c]) if (root(v) !== root(a)) up.set(root(v), root(a));
   }
-  const patches = new Map<number, { readonly low: number[]; readonly high: number[]; edge: boolean }>();
+  const patches = new Map<number, { readonly low: number[]; readonly high: number[]; stays: boolean }>();
   for (let t = 0; t < left.length; t += 3) {
     const k = corners(left, t);
     const r = root(k[0]);
-    const p = patches.get(r) ?? { low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity], edge: false };
+    const p = patches.get(r) ?? { low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity], stays: false };
     patches.set(r, p);
-    p.edge ||= edgesOf(k).some((e) => edges.get(e)! < 2);
+    p.stays ||= edgesOf(k).some((e) => edges.get(e)! < 2) || [0, 1, 2].some((j) => !onArm(left[t + j]!));
     for (let j = 0; j < 9; j++) {
       const x = at[left[t + Math.floor(j / 3)]! * 3 + (j % 3)]!;
       p.low[j % 3] = Math.min(p.low[j % 3]!, x);
       p.high[j % 3] = Math.max(p.high[j % 3]!, x);
     }
   }
-  const stays = ({ low, high, edge }: { low: number[]; high: number[]; edge: boolean }): boolean => edge || low.some((x, j) => high[j]! - x > PATCH);
+  const stays = ({ low, high, stays: kept }: { low: number[]; high: number[]; stays: boolean }): boolean => kept || low.some((x, j) => high[j]! - x > PATCH);
   return left.filter((_, i) => stays(patches.get(root(idOf(left[i - (i % 3)]!)))!));
 };
 
