@@ -4,6 +4,8 @@
   "packages/engine/test/sheet-colour-pixel.test.ts",
   "packages/engine/test/sheet-links.test.ts",
   "packages/engine/test/sheet-wiring.test.ts",
+  "packages/engine/test/sheet-head.test.ts",
+  "packages/engine/test/sheet-cast.test.ts",
   "packages/app/test/game-renderer.test.ts",
   "packages/app/test/boot-params.test.ts",
   "packages/app/test/character-textures.test.ts",
@@ -225,6 +227,42 @@
    "plik": "packages/engine/src/npr/toon-shader-light.ts",
    "tekst": "if (fres > 0.6) {",
    "zamiana": "if (fres > 0.95) {"
+  },
+  {
+   "nazwa": "mapa cienia osobno na każdą część",
+   "plik": "packages/engine/src/renderer/fringe-shade.ts",
+   "tekst": "    if (known) known.of.push(m);\n    else if (surface) out.set(m.material, { of: [m], surface });",
+   "zamiana": "    const own = surface ?? surfaceOf(m);\n    if (own) out.set(m, { of: [m], surface: own });"
+  },
+  {
+   "nazwa": "pozostałe części materiału bez mapy",
+   "plik": "packages/engine/src/renderer/fringe-shade.ts",
+   "tekst": "    if (known) known.of.push(m);\n    else if",
+   "zamiana": "    if (!known) void 0;\n    if"
+  },
+  {
+   "nazwa": "mapa bez cienia zostaje",
+   "plik": "packages/engine/src/renderer/fringe-shade.ts",
+   "tekst": "    if (bytes.every((b) => b === 128)) return;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "normalne głowy z pierwszego kosmyka dla wszystkich",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "      const corners = m.getVertexBuffer(VertexBuffer.PositionKind)?.getData() ?? m;",
+   "zamiana": "      const corners = list;"
+  },
+  {
+   "nazwa": "normalne twarzy jak włosów",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "[[face, \"face\"], [mouth, \"face\"]",
+   "zamiana": "[[face, \"hair\"], [mouth, \"face\"]"
+  },
+  {
+   "nazwa": "mapa zapisana w pliku kilka razy",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "...new Set(shades.values())",
+   "zamiana": "...shades.values()"
   }
  ]
 }
