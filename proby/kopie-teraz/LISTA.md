@@ -1,5 +1,5 @@
 - feat/adr0132-e14j-dobycie: b5722c4a0cb81726e5e681bc50576f1507e3df9a, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
-- feat/adr0145-5a-kucanie: 783fae6c5d40f28f5e0c0f19462b10854e818dd2, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
+- feat/adr0145-5a-kucanie: cf6e0517d399e88ffdc6124ee3faddea74a0bf72, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
 - fix/postacie-swiatlo: ab5c6664959c6d383768078b3412d9b5ee87d366, worktree postacie-swiatlo, odtworzenie: git fetch <plik> fix/postacie-swiatlo:fix/postacie-swiatlo
 - feat/adr0132-e14a2-rysunek: 88f226ba4bbb80a0b430ab20423476b1e8c03d24, worktree rysunek, odtworzenie: git fetch <plik> feat/adr0132-e14a2-rysunek:feat/adr0132-e14a2-rysunek
 - feat/adr0145-5b-upadki: 8f2e4ea5751aac7f4e6eb6e2c9ff1bb21cac950d, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki

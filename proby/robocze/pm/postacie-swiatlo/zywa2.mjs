@@ -35,10 +35,12 @@ const zlec = async (o, say) => {
   if (o.nazwa !== sc || o.scena) { kto = {}; const obsada = []; Object.entries(RZAD[rzad]).forEach(([n, view], i) => { const d = (i - 2.5) * 0.9, x = G.yaw ? G.x : G.x + d, z = G.yaw ? G.z + d : G.z; kto[n] = [x, z]; obsada.push({ x, z, yaw: G.yaw, view }); });
     const back = G.yaw ? { x: G.x - Math.sign(G.yaw) * 3, z: G.z + 4 } : { x: G.x + 4, z: G.z - 3 }; kto.seki = [back.x, back.z]; say(JSON.stringify(await scena(g.page, { seki: { ...back, yaw: G.yaw }, obsada, pusto: 16, akt: o.akt }))); sc = o.nazwa; }
   if (o.eval) say(JSON.stringify(await g.page.evaluate(o.eval)));
+  const y0 = await g.page.evaluate(() => window.__seki.state().player.y);
   mkdirSync(o.out, { recursive: true });
   for (const k of (o.lista || "").split("+").filter(Boolean)) {
     const [n, b, d, f] = k.split("-"); let r;
-    if (n === "rzad") { const m = +b / 10, si = Math.sin(G.yaw), c = Math.cos(G.yaw); r = { png: await kadr(g.page, { oko: { x: G.x + si * m, y: 1.3, z: G.z + c * m }, cel: { x: G.x, y: 0.95, z: G.z }, fov: +d || 48 }) }; }
+    if (n === "nogi") { const a = G.yaw + AZ[b[0]], m = +d / 10, [x, z] = kto[f]; r = { png: await kadr(g.page, { oko: { x: x + Math.sin(a) * m, y: y0 + 0.75, z: z + Math.cos(a) * m }, cel: { x, y: y0 + 0.6, z }, fov: 26 }) }; }
+    else if (n === "rzad") { const m = +b / 10, si = Math.sin(G.yaw), c = Math.cos(G.yaw); r = { png: await kadr(g.page, { oko: { x: G.x + si * m, y: 1.3, z: G.z + c * m }, cel: { x: G.x, y: 0.95, z: G.z }, fov: +d || 48 }) }; }
     else if (rzad === "C") { const m = +d / 10, a = G.yaw + AZ[b[0]], [x, z] = kto[n]; r = { png: await kadr(g.page, { oko: { x: x + Math.sin(a) * m, y: 1.1, z: z + Math.cos(a) * m }, cel: { x, y: 0.85, z }, fov: 48 }) }; }
     else r = await glowa(g.page, { kto: kto[n], d: +d / 10, az: AZ[b[0]], el: b[1] === "g" ? 0.35 : b[1] === "d" ? -0.5 : 0, fov: +(f ?? 48), sam: 1, ...(o.prosto ? { prosto: 1 } : {}) });
     writeFileSync(`${o.out}/${o.q}-${o.nazwa}-${k}${o.przyr ?? ""}.png`, Buffer.from(r.png.slice(r.png.indexOf(",") + 1), "base64")); say(k + " " + s());
