@@ -7,6 +7,7 @@ import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
 import { fitHat } from "../src/renderer/hat-shell";
+import { OUTLINE_COLOR } from "../src/npr/outline";
 import { type CharacterModelManifest, type CharacterModelSpec, toonSourceOf } from "../src/renderer/model-library";
 import { CAP, SCARF } from "../src/renderer/model-accessories";
 import { backgroundLookOf, backgroundVariantOf } from "../src/renderer/model-variant";
@@ -59,7 +60,7 @@ describe("the scanner on an enemy in a helmet (G-2030)", () => {
     const { scene, views } = stage();
     await spawn(views, ENEMY, { kind: "enemy", preset: "ganger" });
     views.setAppearance(ENEMY, wearing());
-    const drawnLit = () => scene.meshes.filter((m) => m.renderOverlay || (toonSourceOf(m) !== null && m.renderOutline));
+    const drawnLit = () => scene.meshes.filter((m) => m.renderOverlay || (toonSourceOf(m) !== null && m.renderOutline && !m.outlineColor.equals(OUTLINE_COLOR)));
     expect(drawnLit()).toEqual([]);
     const lit = new ScanHighlight();
     /** One frame of the scanner with the enemy in focus, as `ScreenFx` runs it. */

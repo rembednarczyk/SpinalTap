@@ -351,7 +351,9 @@ test.describe("the cars' headlights at night, one game", () => {
       // one's, the frame the shot reads: no frame more, as each took 6-13 s in CI (#1894), where the test has 90 s.
       const from = s.frames!();
       let [t0, frameMs] = [performance.now(), 0];
-      while (!(s.frames!() > from && s.citySettled())) {
+      // Two at least: the cars' programs compile in the first, which has none of them. The shadow's own settling took four till the
+      // figures had a map apart (ADR-0142), and the city may be settled at once now.
+      while (!(s.frames!() > from + 1 && s.citySettled())) {
         const at = s.frames!();
         while (s.frames!() === at) await frame();
         [frameMs, t0] = [Math.round((performance.now() - t0) * 10) / 10, performance.now()];

@@ -19,7 +19,7 @@ const PLAYER: BootParams = {
   telemetry: false,
   models: "./models/manifest.json",
   look: null,
-  shading: null,
+  sheetShading: true,
   pixels: null,
   textures: null,
   crowdTrial: null,
@@ -129,8 +129,8 @@ describe("bootParams", () => {
     expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
     expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
     // The heroine's old movement, to compare with (G-2252): nothing else turns the new one off.
-    expect(tryOuts(bootParams("?shading=sheet"))).toEqual({ shading: "sheet" });
-    expect(tryOuts(bootParams("?shading=arkusz"))).toEqual({});
+    for (const sheet of ["", "?shading=sheet", "?shading=arkusz", "?shading="]) expect([bootParams(sheet).sheetShading, tryOuts(bootParams(sheet))], sheet).toEqual([true, {}]);
+    expect([bootParams("?shading=dawne").sheetShading, tryOuts(bootParams("?shading=dawne"))]).toEqual([false, { sheetShading: false }]);
     expect(tryOuts(bootParams("?ruch=dawny"))).toEqual({ fullMotion: false });
     expect(bootParams("?ruch=dawny").fullMotion).toBe(false);
     expect(bootParams("?ruch=pelny").fullMotion).toBe(true);

@@ -86,7 +86,7 @@ const renderer = new BabylonRenderer(stage, gameRendererOptions(boot, document.b
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
 
 // The character menu's 3D preview: a second scene on the same engine and canvas (ADR-0015).
-const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality });
+const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality, sheetShading: boot.sheetShading });
 // Imported character models: models/manifest.json next to the game, ?models=<url> for another
 // cast, ?models=off for the procedural one. The reference frame stays procedural so the NPR
 // snapshot does not depend on downloads; perf tests pass `off` for the same reason.
