@@ -1,5 +1,5 @@
 {
-  "about": "Mixamo locomotion clips the legs' table is made from (ADR-0090). The FBX files are the user's downloads, kept off the repository (Adobe's terms); only the table derived from them is committed. A clip given as {\"file\", \"mirror\": true} is the file turned left for right: x over, the legs swapped, half a loop on so the left foot leads as in the others. The body clips (stage 2) give the chest, the head, the arms and the legs: a \"pose\" clip as the figure stands in it (from the T-pose), a \"delta\" clip as it moves from its first frame; \"fps\" samples it more sparsely. A clip (legs or body) with \"turn\": true faces the other way in its file (Mixamo's ladder climbs towards -Z, the Adventure pack's crouched sneaking faces back) and is turned round first. \"hipsFrom\": \"last\" or \"first\" measures a pose clip's hips from its last frame (a landing that ends standing) or its first (a fall that starts standing) instead of their mean. \"inPlace\": true takes a turn on the spot out of a clip (the game turns the figure) and keeps how far it turns in a loop as \"turn\". \"hipsFrom\": \"stand\" measures the hips' height from the bind pose's (a kneel and the moves into and out of it, how far down from standing), across from their mean. \"window\": [from, to] takes those seconds of the clip only (a stretch that loops, or the part of a move the game plays; Stand Up lies back down after 7 s). \"grip\": true also reads the right hand's knuckles (index and little finger), the handle of a weapon in that fist (the melee clips, ADR-0125 stage 2). \"crouch\": the legs alone of a figure going about crouched, in a table of their own (ADR-0145 stage 5a), over hips that go at one pace; \"inPlace\": the steps of a turn.",
+  "about": "Mixamo locomotion clips the legs' table is made from (ADR-0090). The FBX files are the user's downloads, kept off the repository (Adobe's terms); only the table derived from them is committed. A clip given as {\"file\", \"mirror\": true} is the file turned left for right: x over, the legs swapped, half a loop on so the left foot leads as in the others. The body clips (stage 2) give the chest, the head, the arms and the legs: a \"pose\" clip as the figure stands in it (from the T-pose), a \"delta\" clip as it moves from its first frame; \"fps\" samples it more sparsely. A clip (legs or body) with \"turn\": true faces the other way in its file (Mixamo's ladder climbs towards -Z, the Adventure pack's crouched sneaking faces back) and is turned round first. \"hipsFrom\": \"last\" or \"first\" measures a pose clip's hips from its last frame (a landing that ends standing) or its first (a fall that starts standing) instead of their mean. \"inPlace\": true takes a turn on the spot out of a clip (the game turns the figure) and keeps how far it turns in a loop as \"turn\". \"hipsFrom\": \"stand\" measures the hips' height from the bind pose's (a kneel and the moves into and out of it, how far down from standing), across from their mean. \"window\": [from, to] takes those seconds of the clip only (a stretch that loops, or the part of a move the game plays; Stand Up lies back down after 7 s). \"grip\": true also reads the right hand's knuckles (index and little finger), the handle of a weapon in that fist (the melee clips, ADR-0125 stage 2).",
   "clips": {
     "walk": "Female Locomotion Pack/walking.fbx",
     "walkLeft": "Female Locomotion Pack/left strafe walk.fbx",
@@ -31,18 +31,6 @@
     "runBackHurt": "Male Injured Pack/injured run backwards.fbx",
     "walkDrunk": "Male Drunk Pack/drunk walk.fbx",
     "runDrunk": "Male Drunk Pack/drunk run forward.fbx"
-  },
-  "crouch": {
-    "crouchFwd": { "file": "Pro Rifle Pack/walk crouching forward.fbx" },
-    "crouchFwdRight": { "file": "Pro Rifle Pack/walk crouching forward right.fbx" },
-    "crouchToRight": { "file": "Pro Rifle Pack/walk crouching right.fbx" },
-    "crouchBackToRight": { "file": "Pro Rifle Pack/walk crouching backward right.fbx" },
-    "crouchBack": { "file": "Pro Rifle Pack/walk crouching backward.fbx" },
-    "crouchBackToLeft": { "file": "Pro Rifle Pack/walk crouching backward left.fbx" },
-    "crouchToLeft": { "file": "Pro Rifle Pack/walk crouching left.fbx" },
-    "crouchFwdLeft": { "file": "Pro Rifle Pack/walk crouching forward left.fbx" },
-    "crouchTurnLeft": { "file": "Pro Rifle Pack/crouching turn 90 left.fbx", "inPlace": true },
-    "crouchTurnRight": { "file": "Pro Rifle Pack/crouching turn 90 right.fbx", "inPlace": true }
   },
   "body": {
     "idle": {

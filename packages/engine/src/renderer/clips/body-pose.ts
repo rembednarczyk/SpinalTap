@@ -8,16 +8,12 @@ import { KNEES, restHands } from "../hands-on-thighs";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
-import { crouchShown, kneelShown, layCrouch } from "./crouch-clips";
-import { treadCrouched } from "./crouch-feet";
-import { stepRound } from "./crouch-turn";
+import { crouchShown, layCrouch } from "./crouch-clips";
 import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
-import { followFeet } from "./kneel-stop";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
 import { footUnder, levelToes, plantFeet, standOn, standOnToes, treadGround, turnOverFeet } from "./ground";
-import { goesOver } from "./roll-at";
 import { rollFrame } from "./roll-clips";
 import { poseTaunt } from "./taunt-clip";
 import { turnFrame } from "./turn-clips";
@@ -25,12 +21,12 @@ import { keepPelvis, poseUpper } from "./upper-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { easeCuts, kneelsNow, stopsNow } from "./cut-blow";
+import { easeCuts, stopsNow } from "./cut-blow";
 import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
-import { liftToes, putOnToes } from "../toes-up";
+import { putOnToes } from "../toes-up";
 
 export { type BodyFrame, sampleBody } from "./body-sample";
 
@@ -42,7 +38,7 @@ export { type BodyFrame, sampleBody } from "./body-sample";
  * jolt back and the hips drop, as hard as the hit. The procedural rig stays underneath; walking,
  * crouched, in the air, on a ladder, knocked out, dying or busy with an activity the idle eases out,
  * and arms holding a weapon, a guard or a grip keep theirs. On a ladder the legs climb as in the
- * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`) and steps round on it (`crouch-turn.ts`).
+ * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`).
  */
 
 /** Below this many m/s it stands (the leg clips take over from here, `leg-pose.ts`). */
@@ -318,17 +314,10 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
  * its shift ahead take the place of the procedural crouch's.
  */
 const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
-  const c = Math.min(1, Math.max(0, crouch));
-  const stops = kneelsNow(rig, speed, dt, c >= 0.5 && left > 0.99 && !rig.cover && stillTarget(rig, 0) > 0.99);
-  const x = layCrouch(rig, dt, c, stillTarget(rig, stops ? 0 : speed), freeArms(rig), stood, stops);
-  // Turning on the spot down on the knee, the feet step round (`crouch-turn.ts`); it follows the yaw every frame.
-  stepRound(rig, dt, kneelShown(rig) * left);
+  const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig), stood);
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
-  // Under way, the hips and the boots are as high as the walk has them (`crouch-feet.ts`).
-  treadCrouched(rig, dt, goesOver(rig) ? 0 : low * (1 - kneelShown(rig)));
-  if (!stops) followFeet(rig, dt, low > 0 && speed > 0);
   return x;
 };
 
@@ -373,7 +362,6 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   // Nor does it kneel.
   putOnToes(rig, 0);
-  liftToes(rig, 0);
   // Nor does it tilt the head sideways (an activity does, after this).
   rig.head.rotation.z = 0;
   for (const h of [rig.wristL, rig.wristR]) if (!h.rotationQuaternion) h.rotation.setAll(0);
