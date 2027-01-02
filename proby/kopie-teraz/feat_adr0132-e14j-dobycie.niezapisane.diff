@@ -1,0 +1,84 @@
+diff --git a/packages/engine/src/renderer/garment-assets.ts b/packages/engine/src/renderer/garment-assets.ts
+index 9b41417a8..a5a9cde31 100644
+--- a/packages/engine/src/renderer/garment-assets.ts
++++ b/packages/engine/src/renderer/garment-assets.ts
+@@ -151,8 +151,8 @@ const overLegs = (legs: BodyGrid, at: ArrayLike<number>, v: number): boolean =>
+   return legs.any(x, y, z, (q) => Math.hypot(p[q * 3]! - x, p[q * 3 + 1]! - y, p[q * 3 + 2]! - z) < OVER_LEGS);
+ };
+ 
+-/** Per vertex of a fitted garment: how much of its weight is on the arms. */
+-const onArms = ({ joints, weights }: FittedGarment, skeleton: Skeleton): ((v: number) => number) => {
++/** Per vertex of a fitted garment or a cloth: how much of its weight is on the arms. */
++const onArms = ({ joints, weights }: { readonly joints: ArrayLike<number>; readonly weights: ArrayLike<number> }, skeleton: Skeleton): ((v: number) => number) => {
+   const arm = skeleton.bones.map((b) => /(UpperArm|LowerArm|Hand)$/.test(b.name));
+   return (v) => [0, 1, 2, 3].reduce((sum, k) => sum + (arm[joints[v * 4 + k]!] ? weights[v * 4 + k]! : 0), 0);
+ };
+@@ -363,10 +363,12 @@ export class GarmentAssets {
+       } else {
+         const shows = byOpening(fit.opening, positions);
+         const onLegs = (v: number): boolean => overLegs(fit.legs, positions, v);
++        const [joints, weights] = [cloth.getVerticesData(VertexBuffer.MatricesIndicesKind), cloth.getVerticesData(VertexBuffer.MatricesWeightsKind)];
++        const sleeve = joints && weights && cloth.skeleton ? onArms({ joints, weights }, cloth.skeleton) : () => 0;
+         const garment = fit.garment.positions;
+         const collar = collarsUnder(positions, indices, garment.reduce((top, y, i) => (i % 3 === 1 ? Math.max(top, y) : top), -Infinity), covered);
+         left = {
+-          indices: withoutPatches(uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))), indices, positions),
++          indices: withoutPatches(uncoveredTriangles(indices, (v) => collar.has(v) || (covered(v) && !shows(v))), indices, positions, (v) => sleeve(v) > 0.5),
+           at: tuckedIn(positions, normals, indices, (v) => covered(v) && !onLegs(v)),
+           // The jacket keeps off the cloth as it hangs; the arm pressing that in too brought the trousers out through its hem.
+           firm: (v) => covered(v) || onLegs(v),
+diff --git a/packages/engine/src/renderer/garment-cover.ts b/packages/engine/src/renderer/garment-cover.ts
+index 0f7ae5b9d..8f5493e5e 100644
+--- a/packages/engine/src/renderer/garment-cover.ts
++++ b/packages/engine/src/renderer/garment-cover.ts
+@@ -65,10 +65,10 @@ export const uncoveredTriangles = (idx: ArrayLike<number>, hides: (v: number) =>
+ /** A patch of cloth left drawn amid what is covered is no wider than this (m): a wider one is a part that shows. */
+ const PATCH = 0.08;
+ /**
+- * `left` (of `all`) without the small patches amid the covered cloth, that no edge of it bounds: under a sleeve whose
++ * `left` (of `all`) without the small patches on the arms (`onArm`) amid the covered cloth, that no edge of it bounds: under a sleeve whose
+  * vertices lie further apart than `COVER` reaches, one of the shirt came through as the arm went across the body (ADR-0132 E14j).
+  */
+-export const withoutPatches = (left: readonly number[], all: ArrayLike<number>, at: ArrayLike<number>): number[] => {
++export const withoutPatches = (left: readonly number[], all: ArrayLike<number>, at: ArrayLike<number>, onArm: (v: number) => boolean): number[] => {
+   // Corners at one place are one: a seam is no edge.
+   const ids = new Map<string, number>();
+   const idOf = (v: number): number => {
+@@ -90,20 +90,20 @@ export const withoutPatches = (left: readonly number[], all: ArrayLike<number>,
+     const [a, b, c] = corners(left, t);
+     for (const v of [b, c]) if (root(v) !== root(a)) up.set(root(v), root(a));
+   }
+-  const patches = new Map<number, { readonly low: number[]; readonly high: number[]; edge: boolean }>();
++  const patches = new Map<number, { readonly low: number[]; readonly high: number[]; stays: boolean }>();
+   for (let t = 0; t < left.length; t += 3) {
+     const k = corners(left, t);
+     const r = root(k[0]);
+-    const p = patches.get(r) ?? { low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity], edge: false };
++    const p = patches.get(r) ?? { low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity], stays: false };
+     patches.set(r, p);
+-    p.edge ||= edgesOf(k).some((e) => edges.get(e)! < 2);
++    p.stays ||= edgesOf(k).some((e) => edges.get(e)! < 2) || [0, 1, 2].some((j) => !onArm(left[t + j]!));
+     for (let j = 0; j < 9; j++) {
+       const x = at[left[t + Math.floor(j / 3)]! * 3 + (j % 3)]!;
+       p.low[j % 3] = Math.min(p.low[j % 3]!, x);
+       p.high[j % 3] = Math.max(p.high[j % 3]!, x);
+     }
+   }
+-  const stays = ({ low, high, edge }: { low: number[]; high: number[]; edge: boolean }): boolean => edge || low.some((x, j) => high[j]! - x > PATCH);
++  const stays = ({ low, high, stays: kept }: { low: number[]; high: number[]; stays: boolean }): boolean => kept || low.some((x, j) => high[j]! - x > PATCH);
+   return left.filter((_, i) => stays(patches.get(root(idOf(left[i - (i % 3)]!)))!));
+ };
+ 
+diff --git a/packages/engine/test/cast-moves.test.ts b/packages/engine/test/cast-moves.test.ts
+index 2016be527..cb192266f 100644
+--- a/packages/engine/test/cast-moves.test.ts
++++ b/packages/engine/test/cast-moves.test.ts
+@@ -66,7 +66,7 @@ const LOOKED_OVER: Readonly<Record<string, readonly number[]>> = {
+   "tomo, knocked down and up": [841, 542, -643, 1278, 61, -274, 999, 395, -814, 1458, 51, -465, 1377, 311, -828, -126, 176, -516, 305, 168, 221, 742, 569, -624, 1199, 74, -441, 883, 431, -822, 1389, 53, -625, 1244, 380, -877, -197, 152, -491, 347, 188, 226],
+   "kaito, knocked down and up": [-179, 561, 420, 281, 614, 381, -205, 813, 382, 221, 862, 364, -43, 1103, 510, -285, 161, 11, 253, 137, 366, -210, 703, 387, 239, 752, 426, -226, 956, 351, 195, 1000, 379, -69, 1257, 485, -303, 157, 9, 255, 136, 344],
+   "kaito, woken": [-76, 1410, 549, 249, 1408, 479, -170, 1260, 363, 319, 1208, 334, 147, 1518, 239, -248, 127, 413, 275, 126, -104, -104, 1122, 712, 379, 1123, 537, -128, 1247, 490, 300, 1245, 326, 122, 1592, 460, -165, 132, 470, 193, 150, 53, -75, 992, 618, 347, 1057, 338, -82, 1241, 557, 261, 1299, 339, 133, 1595, 609, -63, 134, 420, 135, 181, 48],
+-  "ganger, draws as he walks": [-236, 950, -23, 244, 1081, 309, -202, 1211, -64, 209, 1247, 103, -24, 1616, 21, -114, 207, 389, 58, 224, -414, -233, 960, -11, 201, 1026, 174, -197, 1220, -55, 183, 1246, 24, -21, 1620, 13, -102, 191, 323, 66, 288, -484, -233, 986, 6, 193, 1024, 115, -194, 1247, -32, 184, 1256, -17, -7, 1635, 8, -95, 197, 233, 75, 350, -506, -226, 1022, 80, 175, 1135, 298, -191, 1275, 8, 172, 1285, 78, 0, 1659, 8, -77, 169, -43, 99, 302, -229],
++  "ganger, draws as he walks": [-236, 950, -23, 243, 1081, 308, -202, 1211, -64, 208, 1247, 103, -24, 1616, 21, -114, 207, 389, 58, 224, -414, -233, 960, -11, 200, 1026, 174, -197, 1220, -55, 183, 1245, 24, -21, 1620, 13, -102, 191, 323, 66, 288, -484, -233, 986, 6, 190, 1024, 114, -194, 1247, -32, 183, 1255, -17, -7, 1635, 8, -95, 197, 233, 75, 350, -506, -226, 1022, 80, 174, 1135, 298, -191, 1275, 8, 171, 1285, 78, 0, 1659, 8, -77, 169, -43, 99, 302, -229],
+   "kaito, hurt a little": [-195, 1184, 413, 217, 1083, 51, -183, 1353, 220, 204, 1337, 82, 59, 1716, 223, -133, 268, -345, 132, 203, 488, -204, 1101, 314, 229, 1069, 179, -185, 1329, 198, 203, 1322, 152, 22, 1708, 239, -132, 290, 0, 80, 164, 128],
+   "ume, walking on her cane": [-186, 751, 80, 198, 754, 236, -125, 924, 85, 155, 917, 167, 1, 1177, 210, -71, 114, 168, 44, 122, -96, -178, 735, 206, 204, 729, 174, -133, 903, 153, 157, 899, 127, 24, 1163, 214, -53, 101, 3, 74, 108, 16],
+ };

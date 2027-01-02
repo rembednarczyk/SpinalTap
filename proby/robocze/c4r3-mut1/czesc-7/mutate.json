@@ -1,0 +1,422 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ac03fe62ea4ae764d509a8e5dfa618a8c674c01",
+ "baseline": {
+  "files": 42,
+  "tests": 478,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "skaner: zamknięcie nie oddaje konturu",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 5,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/scan-highlight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/scan-highlight.test.ts > scanner highlight (ADR-0030) tints outlines, fills the focus and undoes all of it: AssertionError: expected 0.0288 to be close to 0.018, received difference is 0.0108, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ],
+   "key": "43f648572f0568ba"
+  },
+  {
+   "name": "raport figury: normalne w pozie jak w pliku",
+   "file": "packages/engine/src/renderer/character-inspect.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/character-inspect.test.ts"
+   ],
+   "key": "91e1f1a87ba9f90a"
+  },
+  {
+   "name": "SHEET_OUTLINE_WIDTH ×0,5",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 42,
+    "tests": 397,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the widths are 3 mm round the body, 3.5 round the hair and 2.5 at most round glasses, and 6 in today's shading: AssertionError: expected [ 0.006, 0.0015, 0.0035, 0.0025 ] to deeply equal [ 0.006, 0.003, 0.0035, 0.0025 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 95,
+   "tests": [
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/empty-hand.test.ts",
+    "packages/engine/test/fpp-fists.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/fpp-kick.test.ts",
+    "packages/engine/test/fpp-sight-clear.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-background-load.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-depth-write.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-figure.test.ts",
+    "packages/engine/test/model-holes.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/model-kurosawa.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-textures.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/moon-shadow-figures.test.ts",
+    "packages/engine/test/muzzle-flash.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts"
+   ],
+   "key": "661c387f500fd07b",
+   "auto": {
+    "constant": "SHEET_OUTLINE_WIDTH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "WIDEN_FOCUS ×0,5",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 83,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/scan-highlight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/scan-highlight.test.ts > scanner highlight (ADR-0030) tints a coat's line as before, and gives the focus no outline under 44 mm, nor one of its own less than 2.2 times as wide: AssertionError: expected [ 0.022000000000000002, …(1) ] to deeply equal [ Array(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "31e1fd8730ea7ad0",
+   "auto": {
+    "constant": "WIDEN_FOCUS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "character-inspect.ts:146 warunek",
+   "file": "packages/engine/src/renderer/character-inspect.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 10,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/character-preview/test/figure.test.ts"
+   ],
+   "key": "7d462fee167a57e7"
+  },
+  {
+   "name": "map-city.ts:345 warunek",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 35,
+    "tests": 69,
+    "unfinished": 9,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) builds every cell within the near ring of the start and ends the city stage before any beyond: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/landmarks.test.ts",
+    "packages/engine/test/litter-wiring.test.ts",
+    "packages/engine/test/map-city-furniture-order.test.ts",
+    "packages/engine/test/map-city-slice.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/map-names-landmark.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/renderer-clear-city.test.ts",
+    "packages/engine/test/renderer-preview-city.test.ts",
+    "packages/engine/test/renderer-title-city.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "packages/engine/test/water-fog-reach.test.ts",
+    "packages/engine/test/water-mask.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/stepped-detail.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/landmark-archikatedra-roof.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/landmark-katedra-2077.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/landmark-zamek.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "b02ae6d7511bfe37"
+  },
+  {
+   "name": "scan-highlight.ts:58 warunek",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 141,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "bcc8995b7c5c9542"
+  },
+  {
+   "name": "scan-highlight.ts:78 warunek",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 58,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > the scanner on an enemy in a helmet (G-2030) lights the hair under it and leaves nothing lit after: AssertionError: expected [ …(16) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "7cafd41fb237e24d"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "C4 runda 3",
+  "mutacje": [
+   {
+    "nazwa": "skaner: zamknięcie nie oddaje konturu",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "m.outlineWidth = s.width;\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-scan.test.ts",
+     "packages/engine/test/scan-highlight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "raport figury: normalne w pozie jak w pliku",
+    "plik": "packages/engine/src/renderer/character-inspect.ts",
+    "tekst": "applySkeleton: true, applyMorph: true, updatePositionsArray",
+    "zamiana": "applySkeleton: false, applyMorph: true, updatePositionsArray",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/character-inspect.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SHEET_OUTLINE_WIDTH ×0,5",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "const SHEET_OUTLINE_WIDTH = 0.003;",
+    "zamiana": "const SHEET_OUTLINE_WIDTH = 0.0015;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "SHEET_OUTLINE_WIDTH",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "WIDEN_FOCUS ×0,5",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "const WIDEN_FOCUS = 2.2;",
+    "zamiana": "const WIDEN_FOCUS = 1.1;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "WIDEN_FOCUS",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "character-inspect.ts:146 warunek",
+    "plik": "packages/engine/src/renderer/character-inspect.ts",
+    "tekst": "    const normals = pose === \"posed\" ? mesh._getData({ applySkeleton: true, applyMorph: true, updatePositionsArray: false }, inFile, VertexBuffer.NormalKind) : inFile;",
+    "zamiana": "    const normals = true ? mesh._getData({ applySkeleton: true, applyMorph: true, updatePositionsArray: false }, inFile, VertexBuffer.NormalKind) : inFile;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/character-inspect.ts:146 pose === \"posed\" → true",
+     "symbol": "figureShape"
+    }
+   },
+   {
+    "nazwa": "map-city.ts:345 warunek",
+    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+    "tekst": "c.dirty",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/map-city.ts:345 c.dirty → false",
+     "symbol": "MapCity"
+    }
+   },
+   {
+    "nazwa": "scan-highlight.ts:58 warunek",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "        if (known) this.undo(m, s);",
+    "zamiana": "        if (true) this.undo(m, s);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/scan-highlight.ts:58 known → true",
+     "symbol": "ScanHighlight"
+    }
+   },
+   {
+    "nazwa": "scan-highlight.ts:78 warunek",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "    if (m.isDisposed()) return;",
+    "zamiana": "    if (true) return;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/scan-highlight.ts:78 m.isDisposed() → true",
+     "symbol": "ScanHighlight"
+    }
+   }
+  ]
+ }
+}

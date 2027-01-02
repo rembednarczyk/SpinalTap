@@ -1,0 +1,464 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ac03fe62ea4ae764d509a8e5dfa618a8c674c01",
+ "baseline": {
+  "files": 42,
+  "tests": 477,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "skaner: najmniejszy obrys celu w dół",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 5,
+    "unfinished": 2,
+    "failedFiles": [
+     "packages/engine/test/scan-highlight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/scan-highlight.test.ts > scanner highlight (ADR-0030) tints a coat's line as before, and gives the focus no outline under 44 mm, nor one of its own less than 2.2 times as wide: AssertionError: expected [ 0.022000000000000002, …(1) ] to deeply equal [ Array(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ],
+   "key": "8b92c0862596b7a6"
+  },
+  {
+   "name": "linia cieniowania: każda szerokość",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 27,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/hats-in-view.test.ts"
+   ],
+   "key": "a4d1332c84f89085"
+  },
+  {
+   "name": "skóra na plecach: normalne po cieniowaniu",
+   "file": "packages/engine/src/renderer/skin-under.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 1,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/sheet-fit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-fit.test.ts > fits the clothes and leaves out the skin under them as in the shading before: AssertionError: e2-m-Face_primitive0: expected 10548 to be 10581 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-fit.test.ts"
+   ],
+   "key": "db7f9ef3f3183730"
+  },
+  {
+   "name": "SHEET_HAIR_WIDTH ×0,5",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 466,
+    "unfinished": 15,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the widths are 3 mm round the body, 3.5 round the hair and 2.5 at most round glasses, and 6 in today's shading: AssertionError: expected [ 0.006, 0.003, 0.00175, 0.0025 ] to deeply equal [ 0.006, 0.003, 0.0035, 0.0025 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 105,
+   "tests": [
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/crowd-trial.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/boots-ground.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/empty-hand.test.ts",
+    "packages/engine/test/fpp-fists.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/fpp-kick.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/muzzle-flash.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "ffdda7e82a8662d4",
+   "auto": {
+    "constant": "SHEET_HAIR_WIDTH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "outline.ts:91 warunek",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 60,
+    "unfinished": 55,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines that lie behind have the far side alone, but for the hair's, which has both, and the material's own culling is back after: TypeError: Cannot read properties of undefined (reading '0')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-cast.test.ts",
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/vest-plate-model.test.ts",
+    "packages/engine/test/crowd-trial.test.ts",
+    "packages/engine/test/crowd.test.ts",
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/model-bounds-poses.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/sheet-links.test.ts",
+    "packages/engine/test/sheet-wiring.test.ts",
+    "packages/engine/test/boots-ground.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/empty-hand.test.ts",
+    "packages/engine/test/fpp-fists.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/fpp-kick.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/muzzle-flash.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/skirt-under.test.ts",
+    "packages/engine/test/weapon-retry.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "4bce09c786976c09"
+  },
+  {
+   "name": "filed-mesh.ts:40 warunek",
+   "file": "packages/engine/src/renderer/filed-mesh.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 24,
+    "tests": 433,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/character-inspect.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/character-inspect.test.ts > a dressed character's geometry has the file's own normals in either pose, whatever the shading lights the head by (ADR-0142): AssertionError: bind Face_primitive1: expected Float32Array[ …(1153.359923839569) ] to deeply equal Float32Array[ …(1152.6493291854858) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 106,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/sheet-head.test.ts",
+    "packages/engine/test/skin-through.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/seki-trousers.test.ts",
+    "packages/engine/test/skin-under.test.ts",
+    "packages/engine/test/upper-fit.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/model-background-load.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/skirt-under.test.ts"
+   ],
+   "key": "2285a4fbe4abf7df"
+  },
+  {
+   "name": "map-city.ts:346 działanie",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 35,
+    "tests": 74,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/start-city.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/start-city.test.ts > the start's city behind the loading screen (ADR-0115 B1) builds no near detail before the props files it is built with come, then all of it before the city stage ends (G-2132): AssertionError: expected -9 to be greater than 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/figure-neon-wiring.test.ts",
+    "packages/engine/test/koi-pond.test.ts",
+    "packages/engine/test/landmarks.test.ts",
+    "packages/engine/test/litter-wiring.test.ts",
+    "packages/engine/test/map-city-furniture-order.test.ts",
+    "packages/engine/test/map-city-slice.test.ts",
+    "packages/engine/test/map-city.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/map-names-landmark.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/neon-wiring.test.ts",
+    "packages/engine/test/renderer-clear-city.test.ts",
+    "packages/engine/test/renderer-preview-city.test.ts",
+    "packages/engine/test/renderer-title-city.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/sink-data.test.ts",
+    "packages/engine/test/start-city.test.ts",
+    "packages/engine/test/start-pace-wiring.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "packages/engine/test/water-fog-reach.test.ts",
+    "packages/engine/test/water-mask.test.ts",
+    "packages/engine/test/wet-wiring.test.ts",
+    "packages/engine/test/stepped-detail.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/landmark-archikatedra-roof.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/landmark-katedra-2077.test.ts",
+    "packages/engine/test/landmark-ratusz.test.ts",
+    "packages/engine/test/landmark-zamek.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "0bacb32c73f87e38"
+  },
+  {
+   "name": "scan-highlight.ts:61 wywołanie",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 28,
+    "unfinished": 21,
+    "failedFiles": [
+     "packages/engine/test/hats-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hats-in-view.test.ts > the scanner on an enemy in a helmet (G-2030) lights the hair under it and leaves nothing lit after: AssertionError: expected [ …(16) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "3890aebbf7d9d2b4"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "C4 runda 3",
+  "mutacje": [
+   {
+    "nazwa": "skaner: najmniejszy obrys celu w dół",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "FOCUS_LEAST = 0.02;",
+    "zamiana": "FOCUS_LEAST = 0.01;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-scan.test.ts",
+     "packages/engine/test/scan-highlight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linia cieniowania: każda szerokość",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "isSheetWidth(mesh.outlineWidth) && fades(mesh)",
+    "zamiana": "fades(mesh)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-scan.test.ts",
+     "packages/engine/test/scan-highlight.test.ts",
+     "packages/engine/test/hats-in-view.test.ts"
+    ]
+   },
+   {
+    "nazwa": "skóra na plecach: normalne po cieniowaniu",
+    "plik": "packages/engine/src/renderer/skin-under.ts",
+    "tekst": "filedNormalsOf(m), m.getVerticesData(VertexBuffer.MatricesIndicesKind)",
+    "zamiana": "m.getVerticesData(VertexBuffer.NormalKind), m.getVerticesData(VertexBuffer.MatricesIndicesKind)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-fit.test.ts"
+    ]
+   },
+   {
+    "nazwa": "SHEET_HAIR_WIDTH ×0,5",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "const SHEET_HAIR_WIDTH = 0.0035;",
+    "zamiana": "const SHEET_HAIR_WIDTH = 0.00175;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "SHEET_HAIR_WIDTH",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "outline.ts:91 warunek",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "const isSheetWidth = (width: number): boolean => width === SHEET_OUTLINE_WIDTH || width === SHEET_HAIR_WIDTH || width === SHEET_GLASS_WIDTH;",
+    "zamiana": "const isSheetWidth = (width: number): boolean => false || width === SHEET_HAIR_WIDTH || width === SHEET_GLASS_WIDTH;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/outline.ts:91 width === SHEET_OUTLINE_WIDTH → false",
+     "symbol": "isSheetWidth"
+    }
+   },
+   {
+    "nazwa": "filed-mesh.ts:40 warunek",
+    "plik": "packages/engine/src/renderer/filed-mesh.ts",
+    "tekst": "geometry && !turned.has(geometry)",
+    "zamiana": "false",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/filed-mesh.ts:40 geometry && !turned.has(geometry) → false",
+     "symbol": "keepNormals"
+    }
+   },
+   {
+    "nazwa": "map-city.ts:346 działanie",
+    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+    "tekst": "    return due + this.waitingNear + (this.furniture.current?.waiting ?? 0) + this.deps.materials.neon.waiting;",
+    "zamiana": "    return due - this.waitingNear + (this.furniture.current?.waiting ?? 0) + this.deps.materials.neon.waiting;",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/mapcity/map-city.ts:346 + → -",
+     "symbol": "MapCity"
+    }
+   },
+   {
+    "nazwa": "scan-highlight.ts:61 wywołanie",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "this.saved.set(m, s);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/scan-highlight.ts:61 this.saved.set(m, s); → (usunięte)",
+     "symbol": "ScanHighlight"
+    }
+   }
+  ]
+ }
+}

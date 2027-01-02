@@ -1,0 +1,431 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "8ac03fe62ea4ae764d509a8e5dfa618a8c674c01",
+ "baseline": {
+  "files": 45,
+  "tests": 416,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "skaner: cel bez fokusu zostaje podświetlony",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 5,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/sheet-scan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-scan.test.ts > the scanner on a figure in the sheet shading leaves those out of focus their own lines, black and gone with the distance, and the one that loses the focus too: AssertionError: expected Map{ …(14) } to deeply equal Map{ …(14) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/scan-highlight.test.ts"
+   ],
+   "key": "c47151be3d16af10"
+  },
+  {
+   "name": "raport figury: normalne po cieniowaniu",
+   "file": "packages/engine/src/renderer/character-inspect.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 10,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/character-preview/test/figure.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/character-preview/test/figure.test.ts > the report on ganger.vrm finds nothing in the file as it is, and its sizes: AssertionError: expected [ Array(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/character-inspect.test.ts",
+    "tools/character-preview/test/figure.test.ts"
+   ],
+   "key": "ae9b1ca829de3590"
+  },
+  {
+   "name": "okulary: mylony numer boku",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "unfinished": 11,
+    "failedFiles": [
+     "packages/engine/test/sheet-head.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-head.test.ts > the egg of a head knows a round sheet by its rim: each side by both its ends, though the numbers of others add up to the same: AssertionError: expected 1 to be close to 0.01, received difference is 0.99, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-head.test.ts"
+   ],
+   "key": "5321f4165773820c"
+  },
+  {
+   "name": "WIDEN ×3",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 137,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/scan-highlight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/scan-highlight.test.ts > scanner highlight (ADR-0030) tints a coat's line as before, and gives the focus no outline under 44 mm, nor one of its own less than 2.2 times as wide: AssertionError: expected 0.0144 to be close to 0.0048, received difference is 0.009600000000000001, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "0a6c834559efdca8",
+   "auto": {
+    "constant": "WIDEN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "outline.ts:121 argument",
+   "file": "packages/engine/src/npr/outline.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 301,
+    "unfinished": 19,
+    "failedFiles": [
+     "packages/engine/test/sheet-outline.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-outline.test.ts > the lines that lie behind have the far side alone, but for the hair's, which has both, and the material's own culling is back after: TypeError: Cannot read properties of undefined (reading '0')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 39,
+   "tests": [
+    "packages/engine/test/sheet-outline.test.ts",
+    "packages/engine/test/activities.test.ts",
+    "packages/engine/test/activity-clips.test.ts",
+    "packages/engine/test/activity-ground.test.ts",
+    "packages/engine/test/activity-hands-model.test.ts",
+    "packages/engine/test/air-clips.test.ts",
+    "packages/engine/test/alchemia-build.test.ts",
+    "packages/engine/test/alchemia-front-rooms.test.ts",
+    "packages/engine/test/alchemia-goods.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia-shelter.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/arm-lean.test.ts",
+    "packages/engine/test/arm-signs.test.ts",
+    "packages/engine/test/backpack-wear.test.ts",
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/barrier-blocks-fixed.test.ts",
+    "packages/engine/test/body-clips.test.ts",
+    "packages/engine/test/body-dither.test.ts",
+    "packages/engine/test/body-lay.test.ts",
+    "packages/engine/test/camera-fov.test.ts",
+    "packages/engine/test/camera-grab.test.ts",
+    "packages/engine/test/camera-roll.test.ts",
+    "packages/engine/test/camera-shoulder.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/car-leave-pose.test.ts",
+    "packages/engine/test/car-pulled-head.test.ts",
+    "packages/engine/test/car-right-door.test.ts",
+    "packages/engine/test/car-seat-model.test.ts",
+    "packages/engine/test/carry-activity.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/carry-wiring.test.ts",
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/character-clock.test.ts",
+    "packages/engine/test/character-deaths.test.ts",
+    "packages/engine/test/character-dispose.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/characters.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts"
+   ],
+   "key": "da5fa6716d2e3c97"
+  },
+  {
+   "name": "head-form.ts:174 argument",
+   "file": "packages/engine/src/renderer/head-form.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 566,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 111,
+   "tests": [
+    "packages/engine/test/arm-clip.test.ts",
+    "packages/engine/test/backpack-fit.test.ts",
+    "packages/engine/test/backpack.test.ts",
+    "packages/engine/test/carry-gear.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/coat-look.test.ts",
+    "packages/engine/test/empty-hand.test.ts",
+    "packages/engine/test/fpp-fists.test.ts",
+    "packages/engine/test/fpp-hands.test.ts",
+    "packages/engine/test/fpp-kick.test.ts",
+    "packages/engine/test/fpp-sight-clear.test.ts",
+    "packages/engine/test/fpp-weapon-model.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/hair-under.test.ts",
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/leg-skin.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/menu-and-garment-retry.test.ts",
+    "packages/engine/test/model-background-load.test.ts",
+    "packages/engine/test/model-bounds.test.ts",
+    "packages/engine/test/model-bytes.test.ts",
+    "packages/engine/test/model-cast-colours.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-depth-write.test.ts",
+    "packages/engine/test/model-donors.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-figure.test.ts",
+    "packages/engine/test/model-holes.test.ts",
+    "packages/engine/test/model-ktx2.test.ts",
+    "packages/engine/test/model-kurosawa.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-release.test.ts",
+    "packages/engine/test/model-retry.test.ts",
+    "packages/engine/test/model-textures.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/moon-shadow-figures.test.ts",
+    "packages/engine/test/muzzle-flash.test.ts",
+    "packages/engine/test/phone-hold.test.ts",
+    "packages/engine/test/preview-textures.test.ts",
+    "packages/engine/test/whole-figure-look.test.ts"
+   ],
+   "key": "1669fa453c55ab95"
+  },
+  {
+   "name": "scan-highlight.ts:57 warunek 2",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 27,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/engine/test/scan-highlight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/scan-highlight.test.ts > scanner highlight (ADR-0030) tints outlines, fills the focus and undoes all of it: AssertionError: expected undefined to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "148d664f97ed9282"
+  },
+  {
+   "name": "scan-highlight.ts:77 wywołanie",
+   "file": "packages/engine/src/renderer/scan-highlight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 27,
+    "unfinished": 25,
+    "failedFiles": [
+     "packages/engine/test/scan-highlight.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/scan-highlight.test.ts > scanner highlight (ADR-0030) tints outlines, fills the focus and undoes all of it: AssertionError: expected 2 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/scan-highlight.test.ts",
+    "packages/engine/test/sheet-scan.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/neon-scene.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-stands.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/sheet-fit.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/engine/test/prop-glow.test.ts"
+   ],
+   "key": "75a0b5235c868b73"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "C4 runda 3",
+  "mutacje": [
+   {
+    "nazwa": "skaner: cel bez fokusu zostaje podświetlony",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "if (known) this.undo(m, s);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-scan.test.ts",
+     "packages/engine/test/scan-highlight.test.ts"
+    ]
+   },
+   {
+    "nazwa": "raport figury: normalne po cieniowaniu",
+    "plik": "packages/engine/src/renderer/character-inspect.ts",
+    "tekst": "const inFile = filedNormalsOf(mesh);",
+    "zamiana": "const inFile = mesh.getVerticesData(VertexBuffer.NormalKind);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/character-inspect.test.ts",
+     "tools/character-preview/test/figure.test.ts"
+    ]
+   },
+   {
+    "nazwa": "okulary: mylony numer boku",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "p < q ? p * many + q : q * many + p",
+    "zamiana": "p + q",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/sheet-head.test.ts"
+    ]
+   },
+   {
+    "nazwa": "WIDEN ×3",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "const WIDEN = 1.6;",
+    "zamiana": "const WIDEN = 4.8;",
+    "oczekiwanie": "pada",
+    "auto": {
+     "constant": "WIDEN",
+     "side": "×3"
+    }
+   },
+   {
+    "nazwa": "outline.ts:121 argument",
+    "plik": "packages/engine/src/npr/outline.ts",
+    "tekst": "    if (useOverlay || !material || !isSheetWidth(width)) return whole(subMesh, batch, useOverlay, pass);",
+    "zamiana": "    if (useOverlay || !material || !isSheetWidth(0)) return whole(subMesh, batch, useOverlay, pass);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/npr/outline.ts:121 width → 0",
+     "symbol": "drawSheetLinesBehind"
+    }
+   },
+   {
+    "nazwa": "head-form.ts:174 argument",
+    "plik": "packages/engine/src/renderer/head-form.ts",
+    "tekst": "    m.geometry.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), yield* normals(own), VertexBuffer.NormalKind, false), null, false);",
+    "zamiana": "    m.geometry.setVerticesBuffer(new VertexBuffer(container.scene.getEngine(), yield* normals(own), VertexBuffer.NormalKind, true), null, false);",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/head-form.ts:174 false → true",
+     "symbol": "roundSteps"
+    }
+   },
+   {
+    "nazwa": "scan-highlight.ts:57 warunek 2",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "!focus",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/scan-highlight.ts:57 !focus → true",
+     "symbol": "ScanHighlight"
+    }
+   },
+   {
+    "nazwa": "scan-highlight.ts:77 wywołanie",
+    "plik": "packages/engine/src/renderer/scan-highlight.ts",
+    "tekst": "this.saved.delete(m);",
+    "zamiana": ";",
+    "oczekiwanie": "pada",
+    "linia": {
+     "text": "packages/engine/src/renderer/scan-highlight.ts:77 this.saved.delete(m); → (usunięte)",
+     "symbol": "ScanHighlight"
+    }
+   }
+  ]
+ }
+}

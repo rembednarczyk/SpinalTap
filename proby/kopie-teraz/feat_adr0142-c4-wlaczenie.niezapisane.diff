@@ -1,0 +1,47 @@
+diff --git a/packages/engine/test/character-inspect.test.ts b/packages/engine/test/character-inspect.test.ts
+index 44cb461d9..49ec33c2d 100644
+--- a/packages/engine/test/character-inspect.test.ts
++++ b/packages/engine/test/character-inspect.test.ts
+@@ -146,8 +146,13 @@ describe("a dressed character's geometry", () => {
+       const [a, b] = [figureShape(now, pose), figureShape(before, pose)];
+       expect(a.parts.map((p) => p.name)).toEqual(b.parts.map((p) => p.name));
+       a.parts.forEach((p, i) => expect(p.normals, `${pose} ${p.name}`).toEqual(b.parts[i]!.normals));
+-      // Turned with the head on screen, not as the file has them.
+-      if (pose === "posed") expect(a.parts.find((p) => p.name.startsWith("Face"))!.normals).not.toEqual(figureShape(now, "bind").parts.find((p) => p.name.startsWith("Face"))!.normals);
++      if (pose === "posed") {
++        // Turned by the bones, as what is drawn.
++        const mesh = before.model.meshes.find((m) => m.name === `${before.model.prefix}${b.parts[0]!.name}`)!, first = mesh.getIndices()![0]!;
++        const drawn = Vector3.TransformNormal(Vector3.FromArray(mesh.getNormalsData(true, true)!, 3 * first), mesh.getWorldMatrix()).normalize();
++        expect([...b.parts[0]!.normals.slice(0, 3)]).toEqual(drawn.asArray().map((v) => expect.closeTo(v, 5)));
++        expect(Math.abs(drawn.x - mesh.getVerticesData("normal")![3 * first]!)).toBeGreaterThan(1e-4);
++      }
+     }
+   });
+ });
+diff --git a/packages/engine/test/map-city-slice.test.ts b/packages/engine/test/map-city-slice.test.ts
+index a50eb8989..ba8841d72 100644
+--- a/packages/engine/test/map-city-slice.test.ts
++++ b/packages/engine/test/map-city-slice.test.ts
+@@ -136,6 +136,9 @@ describe("the map city's cells in a slice of the frame (ADR-0115 commit 5)", ()
+     expect(w.city.waiting).toBe(marked);
+     w.settle(KANAL);
+     expect(w.city.waiting).toBe(0);
++    // And a cell touched since the last flush, before the next one.
++    [...w.cells.values()][0]!.dirty = true;
++    expect(w.city.waiting).toBe(1);
+     w.scene.dispose();
+   });
+ });
+diff --git a/packages/engine/test/scan-highlight.test.ts b/packages/engine/test/scan-highlight.test.ts
+index 8a059a05f..eb05b02a4 100644
+--- a/packages/engine/test/scan-highlight.test.ts
++++ b/packages/engine/test/scan-highlight.test.ts
+@@ -60,6 +60,8 @@ describe("scanner highlight (ADR-0030)", () => {
+     expect(line(COAT_OUTLINE_WIDTH, "importedCoat", false)).toBeCloseTo(0.0048, 9);
+     // As wide as the sheet's line, and not one: a coat's is drawn from afar too.
+     expect(line(COAT_OUTLINE_WIDTH, "importedCharacter", false)).toBe(COAT_OUTLINE_WIDTH);
++    // An outline a model was given by the manifest is no line of the sheet either.
++    expect(line(0.006, "importedCharacter", false)).toBeCloseTo(0.0096, 9);
+     expect([COAT_OUTLINE_WIDTH, 0.0199].map((w) => line(w, "importedCoat", true))).toEqual([expect.closeTo(0.044, 9), expect.closeTo(0.044, 9)]);
+     expect(line(0.021, "importedCoat", true)).toBeCloseTo(0.0462, 9);
+     scene.dispose();
