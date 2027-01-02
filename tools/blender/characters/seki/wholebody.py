@@ -371,6 +371,7 @@ def made(figure, field, base):
     p = closed(p, t)
     p, pushed = inside(p, t, figure, field)
     p = own_neck(p, figure)
+    plain = p, j, w, t
     net = finer((p, j, w, t, uv, normals(p, t)), baselayer.fine)  # the new points lie in the old triangles, so they take the old normals' mean
     net = *net[:5], np.concatenate([baselayer.borders(net[0]), net[5]], 1)
     for i in range(net[5].shape[1] - 3):
@@ -390,6 +391,7 @@ def made(figure, field, base):
     n[own] = skin.n[k[own]]
     number = {figure.names[i]: k for k, i in enumerate(figure.joints)}
     j = np.array([[number[b] for b in row] for row in j.tolist()])
+    figure.plain = plain[0], np.array([[number[b] for b in row] for row in plain[1].tolist()]), *plain[2:]  # for what is cut by the body: `wardrobe.py`
     print(f'ciało: {len(t)} trójkątów, {len(p)} punktów, {int((pushed > 0).sum())} cofniętych pod ubranie, najwięcej {pushed.max() * 1000:.1f} mm')
     return painted(figure, kind, p, n, j, w, t, uv)
 

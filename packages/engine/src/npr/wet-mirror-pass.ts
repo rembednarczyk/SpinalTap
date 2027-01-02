@@ -2,6 +2,7 @@ import { type Camera, Constants, GeometryBufferRenderer, PostProcess, type Scene
 import { NEON_SAMPLER } from "./neon-look";
 import type { RenderQuality } from "./quality";
 import type { ToonMaterials } from "./toon-material";
+import { WET_HUNG_SAMPLER } from "./wet-beyond";
 import { WET_MIX_FRAGMENT, WET_SMALL_FRAGMENT, wetTraceFragment } from "./wet-mirror";
 
 export interface WetMirrorOptions {
@@ -27,7 +28,7 @@ export class WetMirrorPass {
     const samplingMode = Constants.TEXTURE_BILINEAR_SAMPLINGMODE;
     const place = ["lens", "toWorld", "wet"];
     const small = new PostProcess("wet-small", "sekiWetSmall", { uniforms: ["texel"], size: 1, camera, samplingMode });
-    const trace = new PostProcess("wet-trace", "sekiWetTrace", { uniforms: [...place, "size", "view", "sky"], samplers: ["sceneSampler", "depthSampler", ...(grid ? [NEON_SAMPLER] : [])], size: 0.25, camera, samplingMode });
+    const trace = new PostProcess("wet-trace", "sekiWetTrace", { uniforms: [...place, "size", "view", "sky"], samplers: ["sceneSampler", "depthSampler", ...(grid ? [NEON_SAMPLER, WET_HUNG_SAMPLER] : [])], size: 0.25, camera, samplingMode });
     const mix = new PostProcess("wet-mix", "sekiWetMix", { uniforms: [...place, "texel", "lamps"], samplers: ["sceneSampler", "depthSampler", "smallSampler"], size: 0.5, camera, samplingMode });
     type Effect = Parameters<NonNullable<typeof mix.onApply>>[0];
     const shared = (effect: Effect): void => {
@@ -48,7 +49,9 @@ export class WetMirrorPass {
       const c = (i: number): number => 0.6 * (parseInt(fogColor.slice(1 + 2 * i, 3 + 2 * i), 16) / 255) ** 2.2;
       const light = materials.neon.night;
       effect.setFloat4("sky", c(0), c(1), c(2), light);
-      if (grid) effect.setTexture(NEON_SAMPLER, materials.neon.grid);
+      if (!grid) return;
+      effect.setTexture(NEON_SAMPLER, materials.neon.grid);
+      effect.setTexture(WET_HUNG_SAMPLER, materials.neon.hung);
     };
     mix.onApply = (effect) => {
       shared(effect);

@@ -99,6 +99,7 @@ class Figure:
         self.at = np.array([self._place(i) for i in range(len(self.names))])  # every node's place at rest; nothing is turned
         self.parts = {}
         self.unseen = []  # parts the file carries in a mesh of their own no node uses: the game does not draw them yet
+        self.plain = None  # the whole body's net before the layer's borders are cut into it
         for node in tree['nodes']:
             if 'mesh' not in node:
                 continue

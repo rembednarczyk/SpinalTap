@@ -59,9 +59,9 @@ class Pattern(unittest.TestCase):
     def test_lower_part(self):
         # its top edge and the black belt under it, before and behind
         self.same((0, .875, FRONT, SKIN), (0, .8675, FRONT, BLACK), (0, .864, FRONT, PLUM), (0, .924, BACK, SKIN), (0, .9165, BACK, BLACK), (0, .913, BACK, NAVY))
-        # the front's low edge: narrow at the middle, an arc to the side; the back's wider
+        # the front's low edge: narrow at the middle, an arc to the side; the back's goes slantwise from the middle up to the hip, as on the sheet
         self.same((.004, .773, FRONT, PLUM), (.022, .778, FRONT, SKIN), (.022, .790, FRONT, PLUM), (.04, .795, FRONT, SKIN), (.04, .803, FRONT, PLUM))
-        self.same((.022, .778, BACK, NAVY), (.05, .780, BACK, SKIN), (.05, .788, BACK, NAVY))
+        self.same((.004, .774, BACK, NAVY), (.032, .799, BACK, SKIN), (.032, .808, BACK, NAVY), (.064, .836, BACK, SKIN), (.064, .846, BACK, NAVY), (.1, .862, BACK, SKIN), (.1, .872, BACK, NAVY))
 
     def test_strap_over_the_hip(self):
         across = np.array([-(.913 - .892), .100 - .061]) / np.hypot(.039, .021)

@@ -41,7 +41,15 @@ const session = () => {
       preview.setModels({ heroine: SEKI });
       preview.warm();
     },
-    previewDressed: () => vi.waitFor(() => expect(preview.state.dressed).toBe(true), { timeout: 20_000 }),
+    // On the open menu's frames: what comes back later is worked out over them, a slice of each (G-2387).
+    previewDressed: () =>
+      vi.waitFor(
+        () => {
+          preview.render(0);
+          expect(preview.state.dressed).toBe(true);
+        },
+        { timeout: 20_000, interval: 5 },
+      ),
     dispose: () => {
       preview.dispose();
       engine.dispose();

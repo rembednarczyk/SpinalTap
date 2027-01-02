@@ -55,7 +55,7 @@
       "tests": ["tools/mesh-tools/test/python-selftests.test.ts"],
       "why": "runs the self-test of every Python tool"
     },
-    { "reads": "^tools/blender/", "tests": ["tools/blender/test/base-layer.test.ts", "tools/blender/test/character-card.test.ts", "tools/blender/test/characters.test.ts"], "why": "list the characters and run the Python tools" },
+    { "reads": "^tools/blender/", "tests": ["tools/blender/test/base-layer.test.ts", "tools/blender/test/character-card.test.ts", "tools/blender/test/characters.test.ts", "tools/blender/test/wardrobe.test.ts"], "why": "list the characters and run the Python tools" },
     {
       "reads": "^tools/blender/patronka/|^packages/app/public/textures/mural-bronka|/mural-lines\\.generated\\.ts$",
       "tests": ["tools/blender/test/patronka-mural.test.ts"],

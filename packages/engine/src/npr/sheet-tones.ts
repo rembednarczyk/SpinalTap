@@ -9,6 +9,8 @@ export const SHEET = "SHEET";
 export const SHEET_MAP = "SHEET_MAP";
 /** The mesh has its colours on the vertices, skin and cloth on one material: the tone is told from the colour. */
 export const SHEET_VERTEX_TONE = "SHEET_VERTEX_TONE";
+/** The vertex alpha of hair on such a mesh: whatever else reads it takes over 0.75 for plain paint. */
+export const CROWD_HAIR = 0.9;
 
 export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetFilm", "sheetKind"] as const;
 export const SHEET_SAMPLER = "sheetSampler";
