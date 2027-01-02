@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
-index 5f6d5a145..b6c80a2b7 100644
+index 5f6d5a145..c132e42ac 100644
 --- a/packages/engine/src/renderer/clips/death-clips.ts
 +++ b/packages/engine/src/renderer/clips/death-clips.ts
 @@ -7,8 +7,8 @@ import { putOnToes } from "../toes-up";
@@ -9,7 +9,7 @@ index 5f6d5a145..b6c80a2b7 100644
 -import { type Fall, fallFrame, fallFrom, onSide, overAt, slipAt, turnedOver } from "./death-falls";
 -import { type Ankles, type Lies, ONE_BY_ONE, sitFeet, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, letsToes, liesAt, seatBear, settles, sinkEvenly, stepFeet, swingHands } from "./death-feet";
 +import { type Fall, fallFrame, fallFrom, onSide, turnedOver } from "./death-falls";
-+import { type Ankles, type Lies, ONE_BY_ONE, sitFeet, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, letsToes, liesAt, seatBear, settles, sinkEvenly, stepFeet, swingHands, toppleDown, toppleFeet, type KneesShown, kneesAhead } from "./death-feet";
++import { type Ankles, type Lies, ONE_BY_ONE, sitFeet, type Stood, type LastShown, bearOnGround, bootsBear, crouchedBear, giveWay, handsUp, heelDown, legsOnGround, letFeet, letsToes, liesAt, seatBear, settles, sinkEvenly, stepFeet, swingHands, toppleFeet, type KneesShown, kneesAhead } from "./death-feet";
  import { sunkBy } from "./full-feet";
  import { backOf, keepBack } from "./full-pose";
  import { fullClears } from "./full-share";
@@ -40,21 +40,25 @@ index 5f6d5a145..b6c80a2b7 100644
    const hips = hipsAt(rig) + sunk;
    const crouched = crouchShown(rig) > CROUCHED;
 -  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched, high: liesAt(rig).hips, last: { hips: liesAt(rig).hips, arms: null } });
-+  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched, high: liesAt(rig).hips, last: { hips: liesAt(rig).hips, arms: null }, knees: { out: [null, null] } });
++  from.set(rig, { cut: { ...cutHere(rig, crouched ? UNFOLDS : FROM_HERE, GONE), struck: hips }, hips, sunk, back: fullClears(rig) ? backOf(rig) : [], at: hipsIn(rig), stood: { ankles: [ankleOf(rig, 0).clone(), ankleOf(rig, 1).clone()], boots: [legOver(rig, 0).boot, legOver(rig, 1).boot], first: null }, crouched, high: liesAt(rig).hips, last: { hips: liesAt(rig).hips, arms: null }, knees: { at: [null, null] } });
 +  kneesAhead(rig, from.get(rig)!.knees, 0);
  };
  /**
   * A walk with every bone of its clip has the hips 5 cm lower, which is no giving way: taken for it, the fall began a third
-@@ -108,8 +108,13 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
+@@ -106,10 +106,15 @@ const downTo = ({ clip, downFrom }: Fall, hips: number, stand: number): number =
+   return (f * clip.cycle) / clip.frames;
+ };
  
- /** One crouched goes down over its knees at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. */
- const [SINKS, SINKING] = [0.5, 0.4] as const;
-+/** One crouched and hit from a side goes over by the clip from this second of it on, as its trunk begins to lean, at this pace for so long (s): from as low as it is, it was down in a fifth of a second. */
-+const TOPPLES = { from: 1.05, pace: 0.65, long: 0.65 } as const;
+-/** One crouched goes down over its knees at this pace of its clip's for so long (s): it is a short way, and it was on its face in a third of a second. */
+-const [SINKS, SINKING] = [0.5, 0.4] as const;
++/** One crouched goes by its clip at this pace for so long (s), over its knees, aside and back: it is a short way down, and it was there in a fifth of a second. */
++const PACES = { crouch: [0.5, 0.4], side: [0.65, 0.65], crouchFront: [0.75, 0.6] } as const;
++/** ... aside from this second of its clip on, as the trunk begins to lean. */
++const TOPPLES = 1.05;
  /** Seconds into its clip a figure is, so long after its death. */
 -const clipAt = ({ fall, skip, at }: Falling, dying: number): number => skip + dying - (at && fall.kneels ? (1 - SINKS) * Math.min(dying, SINKING) : 0);
 +const clipAt = ({ fall, skip, at }: Falling, dying: number): number => {
-+  const [pace, long] = at && fall.kneels ? [SINKS, SINKING] : at && fall.way === "side" ? [TOPPLES.pace, TOPPLES.long] : [1, 0];
++  const [pace, long] = !at ? [1, 0] : PACES[fall.way as keyof typeof PACES];
 +  return skip + dying - (1 - pace) * Math.min(dying, long);
 +};
  
@@ -65,7 +69,7 @@ index 5f6d5a145..b6c80a2b7 100644
    const low = Math.max(0, stand - died.hips);
    // One crouched goes down by a crouched clip from as low as it is: any further, it was on its face in a tenth of a second.
 -  const skip = downTo(fall, stand - (fall.downFrom > 0 ? low : givenAt(low)), stand);
-+  const skip = died.crouched && fall.way === "side" ? TOPPLES.from : downTo(fall, stand - (fall.downFrom > 0 ? low : givenAt(low)), stand);
++  const skip = died.crouched && fall.way === "side" ? TOPPLES : downTo(fall, stand - (fall.downFrom > 0 ? low : givenAt(low)), stand);
    const [left, right] = died.stood.ankles;
    return { fall: fall.way !== "side" && right.z - left.z > OTHER_FOOT ? turnedOver(fall) : fall, skip, at: died.crouched ? { x: died.at.x, z: died.at.z } : null };
  };
@@ -128,16 +132,17 @@ index 5f6d5a145..b6c80a2b7 100644
  /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
  export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
    if (rig.dying === null) return;
-@@ -254,14 +245,12 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+@@ -253,15 +244,12 @@ export const poseDeathFromClip = (rig: CharacterRig, dt = 0): void => {
+   if (died) rig.body.position.y -= Math.max(0, hipsAt(rig) - died.hips);
    if (died) rig.body.position.y -= died.sunk * (1 - smooth(rig.dying / COMES_UP));
    if (cut && cut.w > 0) stepCut(rig, cut, dt);
-   if (lies && died?.crouched && kneels) sinkEvenly(rig, died.high, lies, died.last, rig.dying);
+-  if (lies && died?.crouched && kneels) sinkEvenly(rig, died.high, lies, died.last, rig.dying);
 -  // One crouched is down before a foot could step: but for the knee it goes down over, both are off the ground while the pose it died in goes.
 -  const lets = LETS_OVER * 4 * (cut?.w ?? 0) * (1 - (cut?.w ?? 0));
 -  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : back ? sitFeet(rig, died.stood, rig.dying) : [lets, lets]) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
 -  // Down over its knees it slips on them, and aside not before it sits: with its feet up it hung in the air.
 -  const slips = kneels || back ? 0 : (aside ? onSide(rotationOf(rig.body)) : 1) * SLIPS_OVER * overAt(falling.fall, t) * Math.min(1, Math.hypot(...carryOf(falling, legOf(ownHips(rig))).over) / SHORTER);
-+  if (lies && died?.crouched && aside) toppleDown(rig, died.high, lies, rig.dying);
++  if (lies && died?.crouched && (aside || kneels)) sinkEvenly(rig, died.high, lies, rig.dying);
 +  const steps = !died ? [0, 0] : died.crouched ? (kneels ? letFeet(rig, died.stood, feet, rig.dying) : back ? sitFeet(rig, died.stood, rig.dying) : toppleFeet(rig, died.stood, feet, rig.dying)) : stepFeet(rig, died.stood, feet, rig.dying, carried, aside ? ONE_BY_ONE : undefined);
    if (lies) bearOnGround(rig, lies, aside || back ? seatBear(rig) : died?.crouched ? crouchedBear(rig.dying) : bootsBear(rig), kneels, died?.crouched && kneels ? settles(rig.dying) : 1);
    if (died?.crouched && dt > 0) giveWay(rig, died.last, dt);
@@ -222,34 +227,50 @@ index 37d48892c..ef94f167f 100644
  const LEADS = { by: 0.09, from: [1, 1.25], to: [1.6, 1.9] } as const;
  /** From how far over on its side to how far (the sine of its roll) the trunk comes to lie along the ground, as much of the way, and the head down onto it (radians at the neck): on broader shoulders than the clip's both hung in the air. */
 diff --git a/packages/engine/src/renderer/clips/death-feet.ts b/packages/engine/src/renderer/clips/death-feet.ts
-index 691a03eed..ed8d22121 100644
+index 691a03eed..2290b9e27 100644
 --- a/packages/engine/src/renderer/clips/death-feet.ts
 +++ b/packages/engine/src/renderer/clips/death-feet.ts
-@@ -121,6 +121,12 @@ export const sinkEvenly = (rig: CharacterRig, high: number, lies: Lies, last: La
-   rig.body.position.y += Math.max(0, Math.min(last.hips, high + (lies.hips - high) * down) - liesAt(rig).hips);
+@@ -113,16 +113,15 @@ export interface LastShown {
+   hips: number;
+   arms: readonly Quaternion[] | null;
+ }
+-/** From when to when (s) the hips of one crouched go down over the knee, at one pace: they fell on it in a tenth of a second, stood there and fell again. */
+-const SINKS = [0.13, 0.45] as const;
+-/** Holds them up as high as that has them, from `high` (m) as it died to as it lies at last. */
+-export const sinkEvenly = (rig: CharacterRig, high: number, lies: Lies, last: LastShown, t: number): void => {
+-  const down = Math.min(1, Math.max(0, (t - SINKS[0]) / (SINKS[1] - SINKS[0])));
+-  rig.body.position.y += Math.max(0, Math.min(last.hips, high + (lies.hips - high) * down) - liesAt(rig).hips);
++/** The hips of one crouched that goes over its knees or aside are down so long after it died (s), at one pace: they hung for a quarter of a second and dropped in the next. */
++const SINKS = 0.5;
++/** Has them as high as that, from `high` (m) as it died to as it lies at last. */
++export const sinkEvenly = (rig: CharacterRig, high: number, lies: Lies, t: number): void => {
++  if (t < SINKS) rig.body.position.y += high + (lies.hips - high) * smooth(t / SINKS) - liesAt(rig).hips;
  };
  
-+/** One that topples aside has its hips down so long after it died (s), at one pace: they hung for a quarter of a second and dropped in the next. */
-+const TOPPLES_DOWN = 0.52;
-+export const toppleDown = (rig: CharacterRig, high: number, lies: Lies, t: number): void => {
-+  if (t < TOPPLES_DOWN) rig.body.position.y += high + (lies.hips - high) * smooth(t / TOPPLES_DOWN) - liesAt(rig).hips;
-+};
-+
  /** How much of the way left to the ground it is brought down meanwhile, for the same. */
- export const settles = (t: number): number => 0.4 + 0.6 * smooth((t - SINKS[1] + 0.1) / 0.1);
+-export const settles = (t: number): number => 0.4 + 0.6 * smooth((t - SINKS[1] + 0.1) / 0.1);
++export const settles = (t: number): number => 0.4 + 0.6 * smooth((t - SINKS + 0.1) / 0.1);
  
-@@ -149,6 +155,50 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
+ /** Holds the hips of one crouched back in their fall, as far as its lower boot is still on the ground. */
+ export const giveWay = (rig: CharacterRig, last: LastShown, dt: number): void => {
+@@ -149,6 +148,55 @@ export const swingHands = (rig: CharacterRig, last: LastShown, dt: number): void
    last.arms = now;
  };
  
-+/** A knee goes round the way from its hip to its ankle no faster than this (m/s). */
-+const KNEES = 2.4;
-+/** Where each knee was bent to in the last frame, out from the line of its leg, in the root's frame; null before the first. */
++/** A knee goes round the way from its hip to its ankle no faster than this (m/s, and radians a second), and one of a leg as good as straight (m out of its line) is let be: turned about, it turned its foot. */
++const KNEES = { goes: 2.2, turns: 7, straight: 0.03 } as const;
++/** Where each knee was in the last frame, in the root's frame; null before the first. */
 +export interface KneesShown {
-+  out: (Vector3 | null)[];
++  at: (Vector3 | null)[];
 +}
++/** `out` turned on towards what it is square to and ahead of its leg: never on the other side. */
++const sided = (out: Vector3, ahead: Vector3): Vector3 => {
++  const behind = Vector3.Dot(out, ahead);
++  if (behind < 0) out.subtractInPlace(ahead.scale(behind));
++  return out.lengthSquared() < 1e-4 ? out.copyFrom(ahead) : out.normalize();
++};
 +/**
-+ * Holds each knee on its own side, ahead of its leg as the hips are turned, and on its way there from the last frame: where
++ * Holds each knee on its own side, ahead of its leg as the hips are turned, and near where it was in the last frame: where
 + * the pose it died in gives way to a fall that has the leg bent otherwise, a knee went 36 cm round its leg in a frame, and back the wrong way.
 + */
 +export const kneesAhead = (rig: CharacterRig, last: KneesShown, dt: number): void => {
@@ -257,39 +278,38 @@ index 691a03eed..ed8d22121 100644
 +  const right = Vector3.Right().applyRotationQuaternion(turn);
 +  for (const side of [0, 1] as const) {
 +    const [thigh, knee] = side === 0 ? [rig.legL, rig.kneeL] : [rig.legR, rig.kneeR];
-+    const { thigh: long, shin } = solesOf(rig).feet[side];
++    const { hip, thigh: long, shin } = solesOf(rig).feet[side];
++    const from = hip.applyRotationQuaternion(turn).addInPlace(rig.body.position);
 +    const up = turn.multiply(rotationOf(thigh));
 +    const k = new Vector3(0, -long, 0).applyRotationQuaternion(up);
-+    const low = shin.applyRotationQuaternion(up.multiply(rotationOf(knee)));
-+    const along = k.add(low).normalize();
-+    const out = k.subtract(along.scale(Vector3.Dot(k, along)));
++    const along = k.add(shin.applyRotationQuaternion(up.multiply(rotationOf(knee)))).normalize();
++    const aside = (v: Vector3): Vector3 => v.subtract(along.scale(Vector3.Dot(v, along)));
++    const out = aside(k);
 +    const r = out.length();
-+    const ahead = Vector3.Cross(right, along).scaleInPlace(-1);
-+    if (ahead.lengthSquared() < 1e-4 || r < 1e-3) continue;
-+    ahead.normalize();
-+    const to = out.scale(1 / r);
-+    const behind = Vector3.Dot(to, ahead);
-+    if (behind < 0) to.subtractInPlace(ahead.scale(behind));
-+    if (to.lengthSquared() < 1e-4) to.copyFrom(ahead);
-+    to.normalize();
-+    const was = last.out[side]?.subtract(along.scale(Vector3.Dot(last.out[side]!, along)));
-+    if (was && dt > 0 && was.lengthSquared() > 1e-4) {
-+      was.normalize();
-+      const far = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(was, to))));
-+      const most = (KNEES * dt) / r;
-+      if (far > most) to.copyFrom(was.scale(Math.sin(far - most)).addInPlace(to.scale(Math.sin(most))).normalize());
++    const ahead = Vector3.Cross(along, right);
++    if (ahead.lengthSquared() > 1e-4 && r > 1e-3) {
++      ahead.normalize();
++      const to = sided(out.scale(1 / r), ahead);
++      const was = last.at[side] ? aside(last.at[side]!.subtract(from)) : null;
++      if (was && dt > 0 && was.lengthSquared() > 1e-4) {
++        was.normalize();
++        const far = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(was, to))));
++        const most = Math.min(KNEES.goes / r, KNEES.turns) * dt;
++        if (far > most) sided(to.copyFrom(was.scale(Math.sin(far - most)).addInPlace(to.scale(Math.sin(most))).normalize()), ahead);
++      }
++      const by = Math.atan2(Vector3.Dot(Vector3.Cross(out, to), along), Vector3.Dot(out, to)) * Math.min(1, r / KNEES.straight);
++      const about = Quaternion.RotationAxis(along, by);
++      turnTowards(thigh, Quaternion.Inverse(turn).multiply(about).multiply(up), 1);
++      k.applyRotationQuaternionInPlace(about);
 +    }
-+    last.out[side] = to.clone();
-+    const about = Quaternion.FromUnitVectorsToRef(out.scale(1 / r), to, new Quaternion());
-+    const own = Quaternion.Inverse(turn).multiply(about).multiply(up);
-+    turnTowards(thigh, own, 1);
++    last.at[side] = k.addInPlace(from);
 +  }
 +};
 +
  /** The wrist of one on its side is so high over the ground (m): the hand under it lies on it, not in it. */
  const HAND = 0.07;
  /** Turns an arm up about its shoulder until its wrist is, `w` of the way. */
-@@ -212,8 +262,9 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
+@@ -212,8 +260,9 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
      const k = Math.min(1, Math.max(0, (t - (side === stood.first ? 0 : after)) / (STEP.takes * Math.max(1, ways[side] / FAR))));
      const at = Vector3.Lerp(stood.ankles[side], to[side], smooth(k));
      const now = ankleOf(rig, side);
@@ -301,7 +321,44 @@ index 691a03eed..ed8d22121 100644
      moveAnkle(rig, side, new Vector3((at.x - now.x) * w, 0, (at.z - now.z) * w), 1 - k);
      over[side] = STEP.high * goes * w;
    }
-@@ -254,6 +305,23 @@ export const sitFeet = (rig: CharacterRig, { ankles }: Stood, t: number): Over =
+@@ -224,7 +273,7 @@ export const stepFeet = (rig: CharacterRig, stood: Stood, to: Ankles, t: number,
+  * One crouched goes down over the knee behind: that foot stays where it is on its toes until the knee is on the ground, and then goes
+  * after it along it; the one ahead goes back under it meanwhile, at once. From when and how long (s) each, and how high the one ahead goes (m).
+  */
+-const LETS = { ahead: [0, 0.36], behind: [0.45, 0.35], high: 0.05 } as const;
++const LETS = { ahead: [0, 0.5], behind: [0.48, 0.35], high: 0.05 } as const;
+ /** That foot rolls over its toes as the shin lies down, its ankle so much of the shin's length ahead of them: about the ankle, the toes went 30 cm back along the ground (from when and how long, s). */
+ const ROLLS = { by: 0.35, from: 0.2, takes: 0.25 } as const;
+ /** ... and lets go of them, its boot down along the ground, as it is down on its face. */
+@@ -235,7 +284,21 @@ export const crouchedBear = (t: number): number => 1 - smooth((t - 0.16) / 0.24)
+  * One crouched and hit from the front goes back over the foot ahead, which stays where it is until the seat is down, while the one
+  * behind comes out from under it, `out` of its way to the other (m): then both are the fall's own. From when and how long (s), and how high it goes (m).
+  */
+-const SITS_BACK = { out: [0.04, 0.36], by: 0.62, lies: [0.3, 0.8], high: 0.05 } as const;
++const SITS_BACK = { out: [0.04, 0.7], by: 0.62, lies: [0.3, 0.8], high: 0.05 } as const;
++/** From this much of its length on a leg gives less and less to a foot that stays behind, and never comes quite straight: its knee snapped down 18 cm in a frame. */
++const GIVES = 0.86;
++const withinReach = (rig: CharacterRig, side: 0 | 1, at: Vector3): void => {
++  const { hip, thigh, shin } = solesOf(rig).feet[side];
++  const from = hip.applyRotationQuaternion(rotationOf(rig.body)).addInPlace(rig.body.position);
++  const [long, high] = [thigh + shin.length(), from.y - at.y];
++  const far = Vector3.Distance(from, at) / long;
++  if (far <= GIVES) return;
++  const to = (GIVES + (1 - GIVES) * (1 - Math.exp(-(far - GIVES) / (1 - GIVES)))) * long;
++  const [along, was] = [Math.sqrt(Math.max(0, to ** 2 - high ** 2)), Math.hypot(at.x - from.x, at.z - from.z)];
++  if (was < 1e-3) return;
++  at.x = from.x + ((at.x - from.x) * along) / was;
++  at.z = from.z + ((at.z - from.z) * along) / was;
++};
+ export const sitFeet = (rig: CharacterRig, { ankles }: Stood, t: number): Over => {
+   const over: [number, number] = [0, 0];
+   const down = smooth((t - SITS_BACK.lies[0]) / SITS_BACK.lies[1]);
+@@ -250,10 +313,28 @@ export const sitFeet = (rig: CharacterRig, { ankles }: Stood, t: number): Over =
+     }
+     const now = ankleOf(rig, side);
+     at.y = now.y;
++    withinReach(rig, side, at);
+     moveAnkle(rig, side, at.subtractInPlace(now).scaleInPlace(1 - down), 1 - down);
    }
    return over;
  };
@@ -317,7 +374,7 @@ index 691a03eed..ed8d22121 100644
 +    const k = smooth((t - (ways[side] > ways[1 - side]! ? TOPPLE.far : TOPPLE.near)) / TOPPLE.takes);
 +    if (k >= 1) continue;
 +    const now = ankleOf(rig, side);
-+    moveAnkle(rig, side, Vector3.Lerp(ankles[side], new Vector3(to[side].x, now.y, to[side].z), k).subtractInPlace(now), 1 - k);
++    moveAnkle(rig, side, Vector3.Lerp(ankles[side], now, k).subtractInPlace(now), 1 - k);
 +    over[side] = TOPPLE.high * Math.sqrt(4 * k * (1 - k) * Math.min(1, ways[side] / STRIDE));
 +  }
 +  return over;
@@ -356,3 +413,53 @@ index 66cc6ec3d..014e88fa7 100644
      }
    });
  });
+diff --git a/tools/animations/src/porownaj/film/film.ts b/tools/animations/src/porownaj/film/film.ts
+index be5a4e628..f01e96fa7 100644
+--- a/tools/animations/src/porownaj/film/film.ts
++++ b/tools/animations/src/porownaj/film/film.ts
+@@ -5,7 +5,7 @@
+  *   node tools/animations/src/porownaj/film/film.ts <katalog z Mixamo> <katalog klatek> --out film.mp4 [--ark ark.png]
+  *
+  * The cast's (`--obsada`) is two columns, and its camera is told from where the joints are in both: `--obrys` with each column first.
+- * The falls' (`--upadki`) is two columns: both are the game as it stands, so "dzis" is taken with the engine's files of main in place.
++ * The falls' (`--upadki`) is three columns, today's, the last round's and the new: each is the game as it stands, so "dzis" and "runda" are taken with the engine's files of main and of that round in place.
+  * The first takes the pictures, a column at a time; the original follows the marks the new one leaves (`znaki.json`), so it is the last.
+  */
+ import { spawnSync } from "node:child_process";
+@@ -24,7 +24,7 @@ if (!mixamo || !folder) throw new Error("Użycie: film.ts <katalog z Mixamo> <ka
+ /** The cast's film has no original beside it: the clips are the heroine's, looked over already. */
+ const SHOTS = values.obsada ? CAST_SHOTS : values.upadki ? FALL_SHOTS : HERS;
+ const two = values.obsada || values.upadki;
+-const COLUMNS = ([["oryginal", "oryginał"], ["dzis", "dziś"], ["nowe", "nowe"]] as const).slice(two ? 1 : 0);
++const COLUMNS: readonly (readonly [string, string])[] = values.upadki ? [["dzis", "dziś"], ["runda", "runda 3"], ["nowe", "runda 4"]] : ([["oryginal", "oryginał"], ["dzis", "dziś"], ["nowe", "nowe"]] as const).slice(two ? 1 : 0);
+ const N = COLUMNS.length;
+ const dirOf = (n: number, column: string): string => join(folder, `${String(n).padStart(2, "0")}-${column}`);
+ const save = (dir: string, pictures: readonly string[]): void => {
+@@ -86,7 +86,7 @@ const label = (text: string, x: string, y: string, size: number): string => `dra
+ const cut = (out: string): void => {
+   for (const n of asked) for (const [c] of COLUMNS) if (!existsSync(dirOf(n, c)) || readdirSync(dirOf(n, c)).filter((f) => f.endsWith(".jpg")).length !== picturesOf(SHOTS[n]!)) throw new Error(`brakuje klatek ${dirOf(n, c)}`);
+   const inputs = asked.flatMap((n) => COLUMNS.flatMap(([c]) => ["-framerate", "30", "-i", join(dirOf(n, c), "%04d.jpg")]));
+-  const parts = asked.map((n, k) => `${COLUMNS.map(([, name], c) => `[${k * N + c}:v]${label(name, "(w-text_w)/2", "h-42", 24)}[p${k}_${c}]`).join(";")};${COLUMNS.map((_, c) => `[p${k}_${c}]`).join("")}hstack=inputs=${N},pad=1280:720:(ow-iw)/2:0,${label(SHOTS[n]!.name, "16", "14", 26)}[v${k}]`);
++  const parts = asked.map((n, k) => `${COLUMNS.map(([, name], c) => `[${k * N + c}:v]${label(name, "(w-text_w)/2", "h-42", 24)}[p${k}_${c}]`).join(";")};${COLUMNS.map((_, c) => `[p${k}_${c}]`).join("")}hstack=inputs=${N},scale=1280:-2,pad=1280:720:(ow-iw)/2:0,${label(SHOTS[n]!.name, "16", "14", 26)}[v${k}]`);
+   ffmpeg([...inputs, "-filter_complex", `${parts.join(";")};${asked.map((_, k) => `[v${k}]`).join("")}concat=n=${asked.length}:v=1[out]`, "-map", "[out]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", "-movflags", "+faststart", resolve(out)]);
+ };
+ /** A strip a shot: its pictures at even times, the three columns one under another, all shots down one sheet. */
+diff --git a/tools/animations/src/porownaj/film/page/main.ts b/tools/animations/src/porownaj/film/page/main.ts
+index a7e5be2e9..3ea34860b 100644
+--- a/tools/animations/src/porownaj/film/page/main.ts
++++ b/tools/animations/src/porownaj/film/page/main.ts
+@@ -72,6 +72,14 @@ const game = async (models: object) => {
+     renderer.setAppearance(id, take.fists ? FISTS : UNARMED);
+     await patiently("model", () => renderer.stats.modelsLoading === 0);
+     const rig = rigOf(id);
++    // A cross on the ground where the figure stands as it dies: how far it goes shows against it.
++    if (params.has("siatka")) {
++      const from = { x: 0, y: 0.004, z: -shot.from * (take.doing(-1).speed ?? 0) };
++      for (const [n, size] of [[0, { x: 0.3, y: 0.01, z: 0.05 }], [1, { x: 0.05, y: 0.01, z: 0.3 }]] as const) {
++        if (id > 1) renderer.despawn(990 + n, "unloaded");
++        renderer.spawn(990 + n, { kind: "block", size, material: "glass" }, { position: from, yaw: 0, pitch: 0, speed: 0 });
++      }
++    }
+     if (!take.fists) setWeaponDrawn(rig, false, true);
+     const aim = (): void => {
+       const point = ([x, y, back]: Place) => ({ x, y, z: z + back });

@@ -1,0 +1,1 @@
+V_OUT=/tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-r2.json bash /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-go.sh; V_OUT=/tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-r2-guard.json V_WHO=guard bash /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-go.sh; echo KONIEC > /tmp/claude-0/s/999399459739/scratchpad/pm/kucanie/kw-r2.ok

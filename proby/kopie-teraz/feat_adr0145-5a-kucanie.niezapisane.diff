@@ -1,29 +1,31 @@
-diff --git a/packages/engine/src/renderer/clips/leg-pose.ts b/packages/engine/src/renderer/clips/leg-pose.ts
-index 3874375af..ccdb703a3 100644
---- a/packages/engine/src/renderer/clips/leg-pose.ts
-+++ b/packages/engine/src/renderer/clips/leg-pose.ts
-@@ -153,6 +153,9 @@ interface LegState {
-   /** How much further on in its loop than `phase` the crouched walk is, and how much of the legs it had last frame. */
-   apart: number;
-   low: number;
-+  /** How far down it was last frame and how much of that was in the eight directions' steps. */
-+  crouch: number;
-+  tread: number;
-   phase: number;
-   heading: number;
-   at: { x: number; z: number } | null;
-@@ -335,10 +338,12 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
-   for (const k of [rig.kneeL, rig.kneeR]) k.rotation.y = k.rotation.z = 0;
-   let s = states.get(rig);
-   if (!s) {
--    s = { apart: 0, low: 0, phase: 0, heading: 0, at: null, shown: null, left: null };
-+    s = { apart: 0, low: 0, crouch: 0, tread: 0, phase: 0, heading: 0, at: null, shown: null, left: null };
-     states.set(rig, s);
-   }
--  const tread = treads(speed);
-+  // Getting up as it sets off at a run, it goes up out of the steps it is in: theirs by the speed too, they were gone in the last third of the way.
-+  const tread = crouch < s.crouch ? s.tread : treads(speed);
-+  [s.crouch, s.tread] = [crouch, tread];
-   const low = clamp01(crouch) * tread;
-   const scale = Math.abs(rig.root.scaling.y) || 1;
-   const pace = rig.pace ?? 1;
+diff --git a/packages/engine/src/renderer/clips/crouch-tread.ts b/packages/engine/src/renderer/clips/crouch-tread.ts
+index 9e45f9d97..502589c20 100644
+--- a/packages/engine/src/renderer/clips/crouch-tread.ts
++++ b/packages/engine/src/renderer/clips/crouch-tread.ts
+@@ -17,11 +17,15 @@ const TIP_GOES = 0.05;
+ 
+ /** A leg longer than the first of these (shares of its length) reaches less and less further, never over the second: quite straight, its knee jumped 5 cm in a frame as it bent again. One let reach as far as `as` slows down only past that. */
+ const REACHES = [0.93, 0.985] as const;
+-const reach = (share: number, as = 0): number => {
++const reach = (share: number, as = 0, low = 1): number => {
+   const from = Math.max(REACHES[0], as);
+-  const most = from + ((REACHES[1] - REACHES[0]) / (1 - REACHES[0])) * (1 - from);
++  const H = Number(process.env.V_H ?? 0.785);
++  const most = from + (H + ((REACHES[1] - REACHES[0]) / (1 - REACHES[0]) - H) * low) * (1 - from);
+   return share <= from ? share : most - (most - from) * Math.exp(-(share - from) / (most - from));
+ };
++/** How far a knee is off its leg's line, as a share of the half of it, and a leg as straight as that (a share of its length). */
++const offLine = (share: number): number => Math.sqrt(Math.max(0, 1 - share * share));
++const straightest = (upright: number, low: number): number => offLine(between(offLine(upright), offLine(REACHES[0]), low ** Number(process.env.V_POW ?? 1)));
+ type Bend = ReturnType<typeof kneeBends>;
+ /** A figure as it would be without the crouched walk: how high its hips are, its ankles and the lowest points of its boots (m). */
+ interface Upright {
+@@ -94,7 +98,7 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
+       goes.y = from ? between(from.ankles[side], walks, sinks(low)) : walks;
+       goes.subtractToRef(hip, to);
+       const far = to.length() / (thigh + shin.length());
+-      to.scaleInPlace(reach(far, from ? between(from.far[side], REACHES[0], low) : 0) / far).addInPlace(hip);
++      to.scaleInPlace(reach(far, from ? straightest(from.far[side], low) : 0, low) / far).addInPlace(hip);
+       moveAnkle(rig, side, to.subtractInPlace(ankleOf(rig, side)).scaleInPlace(k), 0, from ? turned(from.bends[side], from.walks[side], low) : undefined);
+     }
+     // Between the knee and the walk the boot is neither's: it is kept out of the ground.

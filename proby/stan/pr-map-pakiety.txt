@@ -1,2 +1,1 @@
 2279|/home/user/SpinalTap/.claude/worktrees/kucanie
-2284|/home/user/SpinalTap/.claude/worktrees/e2e-mysz
