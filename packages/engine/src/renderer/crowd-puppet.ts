@@ -1,8 +1,9 @@
+import { CROWD_HAIR } from "../npr/sheet-tones";
 import type { CrowdLook } from "./crowd-look";
 
 /**
  * The resident's figure (ADR-0041): a low-poly body in eleven rigid parts, each in the frame of
- * its joint, with a colour and a paint flag per vertex (1 painted, 0 self-lit, as the dressing).
+ * its joint, with a colour and a paint flag per vertex (1 painted, 0 self-lit, as the dressing, and `CROWD_HAIR` painted hair).
  * Pure data, no Babylon: `CrowdViews` poses the parts each frame and bakes every resident into
  * one mesh. Built once per look.
  */
@@ -54,7 +55,10 @@ const norm = (a: V3): V3 => {
 
 /** Growing arrays of one figure. */
 class FigureBuilder {
-  /** How far the boxes' normals lean round at their corners (the sheet shading, ADR-0142): the light lies on a face in patches, as on a round body; 0: flat. */
+  /**
+   * How far the boxes' normals lean round at their corners (the sheet shading, ADR-0142): the light lies on a face in patches, as on a round body; 0: flat.
+   * Leaning, they run evenly with the place over a face, longest at its widest corner, so the light's edge is one line over every triangle of a body and over the boxes it is built of.
+   */
   constructor(private readonly round = 0) {}
 
   readonly pos: number[] = [];
@@ -107,7 +111,15 @@ class FigureBuilder {
     ];
     const mid: V3 = [cx, (y0 + y1) / 2, cz + dz1 / 2];
     const body = this.round > 0 && Math.min(w0, d0) > 0.05 && y1 - y0 > 0.05;
-    const lean = (p: V3, n: V3): V3 => (body ? norm([n[0] + this.round * Math.sign(p[0] - cx), n[1], n[2] + this.round * Math.sign(p[2] - mid[2])]) : n);
+    const [wide, deep] = [Math.max(w0, w1) / 2, Math.max(d0, d1) / 2];
+    const lean = (p: V3, n: V3): V3 => {
+      if (!body) return n;
+      const turned = (x: number, z: number): V3 => [n[0] + this.round * x, n[1], n[2] + this.round * z];
+      const [x, z] = [(p[0] - cx) / wide, (p[2] - mid[2]) / deep];
+      // One measure for the whole face, its widest corner's: the outline stands off by the length.
+      const most = Math.hypot(...turned(Math.sign(x), Math.sign(z)));
+      return turned(x, z).map((v) => v / most) as unknown as V3;
+    };
     for (let k = 0; k < 4; k++) {
       const k2 = (k + 1) % 4;
       const a = b[k] as V3;
@@ -243,7 +255,7 @@ const torso = (f: FigureBuilder, d: PuppetDims, look: CrowdLook, s: number): voi
 
 const head = (f: FigureBuilder, look: CrowdLook, s: number): void => {
   const skin = rgba(look.colors.skin);
-  const hair = rgba(look.colors.hair);
+  const hair = rgba(look.colors.hair, CROWD_HAIR);
   const eyes = rgba("#14161c");
   f.taper(PART.head, skin, -0.02, 0.08 * s, 0.08 * s, 0.07 * s, 0.07 * s, 0.07 * s);
   const c: V3 = [0, 0.15 * s, 0.01];

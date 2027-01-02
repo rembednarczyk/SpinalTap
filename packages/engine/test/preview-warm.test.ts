@@ -5,7 +5,7 @@ import { fileRetriesOf } from "../src/file-retry";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { modelBytesOf } from "../src/renderer/model-bytes";
 import { ModelLibrary } from "../src/renderer/model-library";
-import { PreviewStage } from "../src/renderer/preview-stage";
+import { PREVIEW_SLICE, PreviewStage } from "../src/renderer/preview-stage";
 import { readModelFile, serveModels } from "./game-models";
 
 afterEach(() => {
@@ -26,12 +26,12 @@ const settle = async () => {
 };
 
 /** The preview warmed, Seki's file lost `times` times. */
-const lost = async (times: number, quality: "high" | "low" = "high") => {
+const lost = async (times: number, quality: "high" | "low" = "high", sheetShading = false) => {
   const fetch = vi.fn((url: string) => (times-- > 0 ? Promise.reject(new TypeError("Failed to fetch")) : serveFile(url)));
   vi.stubGlobal("fetch", fetch);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const engine = new NullEngine();
-  const preview = new PreviewStage(engine, canvas, { quality });
+  const preview = new PreviewStage(engine, canvas, { quality, sheetShading });
   if (times > 0) {
     preview.setModels({ heroine: { url: "seki.vrm" } });
     preview.warm();
@@ -45,6 +45,20 @@ const lost = async (times: number, quality: "high" | "low" = "high") => {
     }
   };
   return { engine, preview, fetch, seconds, settle };
+};
+
+/** The open menu's frames till she is dressed (the work of her file goes over them); how many they were. */
+const framesTillDressed = async (preview: PreviewStage) => {
+  let frames = 0;
+  await vi.waitFor(
+    () => {
+      preview.render(0);
+      frames++;
+      expect(preview.state.dressed).toBe(true);
+    },
+    { timeout: 20_000, interval: 5 },
+  );
+  return frames;
 };
 
 const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) } as unknown as HTMLCanvasElement;
@@ -66,6 +80,28 @@ describe("the character menu's preview", () => {
     preview.dispose();
   });
 
+  it("works her file out over the menu's frames, a slice of each, with nothing on the disc till all of it is done (G-2387)", async () => {
+    const m = await lost(0, "high", true);
+    m.preview.setViewport(MENU);
+    m.preview.render(0);
+    m.preview.render(0);
+    m.preview.setModels({ heroine: { url: "seki.vrm" } });
+    const scene = (m.preview as unknown as { scene: Scene }).scene;
+    const shown = vi.spyOn(scene, "render").mockImplementation(() => {
+      expect(scene.getTransformNodeByName("preview-turntable")!.isEnabled()).toBe(m.preview.state.dressed);
+    });
+    const { work } = (m.preview as unknown as { library: ModelLibrary }).library;
+    const left = () => (work as unknown as { jobs: unknown[] }).jobs.length;
+    await vi.waitFor(() => expect(left()).toBe(1), { timeout: 20_000 });
+    await settle();
+    // No frame, no work: she waits for the menu's.
+    expect([left(), m.preview.state.waiting, m.preview.state.dressed]).toEqual([1, true, false]);
+    await framesTillDressed(m.preview);
+    expect(shown).toHaveBeenCalled();
+    expect(PREVIEW_SLICE).toBeLessThan(8);
+    m.preview.dispose();
+  });
+
   it("shows the procedural heroine when her model fails to load", async () => {
     vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
     const preview = new PreviewStage(new NullEngine(), canvas);
@@ -81,8 +117,7 @@ describe("the character menu's preview", () => {
     fileRetriesOf(m.engine).update(5);
     expect(m.fetch).toHaveBeenCalledTimes(1);
     m.preview.setViewport(MENU);
-    m.preview.render(0);
-    await vi.waitFor(() => expect(m.preview.state.dressed).toBe(true), { timeout: 20_000 });
+    await framesTillDressed(m.preview);
     expect(m.fetch).toHaveBeenCalledTimes(2);
     m.preview.dispose();
   });
@@ -97,7 +132,7 @@ describe("the character menu's preview", () => {
     await m.seconds(9);
     expect(m.fetch).toHaveBeenCalledTimes(2);
     await m.seconds(1);
-    await vi.waitFor(() => expect(m.preview.state.dressed).toBe(true), { timeout: 20_000 });
+    await framesTillDressed(m.preview);
     const { renders } = m.preview.state;
     await m.seconds(100);
     expect(m.preview.state.renders, "she is drawn once dressed").toBeGreaterThan(renders);
@@ -126,7 +161,8 @@ describe("the character menu's preview", () => {
     void game.retries.due(["seki.vrm"]).then(() => game.preload({ url: "seki.vrm" })).then(() => (came = true));
     m.preview.setViewport(MENU);
     await m.seconds(5);
-    await vi.waitFor(() => expect([came, m.preview.state.dressed]).toEqual([true, true]), { timeout: 20_000 });
+    await framesTillDressed(m.preview);
+    await vi.waitFor(() => expect(came).toBe(true), { timeout: 20_000 });
     expect(m.fetch).toHaveBeenCalledTimes(2);
     expect(modelBytesOf(m.engine).held).toBe(0);
     m.preview.dispose();
