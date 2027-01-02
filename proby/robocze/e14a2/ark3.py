@@ -21,7 +21,7 @@ row('Nowe w grze: noc, 22:00, przy neonach',[g('po-noc-'+k) for k in('przod','bo
 row('Zbliżenia, dziś i nowe: dłoń z przedramieniem, kolano z goleniem',[g(k) for k in('przed-dlon','po-dlon','przed-kolano','po-kolano')],533)
 row('Zbliżenia, dziś i nowe: stopa, bark z obojczykiem',[g(k) for k in('przed-stopa','po-stopa','przed-bark','po-bark')],533)
 p=Image.open(W+'pozy/pozy.png').convert('RGB');P=[p.crop((x,y,x+400,y+600)).resize((400,600)) for x,y in((1600,0),(0,600),(400,600))]
-row('Dzień, przód uda: nowe w grze | próba bez cienia własnego postaci | próba z progiem cienia własnego 0,3 zamiast 0,1 (shader, nie w zmianie)',[Image.open(W+f'gra/{n}.png').convert('RGB').crop((280,470,500,755)).resize((400,518),Image.LANCZOS) for n in('po-przod','bezcienia-przod','prog-przod')],518)
+row('Dzień, uda: nowe | próba bez cienia własnego (ciało z poprz. rundy) | próba, próg 0,3 w shaderze',[Image.open(W+f'gra/{n}.png').convert('RGB').crop((280,470,500,755)).resize((400,518),Image.LANCZOS) for n in('po-przod','bezcienia-przod','prog-przod')],518)
 row('Pozy: kucanie, siad, ręce zgięte (telefon)',P,600)
 row('Seki ubrana z 2 m, dziś i nowe dłonie (próba, nie w grze)',[g(k) for k in('stroj-ubrana','dlonie-ubrana','stroj-ubranabok','dlonie-ubranabok')],533)
 T=40;A=Image.new('RGB',(1600,sum(h+T for *_,h in rows)),(20,22,28));d=ImageDraw.Draw(A);y=0
