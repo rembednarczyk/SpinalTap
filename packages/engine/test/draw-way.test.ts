@@ -189,7 +189,7 @@ describe("a draw that something cuts short (ADR-0132 E14j)", () => {
 
   it("puts one away for another only with the arm its own, the weapon out and no hurry; takes the next with the hand off the first", () => {
     const { rig } = reacher("hip");
-    const states: readonly [Partial<CharacterRig>, boolean][] = [[{}, true], [{ drawn: 0.5 }, true], [{ drawn: 0.49 }, false], [{ drawTarget: false }, false], [{ snapDraw: true }, false], [{ handsBusy: true }, false], [{ stagger: 0.1 }, false], [{ knockout: 0.1 }, false], [{ climbBlend: 0.9 }, false], [{ dying: 0 }, false]];
+    const states: readonly [Partial<CharacterRig>, boolean][] = [[{}, true], [{ drawn: 0.5 }, true], [{ drawn: 0.49 }, false], [{ drawTarget: false }, false], [{ snapDraw: true }, false], [{ handsBusy: true }, false], [{ stagger: 0.1 }, false], [{ knockout: 0.1 }, false], [{ climbBlend: 0.015 }, true], [{ climbBlend: 0.025 }, false], [{ dying: 0 }, false]];
     for (const [is, may] of states) {
       const was = { drawn: 1, drawTarget: true, snapDraw: false, handsBusy: false, stagger: 0, knockout: 0, climbBlend: 0, dying: null };
       expect(putsAwayFirst(Object.assign(rig, was, is)), JSON.stringify(is)).toBe(may);

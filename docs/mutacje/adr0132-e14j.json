@@ -4,6 +4,7 @@
     "packages/engine/test/draw-way.test.ts",
     "packages/engine/test/weapon-hands.test.ts",
     "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
     "packages/engine/test/drop-on-way.test.ts",
     "packages/engine/test/view-draw-way.test.ts",
     "packages/app/test/draw-before-blow.test.ts",

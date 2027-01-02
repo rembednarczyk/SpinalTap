@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { AppearanceDescriptor, Transform } from "@seki/core";
+import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import { setWeaponDrawn } from "../src/renderer/characters";
 import { drawnOf } from "../src/renderer/loadout";
@@ -31,7 +31,7 @@ const pictures = (d: Dressed, drawn: boolean) => {
     scene.go(d, { dt: DT }, 1);
     const w = drawnOf(d.rig)!;
     const fist = w.held.parent!.name.includes("fist") ? inBody(d, w.held.parent as TransformNode) : null;
-    return { drawn: d.rig.drawn, way: w.way, fist, stowed: inBody(d, w.stowed), at: inBody(d, d.rig.drawn >= 0.5 ? w.held : w.stowed), shoulder: inBody(d, d.bones[1].shoulder), chest: d.rig.chest!.rotationQuaternion!.y };
+    return { drawn: d.rig.drawn, way: w.way, fist, stowed: inBody(d, w.stowed), at: inBody(d, d.rig.drawn >= 0.5 ? w.held : w.stowed), shoulder: inBody(d, d.bones[1].shoulder), wrist: inBody(d, d.bones[1].wrist), chest: d.rig.chest!.rotationQuaternion!.y };
   });
 };
 
@@ -44,6 +44,9 @@ describe("Seki's hand takes the weapon where it hangs (ADR-0132 E14j)", () => {
       const k = rows.findIndex((r) => r.drawn >= 0.5 !== !drawn);
       const change = drawn ? rows[k]! : rows[k - 1]!;
       expect(change.way).toBe(way);
+      // Out of its place it is in the hand alone, and the other way about.
+      const { held, stowed } = drawnOf(d.rig)!;
+      expect([held.isEnabled(), stowed.isEnabled()]).toEqual([drawn, !drawn]);
       if (change.fist) expect(Vector3.Distance(change.fist, change.stowed)).toBeLessThan(0.04);
       expect(Vector3.Distance(change.at, change.stowed)).toBeLessThan(0.01);
       rows.slice(1).forEach((r, i) => expect(Vector3.Distance(r.at, rows[i]!.at), `picture ${i + 1}`).toBeLessThan(0.18));
@@ -68,6 +71,20 @@ describe("Seki's hand takes the weapon where it hangs (ADR-0132 E14j)", () => {
     expect(rows[change - 1]!.drawn).toBeLessThanOrEqual(0.36);
     expect(rows[change - 1]!.drawn).toBeGreaterThan(0.25);
     expect(rows.findIndex((r) => r.way === "back" && r.drawn >= 1) * DT).toBeLessThan(0.6);
+    // The hand is on the rifle as it comes off the back, not left behind at the holster.
+    const at = rows.findIndex((r, i) => i >= change && r.drawn >= 0.5);
+    expect(Vector3.Distance(rows[at]!.wrist, rows[at]!.stowed)).toBeLessThan(0.14);
+    scene.leave(d);
+  }, 30_000);
+
+  it("changing her mind before the pistol is away, she keeps it", async () => {
+    const d = await seki(armed("secondary"));
+    pictures(d, true);
+    scene.stage.views.setAppearance(d.id, armed("primary"));
+    scene.go(d, { dt: DT }, 4);
+    scene.stage.views.setAppearance(d.id, armed("secondary"));
+    for (const r of pictures(d, true)) expect(r.way).toBe("hip");
+    expect(d.rig.drawn).toBe(1);
     scene.leave(d);
   }, 30_000);
 
@@ -90,6 +107,7 @@ describe("Seki's hand takes the weapon where it hangs (ADR-0132 E14j)", () => {
       scene.go(d, { dt: DT }, 1);
       return d.rig.hands.hold[1];
     });
+    expect(d.rig.hands.fist[1]).toBeCloseTo(1, 1);
     expect(closed[8]!).toBeLessThan(0.1);
     expect(closed[10]!).toBeGreaterThan(0.3);
     expect(closed[10]!).toBeLessThan(0.9);
@@ -106,6 +124,7 @@ describe("Seki's hand takes the weapon where it hangs (ADR-0132 E14j)", () => {
     d.rig.root.setEnabled(false);
     scene.go(d, { dt: DT }, 1);
     expect(drawnOf(d.rig)!.way).toBe("back");
+    expect((scene.stage.views as unknown as { kit: { heldOf(id: EntityId): unknown } }).kit.heldOf(d.id)).toBe("rifle");
     d.rig.root.setEnabled(true);
     scene.leave(d);
   }, 30_000);
@@ -134,5 +153,23 @@ describe("Seki's hand takes the weapon where it hangs (ADR-0132 E14j)", () => {
     const steps = rows.slice(1).map((r, i) => Math.max(...r.map((w, side) => Vector3.Distance(w, rows[i]![side]!))));
     expect(Math.max(...steps)).toBeLessThan(0.16);
     scene.leave(d);
+  }, 30_000);
+
+  it("killed with it in hand, the blade only drops; killed as she changed weapons, she has the new look", async () => {
+    const dead = { health: 0, unconscious: true, dead: true } as unknown as Partial<Transform>;
+    const d = await seki(armed("melee"));
+    pictures(d, true);
+    const blade = drawnOf(d.rig)!.held;
+    const from = worldOf(blade);
+    scene.go(d, { dt: DT, with: dead }, 2);
+    const now = worldOf(blade);
+    expect(Math.hypot(now.x - from.x, now.z - from.z) / (2 * DT)).toBeLessThan(0.8);
+    scene.leave(d);
+    const other = await seki(armed("secondary"));
+    pictures(other, true);
+    scene.stage.views.setAppearance(other.id, armed("primary"));
+    scene.go(other, { dt: DT, with: dead }, 1);
+    expect(drawnOf(other.rig)!.way).toBe("back");
+    scene.leave(other);
   }, 30_000);
 });
