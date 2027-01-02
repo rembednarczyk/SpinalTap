@@ -1,24 +1,14 @@
-# G-622: obrys skóry postaci liczony na procesorze przy każdym wczytaniu i klonie
-Zasady: S/brief-rules.md, umiejętność glitch-triage. S=/tmp/claude-0/s/999399459739/scratchpad. Worktree /home/user/SpinalTap/.claude/worktrees/obrys, gałąź perf/obrys-postaci od fix/wczytywanie-postaci (PR #2122, wejdzie do main jako squash; potem scal origin/main). Wpis: `python3 -I tools/rejestry/rej.py show G-622` w /home/user/SpinalTap/.claude/worktrees/rejestr-1374 (tylko odczyt). Praca LEKKA: jeden proces vitest naraz, przeglądarka tylko do pomiaru, przez seki-heavy, najwyżej dwa przebiegi po 5 min.
-
-## Stan
-Loader glTF woła `refreshBoundingInfo(true, true)` dla każdej siatki ze szkieletem, a `Mesh._copySource` liczy to znowu przy klonie. Pomiar w Chromium bez GPU: start w Neon Koi trwa 22,6 s, w tym 2,37 s obrysu (1,94 s pliki, 0,43 s klony); nowa postać 24-58 ms, 45 siatek naraz 194 ms; najdłuższe zadanie z obrysem 914 ms. Obrys czyta Babylon przy odrzucaniu siatek poza kadrem i sortowaniu przezroczystych; cienie liczą od korzenia figury (`shadow-square.ts`). Pudełko z samej geometrii zgadza się w `civilian`, `kaito`, `mori` i `seki`, ale w `base-female`, `ganger` i `kurosawa` jest przesunięte o 1,3-1,5 m, więc samo `useBoundingInfoFromGeometry` dla wszystkich plików jest błędem. W testach robi to już `skipSkinnedBounds` (packages/engine/test/game-models.ts).
-
-## Cel
-Ta sama gra i ten sam obraz, bez tej pracy na głównym wątku. Najprostsza droga, którą trzeba sprawdzić najpierw: obrys liczony raz na plik (albo wypieczony z danych) i przekazywany klonom, w układzie, w którym Babylon go czyta. Wybierz według pomiaru, a nie według wygody; możliwe wersje: raz na plik i kopia do klonów; wspólne pudełko figury z zapasem na pozy; pominięcie w loaderze i własne pudełko w `ModelLibrary`.
-
-## Warunki
-1. Żadna siatka postaci nie znika z kadru wcześniej niż dziś: każdy plik z manifestu, pozy stania, chodu, biegu, kucania, siadu, leżenia, trafienia i ciosu; kamera z ośmiu stron i postać przy każdym brzegu kadru. Porównaj z dzisiejszym obrysem i z prawdziwym zasięgiem wierzchołków w pozie. Gdy dzisiejszy obrys sam gubi siatkę w pozie, napisz, czego nie psujesz, i nie naprawiaj tego po cichu.
-2. Ruchome dodatki bez zmian: łańcuszki tkaniny (`sheet-*`), broń, hełmy, ubrania z ekwipunku, postacie w podglądzie menu i w samochodzie, ciała leżące.
-3. Kolejność rysowania przezroczystych (włosy, okulary) taka jak dziś.
-4. Pomiar przed i po w tym samym przebiegu i na tej samej maszynie: czas obrysu przy starcie, przy nowej postaci i najdłuższe zadanie. Podaj też, ile z 22,6 s startu to jest, bez obiecywania więcej. W tym samym pomiarze nazwij pięć najdłuższych zadań startu (jest tam zadanie 4,9 s bez obrysu): co je wypełnia. Tylko raport.
-5. Bez dodatkowej pracy na klatkę. Liczba wywołań rysowania w tych samych kadrach nie większa niż dziś plus 2 %.
-
+# Ciągły obrys postaci i szyld nieprześwitujący przez broń (G-2402, G-2407)
+Najpierw `brief-rules.md` (ten sam katalog). Paczka: jeden autor, osobny test i commit na glitch. Worktree `obrys-postaci`, gałąź fix/obrys-postaci, od main z #2286.
+## G-2402 Obrys rwie się na kreski
+Widać z 2-4 m, od strony cienia: kreska przerywana, między nią a ciałem jasny piksel; stopy w dzień prawie bez obrysu. Wzór: ciągła linia ok. 3 mm. Przyczyna nie jest w modelu (tak samo sprzed rysunku ciała).
+Podejrzani (hipotezy, sprawdź pomiarem, zanim zmienisz): `npr/outline.ts` (`SHEET_OUTLINE_WIDTH` 3 mm, `LINE_PX`, `lineShare`, `drawSheetLinesBehind` i przesunięcie głębi `stepsBehind`), `npr/figure-line.ts` (`figureKeeps`, `slit`, `thin`, `far` 4-5 m), zszycie obu kresek oraz wygładzanie krawędzi, które miesza tło z kreską.
+Próg: na obrysie ramienia i nogi Seki z 2, 3 i 4 m, w dzień i w nocy, high i low, najwyżej 5 % długości bez kreski i żadnej jasnej szpary. Pomiar z klatek gry, maska postaci z bufora normalnych (znak postaci), nie ręczne wskazanie.
+Nie psuć: brak kresek w szczelinach włosów i kołnierza (`slit`, `thin`, testy figure-line), pełna linia do ok. 6 m i zanik do ok. 10 m, kreska miasta co do piksela bez zmian, cieniowanie przyjęte przez użytkownika („cieniowanie odpowiada”). Linia nie grubsza niż dziś tam, gdzie dziś jest ciągła.
+## G-2407 Szyld świeci przez broń
+#2286 gasi poświatę tła na tym, co poruszają kości (`FIGURE_MARK` 0 w alfie normalnych). Broń w ręku i w kaburze, pochwa i paski kości nie mają, więc mają znak miasta. Znak dla nich ma działać na poświatę (`figure-glow.ts`, `mark < 0.5`), a NIE zmieniać kreski broni w `line-art.ts` (alfa ma dwa bity, czyli cztery wartości: jest miejsce na osobny znak). Broń leżąca na ulicy i broń w witrynie zostają miastem. Świecące części broni świecą jak dziś.
 ## Dowód
-Test, który pada bez zmiany (liczba przeliczeń obrysu na plik i na klon) i testy z punktu 1 na prawdziwych plikach; nowy test najwyżej 50 % limitu 20 s w CI, które jest 3,5-5 razy wolniejsze. Mutacje docs/mutacje/obrys-postaci.json, `--ci` (S/mutacje-ci.md). Wszystkie testy `packages/engine/test/model-*` i `character-*`. Bramki raz: `VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2 /home/user/bin/seki-heavy timeout 3500 pnpm gates`. Bez nowych migawek: różnica w migawce znaczy błąd. Opis PR S/pr-obrys.md, pierwszy wiersz „Naprawia: G-622”, stopka jak w S/pr-modele.md; changelog.d tylko, gdy zysk przy starcie przekracza sekundę w pomiarze. Zdanie w ADR-0076.
-
+Zdjęcia par narzędziem z `zdjecia.md` na GitHubie: Seki, Mori i strażnik z 2, 3, 4 m, dzień 13:00 i noc, z przodu i z tyłu; pistolet i ostrze przed neonem. Arkusz `pm/obrys-postaci/ark.png` (przed | po, wycinek x3). Koszt klatki low i high przed i po. Migawki e2e, które się zmienią: lista i obraz.
 ## Kolizje
-Próba tułowia (tulow): `character-models.ts`, `model-rig.ts`, `skin-under.ts`. Płaszcz: `character-models.ts` (jedna linia). Światło (mgla): `npr/*`, `mapcity/*`. Rejestru nie edytujesz; znaleziska poboczne w raporcie.
-
-## Dopisek 27.12, 08:55
-PR #2122 (modele) wszedł do main jako squash. Przed bramkami scal origin/main; przy konflikcie w plikach z #2122 wersja z main jest tą samą treścią co Twoja baza.
+#2288 (`cloth-room.ts`, model Seki), E14j (`loadout.ts`, dobywanie), HUD (ui). Nie ruszaj modeli.
+Opis PR: `pr-obrys.md`, mutacje: `docs/mutacje/obrys-postaci.json`.

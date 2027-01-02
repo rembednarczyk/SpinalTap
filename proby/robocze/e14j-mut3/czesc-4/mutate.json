@@ -1,0 +1,665 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "d92833a2924cd8bb76f15b3482bc93858709414b",
+ "baseline": {
+  "files": 14,
+  "tests": 223,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "równe tempo drogi w górę",
+   "file": "packages/engine/src/renderer/draw-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 187,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/draw-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/draw-way.test.ts > the hand on its way to a weapon and back (ADR-0132 E14j) back: goes the way accepted on film, within half a centimetre: AssertionError: step 2, number 0: 30.1, was 29.6: expected 0.5065236330032334 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "c5c5ee78a58bb320"
+  },
+  {
+   "name": "nad udem wyżej w górę",
+   "file": "packages/engine/src/renderer/draw-reach.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 134,
+    "unfinished": 32,
+    "failedFiles": [
+     "packages/engine/test/draw-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/draw-way.test.ts > the hand on its way to a weapon and back (ADR-0132 E14j) over a raised thigh the baton comes up higher and turns later, and standing it does not: AssertionError: expected 0.1855373978614807 to be less than 0.09"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "9883d60aef43fad9"
+  },
+  {
+   "name": "model nie dostaje barku",
+   "file": "packages/engine/src/renderer/model-rig.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 174,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/weapon-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/weapon-hands.test.ts > Seki's hand takes the weapon where it hangs (ADR-0132 E14j) belt: AssertionError: expected 0.14432079043844723 to be less than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "f8aae9395d8fb9eb"
+  },
+  {
+   "name": "FROM_HERE ×0,5",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 164,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) as it walks, at 120 frames a second: not a centimetre in the clothes, and no wrist jumps: AssertionError: mori, 5 frames on: expected 10.094693055145529 to be less than 10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "fddca71b26fcfecb",
+   "auto": {
+    "constant": "FROM_HERE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "THROW ×0,5",
+   "file": "packages/engine/src/renderer/dropped-weapons.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 219,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/drop-on-way.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/drop-on-way.test.ts > a weapon let go on its way to the hand (ADR-0132 E14j) one held in the hand still goes the hit's way at one pace: AssertionError: expected -0.014914604011000122 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "bf369104327280f4",
+   "auto": {
+    "constant": "THROW",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "body-views.ts:37 warunek",
+   "file": "packages/engine/src/renderer/body-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 154,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/weapon-hands.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/weapon-hands.test.ts > Seki's hand takes the weapon where it hangs (ADR-0132 E14j) killed with it in hand, the blade only drops; killed as she changed weapons, she has the new look: AssertionError: expected 0.8327582370000178 to be less than 0.8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "f51c69edd8395c84"
+  },
+  {
+   "name": "character-views.ts:369 warunek",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 223,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "d40a0a2ef3324b61"
+  },
+  {
+   "name": "death-clips.ts:187 warunek",
+   "file": "packages/engine/src/renderer/clips/death-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 129,
+    "unfinished": 22,
+    "failedFiles": [
+     "packages/engine/test/death-hands-model.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/death-hands-model.test.ts > the hands of one shot dead (G-2160) as it walks, at 30 frames a second: not a centimetre in the clothes, and no wrist jumps: AssertionError: mori, 0 frames on: expected 0.04556221814633325 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "12a88d6c422edcbe"
+  },
+  {
+   "name": "garment-cover.ts:76 argument",
+   "file": "packages/engine/src/renderer/garment-cover.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 219,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/garment-patches.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/garment-patches.test.ts > patches of cloth amid what a garment covers one at the cloth's edge stays, and one off the arms: AssertionError: expected [] to deeply equal [ 66, 65, 78, 66, 78, 79, 65, …(17) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "e6d3b6685d220219"
+  },
+  {
+   "name": "shoulder-out.ts:15 argument",
+   "file": "packages/engine/src/renderer/shoulder-out.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 14,
+    "tests": 221,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/shoulder-out.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/shoulder-out.test.ts > a shoulder between two places goes from one to the other, rest at either end: AssertionError: expected [ 0.05, 0.8 ] to deeply equal [ NumberCloseTo 0.05 (5 digits), …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/draw-way.test.ts",
+    "packages/engine/test/weapon-hands.test.ts",
+    "packages/engine/test/garment-patches.test.ts",
+    "packages/engine/test/shoulder-out.test.ts",
+    "packages/engine/test/drop-on-way.test.ts",
+    "packages/engine/test/view-draw-way.test.ts",
+    "packages/app/test/draw-before-blow.test.ts",
+    "packages/engine/test/dropped-weapons.test.ts",
+    "packages/engine/test/death-from-here.test.ts",
+    "packages/engine/test/blow-changes.test.ts",
+    "packages/engine/test/death-hands-model.test.ts",
+    "packages/engine/test/loadout.test.ts",
+    "packages/engine/test/garment-assets.test.ts",
+    "packages/engine/test/ladder-rungs.test.ts"
+   ],
+   "key": "0514443e86a4febe"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E14j: droga dłoni po broń i z powrotem, zmiana broni, broń puszczona w drodze, łaty bluzki pod rękawem",
+  "mutacje": [
+   {
+    "nazwa": "równe tempo drogi w górę",
+    "plik": "packages/engine/src/renderer/draw-reach.ts",
+    "tekst": "const STEADY = 0.5;",
+    "zamiana": "const STEADY = 1.5;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "nad udem wyżej w górę",
+    "plik": "packages/engine/src/renderer/draw-reach.ts",
+    "tekst": "thigh: { up: 0.2, late: 0.2 }",
+    "zamiana": "thigh: { up: 0.6, late: 0.2 }",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "model nie dostaje barku",
+    "plik": "packages/engine/src/renderer/model-rig.ts",
+    "tekst": "CollarOut.of.get(this)?.layNext(Math.abs(this.root.scaling.y) || 1);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ]
+   },
+   {
+    "nazwa": "FROM_HERE ×0,5",
+    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+    "tekst": "const FROM_HERE = 0.2;",
+    "zamiana": "const FROM_HERE = 0.1;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ],
+    "auto": {
+     "constant": "FROM_HERE",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "THROW ×0,5",
+    "plik": "packages/engine/src/renderer/dropped-weapons.ts",
+    "tekst": "const THROW = 1.2;",
+    "zamiana": "const THROW = 0.6;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ],
+    "auto": {
+     "constant": "THROW",
+     "side": "×0,5"
+    }
+   },
+   {
+    "nazwa": "body-views.ts:37 warunek",
+    "plik": "packages/engine/src/renderer/body-views.ts",
+    "tekst": "handWay(rig).reaching === \"way\"",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/body-views.ts:37 handWay(rig).reaching === \"way\" → true",
+     "symbol": "letFall"
+    }
+   },
+   {
+    "nazwa": "character-views.ts:369 warunek",
+    "plik": "packages/engine/src/renderer/character-views.ts",
+    "tekst": "      const look = this.kit.reaches.take(v.rig, kept || !v.rig.root.isEnabled(false));",
+    "zamiana": "      const look = this.kit.reaches.take(v.rig, false || !v.rig.root.isEnabled(false));",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/character-views.ts:369 kept → false",
+     "symbol": "CharacterViews"
+    }
+   },
+   {
+    "nazwa": "death-clips.ts:187 warunek",
+    "plik": "packages/engine/src/renderer/clips/death-clips.ts",
+    "tekst": "died?.reaching",
+    "zamiana": "true",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/clips/death-clips.ts:187 died?.reaching → true",
+     "symbol": "poseDeathFromClip"
+    }
+   },
+   {
+    "nazwa": "garment-cover.ts:76 argument",
+    "plik": "packages/engine/src/renderer/garment-cover.ts",
+    "tekst": "    return ids.get(key) ?? (ids.set(key, ids.size), ids.size - 1);",
+    "zamiana": "    return ids.get(key) ?? (ids.set(key, 0), ids.size - 1);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/garment-cover.ts:76 ids.size → 0",
+     "symbol": "withoutPatches"
+    }
+   },
+   {
+    "nazwa": "shoulder-out.ts:15 argument",
+    "plik": "packages/engine/src/renderer/shoulder-out.ts",
+    "tekst": "  return { turn: Quaternion.Slerp(a?.turn ?? Quaternion.Identity(), b?.turn ?? Quaternion.Identity(), t), slide: Vector3.Lerp(a?.slide ?? Vector3.Zero(), b?.slide ?? Vector3.Zero(), t) };",
+    "zamiana": "  return { turn: Quaternion.Slerp(a?.turn ?? Quaternion.Identity(), b?.turn ?? Quaternion.Identity(), 0), slide: Vector3.Lerp(a?.slide ?? Vector3.Zero(), b?.slide ?? Vector3.Zero(), t) };",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/draw-way.test.ts",
+     "packages/engine/test/weapon-hands.test.ts",
+     "packages/engine/test/garment-patches.test.ts",
+     "packages/engine/test/shoulder-out.test.ts",
+     "packages/engine/test/drop-on-way.test.ts",
+     "packages/engine/test/view-draw-way.test.ts",
+     "packages/app/test/draw-before-blow.test.ts",
+     "packages/engine/test/dropped-weapons.test.ts",
+     "packages/engine/test/death-from-here.test.ts",
+     "packages/engine/test/blow-changes.test.ts",
+     "packages/engine/test/death-hands-model.test.ts",
+     "packages/engine/test/loadout.test.ts",
+     "packages/engine/test/garment-assets.test.ts",
+     "packages/engine/test/ladder-rungs.test.ts"
+    ],
+    "linia": {
+     "text": "packages/engine/src/renderer/shoulder-out.ts:15 t → 0",
+     "symbol": "partWay"
+    }
+   }
+  ]
+ }
+}
