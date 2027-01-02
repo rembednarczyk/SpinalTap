@@ -501,20 +501,6 @@
       "oczekiwanie": "przechodzi"
     },
     {
-      "nazwa": "but przechylony zawsze (płaski but daje tę samą wysokość)",
-      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-      "tekst": "tipped: tipsOf(rig).w > 0 ?",
-      "zamiana": "tipped: true ?",
-      "oczekiwanie": "przechodzi"
-    },
-    {
-      "nazwa": "dwa razy ten sam but (w kroku stoi zawsze choć jeden i różnica znika w przejściu)",
-      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-      "tekst": "-Math.min(bootLow(rig, 0), bootLow(rig, 1))",
-      "zamiana": "-Math.min(bootLow(rig, 1), bootLow(rig, 1))",
-      "oczekiwanie": "przechodzi"
-    },
-    {
       "nazwa": "biodra bez wysokości (odejmuje się z obu stron)",
       "plik": "packages/engine/src/renderer/clips/kneel-stop.ts",
       "tekst": "new Vector3(0, rig.legL.position.y, 0)",

@@ -69,8 +69,8 @@
     {
       "nazwa": "pod stopą zawsze płasko",
       "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "if (w <= 0 || still >= 1) return flat;",
-      "zamiana": "return flat;",
+      "tekst": "(tipsOf(rig).w > 0 ? -Math.min",
+      "zamiana": "(tipsOf(rig).w > 9 ? -Math.min",
       "oczekiwanie": "pada"
     },
     {
@@ -169,6 +169,13 @@
       "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
       "tekst": "standOn(rig, under, w * still",
       "zamiana": "standOn(rig, 0, w * still",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pod stopą dwa razy ten sam but",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "-Math.min(bootLow(rig, 0), bootLow(rig, 1)) : footUnder",
+      "zamiana": "-Math.min(bootLow(rig, 1), bootLow(rig, 1)) : footUnder",
       "oczekiwanie": "pada"
     }
   ]
