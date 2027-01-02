@@ -5,6 +5,7 @@ import { POND } from "./koi-pond";
 import { NEON_AIR_SAMPLER } from "./neon-air";
 import { NEON_SAMPLER } from "./neon-look";
 import { WATER_NEVER } from "./water-mask";
+import { WET_BEYOND_GLSL, wetFrontGlsl } from "./wet-beyond";
 import { WET_PANES_GLSL } from "./wet-panes";
 import { WET_POND_GLSL } from "./wet-pond";
 
@@ -73,18 +74,11 @@ export const WET_MIRROR_LOOK = {
   pale: { much: 0.32, from: 0.12, to: 0.42 },
   /**
    * Towards the edge of the picture what it holds gives way to the grid's light, over so much of its width and its height. A front whose top the picture cuts off goes on as it is at the edge up to
-   * `front` metres over the street, or its panes would leave the street as the eye looks down; only as far as it is `sure`: the ray meets it no farther aside from
+   * `front` metres over the street, or its panes would leave the street as the eye looks down; only as far as it is `sure` (`wet-beyond.ts`): the ray meets it no farther aside from
    * where the edge shows it than that share of the picture's width, and over the edge. A cable crossing the edge or a wall seen aslant left slanting shreds on the street.
    */
   edge: [0.08, 0.15],
   front: [2.5, 3.3],
-  sure: { aside: [0.004, 0.02], over: [0.96, 0.99] },
-  /**
-   * What hangs over the street past the edge of the picture, the lanterns and the curtains' rods: strokes towards the eye in the colour the grid has at two of their heights (m) where the mirrored ray goes
-   * through, `strong` at the most and half of it where the grid's light is `half`; `grey` of what its three colours share is taken out, or many lanterns together would be white. As of lights far off,
-   * so `many` to a radian and so `long` (to a doubling of the way from the eye), from and to which roll on.
-   */
-  beyond: { high: [5.8, 7.6], many: 95, long: 2.2, from: [0.54, 0.74], strong: 2, half: 0.14, grey: 0.9 },
   /** The circle of a street lamp's light, over what is mirrored: its radius (m) and over how much of it its edge goes out, how much brighter than the stone beside it, its colour and how much of the stone's own goes over to it. */
   circle: { radius: 2.25, edge: 0.4, under: [3, 3.4], more: 0.075, inner: 0.7, color: "#ffbe72", own: 0.8 },
   /** All of it over what is there, and how much darker the stone under it gets. */
@@ -165,19 +159,6 @@ ${at
   .join("\n")}
   sum = mix(dot(sum, ${EYE}) * ${hueOf(L.night)}, sum, ${f(L.grid.clear)}) * ${f(L.grid.gain)};
   return sum / (1.0 + max(sum.r, max(sum.g, sum.b)) / ${f(L.grid.most)});
-}
-`;
-
-/** The strokes of what hangs over the street where the picture does not hold it, linear; \`look\` the way the eye looks over the ground, \`away\` how far off the street is. */
-const BEYOND_GLSL = /* glsl */ `
-vec3 wetBeyond(vec3 p, vec3 r, vec2 look, float away, float roll) {
-  vec3 cell = vec3(${f(1 / F.size)}, ${f(1 / F.tall)}, ${f(1 / F.size)});
-  vec2 at = vec2(atan(look.y, look.x) * ${f(L.beyond.many)}, log2(away) * ${f(L.beyond.long)});
-  vec3 a = texture(${NEON_SAMPLER}, (p + r * (${f(L.beyond.high[0])} / r.y)) * cell).rgb;
-  vec3 b = texture(${NEON_SAMPLER}, (p + r * (${f(L.beyond.high[1])} / r.y)) * cell).rgb;
-  vec3 c = mix(a * a, b * b, wetNoise(at * 0.5 + 31.0)) * ${f(F.most)};
-  float top = max(c.r, max(c.g, c.b));
-  return (c - ${f(L.beyond.grey)} * min(c.r, min(c.g, c.b))) / (top + ${f(L.beyond.half)}) * ${f(L.beyond.strong)} * smoothstep(${L.beyond.from.map(f).join(", ")}, wetNoise(at)) * (0.7 + 0.5 * roll);
 }
 `;
 
@@ -356,7 +337,7 @@ uniform mat4 view;
 /** The sky's own light, and by night 1. */
 uniform vec4 sky;
 ${PLACE_GLSL}${BANDS_GLSL}${LIGHT_GLSL}${GLOW_GLSL}${PACK_GLSL}${WET_POND_GLSL}
-${grid ? gridGlsl(L.grid.at) + BEYOND_GLSL : ""}
+${grid ? gridGlsl(L.grid.at) + WET_BEYOND_GLSL : ""}
 vec2 texelOf(vec2 uv) { return (floor(uv * size) + 0.5) / size; }
 float depthAt(vec2 uv) { return texture2D(depthSampler, texelOf(uv)).r; }
 float far(vec2 uv) { float d = depthAt(uv); return d > 0.0 ? d : 100000.0; }
@@ -418,19 +399,7 @@ ${grid ? "  vec3 air = wetGrid(p, r) * sky.a;" : ""}
   vec3 none = mix(sky.rgb, wetGlow(sky.rgb), sky.a)${grid ? " + air" : ""};
   float held = 1.0;
   float sure = 1.0;
-  // What stands where the ray goes out over the top of the picture, met past it.
-  if (hit < 0.0 && leaves.x > 0.0 && leaves.x < 1.0 && rv.z > 0.01) {
-    float on = (far(vec2(leaves.x, 0.995)) - at.z) / rv.z;
-    leaves.x = onPicture(at + rv * on).x;
-    on = (far(vec2(clamp(leaves.x, 0.0, 1.0), 0.995)) - at.z) / rv.z;
-    if (on > 0.0 && on * r.y < ${f(L.front[1])}) {
-      hit = on;
-      uv = vec2(leaves.x, 0.995);
-      vec2 met = onPicture(at + rv * on);
-      sure = (1.0 - smoothstep(${L.sure.aside.map(f).join(", ")}, abs(met.x - leaves.x))) * smoothstep(${L.sure.over.map(f).join(", ")}, met.y);
-    }
-  }
-  if (hit < 0.0) {
+${wetFrontGlsl(L.front[1])}  if (hit < 0.0) {
     // Into the sky, or out of the picture: the lanterns over the street are there, or the sky is.
     vec3 up = at + rv * min(${f(L.lanterns)} / r.y, 120.0);
     uv = up.z > 0.05 ? onPicture(up) : vec2(-1.0);

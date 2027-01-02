@@ -34,8 +34,8 @@ export const LANTERN_LOOK = {
   /** Vermilion, the one colour with little green and less blue, would go coral in cream: this share of the cream, and its own edge. */
   ember: { green: 0.4, blue: 0.2, white: 0.65, edge: 0.72 },
   /** By day the glass of a lamp that is out, of its light at night; how much brighter its middle is than its edge. */
-  day: 0.62,
-  noon: 0.35,
+  day: 0.8,
+  noon: 0.55,
 } as const;
 
 const L = LANTERN_LOOK;
