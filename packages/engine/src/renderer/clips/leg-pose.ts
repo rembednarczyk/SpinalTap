@@ -367,7 +367,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const mix = legWeights(...gait, tread);
   s.phase += rateOf(mix) * dt;
   // Into the crouched walk it goes from where that has the feet nearest to where they are; in it, the two loops come together again.
-  if (low > 0 && s.low === 0) s.apart = apartAt(s.heading);
+  if (s.low === 0) s.apart = apartAt(s.heading);
   if (low === 1) {
     const on = Math.sign(s.apart) * Math.min(Math.abs(s.apart), TOGETHER * dt);
     [s.apart, s.phase] = [s.apart - on, s.phase + on];
