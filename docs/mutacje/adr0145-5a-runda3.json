@@ -106,6 +106,41 @@
       "tekst": "free && !rig.swing && rig.stagger <= 0 && (begins",
       "zamiana": "free && !rig.swing && (begins",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BENT 0.025 (tylko chroni dzielenie przy prostej nodze)",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "const BENT = 0.05;",
+      "zamiana": "const BENT = 0.025;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "BENT 0.15 (tylko chroni dzielenie przy prostej nodze)",
+      "plik": "packages/engine/src/renderer/clips/crouch-tread.ts",
+      "tekst": "const BENT = 0.05;",
+      "zamiana": "const BENT = 0.15;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "TOGETHER 1.5 (pętle schodzą się szybciej, w tych samych granicach)",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "const TOGETHER = 0.5;",
+      "zamiana": "const TOGETHER = 1.5;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "pętle schodzą się już w trakcie kucania (w tych samych granicach)",
+      "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+      "tekst": "  if (low === 1) {",
+      "zamiana": "  if (true) {",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "bez warunku na klęk (mnożnik jest wtedy zerem)",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "low > 0 ? Math.max(0, footUnder(rig)) * low : 0",
+      "zamiana": "Math.max(0, footUnder(rig)) * low",
+      "oczekiwanie": "przechodzi"
     }
   ]
 }
