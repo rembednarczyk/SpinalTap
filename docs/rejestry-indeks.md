@@ -13,7 +13,7 @@ Glitche w naprawie i w PR (8):
 - G-2396 · S3 · w PR · packages/engine · Poświata neonów miasta prześwituje przez głowę i szyję postaci
 - G-2398 · S4 · w PR · packages/engine · Cienka końcówka włosów traci linię ekranu na tle nieba
 - G-2401 · S4 · w PR · packages/engine · Cień własny postaci zostawia okruchy i skośne plamki na gładkiej skórze
-- G-2405 · S2 · w naprawie · engine · Kołnierz kurtki Seki wchodzi w kark przy celowaniu
+- G-2405 · S2 · w PR · engine · Kołnierz kurtki Seki wchodzi w kark przy celowaniu
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
@@ -1128,7 +1128,7 @@ Decyzje z 7 dni do 23.12 (69):
 - G-2402 · S3 · zgłoszone · packages/engine · Obrys postaci rwie się na kreski z jasną szparą od strony cienia
 - G-2403 · S4 · zgłoszone · tools · Budowa Seki zależy od procesora: bez AVX-512 wychodzą inne trójkąty włosów
 - G-2404 · S3 · zgłoszone · tools · Testy póz nowego ciała padają na main i nikt ich nie uruchamia
-- G-2405 · S2 · w naprawie · engine · Kołnierz kurtki Seki wchodzi w kark przy celowaniu
+- G-2405 · S2 · w PR · engine · Kołnierz kurtki Seki wchodzi w kark przy celowaniu
 - G-2406 · S3 · zgłoszone · engine · Wstanie z kucnięcia prosto do sprintu szarpie biodrami o ok. 13 cm na klatkę
 - G-2407 · S3 · zgłoszone · engine · Szyld za postacią prześwieca przez broń w jej ręku
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)

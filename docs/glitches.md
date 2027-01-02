@@ -6823,7 +6823,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2405 Kołnierz kurtki Seki wchodzi w kark przy celowaniu
 - Ważność: S2 · Zasięg: każde celowanie w widoku zza pleców, słabiej bieg i chód
 - Opis: Zgłoszenie użytkownika ze zrzutem (02.01). Gra ugina tkaninę pod przedramionami (cloth-room.ts), a kołnierz miał luz do skóry; w kołnierzu 40 % wag barków i 34 % szyi, z tyłu opadał w V. Naprawa: tkanina przy szyi się nie ugina, nowa stójka na wagach klatki
-- Status: w naprawie
+- Status: w PR; wcześniej: w naprawie
 - Pakiet właściciela: engine
 - Test przyjęcia: packages/engine/test/cloth-room.test.ts, tools/blender/characters/test/test_closer.py Collar i Stand
 
