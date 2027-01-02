@@ -1,1 +1,2 @@
 2277|/home/user/SpinalTap/.claude/worktrees/e14b
+2278|/home/user/SpinalTap/.claude/worktrees/cien-resztki
