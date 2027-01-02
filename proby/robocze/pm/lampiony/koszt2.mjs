@@ -14,7 +14,7 @@ for (const i of [0, 1, 1, 0]) {
     for (const n of ['mega', 't22']) {
       await kadr(g.page, K[n], `${M}/_koszt.png`);
       const kl = (n) => g.page.evaluate(async (n) => { const s = window.__seki, o = s.frames(); while (s.frames() < o + n) await new Promise((r) => requestAnimationFrame(() => r())); return s.frames() - o; }, n);
-      await kl(4); const a = cpu(p), f = await kl(25); W[n][i].push((cpu(p) - a) / f); console.log(i ? 'po' : 'przed', n, W[n][i].at(-1).toFixed(0), 'ms CPU/klatkę');
+      await kl(4); const a = cpu(p), f = await kl(16); W[n][i].push((cpu(p) - a) / f); console.log(i ? 'po' : 'przed', n, W[n][i].at(-1).toFixed(0), 'ms CPU/klatkę');
     }
   } finally { await g.stop(); }
 }

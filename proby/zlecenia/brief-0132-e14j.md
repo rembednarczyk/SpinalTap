@@ -30,7 +30,8 @@ Kolumny dziś | nowe, te same ujęcia z boku, 3/4 i z oczu: Seki pistolet, karab
 ## Kolizje i maszyna
 Inne gałęzie: ladowanie i kop-sprint (`clips/{air,roll,move}-clips.ts`, `full-feet.ts`, `full-pose.ts`, `camera/view-*`), cien2 i cien-kolor (`npr/*`). Omijaj te pliki; gdy musisz, zmiana mała i opisana. 01.01 o 20:50 zabrakło pamięci (15 GB): najwyżej jedna przeglądarka naraz, testy po jednym procesie, dysku ok. 3 GB, po sobie sprzątaj własne katalogi.
 
-## Runda 4 (wąska; TYLKO gdy użytkownik się zgodzi, pytanie wysłane 02.01 po filmie 3)
+## Runda 4 (wąska; użytkownik się zgodził 02.01: „Zgoda na 1 2 i 3”; film 4 idzie do niego przed wejściem do gry)
+Najpierw wlej origin/main (ok. 100 commitów: kabury #2264 i kopnięcie #2268 są na main, doszło cieniowanie #2271, ciało Seki #2274) i sprawdź na dwóch klatkach, że ruch rundy 3 się nie zmienił. Nowe nogi w kucki (0145 5a) idą osobno, ich plików `clips/crouch-clips`, `body-pose` nie ruszaj.
 1. Z oczu: ostrze i pałka wjeżdżają z dołu kadru i tak samo schodzą (dziś i w rundzie 3 wyskakują w jednej klatce na 69 % i 26 % wysokości). Opuszczenie ostrza ok. 0,60 m albo 0,32 m z pochyleniem, pałki ok. 0,45 m; krok czubka do 15 % kadru na klatkę.
 2. Cios ostrzem w połowie dobycia: broń cały czas liczona z dłoni, dłoń-chwyt najwyżej 4 cm w każdej klatce, klinga co najmniej 5 cm od głowy (runda 3: miecz odrywa się na 14-20 cm przez 3 klatki, to pogorszenie wobec gry).
 3. Śmierć z ostrzem w połowie dobycia: ostrze upada z miejsca dłoni, najwyżej 1 klatka w ciele.

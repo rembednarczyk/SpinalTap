@@ -9,5 +9,5 @@ A+=("$V-prog.png::wzór (wizja prog); gra: NEON KOI, samo look=full" "przed-full
 A+=("$V-prog.png::wzór; gra: dzień 9:00 (wizja ma tylko noc)" "przed-rano/po/deptak.png::przed (main)" "r2-rano/po/deptak.png::po")
 A+=("$V-prog.png::wzór; gra: południe (wizja ma tylko noc)" "przed-poludnie/po/deptak.png::przed (main)" "r2-poludnie/po/deptak.png::po")
 A+=("r2-low/po/t18.png::low, pochylenie 18 st., po (program low bez zmian)" "przed-low/po/deptak.png::low przed (main)" "r2-low/po/deptak.png::low po")
-A+=("film2/marsz-00.png::film po: marsz, klatka 0" "film2/marsz-08.png::marsz, klatka 8" "film2/marsz-17.png::marsz, klatka 17" "film2/obrot-00.png::film po: obrót, klatka 0" "film2/obrot-08.png::obrót, klatka 8" "film2/obrot-17.png::obrót, klatka 17")
+A+=("film2/marsz-00.png::film po: marsz, klatka 0" "film2/marsz-18.png::marsz, klatka 18" "film2/marsz-35.png::marsz, klatka 35" "film2/obrot-00.png::film po: obrót, klatka 0" "film2/obrot-18.png::obrót, klatka 18" "film2/obrot-35.png::obrót, klatka 35")
 python3 ark.py ark2.png 3 533 "${A[@]}"

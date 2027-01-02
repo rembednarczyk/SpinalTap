@@ -1,0 +1,45 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { noteHit } from "../src/renderer/clips/death-clips";
+import { hipsAt, legOver } from "../src/renderer/clips/ground";
+import { armScene, worldOf } from "./arm-scene";
+const env = process.env;
+const s = armScene();
+beforeAll(s.warm, 60_000);
+const HITS = { przod: [0, 0.13], tyl: [0, -0.13], lewo: [-0.32, 0], prawo: [0.32, 0] };
+const STATES = (env.STANY ?? "stoi,chod0,chod7,chod14,chod21,bieg,kucki").split(",");
+const between = (a, b, c, d) => { let m = 9; for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) m = Math.min(m, Vector3.Distance(Vector3.Lerp(a, b, i / 10), Vector3.Lerp(c, d, j / 10))); return m; };
+it("sonda", async () => {
+  const fps = Number(env.SFPS ?? 60), dt = 1 / fps, out = [];
+  for (const cast of (env.KTO ?? "kaito,hana").split(","))
+    for (const state of STATES)
+      for (const [way, [hx, hz]] of Object.entries(HITS))
+        for (const head of [false, true]) {
+          const d = await s.dressed(cast, 1);
+          const low = state.startsWith("kucki") ? { crouch: 1 } : {};
+          const speed = state.startsWith("chod") ? 1.4 : state === "bieg" ? 5 : state==="kuckichod"?1.5:0;
+          s.go(d, { speed, with: low }, 40);
+          s.go(d, { speed, dt: 1 / 60, with: low }, Number(state.slice(4)) || 0);
+          const p = d.rig.root.position.clone();
+          noteHit(d.rig, { x: p.x + Math.sign(hx) * (head ? 0.12 : Math.abs(hx)), y: head ? 1.6 : 1.2, z: p.z + Math.sign(hz) * (head ? 0.12 : Math.abs(hz)) + (low.crouch && hz ? 0.06 : 0) }, head);
+          const bones = d.bones, rows = [];
+          const toe = ["L", "R"].map((k) => s.node?.(d, `${k}_ToeBase`) ?? d.legs[k === "L" ? 0 : 1][2].getChildren().find((n) => /ToeBase/.test(n.name)));
+          const headN = d.legs[0][0].parent.getDescendants(false).find((n) => n.name.endsWith("J_Bip_C_Head"));
+          const look = () => {
+            const w = (n) => { const v = worldOf(n).subtract(p); return v; };
+            const hips = w(d.legs[0][0].parent), h = w(headN), [sl, sr] = bones.map((b) => w(b.shoulder));
+            const fwd = Vector3.Cross(Vector3.Center(sl, sr).subtract(hips), sr.subtract(sl)).normalize().scale(-1);
+            const legs = d.legs.map((l) => l.map(w));
+            const apart = Math.min(between(legs[0][1], legs[0][2], legs[1][1], legs[1][2]), between(Vector3.Center(legs[0][0], legs[0][1]), legs[0][1], legs[1][1], legs[1][2]), between(Vector3.Center(legs[1][0], legs[1][1]), legs[1][1], legs[0][1], legs[0][2]));
+            const hand = env.DLONIE ? d.arms.read().hand.map((x) => x.depth) : [0, 0];
+            return { hips: hips.asArray(), low: hipsAt(d.rig), head: h.asArray(), fwd: fwd.asArray(), feet: [0, 1].map((i) => ({ a: legs[i][2].asArray(), t: toe[i] ? w(toe[i]).asArray() : null, boot: legOver(d.rig, i).boot, k: legs[i][1].asArray() })), wrists: bones.map((b) => w(b.wrist).asArray()), apart, hand };
+          };
+          rows.push(look());
+          for (let k = 0; k < fps * Number(env.SEK ?? 3.8); k++) { s.go(d, { dt, with: { unconscious: true, dead: true } }, 1); rows.push(look()); }
+          s.leave(d);
+          out.push({ cast, state, way, head, fps, rows });
+        }
+  writeFileSync(env.SONDA_OUT, JSON.stringify(out));
+}, 1_500_000);

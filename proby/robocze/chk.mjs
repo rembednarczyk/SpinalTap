@@ -1,7 +1,7 @@
 async function x(){
 const meta = {
-  name: "rondo-pierwszenstwo",
-  description: "Ronda: wjeżdżający ustępuje jadącym po rondzie, koniec zatorów przy Dmowskiego i najechań na al. Tysiąclecia",
+  name: "kucanie-domkniecie",
+  description: "Kucanie: trzy poprawki po filmie (krok w bok, obrót, zatrzymanie), osłona i unik, testy przed wejściem do gry",
   phases: [{ title: 'Autor' }, { title: 'Kontrola' }],
 }
 // args: { krok: 'autor'|'kontrola', nazwa, brief, worktree, opis, typ: 'glitch-fixer'|'feature-builder', sondy, [pr], [raport], [zakres], [dodatek] (do autora od rundy 2), [dodatek_kontroli] (do kontroli od rundy 2) }

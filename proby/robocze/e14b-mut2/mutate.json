@@ -1,0 +1,58 @@
+{
+ "spec": "docs/mutacje/adr0132-e14b.json",
+ "ref": "HEAD",
+ "sha": "951ea49bd3052f796442f1cd5e54178a21a94bdc",
+ "baseline": {
+  "files": 1,
+  "tests": 5,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "strefy bez kolejności trójkątów",
+   "file": "tools/blender/characters/seki/wardrobe.py",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "unfinished": 4,
+    "failedFiles": [
+     "tools/blender/test/wardrobe.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/blender/test/wardrobe.test.ts > the whole garments of Seki (Python with scipy and Pillow) Shirt: every measure from both sides: AssertionError: .....F.."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "tools/blender/test/wardrobe.test.ts"
+   ],
+   "key": "353631b6b4b16992"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "ADR-0132 E14b: krój czterech części stroju Seki, każda miara w obie strony, i miejsca podłączenia. Mutuje skrypty Pythona (numpy, scipy, Pillow), których maszyny GitHuba nie mają, więc idzie lokalnie",
+  "mutacje": [
+   {
+    "nazwa": "strefy bez kolejności trójkątów",
+    "plik": "tools/blender/characters/seki/wardrobe.py",
+    "tekst": "    part.t = part.t[rows]\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "tools/blender/test/wardrobe.test.ts"
+    ]
+   }
+  ]
+ }
+}

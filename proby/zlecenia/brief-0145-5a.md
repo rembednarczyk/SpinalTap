@@ -28,3 +28,19 @@ Kolumny dziś | nowe, te same ujęcia: z boku i z 3/4, kamera zwykła, na wysoko
 
 ## Kolizje i maszyna
 E14j (`clips` rąk, `stowage`, `carry-fit`) czeka na decyzję, C4 zmienia `npr/*`. Omijaj te pliki. Jedna przeglądarka naraz, testy po jednym procesie, dysku ok. 4 GB: sprzątaj po sobie własne katalogi.
+
+## Domknięcie (02.01, użytkownik po filmie film3: „Zgoda”, wejście po trzech poprawkach, kontroli i testach)
+Stan: gałąź feat/adr0145-5a-kucanie, 076eb8f4a, film S/pm/kucanie/film3.mp4. Wygląd ruchu jest przyjęty, nie zmieniaj go poza punktami 1-3.
+1. Krok w bok: po dotknięciu ziemi but jedzie najwyżej 6 cm; licznik poślizgu na metr najwyżej dzisiejszy (w lewo 13,5 i 13,8, w prawo 9,6 i 9,5 przy 1,75 i 1,1 m/s).
+2. Obrót w miejscu: tylny but co najmniej 1 cm nad ziemią, gdy jedzie szybciej niż 2 cm na klatkę, szczyt 6-7 cm, przy ziemi najwyżej 12 cm drogi na 90 stopni; ostatni krok kończy się najpóźniej 0,05 s po zatrzymaniu.
+3. Nagłe zatrzymanie z chodu: zmiana prędkości kolana najwyżej 5 cm na klatkę przy 60 kl./s, na tych samych 48 zatrzymaniach.
+Gdy któryś punkt psuje pozostałe liczby albo wymaga przebudowy, zostaw najlepszy wynik i podaj liczbę. Przy okazji, tylko jeśli tanie: lewa stopa w prawo do przodu 5 cm nad ziemią zamiast 3, but w ziemi przy starcie z klęku do 0,2 cm.
+
+Potem domknięcie:
+- wlej origin/main (jest #2271 cieniowanie, #2272, #2274 ciało Seki);
+- testy: osiem kierunków i dwa tempa (poślizg, wysokość stopy, skok stawu), obrót 20, 90 i 180, zmiana kierunku w pół kroku, zatrzymania, 30 i 60 kl./s; przejścia, których obraz nie sprawdzał: osłona, unik i lądowanie w kucki, celowanie, obie kamery, upadek i śmierć z kucania; dzieci i przechodnie bez zmian; limity czasu testów z S/brief-rules.md;
+- złote ślady i hash symulacji bez zmian;
+- koszt na postać w µs, także przy pięciu kucających;
+- `cut-blow.ts` ma równo 500 linii: nie dokładaj, w razie potrzeby wydziel;
+- manifest `tools/animations`, NOT_BAKED, `docs/animacje-mixamo.md`, ADR-0145 wiersz 5a i co robi kod, changelog (gracz zobaczy), mutacje `docs/mutacje/adr0145-5a.json`, opis PR `S/pr-0145-5a.md` (Naprawia: G-2361);
+- sprawdź, że w diffie nie ma FBX, klatek ani X Bota.

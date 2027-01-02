@@ -1,0 +1,26 @@
+// @ts-nocheck
+import { appendFileSync } from "node:fs";
+import { beforeAll, it } from "vitest";
+import { noteHit, deathClipEnd, fallingOf } from "../src/renderer/clips/death-clips";
+import { hipsAt, legOver } from "../src/renderer/clips/ground";
+import { fullClears } from "../src/renderer/clips/full-share";
+import { sunkBy } from "../src/renderer/clips/full-feet";
+import { solesOf } from "../src/renderer/soles";
+import { armScene, worldOf } from "./arm-scene";
+const s = armScene();
+beforeAll(s.warm, 60_000);
+it("b", async () => {
+  for (const cast of ["kaito", "hana", "mei", "ganger", "mori", "tetsu", "seki"]) for (const seed of [1,2,3]) for (const n of [40]) {
+    const d = await s.dressed(cast, seed);
+    s.go(d, { speed: 0 }, n);
+    const r = d.rig, f = (x) => x.toFixed(3);
+    const l = legOver(r, 0), q = legOver(r, 1);
+    const st = `${cast} ${seed} legY ${f(r.legL.position.y)} body ${f(r.body.position.y)} hipsAt ${f(hipsAt(r))} own ${f(solesOf(r).feet[0].hip.y)} sunk ${fullClears(r) ? f(sunkBy(r)) : "-"} boots ${f(l.boot)} ${f(q.boot)} bone ${f(worldOf(d.legs[0][0].parent).y)} ${d.legs[0][0].parent.name} thigh ${f(worldOf(d.legs[0][0]).y)}`;
+    noteHit(r, { x: r.root.position.x, y: 1.2, z: r.root.position.z + 0.13 }, false);
+    s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 1);
+    const fl = fallingOf(r);
+    const rows = [0.1,.2,.3,.4,.5].map(() => { s.go(d, { dt: 1 / 60, with: { unconscious: true, dead: true } }, 6); return `${f(hipsAt(r))}/${f(Math.min(legOver(r,0).boot,legOver(r,1).boot))}`; });
+    appendFileSync(process.env.SONDA_OUT, [st, "skip", f(fl.skip), rows.join(" ")].join(" ") + "\n");
+    s.leave(d);
+  }
+}, 300_000);
