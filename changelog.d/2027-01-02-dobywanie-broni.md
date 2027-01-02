@@ -1,0 +1,1 @@
+Dłoń sięga po broń tam, gdzie ona wisi: pistolet wychodzi z kabury, karabin i miecz zza pleców, pałka z pętli, i tak samo wracają na miejsce. Dotyczy Seki, policji i gangerów, także w ruchu i w kucaniu, a z oczu broń wjeżdża w kadr od dołu (ADR-0132 E14j).
