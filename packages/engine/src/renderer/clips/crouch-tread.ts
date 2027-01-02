@@ -27,11 +27,12 @@ const hip = new Vector3();
 export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: number): void => {
   const s = treadOf(rig);
   if (!s) return;
-  const k = s.w * w * (1 - kneel);
+  const stands = s.w * w;
+  const k = stands * (1 - kneel);
   s.tipped = Math.max(k, s.tipped - dt / TIP_GOES);
   s.w = 0;
   tipToes(rig, s.feet.tip, s.tipped);
-  if (k < 1e-3) return;
+  if (stands < 1e-3) return;
   const soles = solesOf(rig);
   const leg = soles.feet[0].thigh + soles.feet[0].shin.length();
   const flat = (soles.feet[0].ankle + soles.feet[1].ankle) / 2;
@@ -51,5 +52,5 @@ export const treadCrouched = (rig: CharacterRig, dt: number, w: number, kneel: n
     // Between the knee and the walk the boot is neither's: it is kept out of the ground.
     for (let i = 0; k < 1 && i < 2; i++) moveAnkle(rig, side, to.set(0, Math.max(0, -bootLow(rig, side)), 0));
   }  // A leg too short for it, or half way between the knee and the walk, had both boots up to 3 cm over the ground: the hips come down for the lower one.
-  settle(rig, Math.max(LETS, Math.min(...s.feet.lift) * leg), k);
+  settle(rig, Math.max(LETS, Math.min(...s.feet.lift) * leg), stands);
 };

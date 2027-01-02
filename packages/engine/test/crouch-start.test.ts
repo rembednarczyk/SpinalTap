@@ -63,7 +63,9 @@ describe.each(["Seki", "a guard"] as const)("%s", (who) => {
         const far = f.slice(1).map((q, i) => Math.hypot(q.joints[j]!.x - own[i + 1]!.x - f[i]!.joints[j]!.x + own[i]!.x, q.joints[j]!.y - f[i]!.joints[j]!.y, q.joints[j]!.z - own[i + 1]!.z - f[i]!.joints[j]!.z + own[i]!.z));
         expect(cm(Math.max(...far)) * (fps / 60), name).toBeLessThan(who === "Seki" ? 11 : 15);
       }
-      expect(lower(f)[1], name).toBeGreaterThan(-0.3);
+      const [high, deep] = lower(f);
+      expect(high, name).toBeLessThan(2);
+      expect(deep, name).toBeGreaterThan(-0.3);
     }
   });
 });
