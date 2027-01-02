@@ -1,1 +1,2 @@
 2272|/home/user/SpinalTap/.claude/worktrees/rondo
+2273|/home/user/SpinalTap/.claude/worktrees/piksele

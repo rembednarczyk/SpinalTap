@@ -4,12 +4,10 @@
 
 **Dowód.**
 - Prawdziwy `Stage` i silnik Babylona na atrapie WebGL 2 (`fewer-pixels.test.ts`): rozmiary płótna i obrazu dla 0,85 i 0,7, nieparzyste okna, obrót telefonu, suwak, zoom, utrata kontekstu.
-- Przebiegi na klatkę w teście: `low` i `medium` 8 → 8, `high` 13 → 12. Bez parametru te same przebiegi, programy i rozmiar.
+- Przebiegi na klatkę w teście: `low` i `medium` 8 → 8, `high` 13 → 12. Bez parametru rozmiar i przebiegi jak na main: te same asercje przechodzą na jego kodzie.
 - `pnpm dowod`: pada bez zmiany, przechodzi z nią (`S/piksele-dowod`).
-- Mutacje: MUTACJE
+- Mutacje: 111 z 113 wykryte (`S/piksele-mut3`). Przechodzą dwie: `materials.sheet` (kod sprzed tej zmiany, w tej samej linii) i `setRenderResolution(1)` bez parametru, które niczego nie zmienia.
 
 **Ocena obrazu przy 0,85:** 8, 7, 8, 7, 9.
 
-**Nie sprawdzono:** milisekund na telefonie, migotania w dłuższym ruchu, pełnych testów i e2e (liczy CI).
-
-**Kolizja:** #2271 zmienia te same linie w `boot-params.ts` i jego teście; kto wejdzie drugi, zostawia oba pola.
+**Nie sprawdzono:** gry w przeglądarce po domknięciu (shader ma ten sam tekst co na zdjęciach), milisekund na telefonie, migotania w dłuższym ruchu, pełnych testów i e2e (liczy CI).
