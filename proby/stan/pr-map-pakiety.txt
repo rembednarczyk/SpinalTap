@@ -1,2 +1,2 @@
 2279|/home/user/SpinalTap/.claude/worktrees/kucanie
-2285|/home/user/SpinalTap/.claude/worktrees/seki-testy-ci
+2286|/home/user/SpinalTap/.claude/worktrees/postacie-swiatlo
