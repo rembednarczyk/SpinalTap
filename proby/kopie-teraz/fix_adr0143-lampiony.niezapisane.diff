@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/wet-beyond.ts b/packages/engine/src/npr/wet-beyond.ts
-index 8a2850fff..8ed38294c 100644
+index 8a2850fff..204bf8c28 100644
 --- a/packages/engine/src/npr/wet-beyond.ts
 +++ b/packages/engine/src/npr/wet-beyond.ts
 @@ -1,3 +1,4 @@
@@ -20,7 +20,7 @@ index 8a2850fff..8ed38294c 100644
 + * as a lens draws them out there. Before the eye's feet, where the lanterns are few, they are `feet.more` times as strong: so far from the picture's middle and so high up it (whole, none).
   */
 -export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [8, 13.5], wide: [0.28, 0.54], soft: [0.24, 0.28], torn: 0.12, from: 0.1, strong: 2.1, half: 0.05, grey: 0.9, side: [0.2, 0.55] } as const;
-+export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [5.3, 9], wide: [0.28, 0.54], soft: [0.24, 0.38], torn: 0.12, from: 0.1, strong: 2.1, half: 0.05, grey: 0.9, near: 0.35, side: [0.2, 0.55], slim: 0.5, feet: { more: 1.6, aside: [0.16, 0.3], up: [0.3, 0.45] } } as const;
++export const WET_BEYOND = { high: [5.2, 8], aside: 6.5, turn: 136, long: [5.3, 9], wide: [0.28, 0.54], soft: [0.24, 0.38], torn: 0.12, from: 0.1, strong: 3.3, half: 0.05, grey: 0.9, near: 0.35, side: [0.2, 0.55], slim: 0.62, feet: { more: 1.7, aside: [0.16, 0.3], up: [0.3, 0.45] } } as const;
 +/** The lanterns' colours (`LANTERN_COLORS`, whose cables are the map's): amber, magenta, turquoise, vermilion and violet. */
 +export const WET_LANTERNS = ["#ffa410", "#ff2470", "#00d8f4", "#ff4a22", "#a04cff"] as const;
  /** How surely the edge of the picture shows the front a ray meets past it: `aside` from where the ray went out, of the picture's width, all of it up to the first and none from the second on, and `over` its height. */
@@ -80,20 +80,9 @@ index 8a2850fff..8ed38294c 100644
  `;
  
 diff --git a/packages/engine/src/renderer/mapcity/lantern-lines.ts b/packages/engine/src/renderer/mapcity/lantern-lines.ts
-index d7795dc8b..c211a2509 100644
+index d7795dc8b..edfc3f14f 100644
 --- a/packages/engine/src/renderer/mapcity/lantern-lines.ts
 +++ b/packages/engine/src/renderer/mapcity/lantern-lines.ts
-@@ -58,8 +58,8 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
-     [288.32, 8.76, -67, 296.43, 8.7, -91.87, 2, -104.6, 77.9],
-   ] },
-   { x: 296, cables: [
--    [296.77, 7.08, -69.35, 295.94, 5.5, -91.77, 0, -105.9, 77.9, 1.575],
--    [297.01, 7.48, -69.42, 299.37, 5.91, -92.5, 3, -105.9, 77.9],
-+    [297.47, 7.07, -69.55, 296.0, 5.5, -91.78, 0, -105.9, 77.9, 2],
-+    [297.22, 7.65, -69.48, 299.37, 5.91, -92.5, 3, -105.9, 77.9],
-     [299.65, 7.86, -70.17, 304.01, 6.84, -93.5, 2, -105.9, 77.9],
-   ] },
-   { x: 304, cables: [
 @@ -82,7 +82,7 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
      [323.18, 5.8, -72.5, 331.15, 6.77, -95.32, null, -90, 80.2],
    ] },
@@ -117,7 +106,7 @@ index 333db41c9..a7f8a3e79 100644
  
  const L = LANTERN_LOOK;
 diff --git a/packages/engine/test/lantern-lines.test.ts b/packages/engine/test/lantern-lines.test.ts
-index 7d8cb8e57..b6f0be9a4 100644
+index 7d8cb8e57..096cf42cd 100644
 --- a/packages/engine/test/lantern-lines.test.ts
 +++ b/packages/engine/test/lantern-lines.test.ts
 @@ -56,7 +56,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
@@ -125,23 +114,7 @@ index 7d8cb8e57..b6f0be9a4 100644
    it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook but on two cables, which hang clear of the mural and of CEBULARZ so, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
      expect([LANTERN.wide, LANTERN.high]).toEqual([0.23, 0.31]);
 -    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 ? [] : [[i, c.first]]))).toEqual([[14, 1.575], [29, 1.2]]);
-+    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 ? [] : [[i, c.first]]))).toEqual([[14, 2], [29, 1]]);
++    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 ? [] : [[i, c.first]]))).toEqual([[14, 1.575], [29, 1]]);
      let all = 0;
      for (const c of STREET_CABLES) {
        const spots = lanternSpots(c);
-@@ -179,6 +179,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
-         for (const t of q.line) cord = Math.min(cord, apart(s, t));
-       }
-     }));
-+    process.stdout.write("OFF " + each + " " + cord + "\n");
-     expect(each).toBeGreaterThan(0.45);
-     expect(cord).toBeGreaterThan(0.3);
-   });
-@@ -240,6 +241,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
-       return { id: d.id, before: share(today), after: share(fans) };
-     });
-     const mean = (k: "before" | "after") => rows.reduce((s, r) => s + r[k], 0) / rows.length;
-+    process.stdout.write("HID " + mean("after") + " " + mean("before") + "\n");
-     expect(mean("before")).toBeGreaterThan(3);
-     expect(mean("after")).toBeLessThan(mean("before"));
-     for (const r of rows) expect(r.after - r.before, r.id).toBeLessThan(2);

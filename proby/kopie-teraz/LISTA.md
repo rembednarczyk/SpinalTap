@@ -1,7 +1,7 @@
-- fix/adr0142-resztki: 7014c2f1ab6c9c228cff52d85aebce122e65b315, worktree cien-resztki, odtworzenie: git fetch <plik> fix/adr0142-resztki:fix/adr0142-resztki
+- fix/adr0142-resztki: 0d5a45ce5bd89885327270298c4a60d049c996d4, worktree cien-resztki, odtworzenie: git fetch <plik> fix/adr0142-resztki:fix/adr0142-resztki
 - feat/adr0132-e14j-dobycie: 853f38ccdd2de10032c73917e7cda1e0e7f680f4, worktree dobycie, odtworzenie: git fetch <plik> feat/adr0132-e14j-dobycie:feat/adr0132-e14j-dobycie
 - feat/adr0132-e14b-czesci: e8f00e77541fc76ab0c78544d6364bba04cb5791, worktree e14b, odtworzenie: git fetch <plik> feat/adr0132-e14b-czesci:feat/adr0132-e14b-czesci
-- feat/adr0145-5a-kucanie: 063f791d0abb4120b4f5a0509e3b71de3f25f2cd, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
+- feat/adr0145-5a-kucanie: 0c2e371b97246fbf09503443aa2be07332051db6, worktree kucanie, odtworzenie: git fetch <plik> feat/adr0145-5a-kucanie:feat/adr0145-5a-kucanie
 - fix/adr0143-lampiony: 33f4608f8fb8f520138c715e1a4ce01cb619f207, worktree lampiony, odtworzenie: git fetch <plik> fix/adr0143-lampiony:fix/adr0143-lampiony
 - feat/adr0132-e14a2-rysunek: e8f00e77541fc76ab0c78544d6364bba04cb5791, worktree rysunek, odtworzenie: git fetch <plik> feat/adr0132-e14a2-rysunek:feat/adr0132-e14a2-rysunek
 - feat/adr0145-5b-upadki: b594adf8f6f0090ff5197eccf0de4043ada45a11, worktree upadki, odtworzenie: git fetch <plik> feat/adr0145-5b-upadki:feat/adr0145-5b-upadki
