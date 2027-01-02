@@ -102,7 +102,7 @@ LINES = (
     ('armback', ((0.348, 0.004), (0.358, 0.000), (0.366, -0.006)), .0024, SOFT),    # elbow
     ('armback', ((.356, -.021), (.366, -.0245), (.376, -.0255)), .0025, DARK),
     ('over', ((.343, .029), (.356, .0255), (.370, .022)), .0028, DARK),      # the elbow's bone from the side
-    *(('toes', ((a, -.1275), (b, -.1165), (c, -.106), (d, -.1005)), .0025, DARK) for a, b, c, d in ((.0600, .0608, .0610, .0609), (.0722, .0742, .0754, .0760), (.0812, .0843, .0868, .0876), (.0905, .0935, .0962, .0976))),   # in the hollows between the toes
+    *(('toes', ((a, -.1275), (b, -.1165), (c, -.106), (d, -.0990), (e, -.0920)), .0028, DARK) for a, b, c, d, e in ((.0600, .0608, .0610, .0609, .0605), (.0722, .0742, .0754, .0760, .0765), (.0812, .0843, .0868, .0877, .0882), (.0905, .0935, .0962, .0977, .0992))),   # in the hollows between the toes
     *((side, ((.612, a), (.630, b), (.648, c), (.668, d)), .0019, DARK) for side in ('over', 'under') for a, b, c, d in ((-.0262, -.0280, -.0305, -.0325), (-.0100, -.0103, -.0112, -.0118), (.0060, .0066, .0068, .0070))),  # between the fingers
     *(('over', ((.6165, z - .0030), (.6205, z - .0006), (.6230, z + .0034)), .0026, MIDDLE) for z in (-.0365, -.0186, -.0018, .0145)),   # knuckles
     ('over', ((.5520, -.0190), (.5560, -.0095), (.5550, .0010)), .0026, MIDDLE),     # wrist
@@ -142,22 +142,22 @@ LEG = (.10, .072, .030), (.20, .079, .035), (.30, .087, .042), (.38, .087, .042)
 
 # Edges of shade held to a line whatever the net's corners do: the map gives there just the level at which the sheet's light, seen from one side, leaves the surface.
 # Which limb; from where it is seen and the side the light comes from, unit vectors on the right half; across (the way the outline lies), then rows along the limb: (height or how far out, the outline there, how wide the shade is in from it).
-SKIN_EDGE, HELD, OVER = .1, 4, .003   # the turn at which skin is in the shade (`SHEET_LOOK.edge.skin`), levels off it on both sides of a line, and over how many metres
+SKIN_EDGE, HELD, OVER = .1, 6, .0045   # the turn at which skin is in the shade (`SHEET_LOOK.edge.skin`), levels off it on both sides of a line, and over how many metres
 KEY = .64, .60 * .83, .42   # the sheet's light: towards the eye, to its side (the game takes some of it off by where the sun is), up
 UP = {'leg': (0, 1, 0), 'arm': (-.848, .530, 0)}   # the arm hangs, and here it is held level
 PINS = (
     # the back of the leg, from the side: one strip from the seat to the heel
     ('leg', (1, 0, 0), (0, 0, -1), (0, 0, 1), .035, ((.078, .0722, 0), (.090, .0690, .013), (.100, .0672, .018), (.120, .0679, .018), (.140, .0707, .018), (.180, .0743, .018), (.220, .0810, .018), (.260, .0900, .018), (.300, .0974, .018),
-        (.340, .1020, .018), (.380, .1005, .018), (.420, .0951, .020), (.460, .0859, .022), (.500, .0780, .021), (.540, .0748, .019), (.580, .0724, .018), (.620, .0735, .018), (.660, .0766, .019), (.700, .0798, .019), (.740, .0859, .019), (.755, .090, .019))),
+        (.340, .1020, .018), (.380, .1005, .018), (.420, .0951, .020), (.460, .0859, .022), (.500, .0780, .021), (.540, .0748, .019), (.580, .0724, .018), (.620, .0735, .018), (.660, .0766, .019), (.700, .0798, .019), (.740, .0859, .019), (.760, .0920, .020), (.780, .0990, .020), (.800, .1090, .018), (.815, .1135, .014), (.835, .1155, .006))),
     # the inner side of the farther leg, aslant from the front
     ('leg', (-.7071, 0, -.7071), (.7071, 0, -.7071), (-.7071, 0, .7071), .020, ((.085, .0055, 0), (.100, .0023, .014), (.120, .0046, .015), (.140, .0066, .016), (.180, .0089, .016), (.220, .0135, .017), (.260, .0196, .017), (.300, .0253, .018), (.340, .0297, .019),
         (.380, .0291, .020), (.420, .0267, .022), (.460, .0245, .022), (.500, .0110, .020), (.540, .0080, .021), (.580, .0070, .022), (.620, .0082, .023), (.660, .0138, .024), (.700, .0168, .024), (.730, .0200, .024))),
     # the outer side of the thigh, from behind: a narrow beginning under the layer
     ('leg', (0, 0, 1), (-1, 0, 0), (1, 0, 0), .045, ((.600, .1425, .014), (.620, .1460, .014), (.660, .1560, .014), (.700, .1610, .014), (.740, .1640, .014), (.780, .1650, .014), (.820, .1660, .013), (.850, .1650, .010), (.880, .1580, .006))),
-    # the outer side of the arm, from behind: no shade
-    ('arm', (0, 0, 1), (-.530, -.848, 0), (0, 1, 0), .034, ((.155, 1.3020, 0), (.180, 1.3005, 0), (.220, 1.2977, 0), (.260, 1.2948, 0), (.300, 1.2918, 0), (.340, 1.2874, 0))),
     # the back of the arm hanging down, from the side: from under the shoulder's muscle to the elbow
     ('arm', (.530, .848, 0), (0, 0, -1), (0, 0, 1), .030, ((.172, .0450, 0), (.195, .0433, .015), (.220, .0410, .016), (.240, .0378, .015), (.260, .0351, .0155), (.280, .0332, .0160), (.300, .0333, .0165), (.320, .0354, .0175), (.340, .0397, .0190), (.352, .0402, .0150), (.362, .0404, 0))),
+    # the outer side of the arm, from behind: no shade; the last, as both hold a few degrees of the arm
+    ('arm', (0, 0, 1), (-.530, -.848, 0), (0, 1, 0), .034, ((.155, 1.3020, 0), (.180, 1.3005, 0), (.220, 1.2977, 0), (.260, 1.2948, 0), (.300, 1.2918, 0), (.340, 1.2874, 0))),
 )
 
 

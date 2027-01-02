@@ -38,11 +38,11 @@ OF_HANDS = 10        # added to the places in the picture that are her own hands
 SOLE = .019          # metres from the floor to a bare foot inside the boot
 FOOT_LONG, FOOT_WIDE = 1.06, 1.06
 # Height: (half the width, front, back) of the trunk in millimetres: the drawing's widths, kept inside today's clothes.
-TRUNK = {.79: (168, -93, 107), .815: (167, -94, 116), .84: (166, -96, 117), .87: (161, -93, 114), .90: (151, -98, 97), .93: (139, -108, 80), .96: (128, -115, 62), .99: (117, -122, 60),
+TRUNK = {.79: (168, -93, 101.5), .815: (167, -94, 111.5), .84: (166, -96, 116), .87: (161, -93, 114), .90: (151, -98, 97), .93: (139, -108, 80), .96: (128, -115, 62), .99: (117, -122, 60),
          1.02: (113, -128, 56), 1.05: (113, -132, 51), 1.08: (114, -137, 48), 1.11: (117, -144, 50), 1.14: (125, -153, 59), 1.17: (133, -158, 68), 1.20: (140, -147, 76), 1.23: (146, -115, 79), 1.26: (150, -87, 78)}
 # Height: (the middle from the body's, width, front, back) of a leg in millimetres.
 LEG = {.14: (73, 64, -6, 71), .19: (77, 70, -6, 75), .24: (82, 84, -10, 86), .29: (85, 100, -13, 96), .34: (87, 105, -15, 102), .39: (86, 106, -18, 100), .44: (81, 103, -22, 91),
-       .49: (80, 101, -37, 79), .54: (80, 106, -50, 75), .59: (84, 118, -63, 73), .64: (88, 131, -78, 76), .69: (90, 143, -90, 81), .74: (91, 150, -93, 85), .765: (90, 154, -92, 94), .79: (90, 158, -93, 107)}
+       .49: (80, 101, -37, 79), .54: (80, 106, -50, 75), .59: (84, 118, -63, 73), .64: (88, 131, -78, 76), .69: (90, 143, -90, 81), .74: (91, 150, -93, 85), .765: (90, 154, -92, 89.5), .79: (90, 158, -93, 101.5)}
 # Height: how much less the back (and by `AHEAD` of it the front) stands out at the sides: the seat is round, not as wide as the hips.
 SIDES = {.745: 0, .79: 10, .815: 15, .845: 17, .87: 13, .90: 6, .93: 0}
 AHEAD = .35
@@ -473,9 +473,11 @@ def patched(figure, body, film=paint.film):
     at = np.zeros((len(baselayer.COLOURS) + 1, 2))
     for k, colour in enumerate(baselayer.COLOURS):
         left, top = x + size * (k % 2), y + size * (k // 2)
-        a[top:top + size, left:left + size] = (*film(np.array([colour], np.uint8))[0], 255)
+        a[top:top + size, left:left + size] = np.concatenate([film(baselayer.patch(colour, k + 1)), np.full((size, size, 1), 255, np.uint8)], 2)
         at[k + 1] = (left + size / 2) / a.shape[1], (top + size / 2) / a.shape[0]
-    layer.uv = at[layer.uv[:, 0].round().astype(int)]
+    kind = layer.uv[:, 0].round().astype(int)
+    layer.uv = at[kind]
+    layer.uv[:, 0] += (kind == baselayer.NAVY) * (baselayer.along(layer.p) - .5) * size / a.shape[1]
     layer.name, layer.image = REST, Image.fromarray(a, 'RGBA')
     for q in rest:
         q.image = layer.image

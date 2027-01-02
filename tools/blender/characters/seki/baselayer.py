@@ -10,6 +10,10 @@ from shape import soft
 PLUM, NAVY, BLACK = range(1, 4)
 COLOURS = (74, 40, 70), (46, 56, 84), (36, 35, 40)
 PATCH = 24  # pixels a side
+# The navy's patch runs from a darker to a lighter one, so what is round behind has the sheet's calm light: the middle of each side lighter, towards the edges darker, no lines.
+RAMP, RIM = (.78, 1.10), 4   # the two ends by the colour, and the pixels at each end that are all one
+LIGHTER, DARKER = 1.08, .84
+ROUND_AT, ROUND_BY = (.070, .868), (.088, .078)   # the lighter place: to the side and up, half its size
 
 # (to the side, height). The lower part: its top edge, the openings of the legs, the strap over the hip with its bend by the belt.
 TOP_FRONT, TOP_BACK = ((0, .873), (.052, .873), (.060, .875), (.100, .889), (.130, .901), (.150, .906), (.170, .915)), ((0, .922), (.120, .922), (.170, .915))
@@ -25,6 +29,25 @@ HIGH_FRONT, HIGH_BACK = ((0, 1.147), (.022, 1.147), (.032, 1.120), (.100, 1.118)
 STRAP_FRONT, STRAP_BACK = ((.098, 1.221), (.077, 1.340)), ((.077, 1.340), (.051, 1.192), (.0975, 1.092))
 STRAP_HALF = .0068
 ROUND = .055  # metres ahead of the middle where the front's measure begins to run round the side
+
+
+def tone(p):
+    """What the navy is multiplied by at every place: the lower part behind is shaded, the rest is its one colour."""
+    far = np.hypot((np.abs(p[:, 0]) - ROUND_AT[0]) / ROUND_BY[0], (p[:, 1] - ROUND_AT[1]) / ROUND_BY[1])
+    behind = soft(p[:, 2], .0, .03) * soft(-p[:, 1], -.99, -.96)
+    return 1 + behind * (LIGHTER - (LIGHTER - DARKER) * soft(far, .25, 1.25) - 1)
+
+
+def patch(colour, k):
+    """The pixels of a colour's patch."""
+    share = ((np.arange(PATCH) - RIM + .5) / (PATCH - 2 * RIM)).clip(0, 1)
+    row = np.array(colour) * (RAMP[0] + (RAMP[1] - RAMP[0]) * share[:, None] if k == NAVY else np.ones((PATCH, 1)))
+    return np.repeat(row[None].round().astype(np.uint8), PATCH, 0)
+
+
+def along(p):
+    """How far along the navy's patch every place takes its colour, 0 to 1."""
+    return (RIM + (PATCH - 2 * RIM) * ((tone(p) - RAMP[0]) / (RAMP[1] - RAMP[0])).clip(0, 1)) / PATCH
 
 
 def _curve(points):
