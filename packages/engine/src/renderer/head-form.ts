@@ -119,7 +119,13 @@ export const neckNormals = (at: ArrayLike<number>, faces: ArrayLike<number>, own
 /** Gives the heads of a character's file the egg's normals; a file without a VRoid head keeps its own. */
 export const roundHeads = (container: AssetContainer): void => {
   const face: AbstractMesh[] = [], hair: AbstractMesh[] = [], mouth: AbstractMesh[] = [], glass: AbstractMesh[] = [], body: AbstractMesh[] = [], head: AbstractMesh[] = [];
-  const data = (m: AbstractMesh): { at: ArrayLike<number>; faces: ArrayLike<number> } => ({ at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] });
+  type Data = { readonly at: ArrayLike<number>; readonly faces: ArrayLike<number> };
+  const known = new Map<AbstractMesh, Data>();
+  const data = (m: AbstractMesh): Data => {
+    const d = known.get(m) ?? { at: m.getVerticesData(VertexBuffer.PositionKind) ?? [], faces: m.getIndices() ?? [] };
+    known.set(m, d);
+    return d;
+  };
   const span = (m: AbstractMesh): number => {
     let [low, top] = [Infinity, -Infinity];
     const { at, faces } = data(m);
@@ -153,6 +159,15 @@ export const roundHeads = (container: AssetContainer): void => {
   }
   if (face.length === 0 || hair.length === 0) return;
   const form = headForm(face.map(data), mean(face) > mean(hair) ? 1 : -1);
-  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) for (const m of list) give(m, (own) => headNormals(data(m).at, own, form, part));
+  // VRoid cuts a hairstyle into dozens of parts over the same corners: the egg's normals there are worked out once.
+  for (const [list, part] of [[face, "face"], [mouth, "face"], [hair, "hair"]] as const) {
+    const done = new Map<unknown, Float32Array>();
+    for (const m of list) give(m, (own) => {
+      const corners = m.getVertexBuffer(VertexBuffer.PositionKind)?.getData() ?? m;
+      const normals = done.get(corners) ?? headNormals(data(m).at, own, form, part);
+      done.set(corners, normals);
+      return normals;
+    });
+  }
   for (const m of glass) give(m, (own) => flattenSheets(data(m).at, data(m).faces, own, headNormals(data(m).at, own, form, "face")));
 };

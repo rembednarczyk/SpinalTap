@@ -101,7 +101,9 @@ describe("the maps of shade", () => {
     const container = await LoadAssetContainerAsync(readModelFile("kaito.vrm"), scene, { pluginExtension: ".glb" });
     convertModelMaterials(container, new ToonMaterials(scene), "importedCharacter", false);
     const maps = [...new Set(container.meshes.flatMap((m) => (m.material as unknown as { _textures?: Record<string, BaseTexture> } | null)?._textures?.sheetSampler ?? []))];
-    expect(maps.length).toBeGreaterThan(0);
+    // One for the face and one for the neck, whatever the parts VRoid cuts them in; every part reads its material's.
+    expect(maps.map((t) => t.getSize().width).sort()).toEqual([1024, 512]);
+    expect(container.textures.filter((t) => t.getSize().width > 0 && maps.includes(t)).length).toBe(2);
     expect(maps.every((t) => scene.textures.includes(t))).toBe(true);
     container.dispose();
     expect(maps.filter((t) => scene.textures.includes(t))).toEqual([]);
