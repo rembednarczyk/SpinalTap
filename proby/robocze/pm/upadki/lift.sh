@@ -1,0 +1,2 @@
+K=/tmp/claude-0/s/999399459739/scratchpad/pm/upadki; cd /home/user/SpinalTap/.claude/worktrees/upadki; rm -f $K/lift3.txt
+LYING_LOG=$K/lift3.txt LYING_LIFT=write VITEST_MAX_WORKERS=2 timeout 135 /home/user/bin/seki-heavy pnpm exec vitest run packages/engine/test/lying-skin.test.ts -t "writes the lifts" > $K/skin.log 2>&1; python3 $K/scal.py; awk '$2~/headBack|side|crouch/ && ($3<-28||$4>35)' $K/lift3.txt

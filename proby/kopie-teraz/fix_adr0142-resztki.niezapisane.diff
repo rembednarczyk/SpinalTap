@@ -1,227 +1,105 @@
-diff --git a/packages/engine/src/npr/figure-neon.ts b/packages/engine/src/npr/figure-neon.ts
-index 4657483f3..7a9137802 100644
---- a/packages/engine/src/npr/figure-neon.ts
-+++ b/packages/engine/src/npr/figure-neon.ts
-@@ -196,7 +196,7 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
-   lit = mix(lit, figureNeonLit(lit, figureNeonHue), figureNeonPatch(n, -figureNeonSide.x, mix(${f(L.sheet.skin.from)}, ${f(L.sheet.face.from)} + later, face)) * sheetSkin * ${f(L.sheet.skin.side)});
-   // An eye is no edge: the white stays white.
-   if (sheetKind.x < -0.5) return mix(color, lit, s);
--  float hair = (1.0 - sheetSkin) * step(sheetKind.y, 0.0);
-+  float hair = sheetHair;
-   float from = mix(mix(${pair(L.sheet.side.from)}, sheetSkin), ${f(L.sheet.face.from)} + later, face);
-   lit = mix(lit, figureNeonLit(lit, figureNeonSide.yzw / max(most2, 0.001)), figureNeonPatch(n, figureNeonSide.x, from) * most2 * held * ${f(L.sheet.side.share)} * mix(mix(${f(L.sheet.side.cloth)}, ${f(L.sheet.side.hair)}, hair), 1.0, sheetSkin));
- #endif
-@@ -219,13 +219,17 @@ vec3 figureNeon(vec3 color, vec3 cloth, vec3 paint, vec3 n, float toEye, float d
- #ifdef SHEET
-   // Cloth folds into hollows; skin and light hair keep the sign's light on every edge.
-   edge += ${f(L.sheet.hair)} * hair;
--  whole *= mix(outerEdge(n, normalize(cameraPosition - vWorldPos), away), 1.0, max(pale, hair)) * own;
-+  vec3 v = normalize(cameraPosition - vWorldPos);
-+  whole *= mix(outerEdge(n, v, away), 1.0, pale * (1.0 - hair)) * own * mix(1.0, hairEdgeAt(n, v), hair);
- #endif
- #endif
-   // A pixel soft from afar, or a rim a pixel wide would flicker with the hair.
-   float rim = smoothstep(edge.x - ${f(L.rim.soft)} * px * away, edge.y + ${f(L.rim.soft)} * px * away + 0.001, 1.0 - toEye) * step(${f(DUSK_LOOK.rim.back)}, toEye) * whole;
-   // Made up to the brightness of a light cloth and over it, before what passes white is cut: a strong pink or red may still end a tenth darker than the cloth.
-   vec3 light = figureNeonHue * max(mix(${pair(L.rim.light)}, smoothstep(${pair(L.rim.toward)}, toward)), dot(cloth, eye) * ${f(L.rim.gain)} / max(dot(figureNeonHue, eye), 0.35));
-+#ifdef SHEET
-+  light = mix(light, hairGlow(lit), hair);
-+#endif
-   return mix(color, mix(lit, min(light, vec3(1.0)), rim * held * ${f(L.rim.share)}), s);
- }
- #endif
-diff --git a/packages/engine/src/npr/outline.ts b/packages/engine/src/npr/outline.ts
-index 29e69aa70..e1fca1948 100644
---- a/packages/engine/src/npr/outline.ts
-+++ b/packages/engine/src/npr/outline.ts
-@@ -27,6 +27,8 @@ export const SHEET_OUTLINE_WIDTH = 0.003;
- export const SHEET_HAIR_WIDTH = 0.0035;
- /** How far behind its own place that line lies (m): farther than any skin of the head is under its hair, where the inside of a lock standing off it filled the gap with black. */
- const HAIR_BEHIND = 0.15;
-+/** The same of the skin's line: round the skull it showed through the cracks between the locks, a ring of dots in white hair. Less than an arm is before its body, which keeps its line there. */
-+const SKIN_BEHIND = 0.03;
- /** The steps of the depth buffer from the eye to the far plane. */
- const DEPTH_STEPS = 2 ** 24;
+diff --git a/packages/engine/test/sheet-ink.test.ts b/packages/engine/test/sheet-ink.test.ts
+index 43b01b8a1..6a05eb390 100644
+--- a/packages/engine/test/sheet-ink.test.ts
++++ b/packages/engine/test/sheet-ink.test.ts
+@@ -49,6 +49,11 @@ describe("hair over a face", () => {
+   it("has a line on the skin beside it, up to 5 cm off it and none from 8 on", () => {
+     expect([0.0035, 0.0065, 0.045, 0.085].map((drop) => line(lock(drop)))).toEqual([0, 1, 1, 0]);
+   });
++  it("of light hair, from a brightness of 0.35 to 0.5, is three tenths as strong: whole, the tips of a white fringe were black teeth", () => {
++    const over = (v: number) => line((x) => (x <= 0 ? { d: 1.5, c: SKIN } : { d: 1.48, c: [v, v, v] }));
++    expect([0.34, 0.51, 0.95].map((v) => Math.round(over(v) * 100) / 100)).toEqual([1, 0.3, 0.3]);
++    expect(over(0.425)).toBeCloseTo(0.65, 2);
++  });
+   it("only on what is warm as skin is, and not under a gleam", () => {
+     expect(line(lock(0.02, [0.5, 0.5, 0.5]))).toBe(0);
+     expect(line((x) => (x <= 0 ? { d: 1.5, c: SKIN } : { d: 1.48, c: HAIR, mark: INK_MARK.gleam }))).toBe(0);
+@@ -67,7 +72,7 @@ describe("a crease", () => {
+     expect([line(strip(1)), line(strip(5)), line(strip(1, 8))]).toEqual([0, 1, 1]);
+     // Nor of a slit in a cloth or between two locks, which a line on both sides filled with black.
+     const slit = (wide: number, d = 1.5) => (x: number): Spot => ({ d: x > 0 && x <= wide ? d * 1.2 : d, c: SHIRT });
+-    expect([line(slit(2)), line(slit(5)), line(slit(2, 8))]).toEqual([0, 1, 1]);
++    expect([line(slit(2)), line(slit(4)), line(slit(5)), line(slit(2, 8))]).toEqual([0, 0, 1, 1]);
+   });
+   it("is none on the gleam of a pair of glasses, nor an outline", () => {
+     expect(line((x) => ({ ...crease(1.5, SHIRT)(x), mark: INK_MARK.gleam }))).toBe(0);
+diff --git a/packages/engine/test/sheet-outline.test.ts b/packages/engine/test/sheet-outline.test.ts
+index d1bd0a70b..54450b1d4 100644
+--- a/packages/engine/test/sheet-outline.test.ts
++++ b/packages/engine/test/sheet-outline.test.ts
+@@ -40,7 +40,7 @@ describe("the lines that lie behind", () => {
+   });
  
-@@ -53,6 +55,7 @@ const isEye = (d: Drawn): boolean => ["eye", "mouth"].includes(d?.toonSource?.so
- const isGlass = (d: Drawn): boolean => d?.toonSource?.source?.tone === "glass" && !isWorn(d.toonSource.preset);
- /** The locks; not the brows and the lashes, whose tone is the hair's. */
- const isHair = (d: Drawn): boolean => d?.toonSource?.source?.part === "hair";
-+const isSkin = (d: Drawn): boolean => d?.toonSource?.source?.part === "skin";
- 
- export const outlineModelMeshes = (meshes: readonly AbstractMesh[], enabled: boolean, width = IMPORTED_OUTLINE_WIDTH): void => {
-   for (const m of meshes) {
-@@ -121,7 +124,8 @@ export const drawSheetLinesBehind = (scene: Scene, inked = true): void => {
-     if (useOverlay || !material || !isSheetWidth(width)) return whole(subMesh, batch, useOverlay, pass);
-     const clockwise = (material._getEffectiveOrientation(mesh as Mesh) === Material.ClockWiseSideOrientation) !== mesh._getWorldMatrixDeterminant() < 0;
-     const hair = width === SHEET_HAIR_WIDTH, camera = scene.activeCamera;
--    const d = camera && width !== SHEET_OUTLINE_WIDTH ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
-+    const behind = hair ? HAIR_BEHIND : width === SHEET_GLASS_WIDTH ? GLASS.behind : isSkin(mesh.metadata as Drawn) ? SKIN_BEHIND : 0;
-+    const d = camera && behind > 0 ? Math.max(camera.minZ, Vector3.Distance(camera.globalPosition, mesh.getBoundingInfo().boundingSphere.centerWorld)) : 1;
-     const wide = shareOf(mesh, scene, inked) * (width === SHEET_GLASS_WIDTH ? glassWidth(d, camera ? camera.getProjectionMatrix().m[5]! : 1) : width);
-     if (wide === 0) return;
-     mesh.outlineWidth = wide;
-@@ -129,7 +133,7 @@ export const drawSheetLinesBehind = (scene: Scene, inked = true): void => {
-     engine.setState(!hair, 0, false, clockwise, false);
-     // The renderer sets its own offset before it draws, so one given with the state above is lost.
-     const { zOffset, zOffsetUnits } = lines;
--    if (width !== SHEET_OUTLINE_WIDTH) [lines.zOffset, lines.zOffsetUnits] = [0, -stepsBehind(hair ? HAIR_BEHIND : GLASS.behind, d, camera?.minZ ?? 1)];
-+    if (behind > 0) [lines.zOffset, lines.zOffsetUnits] = [0, -stepsBehind(behind, d, camera?.minZ ?? 1)];
-     whole(subMesh, batch, useOverlay, pass);
-     [lines.zOffset, lines.zOffsetUnits] = [zOffset, zOffsetUnits];
-     mesh.outlineWidth = width;
-diff --git a/packages/engine/src/npr/painted-ink.ts b/packages/engine/src/npr/painted-ink.ts
-index dc9903c65..69df81ce2 100644
---- a/packages/engine/src/npr/painted-ink.ts
-+++ b/packages/engine/src/npr/painted-ink.ts
-@@ -86,8 +86,8 @@ export const INK = {
-   face: [0.005, 0.04],
-   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
-   figure: [40, 75],
--  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are; `lock`: the most that hair stands off the face under it (m, from, to). */
--  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2], lock: [0.05, 0.08] },
-+  /** A character's cloth over its skin on the sheet shading (ADR-0142): from which drop in depth on the edge has a line (m), to how far off, and how unlike the colours of its two sides are; `lock`: the most that hair stands off the face under it (m, from, to); light hair, from which brightness on, has so much of that line (`over`), or the tips of a white fringe are black teeth. */
-+  hem: { drop: [0.004, 0.006], to: [2.5, 4], unlike: [0.12, 0.2], lock: [0.05, 0.08], light: [0.35, 0.5], over: 0.3 },
-   /** What a line within a character's skin loses on the sheet shading, and from how far off (m). */
-   bare: { less: 0.6, from: [2, 2.8] },
-   /** What the haze takes of a line's strength where it is thickest. */
-@@ -292,7 +292,7 @@ vec4 figureLine(vec3 n, float d, float alpha) {
-       float drop = d - lock - max(lock - depthAt(vUV + to * 2.0), 0.0);
-       if (lock <= 0.0 || drop < ${f(INK.hem.drop[0])} || inkTurn(n, vUV + to) > 0.5 || inkGleam(markAt(vUV + to)) > 0.5) continue;
-       vec3 a = sceneAt(vUV - to), b = sceneAt(vUV + to * 2.0);
--      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(${f(INK.hem.lock[0])}, ${f(INK.hem.lock[1])}, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(0.03, 0.08, a.r - a.g) * (1.0 - smoothstep(0.03, 0.08, b.r - b.g)));
-+      crease = max(crease, smoothstep(${f(INK.hem.drop[0])}, ${f(INK.hem.drop[1])}, drop) * (1.0 - smoothstep(${f(INK.hem.lock[0])}, ${f(INK.hem.lock[1])}, drop)) * near1 * smoothstep(0.1, 0.18, min(dot(a, eye), dot(b, eye))) * smoothstep(0.03, 0.08, a.r - a.g) * (1.0 - smoothstep(0.03, 0.08, b.r - b.g)) * (1.0 - ${f(1 - INK.hem.over)} * smoothstep(${f(INK.hem.light[0])}, ${f(INK.hem.light[1])}, dot(b, eye))));
+   /** What the outline renderer was told when it drew a box whose line is this wide, `d` metres from the eye, and what was left after. */
+-  const drawn = (width: number, d = 2) => {
++  const drawn = (width: number, part = "", d = 2) => {
+     const scene = new Scene(new NullEngine());
+     const camera = new FreeCamera("eye", new Vector3(0, 0, -d), scene);
+     camera.minZ = 0.1;
+@@ -49,6 +49,7 @@ describe("the lines that lie behind", () => {
+     const box: Mesh = MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
+     box.material = new StandardMaterial("m", scene);
+     box.outlineWidth = width;
++    if (part) box.metadata = { toonSource: { preset: "importedCoat", source: { part } } };
+     box.computeWorldMatrix(true);
+     const lines = scene.getOutlineRenderer(), engine = scene.getEngine(), before = [lines.zOffset, lines.zOffsetUnits];
+     const seen: { units: number; width: number; states: unknown[][] }[] = [];
+@@ -68,11 +69,13 @@ describe("the lines that lie behind", () => {
      }
-   }
- #endif
-diff --git a/packages/engine/src/npr/sheet-tones.ts b/packages/engine/src/npr/sheet-tones.ts
-index 794b1f8f5..86fc23229 100644
---- a/packages/engine/src/npr/sheet-tones.ts
-+++ b/packages/engine/src/npr/sheet-tones.ts
-@@ -9,6 +9,8 @@ export const SHEET = "SHEET";
- export const SHEET_MAP = "SHEET_MAP";
- /** The mesh has its colours on the vertices, skin and cloth on one material: the tone is told from the colour. */
- export const SHEET_VERTEX_TONE = "SHEET_VERTEX_TONE";
-+/** The vertex alpha of hair on such a mesh: whatever else reads it takes over 0.75 for plain paint. */
-+export const CROWD_HAIR = 0.9;
+   });
  
- export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetFilm", "sheetKind"] as const;
- export const SHEET_SAMPLER = "sheetSampler";
-diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
-index fccaae019..1ab7d6289 100644
---- a/packages/engine/src/npr/toon-shader-light.ts
-+++ b/packages/engine/src/npr/toon-shader-light.ts
-@@ -3,7 +3,7 @@
-  * what the shading of the characters changes stands here, the city's own light in `dusk-look.ts` and `neon-*.ts`.
-  */
- import { DUSK_LOOK } from "./dusk-look";
--import { SHEET_FILM, SHEET_TONES } from "./sheet-tones";
-+import { CROWD_HAIR, SHEET_FILM, SHEET_TONES } from "./sheet-tones";
+-  it("are 15 cm behind round the hair, 3 mm round glasses, and where they are round the rest", () => {
++  it("are 15 cm behind round the hair, 3 mm round glasses, 3 cm round the skin and where they are round the rest", () => {
+     expect(drawn(SHEET_HAIR_WIDTH).units).toBeCloseTo(-stepsBehind(0.15, 2, 0.1), 0);
+     expect(drawn(SHEET_GLASS_WIDTH).units).toBeCloseTo(-stepsBehind(0.003, 2, 0.1), 0);
+     const body = drawn(SHEET_OUTLINE_WIDTH);
+     expect(body.units).toBe(body.before);
++    expect(drawn(SHEET_OUTLINE_WIDTH, "skin").units).toBeCloseTo(-stepsBehind(0.03, 2, 0.1), 0);
++    expect(drawn(SHEET_OUTLINE_WIDTH, "torso").units).toBe(body.before);
+   });
  
- /** The numbers of the sheet shading (ADR-0142). */
- export const SHEET_LOOK = {
-@@ -51,7 +51,7 @@ export const SHEET_LOOK = {
-    */
-   hair: { bright: 2, deep: 0.03 },
-   /** It is none on an edge where the surface turns so fast that the light would be under two pixels wide (the turn in a pixel, from, to): a row of dots. */
--  narrow: [0.2, 0.35],
-+  narrow: [0.12, 0.2],
- } as const;
- 
- const S = SHEET_LOOK;
-@@ -82,6 +82,8 @@ uniform float sheetFilm;
- uniform vec2 sheetKind;
- /** How much of skin a point is (the crowd's by its colour). */
- float sheetSkin = 0.0;
-+/** 1 on hair. */
-+float sheetHair = 0.0;
- #ifndef INSTANCES
- /** Its place in the world is the figure's. */
- uniform mat4 world;
-@@ -103,6 +105,21 @@ float outerEdge(vec3 n, vec3 v, float away) {
-   float d = length(cameraPosition - vWorldPos), facing = dot(n, v);
-   return outerEdgeOf(dFdx(vWorldPos), dFdy(vWorldPos), vec2(dFdx(d), dFdy(d)), vec2(dFdx(facing), dFdy(facing)), n, v, away);
- }
-+/** Hair in a light on its edge: its own colour, so many times as bright at most. */
-+vec3 hairGlow(vec3 hair) {
-+  return hair * min(${f(S.hair.bright)}, 1.0 / max(max(hair.r, hair.g), max(hair.b, 0.01)));
-+}
-+/** How much of that light is so far (m) from the edge, the surface turning so much in a pixel. */
-+float hairEdge(float toEdge, float turn) {
-+  return (1.0 - smoothstep(0.0, ${f(S.hair.deep)}, toEdge)) * (1.0 - smoothstep(${pair(S.narrow)}, turn));
-+}
-+/** The same at a pixel, for the lights of the night. */
-+float hairEdgeAt(vec3 n, vec3 v) {
-+  float facing = dot(n, v);
-+  vec3 right = dFdx(vWorldPos);
-+  float turn = length(vec2(dFdx(facing), dFdy(facing)));
-+  return hairEdge(max(facing, 0.0) * length(right - v * dot(right, v)) / max(turn, 1e-5), turn);
-+}
- vec3 sheetPainted(vec3 c) {
-   c = mix(c, mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c)), sheetGamma);
-   // Every other file's paint is as it is, spared the curve's price.
-@@ -211,10 +228,13 @@ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
-   // Under white with most of its hue, a lamp's more than the sky's; the shade is a share of it. The city's shadow is taken after, or the exposure would paint it out.
-   float peak = max(max(lit.r, max(lit.g, lit.b)), 0.001);
-   sheetSkin = max(sheetKind.x, 0.0);
-+  sheetHair = abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ? 0.0 : 1.0;
- #ifdef SHEET_VERTEX_TONE
-   // Skin and cloth on one material: skin is what is painted warm, not dark and not too clear.
-   float warm = smoothstep(0.05, 0.09, albedo.r - albedo.g) * smoothstep(0.02, 0.05, albedo.g - albedo.b) * smoothstep(0.3, 0.38, albedo.r) * (1.0 - smoothstep(0.55, 0.65, 1.0 - albedo.b / max(albedo.r, 0.01)));
-   sheetSkin = warm;
-+  // The crowd's hair says so itself (crowd-puppet.ts).
-+  sheetHair = step(${f(CROWD_HAIR - 0.05)}, vColor.a) * (1.0 - step(${f(CROWD_HAIR + 0.05)}, vColor.a));
- #endif
-   float seen = dot(albedo, vec3(0.299, 0.587, 0.114));
-   float drawn = 1.0;
-@@ -264,19 +284,19 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
-   if (fres > 0.6) {
-     float toEdge = max(facing, 0.0) * length(right1 - v * dot(right1, v)) / max(length(bend1), 1e-5);
-     float line = outerEdgeOf(right1, down1, deeper1, bend1, n, v, 0.0) * (1.0 - smoothstep(0.012, 0.026, toEdge));
--    line *= 1.0 - smoothstep(${pair(S.narrow)}, length(bend1));
--    float most = max(max(albedo.r, albedo.g), max(albedo.b, 0.01));
--    float hair = abs(sheetKind.x) + abs(sheetKind.y) > 0.0 ? 0.0 : 1.0;
--    line *= 1.0 - hair * smoothstep(0.0, ${f(S.hair.deep)}, toEdge);
--    float back = smoothstep(0.6, mix(0.63, 0.9, hair), fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
-+    line *= mix(1.0 - smoothstep(${pair(S.narrow)}, length(bend1)), hairEdge(toEdge, length(bend1)), sheetHair);
-+    float back = smoothstep(0.6, mix(0.63, 0.9, sheetHair), fres) * line * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eyeWay * 0.62 - sideWay * 0.7)));
- #ifdef DUSK
-     back *= 1.0 - duskNow.x;
- #endif
--    vec3 glow = albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7 * mix(vec3(1.0), albedo / most * min(1.0, ${f(S.hair.bright)} * most), hair);
-+    vec3 glow = albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7 * mix(vec3(1.0), hairGlow(albedo), sheetHair);
-     color = mix(color, glow * max(lit.r, lit.b), back * ${f(S.back)} * sheetEdge * step(0.01, rimStrength));
-   }
- #ifdef DUSK
--  color = mix(color, duskRim(color, rimTint.rgb, dot(n, v), dist), sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)));
-+  vec3 night = duskRim(color, rimTint.rgb, dot(n, v), dist);
-+  // On hair no hue of another: the tint lay on brown hair as a grey stripe.
-+  night = mix(night, min(night, hairGlow(color)), sheetHair);
-+  color = mix(color, night, sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)) * mix(1.0, hairEdgeAt(n, v), sheetHair));
- #endif
- #else
- #ifdef DUSK
-diff --git a/packages/engine/src/renderer/crowd-puppet.ts b/packages/engine/src/renderer/crowd-puppet.ts
-index c1bfc899c..eb7799d43 100644
---- a/packages/engine/src/renderer/crowd-puppet.ts
-+++ b/packages/engine/src/renderer/crowd-puppet.ts
-@@ -1,8 +1,9 @@
-+import { CROWD_HAIR } from "../npr/sheet-tones";
- import type { CrowdLook } from "./crowd-look";
- 
- /**
-  * The resident's figure (ADR-0041): a low-poly body in eleven rigid parts, each in the frame of
-- * its joint, with a colour and a paint flag per vertex (1 painted, 0 self-lit, as the dressing).
-+ * its joint, with a colour and a paint flag per vertex (1 painted, 0 self-lit, as the dressing, and `CROWD_HAIR` painted hair).
-  * Pure data, no Babylon: `CrowdViews` poses the parts each frame and bakes every resident into
-  * one mesh. Built once per look.
-  */
-@@ -254,7 +255,7 @@ const torso = (f: FigureBuilder, d: PuppetDims, look: CrowdLook, s: number): voi
- 
- const head = (f: FigureBuilder, look: CrowdLook, s: number): void => {
-   const skin = rgba(look.colors.skin);
--  const hair = rgba(look.colors.hair);
-+  const hair = rgba(look.colors.hair, CROWD_HAIR);
-   const eyes = rgba("#14161c");
-   f.taper(PART.head, skin, -0.02, 0.08 * s, 0.08 * s, 0.07 * s, 0.07 * s, 0.07 * s);
-   const c: V3 = [0, 0.15 * s, 0.01];
+   it("leave every other line to the renderer as it was", () => {
+diff --git a/packages/engine/test/toon-pixel.ts b/packages/engine/test/toon-pixel.ts
+index 8af0feebd..816d4dd27 100644
+--- a/packages/engine/test/toon-pixel.ts
++++ b/packages/engine/test/toon-pixel.ts
+@@ -21,6 +21,10 @@ export interface ToonPixel {
+   readonly drawn?: number;
+   /** How much a varying changes from pixel to pixel; 0 without it. */
+   readonly fwidth?: number;
++  /** What a value changes by from pixel to pixel, to the right and down; nothing without it. */
++  readonly slope?: (v: Value, down: boolean) => Value;
++  /** The surface's far side. */
++  readonly back?: boolean;
+   /** What the neons' light in the air (`neon-field.ts`) holds at a place of its texture, wherever it is looked at; none without it. */
+   readonly air?: (at: readonly number[]) => readonly number[];
+   /** What the mist's own grid (`neonMist`) holds at a place of its texture; none without it. */
+@@ -51,6 +55,7 @@ let wear: NonNullable<ToonPixel["wear"]> = [0.5, 0.5, 0, 0];
+ let probe: readonly number[] = [0, 0, 0];
+ let pattern: NonNullable<ToonPixel["pattern"]> = () => [0.5, 0.5];
+ let width = 0;
++let slope: ToonPixel["slope"];
+ let [texel, drawn]: [readonly number[], number] = [[0.5, 0.5, 0.5, 1], 128];
+ const dark = (): number[] => [0, 0, 0, 0];
+ let air: NonNullable<ToonPixel["air"]> = dark;
+@@ -72,17 +77,18 @@ export const toonCost = (p: ToonPixel): { readonly color: number[]; readonly ops
+ /** The colour and the alpha `main` leaves. */
+ export const toonPixel = (p: ToonPixel, cost: Tally | null = null): number[] => {
+   const key = `${cost ? "counted " : ""}${p.defines.join(" ")}`;
+-  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureLod: () => dark(), textureCube: () => [...probe, 1], detailTex: () => [0.5, 0.5, 0.5, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : sampler === SHADES ? [drawn / 255, 0, 0, 1] : [...texel]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) }, cost);
++  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { texture: (sampler, at) => [...(sampler === MIST ? mist : air)(at as number[])], textureLod: () => dark(), textureCube: () => [...probe, 1], detailTex: () => [0.5, 0.5, 0.5, 1], textureGrad: (sampler, at) => (sampler === MURAL ? [...picture(at as number[])] : [...wear]), texture2D: (sampler, uv) => (sampler === WEAR ? [...wear] : sampler === STREET ? [...street(uv as number[])] : sampler === 7 ? patterned(uv) : sampler === SHADES ? [drawn / 255, 0, 0, 1] : [...texel]), dFdx: (v) => (slope ? slope(v, false) : flat(v)), dFdy: (v) => (slope ? slope(v, true) : flat(v)), fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) }, cost);
+   programs.set(key, program);
+   probe = p.probe ?? [0, 0, 0];
+   pattern = p.pattern ?? (() => [0.5, 0.5]);
+   wear = p.wear ?? [0.5, 0.5, 0, 0];
+   width = p.fwidth ?? 0;
++  slope = p.slope;
+   [texel, drawn] = [p.texel ?? [0.5, 0.5, 0.5, 1], p.drawn ?? 128];
+   air = p.air ?? dark;
+   mist = p.mist ?? dark;
+   street = p.street ?? dark;
+   picture = p.picture ?? dark;
+-  const globals = structuredClone({ ...PLAIN, ...p.with }) as Record<string, Value>;
++  const globals = structuredClone({ ...PLAIN, ...(p.back === undefined ? {} : { gl_FrontFacing: !p.back }), ...p.with }) as Record<string, Value>;
+   return program.call("main", [], globals).out["gl_FragColor"] as number[];
+ };

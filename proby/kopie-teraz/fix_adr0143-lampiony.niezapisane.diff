@@ -80,18 +80,20 @@ index 8a2850fff..8ed38294c 100644
  `;
  
 diff --git a/packages/engine/src/renderer/mapcity/lantern-lines.ts b/packages/engine/src/renderer/mapcity/lantern-lines.ts
-index d7795dc8b..e40422bdb 100644
+index d7795dc8b..c211a2509 100644
 --- a/packages/engine/src/renderer/mapcity/lantern-lines.ts
 +++ b/packages/engine/src/renderer/mapcity/lantern-lines.ts
-@@ -58,7 +58,7 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
+@@ -58,8 +58,8 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
      [288.32, 8.76, -67, 296.43, 8.7, -91.87, 2, -104.6, 77.9],
    ] },
    { x: 296, cables: [
 -    [296.77, 7.08, -69.35, 295.94, 5.5, -91.77, 0, -105.9, 77.9, 1.575],
-+    [297.35, 7.2, -69.51, 296.14, 5.5, -91.81, 0, -105.9, 77.9, 2.0],
-     [297.01, 7.48, -69.42, 299.37, 5.91, -92.5, 3, -105.9, 77.9],
+-    [297.01, 7.48, -69.42, 299.37, 5.91, -92.5, 3, -105.9, 77.9],
++    [297.47, 7.07, -69.55, 296.0, 5.5, -91.78, 0, -105.9, 77.9, 2],
++    [297.22, 7.65, -69.48, 299.37, 5.91, -92.5, 3, -105.9, 77.9],
      [299.65, 7.86, -70.17, 304.01, 6.84, -93.5, 2, -105.9, 77.9],
    ] },
+   { x: 304, cables: [
 @@ -82,7 +82,7 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
      [323.18, 5.8, -72.5, 331.15, 6.77, -95.32, null, -90, 80.2],
    ] },
@@ -115,7 +117,7 @@ index 333db41c9..a7f8a3e79 100644
  
  const L = LANTERN_LOOK;
 diff --git a/packages/engine/test/lantern-lines.test.ts b/packages/engine/test/lantern-lines.test.ts
-index 7d8cb8e57..cba3f0636 100644
+index 7d8cb8e57..b6f0be9a4 100644
 --- a/packages/engine/test/lantern-lines.test.ts
 +++ b/packages/engine/test/lantern-lines.test.ts
 @@ -56,7 +56,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
@@ -123,11 +125,19 @@ index 7d8cb8e57..cba3f0636 100644
    it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook but on two cables, which hang clear of the mural and of CEBULARZ so, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
      expect([LANTERN.wide, LANTERN.high]).toEqual([0.23, 0.31]);
 -    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 ? [] : [[i, c.first]]))).toEqual([[14, 1.575], [29, 1.2]]);
-+    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 && i !== 14 ? [] : [[i, c.first]]))).toEqual([[14, expect.any(Number)], [29, 1]]);
++    expect(STREET_CABLES.flatMap((c, i) => (c.first === 0.8 ? [] : [[i, c.first]]))).toEqual([[14, 2], [29, 1]]);
      let all = 0;
      for (const c of STREET_CABLES) {
        const spots = lanternSpots(c);
-@@ -240,6 +240,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+@@ -179,6 +179,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+         for (const t of q.line) cord = Math.min(cord, apart(s, t));
+       }
+     }));
++    process.stdout.write("OFF " + each + " " + cord + "\n");
+     expect(each).toBeGreaterThan(0.45);
+     expect(cord).toBeGreaterThan(0.3);
+   });
+@@ -240,6 +241,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
        return { id: d.id, before: share(today), after: share(fans) };
      });
      const mean = (k: "before" | "after") => rows.reduce((s, r) => s + r[k], 0) / rows.length;
