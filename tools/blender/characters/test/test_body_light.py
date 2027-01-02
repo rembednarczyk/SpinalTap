@@ -54,8 +54,8 @@ class Leg(unittest.TestCase):
             self.assertAlmostEqual(self.row(out, y)[90], want, delta=.6, msg=y)
 
     def test_a_net_with_corners_has_the_shade_s_edge_of_a_smooth_one(self):
-        # every centimetre of the net is turned off by four degrees, in turns
-        odd = np.where(np.round(self.y / .005).astype(int) // 2 % 2, 1, -1)
+        # every two centimetres of the net are turned off by four degrees, in turns
+        odd = np.where(np.round(self.y / .005).astype(int) // 4 % 2, 1, -1)
         rough = self.off(4 * odd)
         which = (self.y > .2) & (self.y < .75)
 

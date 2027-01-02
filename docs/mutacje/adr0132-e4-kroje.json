@@ -1,5 +1,5 @@
 {
- "opis": "ADR-0132 E4, krój szyi, dłoni i butów (Python z scipy): progi w obie strony i miejsca podłączenia. Lokalnie, bo maszyny GitHuba nie mają scipy: SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate <ten plik>",
+ "opis": "ADR-0132 E4, krój szyi, dłoni i butów (Python z scipy): progi w obie strony i miejsca podłączenia. Lokalnie, bo przebieg na GitHubie nie buduje głowy: SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate <ten plik>",
  "testy": [
   "tools/blender/test/whole-figure.test.ts"
  ],

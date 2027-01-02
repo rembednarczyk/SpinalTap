@@ -253,7 +253,7 @@ class Turned(unittest.TestCase):
 
     def test_side_of_the_trunk_under_the_band(self):
         # at .96 m it begins 22 mm behind the middle and 124 mm to the side
-        rows = np.array([(.13, .96, .030), (.13, .96, .018), (.122, .96, .05), (.126, .96, .05), (.149, 1.0, .05), (.151, 1.0, .05), (.14, .899, .07), (.155, .905, .07), (.11, 1.114, .05), (.11, 1.116, .05)])
+        rows = np.array([(.13, .96, .0255), (.13, .96, .018), (.122, .96, .05), (.126, .96, .05), (.149, 1.0, .05), (.151, 1.0, .05), (.14, .899, .07), (.155, .905, .07), (.11, 1.114, .05), (.11, 1.116, .05)])
         self.assertEqual((bodylines.ribs(rows) > 0).tolist(), [True, False, False, True, True, False, False, False, True, False])
         # it has the patches' tone, as what is under the arm
         rows = np.array([(.13, .96, .030), (.13, .96, .015), (.20, 1.23, 0), (.20, 1.24, 0)])
