@@ -1,0 +1,33 @@
+import { afterAll, beforeAll, it } from "vitest";
+import { startSwing } from "../src/renderer/characters";
+import { worldOf } from "./arm-scene";
+import { bodyJumps } from "./body-jumps";
+const jumps = bodyJumps();
+beforeAll(jumps.open, 60_000);
+afterAll(jumps.close);
+it("legs", async () => {
+  const out: string[] = [];
+  for (const [name, stop] of [["sprint", 9], ["stop at once", 0]] as const) {
+    const first: string[] = []; let boot = 9;
+    for (let ph = 0; ph < 42; ph += 6) {
+      const a = await jumps.actor(true, "seki", 60);
+      Object.assign(a.rig, { melee: true, aiming: true, fists: true });
+      a.go(0.9 + ph / 60, () => ({ speed: 7 }));
+      const js = a.rig.root.getChildTransformNodes(false, (n) => /J_Bip_._(Foot|LowerLeg)/.test(n.name));
+      const at = () => js.map((n) => worldOf(n).subtract(a.at));
+      startSwing(a.rig, 0, 0.3, 0.65, { own: true, move: "kick" });
+      let was = at(), top = 0, kk = 0;
+      for (let k = 1; k <= 60; k++) {
+        a.step({ speed: k / 60 > stop ? 0 : 7 });
+        const now = at();
+        now.forEach((p, i) => { const d = p.subtract(was[i]!).length(); if (d > top) [top, kk] = [d, k]; });
+        was = now;
+        if (k === 18) boot = Math.min(boot, Math.max(...now.map((p) => p.z)) - a.hips().z);
+      }
+      first.push(`${(top * 100).toFixed(1)}@${kk}`);
+      a.leave();
+    }
+    out.push(`${process.env.HOP_IN} ${name}: boot ${boot.toFixed(2)} | ${first.join(" ")}`);
+  }
+  throw new Error("\n" + out.join("\n"));
+}, 100_000);

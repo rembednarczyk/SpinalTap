@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/fringe-shade.ts b/packages/engine/src/renderer/fringe-shade.ts
-index 013597bc5..a6886b46a 100644
+index 013597bc5..78da47837 100644
 --- a/packages/engine/src/renderer/fringe-shade.ts
 +++ b/packages/engine/src/renderer/fringe-shade.ts
 @@ -96,11 +96,11 @@ export const bakeShade = (onto: Surface, casters: readonly Surface[], ahead: num
@@ -31,43 +31,36 @@ index 013597bc5..a6886b46a 100644
    for (let t = 0; t + 2 < faces.length; t += 3) {
      const i = [faces[t]!, faces[t + 1]!, faces[t + 2]!], c = i.map((v) => corner(face, v));
      // A triangle whose sides are this short reaches the line only from so near.
-@@ -142,7 +146,34 @@ const middle = (s: Surface, k: number): number => {
+@@ -142,7 +146,27 @@ const middle = (s: Surface, k: number): number => {
    return sum / Math.max(1, s.faces.length);
  };
  
 -/** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head. */
-+/** A file's surface over one set of corners in one material, and the meshes that are its parts. */
++/** The parts of a material and the surface its map is laid for. */
 +interface Sheet {
 +  readonly of: AbstractMesh[];
 +  readonly surface: Surface;
 +}
 +
 +/**
-+ * The surfaces of `meshes`, one for all the parts a material has over the same corners: VRoid cuts a body in four and a face in two. With a map each
-+ * they were as many materials, so the loader could not fold them back into one mesh: four draws more a figure in every pass.
++ * The materials of `meshes`, each with the surface of its first part: VRoid cuts a body in four and a face in two, the game draws them as one in one
++ * material (`ToonMaterials.forImported`), and the map that is seen is the first one's. The rest are the ears, the hands, the feet and the skull under the hair.
 + */
 +const sheetsOf = (meshes: readonly AbstractMesh[]): Sheet[] => {
-+  const out = new Map<unknown, Map<unknown, { of: AbstractMesh[]; surface: Surface & { faces: number[] } }>>();
++  const out = new Map<unknown, Sheet>();
 +  for (const m of meshes) {
-+    const s = surfaceOf(m);
-+    if (!s) continue;
-+    const corners = m.getVertexBuffer(VertexBuffer.PositionKind)?.getData() ?? m;
-+    const same = out.get(m.material) ?? new Map<unknown, never>();
-+    out.set(m.material, same);
-+    const known = same.get(corners);
++    const known = out.get(m.material), surface = known ? null : surfaceOf(m);
 +    if (known) known.of.push(m);
-+    else same.set(corners, { of: [m], surface: { ...s, faces: [] } });
-+    const { faces } = same.get(corners)!.surface;
-+    for (let i = 0; i < s.faces.length; i++) faces.push(s.faces[i]!);
++    else if (surface) out.set(m.material, { of: [m], surface });
 +  }
-+  return [...out.values()].flatMap((same) => [...same.values()]);
++  return [...out.values()];
 +};
 +
 +/** The shades of a file's face and neck, by the mesh that takes them; none for a file without a VRoid head, nor where nothing is shaded. */
  export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMesh, Texture> => {
    const found = { face: [] as AbstractMesh[], body: [] as AbstractMesh[], hair: [] as Surface[], mouth: [] as Surface[] };
    for (const m of container.meshes) {
-@@ -153,24 +184,24 @@ export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMes
+@@ -153,24 +177,24 @@ export const fringeShades = (container: AssetContainer): ReadonlyMap<AbstractMes
      if (s) found[part === "hair" ? "hair" : "mouth"].push(s);
    }
    const out = new Map<AbstractMesh, Texture>();
@@ -78,7 +71,7 @@ index 013597bc5..a6886b46a 100644
 +    const map = RawTexture.CreateLuminanceTexture(bytes, size, size, container.scene, false, false, Texture.BILINEAR_SAMPLINGMODE);
 +    for (const m of of) out.set(m, map);
 +  };
-+  const face = sheetsOf(found.face), faces = face.map((f) => f.surface);
++  const faces = found.face.map(surfaceOf).filter((f): f is Surface => !!f);
    if (faces.length === 0 || found.hair.length === 0) return out;
    // The face is in front of the hair.
    const mean = (list: readonly Surface[]): number => list.reduce((sum, s) => sum + middle(s, 2), 0) / list.length;
@@ -90,7 +83,7 @@ index 013597bc5..a6886b46a 100644
 -    for (const mouth of found.mouth) drawLips(faces[i], mouth, size.face, map);
 -    lay(m, size.face, map);
 -  });
-+  for (const f of face) {
++  for (const f of sheetsOf(found.face)) {
 +    const map = bakeShade(f.surface, found.hair, ahead, slope.face, size.face);
 +    for (const mouth of found.mouth) drawLips(f.surface, mouth, size.face, map);
 +    lay(f, size.face, map);
@@ -140,3 +133,125 @@ index 4e0b04ddd..e1354036f 100644
 +  }
    for (const m of glass) give(m, (own) => flattenSheets(data(m).at, data(m).faces, own, headNormals(data(m).at, own, form, "face")));
  };
+diff --git a/packages/engine/test/coat-look.test.ts b/packages/engine/test/coat-look.test.ts
+index 4df84d5e3..3579cef43 100644
+--- a/packages/engine/test/coat-look.test.ts
++++ b/packages/engine/test/coat-look.test.ts
+@@ -14,6 +14,8 @@ import { toonPixel } from "./toon-pixel";
+ 
+ /** How the trial coat is drawn (ADR-0132 E3f): its light at the outline, its hull, the light in the crease at the belt, and what its file says of it. */
+ 
++/** The shading from before the sheet's, where a hull is the coat's alone; the sheet's has one round every figure (`sheet-cast.test.ts`). */
++const before = (scene: Scene): ToonMaterials => new ToonMaterials(scene, undefined, null, undefined, true, false);
+ const lightness = ([r, g, b]: readonly number[]): number => 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+ 
+ describe("the light at a coat's outline", () => {
+@@ -120,7 +122,7 @@ describe("which meshes hang (`hungMeshes`)", () => {
+     expect([...readFileParts(bytes.slice().buffer as ArrayBuffer).hung]).toEqual([["Ubranie_30_fartuch", "importedApron"]]);
+     vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(bytes.slice().buffer) }));
+     const scene = new Scene(new NullEngine());
+-    const model = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: "ripperdoc.vrm" }, "m");
++    const model = await new ModelLibrary(scene, before(scene)).instantiate({ url: "ripperdoc.vrm" }, "m");
+     const lit = model.meshes.filter((m) => m.getTotalVertices() > 0).map((m) => [m.name, m.material!.name.split(":")[1]]);
+     expect(lit.filter(([, preset]) => preset !== "importedCharacter")).toEqual([[expect.stringMatching(/Ubranie_30_fartuch$/), "importedApron"]]);
+     // No hull of a coat's.
+@@ -131,7 +133,7 @@ describe("which meshes hang (`hungMeshes`)", () => {
+ describe("the file of a figure in a coat", () => {
+   it("gives the coat's own mesh the fainter light and the hull, and the trousers neither; an apron gets nothing", async () => {
+     const scene = new Scene(new NullEngine());
+-    const library = new ModelLibrary(scene, new ToonMaterials(scene));
++    const library = new ModelLibrary(scene, before(scene));
+     const { loose: _, ...apron } = FLAPS[0];
+     const drawn = async (sheets: unknown, name: string): Promise<unknown[]> => {
+       vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(file(sheets).buffer) }));
+diff --git a/packages/engine/test/glsl-run.ts b/packages/engine/test/glsl-run.ts
+index 190ae0f20..d1fc8cfb3 100644
+--- a/packages/engine/test/glsl-run.ts
++++ b/packages/engine/test/glsl-run.ts
+@@ -1,8 +1,8 @@
+ /**
+  * Runs straight-line pieces of the engine's own GLSL in a test, so a rule of a shader is checked in
+  * the source the card compiles and not in a copy of it (ADR-0132 E0). Knows what those pieces use:
+- * declarations, `=` and `*=`, `if (…) statement`, `discard`, arithmetic, comparisons, swizzles,
+- * `vec3`, `vec4`, `dot` and `texture2D`. Anything else, or a name nobody gave, throws.
++ * declarations, `=` (to `.rgb` too) and `*=`, `if (…) statement`, `discard`, arithmetic, comparisons, swizzles,
++ * `vec3`, `vec4`, `dot`, `texture2D` and the functions a test gives. Anything else, or a name nobody gave, throws.
+  */
+ 
+ export type Value = number | boolean | readonly number[];
+@@ -57,7 +57,7 @@ const CALLS: Readonly<Record<string, (...args: Value[]) => Value>> = {
+ };
+ 
+ /** The statements of `source`, ready to run on an environment, which they change. */
+-export const program = (source: string): Step => {
++export const program = (source: string, given: Readonly<Record<string, (...args: Value[]) => Value>> = {}): Step => {
+   const tokens = source.match(/\d+\.?\d*|\w+|\*=|<=|>=|&&|\|\||[-+*/<>=().,;{}]/g) ?? [];
+   if (tokens.join("") !== source.replace(/\s+/g, "")) throw new Error(`GLSL: more than the tests read in ${source}`);
+   let at = 0;
+@@ -95,7 +95,7 @@ export const program = (source: string): Step => {
+         take(")");
+         value = (env) => read(env, sampler);
+       } else if (peek() === "(") {
+-        const f = CALLS[t];
++        const f = CALLS[t] ?? given[t];
+         if (!f) throw new Error(`GLSL: no "${t}" in the tests`);
+         const list = args();
+         value = (env) => f(...list.map((a) => a(env)));
+@@ -138,6 +138,15 @@ export const program = (source: string): Step => {
+     }
+     if (/^(float|vec[234])$/.test(peek())) take();
+     const name = take();
++    if (peek() === ".") {
++      for (const t of [".", "rgb", "="]) take(t);
++      const value = expression(0);
++      take(";");
++      return (env) => {
++        env[name] = [...(value(env) as readonly number[]), ...(read(env, name) as readonly number[]).slice(3)];
++        return false;
++      };
++    }
+     const op = take();
+     if (op !== "=" && op !== "*=") throw new Error(`GLSL: "${op}" after "${name}" in ${source}`);
+     const value = expression(0);
+diff --git a/packages/engine/test/model-textures.test.ts b/packages/engine/test/model-textures.test.ts
+index 989fbcb68..6f23c87a4 100644
+--- a/packages/engine/test/model-textures.test.ts
++++ b/packages/engine/test/model-textures.test.ts
+@@ -23,7 +23,13 @@ describe("the cast's models keep only the textures the toon shader reads (ADR-00
+       const scene = new Scene(new NullEngine());
+       const library = new ModelLibrary(scene, new ToonMaterials(scene));
+       const model = await library.instantiate({ url }, "m");
+-      const kept = await library.texturesOf({ url });
++      const all = await library.texturesOf({ url });
++      // The sheet's maps of shade (ADR-0142), a byte a texel and no mips: one for the face, one for the neck.
++      const shades = new Set<unknown>(model.meshes.map((m) => toonSourceOf(m)?.source.shade).filter((t) => t));
++      const [kept, laid] = [all.filter((t) => !shades.has(t)), all.filter((t) => shades.has(t))];
++      expect(laid.length).toBe(shades.size);
++      const laidMib = laid.reduce((sum, t) => sum + t.getSize().width * t.getSize().height, 0) / 2 ** 20;
++      expect(laidMib).toBeLessThanOrEqual(1.25);
+       const painting = new Set<unknown>(model.meshes.map((m) => toonSourceOf(m)?.source.texture).filter((t) => t));
+       const pixels = basePixelsOf(url);
+       // Five materials of the generator's file read one picture, which the card has once.
+@@ -37,7 +43,7 @@ describe("the cast's models keep only the textures the toon shader reads (ADR-00
+       }
+       expect(kept.some((t) => /eyeextra/i.test(t.name))).toBe(false);
+       // Base colour only: 41.7-47.0 MiB a file after the release, 44.3-49.7 before (ADR-0076 §4).
+-      expect(mib).toBeLessThan(50);
++      expect(mib + laidMib).toBeLessThan(50);
+       model.dispose();
+     });
+   }
+diff --git a/packages/engine/test/toon-rules.ts b/packages/engine/test/toon-rules.ts
+index f525fd9db..73f25bd0e 100644
+--- a/packages/engine/test/toon-rules.ts
++++ b/packages/engine/test/toon-rules.ts
+@@ -11,7 +11,8 @@ export const texelRule = (defines: readonly string[]): ((env: Env) => readonly n
+   const from = main.indexOf("vec3 albedo = baseColor;");
+   const to = main.indexOf("float dist =", from);
+   if (from < 0 || to < 0) throw new Error("the toon shader's texture block has moved");
+-  const run = program(main.slice(from, to));
++  // The sheet's curve for a film's or a linear file's paint (ADR-0142, `sheet-film.test.ts`) moves the colour alone, never what is cloth, skin or a hole.
++  const run = program(main.slice(from, to), { sheetPainted: (c) => c! });
+   return (env) => {
+     const own = { ...env };
+     return run(own) ? null : (own.albedo as readonly number[]);

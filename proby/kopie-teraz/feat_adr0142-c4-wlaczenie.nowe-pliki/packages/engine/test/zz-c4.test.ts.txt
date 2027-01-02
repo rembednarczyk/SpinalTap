@@ -27,8 +27,10 @@ it("probe", { timeout: 200000 }, async () => {
     const [, ha] = time(() => oldHead.roundHeads(a));
     const [, hb] = time(() => head.roundHeads(b));
     const rows = [];
+    const first = new Map();
     a.meshes.forEach((m, i) => {
-      if (!sa.has(m)) return;
+      if (!sa.has(m) || first.has(m.material)) return;
+      first.set(m.material, 1);
       const x = bytesOf(sa.get(m)), y = sb.get(b.meshes[i]) ? bytesOf(sb.get(b.meshes[i])) : null;
       let lost = 0, more = 0, worst = 0;
       for (let k = 0; k < x.length; k++) { const q = y ? y[k] : 128; if (x[k] === q) continue; if (x[k] !== 128) lost++; else more++; worst = Math.max(worst, x[k] !== 128 ? Math.abs(x[k] - q) : 0); }
