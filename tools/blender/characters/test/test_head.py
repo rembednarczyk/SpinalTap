@@ -2,7 +2,7 @@
 
     python3 -I tools/blender/characters/test/test_head.py     (all of it, about 3.5 min)
 
-Vitest (`tools/blender/test/characters.test.ts`) runs only `Parts` and `Lips`, a few seconds, in CI too (the job "Models in Python").
+Vitest (`tools/blender/test/characters.test.ts`) runs only `Parts` and `Lips`, a few seconds; CI has none of these libraries.
 """
 import json
 import os

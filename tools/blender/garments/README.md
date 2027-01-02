@@ -46,7 +46,7 @@ Jeden plik bez ubrania i butów dawcy: skóra zszyta z głową E3b, dłonie, kos
 3. **Szyja** (`characters/neckseam.py`): dolne rzędy szyi rozchodzą się pod karczkiem koszuli do otworu w skórze barków, a pas trójkątów łączy je z ciałem. Punkty na granicy głowy i ciała mają to samo miejsce, normalną i wagi, więc szew nie otwiera się w żadnej pozie. Porty i kabel się nie ruszają.
 4. **Plik** (`finish.py`): bez siatek, tekstur i liczb dawcy, których nic nie używa; odmowa, gdy trójkątów jest ponad 20 000 (`garmentbuild.WHOLE`) albo wagi punktu nie sumują się do 1.
 
-Po zmianie, którą widać, `test_whole.py` powie, że `packages/engine/test/whole-figure.glb` jest nieaktualny; `--zapisz` pisze go od nowa. To cały plik Moriego, na którym testy silnika sprawdzają w CI kości, wagi, trójkąty, ręce w klipach, materiały, miny i kolor góry, a `test_colours.py` (numpy i Pillow) barwy obrazka. Progi szyi, dłoni i butów pilnuje `docs/mutacje/adr0132-e4-kroje.json`, puszczane lokalnie, bo przebieg mutacji na GitHubie nie buduje głowy: `SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate docs/mutacje/adr0132-e4-kroje.json --czesc 1/3`.
+Po zmianie, którą widać, `test_whole.py` powie, że `packages/engine/test/whole-figure.glb` jest nieaktualny; `--zapisz` pisze go od nowa. To cały plik Moriego, na którym testy silnika sprawdzają w CI kości, wagi, trójkąty, ręce w klipach, materiały, miny i kolor góry, a `test_colours.py` (numpy i Pillow) barwy obrazka. Progi szyi, dłoni i butów pilnuje `docs/mutacje/adr0132-e4-kroje.json`, puszczane lokalnie, bo maszyny GitHuba nie mają scipy: `SEKI_GLOWA=<plik z head.py --hair A> pnpm mutate docs/mutacje/adr0132-e4-kroje.json --czesc 1/3`.
 
 ## Atlas i rysunek (E6)
 
