@@ -68,7 +68,7 @@ index 794b1f8f5..86fc23229 100644
  export const SHEET_UNIFORMS = ["sheetLight", "sheetShade", "sheetDeep", "sheetEdge", "sheetGamma", "sheetFilm", "sheetKind"] as const;
  export const SHEET_SAMPLER = "sheetSampler";
 diff --git a/packages/engine/src/npr/toon-shader-light.ts b/packages/engine/src/npr/toon-shader-light.ts
-index fccaae019..4a5acdd1b 100644
+index fccaae019..1ab7d6289 100644
 --- a/packages/engine/src/npr/toon-shader-light.ts
 +++ b/packages/engine/src/npr/toon-shader-light.ts
 @@ -3,7 +3,7 @@
@@ -134,17 +134,7 @@ index fccaae019..4a5acdd1b 100644
  #endif
    float seen = dot(albedo, vec3(0.299, 0.587, 0.114));
    float drawn = 1.0;
-@@ -253,7 +273,8 @@ export const LIGHT_PAINT_GLSL = /* glsl */ `#ifdef SHEET
- `;
- 
- /** The light on the edges turned from the eye. */
--export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.0);
-+export const LIGHT_RIM_GLSL = /* glsl */ `  vec3 base = color;
-+  float fres = 1.0 - max(dot(n, v), 0.0);
- #ifdef SHEET
-   // A light behind the figure, across from the key: a hard line on one side only. Smoothed normals would turn it on in hollows too (a crotch, an armpit),
-   // so the surface itself must turn away from the eye and bulge, and only its last two centimetres count, none of them looking down.
-@@ -264,19 +285,20 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
+@@ -264,19 +284,19 @@ export const LIGHT_RIM_GLSL = /* glsl */ `  float fres = 1.0 - max(dot(n, v), 0.
    if (fres > 0.6) {
      float toEdge = max(facing, 0.0) * length(right1 - v * dot(right1, v)) / max(length(bend1), 1e-5);
      float line = outerEdgeOf(right1, down1, deeper1, bend1, n, v, 0.0) * (1.0 - smoothstep(0.012, 0.026, toEdge));
@@ -168,7 +158,6 @@ index fccaae019..4a5acdd1b 100644
 +  // On hair no hue of another: the tint lay on brown hair as a grey stripe.
 +  night = mix(night, min(night, hairGlow(color)), sheetHair);
 +  color = mix(color, night, sheetEdge * outerEdge(n, v, smoothstep(${pair(DUSK_LOOK.rim.over)}, dist)) * mix(1.0, hairEdgeAt(n, v), sheetHair));
-+  if (sheetHair > 0.5) color = albedo;
  #endif
  #else
  #ifdef DUSK

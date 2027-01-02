@@ -1,0 +1,111 @@
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 140b84a7f..437b2b18e 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -146,6 +146,8 @@ const carryOf = ({ fall: { clip, mirror }, skip, at }: Falling, leg: number): {
+ 
+ /** Lying, the hips are as high as a clip has them on any legs (`hipsOver`); over the second share of their standing height they are as high as the figure's own legs carry them. */
+ const CARRIES = { lying: 0.25, own: 0.5 } as const;
++/** The trunk lies under the first cosine of its lean, and over the second it is up. */
++const SITS = { lying: 0.3, up: 0.6 } as const;
+ 
+ /** Seconds from the death to the last frame of the rig's death clip, the pose it died in gone (shorter than the linger: nothing has sunk yet). */
+ export const deathClipEnd = (rig: CharacterRig): number => {
+@@ -182,8 +184,10 @@ export const layDeathClip = (rig: CharacterRig, falling: Falling, t: number): {
+   b.position.copyFrom(carry.subtract(up));
+   const carried = smooth((high / stand - CARRIES.lying) / (CARRIES.own - CARRIES.lying));
+   // The model's own hips are where the clip has them, not the rig's under them: leaning, they were 10 cm further on, and a kneeling leg bent after its foot.
++  // Sitting down to the ground as well: with its trunk still up, one hit from the front hung 30 cm over it for a fifth of a second.
+   const above = (stands - stand) / stand;
+-  b.position.addInPlaceFromFloats(-carried * above * up.x, carried * (hipsOver(f.hips.y, stands) - high - above * up.y), -carried * above * up.z);
++  const sits = Math.max(carried, smooth((up.y / stand - SITS.lying) / (SITS.up - SITS.lying)));
++  b.position.addInPlaceFromFloats(-carried * above * up.x, carried * (hipsOver(f.hips.y, stands) - high) - sits * above * up.y, -carried * above * up.z);
+   raiseLying(rig, fall.lies);
+   rig.head.rotation.copyFrom(f.head.toEulerAngles());
+   const unlean = Quaternion.Inverse(f.chest);
+diff --git a/packages/engine/src/renderer/clips/lying-lift.generated.ts b/packages/engine/src/renderer/clips/lying-lift.generated.ts
+index 1b164de16..4a445728a 100644
+--- a/packages/engine/src/renderer/clips/lying-lift.generated.ts
++++ b/packages/engine/src/renderer/clips/lying-lift.generated.ts
+@@ -1,42 +1,42 @@
+ /** Millimetres each figure of the manifest is raised lying each of `LYING_WAYS`: written by `LYING_LIFT=write pnpm exec vitest run packages/engine/test/lying-skin.test.ts`. */
+ export const LYING_LIFTS: Readonly<Record<string, readonly number[]>> = {
+-  heroine: [26, 13, 34, 20, -6, 0, 0, 0, 13, 29],
+-  ganger: [0, 13, 0, 17, -54, 0, 0, 0, 0, 0],
+-  fixer: [0, 7, 0, 2, -87, 0, 0, 0, 0, 0],
+-  ripperdoc: [0, 16, 0, 30, -29, 0, 0, 0, 0, 6],
+-  kaito: [0, 36, 0, 0, -37, 0, 0, 0, 0, 0],
+-  kurosawa: [19, 38, 0, 33, 17, 0, 0, 0, 0, 31],
+-  mori: [0, 85, 0, 43, -29, 0, 0, 0, 29, 29],
+-  ume: [0, -13, 0, 44, -23, 0, 0, 0, 0, 0],
+-  hana: [8, 0, 0, 6, -5, 0, 0, 0, 0, 12],
+-  genzo: [0, 63, 0, 45, -3, 0, 0, 0, 48, 14],
+-  ren: [0, 28, 0, 0, -38, 0, 0, 0, 0, 0],
+-  fumiko: [0, 0, 0, 13, -11, 0, 0, 0, 0, 0],
+-  kenta: [0, 38, 0, 28, -30, 0, 0, 0, 0, 0],
+-  goro: [0, 63, 0, 35, -15, 0, 0, 0, 65, 13],
+-  oyaji: [0, 0, 0, 0, -38, 0, 0, 0, 0, 0],
+-  sachiko: [0, 0, 0, 59, 0, 0, 0, 0, 0, 0],
+-  tetsu: [0, 43, 0, 15, -29, 0, 0, 0, 0, 8],
+-  hideo: [0, 36, 0, 0, -37, 0, 0, 0, 0, 0],
+-  mei: [0, 0, 0, 13, -11, 0, 0, 0, 0, 0],
+-  sabu: [-4, 0, 0, 6, -44, 0, 0, 0, 15, 13],
+-  hina: [0, -26, 0, 8, -26, 0, 0, 0, 0, 0],
+-  takumi: [0, 34, 0, 0, -37, 0, 0, 0, 0, 0],
+-  shiro: [0, 28, 0, 16, -30, 0, 0, 0, 0, 0],
+-  tomo: [0, 61, 0, 22, -9, 0, 0, 0, 0, 10],
+-  nobu: [0, 44, 0, 22, -25, 0, 0, 0, 20, 8],
+-  koji: [0, 10, 0, 3, -40, 0, 0, 0, 0, 0],
+-  daigo: [0, 40, 0, 28, -29, 0, 0, 0, 0, 6],
+-  riko: [0, 0, 0, 13, -11, 0, 0, 0, 0, 0],
+-  kiku: [0, 0, 0, 61, -5, 0, 0, 0, 0, 0],
+-  akane: [0, 0, 0, 13, -11, 0, 0, 0, 0, 0],
+-  barman: [0, 38, 0, 28, -30, 0, 0, 0, 0, 0],
+-  "koi-regular-1": [0, 34, 0, 0, -37, 0, 0, 0, 0, 0],
+-  "koi-regular-2": [0, 0, 0, 13, -11, 0, 0, 0, 0, 0],
+-  salaryman: [0, 33, 0, 16, -30, 0, 0, 0, 0, 0],
+-  "gull-guard": [0, 43, 0, 15, -29, 0, 0, 0, 0, 8],
+-  mika: [0, 0, 0, 13, -11, 0, 0, 0, 0, 0],
+-  setsuko: [0, -15, 0, 41, -25, 0, 0, 0, 0, 0],
+-  nao: [0, -22, 0, 8, -24, 0, 0, 0, 0, 0],
+-  archivist: [0, 0, 0, 16, -9, 0, 0, 0, 0, 0],
++  heroine: [26, 13, 34, 20, -6, 75, 9, 125, 13, 29],
++  ganger: [0, 13, 0, 17, -54, 130, 0, 140, 0, 0],
++  fixer: [0, 7, 0, 2, -87, 122, 0, 135, 0, 0],
++  ripperdoc: [0, 16, 0, 30, -29, 138, 0, 139, 0, 6],
++  kaito: [0, 36, 0, 0, -37, 184, -3, 145, 0, 0],
++  kurosawa: [19, 38, 0, 33, 17, 165, 0, 157, 0, 31],
++  mori: [0, 85, 0, 43, -29, 160, 19, 173, 29, 29],
++  ume: [0, -13, 0, 44, -23, 87, 0, 128, 0, 0],
++  hana: [8, 0, 0, 6, -5, 108, -9, 123, 0, 12],
++  genzo: [0, 63, 0, 45, -3, 196, 0, 196, 48, 14],
++  ren: [0, 28, 0, 0, -38, 168, -3, 136, 0, 0],
++  fumiko: [0, 0, 0, 13, -11, 86, 0, 96, 0, 0],
++  kenta: [0, 38, 0, 28, -30, 169, 0, 142, 0, 0],
++  goro: [0, 63, 0, 35, -15, 183, 0, 184, 65, 13],
++  oyaji: [0, 0, 0, 0, -38, 174, -14, 164, 0, 0],
++  sachiko: [0, 0, 0, 59, 0, 111, 0, 136, 0, 0],
++  tetsu: [0, 43, 0, 15, -29, 173, 0, 148, 0, 8],
++  hideo: [0, 36, 0, 0, -37, 184, -3, 145, 0, 0],
++  mei: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
++  sabu: [-4, 0, 0, 6, -44, 159, -5, 160, 15, 13],
++  hina: [0, -26, 0, 8, -26, -2, 0, 27, 0, 0],
++  takumi: [0, 34, 0, 0, -37, 178, -3, 142, 0, 0],
++  shiro: [0, 28, 0, 16, -30, 157, 0, 136, 0, 0],
++  tomo: [0, 61, 0, 22, -9, 196, 0, 161, 0, 10],
++  nobu: [0, 44, 0, 22, -25, 170, 0, 166, 20, 8],
++  koji: [0, 10, 0, 3, -40, 130, -2, 114, 0, 0],
++  daigo: [0, 40, 0, 28, -29, 173, 0, 145, 0, 6],
++  riko: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
++  kiku: [0, 0, 0, 61, -5, 95, 0, 135, 0, 0],
++  akane: [0, 0, 0, 13, -11, 82, 0, 93, 0, 0],
++  barman: [0, 38, 0, 28, -30, 169, 0, 142, 0, 0],
++  "koi-regular-1": [0, 34, 0, 0, -37, 178, -3, 142, 0, 0],
++  "koi-regular-2": [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
++  salaryman: [0, 33, 0, 16, -30, 161, 0, 139, 0, 0],
++  "gull-guard": [0, 43, 0, 15, -29, 173, 0, 148, 0, 8],
++  mika: [0, 0, 0, 13, -11, 82, 0, 90, 0, 0],
++  setsuko: [0, -15, 0, 41, -25, 78, 0, 119, 0, 0],
++  nao: [0, -22, 0, 8, -24, 0, 0, 32, 0, 0],
++  archivist: [0, 0, 0, 16, -9, 73, 0, 85, 0, 0],
+ };
