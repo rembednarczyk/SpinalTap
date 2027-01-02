@@ -1,1 +1,1 @@
-Nowe cieniowanie postaci: płaskie płaty światła i cienia jak na arkuszu animatora, osobny kolor cienia skóry, włosów i ubrań, czystsze kolory i ciągły kontur, na ulicy i w ekwipunku. Dawny wygląd jest pod ?shading=dawne (ADR-0142 C4).
+Nowe cieniowanie postaci: płaskie płaty światła i cienia jak na arkuszu animatora, osobny kolor cienia skóry, włosów i ubrań, czystsze kolory i ciągły kontur z bliska, który gaśnie z odległością, na ulicy i w ekwipunku. Dawny wygląd jest pod ?shading=dawne (ADR-0142 C4).

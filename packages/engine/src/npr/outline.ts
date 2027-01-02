@@ -40,7 +40,7 @@ const GLASS = { px: 0.75, far: [3.2, 5], behind: 0.003 } as const;
 /**
  * The sheet's lines go out with the distance (ADR-0142 C4): each is two draws, and a line under a third of a pixel only makes the figure a shade darker.
  * In pixels of the line round the body: whole from `whole`, gone at `gone` and under. In the game's view of 720 lines that is from some 6 to 10 m, farther with the sights up.
- * On low, without the line-art pass, it stays on who is talked to and on the heroine alone: a phone's 407 lines have it whole to 3 m and none from 4.
+ * On low, without the line-art pass, it stays on who is talked to and on the heroine alone: a phone's 407 lines have it whole to some 2.4 m and none from 3.2.
  */
 const LINE_PX = { inked: { whole: 0.36, gone: 0.22 }, low: { whole: 0.55, gone: 0.4 } } as const;
 
