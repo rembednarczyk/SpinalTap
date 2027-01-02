@@ -1,4 +1,4 @@
-import { Color4, type Effect, GeometryBufferRenderer, type GlowLayer, type Scene, ShaderStore, VertexBuffer, glowMapGenerationPixelShader } from "../babylon";
+import { Color4, Constants, type Effect, GeometryBufferRenderer, type GlowLayer, type Material, type Mesh, type Scene, ShaderStore, VertexBuffer, glowMapGenerationPixelShader } from "../babylon";
 
 /*
  * The city's glow stays behind the figures (G-2396). The glow layer draws the lights alone and lays their blur over the whole picture, so a sign behind a
@@ -22,7 +22,7 @@ const G = FIGURE_GLOW;
 
 /**
  * Babylon's glow map with the nearness of each light in the alpha, times its brightness: so the blur's own mean is that of the lights, not of the dark between them.
- * What is see-through (a laser) needs its alpha to be mixed, and so counts as near.
+ * What is see-through (a laser) needs its alpha to be mixed, and so counts as near (`drawLights`).
  */
 export const glowNearnessFragment = (source: string): string => {
   if (source.includes(DEFINE)) return source;
@@ -70,7 +70,50 @@ interface ThinGlow {
   _createMergeEffect(): Effect;
   _internalCompose(effect: Effect): void;
   _addCustomEffectDefines(defines: string[]): void;
+  _setEmissiveTextureAndColor(mesh: Mesh, subMesh: Drawn, material: Material): void;
+  _renderSubMesh(subMesh: Drawn, blended?: boolean): void;
+  readonly _emissiveTextureAndColor: { readonly color: Color4 };
 }
+interface Drawn {
+  getMaterial(): Material | null;
+  getRenderingMesh(): Mesh;
+}
+
+/** Under the 1 the map's shader takes for solid, and the same in its 255 steps. */
+const SEE_THROUGH = 0.999;
+/** GL: ONE, ONE for the alpha. */
+const ADD_UP = [1, 1] as const;
+
+/**
+ * Draws the lights into the map so that its alpha is the nearness alone. Babylon blends whatever the scene blends, and a blend takes the alpha for how much of
+ * the colour goes in. A tracer, a trail or a spark that fades (`mesh.visibility`) is blended there with all its colour, the fade being none of the map's: it is
+ * drawn as the solid light it is. What is see-through by its material keeps its own alpha, added up even where the look keeps the scene's marks (`keepMarks`).
+ */
+const drawLights = (scene: Scene, thin: ThinGlow): void => {
+  const engine = scene.getEngine(), state = engine.alphaState;
+  const draw = thin._renderSubMesh.bind(thin), colour = thin._setEmissiveTextureAndColor.bind(thin);
+  let mixed = false;
+  thin._setEmissiveTextureAndColor = (mesh, subMesh, material) => {
+    colour(mesh, subMesh, material);
+    const { color } = thin._emissiveTextureAndColor;
+    if (mixed) color.a = Math.min(color.a, SEE_THROUGH);
+  };
+  thin._renderSubMesh = (subMesh, blended = false) => {
+    const material = subMesh.getMaterial();
+    if (!blended || !material) return draw(subMesh, blended);
+    mixed = material.needAlphaBlending() || subMesh.getRenderingMesh().hasVertexAlpha;
+    engine.setAlphaMode(mixed ? material.alphaMode : Constants.ALPHA_DISABLE);
+    if (mixed) {
+      // Babylon sets the same mode again at the draw, which changes nothing.
+      const [source, target] = (state as unknown as { _blendFunctionParameters: [number, number] })._blendFunctionParameters;
+      state.setAlphaBlendFunctionParameters(source, target, ...ADD_UP);
+    }
+    draw(subMesh, mixed);
+    mixed = false;
+    // The next one sets its mode's own factors again.
+    engine.setAlphaMode(Constants.ALPHA_DISABLE);
+  };
+};
 
 /** Keeps the glow of what is behind a figure off it, by the geometry buffer whose normals tell the figures (`markFiguresInDepth`). */
 export const keepGlowBehindFigures = (scene: Scene, glow: GlowLayer, gbuffer: GeometryBufferRenderer): void => {
@@ -92,4 +135,5 @@ export const keepGlowBehindFigures = (scene: Scene, glow: GlowLayer, gbuffer: Ge
     effect.setTexture("normalSampler", textures[gbuffer.getTextureIndex(GeometryBufferRenderer.NORMAL_TEXTURE_TYPE)] ?? null);
     compose(effect);
   };
+  drawLights(scene, thin);
 };
