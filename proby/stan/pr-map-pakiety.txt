@@ -1,3 +1,4 @@
 2277|/home/user/SpinalTap/.claude/worktrees/e14b
 2278|/home/user/SpinalTap/.claude/worktrees/cien-resztki
 2279|/home/user/SpinalTap/.claude/worktrees/kucanie
+2280|/home/user/SpinalTap/.claude/worktrees/lampiony
