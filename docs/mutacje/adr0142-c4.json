@@ -630,6 +630,33 @@
    "testy": [
     "packages/engine/test/sheet-head.test.ts"
    ]
+  },
+  {
+   "nazwa": "normalne z pliku: zapamiętane drugi raz",
+   "plik": "packages/engine/src/renderer/filed-mesh.ts",
+   "tekst": "geometry && !turned.has(geometry)",
+   "zamiana": "geometry",
+   "testy": [
+    "packages/engine/test/sheet-head.test.ts"
+   ]
+  },
+  {
+   "nazwa": "głowa: wspólny bufor normalnych zwolniony",
+   "plik": "packages/engine/src/renderer/head-form.ts",
+   "tekst": "VertexBuffer.NormalKind, false), null, false);",
+   "zamiana": "VertexBuffer.NormalKind, false), null, true);",
+   "testy": [
+    "packages/engine/test/sheet-head.test.ts"
+   ]
+  },
+  {
+   "nazwa": "raport figury: normalne w pozie pliku z kośćmi",
+   "plik": "packages/engine/src/renderer/character-inspect.ts",
+   "tekst": "const normals = pose === \"posed\" ?",
+   "zamiana": "const normals = true ?",
+   "testy": [
+    "packages/engine/test/character-inspect.test.ts"
+   ]
   }
  ]
 }
