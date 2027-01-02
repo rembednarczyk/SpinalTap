@@ -879,20 +879,20 @@
  },
  {
   "file": "seki.vrm",
-  "sha256": "8b978ca8267f1d16284013e2eab93a2422739765439c2001a83ac25fa09ef9fb",
+  "sha256": "ad66541c093c6fc91809211a790d520207719a913c0f8acd3f6d86a3da08b471",
   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
-  "before": 4064688,
-  "after": 4825564,
-  "rgbaMiB": 32,
-  "blockMiB": 8,
+  "before": 4233908,
+  "after": 5036068,
+  "rgbaMiB": 48,
+  "blockMiB": 12,
   "textures": [
    {
     "name": "F00_001_01_Body_00_SKIN",
     "format": "uastc",
     "width": 1536,
     "height": 1536,
-    "png": 224013,
-    "ktx2": 328544,
+    "png": 223125,
+    "ktx2": 326900,
     "psnr": 62.7
    },
    {
@@ -930,6 +930,15 @@
     "png": 158821,
     "ktx2": 369943,
     "psnr": 59
+   },
+   {
+    "name": "Cialo_F00_001_01_Body_00_SKIN",
+    "format": "uastc",
+    "width": 2048,
+    "height": 2048,
+    "png": 116044,
+    "ktx2": 158046,
+    "psnr": 68.9
    }
   ]
  }

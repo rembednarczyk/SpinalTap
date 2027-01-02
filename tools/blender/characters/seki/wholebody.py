@@ -4,8 +4,8 @@ Her own file keeps of the skin what the clothes show. The rest comes from two fi
 trunk, the arms and the legs, and the same hands as hers; `mori.vrm` the feet, whose first ring is the other's ankle. The field of `shape.py` moves
 them as it moved the clothes, then the tables below bring the outline to the drawing's under the clothes of today (#2262).
 
-The game does not draw this net yet: the file carries it in a mesh no node uses (`Figure.unseen`). It brings no material and no picture of its own:
-the skin lies in an unused corner of her skin's picture, the layer's three colours in one of the picture without a role.
+The game does not draw this net yet: the file carries it in a mesh no node uses (`Figure.unseen`). The skin has a material of its own
+with two pictures, the colour and the shade map (`bodylines.py`); the layer's three colours lie in an unused corner of the picture without a role.
 """
 import os
 
@@ -17,6 +17,7 @@ from scipy.sparse import coo_matrix
 from scipy.spatial import ConvexHull, cKDTree
 
 import baselayer
+import bodylines
 import glb
 import kneepads
 import over
@@ -24,13 +25,15 @@ import paint
 import shape
 import zones
 from merged import REST
-from model import HERE, Figure, Part, normals
+from model import HERE, Figure, Part, normals, unit
 from shape import soft
 
 MODELS = os.path.join(HERE, '..', '..', '..', '..', 'packages', 'app', 'public', 'models')
 MESH = 'Cialo.baked'
 LAYER = 0            # the layer's number in the order of what she wears: under every garment
-SIZE = 1024          # the body's own sheet, drawn at this size and laid in the shared picture smaller
+SIZE = 2048          # the body's own picture, pixels a side: a line of 2 mm is two or three of them
+MAP = 1024           # its shade map: an edge in it is found between two texels, so half the size is as sharp
+METRES = 1.35        # of the body across the whole picture, by the median of the net's edges
 OF_HANDS = 10        # added to the places in the picture that are her own hands': those stay where they are
 SOLE = .019          # metres from the floor to a bare foot inside the boot
 FOOT_LONG, FOOT_WIDE = 1.06, 1.06
@@ -52,7 +55,6 @@ GAP = {.70: .0380, .73: .0345, .75: .0300, .765: .0235, .776: .0180}  # the wide
 NECK_FROM = 1.298, 1.318   # from here up the neck is her own, a hair under it
 AWAY = 256, 192, 144, 112, 88, 64, 48, 32, 20  # pixels between the body's corner of a shared picture and what the game draws, as many as there is room for: the small copies of a picture blend neighbours
 UNDER_IT = .0004
-BONE = (.020, 1.277), (.040, 1.279), (.070, 1.286), (.100, 1.292)  # a collarbone: to the side, height
 
 
 def taken(path, which):
@@ -342,20 +344,39 @@ def finer(net, longest):
     return net
 
 
-def sheet(part, flesh):
-    """The body's sheet: her skin's colour and a few soft strokes, collarbones, navel and the back's middle."""
+def sheet(part, flesh, hands, skin, rims):
+    """The body's two pictures in the skin's own layout: the colour with the drawing on it, the hands' as the game has them, and the shade map."""
     c = over.Canvas(part, SIZE)
     c.a[..., :3], c.a[..., 3] = flesh, 255
-    x, y = np.abs(c.p[:, 0]), c.p[:, 1]
-    front, back = c.n[:, 2] < -.1, c.n[:, 2] > .1
-    tone = np.ones(len(x))
-    ends = np.minimum(x - BONE[0][0], BONE[-1][0] - x) / .018
-    tone[front & (y > 1.24) & (np.abs(y - np.interp(x, *zip(*BONE))) < .0016 * ends.clip(0, 1))] = .86
-    tone[front & ((x / .0022) ** 2 + ((y - .965) / .0060) ** 2 < 1)] = .70
-    tone[back & (x < .0035 * (np.minimum(y - .955, 1.20 - y) / .05).clip(0, 1))] = .90
-    c.lay(tone < 1, c.colour[tone < 1] * tone[tone < 1, None])
+    texel = METRES / SIZE
+    mine = hands[c.triangle]
+    old = np.asarray(skin.convert('RGB').resize((SIZE, SIZE), Image.LANCZOS)).astype(float)
+    c.lay(mine, old[c.row[mine], c.col[mine]])
+    c.lay(slice(None), c.colour * bodylines.colours(c.p, unit(c.n), texel, rims))
     c.done()
-    return part.image
+    colour, part.image = part.image, Image.new('RGBA', (MAP, MAP), (bodylines.NEUTRAL,) * 3 + (255,))
+    c = over.Canvas(part)
+    c.lay(slice(None), np.repeat(bodylines.levels(c.p, unit(c.n), METRES / MAP)[:, None], 3, 1))
+    c.done()
+    return colour, part.image
+
+
+def in_game(figure):
+    """A trial (`build.py --dlonie`): the same drawing on the hands, the forearms and the neck the game draws today. Their picture stays the
+    face's too, the shade map is theirs alone: with one on the face's material the hair would throw no shade on it (`fringe-shade.ts`)."""
+    part = figure.parts['cialo']
+    old = part.image
+    c = over.Canvas(part)
+    c.lay(slice(None), c.colour * bodylines.colours(c.p, unit(c.n), METRES / SIZE, bodylines.nails(part.p, part.t, part.uv)))
+    c.done()
+    for q in figure.parts.values():
+        if q.image is old:
+            q.image = part.image
+    shade = Part(part.p, part.n, part.uv, part.j, part.w, part.t, Image.new('RGBA', (MAP, MAP), (bodylines.NEUTRAL,) * 3 + (255,)))
+    c = over.Canvas(shade)
+    c.lay(slice(None), np.repeat(bodylines.levels(c.p, unit(c.n), METRES / MAP)[:, None], 3, 1))
+    c.done()
+    part.shade, part.name = shade.image, f'Dlonie_{part.name}'
 
 
 def made(figure, field, base):
@@ -412,8 +433,12 @@ def painted(figure, kind, p, n, j, w, t, uv):
         return q
 
     bare = part(kind == 0, uv)
-    drawn_ = bare.t[(bare.uv[bare.t] < OF_HANDS / 2).all((1, 2))]
-    bare.image = sheet(Part(bare.p, bare.n, bare.uv, bare.j, bare.w, drawn_, Image.new('RGBA', (SIZE, SIZE))), flesh)
+    hands = (bare.uv[bare.t] > OF_HANDS / 2).all((1, 2))
+    bare.uv = np.where(bare.uv > OF_HANDS / 2, bare.uv - OF_HANDS, bare.uv)
+    skin = figure.part('Body_00_SKIN')
+    canvas = Part(bare.p, bare.n, bare.uv, bare.j, bare.w, bare.t, Image.new('RGBA', (SIZE, SIZE)))
+    bare.image, bare.shade = sheet(canvas, flesh, hands, skin.image, bodylines.nails(bare.p, bare.t, bare.uv))
+    bare.name = f'Cialo_{skin.name}'  # a material of its own: the card gets its pictures when something draws it, not before
     layer = part(kind > 0, np.repeat(np.stack([kind, 0 * kind], 1)[:, None], 3, 1).astype(float))
     layer.extras['warstwa'] = LAYER
     return [bare, layer]
@@ -435,24 +460,9 @@ def corner(figure, name, sizes):
     raise ValueError(f'{name}: no room in the picture')
 
 
-def housed(figure, body):
-    """The body's sheet laid in her skin's picture, before it is filmed and made smaller with it."""
-    bare, skin = body[0], figure.parts['cialo']
-    side = skin.image.width
-    x, y, size = corner(figure, skin.name, range(560, 380, -16))
-    picture = skin.image.copy()
-    picture.paste(bare.image.resize((size, size), Image.LANCZOS), (x, y))
-    for q in figure.parts.values():
-        if q.name == skin.name:
-            q.image = picture
-    hers = bare.uv > OF_HANDS / 2
-    bare.uv = np.where(hers, bare.uv - OF_HANDS, (bare.uv * size + (x, y)) / side)
-
-
 def patched(figure, body, film=paint.film):
     """The layer's colours laid in the picture without a role, as it is saved: one more colour in it earlier would have moved all the others."""
     bare, layer = body
-    bare.name, bare.image = figure.parts['cialo'].name, figure.parts['cialo'].image
     rest = [q for q in figure.parts.values() if q.name == REST]
     size = baselayer.PATCH
     x, y, side = corner(figure, REST, (size * 2,))

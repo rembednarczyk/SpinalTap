@@ -38,6 +38,7 @@ class Part:
     two: bool = False
     targets: list = field(default_factory=list)
     extras: dict = field(default_factory=dict)
+    shade: Image.Image | None = None  # its shade map (`bodylines.py`), for the sheet shading
 
     def compact(self):
         """The same part without points no triangle uses."""
@@ -159,7 +160,8 @@ class Figure:
             if key not in pictures:
                 pictures[key] = out.texture(part.name, png(part.image if part.alpha != 'OPAQUE' else part.image.convert('RGB')))
             if part.name not in numbers:
-                numbers[part.name] = out.material(part.name, pictures[key], None, part.alpha, part.two)
+                shade = None if part.shade is None else out.texture(f'{part.name}_cien', png(part.shade.convert('RGB')))
+                numbers[part.name] = out.material(part.name, pictures[key], shade, part.alpha, part.two)
             q = {'attributes': {'POSITION': out.array(part.p.astype('<f4'), 'VEC3'), 'NORMAL': out.array(unit(part.n).astype('<f4'), 'VEC3'), 'TEXCOORD_0': out.array(part.uv.astype('<f4'), 'VEC2'),
                                 'JOINTS_0': out.array(part.j.astype('<u2'), 'VEC4'), 'WEIGHTS_0': out.array((part.w / part.w.sum(1, keepdims=True)).astype('<f4'), 'VEC4')},
                  'indices': out.array(part.t.ravel().astype('<u4'), 'SCALAR'), 'material': numbers[part.name]}
