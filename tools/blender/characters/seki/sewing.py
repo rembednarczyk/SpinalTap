@@ -119,7 +119,19 @@ def level(p, n, t, edge):
     return way, back
 
 
-def ribbon(part, mid, wide, spot, closed=True):
+def along_edge(part, row, far, many=64):
+    """The open edge `row` as evenly spaced places `far` metres into the cloth: for a line by the edge, or the seam of its binding."""
+    own, at = welded(part.p)
+    p, n = part.p[at][row], normals(part.p[at], own[part.t])[row]
+    step = np.append(0, np.linalg.norm(np.roll(p, -1, 0) - p, axis=1).cumsum())
+    even = lambda v: np.stack([np.interp(np.arange(many) * step[-1] / many, step, np.append(c, c[0])) for c in v.T], 1)
+    p, n = even(p), gaussian_filter1d(even(n), 2, axis=0, mode='wrap')
+    smooth = gaussian_filter1d(p, 1.5, axis=0, mode='wrap')
+    into = np.cross(n, np.roll(smooth, -1, 0) - np.roll(smooth, 1, 0))  # an open edge runs with the cloth on its left
+    return p + into / np.linalg.norm(into, axis=1, keepdims=True) * far
+
+
+def ribbon(part, mid, wide, spot, closed=True, lift=LIFT):
     """A narrow band of one colour on the cloth along a row of places: a seam, a fold or the line of an edge. `wide`: metres, one or a place."""
     _, which, n = nearest(mid, part.p, part.t, 40)
     mid = closest(mid, *(part.p[part.t[which, k]] for k in range(3)))
@@ -132,7 +144,7 @@ def ribbon(part, mid, wide, spot, closed=True):
     n /= np.linalg.norm(n, axis=1, keepdims=True)
     side = np.cross(n, along)
     side *= np.broadcast_to(wide, len(mid))[:, None] / 2 / (np.linalg.norm(side, axis=1, keepdims=True) + 1e-12)
-    p = np.concatenate([mid + side, mid - side]) + np.tile(n, (2, 1)) * LIFT
+    p = np.concatenate([mid + side, mid - side]) + np.tile(n, (2, 1)) * lift
     m = len(mid)
     i = np.arange(m if closed else m - 1)
     k = (i + 1) % m
