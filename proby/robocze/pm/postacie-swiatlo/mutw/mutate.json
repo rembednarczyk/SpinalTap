@@ -1,0 +1,955 @@
+{
+ "spec": "docs/mutacje/postacie-swiatlo.json",
+ "ref": "HEAD",
+ "sha": "ab5c6664959c6d383768078b3412d9b5ee87d366",
+ "baseline": {
+  "files": 3,
+  "tests": 37,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "mapa poświaty nie zna jasności światła",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure is none of a sign behind it, and all of one before it: AssertionError: expected [ +0, +0, 1 ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "42595fdd1d810766"
+  },
+  {
+   "name": "przezroczyste też niesie bliskość",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure stays of a laser, which is see-through, before what is behind as well: AssertionError: expected 0.3151515151515151 to be 0.75 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "08987855ce55fed8"
+  },
+  {
+   "name": "bliskość bez odległości",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure is none of a sign behind it, and all of one before it: AssertionError: expected [ 1, 1, 1 ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "52145f2f3e294388"
+  },
+  {
+   "name": "poświata nie dzieli przez jasność",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure is none of a sign behind it, and all of one before it: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "8d3d0cfa9249df8e"
+  },
+  {
+   "name": "tolerancja nie rośnie z odległością",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure is told less finely from 4 m on, as the map knows far lights less well: AssertionError: expected [ +0, false, +0, +0 ] to deeply equal [ +0, true, 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "0439e82dca454028"
+  },
+  {
+   "name": "tolerancja rośnie też blisko",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure begins to go out half a metre behind it and is gone at one: what glows on the figure glows as it did: AssertionError: expected [ 1, 1, 0.0046719999999997874 ] to deeply equal [ 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "3b22ec2aa7de9f5a"
+  },
+  {
+   "name": "miasto traci poświatę",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 8,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure is none of a sign behind it, and all of one before it: AssertionError: expected [ NaN, NaN, NaN ] to deeply equal [ +0, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "8d3cb89f1d4a06fa"
+  },
+  {
+   "name": "niebo traci poświatę",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure lies on the city and the sky as Babylon lays it: AssertionError: expected +0 to be close to 0.39737500000000003, received difference is 0.39737500000000003, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "396613c9ee5c2bef"
+  },
+  {
+   "name": "poświata słabsza, alfa 1",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 3,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > the city's glow on a figure lies on the city and the sky as Babylon lays it: AssertionError: expected 0.19868750000000002 to be close to 0.39737500000000003, received difference is 0.19868750000000002, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "253a1a5814356d64"
+  },
+  {
+   "name": "pusta mapa jak dawniej",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ true, 1, 'seekiFigureGlow' ] to deeply equal [ true, +0, 'seekiFigureGlow' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "36657d8f246173a5"
+  },
+  {
+   "name": "bez definicji bliskości",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ false, +0, 'seekiFigureGlow' ] to deeply equal [ true, +0, 'seekiFigureGlow' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "f97fa505546f253c"
+  },
+  {
+   "name": "głębia i normalne zamienione",
+   "file": "packages/engine/src/npr/figure-glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 1,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer tells the figures in the sheet shading, from the geometry buffer: AssertionError: expected [ 'depthSampler normals', …(3) ] to deeply equal [ 'depthSampler depth', …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "ebead1318a9a2261"
+  },
+  {
+   "name": "poświata także w dawnym cieniowaniu",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/figure-glow.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-glow.test.ts > Babylon's glow layer is Babylon's own in the shading from before, and on a phone, which has no such buffer: AssertionError: expected [ true, +0, 'seekiFigureGlow', …(1) ] to deeply equal [ false, 1, 'glowMapMerge', …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "94038ffe16281af7"
+  },
+  {
+   "name": "niebo nie kończy postaci",
+   "file": "packages/engine/src/npr/figure-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > a figure's line is whole on the tip of a lock before the sky, which has a figure's mark and no depth: AssertionError: expected [ +0, +0, 1 ] to deeply equal [ 1, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "1e169a98ba13f61b"
+  },
+  {
+   "name": "bliska postać jak niebo",
+   "file": "packages/engine/src/npr/figure-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 4,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > a figure's line is whole on the tip of a lock before the sky, which has a figure's mark and no depth: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "eb6163dafc8da9de"
+  },
+  {
+   "name": "miasto nie kończy postaci",
+   "file": "packages/engine/src/npr/figure-line.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 19,
+    "unfinished": 5,
+    "failedFiles": [
+     "packages/engine/test/figure-line.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/figure-line.test.ts > a figure's line is none on the tip of a lock two pixels wide, but along a hem as narrow, on what is three, and before the city: AssertionError: expected +0 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "cfeec2857fc2531e"
+  },
+  {
+   "name": "zapas cienia bez zmian",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of its own is not the surface's that the sun falls on flat, and is of what stands a hand's width off it: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "1d4afa674b6ce874"
+  },
+  {
+   "name": "zapas nie mniejszy niż dawny: bez progu",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of the city dim a figure and lay no patch on it, and its own falls as the shade: AssertionError: expected 0.499 to be greater than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "7f53981e52021cdc"
+  },
+  {
+   "name": "zapas bez odjęcia zapasu słońca",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of its own is not the surface's that the sun falls on flat, and is of what stands a hand's width off it: AssertionError: expected [ false, false ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "6202fd059d3a9a90"
+  },
+  {
+   "name": "zapas bez nachylenia",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of its own is not the surface's that the sun falls on flat, and is of what stands a hand's width off it: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "5a5b91676e1c3ff7"
+  },
+  {
+   "name": "dawny zapas ×0,5",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of the city dim a figure and lay no patch on it, and its own falls as the shade: AssertionError: expected 0.499 to be greater than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "fb1f85295d0aca67"
+  },
+  {
+   "name": "dawny zapas ×3",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 13,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of the city dim a figure and lay no patch on it, and its own falls as the shade: AssertionError: expected [ 1, 1, 1 ] to deeply equal [ 0.55, 0.58, 0.72 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "2509ba8028baf126"
+  },
+  {
+   "name": "granica płaskiego słońca ×3",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 12,
+    "failedFiles": [
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-light-pixel.test.ts > the shadows thrown of its own is not the surface's that the sun falls on flat, and is of what stands a hand's width off it: AssertionError: expected [ true, true ] to deeply equal [ false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "fc006cbac87c3949"
+  },
+  {
+   "name": "granica płaskiego słońca ×0,5",
+   "file": "packages/engine/src/npr/toon-moon-shadow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 37,
+    "unfinished": 0,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/figure-glow.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-light-pixel.test.ts"
+   ],
+   "key": "226a001163ff69a1"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Czysty obraz postaci: poświata za postacią, okruchy cienia własnego, linia na tle nieba (G-2396, G-2401, G-2398).",
+  "mutacje": [
+   {
+    "nazwa": "mapa poświaty nie zna jasności światła",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "dot(gl_FragColor.rgb, vec3(1.0 / 3.0)) * ${f(G.half)}",
+    "zamiana": "1.0 * ${f(G.half)}",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "przezroczyste też niesie bliskość",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "if (glowColor.a >= 1.0) gl",
+    "zamiana": "if (glowColor.a >= 0.5) gl",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bliskość bez odległości",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "1.0 / gl_FragCoord.w);",
+    "zamiana": "1.0);",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata nie dzieli przez jasność",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "glow.a / max(dot(glow.rgb, vec3(1.0 / 3.0)), 0.0001)",
+    "zamiana": "glow.a",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tolerancja nie rośnie z odległością",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "(from - d) / max(1.0, d / ${f(G.steady)})",
+    "zamiana": "(from - d)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "tolerancja rośnie też blisko",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "max(1.0, d / ${f(G.steady)})",
+    "zamiana": "(d / ${f(G.steady)})",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miasto traci poświatę",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "mark < 0.5 && d > 0.0",
+    "zamiana": "d > 0.0",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "niebo traci poświatę",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "mark < 0.5 && d > 0.0",
+    "zamiana": "mark < 0.5",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata słabsza, alfa 1",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "glow.rgb * kept, 2.0)",
+    "zamiana": "glow.rgb * kept, 1.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "pusta mapa jak dawniej",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "new Color4(0, 0, 0, 0)",
+    "zamiana": "new Color4(0, 0, 0, 1)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bez definicji bliskości",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "list.push(`#define ${DEFINE}`);",
+    "zamiana": "void list;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "głębia i normalne zamienione",
+    "plik": "packages/engine/src/npr/figure-glow.ts",
+    "tekst": "textures[gbuffer.getTextureIndex(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE)]",
+    "zamiana": "textures[gbuffer.getTextureIndex(GeometryBufferRenderer.NORMAL_TEXTURE_TYPE)]",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "poświata także w dawnym cieniowaniu",
+    "plik": "packages/engine/src/npr/scene-passes.ts",
+    "tekst": "if (materials.sheet) keepGlow",
+    "zamiana": "keepGlow",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "niebo nie kończy postaci",
+    "plik": "packages/engine/src/npr/figure-line.ts",
+    "tekst": "max(1.0 - figureAt(at), step(depthAt(at), 0.0))",
+    "zamiana": "(1.0 - figureAt(at))",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "bliska postać jak niebo",
+    "plik": "packages/engine/src/npr/figure-line.ts",
+    "tekst": "step(depthAt(at), 0.0)",
+    "zamiana": "step(depthAt(at), 1.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miasto nie kończy postaci",
+    "plik": "packages/engine/src/npr/figure-line.ts",
+    "tekst": "max(1.0 - figureAt(at), step(depthAt(at), 0.0))",
+    "zamiana": "step(depthAt(at), 0.0)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas cienia bez zmian",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "  ownBias = ownBiasAt(dot(n, sun));\n",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas nie mniejszy niż dawny: bez progu",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "return max(${OWN_BIAS}, ",
+    "zamiana": "return max(0.0, ",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas bez odjęcia zapasu słońca",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "* steep - shadowParams.x)",
+    "zamiana": "* steep)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "zapas bez nachylenia",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "* steep - shadowParams.x)",
+    "zamiana": "- shadowParams.x)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dawny zapas ×0,5",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "OWN_BIAS = \"0.0012\"",
+    "zamiana": "OWN_BIAS = \"0.0006\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "dawny zapas ×3",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "OWN_BIAS = \"0.0012\"",
+    "zamiana": "OWN_BIAS = \"0.0036\"",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "granica płaskiego słońca ×3",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "max(sunward, 0.05)",
+    "zamiana": "max(sunward, 0.15)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   },
+   {
+    "nazwa": "granica płaskiego słońca ×0,5",
+    "plik": "packages/engine/src/npr/toon-moon-shadow.ts",
+    "tekst": "max(sunward, 0.05)",
+    "zamiana": "max(sunward, 0.025)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/figure-glow.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-light-pixel.test.ts"
+    ]
+   }
+  ]
+ }
+}
