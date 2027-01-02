@@ -1,0 +1,188 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3394beac8900177559e99ce0c7273d1047c77143",
+ "baseline": {
+  "files": 4,
+  "tests": 40,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "menu: ponowne ubranie za powrotem bez obrazu",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 6,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview dresses Seki in the menu left open, once the connection is back, on low quality (G-2140): AssertionError: expected \"vi.fn()\" to be called 2 times, but got 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/hair-edge.test.ts"
+   ],
+   "key": "95e81ba04b5f79a3"
+  },
+  {
+   "name": "linia malowana: kreska zagięcia w szczelinie",
+   "file": "packages/engine/src/npr/painted-ink.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 23,
+    "failedFiles": [
+     "packages/engine/test/sheet-ink.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-ink.test.ts > a crease of a strip a pixel or two wide is none close by: a frame is a line itself: AssertionError: expected [ 1, 1 ] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/hair-edge.test.ts"
+   ],
+   "key": "1d2618e402d42029"
+  },
+  {
+   "name": "miękki brzeg światła na włosach 0,9 w górę",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/hair-edge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hair-edge.test.ts > the edge of hair with the sun behind it comes in softly from the edge, where a cloth's is whole at once: AssertionError: expected 1.2790782948438661 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/hair-edge.test.ts"
+   ],
+   "key": "6432aa8b2b36471e"
+  },
+  {
+   "name": "menu nie liczy pliku",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 0,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "limit",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview works her file out over the menu's frames, a slice of each, with nothing on the disc till all of it is done (G-2387): Error: Test timed out in 20000ms.",
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview works her file out on low quality too, where no frame asks for a picture till she is done, and then draws her once (G-2387): Error: Test timed out in 20000ms."
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 76,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/hair-edge.test.ts"
+   ],
+   "key": "bede23c274002348"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Drobne wady nowego cieniowania postaci (ADR-0142): światło krawędzi włosów, linia w szczelinach, obrys skóry w szparach włosów, normalne brył tłumu i praca nad plikiem w krokach",
+  "mutacje": [
+   {
+    "nazwa": "menu: ponowne ubranie za powrotem bez obrazu",
+    "plik": "packages/engine/src/renderer/preview-stage.ts",
+    "tekst": "    fileRetriesOf(this.engine).update(dt);\n    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n",
+    "zamiana": "    fileRetriesOf(this.engine).update(dt);\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n    this.dressAgain();\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/hair-edge.test.ts"
+    ]
+   },
+   {
+    "nazwa": "linia malowana: kreska zagięcia w szczelinie",
+    "plik": "packages/engine/src/npr/painted-ink.ts",
+    "tekst": "gap = kept.x; turned = kept.y;",
+    "zamiana": "gap = kept.x;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/hair-edge.test.ts"
+    ]
+   },
+   {
+    "nazwa": "miękki brzeg światła na włosach 0,9 w górę",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "mix(0.63, 0.9, sheetHair)",
+    "zamiana": "mix(0.63, 1.2, sheetHair)",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/hair-edge.test.ts"
+    ]
+   },
+   {
+    "nazwa": "menu nie liczy pliku",
+    "plik": "packages/engine/src/renderer/preview-stage.ts",
+    "tekst": "    this.library?.work.run(PREVIEW_SLICE);",
+    "zamiana": "",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/hair-edge.test.ts"
+    ]
+   }
+  ]
+ }
+}

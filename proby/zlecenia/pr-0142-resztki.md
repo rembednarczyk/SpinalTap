@@ -6,10 +6,11 @@ Jak: linia ekranu na postaci pomija szczeliny do 4 px i końcówki do 2 px (od 4
 
 Dowód:
 - obraz: S/pm/cien-resztki/ark-koniec.png (dziś | przyjęty | po poprawkach; kolumny „dziś” mają inną pozę i tło);
-- mutacje: S/cien-resztki-mut2/mutate.txt, 105 mutacji, 99 pada, 2 kończą się limitem czasu testu (menu bez liczenia pliku), 4 przechodzą i nic nie zmieniają dla gracza;
-- typy i lint zielone: S/cien-resztki-gates;
-- koszt: S/cien-resztki-koszt, para przed/po na jednej maszynie (SwiftShader): wywołania bez zmian (high 554, low 386 w tej scenie), klatka high +1,3% i +0,6%, low +1,3% i -5,7%. Rozrzut jest większy niż próg 1%.
+- mutacje: S/cien-resztki-mut2/mutate.txt, 105, 99 pada, 2 limit czasu testu, 4 bez skutku dla gracza; runda 2 (S/cien-resztki-mut3/mutate.txt), 11: 10 pada, 1 limit czasu (menu bez liczenia pliku, test czeka na lalkę);
+- lalka na low: test pilnuje, że plik liczy się, choć menu nie rysuje;
+- typy, lint, testy zmiany zielone: S/cien-resztki-gates2;
+- koszt: S/cien-resztki-koszt, para przed/po na jednej maszynie (SwiftShader): wywołania bez zmian (high 554, low 386 w tej scenie), klatka high +1,3% i +0,6%, low +1,3% i -5,7%. Rozrzut większy niż próg 1%.
 
 Nie sprawdzono: kosztu pod look=full,elewacje (pomiar nie dał wyniku), wywołań na Rynku z tłumem (limit 364), prawdziwego GPU, filmu w ruchu po ostatnich poprawkach, zdjęcia lalki (pilnuje jej test).
 
-Zostaje: poświata miasta prześwituje przez głowę Moriego z profilu pod look=full (osobne zgłoszenie).
+Zostaje: poświata miasta prześwituje przez głowę Moriego z profilu pod look=full (osobne zgłoszenie). Końcówka włosów 1-2 px traci linię ekranu na tle nieba, obrys z siatki zostaje (S4, do rejestru).

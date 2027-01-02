@@ -1,0 +1,146 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "3394beac8900177559e99ce0c7273d1047c77143",
+ "baseline": {
+  "files": 4,
+  "tests": 40,
+  "unfinished": 0,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "menu: zegar plików za powrotem bez obrazu",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 7,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview dresses Seki in the menu left open, once the connection is back, on high quality (G-2140): AssertionError: expected \"vi.fn()\" to be called 2 times, but got 1 times"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/hair-edge.test.ts"
+   ],
+   "key": "41d1a60830669e82"
+  },
+  {
+   "name": "twardy brzeg światła na włosach",
+   "file": "packages/engine/src/npr/toon-shader-light.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 31,
+    "unfinished": 26,
+    "failedFiles": [
+     "packages/engine/test/hair-edge.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/hair-edge.test.ts > the edge of hair with the sun behind it comes in softly from the edge, where a cloth's is whole at once: AssertionError: expected 1.4183011969053272 to be less than 1.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/hair-edge.test.ts"
+   ],
+   "key": "ce1dffe2241977aa"
+  },
+  {
+   "name": "praca menu 4 ms w dół",
+   "file": "packages/engine/src/renderer/preview-stage.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 40,
+    "unfinished": 20,
+    "failedFiles": [
+     "packages/engine/test/preview-warm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/preview-warm.test.ts > the character menu's preview works her file out over the menu's frames, a slice of each, with nothing on the disc till all of it is done (G-2387): AssertionError: expected [ false, true ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/preview-warm.test.ts",
+    "packages/engine/test/figure-line.test.ts",
+    "packages/engine/test/sheet-ink.test.ts",
+    "packages/engine/test/hair-edge.test.ts"
+   ],
+   "key": "5bfad5c24e6edb39"
+  }
+ ],
+ "stopped": null,
+ "lista": {
+  "opis": "Drobne wady nowego cieniowania postaci (ADR-0142): światło krawędzi włosów, linia w szczelinach, obrys skóry w szparach włosów, normalne brył tłumu i praca nad plikiem w krokach",
+  "mutacje": [
+   {
+    "nazwa": "menu: zegar plików za powrotem bez obrazu",
+    "plik": "packages/engine/src/renderer/preview-stage.ts",
+    "tekst": "    fileRetriesOf(this.engine).update(dt);\n    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n",
+    "zamiana": "    this.dressAgain();\n    // Before the returns below: on low she would never be ready, as nothing asks for a new picture till she is.\n    this.library?.work.run(PREVIEW_SLICE);\n    const frame = this.engine.frameId;\n    if (frame !== this.lastFrame + 1) this.dirty = true;\n    this.lastFrame = frame;\n    const size = `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`;\n    if (size !== this.lastSize) {\n      this.lastSize = size;\n      this.dirty = true;\n    }\n    const live = qualityTier(this.options.quality).livePreview;\n    if (!this.dirty && !live) return;\n    fileRetriesOf(this.engine).update(dt);\n",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/hair-edge.test.ts"
+    ]
+   },
+   {
+    "nazwa": "twardy brzeg światła na włosach",
+    "plik": "packages/engine/src/npr/toon-shader-light.ts",
+    "tekst": "mix(0.63, 0.9, sheetHair)",
+    "zamiana": "0.63",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/hair-edge.test.ts"
+    ]
+   },
+   {
+    "nazwa": "praca menu 4 ms w dół",
+    "plik": "packages/engine/src/renderer/preview-stage.ts",
+    "tekst": "PREVIEW_SLICE = 4;",
+    "zamiana": "PREVIEW_SLICE = 0;",
+    "oczekiwanie": "pada",
+    "testy": [
+     "packages/engine/test/preview-warm.test.ts",
+     "packages/engine/test/figure-line.test.ts",
+     "packages/engine/test/sheet-ink.test.ts",
+     "packages/engine/test/hair-edge.test.ts"
+    ]
+   }
+  ]
+ }
+}
