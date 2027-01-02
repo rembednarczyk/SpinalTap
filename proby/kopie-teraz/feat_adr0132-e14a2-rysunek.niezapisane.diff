@@ -1,3 +1,40 @@
+diff --git a/packages/app/public/models/ktx2/raport.json b/packages/app/public/models/ktx2/raport.json
+index f2d244c5d..586afdc9f 100644
+--- a/packages/app/public/models/ktx2/raport.json
++++ b/packages/app/public/models/ktx2/raport.json
+@@ -879,10 +879,10 @@
+  },
+  {
+   "file": "seki.vrm",
+-  "sha256": "ad66541c093c6fc91809211a790d520207719a913c0f8acd3f6d86a3da08b471",
++  "sha256": "64a8a70e9fc11ff2f394079251b1872eefbce10999477a3655bb85190edd458d",
+   "encoding": "f3e5ffdd68d656a941b3ed32864c5649360eab0e7450f7c2b2b64ddb01d2086c",
+-  "before": 4233908,
+-  "after": 5036068,
++  "before": 4233484,
++  "after": 5035644,
+   "rgbaMiB": 48,
+   "blockMiB": 12,
+   "textures": [
+diff --git a/packages/app/public/models/ktx2/seki.vrm b/packages/app/public/models/ktx2/seki.vrm
+index 1659234e5..6f37750fa 100644
+Binary files a/packages/app/public/models/ktx2/seki.vrm and b/packages/app/public/models/ktx2/seki.vrm differ
+diff --git a/packages/app/public/models/seki.vrm b/packages/app/public/models/seki.vrm
+index 68afd96ef..18b1fbe2f 100644
+Binary files a/packages/app/public/models/seki.vrm and b/packages/app/public/models/seki.vrm differ
+diff --git a/tools/blender/characters/seki/bodylines.py b/tools/blender/characters/seki/bodylines.py
+index 31087c02f..2f9741af1 100644
+--- a/tools/blender/characters/seki/bodylines.py
++++ b/tools/blender/characters/seki/bodylines.py
+@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
+ from shape import soft
+ 
+ NEUTRAL = 128
+-SHADE = -74          # a drawn patch: in the shade in any light, yet neither the deepest shade nor the levels that draw a line (4 to 14)
++SHADE = -66          # a drawn patch: in the shade but within some 20 degrees of the light, and short of the deepest shade over more of its round; far from the levels that draw a line (4 to 14)
+ AWAY = -46           # what is turned away on the sheet: in the shade but where the light falls straight on it
+ LIT = 13             # what bulges stays lit longer: on the sheet the shade is a strip by the outline
+ SOFT = .60, .57, .53   # a thin line's colour to the skin's round it: in the game it comes out as the sheet's
 diff --git a/tools/character-preview/src/podglad.ts b/tools/character-preview/src/podglad.ts
 index aeb4dae63..af2876bd5 100644
 --- a/tools/character-preview/src/podglad.ts

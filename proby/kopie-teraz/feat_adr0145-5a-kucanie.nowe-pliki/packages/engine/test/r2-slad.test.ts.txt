@@ -1,0 +1,25 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { ANKLE_L, CROUCHED, DEG, KNEE_L, crouchCourse, swept } from "./crouch-course";
+it("slad", { timeout: 800_000 }, async () => {
+  const out: unknown[] = [];
+  for (const turn of [90, -90]) for (const fps of [60, 30]) for (const at of [0.3, 0.36, 0.42]) for (let k = 0; k < 12; k++) {
+    // A figure of its own each time: she walks ahead for a while, kneels for 1.2 s, then turns and sets off in the turn.
+    const c = await crouchCourse();
+    const walks = 0.5 + k * 0.07;
+    let was: { v: number[] } | null = null;
+    let most = 0, when = 0; const rows: number[][] = [];
+    const T = walks + 1.2;
+    for (let i = 0; i < Math.round((T + at + 0.6) * fps); i++) {
+      const t = i / fps - T;
+      const q = c.step({ speed: t < -1.2 ? CROUCHED : CROUCHED * swept(t, at, 0.1), crouch: 1, yaw: turn * DEG * swept(t, 0, 0.6) }, 1 / fps);
+      const J = [ANKLE_L, ANKLE_L + 1, KNEE_L, KNEE_L + 1].flatMap((j) => { const p = q.joints[j]!.subtract(c.at); return [p.x, p.y, p.z]; });
+      if (was && t > 0) { const d = [0, 3].map((b) => Math.hypot(...[0, 1, 2].map((a) => J[b + a]! - was!.v[b + a]!))); const m = Math.max(...d); if (m > most) [most, when] = [m, t - at]; }
+      if (t > at) rows.push([t - at, ...J, ...q.boots].map((v) => Math.round(v * 1000) / 1000));
+      was = { v: J };
+    }
+    out.push({ turn, fps, at, walks, most: Math.round(most * 1000) / 10, when: Math.round(when * 1000) / 1000, rows });
+    c.close();
+  }
+  writeFileSync(process.env.V_OUT!, JSON.stringify(out));
+});
