@@ -1,0 +1,30 @@
+# ADR-0145 etap 5a: kucanie w ośmiu kierunkach i obrót z krokami (G-2361)
+S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md (wiążą). ADR: docs/adr/0145-*.md, wiersz 5a i akapit „Etapy 5a–5c”. Klipy: docs/animacje-mixamo.md (wiersze „obrót w kucki” i „chód w kucki na boki i do tyłu”), `/root/mixamo/Pro Rifle Pack`.
+
+## Decyzja użytkownika (01.01)
+„Tak, dopisz podmianę ruchów z tabeli do kolejki”. Ruch wchodzi do gry dopiero, gdy użytkownik przyjmie film, więc ta porcja kończy się na filmie.
+
+## Stan
+Seki idzie w kucki 1,75 m/s. Na boki gra skradanie nagrane przy 1,1 m/s, w lewo do tyłu odbicie lustrzane, prosto do tyłu nic. Obracając się w miejscu w kucki, postać kręci się bez kroków.
+
+## Zakres
+1. Nogi w kucki z ośmiu klipów `walk crouching …` (tempo 2,05 m/s, biodra 0,70–0,74 m), mieszanych według kierunku ruchu względem ciała, rytm z przebytej drogi (jak dziś w `walk-clips`).
+2. Obrót w miejscu w kucki: `crouching turn 90 left/right` przewijany kątem obrotu, a nie czasem. Mały ruch myszy (do ok. 25 stopni) bez kroku, potem krok.
+3. Przejścia: kucanie i wstawanie, bezruch na kolanie, skradanie, celowanie w kucki, osłona (ADR-0129), unik i lądowanie w kucki działają jak dziś; zmiana kierunku w pół kroku nie szarpie.
+4. Ręce i tułów: bez zmian. Klipy są z karabinem, więc górę ciała odrzucamy.
+5. Dla Seki i dla NPC, którzy kucają. Symulacja, wysokość oczu i kuca, prędkości i złote ślady bez zmian.
+
+## Przyjęcie
+- Stopa na ziemi nie przesuwa się więcej niż dziś w tym samym kierunku (pokaż tabelę dziś | nowe, 8 kierunków, 1,1 i 1,75 m/s); stopa nie wchodzi w ziemię.
+- Przy 60 kl./s biodra, kolana i stopy nie skaczą przy zmianie kierunku, także w połowie mieszania (sondy co kilka klatek, 30 i 60 kl./s).
+- Wejście w kucki i wyjście mają dzisiejszy czas. Nogawki, kolana i kabury nie przebijają się bardziej niż dziś.
+- Koszt kroku animacji na postać podany w µs.
+
+## Dane i licencja
+Nowe klipy osobnym plikiem `*.generated.ts` (wpis NOT_BAKED w tools/map-przelicz/test/tables.test.ts) i w manifeście `tools/animations`; kopia /root/mixamo jest niepełna, istniejących tablic nie licz od nowa. FBX, klatki i X Bot nie wchodzą do repo, na GitHub, do PR ani do kopii zapasowej.
+
+## Film
+Kolumny dziś | nowe, te same ujęcia: z boku i z 3/4, kamera zwykła, na wysokości klatki albo wyżej. Osiem kierunków po kolei w jednym ujęciu, zmiana kierunku w pół kroku, obrót o 90 i 180 stopni w miejscu, kucnięcie i wstanie, celowanie w kucki, jeden strażnik. Raz w tempie gry, trudne miejsca zwolnione 4 razy. Seki w swoim stroju roboczym.
+
+## Kolizje i maszyna
+E14j (`clips` rąk, `stowage`, `carry-fit`) czeka na decyzję, C4 zmienia `npr/*`. Omijaj te pliki. Jedna przeglądarka naraz, testy po jednym procesie, dysku ok. 4 GB: sprzątaj po sobie własne katalogi.

@@ -1,44 +1,40 @@
-diff --git a/packages/engine/test/sheet-head.test.ts b/packages/engine/test/sheet-head.test.ts
-index b6a00b463..15b208f34 100644
---- a/packages/engine/test/sheet-head.test.ts
-+++ b/packages/engine/test/sheet-head.test.ts
-@@ -119,8 +119,10 @@ describe("a file's heads", () => {
-     }
-     return container;
+diff --git a/e2e/__snapshots__/models.spec.ts/rynek-brzeg-cienia.png b/e2e/__snapshots__/models.spec.ts/rynek-brzeg-cienia.png
+index 2cfb349f7..48a1afb07 100644
+Binary files a/e2e/__snapshots__/models.spec.ts/rynek-brzeg-cienia.png and b/e2e/__snapshots__/models.spec.ts/rynek-brzeg-cienia.png differ
+diff --git a/e2e/__snapshots__/models.spec.ts/rynek-twarz.png b/e2e/__snapshots__/models.spec.ts/rynek-twarz.png
+index 16291af6a..7fd969bf3 100644
+Binary files a/e2e/__snapshots__/models.spec.ts/rynek-twarz.png and b/e2e/__snapshots__/models.spec.ts/rynek-twarz.png differ
+diff --git a/e2e/__snapshots__/w3-cover.spec.ts/w3-gunner-cover-low.png b/e2e/__snapshots__/w3-cover.spec.ts/w3-gunner-cover-low.png
+index 42ecaa995..9926900be 100644
+Binary files a/e2e/__snapshots__/w3-cover.spec.ts/w3-gunner-cover-low.png and b/e2e/__snapshots__/w3-cover.spec.ts/w3-gunner-cover-low.png differ
+diff --git a/e2e/models.spec.ts b/e2e/models.spec.ts
+index cc86590db..ce760b5ad 100644
+--- a/e2e/models.spec.ts
++++ b/e2e/models.spec.ts
+@@ -180,7 +180,7 @@ test("the Rynek with its people in their models stays within the perf budget, th
+   if (out) mkdirSync(out, { recursive: true });
+   if (out) writeFileSync(join(out, "rynek-modele.json"), `${JSON.stringify({ people, tick, clock, drawCalls: perf.drawCalls, activeMeshes: perf.activeMeshes, draws }, null, 2)}\n`);
+   expect(people).toBeGreaterThan(0);
+-  expect(perf.drawCalls).toBeLessThanOrEqual(budgets["rynek-modele"]!.drawCalls);
++  expect.soft(perf.drawCalls).toBeLessThanOrEqual(budgets["rynek-modele"]!.drawCalls);
+   expect(perf.activeMeshes).toBeLessThanOrEqual(budgets["rynek-modele"]!.activeMeshes);
+ 
+   /** A frame with whoever the last steps brought in dressed and the city built, and the one after it. */
+@@ -242,7 +242,7 @@ test("the Rynek with its people in their models stays within the perf budget, th
+   await settle();
+   await shot("rynek-brzeg-cienia");
+ 
+-  // Walking: the first frame after the steps, before her hair settles. The square moved, so every caster is in one map.
++  // Walking: the first frame after the steps, before her hair settles. The square moved, and the city's map was drawn again in that very frame, apart from the figures' (ADR-0142).
+   // The canvas read first leaves the graphics card nothing to do, so the very next frame is drawn, not only posed.
+   const march = async () => {
+     await page.evaluate((at) => {
+@@ -263,7 +263,7 @@ test("the Rynek with its people in their models stays within the perf budget, th
+       return { drawn: s.frames!() - n, kept: s.citySettled() };
+     });
    };
-+  const MOUTH = "F00_000_00_FaceMouth_00_FACE";
-+  const bytes = (t: unknown) => (t as { getInternalTexture(): { _bufferView: Uint8Array } }).getInternalTexture()._bufferView;
-   const [FACE, BODY, HAIR] = ["F00_000_00_Face_00_SKIN", "F00_001_01_Body_00_SKIN", "F00_000_Hair_00_HAIR_01"];
--  const head = [{ name: "face", material: FACE, y: 1.5, z: 0.05, wide: 0.05 }, { name: "ears", material: FACE, y: 1.5, z: 0.04, wide: 0.06 }, { name: "hair", material: HAIR, y: 1.52, z: 0.01, wide: 0.05 }, { name: "lock", material: HAIR, y: 1.53, z: 0.06, wide: 0.02 }];
-+  const head = [{ name: "face", material: FACE, y: 1.5, z: 0.05, wide: 0.05 }, { name: "ears", material: FACE, y: 1.5, z: 0.04, wide: 0.06 }, { name: "hair", material: HAIR, y: 1.52, z: -0.05, wide: 0.05 }, { name: "lock", material: HAIR, y: 1.53, z: 0.06, wide: 0.02 }];
- 
-   it("have one map for all the parts of a material, the first part's, and none where nothing is shaded", () => {
-     const container = fileOf([...head, { name: "neck", material: BODY, y: 1.42, z: 0.03, wide: 0.04 }, { name: "hands", material: BODY, y: 1, z: 0, wide: 0.04 }, { name: "feet", material: "F00_001_01_Feet_00_SKIN", y: 0.2, z: 0, wide: 0.04 }]);
-@@ -133,6 +135,15 @@ describe("a file's heads", () => {
-     expect(new Set(shades.values()).size).toBe(2);
-   });
- 
-+  it("have the lips' line in the face's map where a mouth begins, and none without one", () => {
-+    const drawn = (parts: typeof head) => {
-+      const container = fileOf(parts);
-+      return bytes(fringeShades(container).get(container.meshes[0]!)).includes(0);
-+    };
-+    // The mouth's upper side is the face's lower one.
-+    expect([drawn(head), drawn([...head, { name: "mouth", material: MOUTH, y: 1.4, z: 0.05, wide: 0.05 }])]).toEqual([false, true]);
-+  });
-+
-   it("take the egg's normals part by part: the same over the same corners, its own over others", () => {
-     const container = fileOf([...head, { ...head[3]!, name: "lock again" }, { ...head[3]!, name: "far lock", y: 1.45 }]);
-     const own = container.meshes.find((m) => m.name === "lock again")!;
-@@ -140,6 +151,11 @@ describe("a file's heads", () => {
-     roundHeads(container);
-     const normals = (name: string) => Array.from(container.meshes.find((m) => m.name === name)!.getVerticesData(VertexBuffer.NormalKind)!);
-     expect(normals("lock again")).toEqual(normals("lock"));
-+    // Worked out once: a hairstyle of fifty parts took half a second.
-+    const buffer = (name: string) => container.meshes.find((m) => m.name === name)!.getVertexBuffer(VertexBuffer.NormalKind)!.getData();
-+    expect(buffer("lock again")).toBe(buffer("lock"));
-+    const [face, ears] = ["face", "ears"].map((name) => container.meshes.find((m) => m.name === name)!).map((m) => ({ at: m.getVerticesData(VertexBuffer.PositionKind)!, faces: m.getIndices()! }));
-+    expect(normals("face")).toEqual(Array.from(headNormals(face!.at, [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], headForm([face!, ears!], 1), "face")));
-     expect(normals("far lock")).not.toEqual(normals("lock"));
-     // The lock is a fifth of a face wide, so its sides turn apart by less than the hair's behind it.
-     expect(normals("lock")[0]!).toBeLessThan(0);
+-  await expect.poll(march, { timeout: 60_000 }).toEqual({ drawn: 1, kept: false });
++  await expect.poll(march, { timeout: 60_000 }).toEqual({ drawn: 1, kept: true });
+   await shot("rynek-marsz");
+   if (out) writeFileSync(join(out, "czasy.json"), JSON.stringify(laps));
+ });
