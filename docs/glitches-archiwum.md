@@ -2,6 +2,38 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2214 Koniec kabla z lampionami zaczepia o róg szyldu NEON KOI
+- Ważność: S4 · Zasięg: zwykły wygląd i look=full bez elewacji, high; x 318,0-318,5, y od 5,04
+- Opis: Napisu nie zasłania; pod elewacje i na low kabel szyldu nie dotyka. Znalezione w kontroli #2173.
+- Status: naprawione (2.01, 2280 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2223 Kabel lampionów przechodzi przez szyję i dłoń muralu z 15 m od wschodu
+- Ważność: S4 · Zasięg: look=full,elewacje; oko 333,5; 0,95; -84,3
+- Opis: Twarz zostaje czysta. Z 10 m, z chodnika i z 40 m czysto. Znane z opisu #2180.
+- Status: naprawione (2.01, 2280 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2152 Odbicia lampionów i kurtyn w mokrym bruku gasną przy kamerze pochylonej o 14-22°, a z lewej strony widać jasne strzępy
+- Ważność: S3 · Zasięg: ?look=full, noc, deszcz, deptak; high i medium
+- Opis: Ocena obrazu P1c (27.12), najważniejsza wada przyjętego obrazu: między 14° a 22° pochylenia kamery odbicia kurtyn i większości lampionów gasną do gładkiego fioletu, zostają pojedyncze ostre różowe pręty, a z lewej strony kadru białawe skośne strzępy. Druga kontrola kodu: linia leaves.x w npr/wet-mirror.ts (front ucięty górą kadru) nie ma testu i przy ścianie 3 m od oka, kamera 0,5 rad w dół, daje 7 fałszywych próbek z 1101, do 11° od lustra. Propozycja oceny: siła odbicia do 0 na ostatnich 15 % wysokości kadru źródła, w to miejsce smuga w barwie źródła o sile co najmniej 0,4.
+- Status: naprawione (2.01, 2280 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: engine (npr/wet-mirror)
+
+### G-2388 Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
+- Ważność: S4 · Zasięg: wczytanie nowej postaci w trakcie gry, nowe cieniowanie (ADR-0142 C4)
+- Opis: Kontrola #2271: PER_STEP.takes i PER_STEP.casts (renderer/fringe-shade.ts) oraz PER_STEP (renderer/head-form.ts) podniesione do 1e7 przechodzą testy, więc zacięcie 72-126 ms mogłoby wrócić niezauważone. Dziś podział działa: 475 i 801 kroków na plik.
+- Status: naprawione (2.01, 2278 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: test liczy pracę jednego kroku (wierzchołki albo promienie) i pada przy podanych mutacjach
+
+### G-2387 Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
+- Ważność: S4 · Zasięg: lalka w ekwipunku, pierwsze otwarcie po starcie gry, cieniowanie z ADR-0142 C4
+- Opis: Lalka liczy kształt głowy i linie całego pliku postaci w jednym ciągu (renderer/preview-stage.ts), 72-126 ms w pomiarze autora #2271. Na ulicy ta sama praca idzie krokami po ok. 4 ms na klatkę (FrameWork).
+- Status: naprawione (2.01, 2278 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: przy pierwszym otwarciu ekwipunku żadna klatka nie liczy pliku postaci dłużej niż 8 ms, a lalka wygląda jak dziś
+
 ### G-2342 Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
 - Ważność: S4 · Zasięg: trasa 59 po #2255, przystanek s 292,3
 - Opis: Kontrola #2255, z czytania kodu: po skręcie jedzie jako gość bez rozkładu.
