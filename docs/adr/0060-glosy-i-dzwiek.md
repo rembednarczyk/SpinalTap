@@ -118,8 +118,8 @@ Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość prze
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| D1 | kroki na bruku, metalu, w kałuży i we wnętrzu | M | nic; port zmienia Architekt; do sprawdzenia przy budowie: deski jako piąte podłoże, bo krok po ganku Bramy Krakowskiej ma być słychać (24.12, G-2084) | `core/src/ports/audio-port.ts`, `engine/src/audio/{samples,synth-voices}.ts`, `app/src/{audio-manifest,main}.ts*`, `app/public/audio`, `credits.ts` |
-| D2 | źródła dźwięku na ulicy: targ, deptak, neony, stragany, na wzór `w3-sound-map.ts` | M | nic; wspólnie z paczką 2 długu kart (backlog, reszta ADR-0102) | `engine/src/audio`, nowa mapa źródeł w `app` |
+| D1 (przejęty 1.01 przez ADR-0146 etap 10) | kroki na bruku, metalu, w kałuży i we wnętrzu | M | nic; port zmienia Architekt; do sprawdzenia przy budowie: deski jako piąte podłoże, bo krok po ganku Bramy Krakowskiej ma być słychać (24.12, G-2084) | `core/src/ports/audio-port.ts`, `engine/src/audio/{samples,synth-voices}.ts`, `app/src/{audio-manifest,main}.ts*`, `app/public/audio`, `credits.ts` |
+| D2 (przejęty 1.01 przez ADR-0146 etap 19) | źródła dźwięku na ulicy: targ, deptak, neony, stragany, na wzór `w3-sound-map.ts` | M | nic; wspólnie z paczką 2 długu kart (backlog, reszta ADR-0102) | `engine/src/audio`, nowa mapa źródeł w `app` |
 | Z1 | silnik zaczepek: reguły, wybór, limity, napis; 24 kwestie ogólne | M | nic: `SESSION_PARTS` z H1 jest w main (#2021) | nowe `core/src/world/street-remark.ts`, `narrative/src/street-remarks.ts`, `app/src/controllers`, `ink/{pl,en}` |
 | Z2 | przydomek od ulicy z czynów gracza i 36 kwestii | M | Z1 | nowe `core/src/progression/street-name.ts`, `ink/{pl,en}` |
 | G | głosy: tag `#voice` jako `DialogueLine.voice`, `playLine` na start kwestii, `stopLine` na pominięcie, długość nagrania w porcie | L | decyzja użytkownika o powrocie głosów | `core/src/ports`, `narrative`, `tools/voice`, `app/public/voice` |
