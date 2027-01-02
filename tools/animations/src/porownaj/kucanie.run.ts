@@ -22,21 +22,14 @@ it("kucanie", { timeout: 900_000 }, async () => {
   const out: Record<string, unknown> = {};
   const fps = Number(env.PORO_FPS ?? 60);
   const takes = CROUCHING.filter((t) => !env.PORO_RUCH || t.name.startsWith(env.PORO_RUCH));
-  let following = 0 as EntityId;
-  const stage = fingerStage(() => following);
-
-  const guarded = (name: string): boolean => name === "kucki-straznik";
-  // Those who wait for their turn stand out of sight, where they are not posed.
-  const aside = { ...STAND, position: { x: 0, y: 0, z: 2000 } };
-  takes.forEach((take, i) => {
-    const id = (i + 1) as EntityId;
-    stage.views.spawn(id, (guarded(take.name) ? { kind: "enemy", preset: "corpo", look: 5 } : { kind: "heroine" }) as never, aside);
-    stage.views.setAppearance(id, guarded(take.name) ? appearanceOfEnemy(ENEMY_TYPES.tessen_guard) : take.armed ? { ...UNARMED, weapons: { ...UNARMED.weapons, secondary: WEAPON_CATALOG.unity9.look, active: "secondary" } } : UNARMED);
-  });
-  await stage.ready();
-  for (const [i, take] of takes.entries()) {
-    following = (i + 1) as EntityId;
-    const id = following;
+  const id = 1 as EntityId;
+  for (const take of takes) {
+    // The heroine's model is one of a kind: each take has a stage of its own.
+    const stage = fingerStage(() => id);
+    const guard = take.name === "kucki-straznik";
+    stage.views.spawn(id, (guard ? { kind: "enemy", preset: "corpo", look: 5 } : { kind: "heroine" }) as never, STAND);
+    stage.views.setAppearance(id, guard ? appearanceOfEnemy(ENEMY_TYPES.tessen_guard) : take.armed ? { ...UNARMED, weapons: { ...UNARMED.weapons, secondary: WEAPON_CATALOG.unity9.look, active: "secondary" } } : UNARMED);
+    await stage.ready();
     const rig = stage.views.rigOf(id)!;
     setWeaponDrawn(rig, take.armed ?? false, true);
     const place = { x: 0, y: 0, z: 0 };
@@ -86,8 +79,7 @@ it("kucanie", { timeout: 900_000 }, async () => {
     out[take.name] = {
       slide: Math.round((slid / Math.max(1, gone)) * 10) / 10, deep, most: Object.fromEntries(BONES.map((b, k) => [b, most[k]])), ms: Math.round(took[took.length >> 1]! * 1000) / 1000, ...(STEADY.includes(take) ? {} : { rows }),
     };
-    stage.views.despawn(id, false);
+    stage.scene.getEngine().dispose();
   }
-  stage.scene.getEngine().dispose();
   (writeFile as (f: string, t: string) => void)(env.PORO_OUT ?? "kucanie.json", JSON.stringify(out));
 });
