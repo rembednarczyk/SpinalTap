@@ -1,0 +1,178 @@
+{
+  "opis": "Pierwszeństwo na rondzie, lądowanie przed autem z tyłu, przystanek po skręcie (G-2327, G-2341, G-2342): podłączenia i strażnicy.",
+  "testy": [
+    "packages/sim/test/traffic-rounds.test.ts",
+    "packages/sim/test/traffic-round-tiles.test.ts",
+    "packages/sim/test/trolley-stop-after-turn.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "wjazdy liczone także z tras daleko od ronda",
+      "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+      "tekst": "  return p[0] <= q[2] + apart &&",
+      "zamiana": "  return true || p[0] <= q[2] + apart &&",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ramki pasów bez zasięgu aut",
+      "plik": "packages/sim/src/systems/traffic-round-entries.ts",
+      "tekst": "const apart = Math.hypot(ha.l, ha.w) + Math.hypot(hb.l, hb.w);",
+      "zamiana": "const apart = 0;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "minie wjazd, zanim czekający dojedzie: bez tego",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "  if (by[1] - at < o.vehicle.v * timeOver(",
+      "zamiana": "  if (false && by[1] - at < o.vehicle.v * timeOver(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "minie wjazd: liczone od zera zamiast od miejsca czekającego",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "timeOver(Math.max(0, e.from - v.vehicle.s), v.vehicle.v)) return false;",
+      "zamiana": "timeOver(0.5, v.vehicle.v)) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "minie wjazd: bez prędkości czekającego",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "timeOver(Math.max(0, e.from - v.vehicle.s), v.vehicle.v)) return false;",
+      "zamiana": "timeOver(Math.max(0, e.from - v.vehicle.s), 0)) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszczanie niepodłączone",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "    hold(out, paceLettingIn(self, o, live.values(), FOLLOW_GAP));\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PATIENCE ×0,5",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "const PATIENCE = 4;",
+      "zamiana": "const PATIENCE = 2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PATIENCE ×3",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "const PATIENCE = 4;",
+      "zamiana": "const PATIENCE = 12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszcza także tego, kto nie stoi u linii",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "toLine(v, e) > THERE || by[0]",
+      "zamiana": "by[0]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszcza, stojąc już na wjeździe",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "by[0] - at < THERE || !goingRound(self)",
+      "zamiana": "!goingRound(self)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszcza sprzed ronda",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "|| !goingRound(self) || waitsAt(v, e, self)) return",
+      "zamiana": "|| waitsAt(v, e, self)) return",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszcza, choć nie zwolni łagodnie",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "|| !goingRound(self) || waitsAt(v, e, self)) return",
+      "zamiana": "|| !goingRound(self)) return",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "staje w poprzek innego wjazdu",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "if ((other && at >= other[0] && at <= other[1]) || (!waits",
+      "zamiana": "if ((!waits",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "inny wjazd: bez początku",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "(other && at >= other[0] && at <= other[1])",
+      "zamiana": "(other && at <= other[1])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "inny wjazd: bez końca",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "(other && at >= other[0] && at <= other[1])",
+      "zamiana": "(other && at >= other[0])",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszcza bez miejsca za rondem",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "(!waitsAt(v, e, o) && inItsWay(v, past, o, gap))",
+      "zamiana": "false",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jadący przed nim po rondzie liczy się jak brak miejsca",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "(!waitsAt(v, e, o) && inItsWay(v, past, o, gap))",
+      "zamiana": "inItsWay(v, past, o, gap)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wrak za rondem liczy się jak brak miejsca",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "if (o === v || o === self || isWreck(o.vehicle)) continue;\n    const other",
+      "zamiana": "if (o === v || o === self) continue;\n    const other",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wpuszczający staje na styku",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "by[0] - at - THERE - SHORT));",
+      "zamiana": "by[0] - at));",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "inny wjazd: także bez czekającego",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "const other = o.vehicle.queued ? ",
+      "zamiana": "const other = true ? ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "licznik czekania niezerowany",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": "    if (st.queued) st.queued = 0;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gość bez rozkładu",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
+      "tekst": "      if (TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase =",
+      "zamiana": "      if (false && TRAFFIC_ROUTES[st.route]!.stops.length > 0) st.phase =",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kierunkowskaz gościa bez rozkładu",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
+      "tekst": "(!st.guest || st.phase !== undefined)",
+      "zamiana": "!st.guest",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czeka na jadącego jeszcze ulicą",
+      "plik": "packages/sim/src/systems/traffic-rounds.ts",
+      "tekst": " || !goingRound(o)) return false;",
+      "zamiana": ") return false;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

@@ -23,3 +23,8 @@ Test bez przeglądarki: postać z 2 m ma kontur, z 20 m nie, powrót go włącza
 
 ## Maszyna
 Jedna przeglądarka naraz, dysku ok. 4 GB: usuń własne stare `dist` i zdjęcia rundy 1, których nie cytuje opis PR. Równolegle działa E14j (ręce i kabury), nie dotykaj jego plików.
+
+## CI na 6df5bd7f3 (czerwone, obowiązkowe dla autora w następnej rundzie; weryfikator: to znane, oceń przyczynę, nie powtarzaj biegów)
+1. **`tools/character-preview/test/figure.test.ts`, 4 testy:** raport z ganger.vrm widzi „M00_000_00_FaceMouth_00_FACE: normalne przeciwne do ścian na 46% trójkątów”. Domyślne cieniowanie daje wnętrzu ust normalne z jaja głowy (`roundSteps`, lista `mouth`). Raport ma łapać błędy pliku, więc niech czyta normalne z pliku, a nie podmienione przez cieniowanie; limitu 10 % i listy oczekiwanych błędów nie zmieniaj i nie wyłączaj ust z kontroli. Sprawdź przy okazji inne narzędzia, które czytają model przez `ModelLibrary` (`podglad:postac`, testy z `figureShape`).
+2. **`e2e/npr-perf.spec.ts:105` (Rynek) i `:112` (Podzamcze), `models=off`:** sonda mokrej nawierzchni rysuje się raz jeszcze po `citySettled()` (Expected 8, Received 9; potem 10 i 11), czyli sześć ścianek wpada w mierzoną klatkę. Main jest zielony na 5bc0ee4db i 0790e428d. Dwa różne miejsca, po jednym razie, więc ustal, czy robi to ta zmiana (podejrzane: `FrameWork` i `build.slice / 2` w `characters.update`, kolejność `invalidate()` i `citySettled`, dłuższe kompilowanie programów), czy rzadki wyścig z main. Dowód: ten spec trzy razy na gałęzi, raz na main. Gdy winna gałąź, napraw w silniku, nie w teście. Gdy to wyścig, pokaż warunek, w którym wychodzi na main.
+Po poprawkach uruchom też `tools/character-preview/test` w całości.
