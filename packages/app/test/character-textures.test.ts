@@ -114,6 +114,15 @@ describe("the page's start", () => {
     expect(other.stored().characterTextures).toBe("standard");
   });
 
+  it("hands the stage the share of pixels the address names, and not so much as a key without it (ADR-0079 K2)", async () => {
+    await open("?piksele=0.85");
+    expect(page.calls[0]).toEqual(["stage", { reference: false, quality: "high", pixels: { share: 0.85, way: "upscale" } }]);
+    for (const today of ["", "?piksele=0.5", "?reference&piksele=0.85"]) {
+      await open(today);
+      expect(Object.keys(page.calls[0]![1] as object), today).toEqual(["reference", "quality"]);
+    }
+  });
+
   it("takes the quality as before: the address's, else the saved one", async () => {
     expect((await open("", { quality: "low" })).quality).toBe("low");
     const forced = await open("?quality=medium", { quality: "low" });

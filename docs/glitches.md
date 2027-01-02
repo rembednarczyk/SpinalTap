@@ -6444,15 +6444,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - 1.01: ta sama przyczyna zatrzymała CI #2256: beforeAll w police-over-tiles.test.ts (mainGraph) przekroczył 10 s na wolnej maszynie GitHuba; lokalnie graf z main 3,3 s. Szybszy graf jest w #2253.
 
-### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
-- Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
-- Opis: Pomiar przy G-2288 (1.01), S/skrety/rondo-*.txt: auta na rondzie i na wlotach stoją ponad 40 s na oczach Seki. Zator był też wcześniej. Przyczyna nieustalona; sprawdzić razem ze stojącym trolejbusem (G-1638).
-- Status: później (potrzebna reguła pierwszeństwa na rondzie); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim (systems/traffic-yield)
-- 1.01: po #2255 najechania na rondzie 36 na 0, ale zator ponad 40 s dalej w 5 z 14 ziaren. Przyczyna: auto na rondzie, trolejbus i auto na wlocie al. Tysiąclecia czekają na siebie w kręgu. Poprawka: pierwszeństwo jadących po rondzie przed wlotem; zmieni złote ślady.
-- Kontrola #2255: wobec main najechania 14 na 0, zator ponad 40 s w 5 z 14 ziaren tak samo przed i po.
-- 1.01: kod gotowy na gałęzi fix/rondo-pierwszenstwo (23f2008f3), czeka na G-2375. Do poprawy przed kontrolą: postój przy rondzie Cybulskiego 1634 -> 2829 s przy tej samej liczbie przejazdów.
-
 ### G-2328 Radiowóz na wezwaniu zderza się na Cerkiewnej ze skręcającym autem i stoi z nim, dopóki Seki patrzy
 - Ważność: S3 · Zasięg: Cerkiewna przy al. Tysiąclecia, trasa 64, (912; 346); Seki 14 m przed rogiem po prawej: 4 z 8 ziaren
 - Opis: Kontrola #2250 (1.01): auto zjeżdża przed syreną 2,8 m w prawo i blokuje róg. Bilans zmiany jest dodatni (radiowóz nie przejeżdżał w 16 z 37 rogów, teraz w 2), drugi róg to Targowa przy Ruskiej, trasa 71, zablokowana też wcześniej.
@@ -6537,21 +6528,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Test przyjęcia: lot za krawędź: stopa najwyżej 0,05 m w bryle podestu
-
-### G-2341 Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
-- Ważność: S4 · Zasięg: (704; 348), ziarno 7, ok. 50 s
-- Opis: Autor #2255 (1.01): jedyne najechanie, które zostało w 123 przebiegach 41 końców tras.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: ruch, ziarno 7, (704; 348): bez najechań przez 120 s
-- Kontrola #2255: trolejbus trasy 13 wskakuje na rozkład na przystanku (s 574,8) ok. 13 m przed autem jadącym 11,7 m/s. mayLand i freeFor w systems/traffic-spawn.ts nie liczą drogi hamowania auta z tyłu. Poza tym w 17 minutach z ziaren 1-10 i 12: dwa razy trolejbus 36 z trolejbusem 13 przy (588; 372) i raz auta tras 50 i 51 przy (580; 382), przyczyna nieustalona; 12 dalszych ziaren 0.
-
-### G-2342 Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
-- Ważność: S4 · Zasięg: trasa 59 po #2255, przystanek s 292,3
-- Opis: Kontrola #2255, z czytania kodu: po skręcie jedzie jako gość bez rozkładu.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: trolejbus po skręcie staje na przystanku nowej ulicy
 
 ### G-2347 Jazda na wschód ku nabrzeżu na wolnym łączu: gra staje bez słowa, aż przyjdą kafle mapy
 - Ważność: S3 · Zasięg: ok. x = 739, kafle 9_0, 9_1, 10_0, 10_1
@@ -6672,6 +6648,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Trzecia kontrola #2260 (01.01): kopnięcie zaczęte w locie ok. 0,26 s przed ziemią, z dalszym biegiem, rzuca ciałem 0,69 i 0,77 m przy 60 kl./s (main 0,57 i 0,63). Próba bez warunku rig.swing.air w strikeOutOfLanding: 0,69 na 0,27 m. Mocny cios w pierwszych 0,07 s po lądowaniu: do 0,19 m na klatkę przy 60 kl./s, w sondzie klipów do 10 cm gorzej niż main. W symulacji występuje przy trzymanym przycisku ataku (start 0 i 0,03 s po lądowaniu) i jest tam najwyżej 0,2 cm gorszy niż main. Mocny cios zaczęty w locie tuż przed lądowaniem (trzymany przycisk) z puszczeniem biegu zastępuje przewrót: do 0,17 m na klatkę (main 0,49), stopa chwilami do 15 cm w ziemi (main 14).
 - 01.01, 22:10: f29d2a434 (#2260): cios i kopnięcie zaczęte w locie zastępują przewrót. Kopnięcie 0,03-0,27 s przed ziemią do 0,25 m na klatkę (main 1,94), przy 30 kl./s 0,31 m (1,80). Kontrola w toku.
 - Kontrola #2260: brak testu, że zwykły cios pięścią (bez rig.swing.move) nie kończy przewrotu po lądowaniu; mutacja „każdy cios” w strikeOutOfLanding przechodzi roll-landing.test.ts. Mocny cios z lotu wpuszcza stopę w ziemię do 13 cm w symulacji (main 5).
+- Kontrola #2268 (01.01): lądowanie z zatrzymaniem po 0,2 s i kopnięciem opuszcza stopę 26 cm zamiast 22 przy 60 kl./s, 45 zamiast 34 przy 30.
 
 ### G-2369 Ostrzeżenie: krojenie kamizelki ma pętle while bez limitu (plate-geometry.ts:409 i 450)
 - Ważność: S3 · Zasięg: kamizelka kuloodporna na postaciach
@@ -6723,21 +6700,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: Plac Zamkowy na 12 ziarnach bez najechania przy końcu pasa trasy 60
 
-### G-2378 Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
-- Ważność: S3 · Zasięg: ekran ekwipunku, renderer/preview-stage.ts:245
-- Opis: Podgląd tworzy ToonMaterials bez sheet, więc w ekwipunku Seki ma dzisiejsze cieniowanie, a w grze nowe (kontrola #2266, 01.01). Do naprawy przed włączeniem dla gracza (ADR-0142 C4).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: lalka w ekwipunku i Seki w grze mają ten sam rodzaj cieniowania przy obu ustawieniach
-
-### G-2379 Nowe cieniowanie: pięć miejsc bez testu
-- Ważność: S4 · Zasięg: toon-shader-light.ts, model-library.ts, toon-neon.ts, source-material.ts, babylon-renderer.ts:230
-- Opis: Przeżywają: lamp.round x3; mapa cienia niewpisana do read i zwalniana; FigureNeon bez pozycji kamery; ambientTexture nieczytana; MoonShadow bez apart (kontrola #2266, v0142/mut1). Domknąć przed C4.
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: każda z pięciu mutacji kładzie test
-- Kontrola #2266 (01.01): bez testu też drugi neon postaci (toon-neon.ts, sides), tłum bez lights.sideOf (crowd-views.ts) i zwalnianie map cienia grzywki z plikiem (model-library.ts).
-
 ### G-2380 Kafle mgły neonów: zmiana rozmiaru okna bez testu
 - Ważność: S4 · Zasięg: npr/mist-tiles-pass.ts
 - Opis: Mutacja liczenia piksela obrazu raz przechodzi testy, bo żaden nie rysuje kafli po zmianie rozmiaru; w grze działa (kontrola #2265). Przy okazji komentarz w mist-tiles.ts: inne cele sceny, jak sonda mokrej ulicy, dostają w = 0.
@@ -6787,6 +6749,69 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: przypadek z pasem skręcającym do cosinusa ok. 0,3 pada po zmianie progu
+
+### G-2387 Pierwsze otwarcie ekwipunku zatrzymuje obraz na ok. 0,1 s w nowym cieniowaniu
+- Ważność: S4 · Zasięg: lalka w ekwipunku, pierwsze otwarcie po starcie gry, cieniowanie z ADR-0142 C4
+- Opis: Lalka liczy kształt głowy i linie całego pliku postaci w jednym ciągu (renderer/preview-stage.ts), 72-126 ms w pomiarze autora #2271. Na ulicy ta sama praca idzie krokami po ok. 4 ms na klatkę (FrameWork).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: przy pierwszym otwarciu ekwipunku żadna klatka nie liczy pliku postaci dłużej niż 8 ms, a lalka wygląda jak dziś
+
+### G-2388 Żaden test nie pilnuje, że praca nad plikiem postaci idzie małymi krokami
+- Ważność: S4 · Zasięg: wczytanie nowej postaci w trakcie gry, nowe cieniowanie (ADR-0142 C4)
+- Opis: Kontrola #2271: PER_STEP.takes i PER_STEP.casts (renderer/fringe-shade.ts) oraz PER_STEP (renderer/head-form.ts) podniesione do 1e7 przechodzą testy, więc zacięcie 72-126 ms mogłoby wrócić niezauważone. Dziś podział działa: 475 i 801 kroków na plik.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: test liczy pracę jednego kroku (wierzchołki albo promienie) i pada przy podanych mutacjach
+
+### G-2389 Kontur postaci przy 1440 i 2160 liniach sięga 2-3 razy dalej niż przy 720 i dokłada wywołań w tłumie
+- Ważność: S4 · Zasięg: komputer z dużym ekranem, jakość medium i high
+- Opis: Próg gaśnięcia konturu (LINE_PX w npr/outline.ts) liczy się w pikselach obrazu, a każda linia to dwa wywołania. Budżet wywołań na Rynku (364 z 378) sprawdzono tylko przy 720 liniach. Kontrola #2271: odczyt kodu, liczby wywołań przy 1440 i 2160 nikt nie zmierzył. Bez testu są też: okulary gasnące razem z postacią na low i kamera aktywna zamiast pierwszej w scenie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: liczba wywołań na Rynku w tłumie przy 2160 liniach najwyżej 10 % większa niż przy 720
+
+### G-2390 Auta na zakręcie przy (742; 343) zderzają się, bo styk widać dopiero 0,8 m przed nim
+- Ważność: S3 · Zasięg: al. Tysiąclecia i Lubartowska, skręt przy (742; 343), ziarno 22, 8:00
+- Opis: Autor ronda (fix/rondo-pierwszenstwo, runda 2): dwie jadące z ruchu ocierają się o siebie przy (742; 343). Ta sama para postawiona na main też się zderza (S/rondo, para58b-main.txt). bodiesMeet (packages/sim/src/systems/traffic-bodies.ts) rozpoznaje przecięcie obrysów ok. 0,8 m przed stykiem, za późno na hamowanie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: para z ziarna 22 mija (742; 343) bez styku na main i na gałęzi, a 6 zestawów al. Tysiąclecia nie ma więcej najechań niż przed zmianą
+
+### G-2391 Auto i trolejbus wjeżdżające obok siebie na rondo Cybulskiego od Mełgiewskiej stają dla siebie nawzajem na stałe
+- Ważność: S3 · Zasięg: rondo Cybulskiego, trasy 85 i 86 z trolejbusem trasy 87
+- Opis: Kontrola #2272, także na main. Para postawiona sama: trasa 86 zakleszcza się w 22 z 192 startów na main i na gałęzi, trasa 85 w 64-75 na main i 64-69 na gałęzi. W ruchu, 6 ziaren po 180 s: main 2 zakleszczenia, gałąź 0. Z autem gracza przy wjeździe trasy 88, ziarno 102, gałąź stała ponad 100 s, main nie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: 192 starty pary (trasa 85 i 86 z 87): żadne nie stoi dla drugiego dłużej niż 20 s, bez najechań
+
+### G-2392 Trolejbus po skręcie w Lubartowską bywa na ostatnim przystanku do 87 s zamiast 12 s
+- Ważność: S4 · Zasięg: Lubartowska, przystanek s 655, trolejbus zatrzymany po drodze dłużej niż ok. 15 s
+- Opis: Kontrola #2272: rozkład zawija się na początek pasa (paceToStop w packages/sim/src/systems/traffic-drive.ts). Gdy Seki patrzy, trolejbus na main i tak staje 22 m dalej, na końcu pasa.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: trolejbus zatrzymany przed skrętem na 20 s stoi na ostatnim przystanku najwyżej 20 s
+
+### G-2393 Auto lądujące na rondzie nie liczy drogi, którą przejedzie zaraz po lądowaniu, i zdarza się najechanie
+- Ważność: S4 · Zasięg: rondo Cybulskiego, ziarno 103, ok. 89 s, trasy 94 i 90, poza wzrokiem gracza
+- Opis: Kontrola #2272: clearBehind (packages/sim/src/systems/traffic-spawn.ts) sprawdza miejsce z tyłu, nie przód. Main nie sprawdza tego wcale. Bez testu: lądowanie z odsunięciem od osi (aside) i odstęp drugiego auta z boku (inItsWay w traffic-rounds.ts).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: ziarno 103, 180 s na Cybulskiego bez najechania; liczba aut przy rondzie nie spada
+
+### G-2394 Jadący po rondzie stoi ok. 80 s dla auta, które nie może ruszyć, bo przed nim stoi auto gracza
+- Ważność: S4 · Zasięg: rondo Cybulskiego, auto gracza przy wjeździe Mełgiewskiej
+- Opis: Kontrola #2272: paceLettingIn (packages/sim/src/systems/traffic-rounds.ts) nie sprawdza, czy wpuszczany może ruszyć. Na main w tym miejscu stoi tyle samo (83 s). Krok symulacji przy rondach ok. 5-20 % dłuższy, pomiar orientacyjny na obciążonej maszynie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: auto gracza przy wjeździe, 8 ustawień po 2 ziarna: nikt na rondzie nie stoi dla wpuszczanego dłużej niż 10 s
+
+### G-2395 Powiększanie obrazu przy ?piksele=: dwa miejsca bez testu i pomiar części post
+- Ważność: S4 · Zasięg: tylko z parametrem ?piksele= (ADR-0079 K2)
+- Opis: Kontrola #2273. Bez testu: kierunek zapasowy przy zerowym gradiencie (packages/engine/src/npr/fewer-pixels.ts, size < 1.0 / 32768.0), bez niego dzielenie 0/0 w środku cienkiej linii, oraz powrót ostatniego przebiegu na koniec łańcucha w pierwszej klatce po włączeniu skanera. Z odczytu kodu: ?koszt= z wyłączoną częścią post nie zdejmuje z parametrem wszystkich przebiegów; ?koszt=moc tego nie używa.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: linia 1 piksela i szachownica dają skończony wynik; w pierwszej klatce skanera jedno rysowanie na płótno; przed włączeniem 0,85 domyślnie
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

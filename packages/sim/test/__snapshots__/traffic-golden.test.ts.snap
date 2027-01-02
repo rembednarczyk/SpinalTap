@@ -24,7 +24,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a patrol on its bea
 {
   "cars": "67 at most, 77 came, 12 went",
   "events": "Disturbance 1",
-  "hashes": "911e2fae948e 65f0fd840f43",
+  "hashes": "c14689418ab0 7719869a6d2c",
   "seen": "stood 171, held 0, stopped by a shot 180, fleeing 180, guests 177, aside 0.00 left 0.00 right",
   "steps": 330,
 }
@@ -34,8 +34,8 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a siren coming thro
 {
   "cars": "49 at most, 56 came, 7 went",
   "events": "PoliceSiren 2",
-  "hashes": "be9b1fb5e5c4 ce6490017a2b",
-  "seen": "stood 2, held 0, stopped by a shot 0, fleeing 0, guests 330, aside 0.00 left 2.80 right",
+  "hashes": "b04f250c3094 03a151cb0e24",
+  "seen": "stood 63, held 0, stopped by a shot 0, fleeing 0, guests 330, aside 0.00 left 2.80 right",
   "steps": 360,
 }
 `;
@@ -64,7 +64,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > coming and going as
 {
   "cars": "82 at most, 148 came, 145 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1, TimeSkipped 2",
-  "hashes": "15bbe2bd8852 5dcda6f0ddb5",
+  "hashes": "15bbe2bd8852 03af1ab36153",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 480,
 }
@@ -94,7 +94,7 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > passers-by before i
 {
   "cars": "88 at most, 94 came, 6 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1, Landed 1",
-  "hashes": "3b800ae2bc28",
+  "hashes": "4ea6c9b07954",
   "seen": "stood 181, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 240,
 }
@@ -134,8 +134,8 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > shots in the rush (
 {
   "cars": "64 at most, 72 came, 9 went",
   "events": "CyberwareCapacityChanged 1, Disturbance 3, InteriorLeft 1",
-  "hashes": "5f309fda425c e2cc0c4409e7",
-  "seen": "stood 710, held 0, stopped by a shot 600, fleeing 840, guests 0, aside 0.00 left 0.00 right",
+  "hashes": "11e747bb2381 3f49e3a10a1d",
+  "seen": "stood 784, held 0, stopped by a shot 600, fleeing 840, guests 0, aside 0.00 left 0.00 right",
   "steps": 360,
 }
 `;
@@ -184,8 +184,8 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where the 
 {
   "cars": "67 at most, 74 came, 9 went",
   "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
-  "hashes": "5c8cbe1ccfaf c306ed1bc339",
-  "seen": "stood 122, held 0, stopped by a shot 0, fleeing 0, guests 385, aside 0.00 left 0.00 right",
+  "hashes": "9ba5f00b1a8f 08fa5ef29b92",
+  "seen": "stood 84, held 0, stopped by a shot 0, fleeing 0, guests 385, aside 0.00 left 0.00 right",
   "steps": 420,
 }
 `;

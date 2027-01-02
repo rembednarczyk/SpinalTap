@@ -2,6 +2,45 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2342 Trolejbus, który skręcił w Lubartowską, nie staje na jej przystanku
+- Ważność: S4 · Zasięg: trasa 59 po #2255, przystanek s 292,3
+- Opis: Kontrola #2255, z czytania kodu: po skręcie jedzie jako gość bez rozkładu.
+- Status: naprawione (2.01, 2272 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: trolejbus po skręcie staje na przystanku nowej ulicy
+
+### G-2341 Auto najeżdża na trolejbus stojący na przystanku na al. Tysiąclecia
+- Ważność: S4 · Zasięg: (704; 348), ziarno 7, ok. 50 s
+- Opis: Autor #2255 (1.01): jedyne najechanie, które zostało w 123 przebiegach 41 końców tras.
+- Status: naprawione (2.01, 2272 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: ruch, ziarno 7, (704; 348): bez najechań przez 120 s
+- Kontrola #2255: trolejbus trasy 13 wskakuje na rozkład na przystanku (s 574,8) ok. 13 m przed autem jadącym 11,7 m/s. mayLand i freeFor w systems/traffic-spawn.ts nie liczą drogi hamowania auta z tyłu. Poza tym w 17 minutach z ziaren 1-10 i 12: dwa razy trolejbus 36 z trolejbusem 13 przy (588; 372) i raz auta tras 50 i 51 przy (580; 382), przyczyna nieustalona; 12 dalszych ziaren 0.
+
+### G-2327 Zator na rondzie Dmowskiego dłuższy niż 40 s
+- Ważność: S3 · Zasięg: rondo Dmowskiego, 3 z 14 ziaren przed G-2288, 5 z 14 po
+- Opis: Pomiar przy G-2288 (1.01), S/skrety/rondo-*.txt: auta na rondzie i na wlotach stoją ponad 40 s na oczach Seki. Zator był też wcześniej. Przyczyna nieustalona; sprawdzić razem ze stojącym trolejbusem (G-1638).
+- Status: naprawione (2.01, 2272 scalony); wcześniej: później (potrzebna reguła pierwszeństwa na rondzie); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (systems/traffic-yield)
+- 1.01: po #2255 najechania na rondzie 36 na 0, ale zator ponad 40 s dalej w 5 z 14 ziaren. Przyczyna: auto na rondzie, trolejbus i auto na wlocie al. Tysiąclecia czekają na siebie w kręgu. Poprawka: pierwszeństwo jadących po rondzie przed wlotem; zmieni złote ślady.
+- Kontrola #2255: wobec main najechania 14 na 0, zator ponad 40 s w 5 z 14 ziaren tak samo przed i po.
+- 1.01: kod gotowy na gałęzi fix/rondo-pierwszenstwo (23f2008f3), czeka na G-2375. Do poprawy przed kontrolą: postój przy rondzie Cybulskiego 1634 -> 2829 s przy tej samej liczbie przejazdów.
+
+### G-2379 Nowe cieniowanie: pięć miejsc bez testu
+- Ważność: S4 · Zasięg: toon-shader-light.ts, model-library.ts, toon-neon.ts, source-material.ts, babylon-renderer.ts:230
+- Opis: Przeżywają: lamp.round x3; mapa cienia niewpisana do read i zwalniana; FigureNeon bez pozycji kamery; ambientTexture nieczytana; MoonShadow bez apart (kontrola #2266, v0142/mut1). Domknąć przed C4.
+- Status: naprawione (2.01, 2271 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: każda z pięciu mutacji kładzie test
+- Kontrola #2266 (01.01): bez testu też drugi neon postaci (toon-neon.ts, sides), tłum bez lights.sideOf (crowd-views.ts) i zwalnianie map cienia grzywki z plikiem (model-library.ts).
+
+### G-2378 Lalka Seki w ekwipunku zostaje w dawnym cieniowaniu przy ?shading=sheet
+- Ważność: S3 · Zasięg: ekran ekwipunku, renderer/preview-stage.ts:245
+- Opis: Podgląd tworzy ToonMaterials bez sheet, więc w ekwipunku Seki ma dzisiejsze cieniowanie, a w grze nowe (kontrola #2266, 01.01). Do naprawy przed włączeniem dla gracza (ADR-0142 C4).
+- Status: naprawione (2.01, 2271 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: lalka w ekwipunku i Seki w grze mają ten sam rodzaj cieniowania przy obu ustawieniach
+
 ### G-2366 Radiowóz stoi bez końca, gdy obcy wóz zastawia drzwi podczas wsiadania
 - Ważność: S3 · Zasięg: wezwanie patrolu, obcy wóz 0,7 do 0,9 m od boku radiowozu; jest też na main
 - Opis: Strażnik w ostatnich krokach do drzwi jest wypychany, a radiowóz zostaje w remount, bo CREW_WAIT nie obejmuje zaczętego wsiadania. Przy 0,9 m i wozie cofniętym o 2,5 m main rezygnował po 32 s w co najmniej 4 z 6 scen, po #2261 czeka bez końca w 6 z 6. Kontrola #2261.

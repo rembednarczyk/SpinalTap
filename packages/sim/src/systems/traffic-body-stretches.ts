@@ -18,6 +18,8 @@ const PAST_BEND = 0.01;
 const GAP = 0.1;
 /** Grid cell the samples are sorted into (m): reckoning. */
 const CELL = 8;
+/** Cells either way two bodies that touch may lie apart: two trolleybuses' half diagonals, 12.9 m (`meetsOn`); reckoning. */
+const REACH_CELLS = 2;
 
 export type Sample = { readonly s: number; readonly x: number; readonly z: number; readonly fx: number; readonly fz: number };
 
@@ -126,6 +128,23 @@ const stretches = (a: number, b: number): { readonly a: readonly number[]; reado
   stretchesOf.set(key, out);
   stretchesOf.set(`${b}:${a}`, { a: out.b, b: out.a });
   return out;
+};
+
+/**
+ * Where a body of route `a` meets one of route `b` on `b`'s stretch [from, to] (a roundabout's, `traffic-rounds.ts`), each
+ * pair as `[arc length on a, arc length on b]`, sorted along `a`: both of the pair, which `stretches` keeps apart.
+ */
+export const meetsOn = (a: number, b: number, from: number, to: number): readonly (readonly [number, number])[] => {
+  const [ha, hb] = [halfOf(a), halfOf(b)];
+  const out: [number, number][] = [];
+  const A = samples(a);
+  for (const qs of samples(b).values())
+    for (const q of qs) {
+      if (q.s < from || q.s > to) continue;
+      const [cx, cz] = [Math.floor(q.x / CELL), Math.floor(q.z / CELL)];
+      for (let i = -REACH_CELLS; i <= REACH_CELLS; i++) for (let j = -REACH_CELLS; j <= REACH_CELLS; j++) for (const p of A.get(cellOf(cx + i, cz + j)) ?? []) if (meet(p, ha, q, hb)) out.push([p.s, q.s]);
+    }
+  return out.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 };
 
 /** Is there an arc length of the sorted `at` within [from, to]? */
