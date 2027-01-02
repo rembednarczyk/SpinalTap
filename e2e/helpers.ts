@@ -4,11 +4,29 @@ export const waitForGame = async (page: Page) => {
   await page.waitForFunction(() => window.__seki?.ready === true, null, { timeout: 60_000 });
 };
 
+/** For a spec that looks and fires with the mouse: its game takes it for real. Call before the new game. */
+export const takesMouse = (page: Page) =>
+  page.evaluate(() => {
+    document.documentElement.dataset.takesMouse = "";
+  });
+
+/**
+ * The game never gets the mouse, as where a browser wants a click first (G-2215): asked for it, headless Chromium sends the page mouse
+ * moves of its own in an endless loop (90 000 in ten seconds), which holds more than one of CI's four cores, and the frames
+ * SwiftShader draws on them take up to twice as long.
+ */
+const leaveMouse = (page: Page) =>
+  page.evaluate(() => {
+    if (document.documentElement.dataset.takesMouse !== undefined) return;
+    Element.prototype.requestPointerLock = () => Promise.reject(new DOMException("no mouse in this test", "NotAllowedError"));
+  });
+
 /**
  * New Game from the title screen, through its setup (ADR-0066): the difficulty stays on Normal,
  * so the run is the one the specs always had. A tap on a touch page, a click elsewhere.
  */
 export const newGame = async (page: Page, how: "click" | "tap" = "click", timeout?: number) => {
+  await leaveMouse(page);
   for (const name of ["New Game", "Start"]) {
     const button = page.getByRole("button", { name, exact: true });
     await (how === "tap" ? button.tap(timeout === undefined ? {} : { timeout }) : button.click(timeout === undefined ? {} : { timeout }));
@@ -24,8 +42,9 @@ export const newGame = async (page: Page, how: "click" | "tap" = "click", timeou
  * 30 s a button, and the backdrop's shaders took another 25-40 s, which the loading screen compiles
  * for the start anyway. For specs about the game; the title's clicks and taps stay with `newGame`.
  */
-export const startNewGame = (page: Page) =>
-  page.evaluate(async () => {
+export const startNewGame = async (page: Page) => {
+  await leaveMouse(page);
+  await page.evaluate(async () => {
     // As long as `waitForGame` waits for the title, then a clear failure.
     const end = performance.now() + 60_000;
     const press = async (name: string) => {
@@ -40,6 +59,7 @@ export const startNewGame = (page: Page) =>
     await press("New Game");
     await press("Start");
   });
+};
 
 /**
  * Waits for the game on screen after New Game or a load: the loading screen (ADR-0057) ends once
